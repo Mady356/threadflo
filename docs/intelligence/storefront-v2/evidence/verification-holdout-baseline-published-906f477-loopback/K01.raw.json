@@ -1,0 +1,524 @@
+{
+  "taskId": "K01",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:23:58.830Z",
+  "finishedAt": "2026-12-12T08:24:00.173Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "fc0a4894-c004-41ab-a7e4-6421e2fee575",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "brookfield-kitchen",
+      "name": "brookfield-kitchen",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+      "allowedPathPrefixes": [
+        "/storefront-lab/brookfield-kitchen/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Find an in-stock blue stainless steel water bottle with a 750 ml capacity, a leakproof lid and a price below $30.",
+      "intent": "find",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "category",
+          "operator": "is",
+          "value": "bottle",
+          "hard": true,
+          "sourceText": "Find an in-stock blue stainless steel water bottle with a 750 ml capacity, a leakproof lid and a price below $30.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "category"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "colour",
+          "operator": "is",
+          "value": "blue",
+          "hard": true,
+          "sourceText": "Find an in-stock blue stainless steel water bottle with a 750 ml capacity, a leakproof lid and a price below $30.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "colour"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "attribute",
+          "operator": "contains",
+          "value": "steel",
+          "hard": true,
+          "sourceText": "Find an in-stock blue stainless steel water bottle with a 750 ml capacity, a leakproof lid and a price below $30.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "material"
+        },
+        {
+          "id": "requirement-4",
+          "kind": "price",
+          "operator": "lt",
+          "value": 3000,
+          "hard": true,
+          "sourceText": "Find an in-stock blue stainless steel water bottle with a 750 ml capacity, a leakproof lid and a price below $30.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price"
+        }
+      ],
+      "ambiguities": [
+        "Which currency should the price limit use? An explicit storefront currency declaration may resolve it."
+      ],
+      "successCondition": {
+        "description": "Required category (category): is bottle; Required colour (colour): is blue; Required attribute (material): contains steel; Required price (price): lt 3000",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2",
+          "requirement-3",
+          "requirement-4"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "brookfield-kitchen",
+      "pages": [
+        {
+          "id": "page-b7023169c4f7a745f26b",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+          "title": "Brookfield Kitchen",
+          "kind": "collection",
+          "text": "Brookfield Kitchen\n\nThoughtful tools for everyday lunches and cooking.\n\nCedar Lunchbox\n\nLunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nFrom $28.00 USD\n\nOptions: Moss; Cream\n\nChoose options\nJuniper Bottle\n\nWater bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nFrom $24.00 USD\n\nOptions: Blue; Coral\n\nChoose options\nFinch Prep Board\n\nChopping board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nFrom $32.00 USD\n\nOptions: Walnut / 30 × 20 cm; Bamboo / 34 × 24 cm\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "45c7a13f091188bb680710fe5a589ce91c810983ad13d9716918a570be61ca6e",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "Cedar Lunchbox",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+              "role": "link"
+            },
+            {
+              "id": "link-5",
+              "text": "Juniper Bottle",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+              "role": "link"
+            },
+            {
+              "id": "link-6",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+              "role": "link"
+            },
+            {
+              "id": "link-7",
+              "text": "Finch Prep Board",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+              "role": "link"
+            },
+            {
+              "id": "link-8",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+              "role": "link"
+            },
+            {
+              "id": "link-9",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [],
+          "viewportIssues": [],
+          "loadMs": 32,
+          "status": 200
+        },
+        {
+          "id": "page-db2a393218852f677c0a",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "title": "Juniper Bottle",
+          "kind": "product",
+          "text": "All products / Juniper Bottle\nJuniper Bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nCategory: Water bottle\n\nOption\nBlue\nCoral\n\nBlue — $24.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nJuniper Bottle options, prices and stock\nColour Price Availability Capacity Material\nBlue $24.00 USD In stock 750 ml Stainless steel\nCoral $26.00 USD In stock 750 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+          "evidenceIds": [
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Option",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "juniper-blue",
+                  "label": "Blue",
+                  "disabled": false
+                },
+                {
+                  "value": "juniper-coral",
+                  "label": "Coral",
+                  "disabled": false
+                }
+              ],
+              "value": "juniper-blue",
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": false
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 12,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-db2a393218852f677c0a",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "pageId": "page-db2a393218852f677c0a",
+          "name": "Juniper Bottle",
+          "category": "Water bottle",
+          "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-2084d1c8a761884666b1",
+              "label": "Blue",
+              "options": {
+                "option": "Blue"
+              },
+              "price": {
+                "amountMinor": 2400,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Stainless steel",
+                "capacity": "750 ml",
+                "leakproof": "Yes",
+                "dishwasher safe": "No",
+                "cold retention, technical specification": "8 hours",
+                "category": "Water bottle",
+                "option": "Blue",
+                "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+                "availability": "In stock"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 750,
+                  "max": 750,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-2"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-2"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+          "pageVersion": "45c7a13f091188bb680710fe5a589ce91c810983ad13d9716918a570be61ca6e",
+          "kind": "browser_display",
+          "text": "Brookfield Kitchen\n\nThoughtful tools for everyday lunches and cooking.\n\nCedar Lunchbox\n\nLunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nFrom $28.00 USD\n\nOptions: Moss; Cream\n\nChoose options\nJuniper Bottle\n\nWater bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nFrom $24.00 USD\n\nOptions: Blue; Coral\n\nChoose options\nFinch Prep Board\n\nChopping board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nFrom $32.00 USD\n\nOptions: Walnut / 30 × 20 cm; Bamboo / 34 × 24 cm\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:00.096Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "pageVersion": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+          "kind": "browser_display",
+          "text": "All products / Juniper Bottle\nJuniper Bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nCategory: Water bottle\n\nOption\nBlue\nCoral\n\nBlue — $24.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nJuniper Bottle options, prices and stock\nColour Price Availability Capacity Material\nBlue $24.00 USD In stock 750 ml Stainless steel\nCoral $26.00 USD In stock 750 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:00.118Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-db2a393218852f677c0a",
+          "variantId": "variant-2084d1c8a761884666b1"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:23:58.831Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+        "depth": 0,
+        "elapsedMs": 1251,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Brookfield Kitchen",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+        "depth": 0,
+        "elapsedMs": 1265,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+        "depth": 0,
+        "elapsedMs": 1265,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "reason": "Follow the visible “Juniper Bottle” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 1,
+        "elapsedMs": 1279,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Juniper Bottle",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 1,
+        "elapsedMs": 1288,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "stop",
+        "target": "catalogue",
+        "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 1,
+        "elapsedMs": 1290,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      }
+    ],
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-db2a393218852f677c0a",
+          "variantId": "variant-2084d1c8a761884666b1",
+          "name": "Juniper Bottle · Blue",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Observed product category/name: Water bottle Juniper Bottle A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold .",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Selected variant displays Blue.",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Visible material statement includes “steel”.",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-4",
+              "status": "satisfied",
+              "reason": "Displayed 2400 USD minor units; limit lt 3000.",
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-db2a393218852f677c0a"
+      ],
+      "selectedVariantIds": [
+        "variant-2084d1c8a761884666b1"
+      ],
+      "evidenceIds": [
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 2,
+      "interactions": 2,
+      "elapsedMs": 1342,
+      "navigationDepth": 1,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:23:58.831Z",
+    "completedAt": "2026-12-12T08:24:00.173Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    }
+  },
+  "error": null
+}

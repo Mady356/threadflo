@@ -1,0 +1,999 @@
+{
+  "schemaVersion": 2,
+  "id": "0d0d9e34-e815-4156-beac-3d25f59ef32a",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "kettle-and-leaf",
+    "name": "kettle-and-leaf",
+    "origin": "http://127.0.0.1:54151",
+    "startUrl": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/kettle-and-leaf/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "mobile",
+  "objective": {
+    "text": "Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "identity",
+        "kind": "category",
+        "key": "identity:native_options",
+        "operator": "is",
+        "value": "Morning Field Sencha",
+        "hard": true,
+        "sourceText": "Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch?",
+        "evidenceRequired": [
+          "Native product/option identity of every answered or selected option"
+        ]
+      },
+      {
+        "id": "clause-1",
+        "kind": "price",
+        "key": "question:price",
+        "operator": "is",
+        "value": 250,
+        "unit": "grams",
+        "hard": false,
+        "sourceText": "Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      },
+      {
+        "id": "clause-2",
+        "kind": "information",
+        "key": "question:value:quick morning field sencha take refill pouch",
+        "operator": "is",
+        "value": 250,
+        "unit": "grams",
+        "hard": false,
+        "sourceText": "Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "question: Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch; question: Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch",
+      "requirementIds": [
+        "identity",
+        "clause-1",
+        "clause-2"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth.",
+        "Compositional clauses (deterministic) grounded against observed product names, native options and scoped statements after browsing."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "kettle-and-leaf",
+    "pages": [
+      {
+        "id": "page-3dc5c46237e18ffdf7a3",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+        "title": "Loose-leaf tea, blended in Halifax",
+        "kind": "other",
+        "text": "Loose-leaf tea, blended in Halifax\n\nEvery price on this site is in Canadian dollars (CA$).\n\nMorning Field Sencha\n\nGrassy first-flush green tea from Shizuoka.\n\nCape Ember Rooibos\n\nWarming rooibos with cinnamon and orange.\n\nHarbour Chai\n\nOur house chai in three bases.\n\nSee returns and shipping.",
+        "version": "342d0b303dc25383391c010cd90022ec05d3af427bd536db99a1fd000764110f",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "All teas",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+            "role": "link",
+            "context": "All teas"
+          },
+          {
+            "id": "link-1",
+            "text": "Returns & shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/returns-and-shipping/",
+            "role": "link",
+            "context": "Returns & shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Morning Field Sencha",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+            "role": "link",
+            "context": "Morning Field Sencha"
+          },
+          {
+            "id": "link-3",
+            "text": "Cape Ember Rooibos",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/cape-ember-rooibos/",
+            "role": "link",
+            "context": "Cape Ember Rooibos"
+          },
+          {
+            "id": "link-4",
+            "text": "Harbour Chai",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/",
+            "role": "link",
+            "context": "Harbour Chai"
+          },
+          {
+            "id": "link-5",
+            "text": "returns and shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/returns-and-shipping/",
+            "role": "link",
+            "context": "returns and shipping"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      },
+      {
+        "id": "page-d2a1afb1a3c39970462a",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+        "title": "Morning Field Sencha",
+        "kind": "product",
+        "text": "Morning Field Sencha\n\nOrigin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\n\nWeight \n50 g\n100 g\n250 g\n Packaging \nTin\nRefill pouch\n\nPrice: CA$48.00\nAvailability: In stock\n\nAlso steeping this week\n\nGlacier Mint Herbal, 75 g — CA$11.00",
+        "version": "b83d5b328067a88154ad6490fb021d348d5d730baa8cb69ab299c1bc5ccce2e6",
+        "evidenceIds": [
+          "display-2",
+          "display-3",
+          "display-4",
+          "display-5"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "All teas",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+            "role": "link",
+            "context": "All teas"
+          },
+          {
+            "id": "link-1",
+            "text": "Returns & shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/returns-and-shipping/",
+            "role": "link",
+            "context": "Returns & shipping"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Weight",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "50",
+                "label": "50 g",
+                "disabled": false
+              },
+              {
+                "value": "100",
+                "label": "100 g",
+                "disabled": false
+              },
+              {
+                "value": "250",
+                "label": "250 g",
+                "disabled": false
+              }
+            ],
+            "value": "250",
+            "disabled": false,
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "combobox",
+            "name": "Packaging",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "tin",
+                "label": "Tin",
+                "disabled": false
+              },
+              {
+                "value": "pouch",
+                "label": "Refill pouch",
+                "disabled": false
+              }
+            ],
+            "value": "pouch",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      },
+      {
+        "id": "page-7df3dc49c0846cbb628a",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/cape-ember-rooibos/",
+        "title": "Cape Ember Rooibos",
+        "kind": "other",
+        "text": "Cape Ember Rooibos\n\nCape Ember is a naturally caffeine-free red rooibos from the Cederberg, blended with cinnamon, dried orange peel and natural vanilla flavouring. It brews a deep amber cup with a gentle sweetness and needs no sugar.\n\nBring the water to a full boil and steep at 100 °C for 5 to 6 minutes; it will not turn bitter if you forget it.\n\nCape Ember contains no nuts, but it is packed in a facility that also handles almonds.\n\nAvailable as a 100 g pouch for CA$14.00 (in stock) or a 250 g pouch for CA$29.00 (in stock).\n\nYou may also enjoy\n\nBamboo Tea Scoop — CA$7.00",
+        "version": "634f8c25e1259f74f2060c8c506efcac580f0d0b54ff95a4b56f649ea717ece6",
+        "evidenceIds": [
+          "display-6"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "All teas",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+            "role": "link",
+            "context": "All teas"
+          },
+          {
+            "id": "link-1",
+            "text": "Returns & shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/returns-and-shipping/",
+            "role": "link",
+            "context": "Returns & shipping"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 15,
+        "status": 200
+      },
+      {
+        "id": "page-11f9dbd4c4a671b250c5",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/",
+        "title": "Harbour Chai",
+        "kind": "other",
+        "text": "Harbour Chai\n\nOur house chai, blended in small batches and sold in 100 g pouches. Pick the base that suits you:\n\nBlend Base Spices Caffeine Price (100 g) Stock\nClassic Assam black tea cinnamon, cardamom, ginger, clove, black pepper High CA$15.00 In stock\nDecaf Decaffeinated Ceylon black tea cinnamon, cardamom, ginger, clove Trace (decaffeinated) CA$17.00 In stock\nRooibos Rooibos cardamom, ginger, clove, black pepper None CA$16.00 In stock\nSimmer in milk for a stovetop chai, or steep in boiling water for 4 minutes.\nAll three blends are vegan.",
+        "version": "1e982d2fbb17862d9bde182abcd4fbc5fd0dcfaab2635473456ffb57d0fd5c03",
+        "evidenceIds": [
+          "display-7"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "All teas",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+            "role": "link",
+            "context": "All teas"
+          },
+          {
+            "id": "link-1",
+            "text": "Returns & shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/returns-and-shipping/",
+            "role": "link",
+            "context": "Returns & shipping"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [
+          "The page extends horizontally beyond the viewport."
+        ],
+        "loadMs": 8,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-d2a1afb1a3c39970462a",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+        "pageId": "page-d2a1afb1a3c39970462a",
+        "name": "Morning Field Sencha",
+        "description": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-0774c2c34e5663ec9def",
+            "label": "Tin / 50 g",
+            "options": {
+              "packaging": "Tin",
+              "weight": "50 g"
+            },
+            "availability": "available",
+            "attributes": {
+              "origin": "Shizuoka, Japan",
+              "harvest": "First flush, spring 2026",
+              "ingredients": "Green tea",
+              "caffeine": "Moderate",
+              "steep": "70 °C for 1 minute",
+              "price": "CA$16.00",
+              "availability": "In stock",
+              "packaging": "Tin",
+              "weight": "50 g",
+              "description": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute",
+              "visible_facts": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\nPrice: CA$16.00\nAvailability: In stock\nGlacier Mint Herbal, 75 g — CA$11.00"
+            },
+            "measurements": [
+              {
+                "kind": "steep",
+                "min": 70,
+                "max": 70,
+                "unit": "c",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3",
+                  "display-4",
+                  "display-5"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "id": "variant-689b3a55c1002b35a610",
+            "label": "Refill pouch / 50 g",
+            "options": {
+              "packaging": "Refill pouch",
+              "weight": "50 g"
+            },
+            "availability": "available",
+            "attributes": {
+              "origin": "Shizuoka, Japan",
+              "harvest": "First flush, spring 2026",
+              "ingredients": "Green tea",
+              "caffeine": "Moderate",
+              "steep": "70 °C for 1 minute",
+              "price": "CA$12.00",
+              "availability": "In stock",
+              "packaging": "Refill pouch",
+              "weight": "50 g",
+              "description": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute",
+              "visible_facts": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\nPrice: CA$12.00\nAvailability: In stock\nGlacier Mint Herbal, 75 g — CA$11.00"
+            },
+            "measurements": [
+              {
+                "kind": "steep",
+                "min": 70,
+                "max": 70,
+                "unit": "c",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "id": "variant-45f4f03c02a9715ed565",
+            "label": "Refill pouch / 100 g",
+            "options": {
+              "packaging": "Refill pouch",
+              "weight": "100 g"
+            },
+            "availability": "available",
+            "attributes": {
+              "origin": "Shizuoka, Japan",
+              "harvest": "First flush, spring 2026",
+              "ingredients": "Green tea",
+              "caffeine": "Moderate",
+              "steep": "70 °C for 1 minute",
+              "price": "CA$22.00",
+              "availability": "In stock",
+              "packaging": "Refill pouch",
+              "weight": "100 g",
+              "description": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute",
+              "visible_facts": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\nPrice: CA$22.00\nAvailability: In stock\nGlacier Mint Herbal, 75 g — CA$11.00"
+            },
+            "measurements": [
+              {
+                "kind": "steep",
+                "min": 70,
+                "max": 70,
+                "unit": "c",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-4"
+            ]
+          },
+          {
+            "id": "variant-5ae581b7540c18226a6e",
+            "label": "Refill pouch / 250 g",
+            "options": {
+              "packaging": "Refill pouch",
+              "weight": "250 g"
+            },
+            "availability": "available",
+            "attributes": {
+              "origin": "Shizuoka, Japan",
+              "harvest": "First flush, spring 2026",
+              "ingredients": "Green tea",
+              "caffeine": "Moderate",
+              "steep": "70 °C for 1 minute",
+              "price": "CA$48.00",
+              "availability": "In stock",
+              "packaging": "Refill pouch",
+              "weight": "250 g",
+              "description": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute",
+              "visible_facts": "Origin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\nPrice: CA$48.00\nAvailability: In stock\nGlacier Mint Herbal, 75 g — CA$11.00"
+            },
+            "measurements": [
+              {
+                "kind": "steep",
+                "min": 70,
+                "max": 70,
+                "unit": "c",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-5"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3",
+          "display-4",
+          "display-5"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+        "pageVersion": "342d0b303dc25383391c010cd90022ec05d3af427bd536db99a1fd000764110f",
+        "kind": "browser_display",
+        "text": "Loose-leaf tea, blended in Halifax\n\nEvery price on this site is in Canadian dollars (CA$).\n\nMorning Field Sencha\n\nGrassy first-flush green tea from Shizuoka.\n\nCape Ember Rooibos\n\nWarming rooibos with cinnamon and orange.\n\nHarbour Chai\n\nOur house chai in three bases.\n\nSee returns and shipping.",
+        "observedAt": "2026-12-16T21:46:49.691Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+        "pageVersion": "b83d5b328067a88154ad6490fb021d348d5d730baa8cb69ab299c1bc5ccce2e6",
+        "kind": "browser_display",
+        "text": "Morning Field Sencha\n\nOrigin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\n\nWeight \n50 g\n100 g\n250 g\n Packaging \nTin\nRefill pouch\n\nPrice: CA$16.00\nAvailability: In stock\n\nAlso steeping this week\n\nGlacier Mint Herbal, 75 g — CA$11.00",
+        "observedAt": "2026-12-16T21:46:49.709Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-d2a1afb1a3c39970462a",
+        "variantId": "variant-0774c2c34e5663ec9def"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+        "pageVersion": "b83d5b328067a88154ad6490fb021d348d5d730baa8cb69ab299c1bc5ccce2e6",
+        "kind": "browser_display",
+        "text": "Morning Field Sencha\n\nOrigin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\n\nWeight \n50 g\n100 g\n250 g\n Packaging \nTin\nRefill pouch\n\nPrice: CA$12.00\nAvailability: In stock\n\nAlso steeping this week\n\nGlacier Mint Herbal, 75 g — CA$11.00",
+        "observedAt": "2026-12-16T21:46:49.856Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-d2a1afb1a3c39970462a",
+        "variantId": "variant-689b3a55c1002b35a610"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+        "pageVersion": "b83d5b328067a88154ad6490fb021d348d5d730baa8cb69ab299c1bc5ccce2e6",
+        "kind": "browser_display",
+        "text": "Morning Field Sencha\n\nOrigin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\n\nWeight \n50 g\n100 g\n250 g\n Packaging \nTin\nRefill pouch\n\nPrice: CA$22.00\nAvailability: In stock\n\nAlso steeping this week\n\nGlacier Mint Herbal, 75 g — CA$11.00",
+        "observedAt": "2026-12-16T21:46:50.001Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-d2a1afb1a3c39970462a",
+        "variantId": "variant-45f4f03c02a9715ed565"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+        "pageVersion": "b83d5b328067a88154ad6490fb021d348d5d730baa8cb69ab299c1bc5ccce2e6",
+        "kind": "browser_display",
+        "text": "Morning Field Sencha\n\nOrigin: Shizuoka, Japan\nHarvest: First flush, spring 2026\nIngredients: Green tea\nCaffeine: Moderate\nSteep: 70 °C for 1 minute\n\nWeight \n50 g\n100 g\n250 g\n Packaging \nTin\nRefill pouch\n\nPrice: CA$48.00\nAvailability: In stock\n\nAlso steeping this week\n\nGlacier Mint Herbal, 75 g — CA$11.00",
+        "observedAt": "2026-12-16T21:46:50.143Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-d2a1afb1a3c39970462a",
+        "variantId": "variant-5ae581b7540c18226a6e"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/cape-ember-rooibos/",
+        "pageVersion": "634f8c25e1259f74f2060c8c506efcac580f0d0b54ff95a4b56f649ea717ece6",
+        "kind": "browser_display",
+        "text": "Cape Ember Rooibos\n\nCape Ember is a naturally caffeine-free red rooibos from the Cederberg, blended with cinnamon, dried orange peel and natural vanilla flavouring. It brews a deep amber cup with a gentle sweetness and needs no sugar.\n\nBring the water to a full boil and steep at 100 °C for 5 to 6 minutes; it will not turn bitter if you forget it.\n\nCape Ember contains no nuts, but it is packed in a facility that also handles almonds.\n\nAvailable as a 100 g pouch for CA$14.00 (in stock) or a 250 g pouch for CA$29.00 (in stock).\n\nYou may also enjoy\n\nBamboo Tea Scoop — CA$7.00",
+        "observedAt": "2026-12-16T21:46:50.172Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/",
+        "pageVersion": "1e982d2fbb17862d9bde182abcd4fbc5fd0dcfaab2635473456ffb57d0fd5c03",
+        "kind": "browser_display",
+        "text": "Harbour Chai\n\nOur house chai, blended in small batches and sold in 100 g pouches. Pick the base that suits you:\n\nBlend Base Spices Caffeine Price (100 g) Stock\nClassic Assam black tea cinnamon, cardamom, ginger, clove, black pepper High CA$15.00 In stock\nDecaf Decaffeinated Ceylon black tea cinnamon, cardamom, ginger, clove Trace (decaffeinated) CA$17.00 In stock\nRooibos Rooibos cardamom, ginger, clove, black pepper None CA$16.00 In stock\nSimmer in milk for a stovetop chai, or steep in boiling water for 4 minutes.\nAll three blends are vegan.",
+        "observedAt": "2026-12-16T21:46:50.188Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:46:49.373Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+      "depth": 0,
+      "elapsedMs": 308,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Loose-leaf tea, blended in Halifax",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+      "depth": 0,
+      "elapsedMs": 318,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/",
+      "depth": 0,
+      "elapsedMs": 318,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "reason": "Follow the visible “Morning Field Sencha” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 325,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Morning Field Sencha",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 341,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "select_option",
+      "target": "Packaging",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 476,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Morning Field Sencha",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 483,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "select_option",
+      "target": "Weight",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 619,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "observe",
+      "target": "Morning Field Sencha",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 628,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "select_option",
+      "target": "Weight",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 759,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-11",
+      "action": "observe",
+      "target": "Morning Field Sencha",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/",
+      "depth": 1,
+      "elapsedMs": 770,
+      "evidenceIds": [
+        "display-5"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-12",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/cape-ember-rooibos/",
+      "reason": "Follow the visible “Cape Ember Rooibos” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/cape-ember-rooibos/",
+      "depth": 1,
+      "elapsedMs": 792,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-13",
+      "action": "observe",
+      "target": "Cape Ember Rooibos",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/cape-ember-rooibos/",
+      "depth": 1,
+      "elapsedMs": 799,
+      "evidenceIds": [
+        "display-6"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-14",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/",
+      "reason": "Follow the visible “Harbour Chai” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/",
+      "depth": 1,
+      "elapsedMs": 810,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-15",
+      "action": "observe",
+      "target": "Harbour Chai",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/",
+      "depth": 1,
+      "elapsedMs": 816,
+      "evidenceIds": [
+        "display-7"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-16",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/",
+      "depth": 1,
+      "elapsedMs": 818,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "partially_successful",
+    "summary": "Partly answered; some requested facts remain unestablished. Morning Field Sencha · Refill pouch / 50 g: Refill pouch / 50 g has no option-bound price on the inspected page. No statement applicable to Refill pouch / 50 g states quick take; the inspected product page leaves it missing. Morning Field Sencha · Refill pouch / 100 g: Refill pouch / 100 g has no option-bound price on the inspected page. No statement applicable to Refill pouch / 100 g states quick take; the inspected product page leaves it missing. Morning Field Sencha · Refill pouch / 250 g: Refill pouch / 250 g has no option-bound price on the inspected page. No statement applicable to Refill pouch / 250 g states quick take; the inspected product page leaves it missing.",
+    "candidates": [
+      {
+        "productId": "product-d2a1afb1a3c39970462a",
+        "variantId": "variant-689b3a55c1002b35a610",
+        "name": "Morning Field Sencha · Refill pouch / 50 g",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Refill pouch / 50 g matches the named product/options.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "Refill pouch / 50 g has no option-bound price on the inspected page.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to Refill pouch / 50 g states quick take; the inspected product page leaves it missing.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": true
+      },
+      {
+        "productId": "product-d2a1afb1a3c39970462a",
+        "variantId": "variant-45f4f03c02a9715ed565",
+        "name": "Morning Field Sencha · Refill pouch / 100 g",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Refill pouch / 100 g matches the named product/options.",
+            "evidenceIds": [
+              "display-4"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "Refill pouch / 100 g has no option-bound price on the inspected page.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to Refill pouch / 100 g states quick take; the inspected product page leaves it missing.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": true
+      },
+      {
+        "productId": "product-d2a1afb1a3c39970462a",
+        "variantId": "variant-5ae581b7540c18226a6e",
+        "name": "Morning Field Sencha · Refill pouch / 250 g",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Refill pouch / 250 g matches the named product/options.",
+            "evidenceIds": [
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "Refill pouch / 250 g has no option-bound price on the inspected page.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to Refill pouch / 250 g states quick take; the inspected product page leaves it missing.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-d2a1afb1a3c39970462a"
+    ],
+    "selectedVariantIds": [
+      "variant-689b3a55c1002b35a610",
+      "variant-45f4f03c02a9715ed565",
+      "variant-5ae581b7540c18226a6e"
+    ],
+    "evidenceIds": [
+      "display-3",
+      "display-4",
+      "display-5"
+    ],
+    "remainingUncertainty": [
+      "Unanswered: Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch",
+      "Public display observations do not establish actual internal sellable stock or independently verified measurements."
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-missing-http-127-0-0-1-54151-storefront-lab-kettle-and-leaf-morning-field-sencha-exact-price",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "exact price was not established for Morning Field Sencha",
+      "rootCauseKey": "missing:http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha:exact_price",
+      "pageUrls": [
+        "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/morning-field-sencha/"
+      ],
+      "productIds": [
+        "product-d2a1afb1a3c39970462a"
+      ],
+      "variantIds": [
+        "variant-0774c2c34e5663ec9def",
+        "variant-689b3a55c1002b35a610",
+        "variant-45f4f03c02a9715ed565",
+        "variant-5ae581b7540c18226a6e"
+      ],
+      "objective": "Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch?",
+      "observedBehavior": "The selected variant visibly displays CA$16.00; the exact numeric format or price scope remains unresolved.",
+      "evidenceIds": [
+        "display-2",
+        "display-3",
+        "display-4",
+        "display-5"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact exact price for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed exact price for Tin / 50 g.",
+        "Current merchant-confirmed exact price for Refill pouch / 50 g.",
+        "Current merchant-confirmed exact price for Refill pouch / 100 g.",
+        "Current merchant-confirmed exact price for Refill pouch / 250 g."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    {
+      "id": "finding-viewport-http-127-0-0-1-54151-storefront-lab-kettle-and-leaf-harbour-chai-The-page-extends-horizontally-beyond-the-viewp",
+      "category": "mobile_interaction",
+      "classification": "usability_obstacle",
+      "title": "The inspected viewport has an observed layout obstacle",
+      "rootCauseKey": "viewport:http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai:The page extends horizontally beyond the viewport.",
+      "pageUrls": [
+        "http://127.0.0.1:54151/storefront-lab/kettle-and-leaf/harbour-chai/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch?",
+      "observedBehavior": "The page extends horizontally beyond the viewport.",
+      "evidenceIds": [
+        "display-7"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Correct the cited layout/control geometry and repeat this exact viewport journey with keyboard and touch-sized controls.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Reinspect the same page/variant at the recorded viewport and verify that the cited issue disappears without breaking desktop navigation.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    }
+  ],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 4,
+    "interactions": 7,
+    "elapsedMs": 861,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:46:49.373Z",
+  "completedAt": "2026-12-16T21:46:50.234Z",
+  "remainingUncertainty": [
+    "Unanswered: Quick one - what would 250 grams of the Morning Field sencha cost if I take it in the refill pouch",
+    "Public display observations do not establish actual internal sellable stock or independently verified measurements.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

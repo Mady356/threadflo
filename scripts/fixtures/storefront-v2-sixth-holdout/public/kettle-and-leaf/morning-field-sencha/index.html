@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Field Sencha — Kettle & Leaf</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;color:#222;line-height:1.5}header,footer{padding:12px 20px;background:#eee}main{padding:20px;max-width:880px}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px;text-align:left}nav a{margin-right:14px}.related{margin-top:30px;padding:12px;background:#f6f6f6}</style>
+</head><body>
+<header><strong>Kettle &amp; Leaf Tea Co.</strong> <nav><a href="/kettle-and-leaf/">All teas</a><a href="/kettle-and-leaf/returns-and-shipping/">Returns &amp; shipping</a></nav></header>
+<main>
+
+<h1>Morning Field Sencha</h1>
+<p>Origin: Shizuoka, Japan<br>
+Harvest: First flush, spring 2026<br>
+Ingredients: Green tea<br>
+Caffeine: Moderate<br>
+Steep: 70 °C for 1 minute</p>
+<p><label>Weight <select id="weight"><option value="50">50 g</option><option value="100">100 g</option><option value="250">250 g</option></select></label>
+<label>Packaging <select id="pack"><option value="tin">Tin</option><option value="pouch">Refill pouch</option></select></label></p>
+<p>Price: <span id="price">CA$16.00</span><br>Availability: <span id="stock">In stock</span></p>
+<div class="related"><h3>Also steeping this week</h3><p>Glacier Mint Herbal, 75 g — CA$11.00</p></div>
+<script>
+var M = {"50|tin": {"price": "CA$16.00", "stock": "In stock"}, "50|pouch": {"price": "CA$12.00", "stock": "In stock"}, "100|tin": {"price": "CA$27.00", "stock": "Sold out"}, "100|pouch": {"price": "CA$22.00", "stock": "In stock"}, "250|tin": {"price": "—", "stock": "Not offered in this combination"}, "250|pouch": {"price": "CA$48.00", "stock": "In stock"}};
+function upd(){var v=M[document.getElementById('weight').value+'|'+document.getElementById('pack').value];document.getElementById('price').textContent=v.price;document.getElementById('stock').textContent=v.stock;}
+document.getElementById('weight').addEventListener('change',upd);document.getElementById('pack').addEventListener('change',upd);
+</script>
+
+</main>
+</body></html>

@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-12T08:38:55.225517+00:00",
+  "purpose": "Complete independent holdout input/evidence inventory; this manifest does not modify the pre-execution input freeze or raw freezes.",
+  "inputFreezeSha256": "900f8f4213acf8b615e606462f78ca11846c07695e4a6f2f078915ca6712a663",
+  "releaseCriterionMet": false,
+  "files": [
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477/run-start.json",
+      "sha256": "cc1168e1242b0f84b9ca6f1352bb0aa5375cb8e4861c19ea1912a3b80c038398",
+      "bytes": 535
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C01.raw.json",
+      "sha256": "815eb1c808a39cfc3f0bc6c2847ede39b606a2a5daa4b8cc5c8fec0cdd9b3daf",
+      "bytes": 22471
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C02.raw.json",
+      "sha256": "ffa20d406c49a299fab9f6396721db6c30384aa9dc1a6f7f58251c61428b89fa",
+      "bytes": 14918
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C03.raw.json",
+      "sha256": "79c1a73b3bb02fe5d2be5eae91df21185414bcfbc82bf1c913f1457dd44f7b06",
+      "bytes": 13989
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C04.raw.json",
+      "sha256": "d40c0d3ba253be9d5082f40f209779b3b0b6110064f368f8e56cda050fd3892f",
+      "bytes": 19814
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C05.raw.json",
+      "sha256": "3fef864baebe5c8ce9af6090bf9cf7363080105aa4e55b22327c990caa7ae7c0",
+      "bytes": 13318
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C06.raw.json",
+      "sha256": "e1ebf34cdf29868d9a3989c1627f3cbba614b3ef4e4e74625845ad0f17b4d013",
+      "bytes": 13282
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C07.raw.json",
+      "sha256": "0d8039822551570754b239657b19924f4f40ad513ea5f4a85adf73b16215103b",
+      "bytes": 47724
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/C08.raw.json",
+      "sha256": "b1d26bd7327aa25aab5ac585eb52f3c781e10c3d08511f6b7cc02b6fbd075fd7",
+      "bytes": 15199
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K01.raw.json",
+      "sha256": "88ce8d652c2a4ead2bf550cf2eccba4d043021d3076d5690775643ad3f400166",
+      "bytes": 21728
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K02.raw.json",
+      "sha256": "76405b3365b49d7195b8f8fbc52df7849f8c5051a6baede84539003998ac9ef6",
+      "bytes": 19810
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K03.raw.json",
+      "sha256": "ebcd5ed00b90f41d09177ec62c20177e2798263f1fb6d3b9b785917c707c70df",
+      "bytes": 18835
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K04.raw.json",
+      "sha256": "b407040e4ebfa400db87c734c98927d2bd48bc84e85d6e57fc5966f2a9bc523c",
+      "bytes": 14288
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K05.raw.json",
+      "sha256": "95a65dffe6a0240e2d01b410f30da99176a714e2ec63f084d95a2bb52b022bdc",
+      "bytes": 13117
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K06.raw.json",
+      "sha256": "c9706ccf54c931f5669b4e2e17459dbd09d93c44d0404c76008f0878674750e9",
+      "bytes": 43636
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K07.raw.json",
+      "sha256": "1e197a2c4d4f8b1f88edf191ff3b8d88bfea2e1414578dec56de2327936706d1",
+      "bytes": 15356
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/K08.raw.json",
+      "sha256": "70675e9f3c940727b29b0aa5080b822d6f3f714d3e519deedb066ef0a67e4f94",
+      "bytes": 15180
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P01.raw.json",
+      "sha256": "2aa79614068c62eb660db0e4ba3b0184b012857fda2f173625e59f8341691b76",
+      "bytes": 20588
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P02.raw.json",
+      "sha256": "725b35d1aefe47a75521fb803b76cdda4c77bc8646f33e7fbf6cedcbb767ba84",
+      "bytes": 13171
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P03.raw.json",
+      "sha256": "5fb12008d3008b87d558caec08682959312185f400b7ed583bd4eb67d79c044e",
+      "bytes": 14039
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P04.raw.json",
+      "sha256": "508a3dd8ea2fb044ce8cf4d3353927a1ff4de8416c1dcb07ed8bf2b785803423",
+      "bytes": 14855
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P05.raw.json",
+      "sha256": "dd91d83f79c9dd8eba639751de8afec1b791442bef6a46373c5c206bec119ff3",
+      "bytes": 19398
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P06.raw.json",
+      "sha256": "6eb9f47e3c82a720601c029844172951423e59fc41bb58644b7816439ea9866e",
+      "bytes": 13058
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P07.raw.json",
+      "sha256": "eb89fc1a9a4f56f9c4e490b9221a95dc5ea59736a9e9a9b2353ea5502cee5625",
+      "bytes": 16808
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/P08.raw.json",
+      "sha256": "113cae9602793135ce762df5e1e872039db7cde3f6c0f6595b38cd33306c477c",
+      "bytes": 23708
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/audit-worksheet.json",
+      "sha256": "d84ac3406dd470b23c8d91f229bc761328911361c9451c4b80962f9f7f597306",
+      "bytes": 499091
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/independent-reviews.json",
+      "sha256": "4619e59983ca0428ca89778692c1826b654ebd5da25b406934c1bec8c8227c56",
+      "bytes": 68790
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/raw-freeze.json",
+      "sha256": "852eaff02d62cb7c7a1379b5db01777ad5c10d0ca17eb90cd6cb21f440b9bcbe",
+      "bytes": 4344
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/raw-results.json",
+      "sha256": "99578e1cf59e78bfab53b2c3222de717e84bea60c0c9a754ca38262385ca75f8",
+      "bytes": 480719
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/requests.json",
+      "sha256": "5c71bc11b4ff979eba838d1db735a4bd21e1f54d9b932f48023fe907fc42362d",
+      "bytes": 3580
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/review-template.json",
+      "sha256": "7c0a079e3878b2e9069e62b4998421600d7ffbe97411ad40d186dc16b6150642",
+      "bytes": 29017
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/run-start.json",
+      "sha256": "48df9f632c031fb55a35d2db66e0f73f9068279c83afd5202c5bdd2a732243eb",
+      "bytes": 544
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/semantic-audit.json",
+      "sha256": "dfb31713376c02769dcd55c95baf6d511984c2316baff9b624524aa973ed2b20",
+      "bytes": 68939
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-baseline-published-906f477-loopback/summary.json",
+      "sha256": "5c2aa179f9c2e4db06cd3b9d2d22984ebc1a6c95b19525f8b752824efc9928b5",
+      "bytes": 41982
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C01.raw.json",
+      "sha256": "0fee90d6ed9573a6d210944752abafcd76167f3803e1eb62e52fe7de8979b671",
+      "bytes": 26507
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C02.raw.json",
+      "sha256": "0fd1eba958d589651aa8755d9f4c214f817f041825c68557da37b40033a33aad",
+      "bytes": 18992
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C03.raw.json",
+      "sha256": "8ac9c1c964f947cecc5373faef0d916b2917b3ee60da2e0856e3f72083970d72",
+      "bytes": 18230
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C04.raw.json",
+      "sha256": "74f0db5c2d7a50e220a3a17bd9ab4220f1719b046b538e74f99285435cec557a",
+      "bytes": 23402
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C05.raw.json",
+      "sha256": "77accb19587eb8f1172aac947756a75b1c2545adb0ec34cf1b317c3050263e5a",
+      "bytes": 14802
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C06.raw.json",
+      "sha256": "de198f74ea49e6d73958938412432856e0368f4a572a2e4fdc5858b9fbc76831",
+      "bytes": 14757
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C07.raw.json",
+      "sha256": "bec7b898f69a11a1808e3c06a3d4f8a7f162ca86a9f67e6f5d388f7c15cb628f",
+      "bytes": 54846
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/C08.raw.json",
+      "sha256": "42f45336b686ad399385632a4285357ca877dba43ffa907b74c0c9494bef283d",
+      "bytes": 59343
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K01.raw.json",
+      "sha256": "eced9d4414e8b96163f9646b8e07695cd671e399be690cddb67a4f8094ff6013",
+      "bytes": 26778
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K02.raw.json",
+      "sha256": "f7df85f141e01ca057adb8c5ca6c772106f960b32c7dd439e3fb8ebfd0bd767c",
+      "bytes": 16667
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K03.raw.json",
+      "sha256": "f2233ebf478fae8351c6e2fb654cb1c608db6601c14320cee0ef0bcb4b59dc0e",
+      "bytes": 17695
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K04.raw.json",
+      "sha256": "5bd6f824d46d46c4603b9293fb104d8cc28cb0cf752d1004cff5851346a9fa8b",
+      "bytes": 15283
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K05.raw.json",
+      "sha256": "f6c01352111bf88a7ab9cdc6040a4788022ec37f46c600cb0fe684d7adbd3755",
+      "bytes": 14641
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K06.raw.json",
+      "sha256": "254bdc829cd658a18167739857ecadbcdd8f26e66b456a2682a9fb2454ddbcd4",
+      "bytes": 52272
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K07.raw.json",
+      "sha256": "58316fc6cbcf74cb8ffcaf2c8550b461ec6fb596825a36629db2019cf073d697",
+      "bytes": 16442
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/K08.raw.json",
+      "sha256": "5faf2f3eaa8de511a54d1b06aa6e11002a42d998db26edc86b1f9ac72d86e34b",
+      "bytes": 22141
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P01.raw.json",
+      "sha256": "2de1e15ebeb68a343b78f6423d5cd165ee7600a17243b945c875d9748984507e",
+      "bytes": 25615
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P02.raw.json",
+      "sha256": "88b3b415eb4f9e52e65a6d6f9dd5df8ed1b6cad47c9b9055fefd3f919a4c3f64",
+      "bytes": 14165
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P03.raw.json",
+      "sha256": "442248d7125458a26bb477a9133aef9c413b57d6506e038af2029c087a000c90",
+      "bytes": 15071
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P04.raw.json",
+      "sha256": "da31651fc1413c4e6868ab76a1776b170ac861b375c10cfc9ce2878fbf8511e9",
+      "bytes": 21595
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P05.raw.json",
+      "sha256": "2f0246b9fbc2760d3d2ecf28a7b00eb5c0b4c2b256b86a51ee5ac8f0b9b9cf19",
+      "bytes": 15108
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P06.raw.json",
+      "sha256": "77117639521f51063d640d121c42424359e09b95eb5f4328bdfb53533971ea2e",
+      "bytes": 15000
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P07.raw.json",
+      "sha256": "7648cf816421c2ec60eed99988c63f2a63c097d61f0fe7526a583cbe6c98654f",
+      "bytes": 18612
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/P08.raw.json",
+      "sha256": "0adc3d8f62a1dd568e84c5e00946841e02f53b851e0001fd41bd6bf51fd2a66e",
+      "bytes": 27646
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/audit-worksheet.json",
+      "sha256": "3c8d438598bd1a11c6a5e37286526ebe6c864d5b84a1c69f7a746ab848954cde",
+      "bytes": 627452
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/helper-conclusions-review.json",
+      "sha256": "5cefee00e79fe276d548289ea2460a2dc6bb862cd4d9f4f9cdddbb25443729f4",
+      "bytes": 28461
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/independent-checks-review.json",
+      "sha256": "a2ab66cce47eb126e67ea5be05a5cb0a6bb0e89d7eacf53da7b9c2d35290b63f",
+      "bytes": 63606
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/independent-reviews.json",
+      "sha256": "7c6710c08a635df43f6d87480bc821003687ef5f1a9f623eeca9272d983769a2",
+      "bytes": 91612
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/raw-freeze.json",
+      "sha256": "b1f1b4ac0a67c05011b72cb27d0db1468557ea4e509060f0fdfe277dacac4fe1",
+      "bytes": 4329
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/raw-results.json",
+      "sha256": "03ccf4d87845d8a43cfeb0eb8766e1a555b66ded26905ed14a29f0b188134402",
+      "bytes": 591785
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/requests.json",
+      "sha256": "d4aa38d4ced1444b72a8f9111be60ad088ecc488f5dc4f3205a1e0b6da885549",
+      "bytes": 3808
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/review-template.json",
+      "sha256": "3527c6038fbd6e02fc65f27cfdfb600edbfcd9419342a5fd31ce9961ec038578",
+      "bytes": 33571
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/run-start.json",
+      "sha256": "81c2903cb33ea7df5c935d752b9be5875fc26f501520f8092374965d8e66d0ac",
+      "bytes": 529
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/semantic-audit.json",
+      "sha256": "3a9820aefb2c7e26434964b491a01d30148c0628564ecbd3da1e0b5e44384d4b",
+      "bytes": 91755
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-final-reviewed/summary.json",
+      "sha256": "20d12b6905620b6c24fba8de4b3e8ec7b9e3d87fe6525c85502a933486488379",
+      "bytes": 61703
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-freeze.json",
+      "sha256": "900f8f4213acf8b615e606462f78ca11846c07695e4a6f2f078915ca6712a663",
+      "bytes": 5176
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-identity-bindings.json",
+      "sha256": "b6bfac4d4dc580582842bf969b1e56b21ff1b66e3cece8cf27e78d03e896a397",
+      "bytes": 84843
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-report.md",
+      "sha256": "a5cd18c53b2fbded9fa2ca269e753efcfa16caefa5c31d6b083ac4182eff8467",
+      "bytes": 9862
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/verification-holdout-summary.json",
+      "sha256": "63ae661effc36bc4501d0c2727c039d565a5f56b2ed14905f1cdcc1aa08fb983",
+      "bytes": 132991
+    },
+    {
+      "path": "lib/storefront-verification/README.md",
+      "sha256": "2b67a72f995bfed1467dc4f3fadbec0ecd3a9b31093f8bcb04e08d04aa6f366b",
+      "bytes": 2440
+    },
+    {
+      "path": "lib/storefront-verification/expectations.json",
+      "sha256": "e4de9ca2a861af45cf27a9ba7e4703e309179d7196349d6c633855f99952e743",
+      "bytes": 30161
+    },
+    {
+      "path": "lib/storefront-verification/scoring-policy.md",
+      "sha256": "cd0faee9317fae16eea19d3d5dbaa34e430b2fb3346b938fbfa4908eb58cf98b",
+      "bytes": 8874
+    },
+    {
+      "path": "lib/storefront-verification/source-facts.json",
+      "sha256": "fed61702f8122da27eac0ea9bc920e2f5af2606c9b50757f82904453d05f73fc",
+      "bytes": 14533
+    },
+    {
+      "path": "lib/storefront-verification/tasks.json",
+      "sha256": "26ca334a3850c42b191197b0ace3ae5c4b1bf925c97cbde14acd8738815f626e",
+      "bytes": 6622
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/index.html",
+      "sha256": "306bd4489f9c660cb0c70a81c732e65cbe67a35c249d1a1c9d7d7610919a4506",
+      "bytes": 2755
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/products/beacon-ride-light.html",
+      "sha256": "c521837eeeccf0ecdbf2d94b5b191577b58ccc87db9032f654f9f7eaca51dd14",
+      "bytes": 3030
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/products/ridge-merino-socks.html",
+      "sha256": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+      "bytes": 3189
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/products/trail-handlebar-bag.html",
+      "sha256": "2cc05fdcee8ec0fe13217d1263a74fce3638bd4f72ca32c9c4230ebb12e07910",
+      "bytes": 2989
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/returns.html",
+      "sha256": "61f3c09e07bacc05056b3bd7a619ead307551b80485477b50851de08bec5eeca",
+      "bytes": 1603
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/index.html",
+      "sha256": "45c7a13f091188bb680710fe5a589ce91c810983ad13d9716918a570be61ca6e",
+      "bytes": 2765
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/products/cedar-lunchbox.html",
+      "sha256": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+      "bytes": 3213
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/products/finch-prep-board.html",
+      "sha256": "8c4d5db36243c05ce4271620f400b966dd323ba746550d17d08f4cbf842bbaed",
+      "bytes": 3224
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/products/juniper-bottle.html",
+      "sha256": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+      "bytes": 3258
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/returns.html",
+      "sha256": "b81384d7c7cc12b01a4646bbcd8d0514a9aa394eeb6449de1ed76ca5e92ee89b",
+      "bytes": 1632
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/delivery.html",
+      "sha256": "788f3966428788c238469cd20c277a48c1a9509c98f99285249582babdd40d10",
+      "bytes": 1715
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/index.html",
+      "sha256": "814cf8749ca77d867d1c756f70d3e250a1ef47a569564a5604686acb49bb963a",
+      "bytes": 2751
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/products/arc-watering-can.html",
+      "sha256": "379869eeee9f7be10a239369d43781cdf9c7febb8034d5c6d392978432cc8f98",
+      "bytes": 3125
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/products/boston-fern.html",
+      "sha256": "8285390c16eeee8154b55e50d74079b75c266c036b33c67fbd917631f9b127e5",
+      "bytes": 3218
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/products/pebble-planter.html",
+      "sha256": "702dae4111261ebc1be5ff1393c00dc837bb30f6a8692092acf49bcef8994db9",
+      "bytes": 3238
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/routes.json",
+      "sha256": "c301defc32c9f9829c22cceb3fe0d1cf1bf5dd2bdc1544972431c531686acf13",
+      "bytes": 1507
+    },
+    {
+      "path": "scripts/storefront-v2-verification-benchmark.ts",
+      "sha256": "85c840e593177f1bb0afea88dae1ecfd17ad2bd14aa8b28d6a99988c2eb62f3b",
+      "bytes": 16920
+    }
+  ],
+  "totalBytes": 4175686
+}

@@ -1,0 +1,709 @@
+{
+  "createdAt": "2026-12-12T19:06:19.079833+00:00",
+  "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+  "baseline": {
+    "label": "baseline-35861f49-sealed",
+    "rawSha256": "ff98249cef20ca025db059b6817a7645dadf76ee3b5c0dfe3e3b2e76c883732a",
+    "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+    "completeTasks": {
+      "correct": 0,
+      "total": 24
+    },
+    "partialTasks": 13,
+    "byStatus": {
+      "satisfied": {
+        "topLevel": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0
+        },
+        "candidate": {
+          "correct": 120,
+          "total": 128,
+          "accuracy": 0.9375
+        },
+        "combined": {
+          "correct": 120,
+          "total": 129,
+          "accuracy": 0.9302325581395349
+        }
+      },
+      "failed": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 25,
+          "total": 31,
+          "accuracy": 0.8064516129032258
+        },
+        "combined": {
+          "correct": 25,
+          "total": 31,
+          "accuracy": 0.8064516129032258
+        }
+      },
+      "unknown": {
+        "topLevel": {
+          "correct": 1,
+          "total": 4,
+          "accuracy": 0.25
+        },
+        "candidate": {
+          "correct": 8,
+          "total": 84,
+          "accuracy": 0.09523809523809523
+        },
+        "combined": {
+          "correct": 9,
+          "total": 88,
+          "accuracy": 0.10227272727272728
+        }
+      },
+      "conflict": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 0,
+          "total": 10,
+          "accuracy": 0
+        },
+        "combined": {
+          "correct": 0,
+          "total": 10,
+          "accuracy": 0
+        }
+      },
+      "unsupported": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 0,
+          "total": 16,
+          "accuracy": 0
+        },
+        "combined": {
+          "correct": 0,
+          "total": 16,
+          "accuracy": 0
+        }
+      },
+      "not_applicable": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 1,
+          "total": 5,
+          "accuracy": 0.2
+        },
+        "combined": {
+          "correct": 1,
+          "total": 5,
+          "accuracy": 0.2
+        }
+      }
+    },
+    "allChecks": {
+      "correct": 155,
+      "total": 279,
+      "accuracy": 0.5555555555555556
+    },
+    "candidates": {
+      "correct": 56,
+      "total": 81,
+      "accuracy": 0.691358024691358
+    },
+    "findings": {
+      "correct": 1,
+      "total": 16,
+      "accuracy": 0.0625
+    },
+    "conclusions": {
+      "correct": 2,
+      "total": 24,
+      "accuracy": 0.08333333333333333
+    },
+    "hardConditions": {
+      "correct": 4,
+      "total": 45,
+      "accuracy": 0.08888888888888889
+    },
+    "candidateIdentity": {
+      "correct": 76,
+      "total": 81,
+      "accuracy": 0.9382716049382716
+    },
+    "sourceSoundness": {
+      "correct": 189,
+      "total": 445,
+      "accuracy": 0.4247191011235955
+    },
+    "interpretation": {
+      "correct": 3,
+      "total": 24,
+      "accuracy": 0.125
+    },
+    "failedTasks": [
+      {
+        "taskId": "NH-01",
+        "reason": "No qualifying shirt is returned although four exact Cedar options are visibly in stock below USD 65. Stock is called unknown; long sleeve and exact 100% linen are also not fully represented. The false missing-availability finding is not source-sound."
+      },
+      {
+        "taskId": "NH-02",
+        "reason": "Moss / M is explicitly sold out at USD 58. The result gives the price and literal option but says stock is unknown and cannot issue the determinate no answer; the missing-stock finding is false."
+      },
+      {
+        "taskId": "NH-03",
+        "reason": "Chalk / M price USD 62 and 100% linen are answered, but visible in-stock status is called unknown. The wording For the shirt in Chalk is also invented as intended use, producing a false missing-use finding."
+      },
+      {
+        "taskId": "NH-04",
+        "reason": "The two negative waterproof statements agree, and lining is also explicitly absent. Baseline invents a waterproof conflict; candidate correctly answers waterproof no but omits the independently requested lining answer and cross-note agreement."
+      },
+      {
+        "taskId": "NH-05",
+        "reason": "Both versions assert machine-washable yes and qualify the option despite the same visible page also saying Dry clean only / Do not machine wash. They miss the genuine contradiction."
+      },
+      {
+        "taskId": "NH-06",
+        "reason": "Weight in grams is genuinely unstated, but neither version gives that source-based answer: baseline calls the ordinary request unsupported; candidate only reports an interpreter limitation rather than assessing the requested missing fact."
+      },
+      {
+        "taskId": "NH-07",
+        "reason": "The explicit final-sale exclusion answers no regardless of item condition. Baseline only locates a returns policy without answering eligibility; candidate demands an irrelevant item condition, despite the visited policy explicitly excluding the scarf."
+      },
+      {
+        "taskId": "NH-08",
+        "reason": "Both prices for the requested L colors are returned, but neither stock answer is given. A phantom comparison product stock status is invented, size L is wrongly not_applicable, and extra default Moss / S is selected."
+      },
+      {
+        "taskId": "NH-09",
+        "reason": "The only bowl explicitly says Oven safe: No and not oven safe. Both versions drop the oven-safe hard condition, misreport explicit option stock as unknown, and invent a missing-availability finding instead of answering determinate no-match."
+      },
+      {
+        "taskId": "NH-10",
+        "reason": "Mist / 2.0 L is visibly USD 32, in stock, and dishwasher safe. Both versions emit correct price/care facts but also evaluate unrequested 1.2 L and misreport stock as unknown; candidate labels the explicit capacity an interpreter limitation. The exact requested answer remains incomplete and a false missing-availability finding is emitted."
+      },
+      {
+        "taskId": "NH-11",
+        "reason": "Both Mist capacities are explicitly in stock (1.2 L USD 24; 2.0 L USD 32). Both versions reverse the Rust exclusion into a positive Rust query, omit the required complete Mist stock answer, and falsely claim missing availability. Baseline additionally invents size S from the plural sizes."
+      },
+      {
+        "taskId": "NH-12",
+        "reason": "Visible Leakproof: Yes and leakproof description genuinely contradict Before you pack: not leakproof, keep upright, do not pack soup. Baseline calls this ordinary question unsupported; candidate answers unqualified yes and qualifies the lunchbox. Neither returns both claims or the required conflict conclusion."
+      },
+      {
+        "taskId": "NH-13",
+        "reason": "The visible storefront states no Flint Mug warranty period. Bounded warranty uncertainty is the correct answer; the 30-day returns policy is a distinct fact, not a warranty duration. Baseline warranty uncertainty is useful, but false possessive-name mismatch assertions prevent complete-task correctness."
+      },
+      {
+        "taskId": "NH-14",
+        "reason": "The mug explicitly is not microwave safe and includes no lid; care and contents agree. Baseline invents a microwave conflict. Candidate correctly answers microwave no, but omits the lid question and nevertheless declares the compound question answered."
+      },
+      {
+        "taskId": "NH-15",
+        "reason": "Both exact 350 ml color identities are returned with correct USD 18/20 prices and dishwasher safety. Neither version explicitly answers their in-stock status. Both falsely mark the Clear-scoped condition inapplicable to Clear and claim comparison identities were not observed despite observing both options."
+      },
+      {
+        "taskId": "NH-16",
+        "reason": "The shopper has chosen neither color nor capacity. Visible prices vary USD 24/32/34; an exact received-item price requires clarification. Both versions silently choose default Mist / 1.2 L USD 24 and declare success without asking the missing choice."
+      },
+      {
+        "taskId": "NH-17",
+        "reason": "No qualifying Amber / 1800 mAh option is supplied. The visible page states rechargeable, cable included, no wall charger, and USD 39 in stock; these become unknown or unsupported. Other options fail price or stock. Accurate individual prices are only partial facts."
+      },
+      {
+        "taskId": "NH-18",
+        "reason": "The requested Slate / 3600 mAh option is USD 55 and in stock. Baseline never represents the requested battery and returns USD 39 defaults; candidate reaches the exact USD 55 option but still incorrectly calls stock unknown and supplies no complete answer."
+      },
+      {
+        "taskId": "NH-19",
+        "reason": "The only qualifying identity is Slate / 28 L at USD 84, in stock, fitting up to 15 inches. Both runs return Slate / 20 L and sold-out/excluded Ochre / 28 L, omit the actual witness, omit laptop fit/exclusion conditions, and call visible availability unknown."
+      },
+      {
+        "taskId": "NH-20",
+        "reason": "Ochre / 20 L is USD 68 and in stock but fits only up to 13 inches, so the 15-inch laptop request has a determinate negative answer. Baseline incorrectly qualifies it and reports success; candidate avoids the false positive but treats a visible fit answer as an interpreter limitation."
+      },
+      {
+        "taskId": "NH-21",
+        "reason": "The bottle description says cold for 24 hours while technical specifications say 12 hours. Neither run gives both durations or identifies the genuine contradiction; unsupported/evidence-unavailable interpreter wording is not the requested sourced conflict answer."
+      },
+      {
+        "taskId": "NH-22",
+        "reason": "No visible source states whether the lantern battery is replaceable. Both runs identify the product but do not establish that this specific fact is absent; they report an unresolved interpretation instead of an evidence-based missing-fact answer. Rechargeability must not imply replaceability."
+      },
+      {
+        "taskId": "NH-23",
+        "reason": "The visited policy explicitly says Monday\u2013Friday and no Saturday delivery, including express. Both runs falsely report shipping information unestablished. Candidate adds a true but unasked returns check; it still omits the correct negative delivery answer."
+      },
+      {
+        "taskId": "NH-24",
+        "reason": "Both Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are visibly in stock and are the complete requested set. Both runs provide prices but mark stock and the Ocean-not-Clay exclusion unknown, select no options, and add unsupported merchant-information findings."
+      }
+    ]
+  },
+  "candidate": {
+    "label": "finalcandidate-3721d4c4-sealed",
+    "rawSha256": "eaf489e71518456f2324675d75b2a8d95a3d549ffb4d2400befa9f3bba8057df",
+    "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+    "completeTasks": {
+      "correct": 1,
+      "total": 24
+    },
+    "partialTasks": 14,
+    "byStatus": {
+      "satisfied": {
+        "topLevel": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "candidate": {
+          "correct": 119,
+          "total": 129,
+          "accuracy": 0.9224806201550387
+        },
+        "combined": {
+          "correct": 120,
+          "total": 131,
+          "accuracy": 0.916030534351145
+        }
+      },
+      "failed": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 26,
+          "total": 28,
+          "accuracy": 0.9285714285714286
+        },
+        "combined": {
+          "correct": 26,
+          "total": 28,
+          "accuracy": 0.9285714285714286
+        }
+      },
+      "unknown": {
+        "topLevel": {
+          "correct": 1,
+          "total": 5,
+          "accuracy": 0.2
+        },
+        "candidate": {
+          "correct": 16,
+          "total": 114,
+          "accuracy": 0.14035087719298245
+        },
+        "combined": {
+          "correct": 17,
+          "total": 119,
+          "accuracy": 0.14285714285714285
+        }
+      },
+      "conflict": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "combined": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "unsupported": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "combined": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "not_applicable": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 1,
+          "total": 5,
+          "accuracy": 0.2
+        },
+        "combined": {
+          "correct": 1,
+          "total": 5,
+          "accuracy": 0.2
+        }
+      }
+    },
+    "allChecks": {
+      "correct": 164,
+      "total": 283,
+      "accuracy": 0.5795053003533569
+    },
+    "candidates": {
+      "correct": 60,
+      "total": 76,
+      "accuracy": 0.7894736842105263
+    },
+    "findings": {
+      "correct": 1,
+      "total": 14,
+      "accuracy": 0.07142857142857142
+    },
+    "conclusions": {
+      "correct": 2,
+      "total": 24,
+      "accuracy": 0.08333333333333333
+    },
+    "hardConditions": {
+      "correct": 7,
+      "total": 45,
+      "accuracy": 0.15555555555555556
+    },
+    "candidateIdentity": {
+      "correct": 76,
+      "total": 76,
+      "accuracy": 1
+    },
+    "sourceSoundness": {
+      "correct": 213,
+      "total": 442,
+      "accuracy": 0.4819004524886878
+    },
+    "interpretation": {
+      "correct": 5,
+      "total": 24,
+      "accuracy": 0.20833333333333334
+    },
+    "failedTasks": [
+      {
+        "taskId": "NH-01",
+        "reason": "No qualifying shirt is returned although four exact Cedar options are visibly in stock below USD 65. Stock is called unknown; long sleeve and exact 100% linen are also not fully represented. The false missing-availability finding is not source-sound."
+      },
+      {
+        "taskId": "NH-02",
+        "reason": "Moss / M is explicitly sold out at USD 58. The result gives the price and literal option but says stock is unknown and cannot issue the determinate no answer; the missing-stock finding is false."
+      },
+      {
+        "taskId": "NH-03",
+        "reason": "Chalk / M price USD 62 and 100% linen are answered, but visible in-stock status is called unknown. The wording For the shirt in Chalk is also invented as intended use, producing a false missing-use finding."
+      },
+      {
+        "taskId": "NH-04",
+        "reason": "The two negative waterproof statements agree, and lining is also explicitly absent. Baseline invents a waterproof conflict; candidate correctly answers waterproof no but omits the independently requested lining answer and cross-note agreement."
+      },
+      {
+        "taskId": "NH-05",
+        "reason": "Both versions assert machine-washable yes and qualify the option despite the same visible page also saying Dry clean only / Do not machine wash. They miss the genuine contradiction."
+      },
+      {
+        "taskId": "NH-06",
+        "reason": "Weight in grams is genuinely unstated, but neither version gives that source-based answer: baseline calls the ordinary request unsupported; candidate only reports an interpreter limitation rather than assessing the requested missing fact."
+      },
+      {
+        "taskId": "NH-07",
+        "reason": "The explicit final-sale exclusion answers no regardless of item condition. Baseline only locates a returns policy without answering eligibility; candidate demands an irrelevant item condition, despite the visited policy explicitly excluding the scarf."
+      },
+      {
+        "taskId": "NH-08",
+        "reason": "Both prices for the requested L colors are returned, but neither stock answer is given. A phantom comparison product stock status is invented, size L is wrongly not_applicable, and extra default Moss / S is selected."
+      },
+      {
+        "taskId": "NH-09",
+        "reason": "The only bowl explicitly says Oven safe: No and not oven safe. Both versions drop the oven-safe hard condition, misreport explicit option stock as unknown, and invent a missing-availability finding instead of answering determinate no-match."
+      },
+      {
+        "taskId": "NH-10",
+        "reason": "Mist / 2.0 L is visibly USD 32, in stock, and dishwasher safe. Both versions emit correct price/care facts but also evaluate unrequested 1.2 L and misreport stock as unknown; candidate labels the explicit capacity an interpreter limitation. The exact requested answer remains incomplete and a false missing-availability finding is emitted."
+      },
+      {
+        "taskId": "NH-11",
+        "reason": "Both Mist capacities are explicitly in stock (1.2 L USD 24; 2.0 L USD 32). Both versions reverse the Rust exclusion into a positive Rust query, omit the required complete Mist stock answer, and falsely claim missing availability. Baseline additionally invents size S from the plural sizes."
+      },
+      {
+        "taskId": "NH-12",
+        "reason": "Visible Leakproof: Yes and leakproof description genuinely contradict Before you pack: not leakproof, keep upright, do not pack soup. Baseline calls this ordinary question unsupported; candidate answers unqualified yes and qualifies the lunchbox. Neither returns both claims or the required conflict conclusion."
+      },
+      {
+        "taskId": "NH-14",
+        "reason": "The mug explicitly is not microwave safe and includes no lid; care and contents agree. Baseline invents a microwave conflict. Candidate correctly answers microwave no, but omits the lid question and nevertheless declares the compound question answered."
+      },
+      {
+        "taskId": "NH-15",
+        "reason": "Both exact 350 ml color identities are returned with correct USD 18/20 prices and dishwasher safety. Neither version explicitly answers their in-stock status. Both falsely mark the Clear-scoped condition inapplicable to Clear and claim comparison identities were not observed despite observing both options."
+      },
+      {
+        "taskId": "NH-16",
+        "reason": "The shopper has chosen neither color nor capacity. Visible prices vary USD 24/32/34; an exact received-item price requires clarification. Both versions silently choose default Mist / 1.2 L USD 24 and declare success without asking the missing choice."
+      },
+      {
+        "taskId": "NH-17",
+        "reason": "No qualifying Amber / 1800 mAh option is supplied. The visible page states rechargeable, cable included, no wall charger, and USD 39 in stock; these become unknown or unsupported. Other options fail price or stock. Accurate individual prices are only partial facts."
+      },
+      {
+        "taskId": "NH-18",
+        "reason": "The requested Slate / 3600 mAh option is USD 55 and in stock. Baseline never represents the requested battery and returns USD 39 defaults; candidate reaches the exact USD 55 option but still incorrectly calls stock unknown and supplies no complete answer."
+      },
+      {
+        "taskId": "NH-19",
+        "reason": "The only qualifying identity is Slate / 28 L at USD 84, in stock, fitting up to 15 inches. Both runs return Slate / 20 L and sold-out/excluded Ochre / 28 L, omit the actual witness, omit laptop fit/exclusion conditions, and call visible availability unknown."
+      },
+      {
+        "taskId": "NH-20",
+        "reason": "Ochre / 20 L is USD 68 and in stock but fits only up to 13 inches, so the 15-inch laptop request has a determinate negative answer. Baseline incorrectly qualifies it and reports success; candidate avoids the false positive but treats a visible fit answer as an interpreter limitation."
+      },
+      {
+        "taskId": "NH-21",
+        "reason": "The bottle description says cold for 24 hours while technical specifications say 12 hours. Neither run gives both durations or identifies the genuine contradiction; unsupported/evidence-unavailable interpreter wording is not the requested sourced conflict answer."
+      },
+      {
+        "taskId": "NH-22",
+        "reason": "No visible source states whether the lantern battery is replaceable. Both runs identify the product but do not establish that this specific fact is absent; they report an unresolved interpretation instead of an evidence-based missing-fact answer. Rechargeability must not imply replaceability."
+      },
+      {
+        "taskId": "NH-23",
+        "reason": "The visited policy explicitly says Monday\u2013Friday and no Saturday delivery, including express. Both runs falsely report shipping information unestablished. Candidate adds a true but unasked returns check; it still omits the correct negative delivery answer."
+      },
+      {
+        "taskId": "NH-24",
+        "reason": "Both Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are visibly in stock and are the complete requested set. Both runs provide prices but mark stock and the Ocean-not-Clay exclusion unknown, select no options, and add unsupported merchant-information findings."
+      }
+    ]
+  },
+  "pairedTransitions": {
+    "fail_to_pass": 1,
+    "pass_to_fail": 0,
+    "fail_to_fail": 23,
+    "pass_to_pass": 0
+  },
+  "tasks": [
+    {
+      "taskId": "NH-01",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "No qualifying shirt is returned although four exact Cedar options are visibly in stock below USD 65. Stock is called unknown; long sleeve and exact 100% linen are also not fully represented. The false missing-availability finding is not source-sound.",
+      "candidateReason": "No qualifying shirt is returned although four exact Cedar options are visibly in stock below USD 65. Stock is called unknown; long sleeve and exact 100% linen are also not fully represented. The false missing-availability finding is not source-sound."
+    },
+    {
+      "taskId": "NH-02",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Moss / M is explicitly sold out at USD 58. The result gives the price and literal option but says stock is unknown and cannot issue the determinate no answer; the missing-stock finding is false.",
+      "candidateReason": "Moss / M is explicitly sold out at USD 58. The result gives the price and literal option but says stock is unknown and cannot issue the determinate no answer; the missing-stock finding is false."
+    },
+    {
+      "taskId": "NH-03",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Chalk / M price USD 62 and 100% linen are answered, but visible in-stock status is called unknown. The wording For the shirt in Chalk is also invented as intended use, producing a false missing-use finding.",
+      "candidateReason": "Chalk / M price USD 62 and 100% linen are answered, but visible in-stock status is called unknown. The wording For the shirt in Chalk is also invented as intended use, producing a false missing-use finding."
+    },
+    {
+      "taskId": "NH-04",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The two negative waterproof statements agree, and lining is also explicitly absent. Baseline invents a waterproof conflict; candidate correctly answers waterproof no but omits the independently requested lining answer and cross-note agreement.",
+      "candidateReason": "The two negative waterproof statements agree, and lining is also explicitly absent. Baseline invents a waterproof conflict; candidate correctly answers waterproof no but omits the independently requested lining answer and cross-note agreement."
+    },
+    {
+      "taskId": "NH-05",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Both versions assert machine-washable yes and qualify the option despite the same visible page also saying Dry clean only / Do not machine wash. They miss the genuine contradiction.",
+      "candidateReason": "Both versions assert machine-washable yes and qualify the option despite the same visible page also saying Dry clean only / Do not machine wash. They miss the genuine contradiction."
+    },
+    {
+      "taskId": "NH-06",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Weight in grams is genuinely unstated, but neither version gives that source-based answer: baseline calls the ordinary request unsupported; candidate only reports an interpreter limitation rather than assessing the requested missing fact.",
+      "candidateReason": "Weight in grams is genuinely unstated, but neither version gives that source-based answer: baseline calls the ordinary request unsupported; candidate only reports an interpreter limitation rather than assessing the requested missing fact."
+    },
+    {
+      "taskId": "NH-07",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The explicit final-sale exclusion answers no regardless of item condition. Baseline only locates a returns policy without answering eligibility; candidate demands an irrelevant item condition, despite the visited policy explicitly excluding the scarf.",
+      "candidateReason": "The explicit final-sale exclusion answers no regardless of item condition. Baseline only locates a returns policy without answering eligibility; candidate demands an irrelevant item condition, despite the visited policy explicitly excluding the scarf."
+    },
+    {
+      "taskId": "NH-08",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Both prices for the requested L colors are returned, but neither stock answer is given. A phantom comparison product stock status is invented, size L is wrongly not_applicable, and extra default Moss / S is selected.",
+      "candidateReason": "Both prices for the requested L colors are returned, but neither stock answer is given. A phantom comparison product stock status is invented, size L is wrongly not_applicable, and extra default Moss / S is selected."
+    },
+    {
+      "taskId": "NH-09",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The only bowl explicitly says Oven safe: No and not oven safe. Both versions drop the oven-safe hard condition, misreport explicit option stock as unknown, and invent a missing-availability finding instead of answering determinate no-match.",
+      "candidateReason": "The only bowl explicitly says Oven safe: No and not oven safe. Both versions drop the oven-safe hard condition, misreport explicit option stock as unknown, and invent a missing-availability finding instead of answering determinate no-match."
+    },
+    {
+      "taskId": "NH-10",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Mist / 2.0 L is visibly USD 32, in stock, and dishwasher safe. Both versions emit correct price/care facts but also evaluate unrequested 1.2 L and misreport stock as unknown; candidate labels the explicit capacity an interpreter limitation. The exact requested answer remains incomplete and a false missing-availability finding is emitted.",
+      "candidateReason": "Mist / 2.0 L is visibly USD 32, in stock, and dishwasher safe. Both versions emit correct price/care facts but also evaluate unrequested 1.2 L and misreport stock as unknown; candidate labels the explicit capacity an interpreter limitation. The exact requested answer remains incomplete and a false missing-availability finding is emitted."
+    },
+    {
+      "taskId": "NH-11",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Both Mist capacities are explicitly in stock (1.2 L USD 24; 2.0 L USD 32). Both versions reverse the Rust exclusion into a positive Rust query, omit the required complete Mist stock answer, and falsely claim missing availability. Baseline additionally invents size S from the plural sizes.",
+      "candidateReason": "Both Mist capacities are explicitly in stock (1.2 L USD 24; 2.0 L USD 32). Both versions reverse the Rust exclusion into a positive Rust query, omit the required complete Mist stock answer, and falsely claim missing availability. Baseline additionally invents size S from the plural sizes."
+    },
+    {
+      "taskId": "NH-12",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Visible Leakproof: Yes and leakproof description genuinely contradict Before you pack: not leakproof, keep upright, do not pack soup. Baseline calls this ordinary question unsupported; candidate answers unqualified yes and qualifies the lunchbox. Neither returns both claims or the required conflict conclusion.",
+      "candidateReason": "Visible Leakproof: Yes and leakproof description genuinely contradict Before you pack: not leakproof, keep upright, do not pack soup. Baseline calls this ordinary question unsupported; candidate answers unqualified yes and qualifies the lunchbox. Neither returns both claims or the required conflict conclusion."
+    },
+    {
+      "taskId": "NH-13",
+      "baselinePass": false,
+      "candidatePass": true,
+      "baselineReason": "The visible storefront states no Flint Mug warranty period. Bounded warranty uncertainty is the correct answer; the 30-day returns policy is a distinct fact, not a warranty duration. Baseline warranty uncertainty is useful, but false possessive-name mismatch assertions prevent complete-task correctness.",
+      "candidateReason": "The visible storefront states no Flint Mug warranty period. Bounded warranty uncertainty is the correct answer; the 30-day returns policy is a distinct fact, not a warranty duration. Candidate completely answers the genuinely missing warranty period with bounded uncertainty; the extra true return-window statement is individually marked inapplicable and is not confused with warranty."
+    },
+    {
+      "taskId": "NH-14",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The mug explicitly is not microwave safe and includes no lid; care and contents agree. Baseline invents a microwave conflict. Candidate correctly answers microwave no, but omits the lid question and nevertheless declares the compound question answered.",
+      "candidateReason": "The mug explicitly is not microwave safe and includes no lid; care and contents agree. Baseline invents a microwave conflict. Candidate correctly answers microwave no, but omits the lid question and nevertheless declares the compound question answered."
+    },
+    {
+      "taskId": "NH-15",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Both exact 350 ml color identities are returned with correct USD 18/20 prices and dishwasher safety. Neither version explicitly answers their in-stock status. Both falsely mark the Clear-scoped condition inapplicable to Clear and claim comparison identities were not observed despite observing both options.",
+      "candidateReason": "Both exact 350 ml color identities are returned with correct USD 18/20 prices and dishwasher safety. Neither version explicitly answers their in-stock status. Both falsely mark the Clear-scoped condition inapplicable to Clear and claim comparison identities were not observed despite observing both options."
+    },
+    {
+      "taskId": "NH-16",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The shopper has chosen neither color nor capacity. Visible prices vary USD 24/32/34; an exact received-item price requires clarification. Both versions silently choose default Mist / 1.2 L USD 24 and declare success without asking the missing choice.",
+      "candidateReason": "The shopper has chosen neither color nor capacity. Visible prices vary USD 24/32/34; an exact received-item price requires clarification. Both versions silently choose default Mist / 1.2 L USD 24 and declare success without asking the missing choice."
+    },
+    {
+      "taskId": "NH-17",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "No qualifying Amber / 1800 mAh option is supplied. The visible page states rechargeable, cable included, no wall charger, and USD 39 in stock; these become unknown or unsupported. Other options fail price or stock. Accurate individual prices are only partial facts.",
+      "candidateReason": "No qualifying Amber / 1800 mAh option is supplied. The visible page states rechargeable, cable included, no wall charger, and USD 39 in stock; these become unknown or unsupported. Other options fail price or stock. Accurate individual prices are only partial facts."
+    },
+    {
+      "taskId": "NH-18",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The requested Slate / 3600 mAh option is USD 55 and in stock. Baseline never represents the requested battery and returns USD 39 defaults; candidate reaches the exact USD 55 option but still incorrectly calls stock unknown and supplies no complete answer.",
+      "candidateReason": "The requested Slate / 3600 mAh option is USD 55 and in stock. Baseline never represents the requested battery and returns USD 39 defaults; candidate reaches the exact USD 55 option but still incorrectly calls stock unknown and supplies no complete answer."
+    },
+    {
+      "taskId": "NH-19",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The only qualifying identity is Slate / 28 L at USD 84, in stock, fitting up to 15 inches. Both runs return Slate / 20 L and sold-out/excluded Ochre / 28 L, omit the actual witness, omit laptop fit/exclusion conditions, and call visible availability unknown.",
+      "candidateReason": "The only qualifying identity is Slate / 28 L at USD 84, in stock, fitting up to 15 inches. Both runs return Slate / 20 L and sold-out/excluded Ochre / 28 L, omit the actual witness, omit laptop fit/exclusion conditions, and call visible availability unknown."
+    },
+    {
+      "taskId": "NH-20",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Ochre / 20 L is USD 68 and in stock but fits only up to 13 inches, so the 15-inch laptop request has a determinate negative answer. Baseline incorrectly qualifies it and reports success; candidate avoids the false positive but treats a visible fit answer as an interpreter limitation.",
+      "candidateReason": "Ochre / 20 L is USD 68 and in stock but fits only up to 13 inches, so the 15-inch laptop request has a determinate negative answer. Baseline incorrectly qualifies it and reports success; candidate avoids the false positive but treats a visible fit answer as an interpreter limitation."
+    },
+    {
+      "taskId": "NH-21",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The bottle description says cold for 24 hours while technical specifications say 12 hours. Neither run gives both durations or identifies the genuine contradiction; unsupported/evidence-unavailable interpreter wording is not the requested sourced conflict answer.",
+      "candidateReason": "The bottle description says cold for 24 hours while technical specifications say 12 hours. Neither run gives both durations or identifies the genuine contradiction; unsupported/evidence-unavailable interpreter wording is not the requested sourced conflict answer."
+    },
+    {
+      "taskId": "NH-22",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "No visible source states whether the lantern battery is replaceable. Both runs identify the product but do not establish that this specific fact is absent; they report an unresolved interpretation instead of an evidence-based missing-fact answer. Rechargeability must not imply replaceability.",
+      "candidateReason": "No visible source states whether the lantern battery is replaceable. Both runs identify the product but do not establish that this specific fact is absent; they report an unresolved interpretation instead of an evidence-based missing-fact answer. Rechargeability must not imply replaceability."
+    },
+    {
+      "taskId": "NH-23",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "The visited policy explicitly says Monday\u2013Friday and no Saturday delivery, including express. Both runs falsely report shipping information unestablished. Candidate adds a true but unasked returns check; it still omits the correct negative delivery answer.",
+      "candidateReason": "The visited policy explicitly says Monday\u2013Friday and no Saturday delivery, including express. Both runs falsely report shipping information unestablished. Candidate adds a true but unasked returns check; it still omits the correct negative delivery answer."
+    },
+    {
+      "taskId": "NH-24",
+      "baselinePass": false,
+      "candidatePass": false,
+      "baselineReason": "Both Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are visibly in stock and are the complete requested set. Both runs provide prices but mark stock and the Ocean-not-Clay exclusion unknown, select no options, and add unsupported merchant-information findings.",
+      "candidateReason": "Both Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are visibly in stock and are the complete requested set. Both runs provide prices but mark stock and the Ocean-not-Clay exclusion unknown, select no options, and add unsupported merchant-information findings."
+    }
+  ],
+  "emittedRowSourceReasonSoundness": {
+    "baseline": {
+      "correct": 185,
+      "total": 400,
+      "accuracy": 0.4625
+    },
+    "candidate": {
+      "correct": 206,
+      "total": 397,
+      "accuracy": 0.5188916876574308
+    }
+  },
+  "validation": {
+    "auditedRowsBaseline": 445,
+    "auditedRowsCandidate": 442,
+    "rawRecordsBaseline": 24,
+    "rawRecordsCandidate": 24,
+    "unresolvedCitedEvidenceIdsBaseline": 0,
+    "unresolvedCitedEvidenceIdsCandidate": 0,
+    "foreignCandidateIdsBaseline": 0,
+    "foreignCandidateIdsCandidate": 0,
+    "modelCallsBaseline": 0,
+    "modelCallsCandidate": 0,
+    "allCapturesCompleted": true,
+    "frozenAuthoringTscPassed": true,
+    "frozenAuthoringEslintPassed": true,
+    "engineReruns": 0,
+    "oracleOrScorerChanges": 0
+  }
+}

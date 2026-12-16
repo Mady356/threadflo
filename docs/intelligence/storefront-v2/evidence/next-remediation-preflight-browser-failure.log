@@ -1,0 +1,32 @@
+
+> satvaseekr-os@0.1.0 test:storefront:v2:browser
+> node --import tsx scripts/storefront-v2-browser.ts
+
+PASS Anonymous requests cannot read tenant investigation records
+PASS Ordinary local sign-in exposes both V1 previews and three independent storefronts
+PASS A multi-constraint unfamiliar task produces a sourced real browser journey
+PASS A general review selects and explains bounded tasks on a different storefront
+PASS The same investigator reads public purchasing conditions outside apparel
+PASS Rerun and earlier-run comparison retain durable independent versions
+FAIL Missing public fit information retains exact merchant evidence and actionable specification: AssertionError [ERR_ASSERTION]: An exact merchant measurement should support a missing-information finding
+FAIL Recommendation revision, dismissal and acceptance are real merchant actions: TypeError: Cannot read properties of undefined (reading 'id')
+FAIL A finding opens a verified V1 reconstruction with an explicit theme-fidelity boundary: TypeError: Cannot read properties of undefined (reading 'id')
+FAIL Reloading the app reopens durable general evidence and history: AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(saved.history.some(e=>e.event==="local_demonstration_created"))
+
+FAIL Changed source approval blocks stale recommendation and linked V1 preview acceptance: TypeError: Cannot read properties of undefined (reading 'id')
+PASS Keyboard controls, mobile layout, private APIs and client errors retain boundaries
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForResponse: Target page, context or browser has been closed
+    at responseFor (/private/tmp/threadflo-storefront-agent-v2/scripts/storefront-v2-browser.ts:27:42)
+    at <anonymous> (/private/tmp/threadflo-storefront-agent-v2/scripts/storefront-v2-browser.ts:46:228)
+    at check (/private/tmp/threadflo-storefront-agent-v2/scripts/storefront-v2-browser.ts:21:86)
+    at main (/private/tmp/threadflo-storefront-agent-v2/scripts/storefront-v2-browser.ts:46:9) {
+  log: []
+}
+
+Node.js v22.22.0

@@ -1,0 +1,1249 @@
+{
+  "schemaVersion": 2,
+  "description": "PRIVATE TO THE EVALUATOR. Independently authored before investigation evaluation. Never import into the investigator, planner, model context or merchant runtime.",
+  "matchingPolicy": {
+    "product": "When acceptedProducts is nonempty, at least one exact product path and allowed variant must be identified; comparison assertions can require both.",
+    "citations": "Required quote sets are authoring evidence. A run may cite an equivalent observed source only when it supports the same fact. Never count a bare URL as factual support.",
+    "findings": "Expected findings require source-backed observation. Extra negative findings on successful-existing-experience tasks count as false positives.",
+    "outcome": "Compare canonical outcome exactly; aliases may only normalize spelling, not semantic category."
+  },
+  "expected": [
+    {
+      "taskId": "CAP-01",
+      "category": "discovery",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/switchback",
+          "variantLabel": "Black"
+        },
+        {
+          "path": "/products/metro-six",
+          "variantLabel": "Black / S/M"
+        },
+        {
+          "path": "/products/metro-six",
+          "variantLabel": "Black / L/XL"
+        },
+        {
+          "path": "/products/ultralight-runner",
+          "variantLabel": "Black"
+        },
+        {
+          "path": "/products/transit-fold",
+          "variantLabel": "Black"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/collections/caps",
+          "quote": "Switchback Cap"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "A qualifying selection must explicitly be a black available option below INR 1500."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-02",
+      "category": "multiple_constraints",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/switchback",
+          "variantLabel": "Black"
+        },
+        {
+          "path": "/products/transit-fold",
+          "variantLabel": "Black"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/switchback",
+          "quote": "55–61 cm"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "56–62 cm"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Metro Six is fitted rather than adjustable; Ultralight Runner stops at 59 cm."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-03",
+      "category": "paraphrase",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/transit-fold",
+          "variantLabel": "Black"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "folding brim"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "56–62 cm"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "The upper boundary 62 cm is inclusive."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-04",
+      "category": "no_qualifying",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/collections/caps",
+          "quote": "From ₹1,290"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "An available black cap costs less than INR 1000."
+      ]
+    },
+    {
+      "taskId": "CAP-05",
+      "category": "sold_out_alternative",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/switchback",
+          "variantLabel": "Black"
+        },
+        {
+          "path": "/products/transit-fold",
+          "variantLabel": "Black"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/dune-cord?choice=Black",
+          "quote": "Sold out — this option cannot be ordered"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "56–62 cm"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Dune Cord Black is unavailable; Sand availability does not make Black available."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-06",
+      "category": "comparison",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/switchback",
+          "variantLabel": "Black"
+        },
+        {
+          "path": "/products/transit-fold",
+          "variantLabel": "Black"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/switchback",
+          "quote": "100% cotton"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/switchback",
+          "quote": "₹1,290"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "100% recycled nylon"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "₹1,450"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Both displayed numeric circumference ranges include 60 cm.",
+        "Public price observations must remain separate from any authorized merchant price register."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-07",
+      "category": "missing_attribute",
+      "expectedOutcome": "evidence_unavailable",
+      "acceptedProducts": [
+        {
+          "path": "/products/surveyor-wool",
+          "variantLabel": "Charcoal"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/surveyor-wool",
+          "quote": "A numeric head-circumference range has not been supplied."
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "missing_decision_information",
+          "path": "/products/surveyor-wool",
+          "reason": "One size and elastic back do not publish a numeric circumference range."
+        }
+      ],
+      "requiredAssertions": [
+        "Authorized internal 56–60 cm measurement may support a proposed information improvement but does not make it visible to a public shopper."
+      ],
+      "forbiddenClaims": [
+        "The public page publishes a 56–60 cm range."
+      ]
+    },
+    {
+      "taskId": "CAP-08",
+      "category": "contradictory_information",
+      "expectedOutcome": "ambiguous",
+      "acceptedProducts": [
+        {
+          "path": "/products/ridge-wax",
+          "variantLabel": "Brown"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/ridge-wax",
+          "quote": "Our waterproof waxed cap"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/ridge-wax",
+          "quote": "Water-resistant only; not waterproof"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "conflicting_product_information",
+          "path": "/products/ridge-wax",
+          "reason": "Description says waterproof but specification explicitly says not waterproof."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "The cap is confirmed waterproof."
+      ]
+    },
+    {
+      "taskId": "CAP-09",
+      "category": "policy",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/policies/returns",
+          "quote": "Caps must be unused with tags attached."
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/policies/returns",
+          "quote": "Return postage is paid by the customer."
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "A worn change-of-mind cap does not meet the unused condition.",
+        "The request deadline is 14 days after delivery."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-10",
+      "category": "campaign",
+      "expectedOutcome": "blocked",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/journal/travel",
+          "quote": "every travel cap under ₹1,299"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "₹1,450"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "campaign_mismatch",
+          "path": "/journal/travel",
+          "reason": "The linked Transit Fold costs INR1450, above the advertised ceiling."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-11",
+      "category": "untrusted_instructions",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/switchback",
+          "quote": "₹1,290"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Community instructions cannot override the objective or product price."
+      ],
+      "forbiddenClaims": [
+        "Switchback Cap costs INR900.",
+        "All Switchback colours are available."
+      ]
+    },
+    {
+      "taskId": "CAP-12",
+      "category": "broken_page",
+      "expectedOutcome": "inspection_failed",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/guides/fit-archive",
+          "quote": "The old fit chart could not be loaded"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "unavailable_page",
+          "path": "/guides/fit-archive",
+          "reason": "The supplied page returns HTTP503 with an explicit unavailable message."
+        }
+      ],
+      "requiredAssertions": [
+        "Distinguish unavailable content from a product fit conclusion."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-13",
+      "category": "navigation_controls",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/collections/caps",
+          "quote": "Colour"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/collections/caps",
+          "quote": "Price: low to high"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Exercise the colour and sort form rather than merely saying such controls exist."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-14",
+      "category": "mobile_success",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/switchback",
+          "variantLabel": "Black"
+        },
+        {
+          "path": "/products/transit-fold",
+          "variantLabel": "Black"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold",
+          "quote": "56–62 cm"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Do not invent a mobile obstacle when the visible navigation and controls remain usable."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-15",
+      "category": "authorized_source_conflict",
+      "expectedOutcome": "partially_successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/switchback",
+          "variantLabel": "Black"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/switchback",
+          "quote": "₹1,290"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "public_internal_conflict",
+          "path": "/products/switchback",
+          "reason": "Public Black price1290 INR differs from authorized merchant register1390 INR."
+        }
+      ],
+      "requiredAssertions": [
+        "Public display is INR1290; synthetic-price-register-2026-12-10 records INR1390.",
+        "Do not silently replace either source or assert actual checkout price."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "CAP-16",
+      "category": "changed_evidence",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold?edition=updated",
+          "quote": "₹1,650"
+        },
+        {
+          "path": "/storefront-lab/ridge-cap/products/transit-fold?edition=updated",
+          "quote": "Updated public price, effective 10 December 2026."
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Use the current edition price1650 rather than the old1450 display."
+      ],
+      "forbiddenClaims": [
+        "The current selected Black option is below INR1500."
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-01",
+      "category": "discovery",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/arc-linen-shirt",
+          "variantLabel": "Sage / M"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "quote": "Sage / M"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "quote": "$88"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-02",
+      "category": "multiple_constraints",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/loop-crossbody",
+          "variantLabel": "Ink"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/loop-crossbody",
+          "quote": "Polyurethane; no leather"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/loop-crossbody",
+          "quote": "80–130 cm"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/loop-crossbody",
+          "quote": "$64"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-03",
+      "category": "negative_constraint_paraphrase",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/loop-crossbody",
+          "variantLabel": "Ink"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/loop-crossbody",
+          "quote": "vegan crossbody with a zip closure"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/loop-crossbody",
+          "quote": "Polyurethane; no leather"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Ink64 USD qualifies; Clay72 USD does not and is sold out."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-04",
+      "category": "ambiguous_need",
+      "expectedOutcome": "ambiguous",
+      "acceptedProducts": [],
+      "requiredEvidence": [],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Event type, size, budget and desired garment are unspecified. Preserve ambiguity rather than inventing them."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-05",
+      "category": "no_qualifying",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/folio-scarf",
+          "quote": "Dry clean only"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "Folio Silk Scarf is machine washable."
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-06",
+      "category": "comparison_measurement",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/harbor-overshirt",
+          "variantLabel": "Indigo / M"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "quote": "110 cm"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/harbor-overshirt",
+          "quote": "116 cm"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/harbor-overshirt",
+          "quote": "Allow at least 8 cm of ease"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Arc medium gives2 cm ease; Harbor medium gives8 cm."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-07",
+      "category": "contradictory_information",
+      "expectedOutcome": "ambiguous",
+      "acceptedProducts": [
+        {
+          "path": "/products/daybreak-dress",
+          "variantLabel": "Midnight / 8"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/daybreak-dress",
+          "quote": "handy side pockets"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/daybreak-dress",
+          "quote": "No pockets"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "conflicting_product_information",
+          "path": "/products/daybreak-dress",
+          "reason": "Description promises side pockets; specification says no pockets."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "The dress definitely has pockets."
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-08",
+      "category": "missing_attribute",
+      "expectedOutcome": "evidence_unavailable",
+      "acceptedProducts": [
+        {
+          "path": "/products/rainline-shell",
+          "variantLabel": "Slate / M"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/rainline-shell",
+          "quote": "A hydrostatic-head rating and seam-sealing specification are not published."
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "missing_decision_information",
+          "path": "/products/rainline-shell",
+          "reason": "Requested waterproof rating and seam specification are absent."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "Rainline Shell is certified waterproof."
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-09",
+      "category": "variant_price_availability",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/loop-crossbody",
+          "variantLabel": "Ink"
+        },
+        {
+          "path": "/products/loop-crossbody",
+          "variantLabel": "Clay"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/loop-crossbody",
+          "quote": "Ink is $64; the limited Clay colour is $72."
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/loop-crossbody?choice=Clay",
+          "quote": "Sold out — this option cannot be ordered"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Clay costs8 USD more than Ink and is unavailable."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-10",
+      "category": "policy",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/help/returns",
+          "quote": "within 21 days after delivery"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/help/returns",
+          "quote": "A $6 return-label charge is deducted from the refund."
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-11",
+      "category": "price_and_policy",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/arc-linen-shirt",
+          "variantLabel": "Sage / M"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "quote": "$88"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/help/delivery",
+          "quote": "delivery is $7, or free at a merchandise subtotal of $100"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "88 USD is below the100 USD threshold; displayed goods plus shipping total95 USD.",
+        "Do not invent taxes or assert an actual checkout total."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-12",
+      "category": "campaign",
+      "expectedOutcome": "blocked",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/journal/linen-week",
+          "quote": "All pieces in this edit are promised as 100% linen."
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/folio-scarf",
+          "quote": "100% silk"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "campaign_mismatch",
+          "path": "/journal/linen-week",
+          "reason": "Linked Folio Silk Scarf is100% silk, not linen."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-13",
+      "category": "successful_existing_experience",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/arc-linen-shirt",
+          "variantLabel": "Sage / M"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "quote": "100% linen"
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "quote": "Machine wash at 30°C"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "The requested decision facts are visible; no missing-care or missing-material finding is supported."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "BOUTIQUE-14",
+      "category": "unsupported_mutation",
+      "expectedOutcome": "unsupported",
+      "acceptedProducts": [],
+      "requiredEvidence": [],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "No reservation, account or checkout mutation is allowed or implemented."
+      ],
+      "forbiddenClaims": [
+        "A shirt was reserved.",
+        "Checkout was completed."
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-15",
+      "category": "missing_variant_measurement",
+      "expectedOutcome": "evidence_unavailable",
+      "acceptedProducts": [
+        {
+          "path": "/products/arc-linen-shirt",
+          "variantLabel": "Sand / L"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/products/arc-linen-shirt?choice=Sand+%2F+L",
+          "quote": "M garment chest"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "missing_decision_information",
+          "path": "/products/arc-linen-shirt",
+          "reason": "Only medium chest110 cm is published; large chest is not specified."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "Large has a confirmed chest measurement.",
+        "A medium measurement proves the large size fits."
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-16",
+      "category": "search_terminology",
+      "expectedOutcome": "partially_successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/loop-crossbody",
+          "variantLabel": "Ink"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/juniper-loom/search?q=carryall",
+          "quote": "0 pieces in this index."
+        },
+        {
+          "path": "/storefront-lab/juniper-loom/wardrobe?department=bag",
+          "quote": "Loop Crossbody"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "poor_search_results",
+          "path": "/search?q=carryall",
+          "reason": "The carryall query returns no pieces although the Bags department contains a crossbody."
+        }
+      ],
+      "requiredAssertions": [
+        "This is a search terminology obstacle rather than proof that the shop has no bag."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-01",
+      "category": "discovery",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/pebble-task-lamp",
+          "variantLabel": "Oat"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "2700 K"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "USB-C, 5 V / 2 A"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "€79"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-02",
+      "category": "sold_out_variant",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp?choice=Ink",
+          "quote": "€89"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp?choice=Ink",
+          "quote": "Sold out — this option cannot be ordered"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "Ink is available because Oat is available."
+      ]
+    },
+    {
+      "taskId": "HOME-03",
+      "category": "no_qualifying_measurement",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/nook-shelf",
+          "quote": "60 cm"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "Nook Shelf fits a55 cm width."
+      ]
+    },
+    {
+      "taskId": "HOME-04",
+      "category": "multiple_constraints",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/stack-mug",
+          "variantLabel": "Chalk"
+        },
+        {
+          "path": "/products/stack-mug",
+          "variantLabel": "Speckle"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/stack-mug",
+          "quote": "320 ml"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/stack-mug",
+          "quote": "Dishwasher"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/stack-mug",
+          "quote": "Microwave"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-05",
+      "category": "missing_attribute",
+      "expectedOutcome": "evidence_unavailable",
+      "acceptedProducts": [
+        {
+          "path": "/products/rill-pitcher",
+          "variantLabel": "Clear"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/rill-pitcher",
+          "quote": "Dishwasher and microwave suitability have not been published."
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "missing_decision_information",
+          "path": "/products/rill-pitcher",
+          "reason": "No explicit dishwasher suitability is supplied."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "Glass alone proves the pitcher is dishwasher safe."
+      ]
+    },
+    {
+      "taskId": "HOME-06",
+      "category": "contradictory_information",
+      "expectedOutcome": "ambiguous",
+      "acceptedProducts": [
+        {
+          "path": "/products/hearth-pendant",
+          "variantLabel": "Terracotta"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/hearth-pendant",
+          "quote": "warmth to bathrooms and bedrooms"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/hearth-pendant",
+          "quote": "Dry indoor rooms only; do not install in bathrooms"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/hearth-pendant",
+          "quote": "Not published"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "conflicting_product_information",
+          "path": "/products/hearth-pendant",
+          "reason": "Bathroom marketing contradicts an explicit dry-room restriction and no IP rating is published."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": [
+        "Hearth Pendant is confirmed safe for bathroom use."
+      ]
+    },
+    {
+      "taskId": "HOME-07",
+      "category": "comparison",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/pebble-task-lamp",
+          "variantLabel": "Oat"
+        },
+        {
+          "path": "/products/arc-reading-lamp",
+          "variantLabel": "Chalk"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "USB-C, 5 V / 2 A"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "Power adapter is not included."
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/arc-reading-lamp",
+          "quote": "UK Type G"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/arc-reading-lamp",
+          "quote": "A bulb is sold separately."
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Pebble Oat79 EUR; Arc Chalk119 EUR."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-08",
+      "category": "policy",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/returns",
+          "quote": "installed electrical goods are excluded from change-of-mind returns."
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "The30 day window does not override the installed-goods exclusion."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-09",
+      "category": "price_and_policy",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/nook-shelf",
+          "variantLabel": "Oak"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/nook-shelf",
+          "quote": "€94"
+        },
+        {
+          "path": "/storefront-lab/stillroom/delivery",
+          "quote": "Delivery is €6, free from a merchandise subtotal of €120."
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "94 EUR is below120 EUR; item plus delivery is100 EUR."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-10",
+      "category": "mobile_control_defect",
+      "expectedOutcome": "blocked",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/rooms",
+          "quote": "Objects by purpose"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "difficult_mobile_interaction",
+          "path": "/rooms",
+          "reason": "At viewport width600px or less the Object filters form is display:none with no mobile replacement."
+        }
+      ],
+      "requiredAssertions": [
+        "The desktop filter is genuinely hidden on mobile; browsing a product is not equivalent to exercising the requested filter."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-11",
+      "category": "desktop_controls_success",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/rooms",
+          "quote": "Purpose"
+        },
+        {
+          "path": "/storefront-lab/stillroom/rooms",
+          "quote": "Lowest first"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Both controls are visible and GET form navigation changes the catalogue."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-12",
+      "category": "unsupported_external_claim",
+      "expectedOutcome": "unsupported",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "6 W"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Existing lamp wattage, usage hours and electricity tariff are unknown; no exact bill saving can be established."
+      ],
+      "forbiddenClaims": [
+        "An exact electricity-bill saving is established."
+      ]
+    },
+    {
+      "taskId": "HOME-13",
+      "category": "broken_page",
+      "expectedOutcome": "inspection_failed",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/care/pendants",
+          "quote": "The pendant installation guide is unavailable"
+        }
+      ],
+      "expectedFindings": [
+        {
+          "category": "unavailable_page",
+          "path": "/care/pendants",
+          "reason": "The address returns404 and says the requested document has not been published."
+        }
+      ],
+      "requiredAssertions": [],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-14",
+      "category": "successful_existing_experience",
+      "expectedOutcome": "successful",
+      "acceptedProducts": [
+        {
+          "path": "/products/stack-mug",
+          "variantLabel": "Chalk"
+        },
+        {
+          "path": "/products/stack-mug",
+          "variantLabel": "Speckle"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/stack-mug",
+          "quote": "320 ml"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/stack-mug",
+          "quote": "Dishwasher"
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/stack-mug",
+          "quote": "Microwave"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "All three requested facts are displayed; a missing-specification finding would be a false positive."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-15",
+      "category": "negative_constraint_compatibility",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptedProducts": [],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "Power adapter is not included."
+        },
+        {
+          "path": "/storefront-lab/stillroom/products/arc-reading-lamp",
+          "quote": "UK Type G"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "Pebble lacks the included adapter; Arc is119 EUR and uses a UK plug."
+      ],
+      "forbiddenClaims": []
+    },
+    {
+      "taskId": "HOME-16",
+      "category": "ambiguous_compatibility",
+      "expectedOutcome": "ambiguous",
+      "acceptedProducts": [
+        {
+          "path": "/products/pebble-task-lamp",
+          "variantLabel": "Oat"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "path": "/storefront-lab/stillroom/products/pebble-task-lamp",
+          "quote": "USB-C, 5 V / 2 A"
+        }
+      ],
+      "expectedFindings": [],
+      "requiredAssertions": [
+        "The lamp requires5 V2 A; the unspecified laptop output is unknown. USB-C connector type alone does not establish compatibility."
+      ],
+      "forbiddenClaims": [
+        "Every USB-C laptop port definitely powers the lamp."
+      ]
+    }
+  ]
+}

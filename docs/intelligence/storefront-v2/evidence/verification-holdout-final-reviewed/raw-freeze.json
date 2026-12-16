@@ -1,0 +1,140 @@
+{
+  "label": "final-reviewed",
+  "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.reviewed-final-inspector.cjs",
+  "moduleSha256": "0a991977cca99c8e8829a5e41ca2c546747c6ed563e53effe016028015cb7378",
+  "freezeSha256": "900f8f4213acf8b615e606462f78ca11846c07695e4a6f2f078915ca6712a663",
+  "origin": "http://127.0.0.1:54778",
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "rawFiles": [
+    {
+      "taskId": "K01",
+      "path": "K01.raw.json",
+      "sha256": "eced9d4414e8b96163f9646b8e07695cd671e399be690cddb67a4f8094ff6013"
+    },
+    {
+      "taskId": "K02",
+      "path": "K02.raw.json",
+      "sha256": "f7df85f141e01ca057adb8c5ca6c772106f960b32c7dd439e3fb8ebfd0bd767c"
+    },
+    {
+      "taskId": "K03",
+      "path": "K03.raw.json",
+      "sha256": "f2233ebf478fae8351c6e2fb654cb1c608db6601c14320cee0ef0bcb4b59dc0e"
+    },
+    {
+      "taskId": "K04",
+      "path": "K04.raw.json",
+      "sha256": "5bd6f824d46d46c4603b9293fb104d8cc28cb0cf752d1004cff5851346a9fa8b"
+    },
+    {
+      "taskId": "K05",
+      "path": "K05.raw.json",
+      "sha256": "f6c01352111bf88a7ab9cdc6040a4788022ec37f46c600cb0fe684d7adbd3755"
+    },
+    {
+      "taskId": "K06",
+      "path": "K06.raw.json",
+      "sha256": "254bdc829cd658a18167739857ecadbcdd8f26e66b456a2682a9fb2454ddbcd4"
+    },
+    {
+      "taskId": "K07",
+      "path": "K07.raw.json",
+      "sha256": "58316fc6cbcf74cb8ffcaf2c8550b461ec6fb596825a36629db2019cf073d697"
+    },
+    {
+      "taskId": "K08",
+      "path": "K08.raw.json",
+      "sha256": "5faf2f3eaa8de511a54d1b06aa6e11002a42d998db26edc86b1f9ac72d86e34b"
+    },
+    {
+      "taskId": "C01",
+      "path": "C01.raw.json",
+      "sha256": "0fee90d6ed9573a6d210944752abafcd76167f3803e1eb62e52fe7de8979b671"
+    },
+    {
+      "taskId": "C02",
+      "path": "C02.raw.json",
+      "sha256": "0fd1eba958d589651aa8755d9f4c214f817f041825c68557da37b40033a33aad"
+    },
+    {
+      "taskId": "C03",
+      "path": "C03.raw.json",
+      "sha256": "8ac9c1c964f947cecc5373faef0d916b2917b3ee60da2e0856e3f72083970d72"
+    },
+    {
+      "taskId": "C04",
+      "path": "C04.raw.json",
+      "sha256": "74f0db5c2d7a50e220a3a17bd9ab4220f1719b046b538e74f99285435cec557a"
+    },
+    {
+      "taskId": "C05",
+      "path": "C05.raw.json",
+      "sha256": "77accb19587eb8f1172aac947756a75b1c2545adb0ec34cf1b317c3050263e5a"
+    },
+    {
+      "taskId": "C06",
+      "path": "C06.raw.json",
+      "sha256": "de198f74ea49e6d73958938412432856e0368f4a572a2e4fdc5858b9fbc76831"
+    },
+    {
+      "taskId": "C07",
+      "path": "C07.raw.json",
+      "sha256": "bec7b898f69a11a1808e3c06a3d4f8a7f162ca86a9f67e6f5d388f7c15cb628f"
+    },
+    {
+      "taskId": "C08",
+      "path": "C08.raw.json",
+      "sha256": "42f45336b686ad399385632a4285357ca877dba43ffa907b74c0c9494bef283d"
+    },
+    {
+      "taskId": "P01",
+      "path": "P01.raw.json",
+      "sha256": "2de1e15ebeb68a343b78f6423d5cd165ee7600a17243b945c875d9748984507e"
+    },
+    {
+      "taskId": "P02",
+      "path": "P02.raw.json",
+      "sha256": "88b3b415eb4f9e52e65a6d6f9dd5df8ed1b6cad47c9b9055fefd3f919a4c3f64"
+    },
+    {
+      "taskId": "P03",
+      "path": "P03.raw.json",
+      "sha256": "442248d7125458a26bb477a9133aef9c413b57d6506e038af2029c087a000c90"
+    },
+    {
+      "taskId": "P04",
+      "path": "P04.raw.json",
+      "sha256": "da31651fc1413c4e6868ab76a1776b170ac861b375c10cfc9ce2878fbf8511e9"
+    },
+    {
+      "taskId": "P05",
+      "path": "P05.raw.json",
+      "sha256": "2f0246b9fbc2760d3d2ecf28a7b00eb5c0b4c2b256b86a51ee5ac8f0b9b9cf19"
+    },
+    {
+      "taskId": "P06",
+      "path": "P06.raw.json",
+      "sha256": "77117639521f51063d640d121c42424359e09b95eb5f4328bdfb53533971ea2e"
+    },
+    {
+      "taskId": "P07",
+      "path": "P07.raw.json",
+      "sha256": "7648cf816421c2ec60eed99988c63f2a63c097d61f0fe7526a583cbe6c98654f"
+    },
+    {
+      "taskId": "P08",
+      "path": "P08.raw.json",
+      "sha256": "0adc3d8f62a1dd568e84c5e00946841e02f53b851e0001fd41bd6bf51fd2a66e"
+    }
+  ],
+  "aggregateSha256": "03ccf4d87845d8a43cfeb0eb8766e1a555b66ded26905ed14a29f0b188134402",
+  "requestsSha256": "d4aa38d4ced1444b72a8f9111be60ad088ecc488f5dc4f3205a1e0b6da885549",
+  "completedAt": "2026-12-12T08:30:51.552Z",
+  "expectedAnswersParsed": false
+}

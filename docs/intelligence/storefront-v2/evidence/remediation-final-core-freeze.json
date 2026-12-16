@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Final corrected core frozen before blind24-task confirmation",
+  "baseCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+  "frozenAt": "2026-12-12T07:37:58.829710+00:00",
+  "implementationAuthorsReadFirstFreshDevelopmentData": true,
+  "implementationAuthorsReadConfirmationData": false,
+  "bundle": "/private/tmp/threadflo-storefront-v2-baseline/.phase3-final-inspector.cjs",
+  "bundleSha256": "71b0bd2b3bc8e0c364a1d7878bef76f15c2357add604fc7d5e1785b92be01b56",
+  "implementationFiles": [
+    {
+      "path": "lib/server/storefront-general-inspector.ts",
+      "sha256": "73f9f3387e5ab58d7ce9004faee9dc904d82ca3f0d7a03575dce3a9771a90f7e"
+    },
+    {
+      "path": "lib/server/storefront-general/destinations.ts",
+      "sha256": "2390b1460af1b42ae29d96cab2942d1b12e6482d58d628fcf580270d2309f8b5"
+    },
+    {
+      "path": "lib/server/storefront-general/extract.ts",
+      "sha256": "75f0813bb7b061d517278ff0f16ed32e9d28be27fb8cd8b3e5e9080334da5d0d"
+    },
+    {
+      "path": "lib/server/storefront-general/public-fetch.ts",
+      "sha256": "4032a1a4361691512de59d2637b534cccce6a706e521580a84bb7246ca5ca75f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/types.ts",
+      "sha256": "d60e83998b1220c3b368d30be7ebecdcab40f3eb737700dfab6c2a7eeff3ea9f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/objectives.ts",
+      "sha256": "1338850d97066d113b65786330bf3ed4b1dfef9129a3b9147084303316d99217"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/diagnosis.ts",
+      "sha256": "a4a7ec65deaa9410095b4b943163631cfaec457fbd4728f220d5fada9e0df507"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/reasoning.ts",
+      "sha256": "d0dbb4d539f5b98664a50f666af54d0d653e32a230e42328a24e2e534a16ba64"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/interpretations.ts",
+      "sha256": "ae5d1d7902ab5f65eb3d09443683fa09f9bbcd89a6aea98a1f8c78f18ba5fbd2"
+    }
+  ],
+  "actualModelCalls": 0,
+  "actualShopifyCalls": 0,
+  "preEvaluationChecks": {
+    "wholeRepositoryTypeScript": "passed",
+    "relevantLint": "passed",
+    "v2Aggregate": "passed",
+    "v2Domain": 31,
+    "objectiveRegressions": 47,
+    "reasoningRegressions": 49,
+    "modelReplay": 5,
+    "database": 18,
+    "inspection": 22,
+    "inspectorRegressions": 9,
+    "layoutRegressions": 12,
+    "shopifySynthetic": 7,
+    "modelLedgerSynthetic": 7,
+    "v1Domain": 10,
+    "v1Evidence": 9,
+    "v1Database": 10,
+    "v1Inspection": 11
+  }
+}

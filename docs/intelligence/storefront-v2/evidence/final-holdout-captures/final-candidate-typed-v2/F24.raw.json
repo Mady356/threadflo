@@ -1,0 +1,2380 @@
+{
+  "schemaVersion": 2,
+  "id": "2c6dd440-3068-446e-ad5c-5314946d856a",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "marrow-moss",
+    "name": "marrow-moss",
+    "origin": "http://127.0.0.1:63338",
+    "startUrl": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/marrow-moss/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "mobile",
+  "objective": {
+    "text": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+    "intent": "find",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "exclusion",
+        "operator": "not",
+        "value": "blue",
+        "hard": true,
+        "sourceText": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "colour"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "availability",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Shoreline",
+        "hard": true,
+        "sourceText": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      },
+      {
+        "id": "requirement-4",
+        "kind": "unknown",
+        "operator": "exists",
+        "value": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please",
+        "hard": true,
+        "sourceText": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+        "evidenceRequired": [
+          "A supported subject, operator and unit interpretation for this exact measured clause"
+        ],
+        "key": "unresolved_numeric_qualifier"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required exclusion (colour): not blue; Required availability (availability): is true; Required attribute (product_query): contains Shoreline; Required unknown (unresolved_numeric_qualifier): exists I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3",
+        "requirement-4"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "marrow-moss",
+    "pages": [
+      {
+        "id": "page-5c3c3760af7b278a8de6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+        "title": "Shop Marrow & Moss",
+        "kind": "collection",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Eveningfield throw",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+            "role": "link",
+            "context": "Eveningfield throw Throws $58.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Stillroom candle",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+            "role": "link",
+            "context": "Stillroom candle Candles $13.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Shoreline towel",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+            "role": "link",
+            "context": "Shoreline towel Towels $22.00"
+          },
+          {
+            "id": "link-8",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 21,
+        "status": 200
+      },
+      {
+        "id": "page-4725303e69f3d2fd5fb6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "title": "Shoreline towel",
+        "kind": "product",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nWaffle / Blue\n\n$32.00 USD\n\nIn stock\n\n75 × 150 cm; no tassels; quick drying\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "evidenceIds": [
+          "display-2",
+          "display-3",
+          "display-4",
+          "display-5"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "radio",
+            "name": "Loop",
+            "type": "radio",
+            "value": "Loop",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "weave",
+            "group": "Weave"
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Waffle",
+            "type": "radio",
+            "value": "Waffle",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "weave",
+            "group": "Weave"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Shell",
+            "type": "radio",
+            "value": "Shell",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-3",
+            "role": "radio",
+            "name": "Blue",
+            "type": "radio",
+            "value": "Blue",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-4",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [
+          "The page extends horizontally beyond the viewport."
+        ],
+        "loadMs": 10,
+        "status": 200
+      },
+      {
+        "id": "page-635d427011969a86635e",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "title": "Eveningfield throw",
+        "kind": "product",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nBasket / Rust\n\n$72.00 USD\n\nSold out\n\n160 × 210 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "evidenceIds": [
+          "display-6",
+          "display-7",
+          "display-8",
+          "display-9"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Weave",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Plain",
+                "label": "Plain",
+                "disabled": false
+              },
+              {
+                "value": "Basket",
+                "label": "Basket",
+                "disabled": false
+              }
+            ],
+            "value": "Basket",
+            "disabled": false,
+            "fieldName": "weave",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "combobox",
+            "name": "Tint",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Fog",
+                "label": "Fog",
+                "disabled": false
+              },
+              {
+                "value": "Rust",
+                "label": "Rust",
+                "disabled": false
+              }
+            ],
+            "value": "Rust",
+            "disabled": false,
+            "fieldName": "tint",
+            "group": ""
+          },
+          {
+            "id": "control-2",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": true,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [
+          "The page extends horizontally beyond the viewport."
+        ],
+        "loadMs": 9,
+        "status": 200
+      },
+      {
+        "id": "page-4ab1dc0ec22eda49e8bb",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+        "title": "Stillroom candle",
+        "kind": "product",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nUnscented / 240 g\n\n$27.00 USD\n\nSold out\n\nBurn time not published\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "evidenceIds": [
+          "display-10",
+          "display-11",
+          "display-12",
+          "display-13"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Scent",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Cedar",
+                "label": "Cedar",
+                "disabled": false
+              },
+              {
+                "value": "Unscented",
+                "label": "Unscented",
+                "disabled": false
+              }
+            ],
+            "value": "Unscented",
+            "disabled": false,
+            "fieldName": "scent",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "90 g",
+            "type": "radio",
+            "value": "90 g",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "fill",
+            "group": "Fill"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "240 g",
+            "type": "radio",
+            "value": "240 g",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "fill",
+            "group": "Fill"
+          },
+          {
+            "id": "control-3",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": true,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [
+          "The page extends horizontally beyond the viewport."
+        ],
+        "loadMs": 11,
+        "status": 200
+      },
+      {
+        "id": "page-2b75d32792ac891943ed",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+        "title": "Fabric care",
+        "kind": "home",
+        "text": "Fabric care\n\nPlain Eveningfield throws may be machine washed cold. Basket weave Eveningfield throws are dry-clean only. Shoreline towels may be machine washed warm.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "aeecf60d0b94fa47af90406001d8f2fdd5357ffa308b7618be95b99f0f333dcc",
+        "evidenceIds": [
+          "display-14"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-4725303e69f3d2fd5fb6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageId": "page-4725303e69f3d2fd5fb6",
+        "name": "Shoreline towel",
+        "description": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-847fea5c17b4ad231025",
+            "label": "Shell / Loop",
+            "options": {
+              "colour": "Shell",
+              "weave": "Loop"
+            },
+            "price": {
+              "amountMinor": 2200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Loop",
+              "colour": "Shell",
+              "price": "$22.00 USD",
+              "availability": "In stock",
+              "description": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm",
+              "visible_facts": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm\n$22.00 USD\nIn stock\n50 × 90 cm; tassels\nEach price is for one towel, not a set."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "id": "variant-0428685c1b9c45946943",
+            "label": "Blue / Loop",
+            "options": {
+              "colour": "Blue",
+              "weave": "Loop"
+            },
+            "price": {
+              "amountMinor": 2200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "weave": "Loop",
+              "colour": "Blue",
+              "price": "$22.00 USD",
+              "availability": "Sold out",
+              "description": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm",
+              "visible_facts": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm\n$22.00 USD\nSold out\n50 × 90 cm; tassels\nEach price is for one towel, not a set."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "id": "variant-187958bed5fe2f80818a",
+            "label": "Shell / Waffle",
+            "options": {
+              "colour": "Shell",
+              "weave": "Waffle"
+            },
+            "price": {
+              "amountMinor": 3200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Waffle",
+              "colour": "Shell",
+              "price": "$32.00 USD",
+              "availability": "In stock",
+              "description": "A 100% cotton towel; Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.",
+              "visible_facts": "A 100% cotton towel; Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n$32.00 USD\nIn stock\n75 × 150 cm; no tassels; quick drying\nEach price is for one towel, not a set."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-4"
+            ]
+          },
+          {
+            "id": "variant-d3af87e6254ad57eb535",
+            "label": "Blue / Waffle",
+            "options": {
+              "colour": "Blue",
+              "weave": "Waffle"
+            },
+            "price": {
+              "amountMinor": 3200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-5"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Waffle",
+              "colour": "Blue",
+              "price": "$32.00 USD",
+              "availability": "In stock",
+              "description": "A 100% cotton towel; Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.",
+              "visible_facts": "A 100% cotton towel; Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n$32.00 USD\nIn stock\n75 × 150 cm; no tassels; quick drying\nEach price is for one towel, not a set."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-5"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3",
+          "display-4",
+          "display-5"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-635d427011969a86635e",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageId": "page-635d427011969a86635e",
+        "name": "Eveningfield throw",
+        "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-b247c82f02f9e0ab384c",
+            "label": "Fog / Plain",
+            "options": {
+              "tint": "Fog",
+              "weave": "Plain"
+            },
+            "price": {
+              "amountMinor": 5800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-6"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Plain",
+              "tint": "Fog",
+              "price": "$58.00 USD",
+              "availability": "In stock",
+              "product care card": "Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.",
+              "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm",
+              "visible_facts": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm\n$58.00 USD\nIn stock\n140 × 180 cm\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "id": "variant-2472de1bc89b7f2957a5",
+            "label": "Rust / Plain",
+            "options": {
+              "tint": "Rust",
+              "weave": "Plain"
+            },
+            "price": {
+              "amountMinor": 5800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-7"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Plain",
+              "tint": "Rust",
+              "price": "$58.00 USD",
+              "availability": "In stock",
+              "product care card": "Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.",
+              "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm",
+              "visible_facts": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm\n$58.00 USD\nIn stock\n140 × 180 cm\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-7"
+            ]
+          },
+          {
+            "id": "variant-1334b7358a9637edeb1f",
+            "label": "Fog / Basket",
+            "options": {
+              "tint": "Fog",
+              "weave": "Basket"
+            },
+            "price": {
+              "amountMinor": 7200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-8"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Basket",
+              "tint": "Fog",
+              "price": "$72.00 USD",
+              "availability": "In stock",
+              "product care card": "Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.",
+              "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Basket weave measures 160 by 210 cm.",
+              "visible_facts": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Basket weave measures 160 by 210 cm.\n$72.00 USD\nIn stock\n160 × 210 cm\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-8"
+            ]
+          },
+          {
+            "id": "variant-5ceead38cd4a60484a48",
+            "label": "Rust / Basket",
+            "options": {
+              "tint": "Rust",
+              "weave": "Basket"
+            },
+            "price": {
+              "amountMinor": 7200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-9"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "weave": "Basket",
+              "tint": "Rust",
+              "price": "$72.00 USD",
+              "availability": "Sold out",
+              "product care card": "Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.",
+              "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Basket weave measures 160 by 210 cm.",
+              "visible_facts": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Basket weave measures 160 by 210 cm.\n$72.00 USD\nSold out\n160 × 210 cm\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-9"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-6",
+          "display-7",
+          "display-8",
+          "display-9"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-4ab1dc0ec22eda49e8bb",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageId": "page-4ab1dc0ec22eda49e8bb",
+        "name": "Stillroom candle",
+        "description": "$14.00 USD",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-fedd3204092b4150074d",
+            "label": "90 g / Cedar",
+            "options": {
+              "fill": "90 g",
+              "scent": "Cedar"
+            },
+            "price": {
+              "amountMinor": 1400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-10"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "scent": "Cedar",
+              "fill": "90 g",
+              "price": "$14.00 USD",
+              "availability": "In stock",
+              "description": "$14.00 USD",
+              "visible_facts": "$14.00 USD\nIn stock\nApproximately 18 hours burn time\nBurn on a heatproof surface. Trim the wick before each lighting."
+            },
+            "measurements": [
+              {
+                "kind": "fill",
+                "min": 90,
+                "max": 90,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-10",
+                  "display-11",
+                  "display-12",
+                  "display-13"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "id": "variant-7ff801e6b5218ad67b41",
+            "label": "240 g / Cedar",
+            "options": {
+              "fill": "240 g",
+              "scent": "Cedar"
+            },
+            "price": {
+              "amountMinor": 2900,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-11"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "scent": "Cedar",
+              "fill": "240 g",
+              "price": "$29.00 USD",
+              "availability": "In stock",
+              "description": "$29.00 USD",
+              "visible_facts": "$29.00 USD\nIn stock\nBurn time not published\nBurn on a heatproof surface. Trim the wick before each lighting."
+            },
+            "measurements": [
+              {
+                "kind": "fill",
+                "min": 240,
+                "max": 240,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-11"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-11"
+            ]
+          },
+          {
+            "id": "variant-5944ea651a89ae53fac7",
+            "label": "90 g / Unscented",
+            "options": {
+              "fill": "90 g",
+              "scent": "Unscented"
+            },
+            "price": {
+              "amountMinor": 1300,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-12"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "scent": "Unscented",
+              "fill": "90 g",
+              "price": "$13.00 USD",
+              "availability": "In stock",
+              "description": "$13.00 USD",
+              "visible_facts": "$13.00 USD\nIn stock\nApproximately 18 hours burn time\nBurn on a heatproof surface. Trim the wick before each lighting."
+            },
+            "measurements": [
+              {
+                "kind": "fill",
+                "min": 90,
+                "max": 90,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-12"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-12"
+            ]
+          },
+          {
+            "id": "variant-740f68011ab7761825a6",
+            "label": "240 g / Unscented",
+            "options": {
+              "fill": "240 g",
+              "scent": "Unscented"
+            },
+            "price": {
+              "amountMinor": 2700,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-13"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "scent": "Unscented",
+              "fill": "240 g",
+              "price": "$27.00 USD",
+              "availability": "Sold out",
+              "description": "$27.00 USD",
+              "visible_facts": "$27.00 USD\nSold out\nBurn time not published\nBurn on a heatproof surface. Trim the wick before each lighting."
+            },
+            "measurements": [
+              {
+                "kind": "fill",
+                "min": 240,
+                "max": 240,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-13"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-13"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-10",
+          "display-11",
+          "display-12",
+          "display-13"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+        "pageVersion": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "kind": "browser_display",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:33.761Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageVersion": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "kind": "browser_display",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nLoop / Shell\n\n$22.00 USD\n\nIn stock\n\n50 × 90 cm; tassels\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:33.787Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-847fea5c17b4ad231025"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageVersion": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "kind": "browser_display",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nLoop / Blue\n\n$22.00 USD\n\nSold out\n\n50 × 90 cm; tassels\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:33.958Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-0428685c1b9c45946943"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageVersion": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "kind": "browser_display",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nWaffle / Shell\n\n$32.00 USD\n\nIn stock\n\n75 × 150 cm; no tassels; quick drying\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:34.239Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-187958bed5fe2f80818a"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageVersion": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "kind": "browser_display",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nWaffle / Blue\n\n$32.00 USD\n\nIn stock\n\n75 × 150 cm; no tassels; quick drying\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:34.389Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-d3af87e6254ad57eb535"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageVersion": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "kind": "browser_display",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nPlain / Fog\n\n$58.00 USD\n\nIn stock\n\n140 × 180 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:34.411Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-b247c82f02f9e0ab384c"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageVersion": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "kind": "browser_display",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nPlain / Rust\n\n$58.00 USD\n\nIn stock\n\n140 × 180 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:34.553Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-2472de1bc89b7f2957a5"
+      },
+      {
+        "id": "display-8",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageVersion": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "kind": "browser_display",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nBasket / Fog\n\n$72.00 USD\n\nIn stock\n\n160 × 210 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:34.807Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-1334b7358a9637edeb1f"
+      },
+      {
+        "id": "display-9",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageVersion": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "kind": "browser_display",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nBasket / Rust\n\n$72.00 USD\n\nSold out\n\n160 × 210 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:34.937Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-5ceead38cd4a60484a48"
+      },
+      {
+        "id": "display-10",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageVersion": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "kind": "browser_display",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nCedar / 90 g\n\n$14.00 USD\n\nIn stock\n\nApproximately 18 hours burn time\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:34.962Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-fedd3204092b4150074d"
+      },
+      {
+        "id": "display-11",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageVersion": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "kind": "browser_display",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nCedar / 240 g\n\n$29.00 USD\n\nIn stock\n\nBurn time not published\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:35.122Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-7ff801e6b5218ad67b41"
+      },
+      {
+        "id": "display-12",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageVersion": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "kind": "browser_display",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nUnscented / 90 g\n\n$13.00 USD\n\nIn stock\n\nApproximately 18 hours burn time\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:35.389Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-5944ea651a89ae53fac7"
+      },
+      {
+        "id": "display-13",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageVersion": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "kind": "browser_display",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nUnscented / 240 g\n\n$27.00 USD\n\nSold out\n\nBurn time not published\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:35.538Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-740f68011ab7761825a6"
+      },
+      {
+        "id": "display-14",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+        "pageVersion": "aeecf60d0b94fa47af90406001d8f2fdd5357ffa308b7618be95b99f0f333dcc",
+        "kind": "browser_display",
+        "text": "Fabric care\n\nPlain Eveningfield throws may be machine washed cold. Basket weave Eveningfield throws are dry-clean only. Shoreline towels may be machine washed warm.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:35.552Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:39:33.223Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 525,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Marrow & Moss",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 538,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 538,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "reason": "Follow the visible “Shoreline towel” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 549,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Shoreline towel",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 564,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "select_option",
+      "target": "Blue",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 728,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Shoreline towel",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 736,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "select_option",
+      "target": "Waffle",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 878,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "select_option",
+      "target": "Shell",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 1010,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "observe",
+      "target": "Shoreline towel",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 1016,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-11",
+      "action": "select_option",
+      "target": "Blue",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 1160,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-12",
+      "action": "observe",
+      "target": "Shoreline towel",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 1166,
+      "evidenceIds": [
+        "display-5"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-13",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "reason": "Follow the visible “Eveningfield throw” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1177,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-14",
+      "action": "observe",
+      "target": "Eveningfield throw",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1188,
+      "evidenceIds": [
+        "display-6"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-15",
+      "action": "select_option",
+      "target": "Tint",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1324,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-16",
+      "action": "observe",
+      "target": "Eveningfield throw",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1330,
+      "evidenceIds": [
+        "display-7"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-17",
+      "action": "select_option",
+      "target": "Weave",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1455,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-18",
+      "action": "select_option",
+      "target": "Tint",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1579,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-19",
+      "action": "observe",
+      "target": "Eveningfield throw",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1584,
+      "evidenceIds": [
+        "display-8"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-20",
+      "action": "select_option",
+      "target": "Tint",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1709,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-21",
+      "action": "observe",
+      "target": "Eveningfield throw",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 1714,
+      "evidenceIds": [
+        "display-9"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-22",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "reason": "Follow the visible “Stillroom candle” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 1727,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-23",
+      "action": "observe",
+      "target": "Stillroom candle",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 1739,
+      "evidenceIds": [
+        "display-10"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-24",
+      "action": "select_option",
+      "target": "240 g",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 1894,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-25",
+      "action": "observe",
+      "target": "Stillroom candle",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 1899,
+      "evidenceIds": [
+        "display-11"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-26",
+      "action": "select_option",
+      "target": "Scent",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 2025,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-27",
+      "action": "select_option",
+      "target": "90 g",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 2160,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-28",
+      "action": "observe",
+      "target": "Stillroom candle",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 2166,
+      "evidenceIds": [
+        "display-12"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-29",
+      "action": "select_option",
+      "target": "240 g",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 2309,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-30",
+      "action": "observe",
+      "target": "Stillroom candle",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 2315,
+      "evidenceIds": [
+        "display-13"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-31",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+      "reason": "Follow the visible “Fabric care” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+      "depth": 1,
+      "elapsedMs": 2324,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-32",
+      "action": "observe",
+      "target": "Fabric care",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+      "depth": 1,
+      "elapsedMs": 2329,
+      "evidenceIds": [
+        "display-14"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-33",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+      "depth": 1,
+      "elapsedMs": 2329,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "evidence_unavailable",
+    "summary": "The investigation did not resolve every requested clause. Some conditions remain interpreter limitations, not established merchant-information gaps.",
+    "candidates": [
+      {
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-847fea5c17b4ad231025",
+        "name": "Shoreline towel · Shell / Loop",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The selected native option Shell does not match excluded blue; unselected choices are not facts about this option.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Shoreline”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-0428685c1b9c45946943",
+        "name": "Shoreline towel · Blue / Loop",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "failed",
+            "reason": "The selected native option Blue matches excluded blue; unselected choices are not facts about this option.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "failed",
+            "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Shoreline”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-187958bed5fe2f80818a",
+        "name": "Shoreline towel · Shell / Waffle",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The selected native option Shell does not match excluded blue; unselected choices are not facts about this option.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Shoreline”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-d3af87e6254ad57eb535",
+        "name": "Shoreline towel · Blue / Waffle",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "failed",
+            "reason": "The selected native option Blue matches excluded blue; unselected choices are not facts about this option.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Shoreline”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-b247c82f02f9e0ab384c",
+        "name": "Eveningfield throw · Fog / Plain",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-2472de1bc89b7f2957a5",
+        "name": "Eveningfield throw · Rust / Plain",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-1334b7358a9637edeb1f",
+        "name": "Eveningfield throw · Fog / Basket",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-5ceead38cd4a60484a48",
+        "name": "Eveningfield throw · Rust / Basket",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "failed",
+            "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8",
+              "display-9"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-fedd3204092b4150074d",
+        "name": "Stillroom candle · 90 g / Cedar",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-7ff801e6b5218ad67b41",
+        "name": "Stillroom candle · 240 g / Cedar",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-5944ea651a89ae53fac7",
+        "name": "Stillroom candle · 90 g / Unscented",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4ab1dc0ec22eda49e8bb",
+        "variantId": "variant-740f68011ab7761825a6",
+        "name": "Stillroom candle · 240 g / Unscented",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "A selected native option is needed to apply this literal option exclusion.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "failed",
+            "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Shoreline”.",
+            "evidenceIds": [
+              "display-10",
+              "display-11",
+              "display-12",
+              "display-13"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [
+      "display-2",
+      "display-3",
+      "display-4",
+      "display-5",
+      "display-6",
+      "display-7",
+      "display-8",
+      "display-9",
+      "display-10",
+      "display-11",
+      "display-12",
+      "display-13"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task."
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-viewport-http-127-0-0-1-63338-storefront-lab-marrow-moss-products-shoreline-towel-The-page-extends-horizontally-beyond-t",
+      "category": "mobile_interaction",
+      "classification": "usability_obstacle",
+      "title": "The inspected viewport has an observed layout obstacle",
+      "rootCauseKey": "viewport:http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel:The page extends horizontally beyond the viewport.",
+      "pageUrls": [
+        "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+      "observedBehavior": "The page extends horizontally beyond the viewport.",
+      "evidenceIds": [
+        "display-2",
+        "display-3",
+        "display-4",
+        "display-5"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Correct the cited layout/control geometry and repeat this exact viewport journey with keyboard and touch-sized controls.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Reinspect the same page/variant at the recorded viewport and verify that the cited issue disappears without breaking desktop navigation.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    {
+      "id": "finding-viewport-http-127-0-0-1-63338-storefront-lab-marrow-moss-products-eveningfield-throw-The-page-extends-horizontally-beyon",
+      "category": "mobile_interaction",
+      "classification": "usability_obstacle",
+      "title": "The inspected viewport has an observed layout obstacle",
+      "rootCauseKey": "viewport:http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw:The page extends horizontally beyond the viewport.",
+      "pageUrls": [
+        "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+      "observedBehavior": "The page extends horizontally beyond the viewport.",
+      "evidenceIds": [
+        "display-6",
+        "display-7",
+        "display-8",
+        "display-9"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Correct the cited layout/control geometry and repeat this exact viewport journey with keyboard and touch-sized controls.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Reinspect the same page/variant at the recorded viewport and verify that the cited issue disappears without breaking desktop navigation.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    {
+      "id": "finding-viewport-http-127-0-0-1-63338-storefront-lab-marrow-moss-products-stillroom-candle-The-page-extends-horizontally-beyond-",
+      "category": "mobile_interaction",
+      "classification": "usability_obstacle",
+      "title": "The inspected viewport has an observed layout obstacle",
+      "rootCauseKey": "viewport:http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle:The page extends horizontally beyond the viewport.",
+      "pageUrls": [
+        "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+      "observedBehavior": "The page extends horizontally beyond the viewport.",
+      "evidenceIds": [
+        "display-10",
+        "display-11",
+        "display-12",
+        "display-13"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Correct the cited layout/control geometry and repeat this exact viewport journey with keyboard and touch-sized controls.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Reinspect the same page/variant at the recorded viewport and verify that the cited issue disappears without breaking desktop navigation.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    }
+  ],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 5,
+    "interactions": 17,
+    "elapsedMs": 2370,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:39:33.223Z",
+  "completedAt": "2026-12-12T19:39:35.593Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

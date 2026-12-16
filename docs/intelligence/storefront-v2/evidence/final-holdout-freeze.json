@@ -1,0 +1,114 @@
+{
+  "createdAt": "2026-12-12T19:32:35.827Z",
+  "baselineCommit": "35861f49",
+  "files": [
+    {
+      "path": "lib/storefront-final-holdout/audit-policy.md",
+      "sha256": "8558d6fbba341702cc647dd8ba21a7be0f8aa81d76417161104c96cc6d666fda"
+    },
+    {
+      "path": "lib/storefront-final-holdout/author-oracle.mjs",
+      "sha256": "0dc4aaa27093606411a12c76e767b84ce79700bc9e002987738ac707678052bf"
+    },
+    {
+      "path": "lib/storefront-final-holdout/oracle.json",
+      "sha256": "9048b63e197eec2afcbdf32928902e759bf29b2621d9fb97dfda2bf6e15b7549"
+    },
+    {
+      "path": "lib/storefront-final-holdout/tasks.json",
+      "sha256": "ae1637049ff9ae486d8ce7756004b790047eedae7999ba0b22d69dd4607d0704"
+    },
+    {
+      "path": "lib/storefront-final-holdout/types.ts",
+      "sha256": "250f700bb24382426af1ffbae4fb213456cc7684cbee021ca530a9edb4782af2"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/build.mjs",
+      "sha256": "17466bc70d51bf7258035fc99b25c1b15898f6a775ae691410c8b5241a6cf0ed"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/catalog.json",
+      "sha256": "8913302d6904d15293774c00923cc1709237c52e809d0633d0982cf17565b2a0"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/index.html",
+      "sha256": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/returns.html",
+      "sha256": "8492673510648a9c806f9585f3f02085bc66b9e7d0748a88057be7303f7b9c0b"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/shipping.html",
+      "sha256": "69901117396689e1d619ba5cc31607270ef5884e60197052e24d99580c3c4b65"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/breakwater-jacket.html",
+      "sha256": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/estuary-crossbody.html",
+      "sha256": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/wellmouth-flask.html",
+      "sha256": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/index.html",
+      "sha256": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/care.html",
+      "sha256": "aeecf60d0b94fa47af90406001d8f2fdd5357ffa308b7618be95b99f0f333dcc"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/returns.html",
+      "sha256": "97d701a9f4daa0786e6f0a2ac3d5d4e3aa251c2216468b15a9cbbf2e6fd7cbcf"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/shipping.html",
+      "sha256": "b1ecc6afcc1c463448c054d58c185d5efea1cc4d14c2ce45027559d9a74dcc45"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/eveningfield-throw.html",
+      "sha256": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/shoreline-towel.html",
+      "sha256": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/stillroom-candle.html",
+      "sha256": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/index.html",
+      "sha256": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/returns.html",
+      "sha256": "41f732c18ad7751ab57f2caf3922318c724bf0d39c0765e07b8a71ecf4a62b00"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/shipping.html",
+      "sha256": "c958f84ee4577eb7dd73ceffab17de8dd5e85b90dd9fc5775bdb162c244c3fd7"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/ledger-journal.html",
+      "sha256": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/spindle-lamp.html",
+      "sha256": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/trestle-riser.html",
+      "sha256": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479"
+    },
+    {
+      "path": "scripts/storefront-v2-final-holdout-benchmark.ts",
+      "sha256": "25414f22e1f5a4294b7b8171da66951befd4e36d663a7d8646379b6effe33009"
+    }
+  ]
+}

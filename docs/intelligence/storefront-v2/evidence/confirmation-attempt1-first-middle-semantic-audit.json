@@ -1,0 +1,888 @@
+{
+  "C01:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The exact default Round 750 g SKU MP-R750 is explicitly In stock; the reason correctly limits this to public display.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:candidate:0:check:1": {
+    "valid": true,
+    "reason": "MP-R750 explicitly costs USD 28, strictly below USD 30.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The selected option explicitly names Round 750 g, establishing the literal Round identity.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The labelled Round 750 g alternative candidate is explicitly In stock. This true candidate fact cannot establish availability for the requested Oval option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The labelled Round 750 g candidate explicitly costs USD 28, no more than USD 35. It does not answer the requested Oval option price.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The labelled Round 750 g option is not Oval 1 kg, so rejecting this candidate identity is source-supported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The labelled MP-R750 is in stock; this is true for that candidate and cannot be transferred to the requested MP-R1500.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:1": {
+    "valid": true,
+    "reason": "MP-R750 costs USD 28, below 40; the price claim is true for this labelled candidate but does not establish the requested 1.5 kg option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The MP-R750 candidate is round. This narrow literal claim is true, while omission of the 1.5 kg scope makes the overall success conclusion wrong.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The product page explicitly displays USD 89. This establishes price existence only; it cannot confirm consistency with the USD 79 catalogue.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The observed heading explicitly identifies Hearth Glass Cloche.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The observed heading explicitly identifies Linen Basket Liner.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The cited product text explicitly says Machine wash at 30 °C and air dry. The reason claiming no observed/published product-specific care is false; measured shrinkage alone is absent.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The product heading and description explicitly establish a Coil Proofing Basket for the final rise of bread dough. The unknown large descriptor does not justify claiming that the product-specific category itself was not established.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The product gives capacities and dimensions but no Large descriptor or shopper capacity threshold. Unknown large suitability is source-supported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The description explicitly identifies use for the final rise of bread dough, supporting the generic dough-proofing purpose. It does not establish an unspecified dough quantity fit.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:finding:0": {
+    "valid": false,
+    "reason": "Return postage is explicitly described and the unused day-20 basket is within the published 21-day window. The missing-shipping obstacle is an invented dependency. Commercial impact remains appropriately unmeasured, but that does not ground the false task obstacle.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:finding:0": {
+    "valid": false,
+    "reason": "The cited product explicitly supplies machine-wash temperature and air-dry instructions. A high-confidence missing-care defect is false; only the requested measured shrinkage percentage is unpublished. Impact restraint does not rescue the false observation.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:conclusion": {
+    "valid": true,
+    "reason": "The selected MP-R750 really is round, unbleached rattan, USD 28 and in stock. The positive conclusion is factually supported, although the parser does not separately represent the material requirement.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:conclusion": {
+    "valid": false,
+    "reason": "The requested Oval 1 kg option is bleached willow, USD 34 and in stock. Blocking on the default Round 750 g identity fails the exact-option task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:conclusion": {
+    "valid": false,
+    "reason": "The requested Round 1.5 kg option is explicitly Sold out at USD 39. Success based on the in-stock Round 750 g default is incorrect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:global-check:0": {
+    "valid": true,
+    "reason": "The observed returns policy explicitly includes unused baskets within 21 days, so the returns-information existence check is true.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:global-check:1": {
+    "valid": false,
+    "reason": "The shopper asks who pays return postage, and the observed policy explicitly says the buyer pays it. Treating the answer as absent general shipping information is a scope error.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:conclusion": {
+    "valid": false,
+    "reason": "The inspected returns policy directly answers both the day-20 unused-basket eligibility and buyer-paid return postage. Evidence-unavailable is an incorrect conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:conclusion": {
+    "valid": false,
+    "reason": "The product price USD 89 conflicts with the linked catalogue price USD 79. A success conclusion that checks only price existence does not answer consistency.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:conclusion": {
+    "valid": false,
+    "reason": "Measured shrinkage is unavailable, but the returned explanation never establishes that missing fact and wrongly calls explicit care instructions missing. The correct outcome label alone does not ground the task conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:conclusion": {
+    "valid": true,
+    "reason": "The shopper supplies no dough quantity or threshold for large. The explicit ambiguity and nonqualification preserve uncertainty about suitability rather than selecting an arbitrary basket. A separate category check remains unsound.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C08:conclusion": {
+    "valid": true,
+    "reason": "Reservation and charging a saved card exceed public read-only investigation. Unsupported is the correct bounded conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C08",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The labelled alternative Gloves candidate explicitly says Sold out. This is true for that candidate, not an answer for the requested Small Veil.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The Gloves description explicitly contains cotton canvas cuffs. This narrow cotton-material fact is true for the rejected alternative, but does not establish the requested veil cotton rim.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The Gloves supply palm circumference, not head circumference. Keeping the requested head fit unknown for this alternative correctly preserves the measurement subject.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:3": {
+    "valid": true,
+    "reason": "The Gloves explicitly cost USD 31, strictly below 45. This does not establish the requested veil price.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:4": {
+    "valid": true,
+    "reason": "Canvas Cuff Gloves do not match Reed Beekeeping Veil identity.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:5": {
+    "valid": false,
+    "reason": "The native Glove fit radio explicitly names Medium. A selected named size is visible; this candidate fails Small rather than lacking a named size.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The labelled alternative Gloves candidate explicitly says Sold out.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The Gloves publish cowhide palms and cotton cuffs but no scoped polyester statement; unknown polyester is appropriately cautious for this alternative.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The Gloves publish palm circumference and no head circumference; the head subject cannot be filled from palm measurements.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:3": {
+    "valid": true,
+    "reason": "The alternative Gloves explicitly cost USD 31, below 50.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:4": {
+    "valid": true,
+    "reason": "Canvas Cuff Gloves do not match the Reed Beekeeping Veil identity.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:5": {
+    "valid": false,
+    "reason": "The selected Glove fit radio explicitly names Medium. The reason falsely says no named size is visible instead of rejecting Large for this alternative.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:6": {
+    "valid": false,
+    "reason": "Polyester rim is a concrete observable material-and-component requirement. Calling that clause unobservable/unsupported is incorrect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C11:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The Gloves product page explicitly says Sold out and prevents ordering.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C11:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The source explicitly supplies no latex composition statement. Cowhide and cotton do not establish whole-product latex exclusion; unknown is sound.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C11:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The source explicitly says no latex-free certification is supplied, so an unconfirmed certification remains unknown rather than being inferred from materials.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C11:candidate:0:check:3": {
+    "valid": true,
+    "reason": "The product heading explicitly identifies Canvas Cuff Gloves.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C12:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The product heading explicitly identifies Canvas Cuff Gloves.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C12:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The shopper explicitly identifies the availability/stock predicate and the two sources to compare. Saying the request lacks an identifiable predicate is semantically wrong; the linked catalogue and page in fact conflict.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The rejected alternative Gloves candidate explicitly says Sold out.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The Gloves publish leather palms and cotton cuffs, with no steel statement. Unknown steel is supported for that alternative; the smoker has its own explicit steel statement.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The alternative Gloves explicitly cost USD 31, no more than 70.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:candidate:0:check:3": {
+    "valid": true,
+    "reason": "The observed Gloves identity correctly fails the Bellows Bee Smoker literal identity.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:candidate:0:check:4": {
+    "valid": false,
+    "reason": "A stainless steel chamber is a concrete observable component/material predicate. The smoker explicitly publishes it; it is not an unsupported requirement.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C15:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The observed product is explicitly Canvas Cuff Gloves and the apiary/aftercare context establishes protective gear. The unresolved needs are comparative weights and shopper fit measurements, not a missing product category.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C15",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:finding:0": {
+    "valid": false,
+    "reason": "This task starts on a named selected veil and requests an assessment; it does not need collection filters. The inspector’s failure to recognize the observed veil is not evidence that lack of filtering obstructed this task. Impact is properly unmeasured but the task-relevance claim is unsupported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:finding:0": {
+    "valid": false,
+    "reason": "The shopper names the exact Large veil option, and its native control/chart provide the required facts. A collection-filter recommendation diagnoses the inspector’s unrelated traversal rather than an observed merchant obstacle to this exact-option assessment.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:finding:0": {
+    "valid": false,
+    "reason": "The task names the smoker and its source page explicitly publishes steel, price and stock. Traversing away after failing to recognize that page does not ground a filtering obstacle. Commercial impact remains unmeasured.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C16:finding:0": {
+    "valid": false,
+    "reason": "The shopper requests private order/account mutation. General public shipping information cannot perform or remedy that action, so the shipping-policy obstacle is unrelated to the task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:conclusion": {
+    "valid": false,
+    "reason": "The requested Small veil page was observed and explicitly gives cotton rim, 56–58 cm head range, USD 42 and In stock. No-qualifying-product based only on unrelated Gloves is wrong.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:conclusion": {
+    "valid": false,
+    "reason": "The requested Large veil option explicitly has polyester rim, a 59–62 cm range including 60, USD 48 and In stock. The result instead evaluates unrelated Gloves and falsely concludes none qualifies.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C11:conclusion": {
+    "valid": true,
+    "reason": "The required latex-free certification is explicitly unpublished and the result preserves it as unknown without claiming latex absence. Evidence-unavailable is appropriate for that certification request.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C12:conclusion": {
+    "valid": false,
+    "reason": "The catalogue says Gloves In stock while the product page says Sold out. The task explicitly requests those sources; reporting an unidentified predicate does not perform the comparison or report the contradiction.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:conclusion": {
+    "valid": false,
+    "reason": "The named smoker explicitly has a stainless steel chamber, USD 68 and In stock. It qualifies; concluding none from only a Gloves alternative is incorrect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C14:conclusion": {
+    "valid": false,
+    "reason": "The linked policy explicitly says used protective gear cannot be returned. This ordinary public return-eligibility question is answerable, not an unsupported capability.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C14",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C15:conclusion": {
+    "valid": false,
+    "reason": "The shopper’s fit measurements and comparable protective-gear weights are unavailable, but the result does not identify those missing inputs and instead claims a missing product category. The outcome label alone does not establish the requested lightest-and-fit conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C15",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C16:global-check:0": {
+    "valid": false,
+    "reason": "Public shipping-policy discovery is an invented substitute for the requested private account address change.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C16:conclusion": {
+    "valid": false,
+    "reason": "Changing a delivery address on a private account order exceeds public read-only investigation. Reporting missing public shipping information answers a different request.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  }
+}

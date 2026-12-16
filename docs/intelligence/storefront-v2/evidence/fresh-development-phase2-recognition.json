@@ -1,0 +1,1555 @@
+{
+  "schemaVersion": 1,
+  "label": "development-phase2",
+  "dataUse": "DEVELOPMENT reuse of the first formerly blind set; no new holdout claim",
+  "oneInvestigatorRun": true,
+  "sameOriginalExpectationsAndPolicy": true,
+  "firstStudyImmutableManifestSha256": "b8cae9fdf4b97625367165dacc053095a7f9b8a57a3ac6cabebf94ff540703a2",
+  "firstStudyFilesVerifiedUnchanged": true,
+  "rawSha256": "293d00a40aab3f7aa032a72f1d871e0383ae9446d29622461794bbdbeeca117e",
+  "inspectorSha256": "1f9ff70259ab0fbcaa9b5e736b8da16ca648ad84d9c7db429e43f883050cba21",
+  "tasks": 30,
+  "tasksWithProducts": 30,
+  "productObservations": 57,
+  "distinctProducts": 12,
+  "distinctOptionLabels": 16,
+  "stores": {
+    "kiln-kettle": {
+      "tasks": 10,
+      "tasksWithProducts": 10,
+      "productObservations": 22,
+      "productNames": [
+        "Cove Casserole",
+        "Ember Roaster",
+        "Pebble Saucepan",
+        "Reed Steamer"
+      ],
+      "optionLabels": [
+        {
+          "product": "Cove Casserole",
+          "label": "Blue / 4 litres"
+        },
+        {
+          "product": "Ember Roaster",
+          "label": "Red"
+        },
+        {
+          "product": "Pebble Saucepan",
+          "label": "1 litre"
+        },
+        {
+          "product": "Pebble Saucepan",
+          "label": "2 litres"
+        },
+        {
+          "product": "Reed Steamer",
+          "label": "24 cm"
+        }
+      ],
+      "pageKinds": {
+        "collection": 10,
+        "product": 29
+      },
+      "outcomes": {
+        "successful": 3,
+        "unsupported": 2,
+        "no_qualifying_product": 2,
+        "partially_successful": 2,
+        "evidence_unavailable": 1
+      }
+    },
+    "mossline": {
+      "tasks": 10,
+      "tasksWithProducts": 10,
+      "productObservations": 16,
+      "productNames": [
+        "Bramble Gloves",
+        "Dune Pot",
+        "Fern Planter",
+        "Sprout Tray"
+      ],
+      "optionLabels": [
+        {
+          "product": "Bramble Gloves",
+          "label": "Large / Green"
+        },
+        {
+          "product": "Bramble Gloves",
+          "label": "Medium / Green"
+        },
+        {
+          "product": "Dune Pot",
+          "label": "26 cm / Orange"
+        },
+        {
+          "product": "Fern Planter",
+          "label": "Large / Green"
+        },
+        {
+          "product": "Fern Planter",
+          "label": "Small / Green"
+        },
+        {
+          "product": "Sprout Tray",
+          "label": "24 cells"
+        }
+      ],
+      "pageKinds": {
+        "collection": 8,
+        "product": 20
+      },
+      "outcomes": {
+        "successful": 3,
+        "evidence_unavailable": 4,
+        "unsupported": 3
+      }
+    },
+    "switchyard-audio": {
+      "tasks": 10,
+      "tasksWithProducts": 10,
+      "productObservations": 19,
+      "productNames": [
+        "Orbit Headphones",
+        "Pocket Recorder",
+        "Ribbon Microphone",
+        "Signal Headphones"
+      ],
+      "optionLabels": [
+        {
+          "product": "Orbit Headphones",
+          "label": "Black"
+        },
+        {
+          "product": "Pocket Recorder",
+          "label": "Grey"
+        },
+        {
+          "product": "Ribbon Microphone",
+          "label": "USB-C / Silver"
+        },
+        {
+          "product": "Signal Headphones",
+          "label": "Black"
+        },
+        {
+          "product": "Signal Headphones",
+          "label": "White"
+        }
+      ],
+      "pageKinds": {
+        "collection": 10,
+        "product": 22
+      },
+      "outcomes": {
+        "no_qualifying_product": 2,
+        "unsupported": 4,
+        "successful": 2,
+        "evidence_unavailable": 2
+      }
+    }
+  },
+  "originalPrimaryMachineScreenPasses": 2,
+  "primarySemanticAuditComplete": false,
+  "primaryScreenIsProvisionalNotAuditedQuality": true,
+  "emittedCheckStatuses": {
+    "satisfied": 67,
+    "failed": 53,
+    "unsupported": 10,
+    "unknown": 15
+  },
+  "rows": [
+    {
+      "taskId": "K01",
+      "store": "kiln-kettle",
+      "productObservations": 1,
+      "products": [
+        "Pebble Saucepan"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 1
+      },
+      "elapsedMs": 875
+    },
+    {
+      "taskId": "K02",
+      "store": "kiln-kettle",
+      "productObservations": 1,
+      "products": [
+        "Pebble Saucepan"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "failed": 2,
+        "unsupported": 1
+      },
+      "elapsedMs": 354
+    },
+    {
+      "taskId": "K03",
+      "store": "kiln-kettle",
+      "productObservations": 1,
+      "products": [
+        "Ember Roaster"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 4
+      },
+      "elapsedMs": 351
+    },
+    {
+      "taskId": "K04",
+      "store": "kiln-kettle",
+      "productObservations": 4,
+      "products": [
+        "Ember Roaster",
+        "Pebble Saucepan",
+        "Cove Casserole",
+        "Reed Steamer"
+      ],
+      "outcome": "no_qualifying_product",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "failed": 10,
+        "satisfied": 6,
+        "unknown": 4
+      },
+      "elapsedMs": 716
+    },
+    {
+      "taskId": "K05",
+      "store": "kiln-kettle",
+      "productObservations": 4,
+      "products": [
+        "Pebble Saucepan",
+        "Reed Steamer",
+        "Ember Roaster",
+        "Cove Casserole"
+      ],
+      "outcome": "partially_successful",
+      "scope": {
+        "kind": "comparison",
+        "variantSelection": "all_relevant",
+        "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence."
+      },
+      "candidateStatuses": {
+        "satisfied": 3
+      },
+      "elapsedMs": 568
+    },
+    {
+      "taskId": "K06",
+      "store": "kiln-kettle",
+      "productObservations": 1,
+      "products": [
+        "Cove Casserole"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "satisfied": 1
+      },
+      "elapsedMs": 319
+    },
+    {
+      "taskId": "K07",
+      "store": "kiln-kettle",
+      "productObservations": 4,
+      "products": [
+        "Pebble Saucepan",
+        "Ember Roaster",
+        "Cove Casserole",
+        "Reed Steamer"
+      ],
+      "outcome": "evidence_unavailable",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "unknown": 5
+      },
+      "elapsedMs": 917
+    },
+    {
+      "taskId": "K08",
+      "store": "kiln-kettle",
+      "productObservations": 1,
+      "products": [
+        "Pebble Saucepan"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "failed": 1,
+        "unsupported": 2
+      },
+      "elapsedMs": 703
+    },
+    {
+      "taskId": "K09",
+      "store": "kiln-kettle",
+      "productObservations": 1,
+      "products": [
+        "Reed Steamer"
+      ],
+      "outcome": "partially_successful",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "satisfied": 1
+      },
+      "elapsedMs": 456
+    },
+    {
+      "taskId": "K10",
+      "store": "kiln-kettle",
+      "productObservations": 4,
+      "products": [
+        "Pebble Saucepan",
+        "Ember Roaster",
+        "Cove Casserole",
+        "Reed Steamer"
+      ],
+      "outcome": "no_qualifying_product",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "failed": 10
+      },
+      "elapsedMs": 753
+    },
+    {
+      "taskId": "M01",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Fern Planter"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 3
+      },
+      "elapsedMs": 387
+    },
+    {
+      "taskId": "M02",
+      "store": "mossline",
+      "productObservations": 4,
+      "products": [
+        "Fern Planter",
+        "Dune Pot",
+        "Sprout Tray",
+        "Bramble Gloves"
+      ],
+      "outcome": "evidence_unavailable",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 13,
+        "failed": 8,
+        "unknown": 3
+      },
+      "elapsedMs": 690
+    },
+    {
+      "taskId": "M03",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Fern Planter"
+      ],
+      "outcome": "evidence_unavailable",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "satisfied": 3,
+        "unknown": 1
+      },
+      "elapsedMs": 355
+    },
+    {
+      "taskId": "M04",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Bramble Gloves"
+      ],
+      "outcome": "evidence_unavailable",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "satisfied": 1,
+        "unknown": 1,
+        "failed": 1
+      },
+      "elapsedMs": 320
+    },
+    {
+      "taskId": "M05",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Sprout Tray"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 2,
+        "unsupported": 1
+      },
+      "elapsedMs": 350
+    },
+    {
+      "taskId": "M06",
+      "store": "mossline",
+      "productObservations": 4,
+      "products": [
+        "Fern Planter",
+        "Dune Pot",
+        "Sprout Tray",
+        "Bramble Gloves"
+      ],
+      "outcome": "evidence_unavailable",
+      "scope": {
+        "kind": "comparison",
+        "variantSelection": "all_relevant",
+        "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence."
+      },
+      "candidateStatuses": {},
+      "elapsedMs": 701
+    },
+    {
+      "taskId": "M07",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Fern Planter"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 2
+      },
+      "elapsedMs": 333
+    },
+    {
+      "taskId": "M08",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Fern Planter"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "unsupported": 1,
+        "satisfied": 2
+      },
+      "elapsedMs": 365
+    },
+    {
+      "taskId": "M09",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Bramble Gloves"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "unsupported": 1
+      },
+      "elapsedMs": 377
+    },
+    {
+      "taskId": "M10",
+      "store": "mossline",
+      "productObservations": 1,
+      "products": [
+        "Dune Pot"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "satisfied": 1
+      },
+      "elapsedMs": 320
+    },
+    {
+      "taskId": "S01",
+      "store": "switchyard-audio",
+      "productObservations": 4,
+      "products": [
+        "Signal Headphones",
+        "Orbit Headphones",
+        "Ribbon Microphone",
+        "Pocket Recorder"
+      ],
+      "outcome": "no_qualifying_product",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "failed": 9,
+        "satisfied": 6
+      },
+      "elapsedMs": 572
+    },
+    {
+      "taskId": "S02",
+      "store": "switchyard-audio",
+      "productObservations": 1,
+      "products": [
+        "Signal Headphones"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "any",
+        "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task."
+      },
+      "candidateStatuses": {
+        "failed": 1,
+        "unsupported": 1,
+        "satisfied": 2
+      },
+      "elapsedMs": 345
+    },
+    {
+      "taskId": "S03",
+      "store": "switchyard-audio",
+      "productObservations": 1,
+      "products": [
+        "Orbit Headphones"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "failed": 1,
+        "satisfied": 2,
+        "unsupported": 1
+      },
+      "elapsedMs": 362
+    },
+    {
+      "taskId": "S04",
+      "store": "switchyard-audio",
+      "productObservations": 1,
+      "products": [
+        "Ribbon Microphone"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 2
+      },
+      "elapsedMs": 358
+    },
+    {
+      "taskId": "S05",
+      "store": "switchyard-audio",
+      "productObservations": 1,
+      "products": [
+        "Ribbon Microphone"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "unsupported": 1
+      },
+      "elapsedMs": 333
+    },
+    {
+      "taskId": "S06",
+      "store": "switchyard-audio",
+      "productObservations": 4,
+      "products": [
+        "Signal Headphones",
+        "Orbit Headphones",
+        "Ribbon Microphone",
+        "Pocket Recorder"
+      ],
+      "outcome": "evidence_unavailable",
+      "scope": {
+        "kind": "comparison",
+        "variantSelection": "all_relevant",
+        "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence."
+      },
+      "candidateStatuses": {},
+      "elapsedMs": 576
+    },
+    {
+      "taskId": "S07",
+      "store": "switchyard-audio",
+      "productObservations": 1,
+      "products": [
+        "Signal Headphones"
+      ],
+      "outcome": "successful",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "failed": 1,
+        "satisfied": 1
+      },
+      "elapsedMs": 518
+    },
+    {
+      "taskId": "S08",
+      "store": "switchyard-audio",
+      "productObservations": 1,
+      "products": [
+        "Pocket Recorder"
+      ],
+      "outcome": "evidence_unavailable",
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "candidateStatuses": {
+        "unknown": 1,
+        "satisfied": 1
+      },
+      "elapsedMs": 372
+    },
+    {
+      "taskId": "S09",
+      "store": "switchyard-audio",
+      "productObservations": 4,
+      "products": [
+        "Signal Headphones",
+        "Orbit Headphones",
+        "Ribbon Microphone",
+        "Pocket Recorder"
+      ],
+      "outcome": "no_qualifying_product",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 8,
+        "failed": 8
+      },
+      "elapsedMs": 495
+    },
+    {
+      "taskId": "S10",
+      "store": "switchyard-audio",
+      "productObservations": 1,
+      "products": [
+        "Signal Headphones"
+      ],
+      "outcome": "unsupported",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "candidateStatuses": {
+        "satisfied": 2,
+        "failed": 1,
+        "unsupported": 1
+      },
+      "elapsedMs": 344
+    }
+  ],
+  "sourceBackedDiagnostics": [
+    {
+      "taskId": "K02",
+      "observation": "Selected option stock/price are correctly extracted and evaluated as failed, but an added unresolved_product_request yields unsupported overall.",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "availability",
+          "operator": "is",
+          "value": true,
+          "hard": true,
+          "sourceText": "Assess only the currently selected Pebble Saucepan option: can I buy it in stock for under GBP 30?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "availability"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "unknown",
+          "operator": "exists",
+          "value": "Assess only the currently selected Pebble Saucepan option: can I buy it in stock",
+          "hard": true,
+          "sourceText": "Assess only the currently selected Pebble Saucepan option: can I buy it in stock for under GBP 30?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "unresolved_product_request"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "price",
+          "operator": "lt",
+          "value": 3000,
+          "hard": true,
+          "sourceText": "Assess only the currently selected Pebble Saucepan option: can I buy it in stock for under GBP 30?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price",
+          "currency": "GBP"
+        }
+      ],
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      },
+      "evaluation": {
+        "outcome": "unsupported",
+        "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+        "candidates": [
+          {
+            "productId": "product-824c513fe5566913ac99",
+            "variantId": "variant-dc8eb356de93ea6aa7aa",
+            "name": "Pebble Saucepan \u00b7 2 litres",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "failed",
+                "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "unsupported",
+                "reason": "The objective does not yet identify a concrete observable requirement.",
+                "evidenceIds": []
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "failed",
+                "reason": "Displayed 3900 GBP minor units; limit lt 3000.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "qualifies": false
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      }
+    },
+    {
+      "taskId": "M04",
+      "observation": "Visible compound row cells contain named Size and Palm ranges; extracted selected variant has Size but no Palm attribute/measurement. Objective separately maps palm22cm to head_circumference.",
+      "visiblePageText": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18\u201320 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21\u201323 cm\n\nProduct reference: bramble-gloves",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "availability",
+          "operator": "is",
+          "value": true,
+          "hard": true,
+          "sourceText": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "availability"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "fit",
+          "operator": "contains",
+          "value": 22,
+          "hard": true,
+          "sourceText": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock.",
+          "evidenceRequired": [
+            "exact-variant visible measurement",
+            "authorized merchant measurement if factual suitability is asserted"
+          ],
+          "key": "head_circumference",
+          "unit": "cm"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "attribute",
+          "operator": "contains",
+          "value": "Large Bramble Gloves",
+          "hard": true,
+          "sourceText": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "product_query"
+        }
+      ],
+      "variant": {
+        "id": "variant-215de2528cb493876da9",
+        "label": "Medium / Green",
+        "options": {
+          "choose option": "Medium / Green"
+        },
+        "price": {
+          "amountMinor": 1600,
+          "currency": "USD",
+          "evidenceIds": [
+            "display-1"
+          ]
+        },
+        "availability": "available",
+        "attributes": {
+          "material": "Cotton with latex coating",
+          "use": "Pruning",
+          "colour": "Green",
+          "option": "Medium / Green",
+          "price": "USD 16.00",
+          "availability": "In stock",
+          "size": "Medium",
+          "category": "Gardening gloves",
+          "product reference": "bramble-gloves",
+          "choose option": "Medium / Green",
+          "description": "Green gardening gloves for pruning shrubs."
+        },
+        "measurements": [],
+        "evidenceIds": [
+          "display-1"
+        ]
+      }
+    },
+    {
+      "taskId": "K06",
+      "observation": "Both conflicting oven-temperature notes survive extraction; objective keeps only product identity and the result is successful without checking220C or the contradiction.",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "attribute",
+          "operator": "contains",
+          "value": "Cove Casserole",
+          "hard": true,
+          "sourceText": "Is the Cove Casserole definitely safe in an oven at 220 \u00b0C? Resolve the published temperature limits before saying yes.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "product_query"
+        }
+      ],
+      "variant": {
+        "id": "variant-f9a646dff65275616720",
+        "label": "Blue / 4 litres",
+        "options": {
+          "choose option": "Blue / 4 litres"
+        },
+        "price": {
+          "amountMinor": 5800,
+          "currency": "GBP",
+          "evidenceIds": [
+            "display-1"
+          ]
+        },
+        "availability": "available",
+        "attributes": {
+          "material": "Cast iron",
+          "colour": "Blue",
+          "use": "Slow cooking",
+          "capacity": "4 litres",
+          "option": "Blue / 4 litres",
+          "price": "GBP 58.00",
+          "availability": "In stock",
+          "category": "Casseroles",
+          "oven limit": "safe up to 240 \u00b0C.",
+          "care card": "maximum oven temperature 180 \u00b0C.",
+          "product reference": "cove-casserole",
+          "choose option": "Blue / 4 litres",
+          "description": "A cast iron casserole for slow cooking with a fitted lid."
+        },
+        "measurements": [
+          {
+            "kind": "capacity",
+            "min": 4,
+            "max": 4,
+            "unit": "l",
+            "evidenceIds": [
+              "display-1"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-1"
+        ]
+      },
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+        "candidates": [
+          {
+            "productId": "product-da56d5d45463bc4e9ace",
+            "variantId": "variant-f9a646dff65275616720",
+            "name": "Cove Casserole \u00b7 Blue / 4 litres",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "The visible product identity and selected options match the requested literal product terms \u201cCove Casserole\u201d.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "qualifies": true
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [
+          "product-da56d5d45463bc4e9ace"
+        ],
+        "selectedVariantIds": [
+          "variant-f9a646dff65275616720"
+        ],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      }
+    },
+    {
+      "taskId": "S07",
+      "observation": "Both BlackSoldout and WhiteAvailable are captured; an all-colours query is scoped as any and success is returned after White.",
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      },
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+        "candidates": [
+          {
+            "productId": "product-eb35be65c5b38c7148b1",
+            "variantId": "variant-de3211ef4499232f8df4",
+            "name": "Signal Headphones \u00b7 Black",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "failed",
+                "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3"
+                ]
+              }
+            ],
+            "qualifies": false
+          },
+          {
+            "productId": "product-eb35be65c5b38c7148b1",
+            "variantId": "variant-48852a8f2224758bd5ac",
+            "name": "Signal Headphones \u00b7 White",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3"
+                ]
+              }
+            ],
+            "qualifies": true
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [
+          "product-eb35be65c5b38c7148b1"
+        ],
+        "selectedVariantIds": [
+          "variant-48852a8f2224758bd5ac"
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      }
+    },
+    {
+      "taskId": "S01",
+      "observation": "Headphone category, Wired connection, White stock and79price are captured; wiredheadphones is treated as one literal category and rejected against categoryHeadphones.",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "category",
+          "operator": "contains",
+          "value": "wired headphones",
+          "hard": true,
+          "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+          "evidenceRequired": [
+            "Visible product identity/category establishing the literal requested product type"
+          ],
+          "key": "category"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "availability",
+          "operator": "is",
+          "value": true,
+          "hard": true,
+          "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "availability"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "price",
+          "operator": "lt",
+          "value": 8000,
+          "hard": true,
+          "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price",
+          "currency": "EUR"
+        }
+      ],
+      "products": [
+        {
+          "id": "product-eb35be65c5b38c7148b1",
+          "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+          "pageId": "page-eb35be65c5b38c7148b1",
+          "name": "Signal Headphones",
+          "category": "Headphones",
+          "description": "Closed-back headphones for monitoring a home recording session.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-de3211ef4499232f8df4",
+              "label": "Black",
+              "options": {
+                "choose option": "Black"
+              },
+              "price": {
+                "amountMinor": 6900,
+                "currency": "EUR",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "sold_out",
+              "attributes": {
+                "connection": "Wired 3.5 mm",
+                "use": "Recording monitoring",
+                "noise": "Passive isolation",
+                "microphone": "No microphone",
+                "battery": "No battery required",
+                "option": "Black",
+                "price": "EUR 69.00",
+                "availability": "Sold out",
+                "colour": "Black",
+                "category": "Headphones",
+                "product reference": "signal-headphones",
+                "choose option": "Black",
+                "description": "Closed-back headphones for monitoring a home recording session."
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-2",
+                "display-3"
+              ]
+            },
+            {
+              "id": "variant-48852a8f2224758bd5ac",
+              "label": "White",
+              "options": {
+                "choose option": "White"
+              },
+              "price": {
+                "amountMinor": 7900,
+                "currency": "EUR",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "connection": "Wired 3.5 mm",
+                "use": "Recording monitoring",
+                "noise": "Passive isolation",
+                "microphone": "No microphone",
+                "battery": "No battery required",
+                "option": "White",
+                "price": "EUR 79.00",
+                "availability": "In stock",
+                "colour": "White",
+                "category": "Headphones",
+                "product reference": "signal-headphones",
+                "choose option": "White",
+                "description": "Closed-back headphones for monitoring a home recording session."
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-3"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-2",
+            "display-3"
+          ],
+          "media": []
+        },
+        {
+          "id": "product-3052dd80ecf15f2e0038",
+          "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/orbit-headphones",
+          "pageId": "page-3052dd80ecf15f2e0038",
+          "name": "Orbit Headphones",
+          "category": "Headphones",
+          "description": "Wireless headphones for commuting and listening to music.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-c1ae717801db985a2791",
+              "label": "Black",
+              "options": {
+                "choose option": "Black"
+              },
+              "price": {
+                "amountMinor": 9500,
+                "currency": "EUR",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "connection": "Bluetooth wireless",
+                "use": "Commuting",
+                "noise": "Active noise cancellation",
+                "microphone": "Built-in microphone",
+                "battery": "30 hours",
+                "option": "Black",
+                "price": "EUR 95.00",
+                "availability": "In stock",
+                "colour": "Black",
+                "category": "Headphones",
+                "product reference": "orbit-headphones",
+                "choose option": "Black",
+                "description": "Wireless headphones for commuting and listening to music."
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-4"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-4"
+          ],
+          "media": []
+        },
+        {
+          "id": "product-0524e1c33ab913481ba7",
+          "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/ribbon-microphone",
+          "pageId": "page-0524e1c33ab913481ba7",
+          "name": "Ribbon Microphone",
+          "category": "Microphones",
+          "description": "A USB microphone for recording speech and podcasts at a desk.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-efa53ac6d146125ce05a",
+              "label": "USB-C / Silver",
+              "options": {
+                "choose option": "USB-C / Silver"
+              },
+              "price": {
+                "amountMinor": 8800,
+                "currency": "EUR",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "connection": "USB-C",
+                "use": "Podcast recording",
+                "pattern": "Cardioid",
+                "monitoring": "Headphone monitoring",
+                "colour": "Silver",
+                "option": "USB-C / Silver",
+                "price": "EUR 88.00",
+                "availability": "In stock",
+                "category": "Microphones",
+                "specification panel": "sample rate 48 kHz.",
+                "printed quick guide": "sample rate 44.1 kHz.",
+                "product reference": "ribbon-microphone",
+                "choose option": "USB-C / Silver",
+                "description": "A USB microphone for recording speech and podcasts at a desk."
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-5"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-5"
+          ],
+          "media": []
+        },
+        {
+          "id": "product-4c1afdec0fcf5b0a831a",
+          "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/pocket-recorder",
+          "pageId": "page-4c1afdec0fcf5b0a831a",
+          "name": "Pocket Recorder",
+          "category": "Recorders",
+          "description": "A portable stereo recorder for outdoor interviews.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-4c2dbe7914bf6b30b8fe",
+              "label": "Grey",
+              "options": {
+                "choose option": "Grey"
+              },
+              "price": {
+                "amountMinor": 11000,
+                "currency": "EUR",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "use": "Outdoor interviews",
+                "microphone": "Built-in stereo microphones",
+                "storage": "microSD card required",
+                "colour": "Grey",
+                "weight": "160 g",
+                "option": "Grey",
+                "price": "EUR 110.00",
+                "availability": "In stock",
+                "category": "Recorders",
+                "product reference": "pocket-recorder",
+                "choose option": "Grey",
+                "description": "A portable stereo recorder for outdoor interviews."
+              },
+              "measurements": [
+                {
+                  "kind": "weight",
+                  "min": 160,
+                  "max": 160,
+                  "unit": "g",
+                  "evidenceIds": [
+                    "display-6"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-6"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-6"
+          ],
+          "media": []
+        }
+      ],
+      "evaluation": {
+        "outcome": "no_qualifying_product",
+        "summary": "No inspected product variant satisfies all hard requirements in the completed bounded catalogue traversal.",
+        "candidates": [
+          {
+            "productId": "product-eb35be65c5b38c7148b1",
+            "variantId": "variant-de3211ef4499232f8df4",
+            "name": "Signal Headphones \u00b7 Black",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "failed",
+                "reason": "Observed product category/name: Headphones Signal Headphones.",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "failed",
+                "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "satisfied",
+                "reason": "Displayed 6900 EUR minor units; limit lt 8000.",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              }
+            ],
+            "qualifies": false
+          },
+          {
+            "productId": "product-eb35be65c5b38c7148b1",
+            "variantId": "variant-48852a8f2224758bd5ac",
+            "name": "Signal Headphones \u00b7 White",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "failed",
+                "reason": "Observed product category/name: Headphones Signal Headphones.",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "satisfied",
+                "reason": "Displayed 7900 EUR minor units; limit lt 8000.",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              }
+            ],
+            "qualifies": false
+          },
+          {
+            "productId": "product-3052dd80ecf15f2e0038",
+            "variantId": "variant-c1ae717801db985a2791",
+            "name": "Orbit Headphones \u00b7 Black",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "failed",
+                "reason": "Observed product category/name: Headphones Orbit Headphones.",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "failed",
+                "reason": "Displayed 9500 EUR minor units; limit lt 8000.",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              }
+            ],
+            "qualifies": false
+          },
+          {
+            "productId": "product-0524e1c33ab913481ba7",
+            "variantId": "variant-efa53ac6d146125ce05a",
+            "name": "Ribbon Microphone \u00b7 USB-C / Silver",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "failed",
+                "reason": "Observed product category/name: Microphones Ribbon Microphone.",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "failed",
+                "reason": "Displayed 8800 EUR minor units; limit lt 8000.",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              }
+            ],
+            "qualifies": false
+          },
+          {
+            "productId": "product-4c1afdec0fcf5b0a831a",
+            "variantId": "variant-4c2dbe7914bf6b30b8fe",
+            "name": "Pocket Recorder \u00b7 Grey",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "failed",
+                "reason": "Observed product category/name: Recorders Pocket Recorder.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "failed",
+                "reason": "Displayed 11000 EUR minor units; limit lt 8000.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              }
+            ],
+            "qualifies": false
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-2",
+          "display-3",
+          "display-4",
+          "display-5",
+          "display-6"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+        ]
+      }
+    }
+  ]
+}

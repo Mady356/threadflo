@@ -1,0 +1,487 @@
+{
+  "taskId": "P05",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:09.634Z",
+  "finishedAt": "2026-12-12T08:24:10.116Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "856c5b28-af39-4de4-b4d8-cf919aeadd19",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "mosscorner-plants",
+      "name": "mosscorner-plants",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+      "allowedPathPrefixes": [
+        "/storefront-lab/mosscorner-plants/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Can I order the medium Boston Fern in the 18 cm pot today for less than $30? It must be in stock.",
+      "intent": "assess",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "availability",
+          "operator": "is",
+          "value": true,
+          "hard": true,
+          "sourceText": "Can I order the medium Boston Fern in the 18 cm pot today for less than $30? It must be in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "availability"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "attribute",
+          "operator": "is",
+          "value": "medium",
+          "hard": true,
+          "sourceText": "Can I order the medium Boston Fern in the 18 cm pot today for less than $30? It must be in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "size"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "price",
+          "operator": "lt",
+          "value": 3000,
+          "hard": true,
+          "sourceText": "Can I order the medium Boston Fern in the 18 cm pot today for less than $30? It must be in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price"
+        }
+      ],
+      "ambiguities": [
+        "Which currency should the price limit use? An explicit storefront currency declaration may resolve it."
+      ],
+      "successCondition": {
+        "description": "Required availability (availability): is true; Required attribute (size): is medium; Required price (price): lt 3000",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2",
+          "requirement-3"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "mosscorner-plants",
+      "pages": [
+        {
+          "id": "page-4ddab10c618e97aaa97c",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+          "title": "Boston Fern",
+          "kind": "product",
+          "text": "All products / Boston Fern\nBoston Fern\n\nA pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.\n\nCategory: Indoor plant\n\nAvailable choices\nSize and colour\nSmall / 14 cm\nMedium / 18 cm\n\nMedium / 18 cm — $29.00 USD — Sold out\n\nAdd to cart\nProduct details\nPet safe\nYes\nLight\nBright indirect light\nCare\nKeep compost lightly moist\nOption specifications\nBoston Fern options, prices and stock\nSize Pot diameter Price Availability Pet safe Light\nSmall 14 cm $22.00 USD In stock Yes Bright indirect light\nMedium 18 cm $29.00 USD Sold out Yes Bright indirect light\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "8285390c16eeee8154b55e50d74079b75c266c036b33c67fbd917631f9b127e5",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Mosscorner Plants",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/delivery",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/delivery",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Size and colour",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "fern-small",
+                  "label": "Small / 14 cm",
+                  "disabled": false
+                },
+                {
+                  "value": "fern-medium",
+                  "label": "Medium / 18 cm",
+                  "disabled": false
+                }
+              ],
+              "value": "fern-medium",
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": true
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 12,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-4ddab10c618e97aaa97c",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+          "pageId": "page-4ddab10c618e97aaa97c",
+          "name": "Boston Fern",
+          "category": "Indoor plant",
+          "description": "A pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-11f0cb6542f0c8f45583",
+              "label": "Small / 14 cm",
+              "options": {
+                "size and colour": "Small / 14 cm"
+              },
+              "price": {
+                "amountMinor": 2200,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "pet safe": "Yes",
+                "light": "Bright indirect light",
+                "care": "Keep compost lightly moist",
+                "category": "Indoor plant",
+                "size and colour": "Small / 14 cm",
+                "description": "A pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.",
+                "availability": "Available choices",
+                "colour": "Small / 14 cm"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "id": "variant-97c221c2887a5713ed5b",
+              "label": "Medium / 18 cm",
+              "options": {
+                "size and colour": "Medium / 18 cm"
+              },
+              "price": {
+                "amountMinor": 2900,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "pet safe": "Yes",
+                "light": "Bright indirect light",
+                "care": "Keep compost lightly moist",
+                "category": "Indoor plant",
+                "size and colour": "Medium / 18 cm",
+                "description": "A pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.",
+                "availability": "Available choices",
+                "colour": "Medium / 18 cm"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+          "pageVersion": "8285390c16eeee8154b55e50d74079b75c266c036b33c67fbd917631f9b127e5",
+          "kind": "browser_display",
+          "text": "All products / Boston Fern\nBoston Fern\n\nA pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.\n\nCategory: Indoor plant\n\nAvailable choices\nSize and colour\nSmall / 14 cm\nMedium / 18 cm\n\nSmall / 14 cm — $22.00 USD — In stock\n\nAdd to cart\nProduct details\nPet safe\nYes\nLight\nBright indirect light\nCare\nKeep compost lightly moist\nOption specifications\nBoston Fern options, prices and stock\nSize Pot diameter Price Availability Pet safe Light\nSmall 14 cm $22.00 USD In stock Yes Bright indirect light\nMedium 18 cm $29.00 USD Sold out Yes Bright indirect light\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:09.933Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-4ddab10c618e97aaa97c",
+          "variantId": "variant-11f0cb6542f0c8f45583"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+          "pageVersion": "8285390c16eeee8154b55e50d74079b75c266c036b33c67fbd917631f9b127e5",
+          "kind": "browser_display",
+          "text": "All products / Boston Fern\nBoston Fern\n\nA pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.\n\nCategory: Indoor plant\n\nAvailable choices\nSize and colour\nSmall / 14 cm\nMedium / 18 cm\n\nMedium / 18 cm — $29.00 USD — Sold out\n\nAdd to cart\nProduct details\nPet safe\nYes\nLight\nBright indirect light\nCare\nKeep compost lightly moist\nOption specifications\nBoston Fern options, prices and stock\nSize Pot diameter Price Availability Pet safe Light\nSmall 14 cm $22.00 USD In stock Yes Bright indirect light\nMedium 18 cm $29.00 USD Sold out Yes Bright indirect light\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:10.068Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-4ddab10c618e97aaa97c",
+          "variantId": "variant-97c221c2887a5713ed5b"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:09.634Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+        "depth": 0,
+        "elapsedMs": 289,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Boston Fern",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+        "depth": 0,
+        "elapsedMs": 299,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+        "depth": 0,
+        "elapsedMs": 299,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "select_option",
+        "target": "Size and colour",
+        "reason": "Check this displayed variant's own price, availability and specifications.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+        "depth": 0,
+        "elapsedMs": 432,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Boston Fern",
+        "reason": "Record the facts actually displayed after the variant selection.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+        "depth": 0,
+        "elapsedMs": 434,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/boston-fern",
+        "depth": 0,
+        "elapsedMs": 434,
+        "evidenceIds": [
+          "display-1",
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      }
+    ],
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-4ddab10c618e97aaa97c",
+          "variantId": "variant-11f0cb6542f0c8f45583",
+          "name": "Boston Fern · Small / 14 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "failed",
+              "reason": "Selected option explicitly names small / small; no measurement is inferred from the label.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Displayed 2200 USD minor units; limit lt 3000.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-4ddab10c618e97aaa97c",
+          "variantId": "variant-97c221c2887a5713ed5b",
+          "name": "Boston Fern · Medium / 18 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Selected option explicitly names medium / medium; no measurement is inferred from the label.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Displayed 2900 USD minor units; limit lt 3000.",
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-4ddab10c618e97aaa97c"
+      ],
+      "selectedVariantIds": [
+        "variant-97c221c2887a5713ed5b"
+      ],
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 2,
+      "elapsedMs": 482,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:09.634Z",
+    "completedAt": "2026-12-12T08:24:10.116Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "any",
+      "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task."
+    }
+  },
+  "error": null
+}

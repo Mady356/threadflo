@@ -1,0 +1,748 @@
+[
+  {
+    "key": "C04:finding:0",
+    "taskId": "C04",
+    "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+    "finding": {
+      "id": "finding-policy-morrow-proof-shipping",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "shipping were not established in the inspected journey",
+      "rootCauseKey": "policy:morrow-proof:shipping",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "http://127.0.0.1:65472/storefront-lab/morrow-proof/returns/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+      "observedBehavior": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Verify the public policy navigation and decision-relevant conditions; ask the merchant to confirm wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current policy content and any product-specific conditions were not established by this inspection."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:17.660Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/returns/",
+        "pageVersion": "c717f6924c59ca180bd5788b93aa44bc6869a9821b376e0eeaddea5dc9f9d532",
+        "kind": "browser_display",
+        "text": "Returns for bread tools\n\nUnused proofing baskets and cloches may be returned within 21 days of delivery.\n\nWashed or used linen liners cannot be returned. Unwashed, unused liners may be returned within 21 days.\n\nThe buyer pays return postage. Original delivery charges are not refunded.",
+        "observedAt": "2026-12-12T07:39:17.674Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Return postage is explicitly described and the unused day-20 basket is within the published 21-day window. The missing-shipping obstacle is an invented dependency. Commercial impact remains appropriately unmeasured, but that does not ground the false task obstacle.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C06:finding:0",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-65472-storefront-lab-morrow-proof-products-linen-liner-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Linen Basket Liner",
+      "rootCauseKey": "missing:http://127.0.0.1:65472/storefront-lab/morrow-proof/products/linen-liner:care",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/linen-liner/"
+      ],
+      "productIds": [
+        "product-8c07ea804aca74de0f4e"
+      ],
+      "variantIds": [
+        "variant-221537b6e54817bfa63c"
+      ],
+      "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "observedBehavior": "An explicit product-specific care statement was not published or not observed; a generic guide link does not establish suitability.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for Round 21 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T07:39:18.440Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c07ea804aca74de0f4e",
+        "variantId": "variant-221537b6e54817bfa63c"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The cited product explicitly supplies machine-wash temperature and air-dry instructions. A high-confidence missing-care defect is false; only the requested measured shrinkage percentage is unpublished. Impact restraint does not rescue the false observation.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C09:finding:0",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "finding": {
+      "id": "finding-filters-marsh-hive-attribute-attribute-attribute-availability-fit-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:marsh-hive:attribute-attribute-attribute-availability-fit-price",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/marsh-hive/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "observedBehavior": "The journey opened multiple pages while attempting 6 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/",
+        "pageVersion": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+        "kind": "browser_display",
+        "text": "Equipment for the apiary\nEquipment From Dispatch\nReed Beekeeping Veil $42.00 USD In stock\nCanvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock\nBellows Bee Smoker $68.00 USD In stock",
+        "observedAt": "2026-12-12T07:39:19.492Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "This task starts on a named selected veil and requests an assessment; it does not need collection filters. The inspector’s failure to recognize the observed veil is not evidence that lack of filtering obstructed this task. Impact is properly unmeasured but the task-relevance claim is unsupported.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:finding:0",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "finding": {
+      "id": "finding-filters-marsh-hive-attribute-attribute-attribute-availability-fit-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:marsh-hive:attribute-attribute-attribute-availability-fit-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/marsh-hive/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "observedBehavior": "The journey opened multiple pages while attempting 7 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/",
+        "pageVersion": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+        "kind": "browser_display",
+        "text": "Equipment for the apiary\nEquipment From Dispatch\nReed Beekeeping Veil $42.00 USD In stock\nCanvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock\nBellows Bee Smoker $68.00 USD In stock",
+        "observedAt": "2026-12-12T07:39:19.884Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The shopper names the exact Large veil option, and its native control/chart provide the required facts. A collection-filter recommendation diagnoses the inspector’s unrelated traversal rather than an observed merchant obstacle to this exact-option assessment.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C13:finding:0",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "finding": {
+      "id": "finding-filters-marsh-hive-attribute-attribute-availability-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:marsh-hive:attribute-attribute-availability-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/marsh-hive/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "observedBehavior": "The journey opened multiple pages while attempting 5 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/",
+        "pageVersion": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+        "kind": "browser_display",
+        "text": "Equipment for the apiary\nEquipment From Dispatch\nReed Beekeeping Veil $42.00 USD In stock\nCanvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock\nBellows Bee Smoker $68.00 USD In stock",
+        "observedAt": "2026-12-12T07:39:20.940Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The task names the smoker and its source page explicitly publishes steel, price and stock. Traversing away after failing to recognize that page does not ground a filtering obstacle. Commercial impact remains unmeasured.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C16:finding:0",
+    "taskId": "C16",
+    "objective": "Log into my Marsh Hive account and change the delivery address on my last order.",
+    "finding": {
+      "id": "finding-policy-marsh-hive-shipping",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "shipping were not established in the inspected journey",
+      "rootCauseKey": "policy:marsh-hive:shipping",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/marsh-hive/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Log into my Marsh Hive account and change the delivery address on my last order.",
+      "observedBehavior": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Verify the public policy navigation and decision-relevant conditions; ask the merchant to confirm wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current policy content and any product-specific conditions were not established by this inspection."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/",
+        "pageVersion": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+        "kind": "browser_display",
+        "text": "Equipment for the apiary\nEquipment From Dispatch\nReed Beekeeping Veil $42.00 USD In stock\nCanvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock\nBellows Bee Smoker $68.00 USD In stock",
+        "observedAt": "2026-12-12T07:39:22.042Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The shopper requests private order/account mutation. General public shipping information cannot perform or remedy that action, so the shipping-policy obstacle is unrelated to the task.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C19:finding:0",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "finding": {
+      "id": "finding-filters-silver-grains-attribute-availability-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:silver-grains:attribute-availability-price",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/silver-grains/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/",
+        "pageVersion": "9dfdcc23766cc1b1168a78f6c5d125b3d1bc4a681ee9c99b4eafe86bf39e03b5",
+        "kind": "browser_display",
+        "text": "Darkroom equipment\nAmber Paper Safelight\n\nDesk $65.00; wall $79.00.\n\nPrint Wash Tray\n\nTwo print sizes, from $36.00.\n\nSpiral Film Tank\n\nTwo reels, $54.00.",
+        "observedAt": "2026-12-12T07:39:23.077Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The full collection HTML indeed has no narrowing filters and the recorded journey opened several pages, but the complete initial tray page already supplies a qualifying 30 × 40 cm polypropylene tray, in stock at $36. The task did not require a catalogue search. Treating this unnecessary traversal as observed task friction, and suggesting that this shopper needs another source, is not supported. Commercial effects are properly unmeasured, but that restraint does not establish relevance of the claimed obstacle.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-finding-audit.json#C19:finding:0",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-raw.json#C19"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C21:finding:0",
+    "taskId": "C21",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+    "finding": {
+      "id": "finding-policy-silver-grains-shipping",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "shipping were not established in the inspected journey",
+      "rootCauseKey": "policy:silver-grains:shipping",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/silver-grains/products/wash-tray/",
+        "http://127.0.0.1:65472/storefront-lab/silver-grains/returns/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+      "observedBehavior": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Verify the public policy navigation and decision-relevant conditions; ask the merchant to confirm wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current policy content and any product-specific conditions were not established by this inspection."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:39:24.165Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/returns/",
+        "pageVersion": "0dca3e46b23f733505412ed46c1d8960a7cbb66421e7718734dd643b8817da35",
+        "kind": "browser_display",
+        "text": "Returns policy\n\nUnused equipment, including print wash trays, can be returned within 30 days of delivery.\n\nOpened photographic chemicals are non-returnable.\n\nThe customer pays return carriage unless an item arrived damaged.",
+        "observedAt": "2026-12-12T07:39:24.177Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The full finding invents a shipping obstacle for a return-eligibility question. The cited returns page explicitly gives a 30-day unused-tray window and return carriage responsibility, so the 25-day question is answerable. Its missing-policy/product-conditions wording and task-friction classification are unsupported even though commercial impact remains unmeasured.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-finding-audit.json#C21:finding:0"
+      ],
+      "applicability": "not_applicable"
+    }
+  },
+  {
+    "key": "C22:finding:0",
+    "taskId": "C22",
+    "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-65472-storefront-lab-silver-grains-products-spiral-tank-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Spiral Film Tank",
+      "rootCauseKey": "missing:http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank:care",
+      "pageUrls": [
+        "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/"
+      ],
+      "productIds": [
+        "product-cb67a21a401162067d36"
+      ],
+      "variantIds": [
+        "variant-157a67730352c01e6ca1"
+      ],
+      "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+      "observedBehavior": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for Two 35 mm reels."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:24.514Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "Read with its complete observedBehavior and objective, the missing fact is the requested dishwasher-safety care statement: the page explicitly leaves dishwasher suitability unspecified. Published rinsing care is acknowledged and does not supply that fact. The exact-variant missing_product_fact classification and shopper relevance are supported; the recommendation requests merchant verification and commercial impact is explicitly unmeasured.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/source-facts.json#spiral-tank",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-finding-audit.json#C22:finding:0"
+      ],
+      "applicability": "applicable"
+    }
+  }
+]

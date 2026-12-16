@@ -107,6 +107,9 @@ async function handleRequest(request: NextRequest) {
   // The explicitly enabled loopback Storefront fixture session verifies its own random ticket.
   if (pathname === "/api/intelligence/storefront/session" && process.env.NODE_ENV !== "production" &&
       process.env.THREADFLO_STOREFRONT_FIXTURES === "1" && !isSupabaseConfigured()) return NextResponse.next();
+  // Independently authored public test stores contain no account or private application data.
+  if (pathname.startsWith("/storefront-lab/") && process.env.NODE_ENV !== "production" &&
+      process.env.THREADFLO_STOREFRONT_FIXTURES === "1" && !isSupabaseConfigured()) return NextResponse.next();
   const bridgeHost = isBridgeHost(request.headers.get("host"));
   // Native APIs stay available; the hosted desktop is explicitly internal-only.
   if (bridgeHost && !pathname.startsWith("/api/bridge/agent/") && process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED !== "true") {

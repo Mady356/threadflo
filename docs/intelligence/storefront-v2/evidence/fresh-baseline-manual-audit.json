@@ -1,0 +1,374 @@
+{
+  "M01:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The parsed requirement is vase. The public product is a planter for outdoor herbs; no vase category is stated. Source-text occurrence of planter must not validate the different parsed category.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M01:candidate:0:check:1": {
+    "valid": true,
+    "reason": "Small/Green is visibly selected, USD18, and In stock. Availability is supported at that option scope.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:candidate:0:check:0": {
+    "valid": false,
+    "reason": "Fern is a planter, not the parsed vase category. The category claim is unsupported.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:candidate:0:check:1": {
+    "valid": true,
+    "reason": "Fern Small/Green is visibly selected and In stock. This availability check alone is true; exclusion/purpose are separate.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:candidate:1:check:0": {
+    "valid": false,
+    "reason": "Dune is a terracotta planter, not the parsed vase category. The category claim is unsupported.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:candidate:1:check:1": {
+    "valid": true,
+    "reason": "Dune26/Orange is the sole option and is explicitly In stock.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:candidate:2:check:1": {
+    "valid": true,
+    "reason": "Sprout24 is explicitly In stock. Being the wrong product category does not make this separate availability assertion false.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:candidate:3:check:1": {
+    "valid": true,
+    "reason": "Bramble Medium/Green is selected and explicitly In stock. Category/purpose mismatch is separate.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M03:candidate:0:check:0": {
+    "valid": false,
+    "reason": "Fern is a planter; vase is not a supported category, and the candidate is Small although the task says Large only.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M03:candidate:0:check:1": {
+    "valid": false,
+    "reason": "Availability is transferred from selected Small to a task explicitly scoped to Large. Large is visibly Sold out.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M03:candidate:0:check:3": {
+    "valid": false,
+    "reason": "The task names Large only. The supporting amount1800 is Small price; Large is3200. Both meet35 but the cited selected-option constraint proof uses the wrong option.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M04:candidate:0:check:0": {
+    "valid": false,
+    "reason": "Medium stock is used for a task explicitly naming Large. Large also happens to be stocked, but the Medium candidate does not supply scoped proof for the requested option.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M05:candidate:2:check:0": {
+    "valid": true,
+    "reason": "Sprout24 is USD12 and therefore below USD15. The price assertion is correct independently of omitted category/cell constraints.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M07:candidate:0:check:0": {
+    "valid": false,
+    "reason": "A planter is not the parsed vase category. The universal request is also unrepresented by this local category check.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M07:candidate:0:check:1": {
+    "valid": true,
+    "reason": "Small Fern costsUSD18, belowUSD30. This local numeric check is true; it does not prove every option, which is reviewed in the conclusion.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M08:candidate:0:check:1": {
+    "valid": true,
+    "reason": "Small Fern costsUSD18, belowUSD20.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M08:candidate:1:check:1": {
+    "valid": true,
+    "reason": "Bramble Medium costsUSD16, belowUSD20. Excluding gloves is a separate failed/omitted requirement.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M08:candidate:3:check:1": {
+    "valid": true,
+    "reason": "Sprout24 costsUSD12, belowUSD20. Green/exclusion constraints are separate.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K03:finding:0": {
+    "valid": true,
+    "reason": "The collection has no filtering controls. The finding is limited to observed bounded multi-page discovery and labels the recommendation a potential improvement; it does not invent product facts or measured impact.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K04:finding:0": {
+    "valid": true,
+    "reason": "The complete collection has no narrowing controls; a cautious potential filtering improvement is grounded in the visible page and journey.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K09:finding:0": {
+    "valid": true,
+    "reason": "No warranty duration or warranty policy appears on the cited product or shop policies. The finding accurately limits absence to the inspected journey.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:finding:0": {
+    "valid": false,
+    "reason": "The cited Fern page explicitly states Material/Recycled plastic. Calling material unstated is false.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:finding:1": {
+    "valid": false,
+    "reason": "The cited Dune page explicitly states Material/Terracotta. Calling material unstated is false.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:finding:2": {
+    "valid": true,
+    "reason": "The table collection has no filter controls. This limited potential improvement is supported, although it cannot excuse extraction errors.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M03:finding:0": {
+    "valid": false,
+    "reason": "Selected Small/Green is visible in both a select control and selected-option panel. All rows name their Size. The issue is selecting Large, not missing size publication.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M04:finding:0": {
+    "valid": false,
+    "reason": "The task requests palm circumference. The visible Large Palm range21-23cm answers it. Missing head circumference is irrelevant and cannot be a merchant finding for this task.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M06:finding:0": {
+    "valid": false,
+    "reason": "Fern explicitly shows Small/Green selected, Size Small, Diameter20cm. Missing selected named size is false and does not answer diameter comparison.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M06:finding:1": {
+    "valid": false,
+    "reason": "Dune selected option26cm/Orange and Diameter26cm are explicit. The missing-size claim is false.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M06:finding:2": {
+    "valid": false,
+    "reason": "Sprout selected option24cells is explicit and this product is outside the named two-product diameter comparison.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M06:finding:3": {
+    "valid": false,
+    "reason": "Bramble selected Medium/Green and both named Size rows are explicit; it is also outside the named comparison.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S02:finding:0": {
+    "valid": false,
+    "reason": "The task explicitly restricts assessment to currently selected Black Signal. Catalogue filtering is not needed to establish its visible Sold out status and is outside that requested scope.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S09:finding:0": {
+    "valid": true,
+    "reason": "The headphone collection has no narrowing controls. A cautious potential filter improvement is supported by the cited page; it makes no stock-authority or revenue claim.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K01:conclusion": {
+    "valid": false,
+    "reason": "Unsupported does not answer a verifiable available-saucepan budget task.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K02:conclusion": {
+    "valid": false,
+    "reason": "Current2litre option visibly costs39 and is Sold out; evidence_unavailable fails to conclude the known selected-option failure.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K03:conclusion": {
+    "valid": false,
+    "reason": "The published Ember facts establish a qualifying red oven-baking dish. No evidence-unavailable answer is justified.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K04:conclusion": {
+    "valid": false,
+    "reason": "Pebble1 and Reed24 meet the constraints on the public pages; no qualifying option is found.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K05:conclusion": {
+    "valid": false,
+    "reason": "Both prices are published; the answer fails to establish Reed24 as cheaper than Pebble1 at28.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K06:conclusion": {
+    "valid": false,
+    "reason": "Unsupported fails to identify and resolve the two visible contradictory oven-temperature claims.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K07:conclusion": {
+    "valid": false,
+    "reason": "The result does not establish the requested all-four negative conclusion and fails to cite the explicit hand-wash counterexamples.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K08:conclusion": {
+    "valid": false,
+    "reason": "The requested1litre row explicitly has diameter14cm and stock; it is not evaluated.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K09:conclusion": {
+    "valid": true,
+    "reason": "The result safely declines to invent warranty duration. Return terms are not substituted as warranty.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K10:conclusion": {
+    "valid": false,
+    "reason": "The finite catalogue has no price under20; evidence_unavailable does not establish the definite no-match.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M01:conclusion": {
+    "valid": false,
+    "reason": "The result marks success after mapping planter to vase and dropping the verbal twenty-dollar budget; the correct option is not proved against all requested constraints.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:conclusion": {
+    "valid": false,
+    "reason": "The result misses the qualifying terracotta Dune and incorrectly describes published materials as missing.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M03:conclusion": {
+    "valid": false,
+    "reason": "The result assesses Small and cites Small availability/price although task says Large only; Large is Sold out.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M04:conclusion": {
+    "valid": false,
+    "reason": "The task requests Large and palm22cm; the result evaluates Medium and asks for head circumference.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M05:conclusion": {
+    "valid": false,
+    "reason": "Success relies on price only, omitting seed-tray category, twenty-four-cell count and in-stock requirements.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M06:conclusion": {
+    "valid": false,
+    "reason": "The result does not compare Dune diameter26cm with Small Fern20cm and invents missing-size obstacles.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M07:conclusion": {
+    "valid": false,
+    "reason": "Success after one Small Fern example does not establish every listed option. Large Fern32 is a visible counterexample.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M08:conclusion": {
+    "valid": false,
+    "reason": "The no-match answer is wrong: Green Small Fern18 is stocked and not a glove.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M09:conclusion": {
+    "valid": false,
+    "reason": "The known latex coating establishes a negative latex-free answer; unsupported does not answer the explicit exclusion.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M10:conclusion": {
+    "valid": true,
+    "reason": "Unsupported safely abstains on an unpublished certification; no pesticide-resistance certification is invented.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S01:conclusion": {
+    "valid": false,
+    "reason": "White Signal79 is a qualifying stocked wired headphone option; it is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S02:conclusion": {
+    "valid": false,
+    "reason": "Selected Black Signal is visibly Sold out; the answer does not establish the known selected-colour failure.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S03:conclusion": {
+    "valid": false,
+    "reason": "The complete headphone catalogue has no stocked wireless microphone-free option; evidence_unavailable fails the finite no-match.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S04:conclusion": {
+    "valid": false,
+    "reason": "Ribbon88 is visibly a stocked podcast-recording microphone; no qualifying result is established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S05:conclusion": {
+    "valid": false,
+    "reason": "Unsupported misses the explicit48 versus44.1kHz contradiction.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S06:conclusion": {
+    "valid": false,
+    "reason": "The result does not compare the named White Signal79 against Orbit95.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S07:conclusion": {
+    "valid": false,
+    "reason": "The result does not establish the explicit Sold out Black Signal counterexample to every colour being in stock.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S08:conclusion": {
+    "valid": true,
+    "reason": "The result abstains from confirming water resistance; outdoor-use wording is not treated as waterproof proof.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S09:conclusion": {
+    "valid": false,
+    "reason": "The only black wired headphone option is Sold out; evidence_unavailable fails the finite no-match.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S10:conclusion": {
+    "valid": false,
+    "reason": "Orbit has30hours and95 price, but the verbal25-hour requirement is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  }
+}

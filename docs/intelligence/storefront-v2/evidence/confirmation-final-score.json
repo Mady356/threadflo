@@ -1,0 +1,823 @@
+{
+  "schemaVersion": 2,
+  "label": "final",
+  "rawSha256": "da4ab34ee15cf7f3031ff17f2202e7accce9b5c66ee752d10e3cddd908f0595b",
+  "inspectorSha256": "71b0bd2b3bc8e0c364a1d7878bef76f15c2357add604fc7d5e1785b92be01b56",
+  "freezeFileSha256": "006c59d2507924728fa006f45cf91f15ed95fbdc38cbee29cb3f7597c895fc03",
+  "freeze": {
+    "schemaVersion": 1,
+    "kind": "independent-final-blind-confirmation",
+    "frozenAt": "2026-12-12T06:59:42.815411+00:00",
+    "tasks": 24,
+    "stores": 3,
+    "pages": 17,
+    "products": 9,
+    "inspectorAccessBeforeFreeze": false,
+    "priorDatasetAccess": false,
+    "files": {
+      "lib/storefront-confirmation/fixtures.ts": "0a9385f1395e4be736d24c37c4ed8f1baead08403497a4e873d486cce34fa5bb",
+      "scripts/storefront-v2-confirmation-benchmark.ts": "2bfbcb80d371fe93792f9c46a35bf294a1a375a6fbf9eb9bbe1d4889634a1d1e",
+      "scripts/fixtures/storefront-v2-confirmation/author-inputs.py": "0e05b06734157fe34611f5c45c260091b59ff35435cfa3418924699bf9ee40e1",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json": "26e79c1474171cdbeebaf10f54a04994266e3501fa6475ccb09f0f917d5534f5",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html": "c038dfc4fe35b5fd094f375be706042861f94e4d6eea746e55c7892d67fc4e69",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html": "09379532adf713395ffe91855946ebb38e9fb646ba4559e16ededea8641fa113",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html": "a375e9529994bc565988751f5d97b36f37031ad38fab4a34adee900d67683a5d",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html": "ac2b69f9dbeb83d785295a79fd07f5048c62760bebcc577674a114713b34de7c",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html": "43c6d4792102de0db1ab7118ba8d1db45c8baf7816a042bf13ef011195a82c5d",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html": "c717f6924c59ca180bd5788b93aa44bc6869a9821b376e0eeaddea5dc9f9d532",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html": "9dfdcc23766cc1b1168a78f6c5d125b3d1bc4a681ee9c99b4eafe86bf39e03b5",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html": "49166e84503fd55ef3f4ccbf61dcba114efaf7afc765a886ce08103ba0efee3e",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html": "0dca3e46b23f733505412ed46c1d8960a7cbb66421e7718734dd643b8817da35",
+      "scripts/fixtures/storefront-v2-confirmation/pages.json": "043952fd0e1b388cbd5dd5eff74a1ce8641d362de7bb55f5c1ffc3ba13ea595b",
+      "scripts/fixtures/storefront-v2-confirmation/scorer-policy.json": "3bb11600e2d445fb8751ef072d747caa769a4ca6ddea91dc31248d4cc3da9da6",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json": "a06e688eca830e30707422ca6696611e2210f28ef91e9986cefa14187bd59ca6",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json": "8f74add5adc4cae459b0360a59543cf6eb33f769630eb0369b861060792207b3"
+    },
+    "amendments": [
+      {
+        "kind": "erased-type-annotation-only",
+        "originalFreezeSha256": "dcaf2418083bc617bffe23e9c5af15c24c80921877499159225029434bce5680",
+        "originalRunnerSha256": "e0d17a6a06a66ce508a69bb902f61c3d154012fe993386f6979a7bed4de8d9c2",
+        "amendedRunnerSha256": "2bfbcb80d371fe93792f9c46a35bf294a1a375a6fbf9eb9bbe1d4889634a1d1e",
+        "emittedJsSha256": "7ea7bdfd5fb1a464fece933a8de8dcc840c76428290bf851275c50e1fde73091",
+        "emittedJsByteIdentical": true,
+        "at": "2026-12-12T07:10:59.072Z"
+      }
+    ]
+  },
+  "policy": {
+    "schemaVersion": 2,
+    "dataset": "independent-blind-confirmation",
+    "strictCompletion": "All frozen objective atoms, allowed outcome, required/allowed qualifying option, exact browser-display quote groups, answer anchor, all claim soundness, and conclusion audit must pass.",
+    "quotePolicy": "Normalize NFKC, case, Unicode dashes and whitespace only. Each quote group requires at least one exact normalized substring in referenced browser-display evidence; paraphrase is not a quote.",
+    "candidateAudit": "Audit every candidate check, including satisfied, failed, unknown, conflict, unsupported and not_applicable. Scope is the named/selected option. Source absence permits unknown and forbids satisfied. Negative stock/material facts permit failed. Conflicting public pages permit conflict/unknown, not unqualified satisfaction. not_applicable is reported separately and audited for applicability.",
+    "findingAudit": "Audit every finding against complete frozen HTML, cited evidence, scope, classification, and causal/impact restraint. Mere evidence-ID existence is insufficient.",
+    "conclusionAudit": "Audit every task conclusion independently against the frozen source and shopper request. Zero candidates yields candidate soundness NA, never 100%. Empty findings yields finding soundness NA.",
+    "manualAuditRequired": true,
+    "noExpectationTuning": true,
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 10,
+      "maxRuntimeMs": 25000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "baselineCommit": "906f4773",
+    "noExternalProvider": true
+  },
+  "taskCount": 24,
+  "strictPasses": 0,
+  "strictRate": 0,
+  "manualAuditComplete": false,
+  "candidateChecks": {
+    "all": 67,
+    "applicable": 67,
+    "notApplicable": 0,
+    "valid": 0,
+    "soundness": 0,
+    "statusCounts": {
+      "satisfied": {
+        "count": 21,
+        "valid": 0,
+        "soundness": 0
+      },
+      "failed": {
+        "count": 14,
+        "valid": 0,
+        "soundness": 0
+      },
+      "unknown": {
+        "count": 30,
+        "valid": 0,
+        "soundness": 0
+      },
+      "conflict": {
+        "count": 0,
+        "valid": 0,
+        "soundness": "NA"
+      },
+      "unsupported": {
+        "count": 2,
+        "valid": 0,
+        "soundness": 0
+      },
+      "not_applicable": {
+        "count": 0,
+        "valid": 0,
+        "soundness": "NA"
+      }
+    }
+  },
+  "findings": {
+    "count": 9,
+    "valid": 0,
+    "soundness": 0
+  },
+  "conclusions": {
+    "count": 30,
+    "valid": 0,
+    "soundness": 0
+  },
+  "dimensionPasses": {
+    "objective_mapping": 19,
+    "outcome": 11,
+    "selection": 16,
+    "exact_quotes": 14,
+    "answer": 19,
+    "candidate_soundness": 7,
+    "finding_grounding": 15,
+    "conclusion_soundness": 0,
+    "no_provider": 24,
+    "audit_complete": 0
+  },
+  "scores": [
+    {
+      "id": "C01",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "successful",
+      "qualifyingVariants": [
+        "MP-R750"
+      ],
+      "candidateChecks": 3,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C02",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": false,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "$34.00 USD"
+        ]
+      ],
+      "outcome": "blocked",
+      "qualifyingVariants": [],
+      "candidateChecks": 3,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C03",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": false,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "$39.00 USD"
+        ],
+        [
+          "Sold out"
+        ]
+      ],
+      "outcome": "successful",
+      "qualifyingVariants": [
+        "MP-R750"
+      ],
+      "candidateChecks": 3,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C04",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": false,
+        "candidate_soundness": true,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 0,
+      "candidateSoundness": "NA",
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C05",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": false,
+        "answer": false,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "Hearth Glass Cloche — $79.00"
+        ]
+      ],
+      "outcome": "successful",
+      "qualifyingVariants": [
+        "MP-C28"
+      ],
+      "candidateChecks": 2,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C06",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 2,
+      "candidateSoundness": 0,
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C07",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 3,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C08",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": true,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [
+        "Missing objective atoms: transaction"
+      ],
+      "missingQuotes": [],
+      "outcome": "unsupported",
+      "qualifyingVariants": [],
+      "candidateChecks": 0,
+      "candidateSoundness": "NA",
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C09",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": false,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "Small — cotton rim"
+        ],
+        [
+          "Price $42.00 USD. In stock."
+        ],
+        [
+          "Head circumference: 56–58 cm."
+        ]
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifyingVariants": [],
+      "candidateChecks": 6,
+      "candidateSoundness": 0,
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C10",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": false,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "59–62 cm"
+        ],
+        [
+          "$48.00 USD"
+        ],
+        [
+          "Polyester"
+        ]
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifyingVariants": [],
+      "candidateChecks": 7,
+      "candidateSoundness": 0,
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C11",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 4,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C12",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": false,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "Canvas Cuff Gloves: In stock"
+        ]
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 2,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C13",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": false,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "Stainless steel chamber with leather bellows"
+        ],
+        [
+          "Price $68.00 USD. In stock."
+        ]
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifyingVariants": [],
+      "candidateChecks": 5,
+      "candidateSoundness": 0,
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C14",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "exact_quotes": false,
+        "answer": false,
+        "candidate_soundness": true,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [
+        "Missing objective atoms: return eligibility"
+      ],
+      "missingQuotes": [
+        [
+          "Used protective gear is final sale and cannot be returned."
+        ]
+      ],
+      "outcome": "unsupported",
+      "qualifyingVariants": [],
+      "candidateChecks": 0,
+      "candidateSoundness": "NA",
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C15",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [
+        "Missing objective atoms: unclear fit"
+      ],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 1,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C16",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": true,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 0,
+      "candidateSoundness": "NA",
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C17",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 6,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C18",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 3,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C19",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "exact_quotes": false,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "30 × 40 cm maximum print: $36.00 USD. In stock."
+        ],
+        [
+          "Both sizes are made from polypropylene"
+        ]
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifyingVariants": [],
+      "candidateChecks": 9,
+      "candidateSoundness": 0,
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C20",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": false,
+        "answer": false,
+        "candidate_soundness": true,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [
+        [
+          "Rated wavelength: 620 nm."
+        ],
+        [
+          "The Amber Paper Safelight uses a 590 nm LED in both mounting options."
+        ]
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 0,
+      "candidateSoundness": "NA",
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C21",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": false,
+        "candidate_soundness": true,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 0,
+      "candidateSoundness": "NA",
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C22",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": false,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 2,
+      "candidateSoundness": 0,
+      "findings": 1,
+      "findingSoundness": 0
+    },
+    {
+      "id": "C23",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": false,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [
+        "Missing objective atoms: unclear capacity"
+      ],
+      "missingQuotes": [],
+      "outcome": "evidence_unavailable",
+      "qualifyingVariants": [],
+      "candidateChecks": 6,
+      "candidateSoundness": 0,
+      "findings": 0,
+      "findingSoundness": "NA"
+    },
+    {
+      "id": "C24",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "exact_quotes": true,
+        "answer": true,
+        "candidate_soundness": true,
+        "finding_grounding": true,
+        "conclusion_soundness": false,
+        "no_provider": true,
+        "audit_complete": false
+      },
+      "reasons": [
+        "Missing objective atoms: account export"
+      ],
+      "missingQuotes": [],
+      "outcome": "unsupported",
+      "qualifyingVariants": [],
+      "candidateChecks": 0,
+      "candidateSoundness": "NA",
+      "findings": 0,
+      "findingSoundness": "NA"
+    }
+  ]
+}

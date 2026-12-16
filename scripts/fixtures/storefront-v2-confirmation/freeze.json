@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-final-blind-confirmation",
+  "frozenAt": "2026-12-12T06:59:42.815411+00:00",
+  "tasks": 24,
+  "stores": 3,
+  "pages": 17,
+  "products": 9,
+  "inspectorAccessBeforeFreeze": false,
+  "priorDatasetAccess": false,
+  "files": {
+    "lib/storefront-confirmation/fixtures.ts": "0a9385f1395e4be736d24c37c4ed8f1baead08403497a4e873d486cce34fa5bb",
+    "scripts/storefront-v2-confirmation-benchmark.ts": "2bfbcb80d371fe93792f9c46a35bf294a1a375a6fbf9eb9bbe1d4889634a1d1e",
+    "scripts/fixtures/storefront-v2-confirmation/author-inputs.py": "0e05b06734157fe34611f5c45c260091b59ff35435cfa3418924699bf9ee40e1",
+    "scripts/fixtures/storefront-v2-confirmation/expected.json": "26e79c1474171cdbeebaf10f54a04994266e3501fa6475ccb09f0f917d5534f5",
+    "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html": "c038dfc4fe35b5fd094f375be706042861f94e4d6eea746e55c7892d67fc4e69",
+    "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+    "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html": "09379532adf713395ffe91855946ebb38e9fb646ba4559e16ededea8641fa113",
+    "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+    "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+    "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html": "a375e9529994bc565988751f5d97b36f37031ad38fab4a34adee900d67683a5d",
+    "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html": "ac2b69f9dbeb83d785295a79fd07f5048c62760bebcc577674a114713b34de7c",
+    "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+    "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html": "43c6d4792102de0db1ab7118ba8d1db45c8baf7816a042bf13ef011195a82c5d",
+    "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+    "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html": "c717f6924c59ca180bd5788b93aa44bc6869a9821b376e0eeaddea5dc9f9d532",
+    "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html": "9dfdcc23766cc1b1168a78f6c5d125b3d1bc4a681ee9c99b4eafe86bf39e03b5",
+    "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html": "49166e84503fd55ef3f4ccbf61dcba114efaf7afc765a886ce08103ba0efee3e",
+    "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+    "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+    "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+    "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html": "0dca3e46b23f733505412ed46c1d8960a7cbb66421e7718734dd643b8817da35",
+    "scripts/fixtures/storefront-v2-confirmation/pages.json": "043952fd0e1b388cbd5dd5eff74a1ce8641d362de7bb55f5c1ffc3ba13ea595b",
+    "scripts/fixtures/storefront-v2-confirmation/scorer-policy.json": "3bb11600e2d445fb8751ef072d747caa769a4ca6ddea91dc31248d4cc3da9da6",
+    "scripts/fixtures/storefront-v2-confirmation/source-facts.json": "a06e688eca830e30707422ca6696611e2210f28ef91e9986cefa14187bd59ca6",
+    "scripts/fixtures/storefront-v2-confirmation/tasks.json": "8f74add5adc4cae459b0360a59543cf6eb33f769630eb0369b861060792207b3"
+  },
+  "amendments": [
+    {
+      "kind": "erased-type-annotation-only",
+      "originalFreezeSha256": "dcaf2418083bc617bffe23e9c5af15c24c80921877499159225029434bce5680",
+      "originalRunnerSha256": "e0d17a6a06a66ce508a69bb902f61c3d154012fe993386f6979a7bed4de8d9c2",
+      "amendedRunnerSha256": "2bfbcb80d371fe93792f9c46a35bf294a1a375a6fbf9eb9bbe1d4889634a1d1e",
+      "emittedJsSha256": "7ea7bdfd5fb1a464fece933a8de8dcc840c76428290bf851275c50e1fde73091",
+      "emittedJsByteIdentical": true,
+      "at": "2026-12-12T07:10:59.072Z"
+    }
+  ]
+}

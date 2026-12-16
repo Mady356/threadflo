@@ -1,0 +1,49 @@
+{
+  "recordedAt": "2026-12-12T19:48:17.431281+00:00",
+  "kind": "Manual audit convention reconciliation; does not change any source/oracle/scorer/raw artifact",
+  "identityDefinition": "Task identity measures correctness of actually asserted product/option bindings. An absent choice is charged to answer completeness/hard-condition interpretation/outcome, and cannot on its own fabricate a wrong binding. Candidate identity/qualification metrics are reported separately, so this vacuity is visible.",
+  "changes": [
+    {
+      "label": "published358-typed-v2",
+      "taskId": "F17",
+      "field": "identity",
+      "original": false,
+      "final": true,
+      "reason": "No product/option answer was asserted; missing needed answer remains a task failure."
+    },
+    {
+      "label": "published358-typed-v2",
+      "taskId": "F19",
+      "field": "identity",
+      "original": false,
+      "final": true,
+      "reason": "No product/option answer was asserted; missing needed answer remains a task failure."
+    },
+    {
+      "label": "published358-typed-v2",
+      "taskId": "F20",
+      "field": "identity",
+      "original": false,
+      "final": true,
+      "reason": "No product/option answer was asserted; missing needed answer remains a task failure."
+    },
+    {
+      "label": "final-candidate-typed-v2",
+      "taskId": "F17",
+      "field": "identity",
+      "original": false,
+      "final": true,
+      "reason": "No product/option answer was asserted; missing needed answer remains a task failure."
+    },
+    {
+      "label": "final-candidate-typed-v2",
+      "taskId": "F22",
+      "field": "identity",
+      "original": false,
+      "final": true,
+      "reason": "No incorrect product/option binding was affirmatively selected/asserted; task still fails required answer/conditions/outcome. F22 candidate is a correctly identified unselected Pewter/Base alternative; the failed policy application is not a false identity assertion."
+    }
+  ],
+  "strictTaskAcceptanceChanged": false,
+  "allOriginalFragmentsPreserved": true
+}

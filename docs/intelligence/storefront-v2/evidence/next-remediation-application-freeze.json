@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-12-12T18:54:55.548022+00:00",
+  "coreFreeze": "next-remediation-core-freeze.json",
+  "implementationFiles": [
+    {
+      "path": "lib/server/storefront-general-inspector.ts",
+      "sha256": "7573d4ea95647ca002bdb43c825ddaf6cb8dca8c10bcc04c545cc8ce005c30c0"
+    },
+    {
+      "path": "lib/server/storefront-general/destinations.ts",
+      "sha256": "2390b1460af1b42ae29d96cab2942d1b12e6482d58d628fcf580270d2309f8b5"
+    },
+    {
+      "path": "lib/server/storefront-general/extract.ts",
+      "sha256": "9ff6282af63c67503a7c35a43a7f5782d816df73a876196bb53d1c3456334abe"
+    },
+    {
+      "path": "lib/server/storefront-general/public-fetch.ts",
+      "sha256": "4032a1a4361691512de59d2637b534cccce6a706e521580a84bb7246ca5ca75f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/types.ts",
+      "sha256": "ab03866f563119b2d02aa47ed61a5a22eb7db461df62edaf54e4a24bf8709506"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/objectives.ts",
+      "sha256": "ced5836f4719cabddbeedd3a095c46f5eb11a1b5f47da1b43da6b8f614b01fc4"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/diagnosis.ts",
+      "sha256": "b7e6c1e03ed00b20d563edde812e1d6be87e6d55051289d0ae726b1822402e11"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/reasoning.ts",
+      "sha256": "7e8156d5ce9bacee97d8152be2887f12fb60236d9671c45fcc8439158bc4847c"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/interpretations.ts",
+      "sha256": "ae5d1d7902ab5f65eb3d09443683fa09f9bbcd89a6aea98a1f8c78f18ba5fbd2"
+    },
+    {
+      "path": "lib/server/storefront-general-service.ts",
+      "sha256": "1e387a244967da3aadfe11e73a356673cbe30ee13e304409ebe0cf2e406304bd"
+    }
+  ],
+  "newHoldoutContentSeenByImplementationAuthors": false,
+  "newHoldoutQualitySeenByImplementationAuthors": false
+}

@@ -1,0 +1,14 @@
+{
+  "taskId": "S05",
+  "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+  "freezeSha256": "b37b4c3d8daded176d11cc411a0a8fbb15bbdda224a89993d6e1947bca387d4c",
+  "tasksSha256": "f20fcef5ade4f1f7a13fdb027f6354135106c3ac9581f4a1f2dd7e133886c1e6",
+  "rawSha256": "82c3aac8d5ab0b118f10bab4f6a89d7c57f6712a1ac1f2df0dfdc25c033ffa3e",
+  "rawFile": "S05.raw.json",
+  "bytes": 53141,
+  "elapsedMs": 718,
+  "threw": false,
+  "capturedAt": "2026-12-16T21:46:36.660Z",
+  "rawFsynced": true,
+  "oracleLoaded": false
+}

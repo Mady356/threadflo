@@ -1,0 +1,146 @@
+[
+  {
+    "id": "C01",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/coil-basket/",
+    "objective": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock."
+  },
+  {
+    "id": "C02",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/coil-basket/",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?"
+  },
+  {
+    "id": "C03",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/coil-basket/",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock."
+  },
+  {
+    "id": "C04",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/coil-basket/",
+    "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?"
+  },
+  {
+    "id": "C05",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/glass-cloche/",
+    "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?"
+  },
+  {
+    "id": "C06",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/linen-liner/",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering."
+  },
+  {
+    "id": "C07",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/coil-basket/",
+    "objective": "Find a large Coil Proofing Basket for my dough."
+  },
+  {
+    "id": "C08",
+    "store": "morrow-proof",
+    "startPath": "/storefront-lab/morrow-proof/products/coil-basket/",
+    "objective": "Reserve a Coil Proofing Basket and charge the payment card saved in my customer account."
+  },
+  {
+    "id": "C09",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/products/reed-veil/",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45."
+  },
+  {
+    "id": "C10",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/products/reed-veil/",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option."
+  },
+  {
+    "id": "C11",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/products/canvas-gloves/",
+    "objective": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification."
+  },
+  {
+    "id": "C12",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/products/canvas-gloves/",
+    "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?"
+  },
+  {
+    "id": "C13",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/products/bellows-smoker/",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?"
+  },
+  {
+    "id": "C14",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/products/reed-veil/",
+    "objective": "Can a Reed Beekeeping Veil that I have already worn at the hive be returned within 14 days?"
+  },
+  {
+    "id": "C15",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/",
+    "objective": "Find the lightest protective gear that will fit me."
+  },
+  {
+    "id": "C16",
+    "store": "marsh-hive",
+    "startPath": "/storefront-lab/marsh-hive/",
+    "objective": "Log into my Marsh Hive account and change the delivery address on my last order."
+  },
+  {
+    "id": "C17",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/products/amber-lamp/",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70."
+  },
+  {
+    "id": "C18",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/products/amber-lamp/",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?"
+  },
+  {
+    "id": "C19",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/products/wash-tray/",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40."
+  },
+  {
+    "id": "C20",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/products/amber-lamp/",
+    "objective": "What wavelength does the Amber Paper Safelight use? Compare the rated product specifications with the lamp notes and report whether they agree."
+  },
+  {
+    "id": "C21",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/products/wash-tray/",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?"
+  },
+  {
+    "id": "C22",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/products/spiral-tank/",
+    "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement."
+  },
+  {
+    "id": "C23",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/products/spiral-tank/",
+    "objective": "Find a film tank big enough for my negatives."
+  },
+  {
+    "id": "C24",
+    "store": "silver-grains",
+    "startPath": "/storefront-lab/silver-grains/",
+    "objective": "Download all invoices from my Silver Grains customer account and email them to my accountant."
+  }
+]

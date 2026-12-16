@@ -1,0 +1,79 @@
+{
+  "synthetic": true,
+  "investigator": "explicit deterministic storage-test double; browser evidence separate",
+  "passed": 18,
+  "results": [
+    {
+      "name": "Three explicit scoped approvals are available without hosted merchant access",
+      "passed": true
+    },
+    {
+      "name": "Same request executes once, persists progress, and binds immutable request content",
+      "passed": true
+    },
+    {
+      "name": "A deliberate new run retains its earlier-run relationship",
+      "passed": true
+    },
+    {
+      "name": "Business, store, function and direct SQL boundaries remain enforced",
+      "passed": true
+    },
+    {
+      "name": "Arbitrary destinations and unauthorized model spending cannot be requested",
+      "passed": true
+    },
+    {
+      "name": "Review concurrency and exact replay retain one decision and one audit receipt",
+      "passed": true
+    },
+    {
+      "name": "Owner review rechecks current function grants after inspection",
+      "passed": true
+    },
+    {
+      "name": "Changed page versions block acceptance while preserving original evidence",
+      "passed": true
+    },
+    {
+      "name": "Changed internal facts are detected even without a target revision bump",
+      "passed": true
+    },
+    {
+      "name": "Visible semantic changes invalidate evidence even when HTML version is unchanged",
+      "passed": true
+    },
+    {
+      "name": "Native selected-control state invalidates a recommendation without changing HTML or text",
+      "passed": true
+    },
+    {
+      "name": "Facts changing during browser revalidation cannot commit an accepted recommendation",
+      "passed": true
+    },
+    {
+      "name": "A revoked approval during inspection cannot release a completed result",
+      "passed": true
+    },
+    {
+      "name": "Approval revoked between persistence and execution records owned interruption",
+      "passed": true
+    },
+    {
+      "name": "A replacement destination approval before execution blocks the saved destination without a revision bump",
+      "passed": true
+    },
+    {
+      "name": "Interrupted execution is retained and a new run cannot be overwritten by its predecessor",
+      "passed": true
+    },
+    {
+      "name": "A generic fit finding cannot borrow an unrelated head measurement to authorize a V1 edit",
+      "passed": true
+    },
+    {
+      "name": "Revision feedback persists and operational tables remain unchanged",
+      "passed": true
+    }
+  ]
+}

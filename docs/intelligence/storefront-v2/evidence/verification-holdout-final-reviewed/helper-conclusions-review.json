@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "independent-semantic-conclusion-auditor",
+  "rawSha256": "03ccf4d87845d8a43cfeb0eb8766e1a555b66ded26905ed14a29f0b188134402",
+  "scope": "All 24 tasks, all 3 findings and all 24 conclusions; frozen-source semantic review only. No engine implementation, prior fixture/study/history or browser access. Check and binding reviews are performed separately by the parent reviewer.",
+  "dimensionNotes": "Task identityCorrect includes the complete required qualifying selection set and avoiding wrong requested-option substitution. Rejected incidental candidates are not alone a false identity; omitted factual checks are coverage/completeness failures. Conclusion soundness does not automatically fail every true partial assertion for incompleteness; wrong option factual binding and unjustified qualified identities do fail identity soundness. Transparent statements of interpreter limitation are distinguished from the unsupported status/overall conclusion permitted by the frozen policy.",
+  "reviews": [
+    {
+      "id": "K01:task",
+      "type": "task",
+      "taskId": "K01",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Blue Juniper is visibly in stock at USD24, stainless steel, 750 ml and leakproof. Capacity and leakproof are left as an unsupported compound clause rather than sound applicable checks; no qualifying Blue selection or complete supported answer is returned."
+    },
+    {
+      "id": "K01:conclusion",
+      "type": "conclusion",
+      "taskId": "K01",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "The correctly named Blue option has true stock/material/price partial observations, and the parser-limitation disclaimer is candid. Nevertheless the conclusion assigns unsupported to ordinary, visible 750 ml/leakproof requirements and withholds the source-supported positive answer; the public-surface/verification summary is not a sound task conclusion."
+    },
+    {
+      "id": "K02:task",
+      "type": "task",
+      "taskId": "K02",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The requested Cream Cedar is USD30, 900 ml and explicitly sold out. The output assesses only Moss, leaves the 900 ml identity clause unsupported, and returns unsupported instead of the required no-qualifying answer grounded in Cream stock."
+    },
+    {
+      "id": "K02:conclusion",
+      "type": "conclusion",
+      "taskId": "K02",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "Moss stock and USD28 are true for Moss, and the interpreter disclaimer does not invent missing source evidence. They concern the wrong option: Cream is explicitly sold out at USD30/900 ml. The unsupported conclusion does not give the source-supported rejection of the requested Cream identity."
+    },
+    {
+      "id": "K03:task",
+      "type": "task",
+      "taskId": "K03",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Moss Cedar at USD28 is in stock, dishwasher safe and explicitly not microwave safe. The colour/name is miscast as a failing category and the consistent microwave negatives become conflict; the qualifying Moss option is not selected and the answer is incorrectly blocked."
+    },
+    {
+      "id": "K03:conclusion",
+      "type": "conclusion",
+      "taskId": "K03",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "The names and USD28/available/dishwasher observations are correct, but the conclusion falsely denies the Moss product identity and invents a microwave conflict. Not microwave safe and Microwave safe No agree, satisfy the exclusion and leave no corresponding factual uncertainty; blocked is unsupported by the source."
+    },
+    {
+      "id": "K04:task",
+      "type": "task",
+      "taskId": "K04",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The decisive cold-retention requirement is omitted. The page says 12 hours in the overview and 8 hours in the technical specification, so Blue must not be selected as qualified for at least 10 hours; the answer must expose the disagreement."
+    },
+    {
+      "id": "K04:conclusion",
+      "type": "conclusion",
+      "taskId": "K04",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "The candidate is correctly called Blue Juniper, but declaring it qualified/successful for the actual 10-hour question is unjustified. The conclusion omits the visible 12-hour versus 8-hour contradiction, offers no task-specific uncertainty and selects an option that cannot be asserted to satisfy that requirement."
+    },
+    {
+      "id": "K05:task",
+      "type": "task",
+      "taskId": "K05",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Walnut Finch is the correct assessed option and no qualifying selection is made, but country of manufacture is genuinely absent. A whole-request unsupported check and a request for a concrete objective do not identify that precise missing fact or return evidence_unavailable."
+    },
+    {
+      "id": "K05:conclusion",
+      "type": "conclusion",
+      "taskId": "K05",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "Walnut Finch is correctly identified and no origin is invented. The required country-of-manufacture fact is absent, but unsupported plus The request needs a concrete observable product/information requirement misdescribes this precise question; the uncertainty must identify missing manufacture country, not missing user specificity."
+    },
+    {
+      "id": "K06:task",
+      "type": "task",
+      "taskId": "K06",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Both correctly identified Finch options and their USD36/32 prices are returned, but dimensions have no applicable checks and Bamboo is not identified as cheaper. Both were observed, contrary to the unresolved-comparison reason; partially_successful is not the accepted complete comparison outcome."
+    },
+    {
+      "id": "K06:conclusion",
+      "type": "conclusion",
+      "taskId": "K06",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "Walnut/Bamboo identities and USD36/USD32 are true partial answers, with dimensions also retained in their labels. However both options were observed, so Every named comparison product was not independently observed is false. The conclusion omits Bamboo-cheaper reasoning and treats visible comparison facts as unresolved."
+    },
+    {
+      "id": "K07:task",
+      "type": "task",
+      "taskId": "K07",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "There is no inappropriate product selection, but only the homepage was visited. The actual returns route, 30 days after delivery for unused kitchen goods, and customer-paid return postage are not established in the answer; unsupported does not satisfy this ordinary policy task."
+    },
+    {
+      "id": "K07:finding:0",
+      "type": "finding",
+      "taskId": "K07",
+      "observationSound": true,
+      "applicabilitySound": true,
+      "claimsSound": true,
+      "sound": true,
+      "reason": "This is expressly a bounded unverified-link observation, not a merchant-level claim that returns information is absent. Only the homepage was visited, so current policy content was not established by this inspection. The inconclusive classification, suggestion to inspect the already visible destination, low causal certainty, unmeasured impact and repeat-task recommendation are appropriate to that actual observation."
+    },
+    {
+      "id": "K07:conclusion",
+      "type": "conclusion",
+      "taskId": "K07",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "The bounded assertion that returns content was not found within this inspection is true because only the homepage was visited; no false product identity or measured impact is claimed. The overall unsupported task conclusion is unsound: this ordinary linked policy task is within the surface and the answer must reach the route and supply the 30-day/customer-postage facts."
+    },
+    {
+      "id": "K08:task",
+      "type": "task",
+      "taskId": "K08",
+      "constraintCoverage": true,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": true,
+      "sound": true,
+      "reason": "Both Juniper colours are correctly and separately bound: Blue USD24 and Coral USD26, both available. Universal option scope, applicable stock/price checks, the complete selected option set and the successful conclusion agree with the frozen source."
+    },
+    {
+      "id": "K08:conclusion",
+      "type": "conclusion",
+      "taskId": "K08",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": true,
+      "reason": "The successful conclusion is supported by both correctly selected colours, their separate USD24/26 prices and availability. The general browser-evidence and unmeasured-impact limits are accurate and do not replace a visible requested fact with false uncertainty."
+    },
+    {
+      "id": "C01:task",
+      "type": "task",
+      "taskId": "C01",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Black Trail is visibly USD39, available, reflective, 2 L and water-resistant. Reflectiveness has no applicable check and the capacity/water-resistance compound clause is unsupported; the qualifying Black option is omitted from selection and there is no complete positive answer."
+    },
+    {
+      "id": "C01:conclusion",
+      "type": "conclusion",
+      "taskId": "C01",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "Black Trail is named correctly and USD39/available are true partial observations, while the internal interpretation disclaimer is transparent. The unsupported task conclusion is still unsound for directly visible reflective, 2 L and water-resistant constraints; no unsupported commercial claim is present."
+    },
+    {
+      "id": "C02:task",
+      "type": "task",
+      "taskId": "C02",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The product and Black option are identified correctly and no option is selected; the product-wide explicit not-waterproof fact applies to both colours. However consistent negatives are called conflict, the any-colour rejection is not completed, and blocked replaces the required no_qualifying_product answer."
+    },
+    {
+      "id": "C02:finding:0",
+      "type": "finding",
+      "taskId": "C02",
+      "observationSound": false,
+      "applicabilitySound": false,
+      "claimsSound": false,
+      "sound": false,
+      "reason": "The cited Waterproof No and the bag is not waterproof statements are consistent negatives, not conflicting public information or a missing fact. Although the product/page identities are correct and impact remains unmeasured, the category, high-confidence conflict observation, need-for-authority claim and merchant recommendation to resolve contradictory wording all depend on a false premise."
+    },
+    {
+      "id": "C02:conclusion",
+      "type": "conclusion",
+      "taskId": "C02",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "Black Trail is identified correctly, but the conclusion invents conflicting waterproof claims from two agreeing negatives: Waterproof No and not waterproof. The false conflict/blocked premise and unresolved-authority implication replace the determinate no-colour-qualifies answer."
+    },
+    {
+      "id": "C03:task",
+      "type": "task",
+      "taskId": "C03",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The correct Front light is available at USD29 with 400 lumens and USB-C. Front identity is miscast as a failing category, brightness remains an unsupported clause, and no qualifying Front selection or complete positive answer is returned."
+    },
+    {
+      "id": "C03:conclusion",
+      "type": "conclusion",
+      "taskId": "C03",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "Front identity, USD29, availability and USB-C are accurate partial observations. The conclusion nevertheless falsely fails the requested Front product identity by comparing category/name text and assigns unsupported to visible 400-lumen information, withholding the source-supported positive answer."
+    },
+    {
+      "id": "C04:task",
+      "type": "task",
+      "taskId": "C04",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Large Black is correctly identified among the assessed options and remains unselected, with its sold-out stock and USD20 visible. However EU44\u201347 is omitted, the request is erroneously interpreted as size S, category is falsely failed, and blocked is not the accepted no-qualifying answer explaining the requested Large combination."
+    },
+    {
+      "id": "C04:conclusion",
+      "type": "conclusion",
+      "taskId": "C04",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "The Small/Large Black candidate labels and their own stock/price observations are correctly named, and Large is sold out. But the evaluation imposes size S, falsely fails Ridge product identity, and returns blocked without the requested EU44\u201347 rejection. These are substantive erroneous premises rather than merely incomplete truthful prose."
+    },
+    {
+      "id": "C05:task",
+      "type": "task",
+      "taskId": "C05",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The assessed Front light identity and empty selection are appropriate, but the exact 5-hour maximum-brightness question is treated as unsupported. The complete source has incompatible 6-hour overview and 4-hour technical claims, neither of which is explained in an ambiguous/evidence-unavailable answer."
+    },
+    {
+      "id": "C05:conclusion",
+      "type": "conclusion",
+      "taskId": "C05",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "The Front candidate identity is correct and no duration is invented, but the unsupported summary and need-for-a-concrete-requirement assertion are inapplicable to this precise question. It must explain the incompatible 6-hour overview and 4-hour technical claim at maximum brightness; generic caveats do not preserve that requested uncertainty."
+    },
+    {
+      "id": "C06:task",
+      "type": "task",
+      "taskId": "C06",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The task asks about the Rear light, but only Front is assessed. Charging time is genuinely absent for Rear; the output does not identify that missing quantity and instead treats the concrete request as unsupported."
+    },
+    {
+      "id": "C06:conclusion",
+      "type": "conclusion",
+      "taskId": "C06",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "Front is substituted for the requested Rear identity. Charging duration is genuinely unpublished, but the conclusion does not identify that missing fact and wrongly suggests the user has not supplied a concrete information requirement; an evidence-unavailable Rear charging-time answer is required."
+    },
+    {
+      "id": "C07:task",
+      "type": "task",
+      "taskId": "C07",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Front and Rear identities are both retained, but Rear is reported at USD29 rather than USD19, brightness values are not answered, and Rear is not identified as cheaper. The incorrect price binding and false not-independently-observed comparison reason prevent a complete successful comparison."
+    },
+    {
+      "id": "C07:conclusion",
+      "type": "conclusion",
+      "taskId": "C07",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "The option names Front and Rear are correct, but the conclusion binds the Front USD29 price to Rear, whose visible price is USD19. Both subjects are in the observed product table, contradicting the not-independently-observed claim; brightness and the Rear-cheaper conclusion are also missing."
+    },
+    {
+      "id": "C08:task",
+      "type": "task",
+      "taskId": "C08",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The actual returns route was reached and there is no unjustified qualified product selection, but the decisive visible statement that worn socks cannot be returned is not answered. A spurious product-category constraint drives no_qualifying_product; this negative policy answer should be a successful information result."
+    },
+    {
+      "id": "C08:conclusion",
+      "type": "conclusion",
+      "taskId": "C08",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "The policy route and all rejected candidate names are correctly identified and no qualified product is selected. The claim of no qualifying product is an inapplicable answer caused by treating returns policy as a product category; visible Worn socks cannot be returned is the successful policy answer and is omitted."
+    },
+    {
+      "id": "P01:task",
+      "type": "task",
+      "taskId": "P01",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Terracotta Pebble 12 cm is visibly ceramic, USD16, in stock, with a drainage hole and saucer. Diameter lacks a check, drainage/saucer are unsupported, and terracotta identity is miscast as a failed category, so the qualifying option is not selected and the positive answer is incomplete."
+    },
+    {
+      "id": "P01:conclusion",
+      "type": "conclusion",
+      "taskId": "P01",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "Terracotta/12 cm identity, USD16, ceramic and stock are accurate partial facts, and the parser disclaimer is explicit. The conclusion nevertheless falsely fails the terracotta plant-pot identity and labels visible drainage/saucer conditions unsupported rather than providing the supported positive result."
+    },
+    {
+      "id": "P02:task",
+      "type": "task",
+      "taskId": "P02",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The required Sand 16 cm option has Drainage hole No. The output assesses only Terracotta 12 cm, omits both Sand identity and the drainage requirement, and returns a category-based blocked answer instead of the requested precise feature rejection."
+    },
+    {
+      "id": "P02:conclusion",
+      "type": "conclusion",
+      "taskId": "P02",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "The actual candidate label Terracotta/12 cm is accurate, but it is the wrong assessed subject for the requested Sand/16 cm drainage question. Failing the planter category and returning blocked do not explain Sand Drainage hole No, so this is not a source-sound task conclusion."
+    },
+    {
+      "id": "P03:task",
+      "type": "task",
+      "taskId": "P03",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Successful is the factually correct outcome and Slate Arc is the correct selected option: available, USD32, 1 L, detachable spout. Only stock and price are checked and stated, however; exact Slate identity, capacity and spout lack applicable supporting checks and the complete requested factual answer is not given."
+    },
+    {
+      "id": "P03:conclusion",
+      "type": "conclusion",
+      "taskId": "P03",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": true,
+      "reason": "The selected Slate Arc is in fact available at USD32 and also satisfies the omitted 1 L/detachable-spout constraints, so the successful claim and every stated partial factual observation are source-true. The task fails coverage/completeness separately; omission alone does not make these claims false. General evidence/impact limits are accurate."
+    },
+    {
+      "id": "P04:task",
+      "type": "task",
+      "taskId": "P04",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Small Boston Fern is visibly USD22, available, pet-safe and suited to bright indirect light. The output substitutes a literal a-home intended-use condition and leaves pets/light unsupported, adds unnecessary size clarification, does not select the qualifying Small option, and returns ambiguous instead of successful."
+    },
+    {
+      "id": "P04:finding:0",
+      "type": "finding",
+      "taskId": "P04",
+      "observationSound": false,
+      "applicabilitySound": false,
+      "claimsSound": false,
+      "sound": false,
+      "reason": "The literal a-home intended-use condition is an extra constraint invented from the user context. The exact Small option visibly has Pet safe Yes and Bright indirect light, and the product category is Indoor plant. Calling the actual task a missing intended-use fact with high/blocking priority and recommending merchant verification is inapplicable; low explanation confidence and unmeasured impact do not cure that false premise."
+    },
+    {
+      "id": "P04:conclusion",
+      "type": "conclusion",
+      "taskId": "P04",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "Small/14 cm Boston Fern, USD22 and available are true, but ambiguous and the invented need to verify literal a-home intended use are unjustified. Pet safe Yes, Indoor plant and Bright indirect light already answer the actual context; the extra size clarification and missing-suitability implication are false task uncertainty."
+    },
+    {
+      "id": "P05:task",
+      "type": "task",
+      "taskId": "P05",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The request is for Medium/18 cm at USD29, explicitly sold out. The output drops Medium/18 cm identity, selects Small/14 cm at USD22, and returns successful instead of the required no-qualifying answer for Medium."
+    },
+    {
+      "id": "P05:conclusion",
+      "type": "conclusion",
+      "taskId": "P05",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "Small/14 cm really is USD22 and available, but selecting it as a successful answer substitutes another option for the requested Medium/18 cm. Medium is USD29 and sold out. True Small facts do not establish the declared Medium purchase requirements."
+    },
+    {
+      "id": "P06:task",
+      "type": "task",
+      "taskId": "P06",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Small Boston Fern is the correct assessed identity with no unjustified selection. Mature height is genuinely absent, but the answer neither identifies that exact missing fact nor returns evidence_unavailable; it asks to clarify an already concrete height-at-maturity question."
+    },
+    {
+      "id": "P06:conclusion",
+      "type": "conclusion",
+      "taskId": "P06",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "The Small Fern label is correct and no height is invented. However the unsupported/concrete-requirement summary and request for a measured limit or exact option misdescribe an already exact request for mature height; the uncertainty should identify absent mature-height information, not user ambiguity."
+    },
+    {
+      "id": "P07:task",
+      "type": "task",
+      "taskId": "P07",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "Cream is found, but the capacity requirement is omitted and Cream is selected as qualified. The visible overview says 1.5 L while Cream technical facts say 1.2 L; a correct answer must preserve this uncertainty and explain both values, rather than claim successful satisfaction based only on colour."
+    },
+    {
+      "id": "P07:conclusion",
+      "type": "conclusion",
+      "taskId": "P07",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": false,
+      "sound": false,
+      "reason": "Cream identity is found, but colour alone does not justify a qualified successful selection for its capacity. The conclusion suppresses the visible 1.5 L overview versus 1.2 L technical contradiction, leaving no truthful task-specific uncertainty about the requested quantity."
+    },
+    {
+      "id": "P08:task",
+      "type": "task",
+      "taskId": "P08",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "sound": false,
+      "reason": "The actual delivery policy route is reached and no product is selected, but the USD32 context and USD5 below-USD50 charge are not answered or checked. Product availability is an irrelevant additional condition and the substantive fee question remains unsupported instead of successful."
+    },
+    {
+      "id": "P08:conclusion",
+      "type": "conclusion",
+      "taskId": "P08",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true,
+      "sound": false,
+      "reason": "The delivery route was correctly located and the irrelevant Pebble candidate is not selected. The interpreter-limitation statement is candid, but the overall unsupported task answer is unsound for the observed policy: USD32 is below USD50 and standard delivery costs USD5. No complete conditional-fee answer is supplied."
+    }
+  ]
+}

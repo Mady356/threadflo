@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "dataset": "independent-blind-confirmation",
+  "strictCompletion": "All frozen objective atoms, allowed outcome, required/allowed qualifying option, exact browser-display quote groups, answer anchor, all claim soundness, and conclusion audit must pass.",
+  "quotePolicy": "Normalize NFKC, case, Unicode dashes and whitespace only. Each quote group requires at least one exact normalized substring in referenced browser-display evidence; paraphrase is not a quote.",
+  "candidateAudit": "Audit every candidate check, including satisfied, failed, unknown, conflict, unsupported and not_applicable. Scope is the named/selected option. Source absence permits unknown and forbids satisfied. Negative stock/material facts permit failed. Conflicting public pages permit conflict/unknown, not unqualified satisfaction. not_applicable is reported separately and audited for applicability.",
+  "findingAudit": "Audit every finding against complete frozen HTML, cited evidence, scope, classification, and causal/impact restraint. Mere evidence-ID existence is insufficient.",
+  "conclusionAudit": "Audit every task conclusion independently against the frozen source and shopper request. Zero candidates yields candidate soundness NA, never 100%. Empty findings yields finding soundness NA.",
+  "manualAuditRequired": true,
+  "noExpectationTuning": true,
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 10,
+    "maxRuntimeMs": 25000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "baselineCommit": "906f4773",
+  "noExternalProvider": true
+}

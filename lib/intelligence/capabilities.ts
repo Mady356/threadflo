@@ -54,12 +54,12 @@ export const CAPABILITIES: Capability[] = [
   {
     id: "storefront.inspect", title: "Investigate a shopping task", mode: "read", enabled: false,
     intents: [], contextual: true, owner: "Storefront investigation service", domains: ["inventory", "sales"],
-    input: "Authorized exact store/page and merchant shopping objective",
-    sources: ["Controlled storefront browser observations", "Scoped Product Passport and Product & Stock evidence"],
-    prerequisites: ["Explicit non-production loopback fixture", "Current branch permissions", "Predeclared success condition"],
+    input: "Authorized exact store/page and merchant shopping objective or bounded general review",
+    sources: ["Anonymous approved-storefront browser observations", "Scoped Product Passport and Product & Stock evidence"],
+    prerequisites: ["Explicit non-production loopback fixture", "Current branch permissions and destination approval", "Predeclared success condition and investigation budget"],
     result: "Versioned investigation, browser actions and missing or contradictory evidence",
     evidence: "Immutable scoped source snapshot and original-page browser witness", effects: "Local investigation history only",
-    blocker: "Available through the explicitly configured local Storefront area; no generic Ask or external storefront execution.",
+    blocker: "Available through the explicitly configured local Storefront area. Public external domains need a separately reviewed grant and policy; generic Ask execution is disabled.",
   },
   {
     id: "storefront.preview", title: "Build a supported storefront preview", mode: "propose", enabled: false,

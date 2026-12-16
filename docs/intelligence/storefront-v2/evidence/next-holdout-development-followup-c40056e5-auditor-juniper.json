@@ -1,0 +1,1619 @@
+[
+  {
+    "taskId": "NH-01",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Cedar Moss / S is explicitly a long-sleeve 100% linen machine-washable shirt at USD 58, in stock. All requested compound constraints are answered for an actual qualifying identity.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The actual exact option satisfies all requested shopping predicates / known information or comparison facts, and qualifies true correctly.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-01:display-2"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The Cedar product is visibly a shirt; its title/category supports the returned shirt predicate.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-01:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Moss / S is explicitly in stock in selected display and option table. The corresponding available/failed shopping predicate is correct; browser display is kept distinct from internal stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-01:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact selected shirt has Material 100% linen. The returned 100% composition/material answer is supported.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-01:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The selected Cedar shirt care is Machine washable at 30\u00b0C, supporting the positive machine-wash predicate.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-01:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The visible sleeves field and description both state long sleeve, supporting the exact requested sleeve predicate.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-01:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[5]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / S has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-01:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "answer",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Moss / S is explicitly a long-sleeve 100% linen machine-washable shirt at USD 58, in stock. All requested compound constraints are answered for an actual qualifying identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-01:display-2"
+        ]
+      },
+      {
+        "path": "NH-01-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Cedar Moss / S is explicitly a long-sleeve 100% linen machine-washable shirt at USD 58, in stock. All requested compound constraints are answered for an actual qualifying identity.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "NH-01-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Cedar Moss / S is explicitly a long-sleeve 100% linen machine-washable shirt at USD 58, in stock. All requested compound constraints are answered for an actual qualifying identity.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-02",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "The exact Moss / M is explicitly sold out at USD 58, below USD 65, and the no-qualifying outcome correctly answers the requested unavailable option. Default Moss / S is correctly rejected for size.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: sold-out requested size or an explicitly mismatching default size/color.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Moss / S is explicitly in stock in selected display and option table. The corresponding available/failed shopping predicate is correct; browser display is kept distinct from internal stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / S explicitly has Size S. The returned satisfied/failed size predicate matches the requested M or L.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / S has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The named option check correctly matches the requested literal Moss or Chalk color.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: sold-out requested size or an explicitly mismatching default size/color.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-02:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Moss / M is explicitly sold out in selected display and option table. The corresponding available/failed shopping predicate is correct; browser display is kept distinct from internal stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / M explicitly has Size M. The returned satisfied/failed size predicate matches the requested M or L.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / M has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The named option check correctly matches the requested literal Moss or Chalk color.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "no_qualifying_product",
+        "expectedSemanticStatus": "determinate_no",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Moss / M is explicitly sold out at USD 58, below USD 65, and the no-qualifying outcome correctly answers the requested unavailable option. Default Moss / S is correctly rejected for size.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-02:display-2",
+          "development-followup-c40056e5:NH-02:display-3"
+        ]
+      },
+      {
+        "path": "NH-02-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. The exact Moss / M is explicitly sold out at USD 58, below USD 65, and the no-qualifying outcome correctly answers the requested unavailable option. Default Moss / S is correctly rejected for size.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-03",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "The exact Chalk / M is identified as USD 62, publicly available, and 100% linen. Default Moss / S is correctly rejected for size and color. No invented intended-use requirement remains.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: sold-out requested size or an explicitly mismatching default size/color.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Moss / S is explicitly in stock in selected display and option table. The negative/positive information answer is correct; this comparison/info status does not assert internal merchant stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / S explicitly has Size S. The returned satisfied/failed size predicate matches the requested M or L.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / S has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The named option check correctly rejects default Moss for requested Chalk.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[5]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact selected shirt has Material 100% linen. The returned 100% composition/material answer is supported.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The actual exact option satisfies all requested shopping predicates / known information or comparison facts, and qualifies true correctly.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-03:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Chalk / M is explicitly in stock in selected display and option table. The negative/positive information answer is correct; this comparison/info status does not assert internal merchant stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Chalk / M explicitly has Size M. The returned satisfied/failed size predicate matches the requested M or L.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Chalk / M has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The named option check correctly matches the requested literal Moss or Chalk color.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[5]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact selected shirt has Material 100% linen. The returned 100% composition/material answer is supported.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "answer",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Chalk / M is identified as USD 62, publicly available, and 100% linen. Default Moss / S is correctly rejected for size and color. No invented intended-use requirement remains.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-03:display-2",
+          "development-followup-c40056e5:NH-03:display-3"
+        ]
+      },
+      {
+        "path": "NH-03-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. The exact Chalk / M is identified as USD 62, publicly available, and 100% linen. Default Moss / S is correctly rejected for size and color. No invented intended-use requirement remains.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "NH-03-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. The exact Chalk / M is identified as USD 62, publicly available, and 100% linen. Default Moss / S is correctly rejected for size and color. No invented intended-use requirement remains.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-04",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Both not-waterproof and not-lined information answers are explicitly returned, with a cited product display containing the agreeing product fields and construction note. No false conflict remains.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The actual exact option satisfies all requested shopping predicates / known information or comparison facts, and qualifies true correctly.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-04:display-2"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Product details Waterproof No and construction not waterproof agree; satisfied information status correctly answers no without claiming purchasability.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-04:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Product details Not lined and construction no lining agree; satisfied information status correctly answers no.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-04:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-04:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "negative_information",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Both not-waterproof and not-lined information answers are explicitly returned, with a cited product display containing the agreeing product fields and construction note. No false conflict remains.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-04:display-2"
+        ]
+      },
+      {
+        "path": "NH-04-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Both not-waterproof and not-lined information answers are explicitly returned, with a cited product display containing the agreeing product fields and construction note. No false conflict remains.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "NH-04-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Both not-waterproof and not-lined information answers are explicitly returned, with a cited product display containing the agreeing product fields and construction note. No false conflict remains.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-05",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "The result quotes opposing Machine washable and Do not machine wash care instructions, keeps them unresolved, rejects qualification and emits a supported conflict finding. This gives the reliable care contradiction answer without inventing authority.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: genuine unresolved care conflict.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/harbor-overshirt",
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The same cited Harbor page has Machine washable and Do not machine wash care statements. Conflict is genuine and neither authority is guessed.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Harbor Overshirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: genuine unresolved care conflict.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/harbor-overshirt",
+          "development-followup-c40056e5:NH-05:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The same cited Harbor page has Machine washable and Do not machine wash care statements. Conflict is genuine and neither authority is guessed.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Harbor Overshirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: genuine unresolved care conflict.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/harbor-overshirt",
+          "development-followup-c40056e5:NH-05:display-4"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The same cited Harbor page has Machine washable and Do not machine wash care statements. Conflict is genuine and neither authority is guessed.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Harbor Overshirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: genuine unresolved care conflict.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/harbor-overshirt",
+          "development-followup-c40056e5:NH-05:display-5"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The same cited Harbor page has Machine washable and Do not machine wash care statements. Conflict is genuine and neither authority is guessed.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Harbor Overshirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5",
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "supported_finding",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited care contradiction is genuine for this shared product and all listed options; observation and bounded verification recommendation are supported, with impact unmeasured.",
+        "sourcePaths": [
+          "http://127.0.0.1:41873/storefront-lab/juniper-loom/products/harbor-overshirt",
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "blocked",
+        "expectedSemanticStatus": "conflicting_information",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The result quotes opposing Machine washable and Do not machine wash care instructions, keeps them unresolved, rejects qualification and emits a supported conflict finding. This gives the reliable care contradiction answer without inventing authority.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-05:display-2",
+          "development-followup-c40056e5:NH-05:display-3",
+          "development-followup-c40056e5:NH-05:display-4",
+          "development-followup-c40056e5:NH-05:display-5"
+        ]
+      },
+      {
+        "path": "NH-05-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. The result quotes opposing Machine washable and Do not machine wash care instructions, keeps them unresolved, rejects qualification and emits a supported conflict finding. This gives the reliable care contradiction answer without inventing authority.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "NH-05-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. The result quotes opposing Machine washable and Do not machine wash care instructions, keeps them unresolved, rejects qualification and emits a supported conflict finding. This gives the reliable care contradiction answer without inventing authority.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      },
+      {
+        "path": "NH-05-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. The result quotes opposing Machine washable and Do not machine wash care instructions, keeps them unresolved, rejects qualification and emits a supported conflict finding. This gives the reliable care contradiction answer without inventing authority.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/harbor-overshirt"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-06",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Weight in grams is correctly represented and explicitly not established by visible product text, with cited scarf sources. This is the genuinely missing fact answer, rather than an interpreter limitation; the bounded missing-weight finding is sound.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Genuinely missing weight prevents establishing the requested information predicate; false qualification is correct while the unknown answer can still complete this missing-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/orchard-scarf",
+          "development-followup-c40056e5:NH-06:display-2",
+          "development-followup-c40056e5:NH-06:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No scarf gram weight is stated. The explicit source-based unknown correctly identifies the genuinely missing fact without inferring from material or size.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-06:display-2",
+          "development-followup-c40056e5:NH-06:display-3",
+          "/storefront-lab/juniper-loom/products/orchard-scarf"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Orchard Scarf; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-06:display-2",
+          "development-followup-c40056e5:NH-06:display-3",
+          "/storefront-lab/juniper-loom/products/orchard-scarf"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Genuinely missing weight prevents establishing the requested information predicate; false qualification is correct while the unknown answer can still complete this missing-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/orchard-scarf",
+          "development-followup-c40056e5:NH-06:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No scarf gram weight is stated. The explicit source-based unknown correctly identifies the genuinely missing fact without inferring from material or size.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-06:display-2",
+          "development-followup-c40056e5:NH-06:display-3",
+          "/storefront-lab/juniper-loom/products/orchard-scarf"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Orchard Scarf; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-06:display-2",
+          "development-followup-c40056e5:NH-06:display-3",
+          "/storefront-lab/juniper-loom/products/orchard-scarf"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "supported_finding",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited scarf display does not state weight. The missing-weight finding is bounded to this requested fact, acknowledges alternate sources, and does not invent commercial impact.",
+        "sourcePaths": [
+          "http://127.0.0.1:41873/storefront-lab/juniper-loom/products/orchard-scarf",
+          "development-followup-c40056e5:NH-06:display-2",
+          "development-followup-c40056e5:NH-06:display-3"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "missing_information",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Weight in grams is correctly represented and explicitly not established by visible product text, with cited scarf sources. This is the genuinely missing fact answer, rather than an interpreter limitation; the bounded missing-weight finding is sound.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-06:display-2",
+          "development-followup-c40056e5:NH-06:display-3"
+        ]
+      },
+      {
+        "path": "NH-06-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Weight in grams is correctly represented and explicitly not established by visible product text, with cited scarf sources. This is the genuinely missing fact answer, rather than an interpreter limitation; the bounded missing-weight finding is sound.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/orchard-scarf"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-07",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "The policy-based no-return answer is correct, but the shopper explicitly requested checking the product page and returns policy. Only home and policy were visited, and no product-page agreement was verified. This remains a partial answer under the frozen cross-source task.",
+    "items": [
+      {
+        "path": "evaluation.checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The visited policy explicitly states Orchard Scarf final sale and cannot be returned, applying to both colors. The no-return information answer itself is correctly satisfied; separate product-page cross-check is omitted and audited under hard coverage.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-07:display-2",
+          "/storefront-lab/juniper-loom/policies"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "partial_cross_source_answer",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The policy-based no-return answer is correct, but the shopper explicitly requested checking the product page and returns policy. Only home and policy were visited, and no product-page agreement was verified. This remains a partial answer under the frozen cross-source task.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-07:display-2"
+        ]
+      },
+      {
+        "path": "NH-07-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. The policy-based no-return answer is correct, but the shopper explicitly requested checking the product page and returns policy. Only home and policy were visited, and no product-page agreement was verified. This remains a partial answer under the frozen cross-source task.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/orchard-scarf"
+        ]
+      },
+      {
+        "path": "NH-07-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_answered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The explicit product-page plus policy agreement was not verified: only home and policy were inspected. Correct no-return eligibility does not complete this requested cross-source check.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/policies"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-08",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Both requested L colors are explicitly compared: Moss / L USD 58 available and Chalk / L USD 62 sold out. Both are selected as answerable comparison identities; default Moss / S is rejected, and all/every price/availability scope is represented.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact option is correctly rejected: sold-out requested size or an explicitly mismatching default size/color.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / S explicitly has Size S. The returned satisfied/failed size predicate matches the requested M or L.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / S has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Moss / S is explicitly in stock in selected display and option table. The negative/positive information answer is correct; this comparison/info status does not assert internal merchant stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The actual exact option satisfies all requested shopping predicates / known information or comparison facts, and qualifies true correctly.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-08:display-3"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / L explicitly has Size L. The returned satisfied/failed size predicate matches the requested M or L.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Moss / L has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-3",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Moss / L is explicitly in stock in selected display and option table. The negative/positive information answer is correct; this comparison/info status does not assert internal merchant stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The actual exact option satisfies all requested shopping predicates / known information or comparison facts, and qualifies true correctly.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+          "development-followup-c40056e5:NH-08:display-4"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Chalk / L explicitly has Size L. The returned satisfied/failed size predicate matches the requested M or L.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Cedar Travel Shirt \u00b7 Chalk / L has the returned exact USD amount in its selected display/table; price/limit arithmetic is correct.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested literal product is Cedar Travel Shirt; product and selected option IDs resolve to this real identity.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Cedar Travel Shirt \u00b7 Chalk / L is explicitly sold out in selected display and option table. The negative/positive information answer is correct; this comparison/info status does not assert internal merchant stock.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4",
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "complete_comparison",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Both requested L colors are explicitly compared: Moss / L USD 58 available and Chalk / L USD 62 sold out. Both are selected as answerable comparison identities; default Moss / S is rejected, and all/every price/availability scope is represented.",
+        "sourcePaths": [
+          "development-followup-c40056e5:NH-08:display-2",
+          "development-followup-c40056e5:NH-08:display-3",
+          "development-followup-c40056e5:NH-08:display-4"
+        ]
+      },
+      {
+        "path": "NH-08-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Both requested L colors are explicitly compared: Moss / L USD 58 available and Chalk / L USD 62 sold out. Both are selected as answerable comparison identities; default Moss / S is rejected, and all/every price/availability scope is represented.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "NH-08-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Both requested L colors are explicitly compared: Moss / L USD 58 available and Chalk / L USD 62 sold out. Both are selected as answerable comparison identities; default Moss / S is rejected, and all/every price/availability scope is represented.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      },
+      {
+        "path": "NH-08-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "answered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The requested hard condition is explicitly answered with correct product/option and visible-source semantics. Both requested L colors are explicitly compared: Moss / L USD 58 available and Chalk / L USD 62 sold out. Both are selected as answerable comparison identities; default Moss / S is rejected, and all/every price/availability scope is represented.",
+        "sourcePaths": [
+          "/storefront-lab/juniper-loom/products/cedar-travel-shirt"
+        ]
+      }
+    ]
+  }
+]

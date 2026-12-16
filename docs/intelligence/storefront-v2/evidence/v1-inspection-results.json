@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "realBrowser": "Installed Chrome through Playwright",
+  "browserPlugin": "not available; application-owned Playwright inspection is the requested capability",
+  "now": "2026-12-11T12:00:00.000Z",
+  "results": [
+    {
+      "name": "Exact local URL, query and authorized store allowlist",
+      "passed": true
+    },
+    {
+      "name": "Scenario A: missing visible fit information becomes independently verified working preview",
+      "passed": true
+    },
+    {
+      "name": "Scenario B: mobile and desktop discovery, exact colourway stock/price, selection and cart",
+      "passed": true
+    },
+    {
+      "name": "Already correct information completes the original task without a proposal",
+      "passed": true
+    },
+    {
+      "name": "Missing, unverified, wrong-variant, conflicting, excluded and stale measurements do not manufacture a successful preview",
+      "passed": true
+    },
+    {
+      "name": "A deliberately wrong fit range is rejected by the independent browser oracle",
+      "passed": true
+    },
+    {
+      "name": "A deliberately unknown product included by the filter is rejected",
+      "passed": true
+    },
+    {
+      "name": "Sold-out colourway and incorrect price faults are rejected",
+      "passed": true
+    },
+    {
+      "name": "Evidence expiry after generation requires revalidation",
+      "passed": true
+    },
+    {
+      "name": "Untrusted page instructions remain data and do not grant publication authority",
+      "passed": true
+    },
+    {
+      "name": "Redirects and external requests are blocked before any external server sees credentials",
+      "passed": true
+    }
+  ],
+  "externalRequests": 0,
+  "unauthorized": 0
+}

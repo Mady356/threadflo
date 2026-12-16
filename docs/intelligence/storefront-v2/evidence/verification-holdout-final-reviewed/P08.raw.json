@@ -1,0 +1,607 @@
+{
+  "taskId": "P08",
+  "label": "final-reviewed",
+  "startedAt": "2026-12-12T08:30:51.027Z",
+  "finishedAt": "2026-12-12T08:30:51.548Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "11c335a6-4e6e-482e-b6e0-0f28878c9097",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "mosscorner-plants",
+      "name": "mosscorner-plants",
+      "origin": "http://127.0.0.1:54778",
+      "startUrl": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+      "allowedPathPrefixes": [
+        "/storefront-lab/mosscorner-plants/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Find delivery information and tell me the standard delivery charge for a $32 order.",
+      "intent": "find",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "availability",
+          "operator": "is",
+          "value": true,
+          "hard": true,
+          "sourceText": "Find delivery information and tell me the standard delivery charge for a $32 order.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "availability"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "unknown",
+          "operator": "exists",
+          "value": "delivery information and tell me the standard delivery charge",
+          "hard": true,
+          "sourceText": "Find delivery information and tell me the standard delivery charge for a $32 order.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "unresolved_product_request"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "information",
+          "operator": "exists",
+          "value": "shipping",
+          "hard": true,
+          "sourceText": "Find delivery information and tell me the standard delivery charge for a $32 order.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "shipping"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required availability (availability): is true; Required unknown (unresolved_product_request): exists delivery information and tell me the standard delivery charge; Required information (shipping): exists shipping",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2",
+          "requirement-3"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "mosscorner-plants",
+      "pages": [
+        {
+          "id": "page-ebf90b16bc7d2e8cfae1",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+          "title": "Mosscorner Plants",
+          "kind": "collection",
+          "text": "Mosscorner Plants\n\nIndoor plants, pots and simple plant-care tools.\n\nPebble Planter\n\nPlant pot\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nFrom $16.00 USD\n\nOptions: Terracotta / 12 cm; Sand / 16 cm\n\nChoose options\nArc Watering Can\n\nWatering can\n\nA steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.\n\nFrom $32.00 USD\n\nOptions: Slate; Cream\n\nChoose options\nBoston Fern\n\nIndoor plant\n\nA pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.\n\nFrom $22.00 USD\n\nOptions: Small / 14 cm; Medium / 18 cm\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "814cf8749ca77d867d1c756f70d3e250a1ef47a569564a5604686acb49bb963a",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Mosscorner Plants",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Mosscorner Plants"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            },
+            {
+              "id": "link-3",
+              "text": "Pebble Planter",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+              "role": "link",
+              "context": "Pebble Planter\n\nPlant pot\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nFrom $16.00 USD\n\nOptions: Terracotta / 12 cm; Sand / 16 cm\n\nChoose options"
+            },
+            {
+              "id": "link-4",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+              "role": "link",
+              "context": "Pebble Planter\n\nPlant pot\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nFrom $16.00 USD\n\nOptions: Terracotta / 12 cm; Sand / 16 cm\n\nChoose options"
+            },
+            {
+              "id": "link-5",
+              "text": "Arc Watering Can",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/arc-watering-can",
+              "role": "link",
+              "context": "Arc Watering Can\n\nWatering can\n\nA steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.\n\nFrom $32.00 USD\n\nOptions: Slate; Cream\n\nChoose options"
+            },
+            {
+              "id": "link-6",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/arc-watering-can",
+              "role": "link",
+              "context": "Arc Watering Can\n\nWatering can\n\nA steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.\n\nFrom $32.00 USD\n\nOptions: Slate; Cream\n\nChoose options"
+            },
+            {
+              "id": "link-7",
+              "text": "Boston Fern",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/boston-fern",
+              "role": "link",
+              "context": "Boston Fern\n\nIndoor plant\n\nA pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.\n\nFrom $22.00 USD\n\nOptions: Small / 14 cm; Medium / 18 cm\n\nChoose options"
+            },
+            {
+              "id": "link-8",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/boston-fern",
+              "role": "link",
+              "context": "Boston Fern\n\nIndoor plant\n\nA pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.\n\nFrom $22.00 USD\n\nOptions: Small / 14 cm; Medium / 18 cm\n\nChoose options"
+            },
+            {
+              "id": "link-9",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            }
+          ],
+          "controls": [],
+          "viewportIssues": [],
+          "loadMs": 16,
+          "status": 200
+        },
+        {
+          "id": "page-7a282e89c1e50868c56b",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+          "title": "Delivery information",
+          "kind": "policy",
+          "text": "Delivery information\n\nStandard delivery costs $5 for orders below $50. Standard delivery is free for orders of $50 or more. Orders are dispatched within 2 working days; transit takes another 3–5 working days. We deliver within the contiguous United States only.\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "788f3966428788c238469cd20c277a48c1a9509c98f99285249582babdd40d10",
+          "evidenceIds": [
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Mosscorner Plants",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Mosscorner Plants"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            },
+            {
+              "id": "link-3",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            }
+          ],
+          "controls": [],
+          "viewportIssues": [],
+          "loadMs": 15,
+          "status": 200
+        },
+        {
+          "id": "page-1a0c1eda097ec9f6dc8b",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+          "title": "Pebble Planter",
+          "kind": "product",
+          "text": "All products / Pebble Planter\nPebble Planter\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nCategory: Plant pot\n\nAvailable choices\nSize and colour\nTerracotta / 12 cm\nSand / 16 cm\n\nTerracotta / 12 cm — $16.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nCeramic\nOption specifications\nPebble Planter options, prices and stock\nColour Diameter Price Availability Drainage hole Saucer included Material\nTerracotta 12 cm $16.00 USD In stock Yes Yes Ceramic\nSand 16 cm $24.00 USD In stock No No Ceramic\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "702dae4111261ebc1be5ff1393c00dc837bb30f6a8692092acf49bcef8994db9",
+          "evidenceIds": [
+            "display-3"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Mosscorner Plants",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Mosscorner Plants"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "All products"
+            },
+            {
+              "id": "link-4",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Size and colour",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "pebble-terracotta",
+                  "label": "Terracotta / 12 cm",
+                  "disabled": false
+                },
+                {
+                  "value": "pebble-sand",
+                  "label": "Sand / 16 cm",
+                  "disabled": false
+                }
+              ],
+              "value": "pebble-terracotta",
+              "disabled": false,
+              "fieldName": "option",
+              "group": ""
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": false,
+              "group": ""
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 12,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-1a0c1eda097ec9f6dc8b",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+          "pageId": "page-1a0c1eda097ec9f6dc8b",
+          "name": "Pebble Planter",
+          "category": "Plant pot",
+          "description": "Two ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-d01207c6df1c66a498d4",
+              "label": "Terracotta / 12 cm",
+              "options": {
+                "size and colour": "Terracotta / 12 cm"
+              },
+              "price": {
+                "amountMinor": 1600,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Ceramic",
+                "colour": "Terracotta",
+                "diameter": "12 cm",
+                "price": "$16.00 USD",
+                "availability": "In stock",
+                "drainage hole": "Yes",
+                "saucer included": "Yes",
+                "category": "Plant pot",
+                "size and colour": "Terracotta / 12 cm",
+                "description": "Two ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.",
+                "visible_facts": "Pebble Planter\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\nCategory: Plant pot\nAvailable choices\nTerracotta / 12 cm — $16.00 USD — In stock\nProduct details\nMaterial\nCeramic\nOption specifications\nTerracotta\n12 cm\n$16.00 USD\nIn stock\nYes\nYes\nCeramic"
+              },
+              "measurements": [
+                {
+                  "kind": "diameter",
+                  "min": 12,
+                  "max": 12,
+                  "unit": "cm",
+                  "evidenceIds": [
+                    "display-3"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-3"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-3"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [
+        {
+          "id": "policy-7a282e89c1e50868c56b",
+          "kind": "shipping",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+          "title": "Delivery information",
+          "text": "Delivery information\n\nStandard delivery costs $5 for orders below $50. Standard delivery is free for orders of $50 or more. Orders are dispatched within 2 working days; transit takes another 3–5 working days. We deliver within the contiguous United States only.\nPrices in USD. This is a synthetic demonstration shop.",
+          "evidenceIds": [
+            "display-2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+          "pageVersion": "814cf8749ca77d867d1c756f70d3e250a1ef47a569564a5604686acb49bb963a",
+          "kind": "browser_display",
+          "text": "Mosscorner Plants\n\nIndoor plants, pots and simple plant-care tools.\n\nPebble Planter\n\nPlant pot\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nFrom $16.00 USD\n\nOptions: Terracotta / 12 cm; Sand / 16 cm\n\nChoose options\nArc Watering Can\n\nWatering can\n\nA steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.\n\nFrom $32.00 USD\n\nOptions: Slate; Cream\n\nChoose options\nBoston Fern\n\nIndoor plant\n\nA pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.\n\nFrom $22.00 USD\n\nOptions: Small / 14 cm; Medium / 18 cm\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:51.438Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+          "pageVersion": "788f3966428788c238469cd20c277a48c1a9509c98f99285249582babdd40d10",
+          "kind": "browser_display",
+          "text": "Delivery information\n\nStandard delivery costs $5 for orders below $50. Standard delivery is free for orders of $50 or more. Orders are dispatched within 2 working days; transit takes another 3–5 working days. We deliver within the contiguous United States only.\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:51.464Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+        },
+        {
+          "id": "display-3",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+          "pageVersion": "702dae4111261ebc1be5ff1393c00dc837bb30f6a8692092acf49bcef8994db9",
+          "kind": "browser_display",
+          "text": "All products / Pebble Planter\nPebble Planter\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nCategory: Plant pot\n\nAvailable choices\nSize and colour\nTerracotta / 12 cm\nSand / 16 cm\n\nTerracotta / 12 cm — $16.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nCeramic\nOption specifications\nPebble Planter options, prices and stock\nColour Diameter Price Availability Drainage hole Saucer included Material\nTerracotta 12 cm $16.00 USD In stock Yes Yes Ceramic\nSand 16 cm $24.00 USD In stock No No Ceramic\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:51.485Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-1a0c1eda097ec9f6dc8b",
+          "variantId": "variant-d01207c6df1c66a498d4"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:30:51.027Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+        "depth": 0,
+        "elapsedMs": 385,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Mosscorner Plants",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+        "depth": 0,
+        "elapsedMs": 411,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+        "depth": 0,
+        "elapsedMs": 411,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+        "reason": "Follow the visible “Delivery information” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+        "depth": 1,
+        "elapsedMs": 426,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Delivery information",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+        "depth": 1,
+        "elapsedMs": 437,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "reason": "Follow the visible “Pebble Planter” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "depth": 1,
+        "elapsedMs": 449,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-7",
+        "action": "observe",
+        "target": "Pebble Planter",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "depth": 1,
+        "elapsedMs": 459,
+        "evidenceIds": [
+          "display-3"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-8",
+        "action": "stop",
+        "target": "catalogue",
+        "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "depth": 1,
+        "elapsedMs": 459,
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "outcome": "blocked"
+      }
+    ],
+    "evaluation": {
+      "outcome": "unsupported",
+      "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+      "candidates": [
+        {
+          "productId": "product-1a0c1eda097ec9f6dc8b",
+          "variantId": "variant-d01207c6df1c66a498d4",
+          "name": "Pebble Planter · Terracotta / 12 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unsupported",
+              "reason": "The current interpreter has not represented this requested clause as a supported check: “delivery information and tell me the standard delivery charge”. This is an interpretation limitation, not a claim that the clause is inherently unobservable.",
+              "evidenceIds": []
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [
+        {
+          "requirementId": "requirement-3",
+          "status": "satisfied",
+          "reason": "Public shipping information was located: Delivery information.",
+          "evidenceIds": [
+            "display-2"
+          ]
+        }
+      ],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 3,
+      "interactions": 3,
+      "elapsedMs": 521,
+      "navigationDepth": 1,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:30:51.027Z",
+    "completedAt": "2026-12-12T08:30:51.548Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    }
+  },
+  "error": null
+}

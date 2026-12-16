@@ -1,0 +1,4404 @@
+[
+  {
+    "key": "C01:candidate:0:check:0",
+    "taskId": "C01",
+    "objective": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:16.616Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C01:candidate:0:check:1",
+    "taskId": "C01",
+    "objective": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 3000,
+      "hard": true,
+      "sourceText": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 2800 USD minor units; limit lt 3000.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:16.616Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C01:candidate:0:check:2",
+    "taskId": "C01",
+    "objective": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Round",
+      "hard": true,
+      "sourceText": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Round”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:16.616Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C02:candidate:0:check:0",
+    "taskId": "C02",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:16.988Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C02:candidate:0:check:1",
+    "taskId": "C02",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lte",
+      "value": 3500,
+      "hard": true,
+      "sourceText": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 2800 USD minor units; limit lte 3500.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:16.988Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C02:candidate:0:check:2",
+    "taskId": "C02",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Oval",
+      "hard": true,
+      "sourceText": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Oval”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:16.988Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C03:candidate:0:check:0",
+    "taskId": "C03",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:17.344Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C03:candidate:0:check:1",
+    "taskId": "C03",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4000,
+      "hard": true,
+      "sourceText": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 2800 USD minor units; limit lt 4000.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:17.344Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C03:candidate:0:check:2",
+    "taskId": "C03",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Round",
+      "hard": true,
+      "sourceText": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Round”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:17.344Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C05:candidate:0:check:0",
+    "taskId": "C05",
+    "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+    "product": "Hearth Glass Cloche",
+    "variant": "MP-C28",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "baking cloche",
+        "collectionPrice": 79,
+        "oven temperature": "240 °C",
+        "microwave safe": false
+      },
+      "variant": {
+        "sku": "MP-C28",
+        "label": "28 cm base",
+        "options": {
+          "Cloche size": "28 cm base"
+        },
+        "price": 89,
+        "available": true,
+        "attributes": {
+          "material": "borosilicate glass lid and cordierite base",
+          "size": "28 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "price",
+      "hard": true,
+      "sourceText": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Selected variant displays 8900 USD minor units.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/glass-cloche/",
+        "pageVersion": "43c6d4792102de0db1ab7118ba8d1db45c8baf7816a042bf13ef011195a82c5d",
+        "kind": "browser_display",
+        "text": "Hearth Glass Cloche\n\nA borosilicate glass lid on a cordierite baking base.\n\nPrice: $89.00 USD\n\nIn stock\n\nCloche size\n28 cm base\nAdd cloche to bag\n\nSKU: MP-C28\n\nOven safe up to 240 °C. Not microwave safe.\n\nThe 28 cm base fits one round loaf.\n\nBack to bread tools and listed prices",
+        "observedAt": "2026-12-12T07:39:18.027Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5bf872d6b3c35313b396",
+        "variantId": "variant-b9de252f6614f989d802"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C05:candidate:0:check:1",
+    "taskId": "C05",
+    "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+    "product": "Hearth Glass Cloche",
+    "variant": "MP-C28",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "baking cloche",
+        "collectionPrice": 79,
+        "oven temperature": "240 °C",
+        "microwave safe": false
+      },
+      "variant": {
+        "sku": "MP-C28",
+        "label": "28 cm base",
+        "options": {
+          "Cloche size": "28 cm base"
+        },
+        "price": 89,
+        "available": true,
+        "attributes": {
+          "material": "borosilicate glass lid and cordierite base",
+          "size": "28 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Hearth Glass Cloche",
+      "hard": true,
+      "sourceText": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Hearth Glass Cloche”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/glass-cloche/",
+        "pageVersion": "43c6d4792102de0db1ab7118ba8d1db45c8baf7816a042bf13ef011195a82c5d",
+        "kind": "browser_display",
+        "text": "Hearth Glass Cloche\n\nA borosilicate glass lid on a cordierite baking base.\n\nPrice: $89.00 USD\n\nIn stock\n\nCloche size\n28 cm base\nAdd cloche to bag\n\nSKU: MP-C28\n\nOven safe up to 240 °C. Not microwave safe.\n\nThe 28 cm base fits one round loaf.\n\nBack to bread tools and listed prices",
+        "observedAt": "2026-12-12T07:39:18.027Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5bf872d6b3c35313b396",
+        "variantId": "variant-b9de252f6614f989d802"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C06:candidate:0:check:0",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "product": "Linen Basket Liner",
+    "variant": "MP-L21",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "basket liner",
+        "care": "Machine wash at 30 °C and air dry.",
+        "shrinkage percentage": null
+      },
+      "variant": {
+        "sku": "MP-L21",
+        "label": "Round 21 cm",
+        "options": {
+          "Liner size": "Round 21 cm"
+        },
+        "price": 18,
+        "available": true,
+        "attributes": {
+          "material": "100% unbleached flax linen",
+          "size": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Linen Basket Liner",
+      "hard": true,
+      "sourceText": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Linen Basket Liner”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T07:39:18.440Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c07ea804aca74de0f4e",
+        "variantId": "variant-221537b6e54817bfa63c"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C06:candidate:0:check:1",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "product": "Linen Basket Liner",
+    "variant": "MP-L21",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "basket liner",
+        "care": "Machine wash at 30 °C and air dry.",
+        "shrinkage percentage": null
+      },
+      "variant": {
+        "sku": "MP-L21",
+        "label": "Round 21 cm",
+        "options": {
+          "Liner size": "Round 21 cm"
+        },
+        "price": 18,
+        "available": true,
+        "attributes": {
+          "material": "100% unbleached flax linen",
+          "size": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "information",
+      "operator": "exists",
+      "value": "care",
+      "hard": true,
+      "sourceText": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "care"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "An explicit product-specific care statement was not published or not observed; a generic guide link does not establish suitability.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T07:39:18.440Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c07ea804aca74de0f4e",
+        "variantId": "variant-221537b6e54817bfa63c"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C07:candidate:0:check:0",
+    "taskId": "C07",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "large Coil Proofing Basket",
+      "hard": true,
+      "sourceText": "Find a large Coil Proofing Basket for my dough.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:18.784Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C07:candidate:0:check:1",
+    "taskId": "C07",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "large",
+      "hard": true,
+      "sourceText": "Find a large Coil Proofing Basket for my dough.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size_description"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant size_description statement establishes large; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:18.784Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C07:candidate:0:check:2",
+    "taskId": "C07",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "use",
+      "operator": "contains",
+      "value": "my dough",
+      "hard": true,
+      "sourceText": "Find a large Coil Proofing Basket for my dough.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "intended_use"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Visible selected product/variant intended_use wording establishes my dough.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:39:18.784Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a2a249c75101add20c7b",
+        "variantId": "variant-87c48716f1376882f6e6"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C09:candidate:0:check:0",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.503Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C09:candidate:0:check:1",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "cotton",
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Visible selected product/variant material wording establishes cotton.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.503Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C09:candidate:0:check:2",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "fit",
+      "operator": "exists",
+      "value": 58,
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "Exact requested measurement subject on the exact selected variant with an explicit unit"
+      ],
+      "key": "head_circumference",
+      "unit": "cm"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "An exact comparable selected-variant head_circumference numeric fact is missing from the inspected evidence; another body subject or field cannot supply it.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.503Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C09:candidate:0:check:3",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4500,
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 3100 USD minor units; limit lt 4500.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.503Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C09:candidate:0:check:4",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-5",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Reed Beekeeping Veil",
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-5",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Reed Beekeeping Veil”.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.503Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C09:candidate:0:check:5",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-6",
+      "kind": "attribute",
+      "operator": "is",
+      "value": "Small",
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size"
+    },
+    "check": {
+      "requirementId": "requirement-6",
+      "status": "unknown",
+      "reason": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.503Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C10:candidate:0:check:0",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.895Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C10:candidate:0:check:1",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "polyester",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant material statement establishes polyester; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.895Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C10:candidate:0:check:2",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "fit",
+      "operator": "contains",
+      "value": 60,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "Exact requested measurement subject on the exact selected variant with an explicit unit"
+      ],
+      "key": "head_circumference",
+      "unit": "cm"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "An exact comparable selected-variant head_circumference numeric fact is missing from the inspected evidence; another body subject or field cannot supply it.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.895Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C10:candidate:0:check:3",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 5000,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 3100 USD minor units; limit lt 5000.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.895Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C10:candidate:0:check:4",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-5",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Reed Beekeeping Veil",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-5",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Reed Beekeeping Veil”.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.895Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C10:candidate:0:check:5",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-6",
+      "kind": "attribute",
+      "operator": "is",
+      "value": "Large",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size"
+    },
+    "check": {
+      "requirementId": "requirement-6",
+      "status": "unknown",
+      "reason": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:19.895Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C10:candidate:0:check:6",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-7",
+      "kind": "unknown",
+      "operator": "exists",
+      "value": "the polyester rim,",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "Clarification or a validated structured interpretation of this exact required clause"
+      ],
+      "key": "unresolved_requirement"
+    },
+    "check": {
+      "requirementId": "requirement-7",
+      "status": "unsupported",
+      "reason": "The objective does not yet identify a concrete observable requirement.",
+      "evidenceIds": []
+    },
+    "evidence": [],
+    "manual": null
+  },
+  {
+    "key": "C11:candidate:0:check:0",
+    "taskId": "C11",
+    "objective": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.257Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C11:candidate:0:check:1",
+    "taskId": "C11",
+    "objective": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "exclusion",
+      "operator": "not",
+      "value": "latex",
+      "hard": true,
+      "sourceText": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit whole-product/variant exclusion of latex was established; a listed fabric fibre or absence of the word is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.257Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C11:candidate:0:check:2",
+    "taskId": "C11",
+    "objective": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "latex-free",
+      "hard": true,
+      "sourceText": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+      "evidenceRequired": [
+        "Explicit certification identifying this exact product or variant and claimed certified property"
+      ],
+      "key": "certification"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant certification statement establishes latex-free; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.257Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C11:candidate:0:check:3",
+    "taskId": "C11",
+    "objective": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Canvas Cuff Gloves",
+      "hard": true,
+      "sourceText": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Canvas Cuff Gloves”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.257Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C12:candidate:0:check:0",
+    "taskId": "C12",
+    "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Canvas Cuff Gloves",
+      "hard": true,
+      "sourceText": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Canvas Cuff Gloves”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.599Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C12:candidate:0:check:1",
+    "taskId": "C12",
+    "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "information",
+      "operator": "exists",
+      "value": "product statements",
+      "hard": true,
+      "sourceText": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "consistency",
+      "quantifier": "all"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "The requested consistency comparison lacks an identifiable supported predicate; no absence-of-conflict claim was made.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.599Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C13:candidate:0:check:0",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.959Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C13:candidate:0:check:1",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "steel",
+      "hard": true,
+      "sourceText": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant material statement establishes steel; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.959Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C13:candidate:0:check:2",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "price",
+      "operator": "lte",
+      "value": 7000,
+      "hard": true,
+      "sourceText": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed 3100 USD minor units; limit lte 7000.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.959Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C13:candidate:0:check:3",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Bellows Bee Smoker",
+      "hard": true,
+      "sourceText": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Bellows Bee Smoker”.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:20.959Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C13:candidate:0:check:4",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-5",
+      "kind": "unknown",
+      "operator": "exists",
+      "value": "a stainless steel chamber",
+      "hard": true,
+      "sourceText": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "evidenceRequired": [
+        "Clarification or a validated structured interpretation of this exact required clause"
+      ],
+      "key": "unresolved_requirement"
+    },
+    "check": {
+      "requirementId": "requirement-5",
+      "status": "unsupported",
+      "reason": "The objective does not yet identify a concrete observable requirement.",
+      "evidenceIds": []
+    },
+    "evidence": [],
+    "manual": null
+  },
+  {
+    "key": "C15:candidate:0:check:0",
+    "taskId": "C15",
+    "objective": "Find the lightest protective gear that will fit me.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "unique observed price",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "lightest protective gear",
+      "hard": true,
+      "sourceText": "Find the lightest protective gear that will fit me.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:39:21.666Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-93abda8ba7221126a4e8",
+        "variantId": "variant-7196ddd3e480db6f6156"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C17:candidate:0:check:0",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "colour",
+      "operator": "is",
+      "value": "black",
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "Selected variant displays Desk mount.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.384Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C17:candidate:0:check:1",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "colour",
+      "operator": "is",
+      "value": "white",
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "failed",
+      "reason": "Selected variant displays Desk mount.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.384Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C17:candidate:0:check:2",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.384Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C17:candidate:0:check:3",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 7000,
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "unknown",
+      "reason": "A current exact selected-variant price amount is not visible.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.384Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C17:candidate:0:check:4",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-5",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Desk",
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-5",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Desk”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.384Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C17:candidate:0:check:5",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-6",
+      "kind": "use",
+      "operator": "contains",
+      "value": "black-",
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "intended_use"
+    },
+    "check": {
+      "requirementId": "requirement-6",
+      "status": "satisfied",
+      "reason": "Visible selected product/variant intended_use wording establishes black-.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.384Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C18:candidate:0:check:0",
+    "taskId": "C18",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.715Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C18:candidate:0:check:1",
+    "taskId": "C18",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lte",
+      "value": 8000,
+      "hard": true,
+      "sourceText": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "A current exact selected-variant price amount is not visible.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.715Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C18:candidate:0:check:2",
+    "taskId": "C18",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Wall",
+      "hard": true,
+      "sourceText": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Wall”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:22.715Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:0:check:0",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.088Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.227Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:0:check:1",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4000,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "A current exact selected-variant price amount is not visible.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.088Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.227Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:0:check:2",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Print Wash Tray",
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Print Wash Tray”.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.088Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.227Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:1:check:0",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LW",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LW",
+        "label": "Wall mount",
+        "options": {
+          "Mounting option": "Wall mount"
+        },
+        "price": 79,
+        "available": false,
+        "attributes": {
+          "mount": "wall",
+          "weight": "1.2 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.088Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.227Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:1:check:1",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LW",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LW",
+        "label": "Wall mount",
+        "options": {
+          "Mounting option": "Wall mount"
+        },
+        "price": 79,
+        "available": false,
+        "attributes": {
+          "mount": "wall",
+          "weight": "1.2 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4000,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "A current exact selected-variant price amount is not visible.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.088Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.227Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:1:check:2",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LW",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LW",
+        "label": "Wall mount",
+        "options": {
+          "Mounting option": "Wall mount"
+        },
+        "price": 79,
+        "available": false,
+        "attributes": {
+          "mount": "wall",
+          "weight": "1.2 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Print Wash Tray",
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Print Wash Tray”.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.088Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:23.227Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:2:check:0",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:23.244Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:2:check:1",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4000,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "A current exact selected-variant price amount is not visible.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:23.244Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C19:candidate:2:check:2",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Print Wash Tray",
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Print Wash Tray”.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:23.244Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C22:candidate:0:check:0",
+    "taskId": "C22",
+    "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "dishwasher safe",
+      "hard": true,
+      "sourceText": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "care"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:24.514Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C22:candidate:0:check:1",
+    "taskId": "C22",
+    "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Spiral Film Tank",
+      "hard": true,
+      "sourceText": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Spiral Film Tank”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:24.514Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C23:candidate:0:check:0",
+    "taskId": "C23",
+    "objective": "Find a film tank big enough for my negatives.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "film tank big enough",
+      "hard": true,
+      "sourceText": "Find a film tank big enough for my negatives.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:24.879Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C23:candidate:0:check:1",
+    "taskId": "C23",
+    "objective": "Find a film tank big enough for my negatives.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "use",
+      "operator": "contains",
+      "value": "my negatives",
+      "hard": true,
+      "sourceText": "Find a film tank big enough for my negatives.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "intended_use"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant intended_use statement establishes my negatives; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:39:24.879Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-cb67a21a401162067d36",
+        "variantId": "variant-157a67730352c01e6ca1"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C23:candidate:1:check:0",
+    "taskId": "C23",
+    "objective": "Find a film tank big enough for my negatives.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "film tank big enough",
+      "hard": true,
+      "sourceText": "Find a film tank big enough for my negatives.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:24.911Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:25.048Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C23:candidate:1:check:1",
+    "taskId": "C23",
+    "objective": "Find a film tank big enough for my negatives.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "use",
+      "operator": "contains",
+      "value": "my negatives",
+      "hard": true,
+      "sourceText": "Find a film tank big enough for my negatives.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "intended_use"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant intended_use statement establishes my negatives; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:24.911Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:25.048Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C23:candidate:2:check:0",
+    "taskId": "C23",
+    "objective": "Find a film tank big enough for my negatives.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LW",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LW",
+        "label": "Wall mount",
+        "options": {
+          "Mounting option": "Wall mount"
+        },
+        "price": 79,
+        "available": false,
+        "attributes": {
+          "mount": "wall",
+          "weight": "1.2 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "film tank big enough",
+      "hard": true,
+      "sourceText": "Find a film tank big enough for my negatives.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:24.911Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:25.048Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C23:candidate:2:check:1",
+    "taskId": "C23",
+    "objective": "Find a film tank big enough for my negatives.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LW",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LW",
+        "label": "Wall mount",
+        "options": {
+          "Mounting option": "Wall mount"
+        },
+        "price": 79,
+        "available": false,
+        "attributes": {
+          "mount": "wall",
+          "weight": "1.2 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "use",
+      "operator": "contains",
+      "value": "my negatives",
+      "hard": true,
+      "sourceText": "Find a film tank big enough for my negatives.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "intended_use"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit selected product/variant intended_use statement establishes my negatives; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-3",
+        "display-4"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:24.911Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-bf2ff3f84c7521473c69"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:65472/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nWall mount\n\n$79.00 USD — Sold out\n\nSKU SG-LW. Weight 1.2 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:39:25.048Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0402e338905b24ccc889",
+        "variantId": "variant-c00715f37b825e24ac6a"
+      }
+    ],
+    "manual": null
+  }
+]

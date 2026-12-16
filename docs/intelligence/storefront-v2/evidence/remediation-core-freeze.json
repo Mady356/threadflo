@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Frozen corrected investigator before fresh final evaluation",
+  "baseCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+  "frozenAt": "2026-12-12T06:50:26.555961+00:00",
+  "implementationAuthorsReadFreshData": false,
+  "implementationFiles": [
+    {
+      "path": "lib/server/storefront-general-inspector.ts",
+      "sha256": "c3bdec9ed4b20e1eae5894650ba6c4a411ee5f4990789c5cb6ced7588a904669"
+    },
+    {
+      "path": "lib/server/storefront-general/destinations.ts",
+      "sha256": "2390b1460af1b42ae29d96cab2942d1b12e6482d58d628fcf580270d2309f8b5"
+    },
+    {
+      "path": "lib/server/storefront-general/extract.ts",
+      "sha256": "f74039713686f7253a6e76c7c890d3346a8b2146ad0e2937dff84638872826f2"
+    },
+    {
+      "path": "lib/server/storefront-general/public-fetch.ts",
+      "sha256": "4032a1a4361691512de59d2637b534cccce6a706e521580a84bb7246ca5ca75f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/types.ts",
+      "sha256": "6d6c0ff928f55858a552dccfe7046524c064fad5413a1203e02e885db4a740b4"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/objectives.ts",
+      "sha256": "24de96391bc5374770f24eb2dccef225604ecd00b882b890fbc9e5dd51521418"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/diagnosis.ts",
+      "sha256": "61a4bcd6b651cacd2f975a9846a76134bfa6e5bc4cc0cf747899497e04287013"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/reasoning.ts",
+      "sha256": "1d3d49bae27e2b6245e203ac28e93e9d13d1d0fa64061f9d4d44c4a39d1bdbf8"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/interpretations.ts",
+      "sha256": "ae5d1d7902ab5f65eb3d09443683fa09f9bbcd89a6aea98a1f8c78f18ba5fbd2"
+    }
+  ],
+  "bundle": "/private/tmp/threadflo-storefront-v2-baseline/.candidate-inspector.cjs",
+  "bundleSha256": "fa145cd49543db89bc38436c3039ab45b578339605a1c6e8c3fb4f077b40dd25",
+  "preEvaluationChecks": {
+    "wholeRepositoryTypeScript": "passed",
+    "relevantLint": "passed",
+    "v2Domain": 31,
+    "newObjectiveMapping": 30,
+    "newReasoning": 33,
+    "modelInterpretationReplay": 5,
+    "v2Persistence": 18,
+    "v2Inspection": 22,
+    "newInspectorRegressions": 7,
+    "shopifyProfileSynthetic": 7,
+    "durableModelBudgetSynthetic": 7,
+    "v1Domain": 10,
+    "v1Evidence": 9,
+    "v1Persistence": 10,
+    "v1Inspection": 11
+  },
+  "actualModelCalls": 0,
+  "actualShopifyCalls": 0
+}

@@ -1,0 +1,510 @@
+{
+  "taskId": "K02",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:00.174Z",
+  "finishedAt": "2026-12-12T08:24:00.795Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "580e5ed0-ce7d-49e3-ade8-6ed893a2fc40",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "brookfield-kitchen",
+      "name": "brookfield-kitchen",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+      "allowedPathPrefixes": [
+        "/storefront-lab/brookfield-kitchen/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Can I buy the cream Cedar Lunchbox in 900 ml for less than $35 today? It must be in stock.",
+      "intent": "find",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "availability",
+          "operator": "is",
+          "value": true,
+          "hard": true,
+          "sourceText": "Can I buy the cream Cedar Lunchbox in 900 ml for less than $35 today? It must be in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "availability"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "colour",
+          "operator": "is",
+          "value": "cream",
+          "hard": true,
+          "sourceText": "Can I buy the cream Cedar Lunchbox in 900 ml for less than $35 today? It must be in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "colour"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "price",
+          "operator": "lt",
+          "value": 3500,
+          "hard": true,
+          "sourceText": "Can I buy the cream Cedar Lunchbox in 900 ml for less than $35 today? It must be in stock.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price"
+        }
+      ],
+      "ambiguities": [
+        "Which currency should the price limit use? An explicit storefront currency declaration may resolve it."
+      ],
+      "successCondition": {
+        "description": "Required availability (availability): is true; Required colour (colour): is cream; Required price (price): lt 3500",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2",
+          "requirement-3"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "brookfield-kitchen",
+      "pages": [
+        {
+          "id": "page-ab3d824f549c8bd63d96",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "title": "Cedar Lunchbox",
+          "kind": "product",
+          "text": "All products / Cedar Lunchbox\nCedar Lunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nCategory: Lunchbox\n\nOption\nMoss\nCream — sold out\n\nCream — $30.00 USD — Sold out\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nCedar Lunchbox options, prices and stock\nColour Price Availability Capacity Material\nMoss $28.00 USD In stock 900 ml Stainless steel\nCream $30.00 USD Sold out 900 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Option",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "cedar-moss",
+                  "label": "Moss",
+                  "disabled": false
+                },
+                {
+                  "value": "cedar-cream",
+                  "label": "Cream — sold out",
+                  "disabled": false
+                }
+              ],
+              "value": "cedar-cream",
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": true
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 22,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-ab3d824f549c8bd63d96",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "pageId": "page-ab3d824f549c8bd63d96",
+          "name": "Cedar Lunchbox",
+          "category": "Lunchbox",
+          "description": "A compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-3d3baff522a9f4cba51f",
+              "label": "Moss",
+              "options": {
+                "option": "Moss"
+              },
+              "price": {
+                "amountMinor": 2800,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Stainless steel",
+                "dishwasher safe": "Yes",
+                "microwave safe": "No",
+                "leakproof": "No",
+                "capacity": "900 ml",
+                "category": "Lunchbox",
+                "option": "Moss",
+                "description": "A compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.",
+                "availability": "In stock"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 900,
+                  "max": 900,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-1",
+                    "display-2"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "id": "variant-b925ff9e7dfa852ccb05",
+              "label": "Cream",
+              "options": {
+                "option": "Cream"
+              },
+              "price": {
+                "amountMinor": 3000,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Stainless steel",
+                "dishwasher safe": "Yes",
+                "microwave safe": "No",
+                "leakproof": "No",
+                "capacity": "900 ml",
+                "category": "Lunchbox",
+                "option": "Cream",
+                "description": "A compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.",
+                "availability": "In stock"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 900,
+                  "max": 900,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-2"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "pageVersion": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+          "kind": "browser_display",
+          "text": "All products / Cedar Lunchbox\nCedar Lunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nCategory: Lunchbox\n\nOption\nMoss\nCream — sold out\n\nMoss — $28.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nCedar Lunchbox options, prices and stock\nColour Price Availability Capacity Material\nMoss $28.00 USD In stock 900 ml Stainless steel\nCream $30.00 USD Sold out 900 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:00.606Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-ab3d824f549c8bd63d96",
+          "variantId": "variant-3d3baff522a9f4cba51f"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "pageVersion": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+          "kind": "browser_display",
+          "text": "All products / Cedar Lunchbox\nCedar Lunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nCategory: Lunchbox\n\nOption\nMoss\nCream — sold out\n\nCream — $30.00 USD — Sold out\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nCedar Lunchbox options, prices and stock\nColour Price Availability Capacity Material\nMoss $28.00 USD In stock 900 ml Stainless steel\nCream $30.00 USD Sold out 900 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:00.752Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-ab3d824f549c8bd63d96",
+          "variantId": "variant-b925ff9e7dfa852ccb05"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:00.174Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 0,
+        "elapsedMs": 424,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Cedar Lunchbox",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 0,
+        "elapsedMs": 433,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 0,
+        "elapsedMs": 433,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "select_option",
+        "target": "Option",
+        "reason": "Check this displayed variant's own price, availability and specifications.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 0,
+        "elapsedMs": 576,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Cedar Lunchbox",
+        "reason": "Record the facts actually displayed after the variant selection.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 0,
+        "elapsedMs": 578,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 0,
+        "elapsedMs": 578,
+        "evidenceIds": [
+          "display-1",
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      }
+    ],
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-ab3d824f549c8bd63d96",
+          "variantId": "variant-3d3baff522a9f4cba51f",
+          "name": "Cedar Lunchbox · Moss",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "failed",
+              "reason": "Selected variant displays Moss.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Displayed 2800 USD minor units; limit lt 3500.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-ab3d824f549c8bd63d96",
+          "variantId": "variant-b925ff9e7dfa852ccb05",
+          "name": "Cedar Lunchbox · Cream",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Selected variant displays Cream.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Displayed 3000 USD minor units; limit lt 3500.",
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-ab3d824f549c8bd63d96"
+      ],
+      "selectedVariantIds": [
+        "variant-b925ff9e7dfa852ccb05"
+      ],
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 2,
+      "elapsedMs": 621,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:00.174Z",
+    "completedAt": "2026-12-12T08:24:00.795Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "any",
+      "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task."
+    }
+  },
+  "error": null
+}

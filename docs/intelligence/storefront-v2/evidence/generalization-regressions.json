@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "commit": "cc8fda0805e2bad1e138e91cd832174716e90088",
+  "base": "f35bb3f5565913c21e11529c606e6774db679acf",
+  "ranAt": "2026-12-16",
+  "environment": "local macOS worktree; PostgreSQL 17 disposable clusters started by the harness; no live provider, Shopify or merchant calls; model calls 0",
+  "results": {
+    "test:storefront:v2:domain": "31/31 V2 domain/model boundary groups passed; genuine pretrained calls 0, all model responses synthetic.",
+    "test:storefront:v2:objectives:regression": "121/121 objective-mapping regression groups passed; handcrafted cases only.",
+    "test:storefront:v2:reasoning:regression": "163/163 handcrafted contradiction/variant reasoning groups passed",
+    "test:storefront:v2:semantic": "47/47 semantic generalization groups passed (synthetic, 3 unseen lexicons \u00d7 4 layouts; model calls 0)",
+    "test:storefront:v2:model-reasoning": "5/5 model interpretation boundary groups passed; genuine pretrained calls 0, synthetic replays explicitly labelled.",
+    "test:storefront:v2:db": "19/19 V2 persistence/authority groups passed",
+    "test:storefront:v2:inspection": "22/22 general browser checks passed",
+    "test:storefront:v2:inspector:regression": "20/20 handcrafted inspector regressions passed",
+    "test:storefront:v2:layout:regression": "34/34 handcrafted layout regression groups passed",
+    "test:storefront:v2:shopify": "7/7 minimal Shopify evidence profile groups passed. All HTTP responses synthetic; live Shopify calls 0.",
+    "test:storefront:v2:model-ledger": "7/7 durable model budget groups passed; all provider transports synthetic, actual model calls 0.",
+    "test:storefront:v2:benchmark -- --check": "Frozen benchmark verified: c45fd0610a990f62a7a73c59e6cc04a2ba4aa799b38fcd12598dbdf3d74d9fe3; tasks=48",
+    "test:storefront:v2:browser (signed-in, local fixture server, Chrome headless)": "12/12 V2 signed-in browser groups passed",
+    "test:storefront:domain (V1)": "10 storefront domain groups passed; local model calls 0, injected adapter calls 1 (synthetic callback only).",
+    "test:storefront:evidence (V1)": "9 Product Passport/Product & Stock compatibility groups passed. All shared domain reads were controlled injected callbacks; live provider/database calls 0.",
+    "test:storefront:db (V1)": "10/10 Storefront persistence/isolation checks passed",
+    "test:storefront:inspection (V1)": "11/11 controlled browser inspection cases passed",
+    "test:storefront:browser (V1)": "passed 12, failed 0",
+    "test:intelligence": "PASS intelligence: verified facts stay distinct, OCR holds block posting, Ask uses the correction, training refuses unverified labels.",
+    "test:intelligence:v4": "FIXTURE PLANNER: 34/34 cases matched expected intent and fields.",
+    "scripts/intelligence-workspace-tests.ts": "PASS Intelligence: fixture calculation, zero-effect preview, clerk/owner routing, tampering, expiry, stale record, revoke, discard/decline, idempotency, immutable stock/source, audit retention, report",
+    "tsc --noEmit (whole repo)": "exit 0, no diagnostics",
+    "eslint (changed files)": "exit 0"
+  },
+  "notes": [
+    "All listed suites exited 0 on the candidate code before the commit (the last edits were re-run).",
+    "The V2 browser walkthrough initially failed 11/12: the cap task's head-fit check was never evaluated (a price check short-circuited it, and a single matching statement was dropped by an array-aliasing bug). Both were fixed and a regression test added; the earlier pass on that task was a false positive.",
+    "V1 inspection tests rewrite docs/intelligence/storefront/evidence/inspection-results.json and next dev rewrites tsconfig.json/next-env.d.ts; those side effects were reverted, historical artifacts are unchanged.",
+    "Development replay of the fifth holdout (now development data) is not evidence and is not reported as such."
+  ]
+}

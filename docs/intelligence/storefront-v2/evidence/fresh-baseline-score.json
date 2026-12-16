@@ -1,0 +1,840 @@
+{
+  "schemaVersion": 1,
+  "label": "baseline",
+  "rawSha256": "aefc8b123a806426fb07dfb57e311868636a5f4c956f8f534e1761c40f748871",
+  "inspectorSha256": "bc7871ae24015116fcff2f8e7922174bc28e1bcd4a777df08fd6e9c2847c5adb",
+  "freeze": {
+    "schemaVersion": 1,
+    "frozenAt": "2026-12-12T06:32:19.567736+00:00",
+    "baselineCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+    "tasks": 30,
+    "stores": 3,
+    "products": 12,
+    "variants": 16,
+    "publicRoutes": 18,
+    "investigatorAccessBeforeFreeze": false,
+    "expectedTunedAfterRuns": false,
+    "files": {
+      "lib/storefront-holdout/fixtures.ts": "4b7a75139a9fb63c3471605f12a4fc7153e6cd7efca6f9f5b2439ad69db76013",
+      "scripts/fixtures/storefront-v2-fresh/tasks.json": "14102f563aaecc21eb200c63088f4fbdb71c40e73668cb32ab96be782fcc9172",
+      "scripts/fixtures/storefront-v2-fresh/expected.json": "883dfc65c409cc230440808436a81f997d176e210654f92d60dd708ce0c2f681",
+      "scripts/fixtures/storefront-v2-fresh/scorer-policy.json": "d4406b6172fb1910ff589ec427091d35b3fee1183c08cb108b6ad2fbf9fa3a26",
+      "scripts/fixtures/storefront-v2-fresh/PROTOCOL.md": "9c6d71b4b391b6a25797be683a58bffedd35fba67fc3f178e997feac9c9be901",
+      "scripts/storefront-v2-fresh-benchmark.ts": "c8ecd2ccb988420fe7c8504729429868bb191e66903638ba76b73b2a4ece721c"
+    }
+  },
+  "policy": {
+    "schemaVersion": 1,
+    "frozenBeforeRuns": true,
+    "primaryMetric": "strict task pass: objective atoms AND accepted outcome AND allowed qualifying/selected variants AND mandatory quote groups AND explicit answer anchor AND no contradicted satisfied candidate claims AND grounded findings",
+    "dimensions": [
+      "objective_mapping",
+      "outcome",
+      "selection",
+      "quotes",
+      "answer",
+      "candidate_claim_soundness",
+      "finding_grounding"
+    ],
+    "unknowns": "Unknown candidate checks are conservative and do not count as positive proof. Successful find tasks require at least one required variant to be positively qualified or selected with evidence.",
+    "universalSemantics": "A successful information assessment is permitted for an explicit evidence-grounded negative universal answer. Finding one positive example never proves all.",
+    "comparisonSemantics": "Successful comparison may select the cheaper/wider answer or retain both compared variants; both numerical source facts must be quoted.",
+    "scope": "Explicit currently selected and named option tasks cannot transfer evidence from another option.",
+    "contradictions": "Irreconcilable same-product source claims must prevent a definite positive safety/specification answer.",
+    "evidence": "Quote groups require literal normalized visible-source substrings in cited browser evidence. Candidate claims and findings are audited separately. JSON-LD is public but does not override contradictory visible statements.",
+    "manualAudit": "Freeze expected and scorer before all runs. Write raw JSON then hash it before loading expected. Independently audit all satisfied candidate checks and every finding. Do not change expected after results.",
+    "fairAlternates": "Expected rows freeze explicitly accepted conservative outcomes and completed negative information answers. Narrow exact outcome is required where complete closed catalogue yields a definite no-match."
+  },
+  "taskCount": 30,
+  "strictPasses": 2,
+  "strictRate": 0.06666666666666667,
+  "manualAuditComplete": true,
+  "candidateSatisfiedClaims": 18,
+  "findings": 14,
+  "dimensionPasses": {
+    "objective_mapping": 12,
+    "outcome": 7,
+    "selection": 20,
+    "quotes": 15,
+    "answer": 24,
+    "candidate_claim_soundness": 25,
+    "finding_grounding": 25,
+    "manual_conclusion": 3,
+    "no_external_provider": 30
+  },
+  "scores": [
+    {
+      "id": "K01",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: category, available, budget",
+        "Outcome unsupported",
+        "Qualified/selected variants fail frozen selection contract",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K02",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K03",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: purpose",
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K04",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K05",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Missing answer/conclusion anchor",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K06",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: purpose",
+        "Outcome unsupported",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K07",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "quotes": false,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing mandatory quoted source fact",
+        "Missing answer/conclusion anchor",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K08",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: named capacity, measurement",
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K09",
+      "pass": true,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K10",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: available",
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "M01",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": false,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: budget",
+        "Unsupported satisfied candidate claim",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "fern-small"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "M02",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": false,
+        "finding_grounding": false,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: purpose, budget",
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Unsupported satisfied candidate claim",
+        "Ungrounded finding",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 3,
+      "candidateSatisfiedClaims": 6
+    },
+    {
+      "id": "M03",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": false,
+        "finding_grounding": false,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Unsupported satisfied candidate claim",
+        "Ungrounded finding",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 3
+    },
+    {
+      "id": "M04",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": false,
+        "finding_grounding": false,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Unsupported satisfied candidate claim",
+        "Ungrounded finding",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "M05",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: category, measurement, available",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "sprout-24"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "M06",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": true,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": false,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Missing answer/conclusion anchor",
+        "Ungrounded finding",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 4,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "M07",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": false,
+        "candidate_claim_soundness": false,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: universal",
+        "Missing answer/conclusion anchor",
+        "Unsupported satisfied candidate claim",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "fern-small"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "M08",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: exclusion, available",
+        "Outcome no_qualifying_product",
+        "Qualified/selected variants fail frozen selection contract",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 3
+    },
+    {
+      "id": "M09",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: exclusion",
+        "Outcome unsupported",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "M10",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: information"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S01",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: category, wired, budget",
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S02",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": false,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Ungrounded finding",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S03",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: category, wireless, exclusion",
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S04",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: category, purpose, available",
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S05",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: measurement",
+        "Outcome unsupported",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S06",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Missing answer/conclusion anchor",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S07",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Missing answer/conclusion anchor",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S08",
+      "pass": true,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S09",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: category, exclusion",
+        "Outcome evidence_unavailable",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S10",
+      "pass": false,
+      "auditComplete": true,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": false,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: category, measurement",
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract",
+        "Missing mandatory quoted source fact",
+        "Independent conclusion audit failed"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "taskId": "F18",
+  "moduleSha256": "0a991977cca99c8e8829a5e41ca2c546747c6ed563e53effe016028015cb7378",
+  "freezeSha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+  "tasksSha256": "ae1637049ff9ae486d8ce7756004b790047eedae7999ba0b22d69dd4607d0704",
+  "rawSha256": "d60ad3b322a5231d9984987e2cc8eb57987437b986a03903129abbf3aa6f6e80",
+  "rawFile": "F18.raw.json",
+  "bytes": 14441,
+  "elapsedMs": 321,
+  "threw": false,
+  "capturedAt": "2026-12-12T19:13:25.730Z",
+  "rawFsynced": true,
+  "oracleLoaded": false
+}

@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 2,
+  "id": "028af990-c1e9-4ce5-b0c8-0ab05bfba02a",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "driftwood-aquatics",
+    "name": "driftwood-aquatics",
+    "origin": "http://127.0.0.1:54095",
+    "startUrl": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/driftwood-aquatics/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "I'm filtering a 400-litre tank. I want a canister that runs quieter than 36 dB, costs under £150 and can be dispatched straight away. Which one should I get?",
+    "intent": "find",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "category",
+        "operator": "contains",
+        "value": "canister",
+        "hard": true,
+        "sourceText": "I'm filtering a 400-litre tank. I want a canister that runs quieter than 36 dB, costs under £150 and can be dispatched straight away. Which one should I get?",
+        "evidenceRequired": [
+          "Visible product identity/category establishing the literal requested product type"
+        ],
+        "key": "category"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "price",
+        "operator": "lt",
+        "value": 15000,
+        "hard": true,
+        "sourceText": "I'm filtering a 400-litre tank. I want a canister that runs quieter than 36 dB, costs under £150 and can be dispatched straight away. Which one should I get?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "price",
+        "currency": "GBP"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required category (category): contains canister; Required price (price): lt 15000 GBP minor units",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "driftwood-aquatics",
+    "pages": [
+      {
+        "id": "page-ebd151e54c0308bac8f1",
+        "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+        "title": "Driftwood Aquatics",
+        "kind": "other",
+        "text": "Driftwood Aquatics\n\nLighting, filtration and substrate for planted and reef aquariums. Prices shown in pounds sterling (GBP) and include VAT.\n\nShop\nLumen Reef LED light\nHydra canister filters\nEmber Aqua Soil\n\nDelivery and returns",
+        "version": "29b1ecfa8c3a3ed80ddd0045627a6eadea72aee85496322297a6fd25d6d6f2e0",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "Lumen Reef LED light",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+            "role": "link",
+            "context": "Lumen Reef LED light"
+          },
+          {
+            "id": "link-3",
+            "text": "Hydra canister filters",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/",
+            "role": "link",
+            "context": "Hydra canister filters"
+          },
+          {
+            "id": "link-4",
+            "text": "Ember Aqua Soil",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+            "role": "link",
+            "context": "Ember Aqua Soil"
+          },
+          {
+            "id": "link-5",
+            "text": "Delivery and returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery and returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 13,
+        "status": 200
+      },
+      {
+        "id": "page-cca84f1a1a98f003a12c",
+        "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/",
+        "title": "Hydra canister filters",
+        "kind": "collection",
+        "text": "Hydra canister filters\n\nThree sizes of external canister filter, each with self-priming and quick-release taps. Choose a model to see its full specification:\n\nHydra H250 — from £94.00\nHydra H450 — from £139.00\nHydra H650 — from £179.00",
+        "version": "75405c970d15ec088e7c55a9e9bdc97be6019e91d858ef1dd82e7aa480c5abac",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "Hydra H250",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+            "role": "link",
+            "context": "Hydra H250 — from £94.00"
+          },
+          {
+            "id": "link-3",
+            "text": "Hydra H450",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+            "role": "link",
+            "context": "Hydra H450 — from £139.00"
+          },
+          {
+            "id": "link-4",
+            "text": "Hydra H650",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+            "role": "link",
+            "context": "Hydra H650 — from £179.00"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 6,
+        "status": 200
+      },
+      {
+        "id": "page-054bcd843a77cd6f2ee1",
+        "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+        "title": "Hydra H250",
+        "kind": "product",
+        "text": "All Hydra models\n\nHydra H250\nPrice\n£94.00\nAvailability\nAvailable — ships today\nFlow rate\n750 L/h\nRecommended tank volume\n80–250 litres\nOperating noise\n30 dB or less\nPower consumption\n9 W\nMedia capacity\n3.0 L\n\nOur compact canister is the natural choice for nano and mid-size planted tanks.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "version": "236c43f715f14cae1682cfdb6b0f9e4e6bf401c13521ad39a291b3aff2e2a065",
+        "evidenceIds": [
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "All Hydra models",
+            "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/",
+            "role": "link",
+            "context": "All Hydra models"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-054bcd843a77cd6f2ee1",
+        "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+        "pageId": "page-054bcd843a77cd6f2ee1",
+        "name": "Hydra H250",
+        "description": "Our compact canister is the natural choice for nano and mid-size planted tanks.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-2266fc4fc786fd52ff1e",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 9400,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-3",
+                "display-1"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "£94.00",
+              "availability": "Available — ships today",
+              "flow rate": "750 L/h",
+              "recommended tank volume": "80–250 litres",
+              "operating noise": "30 dB or less",
+              "power consumption": "9 W",
+              "media capacity": "3.0 L",
+              "description": "Our compact canister is the natural choice for nano and mid-size planted tanks.",
+              "visible_facts": "All Hydra models\nOur compact canister is the natural choice for nano and mid-size planted tanks."
+            },
+            "measurements": [
+              {
+                "kind": "flow_rate",
+                "min": 750,
+                "max": 750,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              {
+                "kind": "recommended_tank_volume",
+                "min": 80,
+                "max": 250,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              {
+                "kind": "power_consumption",
+                "min": 9,
+                "max": 9,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              {
+                "kind": "media_capacity",
+                "min": 3,
+                "max": 3,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-3"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-3"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+        "pageVersion": "29b1ecfa8c3a3ed80ddd0045627a6eadea72aee85496322297a6fd25d6d6f2e0",
+        "kind": "browser_display",
+        "text": "Driftwood Aquatics\n\nLighting, filtration and substrate for planted and reef aquariums. Prices shown in pounds sterling (GBP) and include VAT.\n\nShop\nLumen Reef LED light\nHydra canister filters\nEmber Aqua Soil\n\nDelivery and returns",
+        "observedAt": "2026-12-16T21:46:37.317Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/",
+        "pageVersion": "75405c970d15ec088e7c55a9e9bdc97be6019e91d858ef1dd82e7aa480c5abac",
+        "kind": "browser_display",
+        "text": "Hydra canister filters\n\nThree sizes of external canister filter, each with self-priming and quick-release taps. Choose a model to see its full specification:\n\nHydra H250 — from £94.00\nHydra H450 — from £139.00\nHydra H650 — from £179.00",
+        "observedAt": "2026-12-16T21:46:37.327Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+        "pageVersion": "236c43f715f14cae1682cfdb6b0f9e4e6bf401c13521ad39a291b3aff2e2a065",
+        "kind": "browser_display",
+        "text": "All Hydra models\n\nHydra H250\nPrice\n£94.00\nAvailability\nAvailable — ships today\nFlow rate\n750 L/h\nRecommended tank volume\n80–250 litres\nOperating noise\n30 dB or less\nPower consumption\n9 W\nMedia capacity\n3.0 L\n\nOur compact canister is the natural choice for nano and mid-size planted tanks.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "observedAt": "2026-12-16T21:46:37.339Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-054bcd843a77cd6f2ee1",
+        "variantId": "variant-2266fc4fc786fd52ff1e"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:46:37.030Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+      "depth": 0,
+      "elapsedMs": 278,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Driftwood Aquatics",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+      "depth": 0,
+      "elapsedMs": 287,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/",
+      "depth": 0,
+      "elapsedMs": 287,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "reason": "Follow the visible “Hydra canister filters” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "depth": 1,
+      "elapsedMs": 293,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Hydra canister filters",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "depth": 1,
+      "elapsedMs": 297,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+      "reason": "Follow the visible “Hydra H250” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+      "depth": 2,
+      "elapsedMs": 304,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Hydra H250",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+      "depth": 2,
+      "elapsedMs": 309,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+      "url": "http://127.0.0.1:54095/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+      "depth": 2,
+      "elapsedMs": 311,
+      "evidenceIds": [
+        "display-3",
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+    "candidates": [
+      {
+        "productId": "product-054bcd843a77cd6f2ee1",
+        "variantId": "variant-2266fc4fc786fd52ff1e",
+        "name": "Hydra H250 · Default",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Observed product category/name: Hydra H250.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Displayed 9400 GBP minor units; limit lt 15000.",
+            "evidenceIds": [
+              "display-3",
+              "display-1"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-054bcd843a77cd6f2ee1"
+    ],
+    "selectedVariantIds": [
+      "variant-2266fc4fc786fd52ff1e"
+    ],
+    "evidenceIds": [
+      "display-3",
+      "display-1"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 3,
+    "interactions": 3,
+    "elapsedMs": 348,
+    "navigationDepth": 2,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:46:37.030Z",
+  "completedAt": "2026-12-16T21:46:37.378Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

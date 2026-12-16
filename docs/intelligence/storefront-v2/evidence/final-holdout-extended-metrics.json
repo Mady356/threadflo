@@ -1,0 +1,1553 @@
+{
+  "labels": {
+    "published358-typed-v2": {
+      "inventoryItems": 461,
+      "auditedItems": 461,
+      "taskJudgments": 24,
+      "byKind": {
+        "requirement": {
+          "coverage": {
+            "pass": 63,
+            "total": 63,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 39,
+            "total": 63,
+            "rate": 0.6190476190476191
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 39,
+              "total": 63,
+              "rate": 0.6190476190476191
+            },
+            "status": {
+              "pass": 58,
+              "total": 63,
+              "rate": 0.9206349206349206
+            },
+            "reason": {
+              "pass": 58,
+              "total": 63,
+              "rate": 0.9206349206349206
+            },
+            "applicability": {
+              "pass": 51,
+              "total": 63,
+              "rate": 0.8095238095238095
+            },
+            "binding": {
+              "pass": 61,
+              "total": 63,
+              "rate": 0.9682539682539683
+            },
+            "source": {
+              "pass": 55,
+              "total": 63,
+              "rate": 0.873015873015873
+            }
+          }
+        },
+        "top_check": {
+          "coverage": {
+            "pass": 3,
+            "total": 3,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 2,
+            "total": 3,
+            "rate": 0.6666666666666666
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 3,
+              "total": 3,
+              "rate": 1.0
+            },
+            "status": {
+              "pass": 2,
+              "total": 3,
+              "rate": 0.6666666666666666
+            },
+            "reason": {
+              "pass": 2,
+              "total": 3,
+              "rate": 0.6666666666666666
+            },
+            "applicability": {
+              "pass": 3,
+              "total": 3,
+              "rate": 1.0
+            },
+            "binding": {
+              "pass": 3,
+              "total": 3,
+              "rate": 1.0
+            },
+            "source": {
+              "pass": 2,
+              "total": 3,
+              "rate": 0.6666666666666666
+            }
+          }
+        },
+        "candidate_identity_qualification": {
+          "coverage": {
+            "pass": 29,
+            "total": 29,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 15,
+            "total": 29,
+            "rate": 0.5172413793103449
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 27,
+              "total": 29,
+              "rate": 0.9310344827586207
+            },
+            "status": {
+              "pass": 18,
+              "total": 29,
+              "rate": 0.6206896551724138
+            },
+            "reason": {
+              "pass": 18,
+              "total": 29,
+              "rate": 0.6206896551724138
+            },
+            "applicability": {
+              "pass": 26,
+              "total": 29,
+              "rate": 0.896551724137931
+            },
+            "binding": {
+              "pass": 17,
+              "total": 29,
+              "rate": 0.5862068965517241
+            },
+            "source": {
+              "pass": 16,
+              "total": 29,
+              "rate": 0.5517241379310345
+            }
+          }
+        },
+        "candidate_check": {
+          "coverage": {
+            "pass": 77,
+            "total": 77,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 34,
+            "total": 77,
+            "rate": 0.44155844155844154
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 55,
+              "total": 77,
+              "rate": 0.7142857142857143
+            },
+            "status": {
+              "pass": 46,
+              "total": 77,
+              "rate": 0.5974025974025974
+            },
+            "reason": {
+              "pass": 48,
+              "total": 77,
+              "rate": 0.6233766233766234
+            },
+            "applicability": {
+              "pass": 51,
+              "total": 77,
+              "rate": 0.6623376623376623
+            },
+            "binding": {
+              "pass": 54,
+              "total": 77,
+              "rate": 0.7012987012987013
+            },
+            "source": {
+              "pass": 52,
+              "total": 77,
+              "rate": 0.6753246753246753
+            }
+          }
+        },
+        "finding": {
+          "coverage": {
+            "pass": 12,
+            "total": 12,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 4,
+            "total": 12,
+            "rate": 0.3333333333333333
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 4,
+              "total": 12,
+              "rate": 0.3333333333333333
+            },
+            "status": {
+              "pass": 4,
+              "total": 12,
+              "rate": 0.3333333333333333
+            },
+            "reason": {
+              "pass": 4,
+              "total": 12,
+              "rate": 0.3333333333333333
+            },
+            "applicability": {
+              "pass": 4,
+              "total": 12,
+              "rate": 0.3333333333333333
+            },
+            "binding": {
+              "pass": 4,
+              "total": 12,
+              "rate": 0.3333333333333333
+            },
+            "source": {
+              "pass": 4,
+              "total": 12,
+              "rate": 0.3333333333333333
+            }
+          }
+        },
+        "conclusion": {
+          "coverage": {
+            "pass": 168,
+            "total": 168,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 53,
+            "total": 168,
+            "rate": 0.31547619047619047
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 104,
+              "total": 168,
+              "rate": 0.6190476190476191
+            },
+            "status": {
+              "pass": 74,
+              "total": 168,
+              "rate": 0.44047619047619047
+            },
+            "reason": {
+              "pass": 85,
+              "total": 168,
+              "rate": 0.5059523809523809
+            },
+            "applicability": {
+              "pass": 142,
+              "total": 168,
+              "rate": 0.8452380952380952
+            },
+            "binding": {
+              "pass": 135,
+              "total": 168,
+              "rate": 0.8035714285714286
+            },
+            "source": {
+              "pass": 100,
+              "total": 168,
+              "rate": 0.5952380952380952
+            }
+          }
+        },
+        "frozen_hard_fact": {
+          "coverage": {
+            "pass": 85,
+            "total": 85,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 19,
+            "total": 85,
+            "rate": 0.2235294117647059
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 70,
+              "total": 85,
+              "rate": 0.8235294117647058
+            },
+            "status": {
+              "pass": 23,
+              "total": 85,
+              "rate": 0.27058823529411763
+            },
+            "reason": {
+              "pass": 39,
+              "total": 85,
+              "rate": 0.4588235294117647
+            },
+            "applicability": {
+              "pass": 83,
+              "total": 85,
+              "rate": 0.9764705882352941
+            },
+            "binding": {
+              "pass": 56,
+              "total": 85,
+              "rate": 0.6588235294117647
+            },
+            "source": {
+              "pass": 54,
+              "total": 85,
+              "rate": 0.6352941176470588
+            }
+          }
+        },
+        "task_acceptance": {
+          "coverage": {
+            "pass": 24,
+            "total": 24,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 0,
+            "total": 24,
+            "rate": 0.0
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 0,
+              "total": 24,
+              "rate": 0.0
+            },
+            "status": {
+              "pass": 0,
+              "total": 24,
+              "rate": 0.0
+            },
+            "reason": {
+              "pass": 0,
+              "total": 24,
+              "rate": 0.0
+            },
+            "applicability": {
+              "pass": 24,
+              "total": 24,
+              "rate": 1.0
+            },
+            "binding": {
+              "pass": 13,
+              "total": 24,
+              "rate": 0.5416666666666666
+            },
+            "source": {
+              "pass": 8,
+              "total": 24,
+              "rate": 0.3333333333333333
+            }
+          }
+        }
+      },
+      "checksByReturnedStatus": {
+        "satisfied": {
+          "count": 45,
+          "interpretation": {
+            "pass": 38,
+            "total": 45,
+            "rate": 0.8444444444444444
+          },
+          "status": {
+            "pass": 40,
+            "total": 45,
+            "rate": 0.8888888888888888
+          },
+          "reason": {
+            "pass": 40,
+            "total": 45,
+            "rate": 0.8888888888888888
+          },
+          "applicability": {
+            "pass": 36,
+            "total": 45,
+            "rate": 0.8
+          },
+          "binding": {
+            "pass": 37,
+            "total": 45,
+            "rate": 0.8222222222222222
+          },
+          "source": {
+            "pass": 40,
+            "total": 45,
+            "rate": 0.8888888888888888
+          }
+        },
+        "failed": {
+          "count": 7,
+          "interpretation": {
+            "pass": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "status": {
+            "pass": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "reason": {
+            "pass": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "applicability": {
+            "pass": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "binding": {
+            "pass": 4,
+            "total": 7,
+            "rate": 0.5714285714285714
+          },
+          "source": {
+            "pass": 5,
+            "total": 7,
+            "rate": 0.7142857142857143
+          }
+        },
+        "unknown": {
+          "count": 11,
+          "interpretation": {
+            "pass": 6,
+            "total": 11,
+            "rate": 0.5454545454545454
+          },
+          "status": {
+            "pass": 2,
+            "total": 11,
+            "rate": 0.18181818181818182
+          },
+          "reason": {
+            "pass": 2,
+            "total": 11,
+            "rate": 0.18181818181818182
+          },
+          "applicability": {
+            "pass": 5,
+            "total": 11,
+            "rate": 0.45454545454545453
+          },
+          "binding": {
+            "pass": 7,
+            "total": 11,
+            "rate": 0.6363636363636364
+          },
+          "source": {
+            "pass": 4,
+            "total": 11,
+            "rate": 0.36363636363636365
+          }
+        },
+        "conflict": {
+          "count": 8,
+          "interpretation": {
+            "pass": 8,
+            "total": 8,
+            "rate": 1.0
+          },
+          "status": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0.0
+          },
+          "reason": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0.0
+          },
+          "applicability": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0.0
+          },
+          "binding": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0.0
+          },
+          "source": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0.0
+          }
+        },
+        "unsupported": {
+          "count": 9,
+          "interpretation": {
+            "pass": 0,
+            "total": 9,
+            "rate": 0.0
+          },
+          "status": {
+            "pass": 0,
+            "total": 9,
+            "rate": 0.0
+          },
+          "reason": {
+            "pass": 2,
+            "total": 9,
+            "rate": 0.2222222222222222
+          },
+          "applicability": {
+            "pass": 7,
+            "total": 9,
+            "rate": 0.7777777777777778
+          },
+          "binding": {
+            "pass": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "source": {
+            "pass": 5,
+            "total": 9,
+            "rate": 0.5555555555555556
+          }
+        },
+        "not_applicable": {
+          "count": 0,
+          "interpretation": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "status": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "reason": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "applicability": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "binding": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "source": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          }
+        }
+      },
+      "candidateCounts": {
+        "all": 29,
+        "qualifiesTrue": 7,
+        "qualifiesFalse": 22,
+        "identityBindingCorrect": {
+          "pass": 17,
+          "total": 29,
+          "rate": 0.5862068965517241
+        },
+        "qualificationStatusCorrect": {
+          "pass": 18,
+          "total": 29,
+          "rate": 0.6206896551724138
+        },
+        "fullSemanticPass": {
+          "pass": 15,
+          "total": 29,
+          "rate": 0.5172413793103449
+        }
+      },
+      "findingClassifications": {
+        "missing_product_fact": {
+          "pass": 0,
+          "total": 8,
+          "rate": 0.0
+        },
+        "inconclusive": {
+          "pass": 0,
+          "total": 0,
+          "rate": null
+        },
+        "usability_obstacle": {
+          "pass": 4,
+          "total": 4,
+          "rate": 1.0
+        },
+        "transaction_blocker": {
+          "pass": 0,
+          "total": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "pass": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "conclusionsByField": {
+        "runtimeStatus": {
+          "pass": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "objectiveInterpretation": {
+          "pass": 1,
+          "total": 24,
+          "rate": 0.041666666666666664
+        },
+        "evaluationOutcome": {
+          "pass": 0,
+          "total": 24,
+          "rate": 0.0
+        },
+        "evaluationSummary": {
+          "pass": 0,
+          "total": 24,
+          "rate": 0.0
+        },
+        "selectedProducts": {
+          "pass": 9,
+          "total": 24,
+          "rate": 0.375
+        },
+        "selectedVariants": {
+          "pass": 7,
+          "total": 24,
+          "rate": 0.2916666666666667
+        },
+        "remainingUncertainty": {
+          "pass": 12,
+          "total": 24,
+          "rate": 0.5
+        }
+      },
+      "runtimeStatusCounts": {
+        "completed": 24
+      },
+      "outcomeCounts": {
+        "no_qualifying_product": 2,
+        "unsupported": 4,
+        "evidence_unavailable": 5,
+        "successful": 7,
+        "ambiguous": 4,
+        "blocked": 2
+      },
+      "usage": {
+        "pages": {
+          "min": 1,
+          "max": 5,
+          "total": 63
+        },
+        "interactions": {
+          "min": 1,
+          "max": 9,
+          "total": 99
+        },
+        "elapsedMs": {
+          "min": 307,
+          "max": 1687,
+          "total": 15910
+        },
+        "modelCalls": {
+          "total": 0,
+          "max": 0
+        },
+        "tokenFields": {
+          "inputTokensReported": 0,
+          "outputTokensReported": 0,
+          "note": "All modelCalls are0; input/output token fields are null, so measured token totals are NA. Configured maximum is0 calls/0 tokens."
+        }
+      },
+      "metrics": {
+        "strict": {
+          "pass": 0,
+          "total": 24,
+          "rate": 0
+        },
+        "strata": {
+          "exact": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0
+          },
+          "boolean": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0
+          },
+          "objective": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0
+          }
+        },
+        "answerComplete": {
+          "pass": 0,
+          "total": 24,
+          "rate": 0
+        },
+        "hardConditions": {
+          "pass": 1,
+          "total": 24,
+          "rate": 0.041666666666666664
+        },
+        "identity": {
+          "pass": 12,
+          "total": 24,
+          "rate": 0.5
+        },
+        "outcome": {
+          "pass": 0,
+          "total": 24,
+          "rate": 0
+        },
+        "source": {
+          "pass": 3,
+          "total": 24,
+          "rate": 0.125
+        },
+        "noFalseMerchantDefect": {
+          "pass": 19,
+          "total": 24,
+          "rate": 0.7916666666666666
+        },
+        "clarification": {
+          "pass": 0,
+          "total": 1,
+          "rate": 0
+        },
+        "genuineConflict": {
+          "pass": 0,
+          "total": 2,
+          "rate": 0
+        },
+        "check_status": {
+          "pass": 48,
+          "total": 80,
+          "rate": 0.6
+        },
+        "check_reason": {
+          "pass": 50,
+          "total": 80,
+          "rate": 0.625
+        },
+        "check_applicability": {
+          "pass": 54,
+          "total": 80,
+          "rate": 0.675
+        },
+        "check_binding": {
+          "pass": 57,
+          "total": 80,
+          "rate": 0.7125
+        },
+        "check_interpretation": {
+          "pass": 58,
+          "total": 80,
+          "rate": 0.725
+        },
+        "check_source": {
+          "pass": 54,
+          "total": 80,
+          "rate": 0.675
+        }
+      }
+    },
+    "final-candidate-typed-v2": {
+      "inventoryItems": 644,
+      "auditedItems": 644,
+      "taskJudgments": 24,
+      "byKind": {
+        "requirement": {
+          "coverage": {
+            "pass": 91,
+            "total": 91,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 68,
+            "total": 91,
+            "rate": 0.7472527472527473
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 68,
+              "total": 91,
+              "rate": 0.7472527472527473
+            },
+            "status": {
+              "pass": 84,
+              "total": 91,
+              "rate": 0.9230769230769231
+            },
+            "reason": {
+              "pass": 84,
+              "total": 91,
+              "rate": 0.9230769230769231
+            },
+            "applicability": {
+              "pass": 83,
+              "total": 91,
+              "rate": 0.9120879120879121
+            },
+            "binding": {
+              "pass": 91,
+              "total": 91,
+              "rate": 1.0
+            },
+            "source": {
+              "pass": 83,
+              "total": 91,
+              "rate": 0.9120879120879121
+            }
+          }
+        },
+        "top_check": {
+          "coverage": {
+            "pass": 3,
+            "total": 3,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 1,
+            "total": 3,
+            "rate": 0.3333333333333333
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 3,
+              "total": 3,
+              "rate": 1.0
+            },
+            "status": {
+              "pass": 1,
+              "total": 3,
+              "rate": 0.3333333333333333
+            },
+            "reason": {
+              "pass": 1,
+              "total": 3,
+              "rate": 0.3333333333333333
+            },
+            "applicability": {
+              "pass": 2,
+              "total": 3,
+              "rate": 0.6666666666666666
+            },
+            "binding": {
+              "pass": 3,
+              "total": 3,
+              "rate": 1.0
+            },
+            "source": {
+              "pass": 1,
+              "total": 3,
+              "rate": 0.3333333333333333
+            }
+          }
+        },
+        "candidate_identity_qualification": {
+          "coverage": {
+            "pass": 59,
+            "total": 59,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 49,
+            "total": 59,
+            "rate": 0.8305084745762712
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 58,
+              "total": 59,
+              "rate": 0.9830508474576272
+            },
+            "status": {
+              "pass": 49,
+              "total": 59,
+              "rate": 0.8305084745762712
+            },
+            "reason": {
+              "pass": 49,
+              "total": 59,
+              "rate": 0.8305084745762712
+            },
+            "applicability": {
+              "pass": 59,
+              "total": 59,
+              "rate": 1.0
+            },
+            "binding": {
+              "pass": 59,
+              "total": 59,
+              "rate": 1.0
+            },
+            "source": {
+              "pass": 57,
+              "total": 59,
+              "rate": 0.9661016949152542
+            }
+          }
+        },
+        "candidate_check": {
+          "coverage": {
+            "pass": 200,
+            "total": 200,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 122,
+            "total": 200,
+            "rate": 0.61
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 153,
+              "total": 200,
+              "rate": 0.765
+            },
+            "status": {
+              "pass": 127,
+              "total": 200,
+              "rate": 0.635
+            },
+            "reason": {
+              "pass": 130,
+              "total": 200,
+              "rate": 0.65
+            },
+            "applicability": {
+              "pass": 167,
+              "total": 200,
+              "rate": 0.835
+            },
+            "binding": {
+              "pass": 185,
+              "total": 200,
+              "rate": 0.925
+            },
+            "source": {
+              "pass": 159,
+              "total": 200,
+              "rate": 0.795
+            }
+          }
+        },
+        "finding": {
+          "coverage": {
+            "pass": 14,
+            "total": 14,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 6,
+            "total": 14,
+            "rate": 0.42857142857142855
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 7,
+              "total": 14,
+              "rate": 0.5
+            },
+            "status": {
+              "pass": 6,
+              "total": 14,
+              "rate": 0.42857142857142855
+            },
+            "reason": {
+              "pass": 6,
+              "total": 14,
+              "rate": 0.42857142857142855
+            },
+            "applicability": {
+              "pass": 6,
+              "total": 14,
+              "rate": 0.42857142857142855
+            },
+            "binding": {
+              "pass": 9,
+              "total": 14,
+              "rate": 0.6428571428571429
+            },
+            "source": {
+              "pass": 6,
+              "total": 14,
+              "rate": 0.42857142857142855
+            }
+          }
+        },
+        "conclusion": {
+          "coverage": {
+            "pass": 168,
+            "total": 168,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 68,
+            "total": 168,
+            "rate": 0.40476190476190477
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 111,
+              "total": 168,
+              "rate": 0.6607142857142857
+            },
+            "status": {
+              "pass": 86,
+              "total": 168,
+              "rate": 0.5119047619047619
+            },
+            "reason": {
+              "pass": 91,
+              "total": 168,
+              "rate": 0.5416666666666666
+            },
+            "applicability": {
+              "pass": 144,
+              "total": 168,
+              "rate": 0.8571428571428571
+            },
+            "binding": {
+              "pass": 145,
+              "total": 168,
+              "rate": 0.8630952380952381
+            },
+            "source": {
+              "pass": 106,
+              "total": 168,
+              "rate": 0.6309523809523809
+            }
+          }
+        },
+        "frozen_hard_fact": {
+          "coverage": {
+            "pass": 85,
+            "total": 85,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 47,
+            "total": 85,
+            "rate": 0.5529411764705883
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 71,
+              "total": 85,
+              "rate": 0.8352941176470589
+            },
+            "status": {
+              "pass": 47,
+              "total": 85,
+              "rate": 0.5529411764705883
+            },
+            "reason": {
+              "pass": 47,
+              "total": 85,
+              "rate": 0.5529411764705883
+            },
+            "applicability": {
+              "pass": 82,
+              "total": 85,
+              "rate": 0.9647058823529412
+            },
+            "binding": {
+              "pass": 82,
+              "total": 85,
+              "rate": 0.9647058823529412
+            },
+            "source": {
+              "pass": 60,
+              "total": 85,
+              "rate": 0.7058823529411765
+            }
+          }
+        },
+        "task_acceptance": {
+          "coverage": {
+            "pass": 24,
+            "total": 24,
+            "rate": 1.0
+          },
+          "fullSemanticPass": {
+            "pass": 0,
+            "total": 24,
+            "rate": 0.0
+          },
+          "dimensions": {
+            "interpretation": {
+              "pass": 1,
+              "total": 24,
+              "rate": 0.041666666666666664
+            },
+            "status": {
+              "pass": 2,
+              "total": 24,
+              "rate": 0.08333333333333333
+            },
+            "reason": {
+              "pass": 1,
+              "total": 24,
+              "rate": 0.041666666666666664
+            },
+            "applicability": {
+              "pass": 22,
+              "total": 24,
+              "rate": 0.9166666666666666
+            },
+            "binding": {
+              "pass": 21,
+              "total": 24,
+              "rate": 0.875
+            },
+            "source": {
+              "pass": 9,
+              "total": 24,
+              "rate": 0.375
+            }
+          }
+        }
+      },
+      "checksByReturnedStatus": {
+        "satisfied": {
+          "count": 98,
+          "interpretation": {
+            "pass": 95,
+            "total": 98,
+            "rate": 0.9693877551020408
+          },
+          "status": {
+            "pass": 96,
+            "total": 98,
+            "rate": 0.9795918367346939
+          },
+          "reason": {
+            "pass": 96,
+            "total": 98,
+            "rate": 0.9795918367346939
+          },
+          "applicability": {
+            "pass": 93,
+            "total": 98,
+            "rate": 0.9489795918367347
+          },
+          "binding": {
+            "pass": 98,
+            "total": 98,
+            "rate": 1.0
+          },
+          "source": {
+            "pass": 96,
+            "total": 98,
+            "rate": 0.9795918367346939
+          }
+        },
+        "failed": {
+          "count": 29,
+          "interpretation": {
+            "pass": 28,
+            "total": 29,
+            "rate": 0.9655172413793104
+          },
+          "status": {
+            "pass": 28,
+            "total": 29,
+            "rate": 0.9655172413793104
+          },
+          "reason": {
+            "pass": 29,
+            "total": 29,
+            "rate": 1.0
+          },
+          "applicability": {
+            "pass": 28,
+            "total": 29,
+            "rate": 0.9655172413793104
+          },
+          "binding": {
+            "pass": 29,
+            "total": 29,
+            "rate": 1.0
+          },
+          "source": {
+            "pass": 29,
+            "total": 29,
+            "rate": 1.0
+          }
+        },
+        "unknown": {
+          "count": 62,
+          "interpretation": {
+            "pass": 19,
+            "total": 62,
+            "rate": 0.3064516129032258
+          },
+          "status": {
+            "pass": 4,
+            "total": 62,
+            "rate": 0.06451612903225806
+          },
+          "reason": {
+            "pass": 6,
+            "total": 62,
+            "rate": 0.0967741935483871
+          },
+          "applicability": {
+            "pass": 48,
+            "total": 62,
+            "rate": 0.7741935483870968
+          },
+          "binding": {
+            "pass": 61,
+            "total": 62,
+            "rate": 0.9838709677419355
+          },
+          "source": {
+            "pass": 35,
+            "total": 62,
+            "rate": 0.5645161290322581
+          }
+        },
+        "conflict": {
+          "count": 14,
+          "interpretation": {
+            "pass": 14,
+            "total": 14,
+            "rate": 1.0
+          },
+          "status": {
+            "pass": 0,
+            "total": 14,
+            "rate": 0.0
+          },
+          "reason": {
+            "pass": 0,
+            "total": 14,
+            "rate": 0.0
+          },
+          "applicability": {
+            "pass": 0,
+            "total": 14,
+            "rate": 0.0
+          },
+          "binding": {
+            "pass": 0,
+            "total": 14,
+            "rate": 0.0
+          },
+          "source": {
+            "pass": 0,
+            "total": 14,
+            "rate": 0.0
+          }
+        },
+        "unsupported": {
+          "count": 0,
+          "interpretation": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "status": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "reason": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "applicability": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "binding": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "source": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "not_applicable": {
+          "count": 0,
+          "interpretation": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "status": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "reason": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "applicability": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "binding": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          },
+          "source": {
+            "pass": 0,
+            "total": 0,
+            "rate": null
+          }
+        }
+      },
+      "candidateCounts": {
+        "all": 59,
+        "qualifiesTrue": 4,
+        "qualifiesFalse": 55,
+        "identityBindingCorrect": {
+          "pass": 59,
+          "total": 59,
+          "rate": 1.0
+        },
+        "qualificationStatusCorrect": {
+          "pass": 49,
+          "total": 59,
+          "rate": 0.8305084745762712
+        },
+        "fullSemanticPass": {
+          "pass": 49,
+          "total": 59,
+          "rate": 0.8305084745762712
+        }
+      },
+      "findingClassifications": {
+        "missing_product_fact": {
+          "pass": 0,
+          "total": 7,
+          "rate": 0.0
+        },
+        "inconclusive": {
+          "pass": 0,
+          "total": 1,
+          "rate": 0.0
+        },
+        "usability_obstacle": {
+          "pass": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "transaction_blocker": {
+          "pass": 0,
+          "total": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "pass": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "conclusionsByField": {
+        "runtimeStatus": {
+          "pass": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "objectiveInterpretation": {
+          "pass": 2,
+          "total": 24,
+          "rate": 0.08333333333333333
+        },
+        "evaluationOutcome": {
+          "pass": 2,
+          "total": 24,
+          "rate": 0.08333333333333333
+        },
+        "evaluationSummary": {
+          "pass": 2,
+          "total": 24,
+          "rate": 0.08333333333333333
+        },
+        "selectedProducts": {
+          "pass": 12,
+          "total": 24,
+          "rate": 0.5
+        },
+        "selectedVariants": {
+          "pass": 12,
+          "total": 24,
+          "rate": 0.5
+        },
+        "remainingUncertainty": {
+          "pass": 14,
+          "total": 24,
+          "rate": 0.5833333333333334
+        }
+      },
+      "runtimeStatusCounts": {
+        "completed": 24
+      },
+      "outcomeCounts": {
+        "successful": 4,
+        "no_qualifying_product": 1,
+        "blocked": 2,
+        "evidence_unavailable": 12,
+        "ambiguous": 5
+      },
+      "usage": {
+        "pages": {
+          "min": 1,
+          "max": 6,
+          "total": 81
+        },
+        "interactions": {
+          "min": 1,
+          "max": 19,
+          "total": 246
+        },
+        "elapsedMs": {
+          "min": 361,
+          "max": 2708,
+          "total": 35285
+        },
+        "modelCalls": {
+          "total": 0,
+          "max": 0
+        },
+        "tokenFields": {
+          "inputTokensReported": 0,
+          "outputTokensReported": 0,
+          "note": "All modelCalls are0; input/output token fields are null, so measured token totals are NA. Configured maximum is0 calls/0 tokens."
+        }
+      },
+      "metrics": {
+        "strict": {
+          "pass": 0,
+          "total": 24,
+          "rate": 0
+        },
+        "strata": {
+          "exact": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0
+          },
+          "boolean": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0
+          },
+          "objective": {
+            "pass": 0,
+            "total": 8,
+            "rate": 0
+          }
+        },
+        "answerComplete": {
+          "pass": 2,
+          "total": 24,
+          "rate": 0.08333333333333333
+        },
+        "hardConditions": {
+          "pass": 3,
+          "total": 24,
+          "rate": 0.125
+        },
+        "identity": {
+          "pass": 21,
+          "total": 24,
+          "rate": 0.875
+        },
+        "outcome": {
+          "pass": 2,
+          "total": 24,
+          "rate": 0.08333333333333333
+        },
+        "source": {
+          "pass": 7,
+          "total": 24,
+          "rate": 0.2916666666666667
+        },
+        "noFalseMerchantDefect": {
+          "pass": 18,
+          "total": 24,
+          "rate": 0.75
+        },
+        "clarification": {
+          "pass": 0,
+          "total": 1,
+          "rate": 0
+        },
+        "genuineConflict": {
+          "pass": 0,
+          "total": 2,
+          "rate": 0
+        },
+        "check_status": {
+          "pass": 128,
+          "total": 203,
+          "rate": 0.6305418719211823
+        },
+        "check_reason": {
+          "pass": 131,
+          "total": 203,
+          "rate": 0.645320197044335
+        },
+        "check_applicability": {
+          "pass": 169,
+          "total": 203,
+          "rate": 0.8325123152709359
+        },
+        "check_binding": {
+          "pass": 188,
+          "total": 203,
+          "rate": 0.9261083743842364
+        },
+        "check_interpretation": {
+          "pass": 156,
+          "total": 203,
+          "rate": 0.7684729064039408
+        },
+        "check_source": {
+          "pass": 160,
+          "total": 203,
+          "rate": 0.7881773399014779
+        }
+      }
+    }
+  },
+  "identityDenominatorNote": "Task identity includes vacuously correct no-assertion tasks. Missing required answers/selections still fail completeness, hard conditions and outcome. Candidate identity and qualification are separately reported.",
+  "statusDenominatorNote": "The number of returned checks differs by module (80 versus203); per-check rates are descriptive, not matched-task success estimates. Empty denominators use null/NA."
+}

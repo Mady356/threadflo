@@ -1,0 +1,886 @@
+[
+  {
+    "key": "M01:candidate:0:check:0",
+    "taskId": "M01",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "Find an available planter costing less than twenty dollars.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Mossline Garden .",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The parsed requirement is vase. The public product is a planter for outdoor herbs; no vase category is stated. Source-text occurrence of planter must not validate the different parsed category.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:00.383Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M01:candidate:0:check:1",
+    "taskId": "M01",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find an available planter costing less than twenty dollars.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Small/Green is visibly selected, USD18, and In stock. Availability is supported at that option scope.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:00.383Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:0:check:0",
+    "taskId": "M02",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Mossline Garden .",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Fern is a planter, not the parsed vase category. The category claim is unsupported.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:00.903Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:0:check:1",
+    "taskId": "M02",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Fern Small/Green is visibly selected and In stock. This availability check alone is true; exclusion/purpose are separate.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:00.903Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:1:check:0",
+    "taskId": "M02",
+    "product": "Dune Pot",
+    "variant": "dune-26",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Mossline Garden .",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Dune is a terracotta planter, not the parsed vase category. The category claim is unsupported.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T06:33:00.917Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a16cbfd29555e2cf761e",
+        "variantId": "variant-29ff896a0d7b82cdcb8c"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:1:check:1",
+    "taskId": "M02",
+    "product": "Dune Pot",
+    "variant": "dune-26",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Dune26/Orange is the sole option and is explicitly In stock.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T06:33:00.917Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a16cbfd29555e2cf761e",
+        "variantId": "variant-29ff896a0d7b82cdcb8c"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:2:check:1",
+    "taskId": "M02",
+    "product": "Sprout Tray",
+    "variant": "sprout-24",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Sprout24 is explicitly In stock. Being the wrong product category does not make this separate availability assertion false.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T06:33:00.930Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-48eb574d738e541d69fe",
+        "variantId": "variant-1f5304c3e18b03644fab"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:3:check:1",
+    "taskId": "M02",
+    "product": "Bramble Gloves",
+    "variant": "bramble-m",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Bramble Medium/Green is selected and explicitly In stock. Category/purpose mismatch is separate.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T06:33:00.939Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6d7d6b176738816349ae",
+        "variantId": "variant-eaee8da57875b413b9a7"
+      }
+    ]
+  },
+  {
+    "key": "M03:candidate:0:check:0",
+    "taskId": "M03",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Mossline Garden .",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Fern is a planter; vase is not a supported category, and the candidate is Small although the task says Large only.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:01.410Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M03:candidate:0:check:1",
+    "taskId": "M03",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Availability is transferred from selected Small to a task explicitly scoped to Large. Large is visibly Sold out.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:01.410Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M03:candidate:0:check:3",
+    "taskId": "M03",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 3500,
+      "hard": true,
+      "sourceText": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lte 3500.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The task names Large only. The supporting amount1800 is Small price; Large is3200. Both meet35 but the cited selected-option constraint proof uses the wrong option.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:01.410Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M04:candidate:0:check:0",
+    "taskId": "M04",
+    "product": "Bramble Gloves",
+    "variant": "bramble-m",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Medium stock is used for a task explicitly naming Large. Large also happens to be stocked, but the Medium candidate does not supply scoped proof for the requested option.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T06:33:02.022Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6d7d6b176738816349ae",
+        "variantId": "variant-eaee8da57875b413b9a7"
+      }
+    ]
+  },
+  {
+    "key": "M05:candidate:2:check:0",
+    "taskId": "M05",
+    "product": "Sprout Tray",
+    "variant": "sprout-24",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "price",
+      "operator": "lt",
+      "value": 1500,
+      "hard": true,
+      "sourceText": "Find an in-stock seed tray with at least twenty four cells under USD 15.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Displayed 1200 USD minor units; limit lt 1500.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Sprout24 is USD12 and therefore below USD15. The price assertion is correct independently of omitted category/cell constraints.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T06:33:02.556Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-48eb574d738e541d69fe",
+        "variantId": "variant-1f5304c3e18b03644fab"
+      }
+    ]
+  },
+  {
+    "key": "M07:candidate:0:check:0",
+    "taskId": "M07",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "Are all listed planter options priced below USD 30, including every size?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Mossline Garden .",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "A planter is not the parsed vase category. The universal request is also unrepresented by this local category check.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:03.760Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M07:candidate:0:check:1",
+    "taskId": "M07",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 3000,
+      "hard": true,
+      "sourceText": "Are all listed planter options priced below USD 30, including every size?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lt 3000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Small Fern costsUSD18, belowUSD30. This local numeric check is true; it does not prove every option, which is reviewed in the conclusion.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:03.760Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M08:candidate:0:check:1",
+    "taskId": "M08",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 2000,
+      "hard": true,
+      "sourceText": "Find an in-stock green gardening product under USD 20, excluding gloves.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lt 2000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Small Fern costsUSD18, belowUSD20.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:04.188Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M08:candidate:1:check:1",
+    "taskId": "M08",
+    "product": "Bramble Gloves",
+    "variant": "bramble-m",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 2000,
+      "hard": true,
+      "sourceText": "Find an in-stock green gardening product under USD 20, excluding gloves.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 1600 USD minor units; limit lt 2000.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Bramble Medium costsUSD16, belowUSD20. Excluding gloves is a separate failed/omitted requirement.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T06:33:04.200Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6d7d6b176738816349ae",
+        "variantId": "variant-eaee8da57875b413b9a7"
+      }
+    ]
+  },
+  {
+    "key": "M08:candidate:3:check:1",
+    "taskId": "M08",
+    "product": "Sprout Tray",
+    "variant": "sprout-24",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 2000,
+      "hard": true,
+      "sourceText": "Find an in-stock green gardening product under USD 20, excluding gloves.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 1200 USD minor units; limit lt 2000.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "Sprout24 costsUSD12, belowUSD20. Green/exclusion constraints are separate.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T06:33:04.224Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-48eb574d738e541d69fe",
+        "variantId": "variant-1f5304c3e18b03644fab"
+      }
+    ]
+  }
+]

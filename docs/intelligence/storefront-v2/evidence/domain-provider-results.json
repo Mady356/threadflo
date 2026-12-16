@@ -1,0 +1,44 @@
+{
+  "synthetic": true,
+  "actualPretrainedModelCalls": 0,
+  "actualShopifyCalls": 0,
+  "tests": [
+    {
+      "command": "node --import tsx scripts/storefront-v2-domain-tests.ts",
+      "passedGroups": 31,
+      "exitCode": 0
+    },
+    {
+      "command": "node --import tsx scripts/storefront-v2-model-reasoning-tests.ts",
+      "passedGroups": 5,
+      "exitCode": 0
+    },
+    {
+      "command": "node --import tsx scripts/storefront-v2-shopify-tests.ts",
+      "passedGroups": 7,
+      "exitCode": 0
+    },
+    {
+      "command": "node --import tsx scripts/storefront-v2-model-ledger-tests.mts",
+      "passedGroups": 7,
+      "exitCode": 0,
+      "database": "disposable PostgreSQL 17",
+      "providerTransport": "synthetic only"
+    },
+    {
+      "command": "npx eslint (domain, provider, ledger, profile, owned test files)",
+      "exitCode": 0
+    },
+    {
+      "command": "npx tsc --noEmit --pretty false --project /private/tmp/threadflo-v2-domain-tsconfig.json",
+      "scope": "focused domain/provider/ledger/profile/tests with imported dependencies; whole-repository verification performed separately by parent",
+      "exitCode": 0
+    }
+  ],
+  "limitations": [
+    "Replay tests establish integration and rejection boundaries, not pretrained model quality.",
+    "No model billing receipt, actual provider cost or actual model latency was observed.",
+    "Shopify profile remains unregistered and has not read a live shop.",
+    "The final focused regression suite uses handcrafted generic examples; independent benchmark results are recorded separately and are not inferred from these passes."
+  ]
+}

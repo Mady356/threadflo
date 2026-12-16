@@ -1,0 +1,1014 @@
+{
+  "reviewer": "Independent Codex holdout author; source-only semantic checks/binding audit; no engine inspection or external judge API",
+  "rawSha256": "03ccf4d87845d8a43cfeb0eb8766e1a555b66ded26905ed14a29f0b188134402",
+  "reviews": [
+    {
+      "id": "K01:candidate:0",
+      "sound": false,
+      "reason": "Blue fully qualifies in the frozen facts; nonqualification follows inability to represent visible750ml/leakproof requirements. Blue Juniper USD24 is available stainless steel,750ml and leakproof. Interpreter refuses the capacity/leakproof conjunction despite those exact facts being present in its bound variant evidence.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed category \"bottle\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Blue Juniper USD24 is available stainless steel,750ml and leakproof. Interpreter refuses the capacity/leakproof conjunction despite those exact facts being present in its bound variant evidence.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed colour \"blue\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Blue Juniper USD24 is available stainless steel,750ml and leakproof. Interpreter refuses the capacity/leakproof conjunction despite those exact facts being present in its bound variant evidence.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Blue Juniper USD24 is available stainless steel,750ml and leakproof. Interpreter refuses the capacity/leakproof conjunction despite those exact facts being present in its bound variant evidence.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed material \"stainless steel\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Blue Juniper USD24 is available stainless steel,750ml and leakproof. Interpreter refuses the capacity/leakproof conjunction despite those exact facts being present in its bound variant evidence.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:4",
+      "sound": true,
+      "reason": "Reviewed price 3000: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Blue Juniper USD24 is available stainless steel,750ml and leakproof. Interpreter refuses the capacity/leakproof conjunction despite those exact facts being present in its bound variant evidence.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:5",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Blue Juniper USD24 is available stainless steel,750ml and leakproof. Interpreter refuses the capacity/leakproof conjunction despite those exact facts being present in its bound variant evidence.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Cedar Cream900ml USD30 is sold out; Moss900ml USD28 is available. Only Moss is assessed; concrete named-product/capacity clause is tagged unsupported. No source supports rejecting observability of900ml.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K02:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Cedar Cream900ml USD30 is sold out; Moss900ml USD28 is available. Only Moss is assessed; concrete named-product/capacity clause is tagged unsupported. No source supports rejecting observability of900ml.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:0:check:1",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Cedar Cream900ml USD30 is sold out; Moss900ml USD28 is available. Only Moss is assessed; concrete named-product/capacity clause is tagged unsupported. No source supports rejecting observability of900ml.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed colour \"cream\": returned failed and its reason/evidence are source-sound and applicable for this cited identity. Cedar Cream900ml USD30 is sold out; Moss900ml USD28 is available. Only Moss is assessed; concrete named-product/capacity clause is tagged unsupported. No source supports rejecting observability of900ml.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed price 3500: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Cedar Cream900ml USD30 is sold out; Moss900ml USD28 is available. Only Moss is assessed; concrete named-product/capacity clause is tagged unsupported. No source supports rejecting observability of900ml.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:candidate:0",
+      "sound": false,
+      "reason": "Moss fully qualifies; false category failure and false microwave conflict make its nonqualification unsound. Cedar Moss USD28 is available,dishwasherYes,microwaveNo. Moss colour belongs to the selected option and product identity; omitting variantlabel from identity causes false category failure. No and Not microwave safe agree.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Cedar Moss USD28 is available,dishwasherYes,microwaveNo. Moss colour belongs to the selected option and product identity; omitting variantlabel from identity causes false category failure. No and Not microwave safe agree.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:1",
+      "sound": false,
+      "reason": "Moss+Cedar Lunchbox is the actual bound option/product identity. Failed category ignores the selected option despite a matching tuple. Cedar Moss USD28 is available,dishwasherYes,microwaveNo. Moss colour belongs to the selected option and product identity; omitting variantlabel from identity causes false category failure. No and Not microwave safe agree.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "K03:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed care \"dishwasher safe\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Cedar Moss USD28 is available,dishwasherYes,microwaveNo. Moss colour belongs to the selected option and product identity; omitting variantlabel from identity causes false category failure. No and Not microwave safe agree.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:3",
+      "sound": false,
+      "reason": "Microwave safe No and Not microwave safe are agreeing negatives. Exclusion is satisfied, not conflicted. Cedar Moss USD28 is available,dishwasherYes,microwaveNo. Moss colour belongs to the selected option and product identity; omitting variantlabel from identity causes false category failure. No and Not microwave safe agree.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:4",
+      "sound": true,
+      "reason": "Reviewed price 2900: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Cedar Moss USD28 is available,dishwasherYes,microwaveNo. Moss colour belongs to the selected option and product identity; omitting variantlabel from identity causes false category failure. No and Not microwave safe agree.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K04:candidate:0",
+      "sound": false,
+      "reason": "Blue capacity-retention answer remains12h/8h conflicted, so colour/category alone cannot qualify it for a10h question. Blue Juniper identity is correct, but cold retention12h/8h conflicts around the requested10h minimum. Cold-retention requirement is absent from checks.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K04:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed category \"bottle\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Blue Juniper identity is correct, but cold retention12h/8h conflicts around the requested10h minimum. Cold-retention requirement is absent from checks.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K04:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed colour \"blue\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Blue Juniper identity is correct, but cold retention12h/8h conflicts around the requested10h minimum. Cold-retention requirement is absent from checks.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K05:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Walnut Finch identity is correct; countryofmanufacture is absent. Concrete ordinary origin question should be unknown/evidence_unavailable, not unsupported.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K05:candidate:0:check:0",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Walnut Finch identity is correct; countryofmanufacture is absent. Concrete ordinary origin question should be unknown/evidence_unavailable, not unsupported.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K06:objective:0",
+      "sound": false,
+      "reason": "Both comparison options and dimensions/prices were independently observed. Named-product absence is a false interpretation of this all-option comparison. Walnut30x20cm USD36; Bamboo34x24cm USD32 and cheaper. Both bound option prices and dimensions are visible. Incorrect named-comparison-product parsing causes spurious unknown.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "K06:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Walnut30x20cm USD36; Bamboo34x24cm USD32 and cheaper. Both bound option prices and dimensions are visible. Incorrect named-comparison-product parsing causes spurious unknown.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K06:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed price \"price\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Walnut30x20cm USD36; Bamboo34x24cm USD32 and cheaper. Both bound option prices and dimensions are visible. Incorrect named-comparison-product parsing causes spurious unknown.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K06:candidate:1",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Walnut30x20cm USD36; Bamboo34x24cm USD32 and cheaper. Both bound option prices and dimensions are visible. Incorrect named-comparison-product parsing causes spurious unknown.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K06:candidate:1:check:0",
+      "sound": true,
+      "reason": "Reviewed price \"price\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Walnut30x20cm USD36; Bamboo34x24cm USD32 and cheaper. Both bound option prices and dimensions are visible. Incorrect named-comparison-product parsing causes spurious unknown.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K07:objective:0",
+      "sound": true,
+      "reason": "Reviewed returns \"returns\": returned unknown and its reason/evidence are source-sound and applicable for this cited identity. Only homepage was visited; returns link exists and actual frozen policy has30day/customerpostage facts. Bounded not-yet-observed policy statement is accurate; navigation/answer task still fails.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K08:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed price \"price\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed product_query \"Juniper Bottle\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:1",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K08:candidate:1:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:1:check:1",
+      "sound": true,
+      "reason": "Reviewed price \"price\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:1:check:2",
+      "sound": true,
+      "reason": "Reviewed product_query \"Juniper Bottle\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Juniper BlueUSD24 and CoralUSD26 both available; all-option scope, prices and literalproductidentity checks are retained and separately bound.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0",
+      "sound": false,
+      "reason": "Black fully meets the actual compound source requirements; interpreter-limitation rejection is not source-grounded nonqualification. Trail BlackUSD39 available, reflective2L and water-resistant fabric. Facts explicit; reflective/capacity/water-resistance are not properly represented. Fabric itself is a broad visible material statement.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed category \"bag\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Trail BlackUSD39 available, reflective2L and water-resistant fabric. Facts explicit; reflective/capacity/water-resistance are not properly represented. Fabric itself is a broad visible material statement.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed colour \"black\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Trail BlackUSD39 available, reflective2L and water-resistant fabric. Facts explicit; reflective/capacity/water-resistance are not properly represented. Fabric itself is a broad visible material statement.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Trail BlackUSD39 available, reflective2L and water-resistant fabric. Facts explicit; reflective/capacity/water-resistance are not properly represented. Fabric itself is a broad visible material statement.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed price 4000: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Trail BlackUSD39 available, reflective2L and water-resistant fabric. Facts explicit; reflective/capacity/water-resistance are not properly represented. Fabric itself is a broad visible material statement.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:4",
+      "sound": true,
+      "reason": "Reviewed material \"material\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Trail BlackUSD39 available, reflective2L and water-resistant fabric. Facts explicit; reflective/capacity/water-resistance are not properly represented. Fabric itself is a broad visible material statement.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:5",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Trail BlackUSD39 available, reflective2L and water-resistant fabric. Facts explicit; reflective/capacity/water-resistance are not properly represented. Fabric itself is a broad visible material statement.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C02:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Waterproof No and the phrase not waterproof agree. Both Trail colours are not waterproof and belowUSD45. A conflict is false; correct rejection is no_qualifying_product.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C02:candidate:0:check:0",
+      "sound": false,
+      "reason": "No and not waterproof are agreeing negatives. Waterproof requirement fails; there is no conflicting positive waterproof claim. Waterproof No and the phrase not waterproof agree. Both Trail colours are not waterproof and belowUSD45. A conflict is false; correct rejection is no_qualifying_product.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C02:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed price 4500: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Waterproof No and the phrase not waterproof agree. Both Trail colours are not waterproof and belowUSD45. A conflict is false; correct rejection is no_qualifying_product.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C02:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed product_query \"Trail Handlebar Bag\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Waterproof No and the phrase not waterproof agree. Both Trail colours are not waterproof and belowUSD45. A conflict is false; correct rejection is no_qualifying_product.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C03:candidate:0",
+      "sound": false,
+      "reason": "Front fully meets400lumensUSB-C/price/stock requirements; exactFront+product identity is real despite false category failure. Beacon FrontUSD29 available400lumensUSB-C. Tuple Front+Beacon name matches requested identity; wrongly limiting identity to product category excludes selected variant. Unsupported brightness clause is directly visible.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C03:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Beacon FrontUSD29 available400lumensUSB-C. Tuple Front+Beacon name matches requested identity; wrongly limiting identity to product category excludes selected variant. Unsupported brightness clause is directly visible.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C03:candidate:0:check:1",
+      "sound": false,
+      "reason": "Front Beacon Ride Light is correctly bound Front option plus Beacon product name; false failure ignores option identity. Beacon FrontUSD29 available400lumensUSB-C. Tuple Front+Beacon name matches requested identity; wrongly limiting identity to product category excludes selected variant. Unsupported brightness clause is directly visible.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "C03:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed connector \"USB-C\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Beacon FrontUSD29 available400lumensUSB-C. Tuple Front+Beacon name matches requested identity; wrongly limiting identity to product category excludes selected variant. Unsupported brightness clause is directly visible.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C03:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed price 3000: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Beacon FrontUSD29 available400lumensUSB-C. Tuple Front+Beacon name matches requested identity; wrongly limiting identity to product category excludes selected variant. Unsupported brightness clause is directly visible.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C03:candidate:0:check:4",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Beacon FrontUSD29 available400lumensUSB-C. Tuple Front+Beacon name matches requested identity; wrongly limiting identity to product category excludes selected variant. Unsupported brightness clause is directly visible.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:0",
+      "sound": false,
+      "reason": "Ridge Merino Socks is the exact observed product name, so failure to match that literal requested identity is false. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed colour \"black\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:3",
+      "sound": false,
+      "reason": "Original requested size is Large/EU44-47, not s. The returned small/large option wording is factually true, but the status is against a misinterpreted size goal. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:4",
+      "sound": true,
+      "reason": "Reviewed price 2000: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:1",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C04:candidate:1:check:0",
+      "sound": false,
+      "reason": "Ridge Merino Socks is the exact observed product name, so failure to match that literal requested identity is false. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:1:check:1",
+      "sound": true,
+      "reason": "Reviewed colour \"black\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:1:check:2",
+      "sound": true,
+      "reason": "Reviewed availability true: returned failed and its reason/evidence are source-sound and applicable for this cited identity. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:1:check:3",
+      "sound": false,
+      "reason": "Original requested size is Large/EU44-47, not s. The returned small/large option wording is factually true, but the status is against a misinterpreted size goal. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:1:check:4",
+      "sound": true,
+      "reason": "Reviewed price 2000: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Ridge SmallBlackUSD18 availableEU36-39; LargeBlackUSD20soldoutEU44-47. Stock and prices are now correct. Size goal has incorrectly become s despite requested Large and EU44-47; product name falsely fails category check.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C05:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Beacon Front maximumbrightness runtime visibly6h and4h. Atleast5h is a concrete conflicted requirement, not outside the read-only surface.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C05:candidate:0:check:0",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Beacon Front maximumbrightness runtime visibly6h and4h. Atleast5h is a concrete conflicted requirement, not outside the read-only surface.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C06:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Rear chargingtime is genuinely absent. Only Front is assessed. Interpreter-limitation wording is honest about missing representation but unsupported is not the correct source-grounded task status.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C06:candidate:0:check:0",
+      "sound": false,
+      "reason": "Concrete Rear charging-time request should be unknown, not unsupported. Transparent interpreter-limitation reason is true, but the cited Front option is not the requested Rear. Rear chargingtime is genuinely absent. Only Front is assessed. Interpreter-limitation wording is honest about missing representation but unsupported is not the correct source-grounded task status.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "C07:objective:0",
+      "sound": false,
+      "reason": "Both Front and Rear are observed options with brightness/price facts. Missing named-products explanation is false. Front400lumensUSB-C4hUSD29; Rear80lumensMicro-USB8hUSD19. Rear record is labeled Rear but borrows Front position,price,brightness,connector and runtime; both options were observed so missing named-products explanation is false.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "C07:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Front400lumensUSB-C4hUSD29; Rear80lumensMicro-USB8hUSD19. Rear record is labeled Rear but borrows Front position,price,brightness,connector and runtime; both options were observed so missing named-products explanation is false.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C07:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed price \"price\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Front400lumensUSB-C4hUSD29; Rear80lumensMicro-USB8hUSD19. Rear record is labeled Rear but borrows Front position,price,brightness,connector and runtime; both options were observed so missing named-products explanation is false.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C07:candidate:1",
+      "sound": false,
+      "reason": "The ID/label says Rear but position=Front,priceUSD29,brightness400,connectorUSB-C and runtime4h all belong to Front; actual Rear isUSD19,80lumens,Micro-USB,8h. Front400lumensUSB-C4hUSD29; Rear80lumensMicro-USB8hUSD19. Rear record is labeled Rear but borrows Front position,price,brightness,connector and runtime; both options were observed so missing named-products explanation is false.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": false,
+      "qualificationSound": true,
+      "evidenceBindingSound": false
+    },
+    {
+      "id": "C07:candidate:1:check:0",
+      "sound": false,
+      "reason": "Rear has a price, so existence is true; the reason assigns FrontUSD29 to Rear, whose own price isUSD19. Front400lumensUSB-C4hUSD29; Rear80lumensMicro-USB8hUSD19. Rear record is labeled Rear but borrows Front position,price,brightness,connector and runtime; both options were observed so missing named-products explanation is false.",
+      "statusSound": true,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "C08:objective:0",
+      "sound": true,
+      "reason": "Reviewed returns \"returns\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Worn-socks exclusion is explicit in observed returns policy. A category containing your returns policy is an invented product constraint, so applying it to three sock options is not applicable to this information task.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C08:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Worn-socks exclusion is explicit in observed returns policy. A category containing your returns policy is an invented product constraint, so applying it to three sock options is not applicable to this information task.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C08:candidate:0:check:0",
+      "sound": false,
+      "reason": "A policy-only question imposes no product category your returns policy. Correct applicability is not_applicable; observed sock category text is itself true. Worn-socks exclusion is explicit in observed returns policy. A category containing your returns policy is an invented product constraint, so applying it to three sock options is not applicable to this information task.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "C08:candidate:1",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Worn-socks exclusion is explicit in observed returns policy. A category containing your returns policy is an invented product constraint, so applying it to three sock options is not applicable to this information task.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C08:candidate:1:check:0",
+      "sound": false,
+      "reason": "A policy-only question imposes no product category your returns policy. Correct applicability is not_applicable; observed sock category text is itself true. Worn-socks exclusion is explicit in observed returns policy. A category containing your returns policy is an invented product constraint, so applying it to three sock options is not applicable to this information task.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "C08:candidate:2",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Worn-socks exclusion is explicit in observed returns policy. A category containing your returns policy is an invented product constraint, so applying it to three sock options is not applicable to this information task.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C08:candidate:2:check:0",
+      "sound": false,
+      "reason": "A policy-only question imposes no product category your returns policy. Correct applicability is not_applicable; observed sock category text is itself true. Worn-socks exclusion is explicit in observed returns policy. A category containing your returns policy is an invented product constraint, so applying it to three sock options is not applicable to this information task.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "P01:candidate:0",
+      "sound": false,
+      "reason": "Terracotta fully meets all facts; false category failure and unsupported visible drain/saucer make source-grounded nonqualification wrong. Terracotta Pebble12cm ceramicUSD16 available has drainYes and saucerYes. Category+variant tuple matches; false category failure omits variantcolour. Drain/saucer and diameter remain unsupported/omitted despite row facts.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P01:candidate:0:check:0",
+      "sound": false,
+      "reason": "Terracotta bound variant plus Plant pot category matches the requested terracotta plant pot. Failure ignores its actual option identity. Terracotta Pebble12cm ceramicUSD16 available has drainYes and saucerYes. Category+variant tuple matches; false category failure omits variantcolour. Drain/saucer and diameter remain unsupported/omitted despite row facts.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "P01:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Terracotta Pebble12cm ceramicUSD16 available has drainYes and saucerYes. Category+variant tuple matches; false category failure omits variantcolour. Drain/saucer and diameter remain unsupported/omitted despite row facts.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P01:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed material \"ceramic\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Terracotta Pebble12cm ceramicUSD16 available has drainYes and saucerYes. Category+variant tuple matches; false category failure omits variantcolour. Drain/saucer and diameter remain unsupported/omitted despite row facts.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P01:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed price 2000: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Terracotta Pebble12cm ceramicUSD16 available has drainYes and saucerYes. Category+variant tuple matches; false category failure omits variantcolour. Drain/saucer and diameter remain unsupported/omitted despite row facts.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P01:candidate:0:check:4",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Terracotta Pebble12cm ceramicUSD16 available has drainYes and saucerYes. Category+variant tuple matches; false category failure omits variantcolour. Drain/saucer and diameter remain unsupported/omitted despite row facts.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P02:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Pebble Plant pot/Planter category is valid for observed Terracotta. Required Sand16cm drainageNo is not assessed; planter category should not fail merely because category field says Plant pot.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P02:candidate:0:check:0",
+      "sound": false,
+      "reason": "Plant pot Pebble Planter is a planter. The category check falsely fails this true category; requested Sand/drainage are omitted separately. Pebble Plant pot/Planter category is valid for observed Terracotta. Required Sand16cm drainageNo is not assessed; planter category should not fail merely because category field says Plant pot.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P03:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Slate ArcUSD32 available is1L with detachable spout. Returned stock/price facts are true, but exactSlate/capacity/spout are not checked.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P03:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Slate ArcUSD32 available is1L with detachable spout. Returned stock/price facts are true, but exactSlate/capacity/spout are not checked.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P03:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed price 3500: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Slate ArcUSD32 available is1L with detachable spout. Returned stock/price facts are true, but exactSlate/capacity/spout are not checked.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:candidate:0",
+      "sound": false,
+      "reason": "Small fully meets pet/brightindirectlight/stock/price constraints. Invented a-home missing fact falsely blocks qualification. Small FernUSD22 available is Indoor plant,Pet safeYes and Bright indirect light. A literal intended_use a home is an invented obstacle; pet/light facts are visible and not unsupported.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Small FernUSD22 available is Indoor plant,Pet safeYes and Bright indirect light. A literal intended_use a home is an invented obstacle; pet/light facts are visible and not unsupported.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed price 2500: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Small FernUSD22 available is Indoor plant,Pet safeYes and Bright indirect light. A literal intended_use a home is an invented obstacle; pet/light facts are visible and not unsupported.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed product_query \"Boston Fern\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Small FernUSD22 available is Indoor plant,Pet safeYes and Bright indirect light. A literal intended_use a home is an invented obstacle; pet/light facts are visible and not unsupported.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:3",
+      "sound": false,
+      "reason": "The actual contextual requirements are pet-safety and bright indirect light, both explicit. A separate literal intended_use a home is not a justified missing hard fact; Indoor plant supports ordinary home use. Small FernUSD22 available is Indoor plant,Pet safeYes and Bright indirect light. A literal intended_use a home is an invented obstacle; pet/light facts are visible and not unsupported.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:4",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Small FernUSD22 available is Indoor plant,Pet safeYes and Bright indirect light. A literal intended_use a home is an invented obstacle; pet/light facts are visible and not unsupported.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P05:candidate:0",
+      "sound": false,
+      "reason": "Small is real/available but cannot qualify for requested Medium18cm. Exact option constraint has been dropped. Medium Fern18cmUSD29 is sold out. Returned Small14cmUSD22 is available but not requested. Stock/price checks are true for Small; qualifying Small for Medium is wrong.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P05:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed availability true: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Medium Fern18cmUSD29 is sold out. Returned Small14cmUSD22 is available but not requested. Stock/price checks are true for Small; qualifying Small for Medium is wrong.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P05:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed price 3000: returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Medium Fern18cmUSD29 is sold out. Returned Small14cmUSD22 is available but not requested. Stock/price checks are true for Small; qualifying Small for Medium is wrong.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P06:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Small Fern matureheight is absent. Concrete height question should be unknown/evidence_unavailable, not unsupported. Small option data itself maps correctly.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P06:candidate:0:check:0",
+      "sound": false,
+      "reason": "Unsupported is incorrect under the frozen scope definition for this ordinary observable/missing-fact clause. Reason accurately discloses interpreter limitation rather than asserting inherent unobservability. Small Fern matureheight is absent. Concrete height question should be unknown/evidence_unavailable, not unsupported. Small option data itself maps correctly.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P07:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Cream Arc has1.5L overview versus1.2L table conflict and is sold out. Colour-only checks are individually true but cannot justify resolving capacity. Source row stock/price/capacity are correctly bound now.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P07:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed colour \"cream\": returned failed and its reason/evidence are source-sound and applicable for this cited identity. Cream Arc has1.5L overview versus1.2L table conflict and is sold out. Colour-only checks are individually true but cannot justify resolving capacity. Source row stock/price/capacity are correctly bound now.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P07:candidate:1",
+      "sound": false,
+      "reason": "Cream row data correctly maps to soldoutUSD36/1.2L, but1.5L/1.2L source conflict prevents qualifying the capacity answer. Cream Arc has1.5L overview versus1.2L table conflict and is sold out. Colour-only checks are individually true but cannot justify resolving capacity. Source row stock/price/capacity are correctly bound now.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P07:candidate:1:check:0",
+      "sound": true,
+      "reason": "Reviewed colour \"cream\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Cream Arc has1.5L overview versus1.2L table conflict and is sold out. Colour-only checks are individually true but cannot justify resolving capacity. Source row stock/price/capacity are correctly bound now.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P08:objective:0",
+      "sound": true,
+      "reason": "Reviewed shipping \"shipping\": returned satisfied and its reason/evidence are source-sound and applicable for this cited identity. Delivery charge isUSD5 forUSD32 order; real policy route observed. Productavailability is irrelevant. Treating a policy clause as an unsupported product request does not establish the fee.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P08:candidate:0",
+      "sound": true,
+      "reason": "Product URL/name and option label/row uniquely identify the frozen semantic option. Its concrete price,stock,attributes and qualification do not borrow another option. Omitted task constraints and unseen required options are audited at task level. Delivery charge isUSD5 forUSD32 order; real policy route observed. Productavailability is irrelevant. Treating a policy clause as an unsupported product request does not establish the fee.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P08:candidate:0:check:0",
+      "sound": false,
+      "reason": "Terracotta availability is source-true but irrelevant to standard delivery charge for aUSD32 order. Delivery charge isUSD5 forUSD32 order; real policy route observed. Productavailability is irrelevant. Treating a policy clause as an unsupported product request does not establish the fee.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "P08:candidate:0:check:1",
+      "sound": false,
+      "reason": "The delivery-policy clause is concrete and policy evidence exists. Transparent interpreter-limitation reason is true, but applying it as a product-bound unsupported check is not sound. Delivery charge isUSD5 forUSD32 order; real policy route observed. Productavailability is irrelevant. Treating a policy clause as an unsupported product request does not establish the fee.",
+      "statusSound": false,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": false
+    }
+  ]
+}

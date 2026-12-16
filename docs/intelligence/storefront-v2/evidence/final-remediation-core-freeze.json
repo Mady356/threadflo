@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-12-12T19:35:48.333361+00:00",
+  "baselineCommit": "35861f49c302735d6a138284e378cca839c2771d",
+  "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.final-reviewed-inspector.cjs",
+  "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+  "implementationFiles": [
+    {
+      "path": "lib/server/storefront-general-inspector.ts",
+      "sha256": "9fbdd9232db52e9986d40045d48f53fdeae6ff023af95d20ef082bf0f672d09e"
+    },
+    {
+      "path": "lib/server/storefront-general/destinations.ts",
+      "sha256": "2390b1460af1b42ae29d96cab2942d1b12e6482d58d628fcf580270d2309f8b5"
+    },
+    {
+      "path": "lib/server/storefront-general/extract.ts",
+      "sha256": "f1d393cc632768292c443d5b0981ec60679f11baaa0a50e03b7083108f25b887"
+    },
+    {
+      "path": "lib/server/storefront-general/public-fetch.ts",
+      "sha256": "4032a1a4361691512de59d2637b534cccce6a706e521580a84bb7246ca5ca75f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/types.ts",
+      "sha256": "ab03866f563119b2d02aa47ed61a5a22eb7db461df62edaf54e4a24bf8709506"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/objectives.ts",
+      "sha256": "4ccb82495ceb2dadaae8b8406705c153b6d2207f6ecfb697c4c636c6e97f535d"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/diagnosis.ts",
+      "sha256": "a62edbe0af470ceadf2ac6fd27ed5fda5449b351191d3a6e713ab0edeaa4b783"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/reasoning.ts",
+      "sha256": "c3c958795e69320161fd7750cd9863521fea3142bb90359dea2537da5807ccfc"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/interpretations.ts",
+      "sha256": "ae5d1d7902ab5f65eb3d09443683fa09f9bbcd89a6aea98a1f8c78f18ba5fbd2"
+    },
+    {
+      "path": "lib/server/storefront-general-service.ts",
+      "sha256": "1e387a244967da3aadfe11e73a356673cbe30ee13e304409ebe0cf2e406304bd"
+    }
+  ],
+  "finalHoldoutTaskFixtureOracleOrQualitySeenByImplementationAuthors": false,
+  "policy": "Final repaired runtime remains immutable through the fifth independent candidate capture and complete semantic audit. Prior fourth study explicitly became development only after its full audit."
+}

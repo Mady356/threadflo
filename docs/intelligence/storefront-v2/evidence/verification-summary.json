@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "branch": "codex/storefront-conversion-agent-v2",
+  "baseCommit": "a385664cfbbf3e2c33e83fe481c6b43a8a1abe41",
+  "checks": [
+    {
+      "name": "Storefront V1 domain",
+      "command": "npm run test:storefront:domain",
+      "status": "passed",
+      "passedGroups": 10,
+      "artifact": null,
+      "method": "deterministic synthetic"
+    },
+    {
+      "name": "Storefront V1 product evidence",
+      "command": "npm run test:storefront:evidence",
+      "status": "passed",
+      "passedGroups": 9,
+      "artifact": null,
+      "method": "synthetic evidence"
+    },
+    {
+      "name": "Storefront V1 persistence",
+      "command": "npm run test:storefront:db",
+      "status": "passed",
+      "passedGroups": 10,
+      "artifact": "v1-database-results.json",
+      "method": "disposable PostgreSQL; verifier double"
+    },
+    {
+      "name": "Storefront V1 strict inspector",
+      "command": "npm run test:storefront:inspection",
+      "status": "passed",
+      "passedGroups": 11,
+      "artifact": "v1-inspection-results.json",
+      "method": "real Chrome; synthetic preview"
+    },
+    {
+      "name": "Storefront V1 signed-in acceptance",
+      "command": "npm run test:storefront:browser",
+      "status": "passed",
+      "passedGroups": 12,
+      "artifact": "v1-browser-results.json",
+      "method": "real Chrome; ordinary local session"
+    },
+    {
+      "name": "Storefront V2 domain",
+      "command": "npm run test:storefront:v2:domain",
+      "status": "passed",
+      "passedGroups": 31,
+      "artifact": "domain-provider-results.json",
+      "method": "deterministic plus labelled model replays"
+    },
+    {
+      "name": "Storefront V2 model interpretations",
+      "command": "npm run test:storefront:v2:model-reasoning",
+      "status": "passed",
+      "passedGroups": 5,
+      "artifact": "domain-provider-results.json",
+      "method": "synthetic replay; no actual pretrained evaluation"
+    },
+    {
+      "name": "Storefront V2 persistence/permissions",
+      "command": "npm run test:storefront:v2:db",
+      "status": "passed",
+      "passedGroups": 18,
+      "artifact": "database-results.json",
+      "method": "disposable PostgreSQL; investigator double"
+    },
+    {
+      "name": "Storefront V2 inspector",
+      "command": "npm run test:storefront:v2:inspection",
+      "status": "passed",
+      "passedGroups": 22,
+      "artifact": "inspection-results.json",
+      "method": "real Chrome; independent synthetic layouts"
+    },
+    {
+      "name": "Storefront V2 signed-in acceptance",
+      "command": "npm run test:storefront:v2:browser",
+      "status": "passed",
+      "passedGroups": 12,
+      "artifact": "browser-results.json",
+      "method": "real Chrome; desktop and mobile"
+    },
+    {
+      "name": "Storefront V2 Shopify product profile",
+      "command": "npm run test:storefront:v2:shopify",
+      "status": "passed",
+      "passedGroups": 7,
+      "artifact": "domain-provider-results.json",
+      "method": "injected guarded synthetic transport; no Shopify calls"
+    },
+    {
+      "name": "Storefront V2 durable model quota",
+      "command": "npm run test:storefront:v2:model-ledger",
+      "status": "passed",
+      "passedGroups": 7,
+      "artifact": "model-budget-results.json",
+      "method": "disposable PostgreSQL; synthetic provider transport"
+    }
+  ],
+  "additionalChecks": [
+    {
+      "command": "npx tsc --noEmit --pretty false",
+      "status": "passed",
+      "scope": "whole repository, after final service guards"
+    },
+    {
+      "command": "ESLint all 33 changed source/test files; repeat on final two changed files",
+      "status": "passed",
+      "warnings": 0
+    },
+    {
+      "command": "node --check next.config.mjs",
+      "status": "passed"
+    },
+    {
+      "command": "npm run test:intelligence:v4",
+      "status": "passed",
+      "fixturePlannerPassed": 34,
+      "fixturePlannerTotal": 34
+    },
+    {
+      "command": "node --import tsx scripts/intelligence-tests.ts",
+      "status": "passed"
+    },
+    {
+      "command": "node --import tsx scripts/intelligence-workspace-tests.ts",
+      "status": "passed",
+      "database": "PGlite"
+    },
+    {
+      "command": "Independent read-only authority review plus external PostgreSQL trigger reproduction",
+      "status": "passed",
+      "unresolvedMaterialFindings": 0,
+      "verifiedFixes": [
+        "Changed approval snapshot rejected before browser starts",
+        "V1 head-measurement edit requires exact finding product, variant and evidence linkage"
+      ]
+    }
+  ],
+  "independentBenchmark": {
+    "status": "measured; broad general acceptance not established",
+    "artifact": "benchmark-candidate-4-results.json",
+    "rawArtifact": "benchmark-candidate-4-raw.json",
+    "rawSha256": "f13fdb9d86e333f0f3afea3e0331902c370ccacdf2dcd287207cc6c9821c2d59",
+    "fixtureFreezeSha256": "c45fd0610a990f62a7a73c59e6cc04a2ba4aa799b38fcd12598dbdf3d74d9fe3",
+    "investigatorSourceHashesStillMatch": true,
+    "overall": {
+      "taskCompletion": {
+        "passed": 18,
+        "total": 48,
+        "rate": 0.375
+      },
+      "outcomeAccuracy": {
+        "passed": 19,
+        "total": 48,
+        "rate": 0.3958
+      },
+      "productVariantIdentity": {
+        "passed": 24,
+        "total": 28,
+        "rate": 0.8571
+      },
+      "constraintSatisfaction": {
+        "passed": 6,
+        "total": 11,
+        "rate": 0.5455
+      },
+      "correctAbstentions": {
+        "passed": 3,
+        "total": 18,
+        "rate": 0.1667
+      },
+      "genuineProblemsDetected": {
+        "passed": 6,
+        "total": 14,
+        "rate": 0.4286
+      },
+      "missedProblems": 8,
+      "confirmedFalsePositiveFindings": 0,
+      "unexpectedFindingsRequiringReview": 20,
+      "citationResolution": {
+        "passed": 407,
+        "total": 407,
+        "rate": 1
+      },
+      "citationSourceAccuracy": {
+        "passed": 407,
+        "total": 407,
+        "rate": 1
+      },
+      "claimStructuralSupport": {
+        "passed": 221,
+        "total": 223,
+        "rate": 0.991
+      },
+      "expectedEvidenceCoverage": {
+        "passed": 76,
+        "total": 85,
+        "rate": 0.8941
+      },
+      "browserExecutionFailures": 0,
+      "thrownRuns": 0,
+      "budgetExhaustedRuns": 10,
+      "interactions": {
+        "total": 235,
+        "tasks": 48,
+        "mean": 4.9
+      },
+      "latencyMs": {
+        "total": 26315,
+        "tasks": 48,
+        "mean": 548
+      },
+      "modelUsage": {
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "actualCost": null,
+        "costCurrency": null
+      }
+    },
+    "modelAssisted": "skipped; no approved connection/allocation",
+    "hybrid": "skipped; no approved connection/allocation"
+  },
+  "actualPretrainedModelCalls": 0,
+  "actualShopifyCalls": 0,
+  "actualModelCost": null,
+  "sharedCI": {
+    "scope": "Relevant final published-commit Research integration acceptance",
+    "resultLocation": "Final draft PR checks and delivery message; no self-referential commit identifier stored in this artifact"
+  },
+  "limitations": [
+    "All storefront, product, stock and measurement evidence is synthetic.",
+    "Persistence suites use explicitly labelled investigator/verifier doubles; separate inspector, benchmark and signed-in suites use real Chrome.",
+    "Citation resolution and structural support are not full semantic entailment. Independent claim and unmatched-finding audits are separate artifacts.",
+    "Actual pretrained and real-merchant validation were unavailable and skipped, never successes.",
+    "Local browser/CPU infrastructure cost was not metered."
+  ],
+  "independentClaimAudit": {
+    "status": "measured; unresolved semantic errors remain",
+    "artifact": "benchmark-candidate-4-claim-audit.json",
+    "counts": {
+      "rawRuns": 48,
+      "runsWithCandidateChecks": 43,
+      "candidateOccurrences": 78,
+      "candidateConstraintCheckDenominator": 204,
+      "auditedCandidateConstraintChecks": 204,
+      "reportedStatuses": {
+        "satisfied": 139,
+        "conflict": 8,
+        "failed": 45,
+        "unknown": 11,
+        "unsupported": 1
+      },
+      "auditVerdicts": {
+        "supported": 185,
+        "unsupported": 17,
+        "inconclusive": 2
+      },
+      "auditedSemantics": {
+        "pass": 138,
+        "conflict": 13,
+        "fail": 36,
+        "unknown": 16,
+        "unsupported": 1
+      },
+      "unsupportedOrInconclusiveClaims": 19,
+      "unresolvedClaimsIncludingSupportedUnknowns": 26,
+      "additionalObjectiveCoverageIssues": 13,
+      "checksWithSeparatelyTaggedObjectiveAlignmentIssue": 10
+    },
+    "coverage": "All 204 candidate constraint-check occurrences, separate from full task accuracy and findings."
+  },
+  "independentFindingAudit": {
+    "status": "measured; four unsupported and six inconclusive findings remain",
+    "artifact": "benchmark-candidate-4-semantic-audit.json",
+    "counts": {
+      "totalFindingRecords": 26,
+      "automaticallyMatchedExpectedRecords": 6,
+      "automaticallyMatchedSourceChecksSupported": 6,
+      "unmatchedRecordsReviewed": 20,
+      "supported_secondary_observation": 10,
+      "unsupported_false_positive": 4,
+      "inconclusive": 6,
+      "confirmedUnsupportedFindingRecordsAcrossAll26": 4,
+      "inconclusiveRecordsAcrossAll26": 6,
+      "supportedSecondaryDistinctUnderlyingObservations": 1
+    }
+  }
+}

@@ -1,0 +1,3959 @@
+{
+  "synthetic": true,
+  "realBrowser": "Installed Chrome through Playwright; Browser plugin absent",
+  "results": [
+    {
+      "name": "Explicit destination, network and budget admission",
+      "passed": true
+    },
+    {
+      "name": "Pinned public HTTPS transport prevents a second DNS resolution and bounds response data",
+      "passed": true
+    },
+    {
+      "name": "Independent semantic search, product identity, variant stock and prices",
+      "passed": true
+    },
+    {
+      "name": "Public return information is found through visible navigation",
+      "passed": true
+    },
+    {
+      "name": "Auto-submitting and button-based native GET variants retain canonical identity and exact facts",
+      "passed": true
+    },
+    {
+      "name": "Primary product decisions outrank related-product asides while collection filters remain collections",
+      "passed": true
+    },
+    {
+      "name": "Visible product-information disclosures are opened before declaring the fact missing",
+      "passed": true
+    },
+    {
+      "name": "An untrusted canonical link cannot expand the approved product identity scope",
+      "passed": true
+    },
+    {
+      "name": "No private credentials, cart mutation, cross-origin request or WebSocket escapes",
+      "passed": true
+    },
+    {
+      "name": "Changed HTML at the same canonical URL changes the browser knowledge fingerprint",
+      "passed": true
+    },
+    {
+      "name": "Mobile general review declares tasks and records its bounded observed journey",
+      "passed": true
+    },
+    {
+      "name": "A strict page budget prevents additional document navigation",
+      "passed": true
+    },
+    {
+      "name": "Access controls and redirects are respected without bypass",
+      "passed": true
+    },
+    {
+      "name": "HTTP content failures remain distinguishable from browser transport failures",
+      "passed": true
+    },
+    {
+      "name": "Model-assisted and hybrid replay use distinct real-browser action policies with the same fact guards",
+      "passed": true
+    },
+    {
+      "name": "A positive existence witness terminates before unrelated navigation and variants",
+      "passed": true
+    },
+    {
+      "name": "Missing information for a selected variant cannot borrow another variant's measurement",
+      "passed": true
+    },
+    {
+      "name": "A bounded replay can add a cited model hypothesis while keeping its uncertainty and authority distinct",
+      "passed": true
+    },
+    {
+      "name": "An explicit visible store currency supports an exact dollar price on a later page with its citation",
+      "passed": true
+    },
+    {
+      "name": "A cheapest-first goal drives native price ordering without a numeric price bound",
+      "passed": true
+    },
+    {
+      "name": "Adjustability and measurements retain their explicit subject instead of inventing a closure or item dimensions",
+      "passed": true
+    },
+    {
+      "name": "Checkbox-only GET filtering submits its own form and records actual checked state",
+      "passed": true
+    }
+  ],
+  "witnesses": {
+    "shopping": {
+      "schemaVersion": 2,
+      "id": "37ce8f75-2651-4e7d-9b3c-21705a223843",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:33.146Z"
+        }
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Find an available black ceramic cup under ₹1,500 for travel.",
+        "intent": "find",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "category",
+            "operator": "is",
+            "value": "mug",
+            "hard": true,
+            "sourceText": "Find an available black ceramic cup under ₹1,500 for travel.",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "category"
+          },
+          {
+            "id": "requirement-2",
+            "kind": "colour",
+            "operator": "is",
+            "value": "black",
+            "hard": true,
+            "sourceText": "Find an available black ceramic cup under ₹1,500 for travel.",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "colour"
+          },
+          {
+            "id": "requirement-3",
+            "kind": "availability",
+            "operator": "is",
+            "value": true,
+            "hard": true,
+            "sourceText": "Find an available black ceramic cup under ₹1,500 for travel.",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "availability"
+          },
+          {
+            "id": "requirement-4",
+            "kind": "attribute",
+            "operator": "contains",
+            "value": "ceramic",
+            "hard": true,
+            "sourceText": "Find an available black ceramic cup under ₹1,500 for travel.",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "material"
+          },
+          {
+            "id": "requirement-5",
+            "kind": "price",
+            "operator": "lt",
+            "value": 150000,
+            "hard": true,
+            "sourceText": "Find an available black ceramic cup under ₹1,500 for travel.",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "price",
+            "currency": "INR"
+          },
+          {
+            "id": "requirement-6",
+            "kind": "use",
+            "operator": "contains",
+            "value": "travel",
+            "hard": true,
+            "sourceText": "Find an available black ceramic cup under ₹1,500 for travel.",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "intended_use"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required category (category): is mug; Required colour (colour): is black; Required availability (availability): is true; Required attribute (material): contains ceramic; Required price (price): lt 150000 INR minor units; Required use (intended_use): contains travel",
+          "requirementIds": [
+            "requirement-1",
+            "requirement-2",
+            "requirement-3",
+            "requirement-4",
+            "requirement-5",
+            "requirement-6"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-1f394c6e5f035782e173",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "title": "Objects for daily use",
+            "kind": "home",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "version": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "textbox",
+                "name": "Search objects",
+                "type": "search",
+                "value": "",
+                "disabled": false,
+                "fieldName": "q",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Search",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 25,
+            "status": 200
+          },
+          {
+            "id": "page-131783b05e941329ee28",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+            "title": "Search results",
+            "kind": "search",
+            "text": "Search results\n\nResults for mug\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nStone Travel Cup\n\n₹1,200 · In stock\n\nServing Bowl\n\n₹900 · In stock",
+            "version": "ef2a9adb5db7b6a5b2161a68658479e8953c19009af24cca969b2e6796512d4b",
+            "evidenceIds": [
+              "display-2",
+              "display-3",
+              "display-4"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              },
+              {
+                "id": "link-5",
+                "text": "Stone Travel Cup",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+                "role": "link",
+                "context": "Stone Travel Cup\n\n₹1,200 · In stock"
+              },
+              {
+                "id": "link-6",
+                "text": "Serving Bowl",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/bowl",
+                "role": "link",
+                "context": "Serving Bowl\n\n₹900 · In stock"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "combobox",
+                "name": "Colour",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "All colours",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Black",
+                    "label": "Black",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Sand",
+                    "label": "Sand",
+                    "disabled": false
+                  }
+                ],
+                "value": "Black",
+                "disabled": false,
+                "fieldName": "colour",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "combobox",
+                "name": "Purpose",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "Any purpose",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Dining",
+                    "label": "Dining",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Travel",
+                    "label": "Travel",
+                    "disabled": false
+                  }
+                ],
+                "value": "",
+                "disabled": false,
+                "fieldName": "purpose",
+                "group": ""
+              },
+              {
+                "id": "control-2",
+                "role": "combobox",
+                "name": "Price order",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "Featured",
+                    "disabled": false
+                  },
+                  {
+                    "value": "low",
+                    "label": "Cheapest first",
+                    "disabled": false
+                  },
+                  {
+                    "value": "high",
+                    "label": "Highest price first",
+                    "disabled": false
+                  }
+                ],
+                "value": "low",
+                "disabled": false,
+                "fieldName": "order",
+                "group": ""
+              },
+              {
+                "id": "control-3",
+                "role": "button",
+                "name": "Apply filters",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 25,
+            "status": 200
+          },
+          {
+            "id": "page-21666c3a4e293f1300f8",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects?colour=Black&purpose=&order=low",
+            "title": "Everyday objects",
+            "kind": "collection",
+            "text": "Everyday objects\n\nOur handmade range\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nServing Bowl\n\n₹900 · In stock\n\nStone Travel Cup\n\n₹1,200 · In stock",
+            "version": "8e750a274935220207e4d90dae88823693413a62db0638bc83b3704f3c254b89",
+            "evidenceIds": [
+              "display-5"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              },
+              {
+                "id": "link-5",
+                "text": "Serving Bowl",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/bowl",
+                "role": "link",
+                "context": "Serving Bowl\n\n₹900 · In stock"
+              },
+              {
+                "id": "link-6",
+                "text": "Stone Travel Cup",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+                "role": "link",
+                "context": "Stone Travel Cup\n\n₹1,200 · In stock"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "combobox",
+                "name": "Colour",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "All colours",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Black",
+                    "label": "Black",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Sand",
+                    "label": "Sand",
+                    "disabled": false
+                  }
+                ],
+                "value": "Black",
+                "disabled": false,
+                "fieldName": "colour",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "combobox",
+                "name": "Purpose",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "Any purpose",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Dining",
+                    "label": "Dining",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Travel",
+                    "label": "Travel",
+                    "disabled": false
+                  }
+                ],
+                "value": "",
+                "disabled": false,
+                "fieldName": "purpose",
+                "group": ""
+              },
+              {
+                "id": "control-2",
+                "role": "combobox",
+                "name": "Price order",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "Featured",
+                    "disabled": false
+                  },
+                  {
+                    "value": "low",
+                    "label": "Cheapest first",
+                    "disabled": false
+                  },
+                  {
+                    "value": "high",
+                    "label": "Highest price first",
+                    "disabled": false
+                  }
+                ],
+                "value": "low",
+                "disabled": false,
+                "fieldName": "order",
+                "group": ""
+              },
+              {
+                "id": "control-3",
+                "role": "button",
+                "name": "Apply filters",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 25,
+            "status": 200
+          },
+          {
+            "id": "page-b13d39ca01398ad88614",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "title": "Stone Travel Cup",
+            "kind": "product",
+            "text": "Stone Travel Cup\n\nA reusable ceramic cup for travel.\n\nFinish\nBlack\nSand\n\n₹1,200\n\nIn stock\n\nMeasurement not published for Black.\n\nMaterial\nCeramic\nCapacity\n350 ml\nAdd to cart",
+            "version": "ea1760509dd02018f95ad4b84764e9105d65f6222f3c66daee59d3cef85b4eab",
+            "evidenceIds": [
+              "display-6"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "combobox",
+                "name": "Finish",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "black",
+                    "label": "Black",
+                    "disabled": false
+                  },
+                  {
+                    "value": "sand",
+                    "label": "Sand",
+                    "disabled": false
+                  }
+                ],
+                "value": "black",
+                "disabled": false,
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Add to cart",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 9,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-b13d39ca01398ad88614",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "pageId": "page-b13d39ca01398ad88614",
+            "name": "Stone Travel Cup",
+            "description": "A reusable ceramic cup for travel.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-15e10f9ce901ddb5d095",
+                "label": "Black",
+                "options": {
+                  "finish": "Black"
+                },
+                "price": {
+                  "amountMinor": 120000,
+                  "currency": "INR",
+                  "evidenceIds": [
+                    "display-6"
+                  ]
+                },
+                "availability": "available",
+                "attributes": {
+                  "material": "Ceramic",
+                  "capacity": "350 ml",
+                  "price": "₹1,200",
+                  "finish": "Black",
+                  "description": "A reusable ceramic cup for travel.",
+                  "visible_facts": "A reusable ceramic cup for travel.\n₹1,200\nIn stock\nMeasurement not published for Black.",
+                  "availability": "In stock",
+                  "colour": "Black"
+                },
+                "measurements": [
+                  {
+                    "kind": "capacity",
+                    "min": 350,
+                    "max": 350,
+                    "unit": "ml",
+                    "evidenceIds": [
+                      "display-6"
+                    ]
+                  }
+                ],
+                "evidenceIds": [
+                  "display-6"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-6"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "pageVersion": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "kind": "browser_display",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "observedAt": "2026-12-12T19:35:33.872Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-2",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+            "pageVersion": "ef2a9adb5db7b6a5b2161a68658479e8953c19009af24cca969b2e6796512d4b",
+            "kind": "browser_display",
+            "text": "Search results\n\nResults for mug\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nStone Travel Cup\n\n₹1,200 · In stock\n\nServing Bowl\n\n₹900 · In stock",
+            "observedAt": "2026-12-12T19:35:33.928Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-3",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+            "pageVersion": "ef2a9adb5db7b6a5b2161a68658479e8953c19009af24cca969b2e6796512d4b",
+            "kind": "browser_display",
+            "text": "Search results\n\nResults for mug\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nStone Travel Cup\n\n₹1,200 · In stock\n\nServing Bowl\n\n₹900 · In stock",
+            "observedAt": "2026-12-12T19:35:34.064Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-4",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+            "pageVersion": "ef2a9adb5db7b6a5b2161a68658479e8953c19009af24cca969b2e6796512d4b",
+            "kind": "browser_display",
+            "text": "Search results\n\nResults for mug\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nStone Travel Cup\n\n₹1,200 · In stock\n\nServing Bowl\n\n₹900 · In stock",
+            "observedAt": "2026-12-12T19:35:34.190Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-5",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects?colour=Black&purpose=&order=low",
+            "pageVersion": "8e750a274935220207e4d90dae88823693413a62db0638bc83b3704f3c254b89",
+            "kind": "browser_display",
+            "text": "Everyday objects\n\nOur handmade range\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nServing Bowl\n\n₹900 · In stock\n\nStone Travel Cup\n\n₹1,200 · In stock",
+            "observedAt": "2026-12-12T19:35:34.234Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-6",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "pageVersion": "ea1760509dd02018f95ad4b84764e9105d65f6222f3c66daee59d3cef85b4eab",
+            "kind": "browser_display",
+            "text": "Stone Travel Cup\n\nA reusable ceramic cup for travel.\n\nFinish\nBlack\nSand\n\n₹1,200\n\nIn stock\n\nMeasurement not published for Black.\n\nMaterial\nCeramic\nCapacity\n350 ml\nAdd to cart",
+            "observedAt": "2026-12-12T19:35:34.248Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-b13d39ca01398ad88614",
+            "variantId": "variant-15e10f9ce901ddb5d095"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:33.146Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 713,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Objects for daily use",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 726,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 727,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "search",
+          "target": "Search objects",
+          "reason": "Use the page's public search for the objective terms: mug.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 748,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-5",
+          "action": "observe",
+          "target": "Search results",
+          "reason": "Read the actual public search result and any empty-result message.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+          "depth": 0,
+          "elapsedMs": 782,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-6",
+          "action": "select_option",
+          "target": "Colour",
+          "reason": "Use the visible filter or sorting option that corresponds to an explicit shopper constraint.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+          "depth": 0,
+          "elapsedMs": 914,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-7",
+          "action": "observe",
+          "target": "Search results",
+          "reason": "Read the product results after the visible discovery control changed.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+          "depth": 0,
+          "elapsedMs": 918,
+          "evidenceIds": [
+            "display-3"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-8",
+          "action": "select_option",
+          "target": "Price order",
+          "reason": "Use the visible filter or sorting option that corresponds to an explicit shopper constraint.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+          "depth": 0,
+          "elapsedMs": 1041,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-9",
+          "action": "observe",
+          "target": "Search results",
+          "reason": "Read the product results after the visible discovery control changed.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/search?q=mug",
+          "depth": 0,
+          "elapsedMs": 1044,
+          "evidenceIds": [
+            "display-4"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-10",
+          "action": "click",
+          "target": "Apply filters",
+          "reason": "Apply the visible public GET form so the selected discovery or variant controls actually take effect.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects?colour=Black&purpose=&order=low",
+          "depth": 0,
+          "elapsedMs": 1082,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-11",
+          "action": "observe",
+          "target": "Everyday objects",
+          "reason": "Record the actual result after applying the public discovery form.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects?colour=Black&purpose=&order=low",
+          "depth": 0,
+          "elapsedMs": 1088,
+          "evidenceIds": [
+            "display-5"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-12",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "reason": "Follow the visible “Stone Travel Cup” link to investigate relevant products and shopping conditions.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 1,
+          "elapsedMs": 1097,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-13",
+          "action": "observe",
+          "target": "Stone Travel Cup",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 1,
+          "elapsedMs": 1104,
+          "evidenceIds": [
+            "display-6"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-14",
+          "action": "stop",
+          "target": "catalogue",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 1,
+          "elapsedMs": 1111,
+          "evidenceIds": [
+            "display-6"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+        "candidates": [
+          {
+            "productId": "product-b13d39ca01398ad88614",
+            "variantId": "variant-15e10f9ce901ddb5d095",
+            "name": "Stone Travel Cup · Black",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "Observed product category/name: Stone Travel Cup.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "Selected variant displays Black; Black; Black.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "satisfied",
+                "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              {
+                "requirementId": "requirement-4",
+                "status": "satisfied",
+                "reason": "Visible selected product/variant material wording establishes ceramic.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              {
+                "requirementId": "requirement-5",
+                "status": "satisfied",
+                "reason": "Displayed 120000 INR minor units; limit lt 150000.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              {
+                "requirementId": "requirement-6",
+                "status": "satisfied",
+                "reason": "Visible selected product/variant intended_use wording establishes travel.",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              }
+            ],
+            "qualifies": true
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [
+          "product-b13d39ca01398ad88614"
+        ],
+        "selectedVariantIds": [
+          "variant-15e10f9ce901ddb5d095"
+        ],
+        "evidenceIds": [
+          "display-6"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 35,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 4,
+        "interactions": 6,
+        "elapsedMs": 1159,
+        "navigationDepth": 1,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:33.146Z",
+      "completedAt": "2026-12-12T19:35:34.305Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "catalogue",
+        "variantSelection": "any",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+      }
+    },
+    "returns": {
+      "schemaVersion": 2,
+      "id": "de261e2b-9e24-4452-8973-1614180f2798",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:35.332Z"
+        }
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Can a shopper understand the return conditions before purchasing?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "exists",
+            "value": "returns",
+            "hard": true,
+            "sourceText": "Can a shopper understand the return conditions before purchasing?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "returns"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required information (returns): exists returns",
+          "requirementIds": [
+            "requirement-1"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-1f394c6e5f035782e173",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "title": "Objects for daily use",
+            "kind": "home",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "version": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "textbox",
+                "name": "Search objects",
+                "type": "search",
+                "value": "",
+                "disabled": false,
+                "fieldName": "q",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Search",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 16,
+            "status": 200
+          },
+          {
+            "id": "page-5bf4fb384947b33e6c27",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "kind": "policy",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "version": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "evidenceIds": [
+              "display-2"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [],
+            "viewportIssues": [],
+            "loadMs": 9,
+            "status": 200
+          }
+        ],
+        "products": [],
+        "policies": [
+          {
+            "id": "policy-5bf4fb384947b33e6c27",
+            "kind": "returns",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "pageVersion": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "kind": "browser_display",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "observedAt": "2026-12-12T19:35:35.701Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-2",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "pageVersion": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "kind": "browser_display",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "observedAt": "2026-12-12T19:35:35.716Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:35.332Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 357,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Objects for daily use",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 369,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 369,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "reason": "Follow the visible “Returns” link to investigate the requested purchasing information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 380,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-5",
+          "action": "observe",
+          "target": "Returns and refunds",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 384,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-6",
+          "action": "stop",
+          "target": "page",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 385,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The public-information question was answered. Public returns information was located: Unused items only",
+        "candidates": [],
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Public returns information was located: Unused items only",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 35,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 2,
+        "interactions": 2,
+        "elapsedMs": 427,
+        "navigationDepth": 1,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:35.332Z",
+      "completedAt": "2026-12-12T19:35:35.759Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "page",
+        "variantSelection": "selected",
+        "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary."
+      }
+    },
+    "changed": {
+      "schemaVersion": 2,
+      "id": "123e0243-4cc3-443c-9d8d-9dcc0b38bad2",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:40.397Z"
+        }
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Inspect this product's material.",
+        "intent": "assess",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "exists",
+            "value": "material",
+            "hard": true,
+            "sourceText": "Inspect this product's material.",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "material"
+          }
+        ],
+        "ambiguities": [
+          "Use the selected product page as context; if multiple products are present, the exact intended product remains uncertain."
+        ],
+        "successCondition": {
+          "description": "Required information (material): exists material",
+          "requirementIds": [
+            "requirement-1"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-b13d39ca01398ad88614",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "title": "Stone Travel Cup — revised",
+            "kind": "product",
+            "text": "Stone Travel Cup — revised\n\nA reusable ceramic cup for travel.\n\nFinish\nBlack\nSand\n\n₹1,200\n\nIn stock\n\nMeasurement not published for Black.\n\nMaterial\nCeramic\nCapacity\n350 ml\nAdd to cart",
+            "version": "69b69160fce22254af516860e12d1a2f7d01576453d901f560f4cae40794ac2f",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "combobox",
+                "name": "Finish",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "black",
+                    "label": "Black",
+                    "disabled": false
+                  },
+                  {
+                    "value": "sand",
+                    "label": "Sand",
+                    "disabled": false
+                  }
+                ],
+                "value": "black",
+                "disabled": false,
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Add to cart",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 14,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-b13d39ca01398ad88614",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "pageId": "page-b13d39ca01398ad88614",
+            "name": "Stone Travel Cup — revised",
+            "description": "A reusable ceramic cup for travel.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-15e10f9ce901ddb5d095",
+                "label": "Black",
+                "options": {
+                  "finish": "Black"
+                },
+                "price": {
+                  "amountMinor": 120000,
+                  "currency": "INR",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                "availability": "available",
+                "attributes": {
+                  "material": "Ceramic",
+                  "capacity": "350 ml",
+                  "price": "₹1,200",
+                  "finish": "Black",
+                  "description": "A reusable ceramic cup for travel.",
+                  "visible_facts": "A reusable ceramic cup for travel.\n₹1,200\nIn stock\nMeasurement not published for Black.",
+                  "availability": "In stock",
+                  "colour": "Black"
+                },
+                "measurements": [
+                  {
+                    "kind": "capacity",
+                    "min": 350,
+                    "max": 350,
+                    "unit": "ml",
+                    "evidenceIds": [
+                      "display-1"
+                    ]
+                  }
+                ],
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "pageVersion": "69b69160fce22254af516860e12d1a2f7d01576453d901f560f4cae40794ac2f",
+            "kind": "browser_display",
+            "text": "Stone Travel Cup — revised\n\nA reusable ceramic cup for travel.\n\nFinish\nBlack\nSand\n\n₹1,200\n\nIn stock\n\nMeasurement not published for Black.\n\nMaterial\nCeramic\nCapacity\n350 ml\nAdd to cart",
+            "observedAt": "2026-12-12T19:35:40.736Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-b13d39ca01398ad88614",
+            "variantId": "variant-15e10f9ce901ddb5d095"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:40.397Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 0,
+          "elapsedMs": 318,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Stone Travel Cup — revised",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 0,
+          "elapsedMs": 339,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 0,
+          "elapsedMs": 339,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "selected_product",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 0,
+          "elapsedMs": 339,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+        "candidates": [
+          {
+            "productId": "product-b13d39ca01398ad88614",
+            "variantId": "variant-15e10f9ce901ddb5d095",
+            "name": "Stone Travel Cup — revised · Black",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "Visible material: Ceramic.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "qualifies": true
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [
+          "product-b13d39ca01398ad88614"
+        ],
+        "selectedVariantIds": [
+          "variant-15e10f9ce901ddb5d095"
+        ],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 35,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 389,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:40.397Z",
+      "completedAt": "2026-12-12T19:35:40.786Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      }
+    },
+    "review": {
+      "schemaVersion": 2,
+      "id": "c4ff1f21-6175-4a7f-99c0-a70a364bd5bf",
+      "mode": "review",
+      "approach": "deterministic",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:40.786Z"
+        }
+      },
+      "viewport": "mobile",
+      "objective": {
+        "text": "Can a shopper understand the return conditions before purchasing?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "exists",
+            "value": "returns",
+            "hard": true,
+            "sourceText": "Can a shopper understand the return conditions before purchasing?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "returns"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required information (returns): exists returns",
+          "requirementIds": [
+            "requirement-1"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "objectives": [
+        {
+          "text": "Can a shopper understand the return conditions before purchasing?",
+          "intent": "information",
+          "requirements": [
+            {
+              "id": "requirement-1",
+              "kind": "information",
+              "operator": "exists",
+              "value": "returns",
+              "hard": true,
+              "sourceText": "Can a shopper understand the return conditions before purchasing?",
+              "evidenceRequired": [
+                "browser-visible evidence"
+              ],
+              "key": "returns"
+            }
+          ],
+          "ambiguities": [],
+          "successCondition": {
+            "description": "Required information (returns): exists returns",
+            "requirementIds": [
+              "requirement-1"
+            ]
+          },
+          "interpretation": {
+            "source": "deterministic",
+            "provider": "local-rules-v2",
+            "notes": [
+              "Success requirements are declared before browser actions.",
+              "Publicly displayed claims remain distinct from authorized internal product truth."
+            ]
+          }
+        },
+        {
+          "text": "Can a shopper navigate from the starting page to a product and its specifications?",
+          "intent": "information",
+          "requirements": [
+            {
+              "id": "requirement-1",
+              "kind": "navigation",
+              "operator": "exists",
+              "value": "working relevant navigation",
+              "hard": true,
+              "sourceText": "Can a shopper navigate from the starting page to a product and its specifications?",
+              "evidenceRequired": [
+                "browser-visible evidence"
+              ],
+              "key": "navigation"
+            }
+          ],
+          "ambiguities": [],
+          "successCondition": {
+            "description": "Required navigation (navigation): exists working relevant navigation",
+            "requirementIds": [
+              "requirement-1"
+            ]
+          },
+          "interpretation": {
+            "source": "deterministic",
+            "provider": "local-rules-v2",
+            "notes": [
+              "Success requirements are declared before browser actions.",
+              "Publicly displayed claims remain distinct from authorized internal product truth."
+            ]
+          }
+        }
+      ],
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-1f394c6e5f035782e173",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "title": "Objects for daily use",
+            "kind": "home",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "version": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "textbox",
+                "name": "Search objects",
+                "type": "search",
+                "value": "",
+                "disabled": false,
+                "fieldName": "q",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Search",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 13,
+            "status": 200
+          },
+          {
+            "id": "page-5bf4fb384947b33e6c27",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "kind": "policy",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "version": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "evidenceIds": [
+              "display-2"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [],
+            "viewportIssues": [],
+            "loadMs": 9,
+            "status": 200
+          },
+          {
+            "id": "page-d080db25a52518e9a8a4",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+            "title": "Everyday objects",
+            "kind": "collection",
+            "text": "Everyday objects\n\nOur handmade range\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nStone Travel Cup\n\n₹1,200 · In stock\n\nServing Bowl\n\n₹900 · In stock",
+            "version": "f13f0d5fa77af0c652c1dd4ecebcc7f92bd9836ba503ad1cd22e4d92850431cb",
+            "evidenceIds": [
+              "display-3"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              },
+              {
+                "id": "link-5",
+                "text": "Stone Travel Cup",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+                "role": "link",
+                "context": "Stone Travel Cup\n\n₹1,200 · In stock"
+              },
+              {
+                "id": "link-6",
+                "text": "Serving Bowl",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/bowl",
+                "role": "link",
+                "context": "Serving Bowl\n\n₹900 · In stock"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "combobox",
+                "name": "Colour",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "All colours",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Black",
+                    "label": "Black",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Sand",
+                    "label": "Sand",
+                    "disabled": false
+                  }
+                ],
+                "value": "",
+                "disabled": false,
+                "fieldName": "colour",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "combobox",
+                "name": "Purpose",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "Any purpose",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Dining",
+                    "label": "Dining",
+                    "disabled": false
+                  },
+                  {
+                    "value": "Travel",
+                    "label": "Travel",
+                    "disabled": false
+                  }
+                ],
+                "value": "",
+                "disabled": false,
+                "fieldName": "purpose",
+                "group": ""
+              },
+              {
+                "id": "control-2",
+                "role": "combobox",
+                "name": "Price order",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "",
+                    "label": "Featured",
+                    "disabled": false
+                  },
+                  {
+                    "value": "low",
+                    "label": "Cheapest first",
+                    "disabled": false
+                  },
+                  {
+                    "value": "high",
+                    "label": "Highest price first",
+                    "disabled": false
+                  }
+                ],
+                "value": "",
+                "disabled": false,
+                "fieldName": "order",
+                "group": ""
+              },
+              {
+                "id": "control-3",
+                "role": "button",
+                "name": "Apply filters",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 8,
+            "status": 200
+          },
+          {
+            "id": "page-b13d39ca01398ad88614",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "title": "Stone Travel Cup — revised",
+            "kind": "product",
+            "text": "Stone Travel Cup — revised\n\nA reusable ceramic cup for travel.\n\nFinish\nBlack\nSand\n\n₹1,200\n\nIn stock\n\nMeasurement not published for Black.\n\nMaterial\nCeramic\nCapacity\n350 ml\nAdd to cart",
+            "version": "69b69160fce22254af516860e12d1a2f7d01576453d901f560f4cae40794ac2f",
+            "evidenceIds": [
+              "display-4"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "combobox",
+                "name": "Finish",
+                "type": "select-one",
+                "options": [
+                  {
+                    "value": "black",
+                    "label": "Black",
+                    "disabled": false
+                  },
+                  {
+                    "value": "sand",
+                    "label": "Sand",
+                    "disabled": false
+                  }
+                ],
+                "value": "black",
+                "disabled": false,
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Add to cart",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 8,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-b13d39ca01398ad88614",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "pageId": "page-b13d39ca01398ad88614",
+            "name": "Stone Travel Cup — revised",
+            "description": "A reusable ceramic cup for travel.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-15e10f9ce901ddb5d095",
+                "label": "Black",
+                "options": {
+                  "finish": "Black"
+                },
+                "price": {
+                  "amountMinor": 120000,
+                  "currency": "INR",
+                  "evidenceIds": [
+                    "display-4"
+                  ]
+                },
+                "availability": "available",
+                "attributes": {
+                  "material": "Ceramic",
+                  "capacity": "350 ml",
+                  "price": "₹1,200",
+                  "finish": "Black",
+                  "description": "A reusable ceramic cup for travel.",
+                  "visible_facts": "A reusable ceramic cup for travel.\n₹1,200\nIn stock\nMeasurement not published for Black.",
+                  "availability": "In stock",
+                  "colour": "Black"
+                },
+                "measurements": [
+                  {
+                    "kind": "capacity",
+                    "min": 350,
+                    "max": 350,
+                    "unit": "ml",
+                    "evidenceIds": [
+                      "display-4"
+                    ]
+                  }
+                ],
+                "evidenceIds": [
+                  "display-4"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-4"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [
+          {
+            "id": "policy-5bf4fb384947b33e6c27",
+            "kind": "returns",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "pageVersion": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "kind": "browser_display",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "observedAt": "2026-12-12T19:35:41.155Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-2",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "pageVersion": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "kind": "browser_display",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "observedAt": "2026-12-12T19:35:41.168Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-3",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+            "pageVersion": "f13f0d5fa77af0c652c1dd4ecebcc7f92bd9836ba503ad1cd22e4d92850431cb",
+            "kind": "browser_display",
+            "text": "Everyday objects\n\nOur handmade range\n\nColour\nAll colours\nBlack\nSand\nPurpose\nAny purpose\nDining\nTravel\nPrice order\nFeatured\nCheapest first\nHighest price first\nApply filters\nStone Travel Cup\n\n₹1,200 · In stock\n\nServing Bowl\n\n₹900 · In stock",
+            "observedAt": "2026-12-12T19:35:41.184Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-4",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+            "pageVersion": "69b69160fce22254af516860e12d1a2f7d01576453d901f560f4cae40794ac2f",
+            "kind": "browser_display",
+            "text": "Stone Travel Cup — revised\n\nA reusable ceramic cup for travel.\n\nFinish\nBlack\nSand\n\n₹1,200\n\nIn stock\n\nMeasurement not published for Black.\n\nMaterial\nCeramic\nCapacity\n350 ml\nAdd to cart",
+            "observedAt": "2026-12-12T19:35:41.197Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-b13d39ca01398ad88614",
+            "variantId": "variant-15e10f9ce901ddb5d095"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:40.786Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 358,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Objects for daily use",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 369,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Review plan",
+          "reason": "Declare the bounded shopper tasks selected from the observed page structure before following further links.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 370,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded",
+          "detail": "Can a shopper understand the return conditions before purchasing? — Return conditions were not observed in the bounded starting-page inspection; test whether relevant navigation exposes them.\nCan a shopper navigate from the starting page to a product and its specifications? — Relevant page links can be tested without assuming a product category or commercial problem."
+        },
+        {
+          "id": "step-4",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "A bounded set of explicitly declared tasks covers the observed area; this is not an exhaustive store audit.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 370,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-5",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "reason": "Follow the visible “Returns” link to investigate the requested purchasing information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 379,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-6",
+          "action": "observe",
+          "target": "Returns and refunds",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 382,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-7",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+          "reason": "Follow the visible “Browse objects” link to check the next declared task: Can a shopper navigate from the starting page to a product and its specifications?",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+          "depth": 1,
+          "elapsedMs": 390,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-8",
+          "action": "observe",
+          "target": "Everyday objects",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+          "depth": 1,
+          "elapsedMs": 398,
+          "evidenceIds": [
+            "display-3"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-9",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "reason": "Follow the visible “Stone Travel Cup” link to investigate the requested purchasing information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 2,
+          "elapsedMs": 406,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-10",
+          "action": "observe",
+          "target": "Stone Travel Cup — revised",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 2,
+          "elapsedMs": 411,
+          "evidenceIds": [
+            "display-4"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-11",
+          "action": "stop",
+          "target": "review",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects/travel-cup",
+          "depth": 2,
+          "elapsedMs": 411,
+          "evidenceIds": [
+            "display-2",
+            "display-1",
+            "display-3",
+            "display-4"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The public-information question was answered. Public returns information was located: Unused items only",
+        "candidates": [],
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Public returns information was located: Unused items only",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [
+        {
+          "objective": "Can a shopper understand the return conditions before purchasing?",
+          "reason": "Return conditions were not observed in the bounded starting-page inspection; test whether relevant navigation exposes them."
+        },
+        {
+          "objective": "Can a shopper navigate from the starting page to a product and its specifications?",
+          "reason": "Relevant page links can be tested without assuming a product category or commercial problem."
+        }
+      ],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 35,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 4,
+        "interactions": 4,
+        "elapsedMs": 450,
+        "navigationDepth": 2,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:40.786Z",
+      "completedAt": "2026-12-12T19:35:41.236Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "review",
+        "variantSelection": "any",
+        "reason": "A bounded set of explicitly declared tasks covers the observed area; this is not an exhaustive store audit."
+      }
+    },
+    "broken": {
+      "schemaVersion": 2,
+      "id": "a920a726-7fbd-46bd-986b-8e1523a365d0",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:42.410Z"
+        }
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Find a cup",
+        "intent": "find",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "category",
+            "operator": "is",
+            "value": "mug",
+            "hard": true,
+            "sourceText": "Find a cup",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "category"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required category (category): is mug",
+          "requirementIds": [
+            "requirement-1"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-f22160382b3831132f4c",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+            "title": "Page unavailable",
+            "kind": "home",
+            "text": "Page unavailable\n\nThis public page does not exist.",
+            "version": "8ecb5b1977726252cfca8d07943eeba414202816aca824889c300f9aa74f46b5",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [],
+            "viewportIssues": [],
+            "loadMs": 13,
+            "status": 404
+          }
+        ],
+        "products": [],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+            "pageVersion": "8ecb5b1977726252cfca8d07943eeba414202816aca824889c300f9aa74f46b5",
+            "kind": "browser_display",
+            "text": "Page unavailable\n\nThis public page does not exist.",
+            "observedAt": "2026-12-12T19:35:42.712Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:42.410Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+          "depth": 0,
+          "elapsedMs": 293,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Page unavailable",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+          "depth": 0,
+          "elapsedMs": 302,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+          "reason": "The linked page returned an HTTP error rather than a working shopping page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+          "depth": 0,
+          "elapsedMs": 302,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "blocked",
+          "detail": "HTTP 404"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "observed area",
+          "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+          "depth": 0,
+          "elapsedMs": 302,
+          "evidenceIds": [],
+          "outcome": "blocked"
+        }
+      ],
+      "evaluation": {
+        "outcome": "evidence_unavailable",
+        "summary": "Required product or policy information was not established by the observed public pages.",
+        "candidates": [],
+        "checks": [],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+        ]
+      },
+      "findings": [
+        {
+          "id": "finding-unavailable-page-http-127-0-0-1-63011-storefront-lab-spec-shop-broken",
+          "category": "broken_navigation",
+          "classification": "inconclusive",
+          "title": "The selected public page returned unavailable content",
+          "rootCauseKey": "unavailable-page:http://127.0.0.1:63011/storefront-lab/spec-shop/broken",
+          "pageUrls": [
+            "http://127.0.0.1:63011/storefront-lab/spec-shop/broken"
+          ],
+          "productIds": [],
+          "variantIds": [],
+          "objective": "Find a cup",
+          "observedBehavior": "The approved selected page returned HTTP 404; browser transport completed, but the shopping content was unavailable.",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "internalEvidenceIds": [],
+          "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+          "alternativeExplanations": [
+            "The service may be temporarily unavailable.",
+            "The approved URL or test environment may be outdated; no customer-facing cause is established."
+          ],
+          "observationConfidence": "high",
+          "explanationConfidence": "low",
+          "potentialMerchantImpact": {
+            "status": "unmeasured",
+            "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+          },
+          "recommendation": "Retry the same authorized page and compare with a manual public visit before diagnosing or changing storefront content.",
+          "feasibility": "implementation_required",
+          "missingInformation": [],
+          "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+          "priority": {
+            "level": "low",
+            "reasons": [
+              "Unavailable content prevents an evidence-backed shopping assessment.",
+              "The observation does not establish a persistent functional defect or commercial effect.",
+              "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+            ],
+            "observedSeverity": "informational",
+            "measuredFrequency": null,
+            "demandEvidence": null,
+            "effort": "unknown",
+            "reversible": true,
+            "adverseEffects": [
+              "Changing a page based only on a transient response may create an unnecessary regression."
+            ]
+          }
+        }
+      ],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 35,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 349,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:42.410Z",
+      "completedAt": "2026-12-12T19:35:42.759Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true
+    },
+    "modelAssistedReplay": {
+      "schemaVersion": 2,
+      "id": "ae9c55dc-7f9d-4965-ace7-0b4cce44335b",
+      "mode": "directed",
+      "approach": "model_assisted",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:43.115Z"
+        }
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Can a shopper understand the return conditions before purchasing?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "exists",
+            "value": "returns",
+            "hard": true,
+            "sourceText": "Can a shopper understand the return conditions before purchasing?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "returns"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required information (returns): exists returns",
+          "requirementIds": [
+            "requirement-1"
+          ]
+        },
+        "interpretation": {
+          "source": "synthetic_replay",
+          "provider": "explicit-browser-action-replay",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-1f394c6e5f035782e173",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "title": "Objects for daily use",
+            "kind": "home",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "version": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "textbox",
+                "name": "Search objects",
+                "type": "search",
+                "value": "",
+                "disabled": false,
+                "fieldName": "q",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Search",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 14,
+            "status": 200
+          },
+          {
+            "id": "page-63dc90e829f5ea43bf33",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+            "title": "Refund guide",
+            "kind": "policy",
+            "text": "Refund guide\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "version": "ce152d1ae39cd9b226e17726b613e63b3389e72fd21ad404eecb6ee59975262d",
+            "evidenceIds": [
+              "display-2"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [],
+            "viewportIssues": [],
+            "loadMs": 10,
+            "status": 200
+          }
+        ],
+        "products": [],
+        "policies": [
+          {
+            "id": "policy-63dc90e829f5ea43bf33",
+            "kind": "returns",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+            "title": "Refund guide",
+            "text": "Refund guide\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "pageVersion": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "kind": "browser_display",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "observedAt": "2026-12-12T19:35:43.420Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-2",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+            "pageVersion": "ce152d1ae39cd9b226e17726b613e63b3389e72fd21ad404eecb6ee59975262d",
+            "kind": "browser_display",
+            "text": "Refund guide\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "observedAt": "2026-12-12T19:35:43.433Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:43.115Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 291,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Objects for daily use",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 305,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 305,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+          "reason": "Validated model action suggestion: Inspect this visible approved refund guide for the requested purchasing conditions.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+          "depth": 1,
+          "elapsedMs": 315,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-5",
+          "action": "observe",
+          "target": "Refund guide",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+          "depth": 1,
+          "elapsedMs": 318,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-6",
+          "action": "stop",
+          "target": "page",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+          "depth": 1,
+          "elapsedMs": 319,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The public-information question was answered. Public returns information was located: Refund guide / Unused items only",
+        "candidates": [],
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Public returns information was located: Refund guide / Unused items only",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 3,
+        "maxInteractions": 20,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 3,
+        "maxModelTokens": 16000
+      },
+      "usage": {
+        "pages": 2,
+        "interactions": 2,
+        "elapsedMs": 361,
+        "navigationDepth": 1,
+        "model": {
+          "source": "synthetic_replay",
+          "provider": "explicit-browser-action-replay",
+          "modelCalls": 0,
+          "replayCalls": 3,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification",
+            "objective synthetic replay received",
+            "validated model requirements materially selected as investigation objective",
+            "action synthetic replay received",
+            "validated candidate selection influenced next browser action",
+            "diagnosis synthetic replay received"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:43.115Z",
+      "completedAt": "2026-12-12T19:35:43.476Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "page",
+        "variantSelection": "selected",
+        "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary."
+      }
+    },
+    "hybridReplay": {
+      "schemaVersion": 2,
+      "id": "d82e7161-dc04-47d1-b5ce-ae8f47a0c976",
+      "mode": "directed",
+      "approach": "hybrid",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:43.476Z"
+        }
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Can a shopper understand the return conditions before purchasing?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "exists",
+            "value": "returns",
+            "hard": true,
+            "sourceText": "Can a shopper understand the return conditions before purchasing?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "returns"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required information (returns): exists returns",
+          "requirementIds": [
+            "requirement-1"
+          ]
+        },
+        "interpretation": {
+          "source": "synthetic_replay",
+          "provider": "explicit-browser-action-replay",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-1f394c6e5f035782e173",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "title": "Objects for daily use",
+            "kind": "home",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "version": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "textbox",
+                "name": "Search objects",
+                "type": "search",
+                "value": "",
+                "disabled": false,
+                "fieldName": "q",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Search",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 11,
+            "status": 200
+          },
+          {
+            "id": "page-5bf4fb384947b33e6c27",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "kind": "policy",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "version": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "evidenceIds": [
+              "display-2"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [],
+            "viewportIssues": [],
+            "loadMs": 8,
+            "status": 200
+          }
+        ],
+        "products": [],
+        "policies": [
+          {
+            "id": "policy-5bf4fb384947b33e6c27",
+            "kind": "returns",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "pageVersion": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "kind": "browser_display",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "observedAt": "2026-12-12T19:35:43.800Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-2",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "pageVersion": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "kind": "browser_display",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "observedAt": "2026-12-12T19:35:43.812Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:43.476Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 314,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Objects for daily use",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 324,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 324,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "reason": "Follow the visible “Returns” link to investigate the requested purchasing information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 332,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-5",
+          "action": "observe",
+          "target": "Returns and refunds",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 336,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-6",
+          "action": "stop",
+          "target": "page",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 336,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The public-information question was answered. Public returns information was located: Unused items only",
+        "candidates": [],
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Public returns information was located: Unused items only",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 3,
+        "maxInteractions": 20,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 3,
+        "maxModelTokens": 16000
+      },
+      "usage": {
+        "pages": 2,
+        "interactions": 2,
+        "elapsedMs": 375,
+        "navigationDepth": 1,
+        "model": {
+          "source": "synthetic_replay",
+          "provider": "explicit-browser-action-replay",
+          "modelCalls": 0,
+          "replayCalls": 2,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification",
+            "objective synthetic replay received",
+            "validated model requirements materially selected as investigation objective",
+            "hybrid deterministic navigation used for an unambiguous candidate ranking",
+            "diagnosis synthetic replay received"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:43.476Z",
+      "completedAt": "2026-12-12T19:35:43.851Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "page",
+        "variantSelection": "selected",
+        "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary."
+      }
+    },
+    "qualitativeReplay": {
+      "schemaVersion": 2,
+      "id": "9fb2510e-5b23-4a6c-9e2e-8af4407c8794",
+      "mode": "directed",
+      "approach": "model_assisted",
+      "target": {
+        "id": "semantic-test",
+        "name": "Independent ceramic shop",
+        "origin": "http://127.0.0.1:63011",
+        "startUrl": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/spec-shop/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "test-server-owned-grant",
+          "expiresAt": "2026-12-12T20:35:44.602Z"
+        }
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Can a shopper understand the return conditions before purchasing?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "exists",
+            "value": "returns",
+            "hard": true,
+            "sourceText": "Can a shopper understand the return conditions before purchasing?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "returns"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required information (returns): exists returns",
+          "requirementIds": [
+            "requirement-1"
+          ]
+        },
+        "interpretation": {
+          "source": "synthetic_replay",
+          "provider": "explicit-qualitative-hypothesis-replay",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "semantic-test",
+        "pages": [
+          {
+            "id": "page-1f394c6e5f035782e173",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "title": "Objects for daily use",
+            "kind": "home",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "version": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "textbox",
+                "name": "Search objects",
+                "type": "search",
+                "value": "",
+                "disabled": false,
+                "fieldName": "q",
+                "group": ""
+              },
+              {
+                "id": "control-1",
+                "role": "button",
+                "name": "Search",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 10,
+            "status": 200
+          },
+          {
+            "id": "page-5bf4fb384947b33e6c27",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "kind": "policy",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "version": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "evidenceIds": [
+              "display-2"
+            ],
+            "links": [
+              {
+                "id": "link-0",
+                "text": "Home",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+                "role": "link",
+                "context": "Home"
+              },
+              {
+                "id": "link-1",
+                "text": "Browse objects",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/objects",
+                "role": "link",
+                "context": "Browse objects"
+              },
+              {
+                "id": "link-2",
+                "text": "Returns",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+                "role": "link",
+                "context": "Returns"
+              },
+              {
+                "id": "link-3",
+                "text": "Refund guide",
+                "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/refund-guide",
+                "role": "link",
+                "context": "Refund guide"
+              }
+            ],
+            "controls": [],
+            "viewportIssues": [],
+            "loadMs": 9,
+            "status": 200
+          }
+        ],
+        "products": [],
+        "policies": [
+          {
+            "id": "policy-5bf4fb384947b33e6c27",
+            "kind": "returns",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "title": "Returns and refunds",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+            "pageVersion": "2426199e71e0c41766c857446445ef86913374fafbaf1bd2f904d175388a7dc4",
+            "kind": "browser_display",
+            "text": "Objects for daily use\nSearch objects\nSearch\n\nIndependent shop and public product pages.",
+            "observedAt": "2026-12-12T19:35:44.912Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          },
+          {
+            "id": "display-2",
+            "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+            "pageVersion": "9871844e1c8b5632cd000e68293e02523b10adff79369fc58ff53da183c8acd2",
+            "kind": "browser_display",
+            "text": "Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buyer.",
+            "observedAt": "2026-12-12T19:35:44.924Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+          }
+        ],
+        "inspectedAt": "2026-12-12T19:35:44.602Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 299,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Objects for daily use",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 310,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/",
+          "depth": 0,
+          "elapsedMs": 310,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "follow_link",
+          "target": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "reason": "Validated model action suggestion: Open the relevant approved public conditions page.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 319,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-5",
+          "action": "observe",
+          "target": "Returns and refunds",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 322,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-6",
+          "action": "stop",
+          "target": "page",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:63011/storefront-lab/spec-shop/returns",
+          "depth": 1,
+          "elapsedMs": 322,
+          "evidenceIds": [
+            "display-2"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The public-information question was answered. Public returns information was located: Unused items only",
+        "candidates": [],
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Public returns information was located: Unused items only",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [
+        {
+          "id": "model-interpretation-1-display-2",
+          "category": "difficult_discovery",
+          "classification": "potential_improvement",
+          "title": "Consider clearer policy grouping",
+          "pageUrls": [
+            "http://127.0.0.1:63011/storefront-lab/spec-shop/returns"
+          ],
+          "productIds": [],
+          "variantIds": [],
+          "objective": "Can a shopper understand the return conditions before purchasing?",
+          "observedBehavior": "Model interpretation requiring merchant review: The public condition wording could be grouped to make scanning easier.\nExact supporting quotations: “Returns and refunds\n\nReturns accepted within 14 days of delivery. Unused items only. Return shipping is paid by the buye”",
+          "evidenceIds": [
+            "display-2"
+          ],
+          "internalEvidenceIds": [],
+          "whyItMayMatter": "The cited wording may warrant a bounded follow-up shopping test; this interpretation has not established actual customer difficulty.",
+          "alternativeExplanations": [
+            "The wording difference may be intentional or appropriate to different shoppers.",
+            "An unvisited page or merchant explanation may resolve the issue."
+          ],
+          "observationConfidence": "high",
+          "explanationConfidence": "low",
+          "potentialMerchantImpact": {
+            "status": "unmeasured",
+            "description": "The commercial hypothesis requires authorized behavioral evidence and a baseline/comparison; no causal or financial effect is established."
+          },
+          "recommendation": "Ask the merchant to test a clearer grouping of the cited public conditions.",
+          "feasibility": "implementation_required",
+          "missingInformation": [
+            "Merchant validation of the interpretation and any intended wording differences.",
+            "Observed customer behavior before a commercial claim."
+          ],
+          "verification": "Repeat the predeclared task with the cited pages and compare an explicitly approved change against its original; retain adverse-effect checks.",
+          "priority": {
+            "level": "low",
+            "reasons": [
+              "This is a model interpretation supported by exact existing quotes, not a confirmed defect.",
+              "Measured customer frequency, demand and commercial impact are unavailable.",
+              "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+            ],
+            "observedSeverity": "informational",
+            "measuredFrequency": null,
+            "demandEvidence": null,
+            "effort": "unknown",
+            "reversible": true,
+            "adverseEffects": [
+              "A suggested simplification may remove intentional product distinctions; merchant review is required."
+            ]
+          },
+          "rootCauseKey": "model:interpretation:display-2:page-5bf4fb384947b33e6c27",
+          "wordingSource": {
+            "source": "synthetic_replay",
+            "provider": "explicit-qualitative-hypothesis-replay",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        }
+      ],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 5,
+        "maxInteractions": 20,
+        "maxRuntimeMs": 25000,
+        "maxModelCalls": 4,
+        "maxModelTokens": 16000
+      },
+      "usage": {
+        "pages": 2,
+        "interactions": 2,
+        "elapsedMs": 362,
+        "navigationDepth": 1,
+        "model": {
+          "source": "synthetic_replay",
+          "provider": "explicit-qualitative-hypothesis-replay",
+          "modelCalls": 0,
+          "replayCalls": 3,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification",
+            "objective synthetic replay received",
+            "validated model requirements materially selected as investigation objective",
+            "action synthetic replay received",
+            "validated candidate selection influenced next browser action",
+            "diagnosis synthetic replay received",
+            "validated qualitative model interpretation/comparison/hypothesis added to merchant review findings"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T19:35:44.602Z",
+      "completedAt": "2026-12-12T19:35:44.964Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Some page requests were refused by the read-only destination policy; no private session or credentials were supplied.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "page",
+        "variantSelection": "selected",
+        "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary."
+      }
+    }
+  },
+  "credentialRequests": 0,
+  "mutationRequests": 0,
+  "privateRequests": 0,
+  "externalRequests": 0
+}

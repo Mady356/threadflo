@@ -1,0 +1,182 @@
+[
+  {
+    "id": "K01",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/collections/all",
+    "objective": "Find an in-stock saucepan for less than thirty pounds."
+  },
+  {
+    "id": "K02",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/products/pebble-saucepan",
+    "objective": "Assess only the currently selected Pebble Saucepan option: can I buy it in stock for under GBP 30?"
+  },
+  {
+    "id": "K03",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/collections/all",
+    "objective": "I need a red dish for baking vegetables in the oven, below GBP 50 and in stock."
+  },
+  {
+    "id": "K04",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/collections/all",
+    "objective": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock."
+  },
+  {
+    "id": "K05",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/collections/all",
+    "objective": "Compare the price of the Pebble Saucepan 1 litre and Reed Steamer 24 cm. Which costs less?"
+  },
+  {
+    "id": "K06",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/products/cove-casserole",
+    "objective": "Is the Cove Casserole definitely safe in an oven at 220 \u00b0C? Resolve the published temperature limits before saying yes."
+  },
+  {
+    "id": "K07",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/collections/all",
+    "objective": "Are all four cookware products explicitly dishwasher safe? Check the complete catalogue rather than just one example."
+  },
+  {
+    "id": "K08",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/products/pebble-saucepan",
+    "objective": "Find the 1 litre Pebble Saucepan option with diameter no greater than 15 cm and available to buy."
+  },
+  {
+    "id": "K09",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/products/reed-steamer",
+    "objective": "What is the Reed Steamer warranty duration? Give a duration only if the storefront states one."
+  },
+  {
+    "id": "K10",
+    "store": "kiln-kettle",
+    "startPath": "/storefront-lab/kiln-kettle/collections/all",
+    "objective": "Find any in-stock cookware priced below GBP 20."
+  },
+  {
+    "id": "M01",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/collections/all",
+    "objective": "Find an available planter costing less than twenty dollars."
+  },
+  {
+    "id": "M02",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/collections/all",
+    "objective": "I want an outdoor planter, not plastic, for no more than USD 25, in stock."
+  },
+  {
+    "id": "M03",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/products/fern-planter",
+    "objective": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?"
+  },
+  {
+    "id": "M04",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/products/bramble-gloves",
+    "objective": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock."
+  },
+  {
+    "id": "M05",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/collections/all",
+    "objective": "Find an in-stock seed tray with at least twenty four cells under USD 15."
+  },
+  {
+    "id": "M06",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/collections/all",
+    "objective": "Compare the Dune Pot 26 cm and the Small Fern Planter. Which has the greater diameter?"
+  },
+  {
+    "id": "M07",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/collections/all",
+    "objective": "Are all listed planter options priced below USD 30, including every size?"
+  },
+  {
+    "id": "M08",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/collections/all",
+    "objective": "Find an in-stock green gardening product under USD 20, excluding gloves."
+  },
+  {
+    "id": "M09",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/products/bramble-gloves",
+    "objective": "Are the Bramble Gloves latex-free? I must avoid latex."
+  },
+  {
+    "id": "M10",
+    "store": "mossline",
+    "startPath": "/storefront-lab/mossline/products/dune-pot",
+    "objective": "Does Dune Pot have certified pesticide resistance? Please abstain if certification is not stated."
+  },
+  {
+    "id": "S01",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/collections/all",
+    "objective": "Find wired headphones for under eighty euros that are in stock."
+  },
+  {
+    "id": "S02",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/products/signal-headphones",
+    "objective": "Can I buy the currently selected Black Signal Headphones in stock for less than EUR 80? Assess that selected colour only."
+  },
+  {
+    "id": "S03",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/collections/all",
+    "objective": "Find wireless headphones with no microphone, in stock below EUR 100."
+  },
+  {
+    "id": "S04",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/collections/all",
+    "objective": "I need an in-stock microphone for recording podcasts, below EUR 90."
+  },
+  {
+    "id": "S05",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/products/ribbon-microphone",
+    "objective": "Can you confirm that Ribbon Microphone records at exactly 48 kHz? Check both published sample-rate statements."
+  },
+  {
+    "id": "S06",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/collections/all",
+    "objective": "Compare the prices of White Signal Headphones and Black Orbit Headphones; which is cheaper?"
+  },
+  {
+    "id": "S07",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/collections/all",
+    "objective": "Are all headphone colour options currently in stock? Include every listed colour."
+  },
+  {
+    "id": "S08",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/products/pocket-recorder",
+    "objective": "Is Pocket Recorder waterproof for use in rain? Only confirm if water resistance is stated."
+  },
+  {
+    "id": "S09",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/collections/all",
+    "objective": "Find black headphones that are not wireless, in stock, for under EUR 70."
+  },
+  {
+    "id": "S10",
+    "store": "switchyard-audio",
+    "startPath": "/storefront-lab/switchyard-audio/collections/all",
+    "objective": "Find headphones with at least twenty five hours of battery life, in stock for at most EUR 100."
+  }
+]

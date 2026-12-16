@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 2,
+  "id": "3c144635-e5c6-4822-ad0e-1a101045e9c8",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "marrow-moss",
+    "name": "marrow-moss",
+    "origin": "http://127.0.0.1:62857",
+    "startUrl": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/marrow-moss/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "How many hours will the 240 g Unscented Stillroom candle burn for?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "unknown",
+        "operator": "exists",
+        "value": "How many hours will the 240 g Unscented Stillroom candle burn for?",
+        "hard": true,
+        "sourceText": "How many hours will the 240 g Unscented Stillroom candle burn for?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ]
+      }
+    ],
+    "ambiguities": [
+      "The request needs a concrete observable product, information or navigation requirement."
+    ],
+    "successCondition": {
+      "description": "Required unknown: exists How many hours will the 240 g Unscented Stillroom candle burn for?",
+      "requirementIds": [
+        "requirement-1"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "marrow-moss",
+    "pages": [
+      {
+        "id": "page-b0ebce4821caddb5969f",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+        "title": "Shop Marrow & Moss",
+        "kind": "collection",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Eveningfield throw",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/eveningfield-throw",
+            "role": "link",
+            "context": "Eveningfield throw Throws $58.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Stillroom candle",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+            "role": "link",
+            "context": "Stillroom candle Candles $13.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Shoreline towel",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/shoreline-towel",
+            "role": "link",
+            "context": "Shoreline towel Towels $22.00"
+          },
+          {
+            "id": "link-8",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 12,
+        "status": 200
+      }
+    ],
+    "products": [],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+        "pageVersion": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "kind": "browser_display",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:53.939Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:33:53.668Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 261,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Marrow & Moss",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 271,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 271,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 271,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "unsupported",
+    "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+    "candidates": [],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "The request needs a concrete observable product, information or navigation requirement."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 1,
+    "interactions": 1,
+    "elapsedMs": 307,
+    "navigationDepth": 0,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:33:53.668Z",
+  "completedAt": "2026-12-12T19:33:53.975Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "The request needs a concrete observable product, information or navigation requirement.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

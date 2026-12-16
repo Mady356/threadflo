@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Reviewed reader/mapping/source-bound reasoning frozen before independent third-study candidate execution",
+  "baseCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+  "frozenAt": "2026-12-12T08:28:54.983446+00:00",
+  "implementationAuthorsReadFirstFreshDevelopmentData": true,
+  "implementationAuthorsReadConfirmationData": true,
+  "bundle": "/private/tmp/threadflo-storefront-v2-baseline/.reviewed-final-inspector.cjs",
+  "bundleSha256": "0a991977cca99c8e8829a5e41ca2c546747c6ed563e53effe016028015cb7378",
+  "implementationFiles": [
+    {
+      "path": "lib/server/storefront-general-inspector.ts",
+      "sha256": "1e52dc2e5722e069f41c4e159f5a07d7ea09ea6441f3a9ec10dc3e2c4b3e0a08"
+    },
+    {
+      "path": "lib/server/storefront-general/destinations.ts",
+      "sha256": "2390b1460af1b42ae29d96cab2942d1b12e6482d58d628fcf580270d2309f8b5"
+    },
+    {
+      "path": "lib/server/storefront-general/extract.ts",
+      "sha256": "dc2c6f64f7299bfa8d17375db77aa12c84fe8ed2f64df6e9ca0d919baba45d14"
+    },
+    {
+      "path": "lib/server/storefront-general/public-fetch.ts",
+      "sha256": "4032a1a4361691512de59d2637b534cccce6a706e521580a84bb7246ca5ca75f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/types.ts",
+      "sha256": "422afeefadf6655b5b82247f14bb9dce36e574d7f7c1c7916de699f644471508"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/objectives.ts",
+      "sha256": "af2d92e6551fadea7230f5dc00701763fa0cbbab20b9e5cede7b394959a52171"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/diagnosis.ts",
+      "sha256": "318767204afedfe755621ef50ad0f2601c26258fac222f26b0c0a4833d6ebb09"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/reasoning.ts",
+      "sha256": "da62be14d5ab6abe1350dd9a0681b00cdbfe605b7aef19883225704e62fda283"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/interpretations.ts",
+      "sha256": "ae5d1d7902ab5f65eb3d09443683fa09f9bbcd89a6aea98a1f8c78f18ba5fbd2"
+    }
+  ],
+  "actualModelCalls": 0,
+  "actualShopifyCalls": 0,
+  "preEvaluationChecks": {
+    "objectiveMapping": 63,
+    "contradictionVariantReasoning": 77,
+    "oldDomain": 31,
+    "modelReplay": 5,
+    "genericBrowser": 22,
+    "inspectorRegressions": 10,
+    "layoutRegressions": 18,
+    "sixIndependentReviewReproducers": "all six corrected and rechecked; no third-study data accessed",
+    "fullAggregateAndDevelopmentRecheck": "being rerun against this immutable runtime before candidate evaluation"
+  },
+  "implementationAuthorsReadNewVerificationData": false,
+  "firstTwoStudiesDevelopmentOnly": true
+}

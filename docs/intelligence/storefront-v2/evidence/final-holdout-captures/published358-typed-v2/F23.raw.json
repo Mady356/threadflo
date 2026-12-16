@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 2,
+  "id": "93a5e4b3-2a7a-4983-a047-1d9d2ec125fd",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "orison-desk",
+    "name": "orison-desk",
+    "origin": "http://127.0.0.1:62857",
+    "startUrl": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/orison-desk/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "Will the 120 gsm Linen Ledger journal definitely stop my fountain pen from bleeding through?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "linen",
+        "hard": true,
+        "sourceText": "Will the 120 gsm Linen Ledger journal definitely stop my fountain pen from bleeding through?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "material"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required attribute (material): contains linen",
+      "requirementIds": [
+        "requirement-1"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "orison-desk",
+    "pages": [
+      {
+        "id": "page-f705dde01166624b527a",
+        "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+        "title": "Shop Orison Desk",
+        "kind": "collection",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Spindle lamp",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/spindle-lamp",
+            "role": "link",
+            "context": "Spindle lamp\n\nDesk lamps — from $68.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Ledger journal",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+            "role": "link",
+            "context": "Ledger journal\n\nNotebooks — from $18.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Trestle riser",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/trestle-riser",
+            "role": "link",
+            "context": "Trestle riser\n\nLaptop stands — from $39.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 17,
+        "status": 200
+      },
+      {
+        "id": "page-c99f411b97f34dadf696",
+        "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+        "title": "Ledger journal",
+        "kind": "product",
+        "text": "Ledger journal\n\nA lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.\n\nChoose your option\n\nRuling \nRuled\nGrid\nDot\n\nCover \nPaper\nLinen\n\nRuled / Paper\n\n$18.00 USD\n\nIn stock\n\n90 gsm\n\nAdd to bag\nUseful details\n\nAll prices are for one journal. No blank-page version is offered.\n\nOption guide\nLedger journal — every option\nRuling Cover Price Availability Details\nRuled Paper $18.00 USD In stock 90 gsm\nGrid Paper $18.00 USD In stock 90 gsm\nDot Paper $18.00 USD In stock 90 gsm\nRuled Linen $24.00 USD In stock 120 gsm\nGrid Linen $24.00 USD In stock 120 gsm\nDot Linen $24.00 USD Sold out 120 gsm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Ruling",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Ruled",
+                "label": "Ruled",
+                "disabled": false
+              },
+              {
+                "value": "Grid",
+                "label": "Grid",
+                "disabled": false
+              },
+              {
+                "value": "Dot",
+                "label": "Dot",
+                "disabled": false
+              }
+            ],
+            "value": "Ruled",
+            "disabled": false,
+            "fieldName": "ruling",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "combobox",
+            "name": "Cover",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Paper",
+                "label": "Paper",
+                "disabled": false
+              },
+              {
+                "value": "Linen",
+                "label": "Linen",
+                "disabled": false
+              }
+            ],
+            "value": "Paper",
+            "disabled": false,
+            "fieldName": "cover",
+            "group": ""
+          },
+          {
+            "id": "control-2",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 15,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-c99f411b97f34dadf696",
+        "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+        "pageId": "page-c99f411b97f34dadf696",
+        "name": "Ledger journal",
+        "description": "A lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-bcb68baed49f02bdca39",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 1800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "ruling": "Ruled",
+              "cover": "Paper",
+              "price": "$18.00 USD",
+              "availability": "In stock",
+              "description": "A lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.",
+              "visible_facts": "Ledger journal\nA lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.\nChoose your option\nRuled / Paper\n$18.00 USD\nIn stock\n90 gsm\nUseful details\nAll prices are for one journal. No blank-page version is offered.\nOption guide\nRuled\nPaper\n$18.00 USD\nIn stock\n90 gsm\nGrid\nPaper\n$18.00 USD\nIn stock\n90 gsm\nDot\nPaper\n$18.00 USD\nIn stock\n90 gsm\nRuled\nLinen\n$24.00 USD\nIn stock\n120 gsm\nGrid\nLinen\n$24.00 USD\nIn stock\n120 gsm\nDot\nLinen\n$24.00 USD\nSold out\n120 gsm"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+        "pageVersion": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "kind": "browser_display",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:55.866Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+        "pageVersion": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787",
+        "kind": "browser_display",
+        "text": "Ledger journal\n\nA lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.\n\nChoose your option\n\nRuling \nRuled\nGrid\nDot\n\nCover \nPaper\nLinen\n\nRuled / Paper\n\n$18.00 USD\n\nIn stock\n\n90 gsm\n\nAdd to bag\nUseful details\n\nAll prices are for one journal. No blank-page version is offered.\n\nOption guide\nLedger journal — every option\nRuling Cover Price Availability Details\nRuled Paper $18.00 USD In stock 90 gsm\nGrid Paper $18.00 USD In stock 90 gsm\nDot Paper $18.00 USD In stock 90 gsm\nRuled Linen $24.00 USD In stock 120 gsm\nGrid Linen $24.00 USD In stock 120 gsm\nDot Linen $24.00 USD Sold out 120 gsm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:55.891Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-c99f411b97f34dadf696",
+        "variantId": "variant-bcb68baed49f02bdca39"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:33:55.488Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 366,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Orison Desk",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 378,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 378,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+      "reason": "Follow the visible “Ledger journal” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+      "depth": 1,
+      "elapsedMs": 393,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Ledger journal",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+      "depth": 1,
+      "elapsedMs": 403,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+      "depth": 1,
+      "elapsedMs": 404,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+    "candidates": [
+      {
+        "productId": "product-c99f411b97f34dadf696",
+        "variantId": "variant-bcb68baed49f02bdca39",
+        "name": "Ledger journal · Default",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Visible selected product/variant material wording establishes linen.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-c99f411b97f34dadf696"
+    ],
+    "selectedVariantIds": [
+      "variant-bcb68baed49f02bdca39"
+    ],
+    "evidenceIds": [
+      "display-2"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 2,
+    "elapsedMs": 442,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:33:55.488Z",
+  "completedAt": "2026-12-12T19:33:55.930Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

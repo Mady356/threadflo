@@ -1,0 +1,390 @@
+{
+  "taskId": "K04",
+  "label": "final-reviewed",
+  "startedAt": "2026-12-12T08:30:40.264Z",
+  "finishedAt": "2026-12-12T08:30:40.617Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "7cc00786-a4cf-4581-aae5-21c01c17751d",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "brookfield-kitchen",
+      "name": "brookfield-kitchen",
+      "origin": "http://127.0.0.1:54778",
+      "startUrl": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+      "allowedPathPrefixes": [
+        "/storefront-lab/brookfield-kitchen/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Does the blue Juniper Bottle keep drinks cold for at least 10 hours?",
+      "intent": "assess",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "category",
+          "operator": "is",
+          "value": "bottle",
+          "hard": true,
+          "sourceText": "Does the blue Juniper Bottle keep drinks cold for at least 10 hours?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "category"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "colour",
+          "operator": "is",
+          "value": "blue",
+          "hard": true,
+          "sourceText": "Does the blue Juniper Bottle keep drinks cold for at least 10 hours?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "colour"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required category (category): is bottle; Required colour (colour): is blue",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "brookfield-kitchen",
+      "pages": [
+        {
+          "id": "page-6982a353352223d6891d",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "title": "Juniper Bottle",
+          "kind": "product",
+          "text": "All products / Juniper Bottle\nJuniper Bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nCategory: Water bottle\n\nOption\nBlue\nCoral\n\nBlue — $24.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nJuniper Bottle options, prices and stock\nColour Price Availability Capacity Material\nBlue $24.00 USD In stock 750 ml Stainless steel\nCoral $26.00 USD In stock 750 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Brookfield Kitchen"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "All products"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Option",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "juniper-blue",
+                  "label": "Blue",
+                  "disabled": false
+                },
+                {
+                  "value": "juniper-coral",
+                  "label": "Coral",
+                  "disabled": false
+                }
+              ],
+              "value": "juniper-blue",
+              "disabled": false,
+              "fieldName": "option",
+              "group": ""
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": false,
+              "group": ""
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 15,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-6982a353352223d6891d",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "pageId": "page-6982a353352223d6891d",
+          "name": "Juniper Bottle",
+          "category": "Water bottle",
+          "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-d59c340123076fc97c23",
+              "label": "Blue",
+              "options": {
+                "option": "Blue"
+              },
+              "price": {
+                "amountMinor": 2400,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Stainless steel",
+                "capacity": "750 ml",
+                "leakproof": "Yes",
+                "dishwasher safe": "No",
+                "cold retention, technical specification": "8 hours",
+                "colour": "Blue",
+                "price": "$24.00 USD",
+                "availability": "In stock",
+                "category": "Water bottle",
+                "option": "Blue",
+                "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+                "visible_facts": "Juniper Bottle\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\nCategory: Water bottle\nBlue — $24.00 USD — In stock\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nBlue\n$24.00 USD\nIn stock\n750 ml\nStainless steel"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 750,
+                  "max": 750,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                {
+                  "kind": "cold_retention_technical_specification",
+                  "min": 8,
+                  "max": 8,
+                  "unit": "h",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "pageVersion": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+          "kind": "browser_display",
+          "text": "All products / Juniper Bottle\nJuniper Bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nCategory: Water bottle\n\nOption\nBlue\nCoral\n\nBlue — $24.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nJuniper Bottle options, prices and stock\nColour Price Availability Capacity Material\nBlue $24.00 USD In stock 750 ml Stainless steel\nCoral $26.00 USD In stock 750 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:40.570Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-6982a353352223d6891d",
+          "variantId": "variant-d59c340123076fc97c23"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:30:40.264Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 0,
+        "elapsedMs": 295,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Juniper Bottle",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 0,
+        "elapsedMs": 306,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 0,
+        "elapsedMs": 307,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 0,
+        "elapsedMs": 307,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      }
+    ],
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-6982a353352223d6891d",
+          "variantId": "variant-d59c340123076fc97c23",
+          "name": "Juniper Bottle · Blue",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Observed product category/name: Water bottle Juniper Bottle.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Selected variant displays Blue.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-6982a353352223d6891d"
+      ],
+      "selectedVariantIds": [
+        "variant-d59c340123076fc97c23"
+      ],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 1,
+      "elapsedMs": 353,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:30:40.264Z",
+    "completedAt": "2026-12-12T08:30:40.617Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "any",
+      "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task."
+    }
+  },
+  "error": null
+}

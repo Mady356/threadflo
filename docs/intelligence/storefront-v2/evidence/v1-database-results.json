@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "verifier": "explicit deterministic storage-test double; independent browser evidence is separate",
+  "results": [
+    {
+      "name": "Actual shared Passport reader preserves reviewed source evidence without inventing measurements",
+      "passed": true
+    },
+    {
+      "name": "Durable same-request/content deduplication under concurrent calls",
+      "passed": true
+    },
+    {
+      "name": "Business/store/role isolation and fresh permission checks",
+      "passed": true
+    },
+    {
+      "name": "Optimistic review concurrency, exact replay and original restoration",
+      "passed": true
+    },
+    {
+      "name": "Read-only inspection persists observations without an editable proposal",
+      "passed": true
+    },
+    {
+      "name": "An old inspection cannot overwrite a concurrent rejection or acceptance",
+      "passed": true
+    },
+    {
+      "name": "Evidence changes make a preview stale while retaining its original source snapshot",
+      "passed": true
+    },
+    {
+      "name": "Interrupted browser work resumes the same durable investigation",
+      "passed": true
+    },
+    {
+      "name": "Evidence changing during inspection cannot release a proposed page",
+      "passed": true
+    },
+    {
+      "name": "Rejected/revision-requested records preserve feedback and no operational records change",
+      "passed": true
+    }
+  ]
+}

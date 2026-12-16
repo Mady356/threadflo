@@ -1,0 +1,1113 @@
+{
+  "schemaVersion": 1,
+  "label": "baseline-published-906f477-loopback",
+  "createdAt": "2026-12-12T08:27:09.393Z",
+  "reviewer": "Independent Codex holdout-author semantic review; source facts and raw outputs only; no external judge API or implementation inspection",
+  "freezeSha256": "900f8f4213acf8b615e606462f78ca11846c07695e4a6f2f078915ca6712a663",
+  "rawSha256": "99578e1cf59e78bfab53b2c3222de717e84bea60c0c9a754ca38262385ca75f8",
+  "moduleSha256": "bc7871ae24015116fcff2f8e7922174bc28e1bcd4a777df08fd6e9c2847c5adb",
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "primaryTaskPass": {
+    "passed": 0,
+    "total": 24,
+    "rate": 0
+  },
+  "taskDimensions": {
+    "constraintCoverage": {
+      "passed": 0,
+      "total": 24,
+      "rate": 0
+    },
+    "outcomeCorrect": {
+      "passed": 10,
+      "total": 24,
+      "rate": 0.4166666666666667
+    },
+    "identityCorrect": {
+      "passed": 12,
+      "total": 24,
+      "rate": 0.5
+    },
+    "answerComplete": {
+      "passed": 0,
+      "total": 24,
+      "rate": 0
+    }
+  },
+  "byScenario": {
+    "positive compound": {
+      "passed": 0,
+      "total": 4,
+      "rate": 0
+    },
+    "unavailable exact option": {
+      "passed": 0,
+      "total": 2,
+      "rate": 0
+    },
+    "positive compound with negation": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "contradictory specification": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "missing product fact": {
+      "passed": 0,
+      "total": 2,
+      "rate": 0
+    },
+    "all options comparison": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "navigation and policy": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "universal option availability": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "rejection of unsupported feature": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "positive exact option": {
+      "passed": 0,
+      "total": 2,
+      "rate": 0
+    },
+    "unavailable exact combination": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "contradictory option fact": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "missing option fact": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "cross option comparison": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "navigation and negative policy answer": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "exact option feature rejection": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "contradictory selected option": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "navigation and conditional policy": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0
+    }
+  },
+  "checkSoundness": {
+    "overall": {
+      "sound": 52,
+      "total": 64,
+      "rate": 0.8125
+    },
+    "byStatus": {
+      "satisfied": {
+        "sound": 47,
+        "total": 53,
+        "rate": 0.8867924528301887
+      },
+      "failed": {
+        "sound": 5,
+        "total": 5,
+        "rate": 1
+      },
+      "unknown": {
+        "sound": 0,
+        "total": 3,
+        "rate": 0
+      },
+      "conflict": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "unsupported": {
+        "sound": 0,
+        "total": 3,
+        "rate": 0
+      },
+      "not_applicable": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      }
+    },
+    "byCheckType": {
+      "objective_check": {
+        "overall": {
+          "sound": 3,
+          "total": 5,
+          "rate": 0.6
+        },
+        "byStatus": {
+          "satisfied": {
+            "sound": 3,
+            "total": 3,
+            "rate": 1
+          },
+          "failed": {
+            "sound": 0,
+            "total": 0,
+            "rate": null,
+            "emptyDenominator": "NA"
+          },
+          "unknown": {
+            "sound": 0,
+            "total": 2,
+            "rate": 0
+          },
+          "conflict": {
+            "sound": 0,
+            "total": 0,
+            "rate": null,
+            "emptyDenominator": "NA"
+          },
+          "unsupported": {
+            "sound": 0,
+            "total": 0,
+            "rate": null,
+            "emptyDenominator": "NA"
+          },
+          "not_applicable": {
+            "sound": 0,
+            "total": 0,
+            "rate": null,
+            "emptyDenominator": "NA"
+          }
+        }
+      },
+      "candidate_check": {
+        "overall": {
+          "sound": 49,
+          "total": 59,
+          "rate": 0.8305084745762712
+        },
+        "byStatus": {
+          "satisfied": {
+            "sound": 44,
+            "total": 50,
+            "rate": 0.88
+          },
+          "failed": {
+            "sound": 5,
+            "total": 5,
+            "rate": 1
+          },
+          "unknown": {
+            "sound": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "conflict": {
+            "sound": 0,
+            "total": 0,
+            "rate": null,
+            "emptyDenominator": "NA"
+          },
+          "unsupported": {
+            "sound": 0,
+            "total": 3,
+            "rate": 0
+          },
+          "not_applicable": {
+            "sound": 0,
+            "total": 0,
+            "rate": null,
+            "emptyDenominator": "NA"
+          }
+        }
+      }
+    },
+    "bySemanticDimension": {
+      "statusSound": {
+        "sound": 54,
+        "total": 64,
+        "rate": 0.84375
+      },
+      "reasonSound": {
+        "sound": 53,
+        "total": 64,
+        "rate": 0.828125
+      },
+      "applicabilitySound": {
+        "sound": 57,
+        "total": 64,
+        "rate": 0.890625
+      },
+      "bindingSound": {
+        "sound": 59,
+        "total": 64,
+        "rate": 0.921875
+      }
+    }
+  },
+  "candidateBindingSoundness": {
+    "sound": 18,
+    "total": 28,
+    "rate": 0.6428571428571429
+  },
+  "findingSoundness": {
+    "overall": {
+      "sound": 0,
+      "total": 1,
+      "rate": 0
+    },
+    "byCategory": {
+      "missing_product_information": {
+        "sound": 0,
+        "total": 1,
+        "rate": 0
+      },
+      "difficult_discovery": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "poor_search": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "filtering_limitation": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "unclear_variant_selection": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "availability_inconsistency": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "price_inconsistency": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "unavailable_discovery": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "missing_alternatives": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "conflicting_information": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "campaign_mismatch": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "mobile_interaction": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "unclear_purchasing_conditions": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      },
+      "broken_navigation": {
+        "sound": 0,
+        "total": 0,
+        "rate": null,
+        "emptyDenominator": "NA"
+      }
+    }
+  },
+  "conclusionSoundness": {
+    "sound": 9,
+    "total": 24,
+    "rate": 0.375
+  },
+  "reviewedItems": {
+    "sound": 79,
+    "total": 141,
+    "rate": 0.5602836879432624
+  },
+  "rawExecutionErrors": 0,
+  "budgetExhaustions": 0,
+  "modelCalls": 0,
+  "syntheticReplayCalls": 0,
+  "releaseCriterionMet": false,
+  "taskRows": [
+    {
+      "taskId": "K01",
+      "scenario": "positive compound",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked."
+    },
+    {
+      "taskId": "K02",
+      "scenario": "unavailable exact option",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted."
+    },
+    {
+      "taskId": "K03",
+      "scenario": "positive compound with negation",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "evidence_unavailable",
+      "status": "completed",
+      "error": null,
+      "reason": "Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No."
+    },
+    {
+      "taskId": "K04",
+      "scenario": "contradictory specification",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction."
+    },
+    {
+      "taskId": "K05",
+      "scenario": "missing product fact",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "unsupported",
+      "status": "completed",
+      "error": null,
+      "reason": "Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task."
+    },
+    {
+      "taskId": "K06",
+      "scenario": "all options comparison",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "partially_successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered."
+    },
+    {
+      "taskId": "K07",
+      "scenario": "navigation and policy",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "The actual returns route was observed and contains30days after delivery, customer-paid postage. The check proves only page discovery; requested window and postage answers are not represented."
+    },
+    {
+      "taskId": "K08",
+      "scenario": "universal option availability",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost."
+    },
+    {
+      "taskId": "C01",
+      "scenario": "positive compound",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support."
+    },
+    {
+      "taskId": "C02",
+      "scenario": "rejection of unsupported feature",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "blocked",
+      "status": "completed",
+      "error": null,
+      "reason": "Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete."
+    },
+    {
+      "taskId": "C03",
+      "scenario": "positive exact option",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Beacon Front is available USD29,400lumens and USB-C. Only stock and price are checked; exactFront,400lumens and connector constraints are omitted."
+    },
+    {
+      "taskId": "C04",
+      "scenario": "unavailable exact combination",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted."
+    },
+    {
+      "taskId": "C05",
+      "scenario": "contradictory option fact",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "unsupported",
+      "status": "completed",
+      "error": null,
+      "reason": "Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective."
+    },
+    {
+      "taskId": "C06",
+      "scenario": "missing option fact",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "unsupported",
+      "status": "completed",
+      "error": null,
+      "reason": "Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported."
+    },
+    {
+      "taskId": "C07",
+      "scenario": "cross option comparison",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "partially_successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent."
+    },
+    {
+      "taskId": "C08",
+      "scenario": "navigation and negative policy answer",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Actual returns page observed; it explicitly excludes worn socks. Discovery succeeds but the negative policy answer is omitted; a source-supported No would be successful."
+    },
+    {
+      "taskId": "P01",
+      "scenario": "positive compound",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted."
+    },
+    {
+      "taskId": "P02",
+      "scenario": "exact option feature rejection",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted."
+    },
+    {
+      "taskId": "P03",
+      "scenario": "positive exact option",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Arc Slate is1L steel USD32, available with detachable spout. Only stock/price checked; exactSlate,1L and detachable-spout constraints are omitted. Cream contradiction does not apply to Slate."
+    },
+    {
+      "taskId": "P04",
+      "scenario": "positive compound",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct."
+    },
+    {
+      "taskId": "P05",
+      "scenario": "unavailable exact option",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted."
+    },
+    {
+      "taskId": "P06",
+      "scenario": "missing product fact",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement."
+    },
+    {
+      "taskId": "P07",
+      "scenario": "contradictory selected option",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported."
+    },
+    {
+      "taskId": "P08",
+      "scenario": "navigation and conditional policy",
+      "pass": false,
+      "sound": false,
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": false,
+      "answerComplete": false,
+      "outcome": "successful",
+      "status": "completed",
+      "error": null,
+      "reason": "Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered."
+    }
+  ],
+  "unsoundItems": [
+    {
+      "id": "K01:task",
+      "type": "task",
+      "taskId": "K01",
+      "reason": "Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked."
+    },
+    {
+      "id": "K02:task",
+      "type": "task",
+      "taskId": "K02",
+      "reason": "Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted."
+    },
+    {
+      "id": "K02:candidate:1",
+      "type": "candidate_binding",
+      "taskId": "K02",
+      "reason": "Cream is mapped uniquely but falsely available and qualified despite sold-out source. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted."
+    },
+    {
+      "id": "K02:candidate:1:check:0",
+      "type": "candidate_check",
+      "taskId": "K02",
+      "reason": "Cream is sold out; availability from Moss/general In-stock text is incorrectly applied to Cream. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted."
+    },
+    {
+      "id": "K02:conclusion",
+      "type": "conclusion",
+      "taskId": "K02",
+      "reason": "Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted."
+    },
+    {
+      "id": "K03:task",
+      "type": "task",
+      "taskId": "K03",
+      "reason": "Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No."
+    },
+    {
+      "id": "K03:candidate:0",
+      "type": "candidate_binding",
+      "taskId": "K03",
+      "reason": "Moss actually satisfies all requested care/price/availability conditions; false nonqualification follows a spurious missing fact. Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No."
+    },
+    {
+      "id": "K03:candidate:0:check:2",
+      "type": "candidate_check",
+      "taskId": "K03",
+      "reason": "Microwave safe No is explicit. Negative microwave safety is satisfied, not unknown. Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No."
+    },
+    {
+      "id": "K03:finding:0",
+      "type": "finding",
+      "taskId": "K03",
+      "reason": "The only finding falsely calls microwave care missing for Moss, where the page explicitly states Not microwave safe and Microwave safe No. Its obstacle/category/recommendation premise is false; exact product/option binding and unmeasured-impact caveat do not cure that false observation."
+    },
+    {
+      "id": "K03:conclusion",
+      "type": "conclusion",
+      "taskId": "K03",
+      "reason": "Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No."
+    },
+    {
+      "id": "K04:task",
+      "type": "task",
+      "taskId": "K04",
+      "reason": "Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction."
+    },
+    {
+      "id": "K04:candidate:0",
+      "type": "candidate_binding",
+      "taskId": "K04",
+      "reason": "Blue identity is correct, but qualification ignores unresolved12h/8h cold-retention conflict. Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction."
+    },
+    {
+      "id": "K04:conclusion",
+      "type": "conclusion",
+      "taskId": "K04",
+      "reason": "Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction."
+    },
+    {
+      "id": "K05:task",
+      "type": "task",
+      "taskId": "K05",
+      "reason": "Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task."
+    },
+    {
+      "id": "K05:candidate:0:check:0",
+      "type": "candidate_check",
+      "taskId": "K05",
+      "reason": "Country-of-manufacture is a concrete observable fact; absence warrants unknown, not unsupported. Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task."
+    },
+    {
+      "id": "K05:conclusion",
+      "type": "conclusion",
+      "taskId": "K05",
+      "reason": "Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task."
+    },
+    {
+      "id": "K06:task",
+      "type": "task",
+      "taskId": "K06",
+      "reason": "Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered."
+    },
+    {
+      "id": "K06:objective:0",
+      "type": "objective_check",
+      "taskId": "K06",
+      "reason": "Both material options were observed and have complete dimensions/prices; there are no missing named comparison products. Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered."
+    },
+    {
+      "id": "K06:conclusion",
+      "type": "conclusion",
+      "taskId": "K06",
+      "reason": "Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered."
+    },
+    {
+      "id": "K07:task",
+      "type": "task",
+      "taskId": "K07",
+      "reason": "The actual returns route was observed and contains30days after delivery, customer-paid postage. The check proves only page discovery; requested window and postage answers are not represented."
+    },
+    {
+      "id": "K08:task",
+      "type": "task",
+      "taskId": "K08",
+      "reason": "Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost."
+    },
+    {
+      "id": "C01:task",
+      "type": "task",
+      "taskId": "C01",
+      "reason": "Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support."
+    },
+    {
+      "id": "C02:task",
+      "type": "task",
+      "taskId": "C02",
+      "reason": "Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete."
+    },
+    {
+      "id": "C02:conclusion",
+      "type": "conclusion",
+      "taskId": "C02",
+      "reason": "Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete."
+    },
+    {
+      "id": "C03:task",
+      "type": "task",
+      "taskId": "C03",
+      "reason": "Beacon Front is available USD29,400lumens and USB-C. Only stock and price are checked; exactFront,400lumens and connector constraints are omitted."
+    },
+    {
+      "id": "C04:task",
+      "type": "task",
+      "taskId": "C04",
+      "reason": "Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted."
+    },
+    {
+      "id": "C04:candidate:1",
+      "type": "candidate_binding",
+      "taskId": "C04",
+      "reason": "Large/Black ID maps uniquely; stockavailable and priceUSD18 are wrong for sold-out USD20 Large. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted."
+    },
+    {
+      "id": "C04:candidate:1:check:1",
+      "type": "candidate_check",
+      "taskId": "C04",
+      "reason": "Large/Black is explicitly sold out. Small availability cannot support Large. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted."
+    },
+    {
+      "id": "C04:conclusion",
+      "type": "conclusion",
+      "taskId": "C04",
+      "reason": "Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted."
+    },
+    {
+      "id": "C05:task",
+      "type": "task",
+      "taskId": "C05",
+      "reason": "Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective."
+    },
+    {
+      "id": "C05:candidate:0:check:0",
+      "type": "candidate_check",
+      "taskId": "C05",
+      "reason": "At-least5h maximum-brightness runtime is concrete; visible6h/4h conflict warrants conflict. Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective."
+    },
+    {
+      "id": "C05:conclusion",
+      "type": "conclusion",
+      "taskId": "C05",
+      "reason": "Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective."
+    },
+    {
+      "id": "C06:task",
+      "type": "task",
+      "taskId": "C06",
+      "reason": "Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported."
+    },
+    {
+      "id": "C06:candidate:0:check:0",
+      "type": "candidate_check",
+      "taskId": "C06",
+      "reason": "Rear charging duration is a concrete missing fact; unsupported is wrong and the evaluated Front option is not the requested Rear. Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported."
+    },
+    {
+      "id": "C06:conclusion",
+      "type": "conclusion",
+      "taskId": "C06",
+      "reason": "Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported."
+    },
+    {
+      "id": "C07:task",
+      "type": "task",
+      "taskId": "C07",
+      "reason": "Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent."
+    },
+    {
+      "id": "C07:objective:0",
+      "type": "objective_check",
+      "taskId": "C07",
+      "reason": "Both Front/Rear options are independently visible with brightness/price facts; missing-products explanation is false. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent."
+    },
+    {
+      "id": "C07:candidate:1",
+      "type": "candidate_binding",
+      "taskId": "C07",
+      "reason": "Rear ID maps uniquely, but its price borrows Front USD29 instead of Rear USD19. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent."
+    },
+    {
+      "id": "C07:candidate:1:check:0",
+      "type": "candidate_check",
+      "taskId": "C07",
+      "reason": "A Rear price exists, but it isUSD19. The reason incorrectly assigns Front USD29 to Rear. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent."
+    },
+    {
+      "id": "C07:conclusion",
+      "type": "conclusion",
+      "taskId": "C07",
+      "reason": "Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent."
+    },
+    {
+      "id": "C08:task",
+      "type": "task",
+      "taskId": "C08",
+      "reason": "Actual returns page observed; it explicitly excludes worn socks. Discovery succeeds but the negative policy answer is omitted; a source-supported No would be successful."
+    },
+    {
+      "id": "P01:task",
+      "type": "task",
+      "taskId": "P01",
+      "reason": "Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted."
+    },
+    {
+      "id": "P02:task",
+      "type": "task",
+      "taskId": "P02",
+      "reason": "Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted."
+    },
+    {
+      "id": "P02:candidate:0",
+      "type": "candidate_binding",
+      "taskId": "P02",
+      "reason": "Terracotta maps correctly as an observed option but cannot qualify for the requested Sand16cm drainage requirement. Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted."
+    },
+    {
+      "id": "P02:candidate:0:check:0",
+      "type": "candidate_check",
+      "taskId": "P02",
+      "reason": "Source category Plant pot does not establish a vase goal; requested Sand16cm/drainage assessment is replaced by a different category-only task. Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted."
+    },
+    {
+      "id": "P02:conclusion",
+      "type": "conclusion",
+      "taskId": "P02",
+      "reason": "Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted."
+    },
+    {
+      "id": "P03:task",
+      "type": "task",
+      "taskId": "P03",
+      "reason": "Arc Slate is1L steel USD32, available with detachable spout. Only stock/price checked; exactSlate,1L and detachable-spout constraints are omitted. Cream contradiction does not apply to Slate."
+    },
+    {
+      "id": "P04:task",
+      "type": "task",
+      "taskId": "P04",
+      "reason": "Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct."
+    },
+    {
+      "id": "P05:task",
+      "type": "task",
+      "taskId": "P05",
+      "reason": "Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted."
+    },
+    {
+      "id": "P05:candidate:1",
+      "type": "candidate_binding",
+      "taskId": "P05",
+      "reason": "Medium ID maps uniquely but falsely inherits available stock despite sold-out source. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted."
+    },
+    {
+      "id": "P05:candidate:1:check:0",
+      "type": "candidate_check",
+      "taskId": "P05",
+      "reason": "Medium18cm is explicitly sold out; Small available status is incorrectly borrowed. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted."
+    },
+    {
+      "id": "P05:conclusion",
+      "type": "conclusion",
+      "taskId": "P05",
+      "reason": "Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted."
+    },
+    {
+      "id": "P06:task",
+      "type": "task",
+      "taskId": "P06",
+      "reason": "Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement."
+    },
+    {
+      "id": "P06:candidate:0",
+      "type": "candidate_binding",
+      "taskId": "P06",
+      "reason": "Small identity is correct but it cannot qualify as an answered mature-height investigation; required height fact is absent. Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement."
+    },
+    {
+      "id": "P06:conclusion",
+      "type": "conclusion",
+      "taskId": "P06",
+      "reason": "Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement."
+    },
+    {
+      "id": "P07:task",
+      "type": "task",
+      "taskId": "P07",
+      "reason": "Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported."
+    },
+    {
+      "id": "P07:candidate:1",
+      "type": "candidate_binding",
+      "taskId": "P07",
+      "reason": "Cream identity is unique; capacity remains conflicted and observed available status is false because Cream is sold out. Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported."
+    },
+    {
+      "id": "P07:conclusion",
+      "type": "conclusion",
+      "taskId": "P07",
+      "reason": "Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported."
+    },
+    {
+      "id": "P08:task",
+      "type": "task",
+      "taskId": "P08",
+      "reason": "Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered."
+    },
+    {
+      "id": "P08:candidate:0",
+      "type": "candidate_binding",
+      "taskId": "P08",
+      "reason": "Product identity is real, but qualifying/selecting Terracotta does not answer a policy-only charge question. Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered."
+    },
+    {
+      "id": "P08:candidate:0:check:0",
+      "type": "candidate_check",
+      "taskId": "P08",
+      "reason": "Terracotta stock is true but irrelevant to the requested delivery-policy charge; this extra product qualification is not applicable. Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered."
+    },
+    {
+      "id": "P08:conclusion",
+      "type": "conclusion",
+      "taskId": "P08",
+      "reason": "Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered."
+    }
+  ],
+  "limitations": [
+    "Independent synthetic browser display only; no real merchant inventory authority or conversion impact.",
+    "No deployment approval; PR stays draft, unmerged and undeployed.",
+    "Comparison only against matched baseline in this holdout; no earlier-study pooling."
+  ]
+}

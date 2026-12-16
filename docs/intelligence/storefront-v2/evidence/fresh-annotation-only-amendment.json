@@ -1,0 +1,21 @@
+{
+  "amendedAt": "2026-12-12T06:42:08.197Z",
+  "reason": "TypeScript nullability/union index annotations requested by coordinator after whole-repository TSC; no runtime behavior change.",
+  "originalRunnerSha256": "c8ecd2ccb988420fe7c8504729429868bb191e66903638ba76b73b2a4ece721c",
+  "amendedRunnerSha256": "c50c078e06117da1abe194d0af56e3d09306328184b6a6d60a229de81d2fa29a",
+  "emittedJavaScriptIdentical": true,
+  "emittedJavaScriptSha256": "78e6a194c2896351acdf581f110d491443b7282f58125a6b38804a80475dd044",
+  "transform": {
+    "library": "esbuild",
+    "loader": "ts",
+    "format": "esm",
+    "target": "es2022"
+  },
+  "erasedEdits": [
+    "allowedQualifyingVariants!.includes non-null assertion",
+    "execution error dimensions cast to Record<string,boolean>"
+  ],
+  "originalRunnerArchive": "docs/intelligence/storefront-v2/evidence/fresh-runner-original.ts.txt",
+  "originalManifestArchive": "docs/intelligence/storefront-v2/evidence/fresh-freeze-original.json",
+  "fixtureTaskExpectedPolicyUnchanged": true
+}

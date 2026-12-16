@@ -1,0 +1,365 @@
+{
+  "taskId": "C08",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:07.758Z",
+  "finishedAt": "2026-12-12T08:24:08.204Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "05e5b504-3d29-4ad4-be12-464ef04d9c38",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "ashgrove-cycling",
+      "name": "ashgrove-cycling",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+      "allowedPathPrefixes": [
+        "/storefront-lab/ashgrove-cycling/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Find your returns policy. Can I return Ridge Merino Socks after I have worn them?",
+      "intent": "find",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "information",
+          "operator": "exists",
+          "value": "returns",
+          "hard": true,
+          "sourceText": "Find your returns policy. Can I return Ridge Merino Socks after I have worn them?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "returns"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required information (returns): exists returns",
+        "requirementIds": [
+          "requirement-1"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "ashgrove-cycling",
+      "pages": [
+        {
+          "id": "page-5571053eadd6a3ea2e58",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+          "title": "Ashgrove Cycling",
+          "kind": "collection",
+          "text": "Ashgrove Cycling\n\nUseful cycling accessories for everyday journeys.\n\nTrail Handlebar Bag\n\nHandlebar bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nFrom $39.00 USD\n\nOptions: Black; Chestnut\n\nChoose options\nBeacon Ride Light\n\nBicycle light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nFrom $19.00 USD\n\nOptions: Front; Rear\n\nChoose options\nRidge Merino Socks\n\nCycling socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nFrom $18.00 USD\n\nOptions: Small / Black; Medium / Rust; Large / Black\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "306bd4489f9c660cb0c70a81c732e65cbe67a35c249d1a1c9d7d7610919a4506",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "Trail Handlebar Bag",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+              "role": "link"
+            },
+            {
+              "id": "link-5",
+              "text": "Beacon Ride Light",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+              "role": "link"
+            },
+            {
+              "id": "link-6",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+              "role": "link"
+            },
+            {
+              "id": "link-7",
+              "text": "Ridge Merino Socks",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+              "role": "link"
+            },
+            {
+              "id": "link-8",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+              "role": "link"
+            },
+            {
+              "id": "link-9",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [],
+          "viewportIssues": [],
+          "loadMs": 20,
+          "status": 200
+        },
+        {
+          "id": "page-9b43e991b1e0150f4379",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+          "title": "Returns policy",
+          "kind": "policy",
+          "text": "Returns policy\n\nUnused accessories can be returned within 21 days. Worn socks cannot be returned. Faulty goods may be returned for assessment; contact the shop for instructions.\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "61f3c09e07bacc05056b3bd7a619ead307551b80485477b50851de08bec5eeca",
+          "evidenceIds": [
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [],
+          "viewportIssues": [],
+          "loadMs": 16,
+          "status": 200
+        }
+      ],
+      "products": [],
+      "policies": [
+        {
+          "id": "policy-9b43e991b1e0150f4379",
+          "kind": "returns",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+          "title": "Returns policy",
+          "text": "Returns policy\n\nUnused accessories can be returned within 21 days. Worn socks cannot be returned. Faulty goods may be returned for assessment; contact the shop for instructions.\nPrices in USD. This is a synthetic demonstration shop.",
+          "evidenceIds": [
+            "display-2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+          "pageVersion": "306bd4489f9c660cb0c70a81c732e65cbe67a35c249d1a1c9d7d7610919a4506",
+          "kind": "browser_display",
+          "text": "Ashgrove Cycling\n\nUseful cycling accessories for everyday journeys.\n\nTrail Handlebar Bag\n\nHandlebar bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nFrom $39.00 USD\n\nOptions: Black; Chestnut\n\nChoose options\nBeacon Ride Light\n\nBicycle light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nFrom $19.00 USD\n\nOptions: Front; Rear\n\nChoose options\nRidge Merino Socks\n\nCycling socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nFrom $18.00 USD\n\nOptions: Small / Black; Medium / Rust; Large / Black\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:08.139Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+          "pageVersion": "61f3c09e07bacc05056b3bd7a619ead307551b80485477b50851de08bec5eeca",
+          "kind": "browser_display",
+          "text": "Returns policy\n\nUnused accessories can be returned within 21 days. Worn socks cannot be returned. Faulty goods may be returned for assessment; contact the shop for instructions.\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:08.161Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:07.758Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+        "depth": 0,
+        "elapsedMs": 372,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Ashgrove Cycling",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+        "depth": 0,
+        "elapsedMs": 381,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+        "depth": 0,
+        "elapsedMs": 381,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+        "reason": "Follow the visible “Returns policy” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+        "depth": 1,
+        "elapsedMs": 398,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Returns policy",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+        "depth": 1,
+        "elapsedMs": 404,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "stop",
+        "target": "catalogue",
+        "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+        "depth": 1,
+        "elapsedMs": 404,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      }
+    ],
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [],
+      "checks": [
+        {
+          "requirementId": "requirement-1",
+          "status": "satisfied",
+          "reason": "Public returns information was located: Returns policy.",
+          "evidenceIds": [
+            "display-2"
+          ]
+        }
+      ],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 2,
+      "interactions": 2,
+      "elapsedMs": 446,
+      "navigationDepth": 1,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:07.758Z",
+    "completedAt": "2026-12-12T08:24:08.204Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    }
+  },
+  "error": null
+}

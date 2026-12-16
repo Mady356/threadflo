@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12T19:42:12.924572+00:00",
+  "baselineCommit": "35861f49c302735d6a138284e378cca839c2771d",
+  "coreFreeze": "final-remediation-core-freeze.json",
+  "coreMatchesFreeze": true,
+  "syntheticOnly": true,
+  "checks": {
+    "v2Domain": 31,
+    "objectiveMapping": 121,
+    "contradictionVariantReasoning": 163,
+    "modelInterpretationReplay": 5,
+    "databaseAuthority": 19,
+    "genericBrowser": 22,
+    "inspectorRegressions": 20,
+    "layoutRegressions": 34,
+    "syntheticShopifyProfile": 7,
+    "durableModelQuota": 7,
+    "v2AggregateTotal": 429,
+    "wholeRepositoryTypeScript": "passed including after generated-config restoration",
+    "relevantESLint": "passed",
+    "signedInDesktopMobile": 12,
+    "v1Domain": 10,
+    "v1Evidence": 9,
+    "v1Database": 10,
+    "v1StrictBrowser": 11,
+    "v1SignedInDesktopMobile": 12,
+    "intelligenceV4Unit": "passed",
+    "intelligencePlanner": 34,
+    "intelligenceWorkspace": "passed",
+    "intelligenceExisting": "passed"
+  },
+  "reusedOriginal48": {
+    "published": 21,
+    "final": 22,
+    "total": 48,
+    "raw": "benchmark-final-remediation-verified-raw.json"
+  },
+  "developmentReusedFourthStudy": {
+    "complete": 21,
+    "total": 24,
+    "moduleSha256": "c40056e51eca3062ee872ab6dc01127b79de8928357d90eaf2cf11eea3263365",
+    "report": "next-holdout-development-followup-c40056e5-report.md",
+    "laterChanges": "Final three source-coverage/category/thermal residuals verified with dedicated regressions before final core freeze; not relabelled as a24/24 development measurement."
+  },
+  "historicalEvidence": "All original failed studies retained; fourth study promoted only after full audit per final-remediation-data-use.json",
+  "actualModelCalls": 0,
+  "actualShopifyCalls": 0,
+  "providerTokens": null,
+  "actualProviderCost": null,
+  "localInfrastructureCost": null,
+  "visualInspection": [
+    "final-remediation-v2-constraints-desktop.png",
+    "final-remediation-v2-general-review-mobile.png",
+    "final-remediation-v2-reconstructed-local-preview.png"
+  ],
+  "browserNotes": "No page exceptions or external requests. Existing unrelated shell /api/item-naming503 responses retained in browser JSON. Browser plugin unavailable; installed Chrome through Playwright.",
+  "localDemoStopped": true,
+  "localDatabaseStopped": true,
+  "connectionChecks": "Both actual loopback sockets returned61/ECONNREFUSED",
+  "temporarySessionCommitted": false,
+  "nextGeneratedConfigurationRestored": true,
+  "requestedPRState": {
+    "draft": true,
+    "unmerged": true,
+    "undeployed": true
+  },
+  "publicationVerification": "Exact published SHA, sharedCI and team-wide deployment readback recorded in PR metadata and delivery message.",
+  "independentVerification": {
+    "result": "failed",
+    "baselineComplete": 0,
+    "candidateComplete": 0,
+    "total": 24,
+    "candidateIdentityBinding": {
+      "baselinePass": 17,
+      "baselineTotal": 29,
+      "candidatePass": 59,
+      "candidateTotal": 59
+    },
+    "allSemanticItemsAudited": 1105,
+    "taskJudgments": 48,
+    "report": "final-holdout-full-paired-report.md",
+    "manifest": "final-holdout-study-manifest.json",
+    "manifestSha256": "3be8083a86b63cc3d2eb42f9ec3e12d4a8033e786459339150b73322f12d258d",
+    "runtimeUnchangedAfterCapture": true
+  }
+}

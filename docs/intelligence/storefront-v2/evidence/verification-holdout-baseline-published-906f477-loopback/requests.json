@@ -1,0 +1,150 @@
+[
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/juniper-bottle"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/cedar-lunchbox"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/cedar-lunchbox"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/juniper-bottle"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/finch-prep-board"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/finch-prep-board"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/cedar-lunchbox"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/juniper-bottle"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/returns"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/brookfield-kitchen/products/juniper-bottle"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/beacon-ride-light"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/ridge-merino-socks"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/beacon-ride-light"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/beacon-ride-light"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/beacon-ride-light"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/products/ridge-merino-socks"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/ashgrove-cycling/returns"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/pebble-planter"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/pebble-planter"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/arc-watering-can"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/boston-fern"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/boston-fern"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/boston-fern"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/arc-watering-can"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/delivery"
+  },
+  {
+    "method": "GET",
+    "path": "/storefront-lab/mosscorner-plants/products/pebble-planter"
+  }
+]

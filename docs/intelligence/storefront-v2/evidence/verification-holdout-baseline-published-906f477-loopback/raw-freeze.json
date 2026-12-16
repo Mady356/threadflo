@@ -1,0 +1,140 @@
+{
+  "label": "baseline-published-906f477-loopback",
+  "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.baseline-inspector.cjs",
+  "moduleSha256": "bc7871ae24015116fcff2f8e7922174bc28e1bcd4a777df08fd6e9c2847c5adb",
+  "freezeSha256": "900f8f4213acf8b615e606462f78ca11846c07695e4a6f2f078915ca6712a663",
+  "origin": "http://127.0.0.1:53738",
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "rawFiles": [
+    {
+      "taskId": "K01",
+      "path": "K01.raw.json",
+      "sha256": "88ce8d652c2a4ead2bf550cf2eccba4d043021d3076d5690775643ad3f400166"
+    },
+    {
+      "taskId": "K02",
+      "path": "K02.raw.json",
+      "sha256": "76405b3365b49d7195b8f8fbc52df7849f8c5051a6baede84539003998ac9ef6"
+    },
+    {
+      "taskId": "K03",
+      "path": "K03.raw.json",
+      "sha256": "ebcd5ed00b90f41d09177ec62c20177e2798263f1fb6d3b9b785917c707c70df"
+    },
+    {
+      "taskId": "K04",
+      "path": "K04.raw.json",
+      "sha256": "b407040e4ebfa400db87c734c98927d2bd48bc84e85d6e57fc5966f2a9bc523c"
+    },
+    {
+      "taskId": "K05",
+      "path": "K05.raw.json",
+      "sha256": "95a65dffe6a0240e2d01b410f30da99176a714e2ec63f084d95a2bb52b022bdc"
+    },
+    {
+      "taskId": "K06",
+      "path": "K06.raw.json",
+      "sha256": "c9706ccf54c931f5669b4e2e17459dbd09d93c44d0404c76008f0878674750e9"
+    },
+    {
+      "taskId": "K07",
+      "path": "K07.raw.json",
+      "sha256": "1e197a2c4d4f8b1f88edf191ff3b8d88bfea2e1414578dec56de2327936706d1"
+    },
+    {
+      "taskId": "K08",
+      "path": "K08.raw.json",
+      "sha256": "70675e9f3c940727b29b0aa5080b822d6f3f714d3e519deedb066ef0a67e4f94"
+    },
+    {
+      "taskId": "C01",
+      "path": "C01.raw.json",
+      "sha256": "815eb1c808a39cfc3f0bc6c2847ede39b606a2a5daa4b8cc5c8fec0cdd9b3daf"
+    },
+    {
+      "taskId": "C02",
+      "path": "C02.raw.json",
+      "sha256": "ffa20d406c49a299fab9f6396721db6c30384aa9dc1a6f7f58251c61428b89fa"
+    },
+    {
+      "taskId": "C03",
+      "path": "C03.raw.json",
+      "sha256": "79c1a73b3bb02fe5d2be5eae91df21185414bcfbc82bf1c913f1457dd44f7b06"
+    },
+    {
+      "taskId": "C04",
+      "path": "C04.raw.json",
+      "sha256": "d40c0d3ba253be9d5082f40f209779b3b0b6110064f368f8e56cda050fd3892f"
+    },
+    {
+      "taskId": "C05",
+      "path": "C05.raw.json",
+      "sha256": "3fef864baebe5c8ce9af6090bf9cf7363080105aa4e55b22327c990caa7ae7c0"
+    },
+    {
+      "taskId": "C06",
+      "path": "C06.raw.json",
+      "sha256": "e1ebf34cdf29868d9a3989c1627f3cbba614b3ef4e4e74625845ad0f17b4d013"
+    },
+    {
+      "taskId": "C07",
+      "path": "C07.raw.json",
+      "sha256": "0d8039822551570754b239657b19924f4f40ad513ea5f4a85adf73b16215103b"
+    },
+    {
+      "taskId": "C08",
+      "path": "C08.raw.json",
+      "sha256": "b1d26bd7327aa25aab5ac585eb52f3c781e10c3d08511f6b7cc02b6fbd075fd7"
+    },
+    {
+      "taskId": "P01",
+      "path": "P01.raw.json",
+      "sha256": "2aa79614068c62eb660db0e4ba3b0184b012857fda2f173625e59f8341691b76"
+    },
+    {
+      "taskId": "P02",
+      "path": "P02.raw.json",
+      "sha256": "725b35d1aefe47a75521fb803b76cdda4c77bc8646f33e7fbf6cedcbb767ba84"
+    },
+    {
+      "taskId": "P03",
+      "path": "P03.raw.json",
+      "sha256": "5fb12008d3008b87d558caec08682959312185f400b7ed583bd4eb67d79c044e"
+    },
+    {
+      "taskId": "P04",
+      "path": "P04.raw.json",
+      "sha256": "508a3dd8ea2fb044ce8cf4d3353927a1ff4de8416c1dcb07ed8bf2b785803423"
+    },
+    {
+      "taskId": "P05",
+      "path": "P05.raw.json",
+      "sha256": "dd91d83f79c9dd8eba639751de8afec1b791442bef6a46373c5c206bec119ff3"
+    },
+    {
+      "taskId": "P06",
+      "path": "P06.raw.json",
+      "sha256": "6eb9f47e3c82a720601c029844172951423e59fc41bb58644b7816439ea9866e"
+    },
+    {
+      "taskId": "P07",
+      "path": "P07.raw.json",
+      "sha256": "eb89fc1a9a4f56f9c4e490b9221a95dc5ea59736a9e9a9b2353ea5502cee5625"
+    },
+    {
+      "taskId": "P08",
+      "path": "P08.raw.json",
+      "sha256": "113cae9602793135ce762df5e1e872039db7cde3f6c0f6595b38cd33306c477c"
+    }
+  ],
+  "aggregateSha256": "99578e1cf59e78bfab53b2c3222de717e84bea60c0c9a754ca38262385ca75f8",
+  "requestsSha256": "5c71bc11b4ff979eba838d1db735a4bd21e1f54d9b932f48023fe907fc42362d",
+  "completedAt": "2026-12-12T08:24:11.322Z",
+  "expectedAnswersParsed": false
+}

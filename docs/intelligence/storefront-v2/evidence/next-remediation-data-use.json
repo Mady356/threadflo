@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "promotedAt": "2026-12-12T08:58:24.351741+00:00",
+  "study": "24-task verification published with35861f49",
+  "priorReport": "verification-holdout-report.md",
+  "immutablePriorManifestSha256": "b0518b2426727864ac77fe1cdfb85ab23df8145ba109ac884e05e09ed0c699a6",
+  "oldBaselineTasks": 0,
+  "published35861f49Tasks": 1,
+  "publishedSoundConclusions": 2,
+  "newUse": "Development only for remaining variant-binding, negation and objective-mapping fixes, authorized by user continuation. All old input/scorer/raw/audit bytes preserved.",
+  "newIndependentStudy": "Separate isolated author, new storefront-next-holdout namespaces; implementation authors must not inspect those before candidate freeze and capture."
+}

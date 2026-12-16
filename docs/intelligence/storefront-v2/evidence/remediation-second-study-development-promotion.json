@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "promotedAt": "2026-12-12T08:00:14.644520+00:00",
+  "study": "Second independently authored24-task confirmation",
+  "completedAuditedBaseline": "1/24",
+  "completedAuditedFirstCandidate": "3/24",
+  "completedAuditedCorrectedCandidate": "3/24",
+  "candidateCoreBundleSha256": "240fe7124a8e67a1222b531aeacf30b09814846eb60ed34f0f8ae6a2f5b4333e",
+  "rawSha256": "21928da13d414fb868ad32972cdd80d648a8099eda588abbf9cb341e7c5605c2",
+  "allSemanticAuditsCompletedBeforePromotion": true,
+  "finalNarrativeManifestBeingFinalized": true,
+  "newUse": "Development only for later reader/mapping/source-scope fixes; never claim this reused study as independent confirmation of those later changes.",
+  "baselineTaskExpectedScoringAndRawMustRemainUnchanged": true,
+  "freshVerification": "A new independently isolated author is freezing another dataset without prior-study or engine access; baseline/current use same newly frozen budget."
+}

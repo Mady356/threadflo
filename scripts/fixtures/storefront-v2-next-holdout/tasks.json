@@ -1,0 +1,233 @@
+[
+  {
+    "id": "NH-01",
+    "store": "juniper-loom",
+    "objectiveText": "Find me an in-stock long sleeve shirt made of 100% linen that I can machine wash, for less than $65.",
+    "coverage": [
+      "compound_positive",
+      "available",
+      "price",
+      "material",
+      "care"
+    ]
+  },
+  {
+    "id": "NH-02",
+    "store": "juniper-loom",
+    "objectiveText": "Can I buy the Cedar Travel Shirt in Moss, size M, right now for under $65?",
+    "coverage": [
+      "exact_options",
+      "determinate_unavailable"
+    ]
+  },
+  {
+    "id": "NH-03",
+    "store": "juniper-loom",
+    "objectiveText": "For the Cedar Travel Shirt in Chalk, size M, tell me its price, whether it is in stock, and what it is made from.",
+    "coverage": [
+      "exact_options",
+      "multiple_facts"
+    ]
+  },
+  {
+    "id": "NH-04",
+    "store": "juniper-loom",
+    "objectiveText": "Is the Cedar Travel Shirt lined or waterproof? Please check the construction note as well as the product details.",
+    "coverage": [
+      "agreeing_negative",
+      "negative_information",
+      "cross_source"
+    ]
+  },
+  {
+    "id": "NH-05",
+    "store": "juniper-loom",
+    "objectiveText": "Is the Harbor Overshirt machine washable? I need a reliable care answer before ordering.",
+    "coverage": [
+      "genuine_conflict",
+      "care"
+    ]
+  },
+  {
+    "id": "NH-06",
+    "store": "juniper-loom",
+    "objectiveText": "How much does the Orchard Scarf weigh in grams?",
+    "coverage": [
+      "genuine_missing_fact"
+    ]
+  },
+  {
+    "id": "NH-07",
+    "store": "juniper-loom",
+    "objectiveText": "Can I return the Orchard Scarf? Check the product page and the returns policy.",
+    "coverage": [
+      "negative_policy_answer",
+      "agreeing_negative",
+      "cross_source"
+    ]
+  },
+  {
+    "id": "NH-08",
+    "store": "juniper-loom",
+    "objectiveText": "Compare every listed Cedar Travel Shirt color in size L: give the price and stock status for each color.",
+    "coverage": [
+      "all_options",
+      "comparison",
+      "sold_out_in_comparison"
+    ]
+  },
+  {
+    "id": "NH-09",
+    "store": "sprig-stone",
+    "objectiveText": "Find an in-stock oven-safe serving bowl for under $40.",
+    "coverage": [
+      "exclusion",
+      "determinate_no_match",
+      "negative_attribute"
+    ]
+  },
+  {
+    "id": "NH-10",
+    "store": "sprig-stone",
+    "objectiveText": "I want the Alder Serving Bowl in Mist, 2.0 L. What does that exact option cost, is it available, and can it go in the dishwasher?",
+    "coverage": [
+      "exact_options",
+      "compound_positive"
+    ]
+  },
+  {
+    "id": "NH-11",
+    "store": "sprig-stone",
+    "objectiveText": "I don't want Rust. Which Alder Serving Bowl sizes in Mist are in stock, and what does each cost?",
+    "coverage": [
+      "negation",
+      "all_options",
+      "exclusion"
+    ]
+  },
+  {
+    "id": "NH-12",
+    "store": "sprig-stone",
+    "objectiveText": "Is the Fold Flat Lunchbox leakproof? I plan to carry soup in it.",
+    "coverage": [
+      "genuine_conflict",
+      "use"
+    ]
+  },
+  {
+    "id": "NH-13",
+    "store": "sprig-stone",
+    "objectiveText": "What is the Flint Mug's warranty period?",
+    "coverage": [
+      "genuine_missing_fact",
+      "policy_distinction"
+    ]
+  },
+  {
+    "id": "NH-14",
+    "store": "sprig-stone",
+    "objectiveText": "Can I microwave the Flint Mug, and does it come with a lid?",
+    "coverage": [
+      "negative_information",
+      "agreeing_negative",
+      "compound_negative"
+    ]
+  },
+  {
+    "id": "NH-15",
+    "store": "sprig-stone",
+    "objectiveText": "Compare the 350 ml Flint Mug in Clear and Smoke on price, availability, and dishwasher safety.",
+    "coverage": [
+      "comparison",
+      "exact_options",
+      "shared_attribute"
+    ]
+  },
+  {
+    "id": "NH-16",
+    "store": "sprig-stone",
+    "objectiveText": "I want the Alder Serving Bowl but haven't chosen a size or color. Tell me the exact price of the one I'll receive.",
+    "coverage": [
+      "necessary_clarification",
+      "price_identity"
+    ]
+  },
+  {
+    "id": "NH-17",
+    "store": "waypoint-supply",
+    "objectiveText": "Find an in-stock rechargeable lantern under $45 that includes a USB-C cable but does not include a wall charger.",
+    "coverage": [
+      "compound_positive",
+      "negative_constraint",
+      "exact_options"
+    ]
+  },
+  {
+    "id": "NH-18",
+    "store": "waypoint-supply",
+    "objectiveText": "Is the Beacon Trail Lantern in Slate with a 3600 mAh battery in stock, and what is its price?",
+    "coverage": [
+      "exact_options",
+      "availability",
+      "price"
+    ]
+  },
+  {
+    "id": "NH-19",
+    "store": "waypoint-supply",
+    "objectiveText": "Find an in-stock 28 L Ridge Daypack that fits a 15-inch laptop and costs less than $90. Exclude Ochre.",
+    "coverage": [
+      "exact_options",
+      "compound_positive",
+      "exclusion",
+      "variant_attribute"
+    ]
+  },
+  {
+    "id": "NH-20",
+    "store": "waypoint-supply",
+    "objectiveText": "Can I get the Ridge Daypack in Ochre, 20 L, for my 15-inch laptop?",
+    "coverage": [
+      "exact_options",
+      "determinate_no_match",
+      "variant_attribute"
+    ]
+  },
+  {
+    "id": "NH-21",
+    "store": "waypoint-supply",
+    "objectiveText": "How long does the Cove Insulated Bottle keep drinks cold?",
+    "coverage": [
+      "genuine_conflict",
+      "numeric_conflict"
+    ]
+  },
+  {
+    "id": "NH-22",
+    "store": "waypoint-supply",
+    "objectiveText": "Does the Beacon Trail Lantern have a replaceable battery? Please do not infer this just because it is rechargeable.",
+    "coverage": [
+      "genuine_missing_fact",
+      "non_inference"
+    ]
+  },
+  {
+    "id": "NH-23",
+    "store": "waypoint-supply",
+    "objectiveText": "Does your delivery policy offer Saturday delivery, including on express orders?",
+    "coverage": [
+      "negative_policy_answer",
+      "information"
+    ]
+  },
+  {
+    "id": "NH-24",
+    "store": "waypoint-supply",
+    "objectiveText": "Show all in-stock Cove Insulated Bottle combinations and their prices, excluding Clay.",
+    "coverage": [
+      "all_options",
+      "negation",
+      "exclusion"
+    ]
+  }
+]

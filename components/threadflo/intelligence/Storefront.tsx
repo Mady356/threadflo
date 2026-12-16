@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+const GeneralStorefront = dynamic(() => import("./GeneralStorefront").then(module => module.GeneralStorefront));
 import type { EntryPoint, EvidenceSource, InvestigationPlan, VerificationReport } from "@/lib/intelligence/storefront/types";
 import "./storefront.css";
+import "./storefront-general.css";
 
 type InvestigationSummary = { id: string; pageId: string; objective: string; status: string; revision: number; updatedAt: string };
 type PageChoice = { id: string; label: string; kind: "product" | "collection"; description?: string; suggestedObjective?: string };
@@ -49,7 +52,7 @@ function Verification({ report }: { report: VerificationReport | null }) {
   </>;
 }
 
-export function Storefront({ entity, canReview }: { entity: string; canReview: boolean }) {
+function LocalStorefront({ entity, canReview, initialPreviewId }: { entity: string; canReview: boolean; initialPreviewId?: string }) {
   const [choices, setChoices] = useState<Choices | null>(null);
   const [pageId, setPageId] = useState("");
   const [objective, setObjective] = useState("");
@@ -77,6 +80,15 @@ export function Storefront({ entity, canReview }: { entity: string; canReview: b
     void loadChoices(controller.signal).catch(error => { if (!controller.signal.aborted) setError(error.message); });
     return () => { mounted.current = false; controller.abort(); };
   }, [loadChoices]);
+  useEffect(() => {
+    if (!initialPreviewId) return;
+    const controller = new AbortController();
+    void storefrontAPI<InvestigationDetail>(entity, { id: initialPreviewId }, undefined, controller.signal).then(next => {
+      if (controller.signal.aborted) return;
+      setDetail(next); setPageId(next.pageId); setObjective(next.plan.request.objective); setPreview(next.plan.proposed ? "proposed" : "original");
+    }).catch(error => { if (!controller.signal.aborted) setError(error.message); });
+    return () => controller.abort();
+  }, [entity, initialPreviewId]);
   useEffect(() => {
     if (detail?.status !== "investigating") return;
     const controller = new AbortController();
@@ -130,6 +142,7 @@ export function Storefront({ entity, canReview }: { entity: string; canReview: b
     {error ? <p role="alert" className="in-alert">{error}</p> : null}{notice ? <p role="status" className="sf-notice">{notice}</p> : null}
     {detail ? <article className="sf-investigation" aria-label="Storefront investigation" data-investigation-id={detail.id} data-investigation-status={detail.status}>
       <header className="sf-result-heading"><div><p className="sf-eyebrow">YOUR INVESTIGATION</p><h2>{detail.plan.summary}</h2><p>{detail.plan.objective.text}</p></div><span className={`sf-status sf-status-${detail.status}`}>{statusLabels[detail.status] || detail.status}</span></header>
+      {detail.pageId.startsWith("v2-local-") ? <p className="sf-warning">Reconstructed local demonstration. This tests a supported change with scoped merchant facts; it does not reproduce the inspected storefront theme.</p> : null}
       {detail.readOnly ? <p className="sf-notice">Read-only investigation. No changes or approval action were created.</p> : null}
       {detail.stale ? <p className="sf-warning" role="status">Product evidence changed after this preview was generated. Revalidate it before acceptance.</p> : null}
       <section className="sf-preview-section" aria-labelledby="sf-preview-title"><div className="sf-preview-toolbar"><h3 id="sf-preview-title">Try the experience</h3><div className="sf-segment" aria-label="Preview version"><button type="button" aria-pressed={visiblePreview === "original"} onClick={() => setPreview("original")}>Original</button><button type="button" disabled={!hasProposal} aria-pressed={visiblePreview === "proposed"} onClick={() => setPreview("proposed")}>Proposed</button><button type="button" disabled={!hasProposal} aria-pressed={visiblePreview === "compare"} onClick={() => setPreview("compare")}>Compare</button></div><div className="sf-segment" aria-label="Preview screen size"><button type="button" aria-pressed={!mobile} onClick={() => setMobile(false)}>Desktop</button><button type="button" aria-pressed={mobile} onClick={() => setMobile(true)}>Mobile</button></div></div><p className="sf-helper">Select a colourway, explore the information and add an item to the test cart.</p><div className={`sf-preview-grid ${visiblePreview === "compare" ? "sf-preview-compare" : ""}`}>{visiblePreview === "compare" ? <><Preview entity={entity} detail={detail} version="original" mobile={mobile} /><Preview entity={entity} detail={detail} version="proposed" mobile={mobile} /></> : <Preview entity={entity} detail={detail} version={visiblePreview} mobile={mobile} />}</div></section>
@@ -143,4 +156,10 @@ export function Storefront({ entity, canReview }: { entity: string; canReview: b
     </article> : <section className="sf-empty"><span aria-hidden="true">↗</span><h2>Start with a shopper&apos;s objective.</h2><p>The agent will inspect the current journey, show what is known and let you try a supported improvement.</p></section>}
     <section className="sf-history" aria-labelledby="sf-history-title"><h2 id="sf-history-title">Earlier investigations</h2>{choices?.investigations.length ? <ul>{choices.investigations.map(investigation => <li key={investigation.id}><button type="button" data-investigation-id={investigation.id} disabled={busy} aria-current={detail?.id === investigation.id ? "true" : undefined} onClick={() => void reopen(investigation.id)}><span>{investigation.objective}</span><small>{statusLabels[investigation.status] || investigation.status} · {date(investigation.updatedAt)}</small></button></li>)}</ul> : <p className="in-muted">Investigations will be saved here so you can return to their evidence and review history.</p>}</section>
   </section>;
+}
+
+export function Storefront({ entity, canReview }: { entity: string; canReview: boolean }) {
+  const [area, setArea] = useState<"local" | "general">("local");
+  const [previewId, setPreviewId] = useState<string>();
+  return <div><nav className="sg-area-nav" aria-label="Storefront tools"><button type="button" aria-pressed={area === "general"} onClick={() => setArea("general")}>General investigations</button><button type="button" aria-pressed={area === "local"} onClick={() => setArea("local")}>Local previews</button></nav>{area === "general" ? <GeneralStorefront entity={entity} canReview={canReview} onPreview={id => { setPreviewId(id); setArea("local"); }} /> : <LocalStorefront entity={entity} canReview={canReview} initialPreviewId={previewId} />}</div>;
 }

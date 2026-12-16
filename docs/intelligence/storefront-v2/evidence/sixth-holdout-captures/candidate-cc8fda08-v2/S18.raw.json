@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 2,
+  "id": "9ffd42a7-a1e3-4b76-98ea-ed72747d604b",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "driftwood-aquatics",
+    "name": "driftwood-aquatics",
+    "origin": "http://127.0.0.1:54151",
+    "startUrl": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/driftwood-aquatics/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "What flow rate does the Hydra H450 really deliver?",
+    "intent": "information",
+    "requirements": [
+      {
+        "id": "identity",
+        "kind": "category",
+        "key": "identity:native_options",
+        "operator": "is",
+        "value": "Hydra H450",
+        "hard": true,
+        "sourceText": "What flow rate does the Hydra H450 really deliver?",
+        "evidenceRequired": [
+          "Native product/option identity of every answered or selected option"
+        ]
+      },
+      {
+        "id": "clause-1",
+        "kind": "information",
+        "key": "question:value:flow rate hydra deliver",
+        "operator": "is",
+        "value": 450,
+        "unit": "really",
+        "hard": false,
+        "sourceText": "What flow rate does the Hydra H450 really deliver",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "question: What flow rate does the Hydra H450 really deliver",
+      "requirementIds": [
+        "identity",
+        "clause-1"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth.",
+        "Compositional clauses (deterministic) grounded against observed product names, native options and scoped statements after browsing."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "driftwood-aquatics",
+    "pages": [
+      {
+        "id": "page-e099c068dec16b64fa49",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+        "title": "Hydra canister filters",
+        "kind": "collection",
+        "text": "Hydra canister filters\n\nThree sizes of external canister filter, each with self-priming and quick-release taps. Choose a model to see its full specification:\n\nHydra H250 — from £94.00\nHydra H450 — from £139.00\nHydra H650 — from £179.00",
+        "version": "75405c970d15ec088e7c55a9e9bdc97be6019e91d858ef1dd82e7aa480c5abac",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "Hydra H250",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+            "role": "link",
+            "context": "Hydra H250 — from £94.00"
+          },
+          {
+            "id": "link-3",
+            "text": "Hydra H450",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+            "role": "link",
+            "context": "Hydra H450 — from £139.00"
+          },
+          {
+            "id": "link-4",
+            "text": "Hydra H650",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+            "role": "link",
+            "context": "Hydra H650 — from £179.00"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 13,
+        "status": 200
+      },
+      {
+        "id": "page-41b3f71187827257ec20",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+        "title": "Hydra H450",
+        "kind": "product",
+        "text": "All Hydra models\n\nHydra H450\nPrice\n£139.00\nAvailability\nAvailable — ships today\nFlow rate\n1,150 L/h\nRecommended tank volume\n150–450 litres\nOperating noise\n34 dB or less\nPower consumption\n15 W\nMedia capacity\n5.5 L\n\nThe H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "version": "1c1d300904eb68b1de61174e08378e81ca85e44282d2d891b1e0046d544159e7",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "All Hydra models",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+            "role": "link",
+            "context": "All Hydra models"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-41b3f71187827257ec20",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+        "pageId": "page-41b3f71187827257ec20",
+        "name": "Hydra H450",
+        "description": "The H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-08cfb20126f92bec37bc",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 13900,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "£139.00",
+              "availability": "Available — ships today",
+              "flow rate": "1,150 L/h",
+              "recommended tank volume": "150–450 litres",
+              "operating noise": "34 dB or less",
+              "power consumption": "15 W",
+              "media capacity": "5.5 L",
+              "description": "The H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.",
+              "visible_facts": "All Hydra models\nThe H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear."
+            },
+            "measurements": [
+              {
+                "kind": "recommended_tank_volume",
+                "min": 150,
+                "max": 450,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              {
+                "kind": "power_consumption",
+                "min": 15,
+                "max": 15,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              {
+                "kind": "media_capacity",
+                "min": 5.5,
+                "max": 5.5,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+        "pageVersion": "75405c970d15ec088e7c55a9e9bdc97be6019e91d858ef1dd82e7aa480c5abac",
+        "kind": "browser_display",
+        "text": "Hydra canister filters\n\nThree sizes of external canister filter, each with self-priming and quick-release taps. Choose a model to see its full specification:\n\nHydra H250 — from £94.00\nHydra H450 — from £139.00\nHydra H650 — from £179.00",
+        "observedAt": "2026-12-16T21:47:01.274Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+        "pageVersion": "1c1d300904eb68b1de61174e08378e81ca85e44282d2d891b1e0046d544159e7",
+        "kind": "browser_display",
+        "text": "All Hydra models\n\nHydra H450\nPrice\n£139.00\nAvailability\nAvailable — ships today\nFlow rate\n1,150 L/h\nRecommended tank volume\n150–450 litres\nOperating noise\n34 dB or less\nPower consumption\n15 W\nMedia capacity\n5.5 L\n\nThe H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "observedAt": "2026-12-16T21:47:01.285Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-41b3f71187827257ec20",
+        "variantId": "variant-08cfb20126f92bec37bc"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:47:00.966Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "depth": 0,
+      "elapsedMs": 299,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Hydra canister filters",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "depth": 0,
+      "elapsedMs": 308,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "depth": 0,
+      "elapsedMs": 308,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+      "reason": "Follow the visible “Hydra H450” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+      "depth": 1,
+      "elapsedMs": 315,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Hydra H450",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+      "depth": 1,
+      "elapsedMs": 319,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "Every decomposed clause is answered or decided from scoped evidence for the exact option. Stop without visiting unrelated pages.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+      "depth": 1,
+      "elapsedMs": 319,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "Answered from the inspected public pages. Hydra H450 · Default: No statement applicable to Default publishes a flow rate deliver value in really; the inspected product page leaves it missing.",
+    "candidates": [
+      {
+        "productId": "product-41b3f71187827257ec20",
+        "variantId": "variant-08cfb20126f92bec37bc",
+        "name": "Hydra H450 · Default",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Default matches the named product/options.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "No statement applicable to Default publishes a flow rate deliver value in really; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-41b3f71187827257ec20"
+    ],
+    "selectedVariantIds": [
+      "variant-08cfb20126f92bec37bc"
+    ],
+    "evidenceIds": [
+      "display-2"
+    ],
+    "remainingUncertainty": [
+      "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+      "Public display observations do not establish actual internal sellable stock or independently verified measurements."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 2,
+    "elapsedMs": 357,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:47:00.966Z",
+  "completedAt": "2026-12-16T21:47:01.323Z",
+  "remainingUncertainty": [
+    "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+    "Public display observations do not establish actual internal sellable stock or independently verified measurements.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

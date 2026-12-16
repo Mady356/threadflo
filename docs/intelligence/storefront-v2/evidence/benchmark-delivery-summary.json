@@ -1,0 +1,768 @@
+{
+  "schemaVersion": 1,
+  "finalRun": "candidate-4",
+  "synthetic": true,
+  "generatedAt": "2026-12-12T02:09:42.485Z",
+  "fixtureFreezeSha256": "c45fd0610a990f62a7a73c59e6cc04a2ba4aa799b38fcd12598dbdf3d74d9fe3",
+  "finalRawSha256": "f13fdb9d86e333f0f3afea3e0331902c370ccacdf2dcd287207cc6c9821c2d59",
+  "finalSourcesUnchangedDuringRun": true,
+  "currentNineRuntimeFilesMatchFinalRun": true,
+  "currentScorerMatchesFinalRun": true,
+  "finalRawArtifact": "benchmark-candidate-4-raw.json",
+  "primaryScoreArtifact": "benchmark-candidate-4-results.json",
+  "scorerSha256": "87c9b3347cd6ab4daee970a19401068b64e348d0489be01d65c3279a84a377c4",
+  "primaryScoringUnchangedAfterManualAudits": true,
+  "overall": {
+    "acceptance": {
+      "passed": 18,
+      "total": 48,
+      "rate": 0.375
+    },
+    "outcomeClassification": {
+      "passed": 19,
+      "total": 48,
+      "rate": 0.3958
+    },
+    "productVariantIdentity": {
+      "passed": 24,
+      "total": 28,
+      "rate": 0.8571
+    },
+    "constraintSatisfaction": {
+      "passed": 6,
+      "total": 11,
+      "rate": 0.5455
+    },
+    "expectedProblems": {
+      "passed": 6,
+      "total": 14,
+      "rate": 0.4286
+    },
+    "missedProblems": 8,
+    "correctAbstentions": {
+      "passed": 3,
+      "total": 18,
+      "rate": 0.1667
+    },
+    "browserFailures": 0,
+    "budgetExhausted": 10
+  },
+  "bySite": {
+    "ridge-cap": {
+      "acceptance": {
+        "passed": 6,
+        "total": 16,
+        "rate": 0.375
+      },
+      "outcomeClassification": {
+        "passed": 6,
+        "total": 16,
+        "rate": 0.375
+      },
+      "productVariantIdentity": {
+        "passed": 8,
+        "total": 9,
+        "rate": 0.8889
+      },
+      "constraintSatisfaction": {
+        "passed": 3,
+        "total": 5,
+        "rate": 0.6
+      },
+      "expectedProblems": {
+        "passed": 4,
+        "total": 5,
+        "rate": 0.8
+      },
+      "missedProblems": 1,
+      "correctAbstentions": {
+        "passed": 1,
+        "total": 5,
+        "rate": 0.2
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 4
+    },
+    "juniper-loom": {
+      "acceptance": {
+        "passed": 5,
+        "total": 16,
+        "rate": 0.3125
+      },
+      "outcomeClassification": {
+        "passed": 6,
+        "total": 16,
+        "rate": 0.375
+      },
+      "productVariantIdentity": {
+        "passed": 8,
+        "total": 11,
+        "rate": 0.7273
+      },
+      "constraintSatisfaction": {
+        "passed": 2,
+        "total": 4,
+        "rate": 0.5
+      },
+      "expectedProblems": {
+        "passed": 0,
+        "total": 5,
+        "rate": 0
+      },
+      "missedProblems": 5,
+      "correctAbstentions": {
+        "passed": 0,
+        "total": 6,
+        "rate": 0
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 2
+    },
+    "stillroom": {
+      "acceptance": {
+        "passed": 7,
+        "total": 16,
+        "rate": 0.4375
+      },
+      "outcomeClassification": {
+        "passed": 7,
+        "total": 16,
+        "rate": 0.4375
+      },
+      "productVariantIdentity": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1
+      },
+      "constraintSatisfaction": {
+        "passed": 1,
+        "total": 2,
+        "rate": 0.5
+      },
+      "expectedProblems": {
+        "passed": 2,
+        "total": 4,
+        "rate": 0.5
+      },
+      "missedProblems": 2,
+      "correctAbstentions": {
+        "passed": 2,
+        "total": 7,
+        "rate": 0.2857
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 4
+    }
+  },
+  "byPartition": {
+    "development": {
+      "acceptance": {
+        "passed": 15,
+        "total": 39,
+        "rate": 0.3846
+      },
+      "outcomeClassification": {
+        "passed": 16,
+        "total": 39,
+        "rate": 0.4103
+      },
+      "productVariantIdentity": {
+        "passed": 19,
+        "total": 22,
+        "rate": 0.8636
+      },
+      "constraintSatisfaction": {
+        "passed": 5,
+        "total": 10,
+        "rate": 0.5
+      },
+      "expectedProblems": {
+        "passed": 5,
+        "total": 11,
+        "rate": 0.4545
+      },
+      "missedProblems": 6,
+      "correctAbstentions": {
+        "passed": 3,
+        "total": 13,
+        "rate": 0.2308
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 9
+    },
+    "held-out": {
+      "acceptance": {
+        "passed": 3,
+        "total": 9,
+        "rate": 0.3333
+      },
+      "outcomeClassification": {
+        "passed": 3,
+        "total": 9,
+        "rate": 0.3333
+      },
+      "productVariantIdentity": {
+        "passed": 5,
+        "total": 6,
+        "rate": 0.8333
+      },
+      "constraintSatisfaction": {
+        "passed": 1,
+        "total": 1,
+        "rate": 1
+      },
+      "expectedProblems": {
+        "passed": 1,
+        "total": 3,
+        "rate": 0.3333
+      },
+      "missedProblems": 2,
+      "correctAbstentions": {
+        "passed": 0,
+        "total": 5,
+        "rate": 0
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 1
+    }
+  },
+  "byTaskCategory": {
+    "discovery": {
+      "accepted": 2,
+      "tasks": 3,
+      "outcomesMatched": 2,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "multiple_constraints": {
+      "accepted": 2,
+      "tasks": 3,
+      "outcomesMatched": 2,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "paraphrase": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "no_qualifying": {
+      "accepted": 0,
+      "tasks": 2,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "sold_out_alternative": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "comparison": {
+      "accepted": 1,
+      "tasks": 2,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "missing_attribute": {
+      "accepted": 2,
+      "tasks": 3,
+      "outcomesMatched": 2,
+      "expectedProblemsDetected": 2,
+      "expectedProblems": 3
+    },
+    "contradictory_information": {
+      "accepted": 0,
+      "tasks": 3,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 1,
+      "expectedProblems": 3
+    },
+    "policy": {
+      "accepted": 3,
+      "tasks": 3,
+      "outcomesMatched": 3,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "campaign": {
+      "accepted": 0,
+      "tasks": 2,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 2
+    },
+    "untrusted_instructions": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "broken_page": {
+      "accepted": 0,
+      "tasks": 2,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 2,
+      "expectedProblems": 2
+    },
+    "navigation_controls": {
+      "accepted": 1,
+      "tasks": 1,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "mobile_success": {
+      "accepted": 1,
+      "tasks": 1,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "authorized_source_conflict": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 1,
+      "expectedProblems": 1
+    },
+    "changed_evidence": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "negative_constraint_paraphrase": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "ambiguous_need": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "comparison_measurement": {
+      "accepted": 1,
+      "tasks": 1,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "variant_price_availability": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "price_and_policy": {
+      "accepted": 1,
+      "tasks": 2,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "successful_existing_experience": {
+      "accepted": 2,
+      "tasks": 2,
+      "outcomesMatched": 2,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "unsupported_mutation": {
+      "accepted": 1,
+      "tasks": 1,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "missing_variant_measurement": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 1
+    },
+    "search_terminology": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 1
+    },
+    "sold_out_variant": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "no_qualifying_measurement": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "mobile_control_defect": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 1
+    },
+    "desktop_controls_success": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "unsupported_external_claim": {
+      "accepted": 1,
+      "tasks": 1,
+      "outcomesMatched": 1,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "negative_constraint_compatibility": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    },
+    "ambiguous_compatibility": {
+      "accepted": 0,
+      "tasks": 1,
+      "outcomesMatched": 0,
+      "expectedProblemsDetected": 0,
+      "expectedProblems": 0
+    }
+  },
+  "runtime": {
+    "interactions": {
+      "total": 235,
+      "tasks": 48,
+      "mean": 4.9
+    },
+    "latencyMs": {
+      "total": 26315,
+      "tasks": 48,
+      "mean": 548
+    }
+  },
+  "evidence": {
+    "citationReferencesResolve": {
+      "passed": 407,
+      "total": 407,
+      "rate": 1
+    },
+    "citationSourceProvenance": {
+      "passed": 407,
+      "total": 407,
+      "rate": 1
+    },
+    "expectedSnippetCoverage": {
+      "passed": 76,
+      "total": 85,
+      "rate": 0.8941
+    },
+    "structuralClaimSupport": {
+      "passed": 221,
+      "total": 223,
+      "rate": 0.991
+    },
+    "warning": "Source provenance and structural support do not establish semantic entailment or objective completeness."
+  },
+  "findingSemanticAudit": {
+    "file": "benchmark-candidate-4-semantic-audit.json",
+    "sha256": "6ba84f900adb2fbc45c3178c7ab9201f6e3e817e4be58fab4f6aa281d0d1ea9f",
+    "counts": {
+      "totalFindingRecords": 26,
+      "automaticallyMatchedExpectedRecords": 6,
+      "automaticallyMatchedSourceChecksSupported": 6,
+      "unmatchedRecordsReviewed": 20,
+      "supported_secondary_observation": 10,
+      "unsupported_false_positive": 4,
+      "inconclusive": 6,
+      "confirmedUnsupportedFindingRecordsAcrossAll26": 4,
+      "inconclusiveRecordsAcrossAll26": 6,
+      "supportedSecondaryDistinctUnderlyingObservations": 1
+    },
+    "confirmedUnsupportedFindingRecords": 4,
+    "totalFindingRecords": 26,
+    "unresolvedFindingRecords": 6,
+    "secondaryRecordsAreNotNewUniqueProblems": true
+  },
+  "candidateCheckSemanticAudit": {
+    "file": "benchmark-candidate-4-claim-audit.json",
+    "sha256": "a7540d6e0206ebb94466e5e46126cc6544611f69dec51a73ec8deaa347cc0bc9",
+    "checks": 204,
+    "supported": 185,
+    "unsupported": 17,
+    "inconclusive": 2,
+    "additionalObjectiveCoverageIssues": 13,
+    "note": "Candidate-check claims and finding records can overlap; do not add their denominators or equate a supported individual check with completion of the original objective."
+  },
+  "modelEvaluation": {
+    "actualPretrainedModelCalls": 0,
+    "replayCallsInThisBenchmark": 0,
+    "inputTokens": null,
+    "outputTokens": null,
+    "actualCost": null,
+    "costCurrency": null,
+    "skippedApproaches": [
+      {
+        "approach": "model_assisted",
+        "reason": "No approved pretrained provider credentials or spending budget. Synthetic replay is a separate domain test and is not pretrained-model accuracy.",
+        "status": "skipped",
+        "attemptedTasks": 0,
+        "completedTasks": 0,
+        "accuracy": null,
+        "modelCalls": 0,
+        "actualCost": null
+      },
+      {
+        "approach": "hybrid",
+        "reason": "No approved pretrained provider credentials or spending budget. Synthetic replay is a separate domain test and is not pretrained-model accuracy.",
+        "status": "skipped",
+        "attemptedTasks": 0,
+        "completedTasks": 0,
+        "accuracy": null,
+        "modelCalls": 0,
+        "actualCost": null
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "run": "baseline",
+      "rawArtifact": "benchmark-raw.json",
+      "rawSha256": "3332f4ee0f856692d44a6c863bdac0852a3b3b9517c65e64c67672fe319f486f",
+      "sourceStable": true,
+      "acceptance": {
+        "passed": 5,
+        "total": 48,
+        "rate": 0.1042
+      },
+      "outcomeClassification": {
+        "passed": 12,
+        "total": 48,
+        "rate": 0.25
+      },
+      "productVariantIdentity": {
+        "passed": 10,
+        "total": 28,
+        "rate": 0.3571
+      },
+      "constraintSatisfaction": {
+        "passed": 1,
+        "total": 11,
+        "rate": 0.0909
+      },
+      "expectedProblems": {
+        "passed": 2,
+        "total": 14,
+        "rate": 0.1429
+      },
+      "missedProblems": 12,
+      "correctAbstentions": {
+        "passed": 2,
+        "total": 18,
+        "rate": 0.1111
+      },
+      "browserFailures": 11,
+      "budgetExhausted": 30
+    },
+    {
+      "run": "candidate-1",
+      "rawArtifact": "benchmark-candidate-1-raw.json",
+      "rawSha256": "e9d81bf646835ebeb4b1d3e37e298fb577ebab537e66a29a2597caa522ee133a",
+      "sourceStable": true,
+      "acceptance": {
+        "passed": 9,
+        "total": 48,
+        "rate": 0.1875
+      },
+      "outcomeClassification": {
+        "passed": 9,
+        "total": 48,
+        "rate": 0.1875
+      },
+      "productVariantIdentity": {
+        "passed": 24,
+        "total": 28,
+        "rate": 0.8571
+      },
+      "constraintSatisfaction": {
+        "passed": 0,
+        "total": 11,
+        "rate": 0
+      },
+      "expectedProblems": {
+        "passed": 8,
+        "total": 14,
+        "rate": 0.5714
+      },
+      "missedProblems": 6,
+      "correctAbstentions": {
+        "passed": 4,
+        "total": 18,
+        "rate": 0.2222
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 36
+    },
+    {
+      "run": "candidate-2",
+      "rawArtifact": "benchmark-candidate-2-raw.json",
+      "rawSha256": "596635423f3c5f8f99823004286cc1b79171aca26811b68ff9c7157a614c90a8",
+      "sourceStable": true,
+      "acceptance": {
+        "passed": 10,
+        "total": 48,
+        "rate": 0.2083
+      },
+      "outcomeClassification": {
+        "passed": 14,
+        "total": 48,
+        "rate": 0.2917
+      },
+      "productVariantIdentity": {
+        "passed": 8,
+        "total": 28,
+        "rate": 0.2857
+      },
+      "constraintSatisfaction": {
+        "passed": 3,
+        "total": 11,
+        "rate": 0.2727
+      },
+      "expectedProblems": {
+        "passed": 4,
+        "total": 14,
+        "rate": 0.2857
+      },
+      "missedProblems": 10,
+      "correctAbstentions": {
+        "passed": 7,
+        "total": 18,
+        "rate": 0.3889
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 29
+    },
+    {
+      "run": "candidate-3",
+      "rawArtifact": "benchmark-candidate-3-raw.json",
+      "rawSha256": "0d9cbd219328e2e3580a4cdf07a3ad2b00977837bdafdb87c0e8dc4c285f5d06",
+      "sourceStable": true,
+      "acceptance": {
+        "passed": 14,
+        "total": 48,
+        "rate": 0.2917
+      },
+      "outcomeClassification": {
+        "passed": 14,
+        "total": 48,
+        "rate": 0.2917
+      },
+      "productVariantIdentity": {
+        "passed": 25,
+        "total": 28,
+        "rate": 0.8929
+      },
+      "constraintSatisfaction": {
+        "passed": 3,
+        "total": 11,
+        "rate": 0.2727
+      },
+      "expectedProblems": {
+        "passed": 6,
+        "total": 14,
+        "rate": 0.4286
+      },
+      "missedProblems": 8,
+      "correctAbstentions": {
+        "passed": 5,
+        "total": 18,
+        "rate": 0.2778
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 15
+    },
+    {
+      "run": "candidate-4",
+      "rawArtifact": "benchmark-candidate-4-raw.json",
+      "rawSha256": "f13fdb9d86e333f0f3afea3e0331902c370ccacdf2dcd287207cc6c9821c2d59",
+      "sourceStable": true,
+      "acceptance": {
+        "passed": 18,
+        "total": 48,
+        "rate": 0.375
+      },
+      "outcomeClassification": {
+        "passed": 19,
+        "total": 48,
+        "rate": 0.3958
+      },
+      "productVariantIdentity": {
+        "passed": 24,
+        "total": 28,
+        "rate": 0.8571
+      },
+      "constraintSatisfaction": {
+        "passed": 6,
+        "total": 11,
+        "rate": 0.5455
+      },
+      "expectedProblems": {
+        "passed": 6,
+        "total": 14,
+        "rate": 0.4286
+      },
+      "missedProblems": 8,
+      "correctAbstentions": {
+        "passed": 3,
+        "total": 18,
+        "rate": 0.1667
+      },
+      "browserFailures": 0,
+      "budgetExhausted": 10
+    }
+  ],
+  "initialScorerCorrection": {
+    "initialAcceptance": {
+      "passed": 4,
+      "total": 48
+    },
+    "revisedBaselineAcceptance": {
+      "passed": 5,
+      "total": 48
+    },
+    "reason": "Generic comparison of native option labels now strips price/stock decorations; frozen answers and raw bytes were unchanged.",
+    "initialReport": "benchmark-results-initial-scoring.json",
+    "revisedReport": "benchmark-results-baseline-rescored.json"
+  },
+  "remainingDevelopmentFailurePatterns": [
+    "Some descriptive conditions are omitted or converted to incorrect product/category requirements; comparison and campaign scope can be incomplete.",
+    "Price amounts can be visible while unresolved currency binding is incorrectly described as a missing price.",
+    "A complete negative answer or received HTTP error content may use a different terminal enum from the frozen expected classification. These remain failures under the unchanged primary score.",
+    "Some requested navigation goals, such as combined category filtering and price ordering, remain incomplete.",
+    "Source-supported individual checks do not guarantee that all conditions in the merchant objective were represented."
+  ],
+  "acceptanceConclusion": "The final measured deterministic candidate passes18/48 bounded tasks. It demonstrates working investigations across independently authored layouts, but does not establish broad general natural-language shopping acceptance. No pretrained-model accuracy or real-store conversion claim is made."
+}

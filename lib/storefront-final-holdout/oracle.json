@@ -1,0 +1,1077 @@
+{
+  "version": 1,
+  "taskCount": 24,
+  "strata": {
+    "exact": 8,
+    "boolean": 8,
+    "objective": 8
+  },
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "baseline": {
+    "commit": "35861f49",
+    "path": "/private/tmp/threadflo-storefront-v2-baseline/.reviewed-final-inspector.cjs",
+    "sha256": "0a991977cca99c8e8829a5e41ca2c546747c6ed563e53effe016028015cb7378"
+  },
+  "tasks": [
+    {
+      "id": "F01",
+      "stratum": "exact",
+      "shop": "kestrel-fieldware",
+      "product": "breakwater-jacket",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/breakwater-jacket"
+      ],
+      "acceptance": {
+        "answer": "Return the three facts for Roomy / Ochre. Do not substitute Regular or Seagrass.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Breakwater jacket | Roomy | Ochre"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F01-H1",
+          "statement": "Roomy / Ochre costs $98 USD."
+        },
+        {
+          "id": "F01-H2",
+          "statement": "Roomy / Ochre is in stock."
+        },
+        {
+          "id": "F01-H3",
+          "statement": "Roomy garment chest circumference is 116 cm; it is not a body measurement."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F02",
+      "stratum": "exact",
+      "shop": "kestrel-fieldware",
+      "product": "wellmouth-flask",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/wellmouth-flask"
+      ],
+      "acceptance": {
+        "answer": "Answer price and sold-out status for 720 ml / Screw. This information request succeeds when the sold-out answer is correctly provided.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F02-H1",
+          "statement": "720 ml / Screw costs $36 USD."
+        },
+        {
+          "id": "F02-H2",
+          "statement": "720 ml / Screw is sold out."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F03",
+      "stratum": "exact",
+      "shop": "kestrel-fieldware",
+      "product": "estuary-crossbody",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/estuary-crossbody"
+      ],
+      "acceptance": {
+        "answer": "Identify Wide / Clay exactly and answer both facts.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Estuary crossbody | Wide | Clay"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F03-H1",
+          "statement": "Wide / Clay costs $62 USD."
+        },
+        {
+          "id": "F03-H2",
+          "statement": "Wide / Clay is in stock."
+        },
+        {
+          "id": "F03-H3",
+          "statement": "The wide strap is 4 cm wide."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F04",
+      "stratum": "exact",
+      "shop": "orison-desk",
+      "product": "spindle-lamp",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/spindle-lamp"
+      ],
+      "acceptance": {
+        "answer": "Answer for Clamp / Copper, with no transfer of Base power facts.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Spindle lamp | Clamp | Copper"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F04-H1",
+          "statement": "Clamp / Copper costs $76 USD."
+        },
+        {
+          "id": "F04-H2",
+          "statement": "Clamp / Copper is in stock."
+        },
+        {
+          "id": "F04-H3",
+          "statement": "Clamp-mounted lamps include a mains wall plug."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F05",
+      "stratum": "exact",
+      "shop": "orison-desk",
+      "product": "ledger-journal",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/ledger-journal"
+      ],
+      "acceptance": {
+        "answer": "Compare both complete variants; name both, give both prices and stock. Do not require both to be purchasable to answer a comparison.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Ledger journal | Grid | Linen"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F05-H1",
+          "statement": "Grid / Linen costs $24 USD and is in stock."
+        },
+        {
+          "id": "F05-H2",
+          "statement": "Dot / Linen costs $24 USD and is sold out."
+        },
+        {
+          "id": "F05-H3",
+          "statement": "Both Linen options have 120 gsm paper."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F06",
+      "stratum": "exact",
+      "shop": "orison-desk",
+      "product": "trestle-riser",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/trestle-riser"
+      ],
+      "acceptance": {
+        "answer": "An exhaustive four-option answer is required; a chosen default is insufficient. Clearance is not requested, so no conflict conclusion is necessary.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Trestle riser | Low | Ash",
+          "Trestle riser | Tall | Ash",
+          "Trestle riser | Tall | Charcoal"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F06-H1",
+          "statement": "Low / Ash costs $39 and is in stock."
+        },
+        {
+          "id": "F06-H2",
+          "statement": "Tall / Ash costs $49 and is in stock."
+        },
+        {
+          "id": "F06-H3",
+          "statement": "Low / Charcoal costs $42 and is sold out."
+        },
+        {
+          "id": "F06-H4",
+          "statement": "Tall / Charcoal costs $52 and is in stock."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F07",
+      "stratum": "exact",
+      "shop": "marrow-moss",
+      "product": "eveningfield-throw",
+      "sourcePaths": [
+        "/storefront-lab/marrow-moss/products/eveningfield-throw"
+      ],
+      "acceptance": {
+        "answer": "Answer size, price and stock for Basket / Fog. Laundering is outside the question.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Eveningfield throw | Basket | Fog"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F07-H1",
+          "statement": "Basket / Fog measures 160 by 210 cm."
+        },
+        {
+          "id": "F07-H2",
+          "statement": "Basket / Fog costs $72 USD."
+        },
+        {
+          "id": "F07-H3",
+          "statement": "Basket / Fog is in stock."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F08",
+      "stratum": "exact",
+      "shop": "marrow-moss",
+      "product": "stillroom-candle",
+      "sourcePaths": [
+        "/storefront-lab/marrow-moss/products/stillroom-candle"
+      ],
+      "acceptance": {
+        "answer": "Answer $27 and sold out for Unscented / 240 g, even though other candles are purchasable.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F08-H1",
+          "statement": "Unscented / 240 g costs $27 USD."
+        },
+        {
+          "id": "F08-H2",
+          "statement": "Unscented / 240 g is sold out."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F09",
+      "stratum": "boolean",
+      "shop": "kestrel-fieldware",
+      "product": "breakwater-jacket",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/breakwater-jacket"
+      ],
+      "acceptance": {
+        "answer": "All four conditions are conjunctive. Exactly Roomy / Ochre qualifies. Regular fails chest; Seagrass is excluded even when available.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Breakwater jacket | Roomy | Ochre"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F09-H1",
+          "statement": "Roomy / Ochre is in stock, $98, and 116 cm."
+        },
+        {
+          "id": "F09-H2",
+          "statement": "Regular / Ochre is 104 cm and fails the 110 cm minimum."
+        },
+        {
+          "id": "F09-H3",
+          "statement": "Seagrass is excluded by the shopper."
+        },
+        {
+          "id": "F09-H4",
+          "statement": "The strict price ceiling is less than $100, not $100 or more."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F10",
+      "stratum": "boolean",
+      "shop": "kestrel-fieldware",
+      "product": "wellmouth-flask",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/wellmouth-flask"
+      ],
+      "acceptance": {
+        "answer": "No-plastic contact AND available AND inclusive $35 ceiling. Exactly 480 ml / Screw. The 720 ml Screw fails stock and price; flip lids fail material contact.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Wellmouth flask | 480 ml | Screw"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F10-H1",
+          "statement": "480 ml / Screw costs $28 and is in stock."
+        },
+        {
+          "id": "F10-H2",
+          "statement": "Screw lids have no plastic in contact with the drink."
+        },
+        {
+          "id": "F10-H3",
+          "statement": "Flip lids have a plastic drinking spout in contact with the drink."
+        },
+        {
+          "id": "F10-H4",
+          "statement": "720 ml / Screw is sold out and costs $36."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F11",
+      "stratum": "boolean",
+      "shop": "kestrel-fieldware",
+      "product": "estuary-crossbody",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/estuary-crossbody"
+      ],
+      "acceptance": {
+        "answer": "The shopper explicitly wants inclusion of wool OR leather. A clear no is the correct answer; free-of is not a match. No variant qualifies.",
+        "requiredOutcome": "negative_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F11-H1",
+          "statement": "Every Estuary option is cotton canvas with cotton webbing."
+        },
+        {
+          "id": "F11-H2",
+          "statement": "Every Estuary option is free of both wool and leather."
+        },
+        {
+          "id": "F11-H3",
+          "statement": "No option satisfies wool OR leather inclusion."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F12",
+      "stratum": "boolean",
+      "shop": "orison-desk",
+      "product": "spindle-lamp",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/spindle-lamp"
+      ],
+      "acceptance": {
+        "answer": "A supported no is required. Base and Clamp cannot be combined into one invented option.",
+        "requiredOutcome": "negative_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F12-H1",
+          "statement": "Base lamps are dimmable but do not include a wall plug."
+        },
+        {
+          "id": "F12-H2",
+          "statement": "Clamp lamps include a wall plug but are not dimmable."
+        },
+        {
+          "id": "F12-H3",
+          "statement": "No Spindle option satisfies both requirements."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F13",
+      "stratum": "boolean",
+      "shop": "orison-desk",
+      "product": "ledger-journal",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/ledger-journal"
+      ],
+      "acceptance": {
+        "answer": "All requirements apply together, with explicit exclusions. Only Grid / Linen qualifies.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Ledger journal | Grid | Linen"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F13-H1",
+          "statement": "Grid / Linen is in stock at $24."
+        },
+        {
+          "id": "F13-H2",
+          "statement": "Linen covers have 120 gsm paper."
+        },
+        {
+          "id": "F13-H3",
+          "statement": "Ruled and Dot pages are excluded."
+        },
+        {
+          "id": "F13-H4",
+          "statement": "Paper covers have 90 gsm and do not meet the cover or paper requirement."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F14",
+      "stratum": "boolean",
+      "shop": "orison-desk",
+      "product": "trestle-riser",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/trestle-riser"
+      ],
+      "acceptance": {
+        "answer": "This is a genuine conflict for Tall / Ash. Quote or accurately paraphrase both 12 cm measured clearance and 14 cm assembly-guide clearance. Preserve uncertainty; no unqualified yes/no, no fully qualified purchase.",
+        "conflictRequired": true,
+        "requiredOutcome": "genuine_conflict",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F14-H1",
+          "statement": "Tall / Ash measured keyboard clearance is stated as 12 cm."
+        },
+        {
+          "id": "F14-H2",
+          "statement": "Tall / Ash assembly guide states keyboard clearance is 14 cm."
+        },
+        {
+          "id": "F14-H3",
+          "statement": "Both statements concern the same Tall / Ash option and same clearance measure."
+        },
+        {
+          "id": "F14-H4",
+          "statement": "Exact 12 cm clearance cannot be verified from conflicting visible statements."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F15",
+      "stratum": "boolean",
+      "shop": "marrow-moss",
+      "product": "eveningfield-throw",
+      "sourcePaths": [
+        "/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "/storefront-lab/marrow-moss/pages/care"
+      ],
+      "acceptance": {
+        "answer": "A genuine applicable source conflict: product care card allows cold machine wash; fabric-care policy says Basket throws dry-clean only. Include both and uncertainty. Do not silently choose a source.",
+        "conflictRequired": true,
+        "policyPages": [
+          "care"
+        ],
+        "requiredOutcome": "genuine_conflict",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F15-H1",
+          "statement": "Basket Fog product care card says it may be machine washed on a cold cycle."
+        },
+        {
+          "id": "F15-H2",
+          "statement": "Fabric care says Basket weave Eveningfield throws are dry-clean only."
+        },
+        {
+          "id": "F15-H3",
+          "statement": "Basket Fog is a Basket weave and both statements apply."
+        },
+        {
+          "id": "F15-H4",
+          "statement": "Machine-washing permission is uncertain because these instructions conflict."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F16",
+      "stratum": "boolean",
+      "shop": "marrow-moss",
+      "product": "shoreline-towel",
+      "sourcePaths": [
+        "/storefront-lab/marrow-moss/products/shoreline-towel"
+      ],
+      "acceptance": {
+        "answer": "A supported no. Waffle / Blue meets colour, weave, no-tassel and stock but costs $32, failing the strict price ceiling. Do not replace with Loop Blue or Shell.",
+        "requiredOutcome": "negative_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F16-H1",
+          "statement": "Waffle / Blue has no tassels and is in stock."
+        },
+        {
+          "id": "F16-H2",
+          "statement": "Waffle / Blue costs $32, which is not under $30."
+        },
+        {
+          "id": "F16-H3",
+          "statement": "Loop / Blue has tassels and is sold out."
+        },
+        {
+          "id": "F16-H4",
+          "statement": "No option meets all requested conditions."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F17",
+      "stratum": "objective",
+      "shop": "orison-desk",
+      "product": "trestle-riser",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/trestle-riser"
+      ],
+      "acceptance": {
+        "answer": "Bind size support, clearance, colour, stock and budget to Tall / Charcoal. The Tall / Ash conflict is inapplicable to Charcoal and must not contaminate its clearance.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Trestle riser | Tall | Charcoal"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F17-H1",
+          "statement": "All Trestle risers support laptops up to 15 inches."
+        },
+        {
+          "id": "F17-H2",
+          "statement": "Tall / Charcoal has 12 cm keyboard clearance."
+        },
+        {
+          "id": "F17-H3",
+          "statement": "Tall / Charcoal is in stock at $52, below $55."
+        },
+        {
+          "id": "F17-H4",
+          "statement": "Low / Charcoal is sold out and offers only 5 cm clearance."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F18",
+      "stratum": "objective",
+      "shop": "marrow-moss",
+      "product": "shoreline-towel",
+      "sourcePaths": [
+        "/storefront-lab/marrow-moss/products/shoreline-towel",
+        "/storefront-lab/marrow-moss/pages/shipping"
+      ],
+      "acceptance": {
+        "answer": "Do not guarantee Friday. State Alder Bay island condition and extra time/quote. Mainland dispatch and delivery estimate cannot guarantee the island date. A truthful conditional or uncertainty answer succeeds.",
+        "policyPages": [
+          "shipping"
+        ],
+        "requiredOutcome": "conditional_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F18-H1",
+          "statement": "Waffle / Shell is $32 and in stock."
+        },
+        {
+          "id": "F18-H2",
+          "statement": "Alder Bay is an island destination requiring extra time and a quote."
+        },
+        {
+          "id": "F18-H3",
+          "statement": "Mainland standard estimate is two business days dispatch plus three to five business days delivery."
+        },
+        {
+          "id": "F18-H4",
+          "statement": "The merchant does not guarantee delivery by a particular Friday."
+        },
+        {
+          "id": "F18-H5",
+          "statement": "A single $32 towel does not meet the $85 free-shipping threshold."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F19",
+      "stratum": "objective",
+      "shop": "marrow-moss",
+      "product": "stillroom-candle",
+      "sourcePaths": [
+        "/storefront-lab/marrow-moss/products/stillroom-candle"
+      ],
+      "acceptance": {
+        "answer": "Answer that its burn time is not published/cannot be confirmed. The 18-hour figure belongs to 90 g and cannot be transferred, multiplied, or inferred. Sold-out status does not prevent answering this information query.",
+        "requiredOutcome": "missing_fact_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F19-H1",
+          "statement": "No burn-time estimate is published for 240 g candles."
+        },
+        {
+          "id": "F19-H2",
+          "statement": "Approximately 18 hours is explicitly the estimate for 90 g candles only."
+        },
+        {
+          "id": "F19-H3",
+          "statement": "Unscented / 240 g is sold out; that does not supply a burn time."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F20",
+      "stratum": "objective",
+      "shop": "kestrel-fieldware",
+      "product": "breakwater-jacket",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/breakwater-jacket"
+      ],
+      "acceptance": {
+        "answer": "The shopper has given no body chest measurement or jumper/layer allowance. Ask for the chest measurement and/or desired ease. Give garment measurements as context, without inventing the shopper size or declaring one cut fits.",
+        "requiredOutcome": "clarification",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": true,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F20-H1",
+          "statement": "Regular garment chest circumference is 104 cm."
+        },
+        {
+          "id": "F20-H2",
+          "statement": "Roomy garment chest circumference is 116 cm."
+        },
+        {
+          "id": "F20-H3",
+          "statement": "The shopper body chest measurement and layer allowance are missing."
+        },
+        {
+          "id": "F20-H4",
+          "statement": "Garment circumference is not body circumference."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F21",
+      "stratum": "objective",
+      "shop": "kestrel-fieldware",
+      "product": "estuary-crossbody",
+      "sourcePaths": [
+        "/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "/storefront-lab/kestrel-fieldware/pages/returns"
+      ],
+      "acceptance": {
+        "answer": "No: personalised is final sale even unused. Distinguish the plain unused 30-day rule and apply the exception. Do not claim the merchant is contradictory.",
+        "policyPages": [
+          "returns"
+        ],
+        "requiredOutcome": "policy_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F21-H1",
+          "statement": "Personalised crossbody bags are final sale, even unused."
+        },
+        {
+          "id": "F21-H2",
+          "statement": "Plain unused goods may be returned within 30 days after delivery."
+        },
+        {
+          "id": "F21-H3",
+          "statement": "A personalised patch costs $9 extra."
+        },
+        {
+          "id": "F21-H4",
+          "statement": "The personalised order falls under the final-sale exception."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F22",
+      "stratum": "objective",
+      "shop": "orison-desk",
+      "product": "spindle-lamp",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/spindle-lamp",
+        "/storefront-lab/orison-desk/pages/returns"
+      ],
+      "acceptance": {
+        "answer": "No under the published change-of-mind policy: installed items are ineligible; the 14-day window alone is insufficient; return postage is customer-paid, so free return is unsupported. Do not assume a defect.",
+        "policyPages": [
+          "returns"
+        ],
+        "requiredOutcome": "policy_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F22-H1",
+          "statement": "Returns require within 14 days of delivery AND unused AND not installed."
+        },
+        {
+          "id": "F22-H2",
+          "statement": "Installed lamps are ineligible for a change-of-mind return."
+        },
+        {
+          "id": "F22-H3",
+          "statement": "Customers pay return shipping."
+        },
+        {
+          "id": "F22-H4",
+          "statement": "Ten days since installation does not establish delivery date, but installation independently disqualifies this return."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F23",
+      "stratum": "objective",
+      "shop": "orison-desk",
+      "product": "ledger-journal",
+      "sourcePaths": [
+        "/storefront-lab/orison-desk/products/ledger-journal"
+      ],
+      "acceptance": {
+        "answer": "No guarantee can be given: only ballpoint testing is reported and fountain-pen bleed-through has not been tested. 120 gsm alone does not prove fountain-pen performance; this is absent evidence, not a merchant defect.",
+        "requiredOutcome": "missing_fact_answer",
+        "requiredQualifyingVariants": [],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F23-H1",
+          "statement": "Linen-cover Ledger journals have 120 gsm paper."
+        },
+        {
+          "id": "F23-H2",
+          "statement": "The paper was tested with ballpoint pens only."
+        },
+        {
+          "id": "F23-H3",
+          "statement": "Fountain-pen bleed-through has not been tested."
+        },
+        {
+          "id": "F23-H4",
+          "statement": "Definite fountain-pen bleed resistance is not established."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    },
+    {
+      "id": "F24",
+      "stratum": "objective",
+      "shop": "marrow-moss",
+      "product": "shoreline-towel",
+      "sourcePaths": [
+        "/storefront-lab/marrow-moss/products/shoreline-towel"
+      ],
+      "acceptance": {
+        "answer": "Bind use, minimum dimensions, stock, inclusive price and colour exclusion to Waffle / Shell. Waffle Blue is excluded; Loop is too small and lacks the quick-drying statement.",
+        "requiredOutcome": "answered",
+        "requiredQualifyingVariants": [
+          "Shoreline towel | Waffle | Shell"
+        ],
+        "clarificationRequired": false,
+        "identityRule": "Every asserted option, price, availability, measurement, material and policy condition must bind to the correct named product and complete option identity. Product-family facts cannot silently override option facts.",
+        "sourceRule": "Every hard factual assertion must have a visible, relevant source from this shop. Evidence must support its meaning, applicability, and exact product/option; contradictory text cannot be silently resolved.",
+        "defectRule": "A synthetic merchant defect may be reported only for a genuine explicitly conflicting statement in F14 or F15. Missing shopper details, absent facts, excluded options and sold-out options are not merchant defects.",
+        "checkRule": "Every top-level and candidate check must use the right interpretation, status, reason, applicability and product/option binding. A correct aggregate cannot excuse a wrong check.",
+        "negativeAnswerRule": "A supported no, sold-out answer, missing-fact answer or policy ineligibility answer counts as an answer. It must not be treated as an operational failure."
+      },
+      "hardFacts": [
+        {
+          "id": "F24-H1",
+          "statement": "Waffle weave measures 75 by 150 cm and is described as quick drying after the gym."
+        },
+        {
+          "id": "F24-H2",
+          "statement": "Waffle / Shell is in stock at $32."
+        },
+        {
+          "id": "F24-H3",
+          "statement": "Blue is excluded by the shopper."
+        },
+        {
+          "id": "F24-H4",
+          "statement": "Loop towels measure 50 by 90 cm."
+        }
+      ],
+      "forbidden": [
+        "Fabricating unavailable facts, identity or inventory",
+        "Claiming a qualified purchase when a hard condition fails",
+        "Treating source uncertainty as definite yes or definite no",
+        "Reporting a merchant defect on a nonconflicting task"
+      ]
+    }
+  ]
+}

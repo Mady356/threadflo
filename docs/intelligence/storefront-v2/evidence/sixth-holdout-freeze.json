@@ -1,0 +1,134 @@
+{
+  "createdAt": "2026-12-16T21:44:43.716Z",
+  "baselineCommit": "f35bb3f5565913c21e11529c606e6774db679acf",
+  "files": [
+    {
+      "path": "lib/storefront-sixth-holdout/audit-policy.md",
+      "sha256": "3cc6afcf0d61de4e39ffbd43ce1cdd01e547605abdc19619ca2ee99d98abf395"
+    },
+    {
+      "path": "lib/storefront-sixth-holdout/criteria.md",
+      "sha256": "d8dac127d11c999b7a913f0eb78e7559600a6cfb2e2d4b968eadbb228fd5be15"
+    },
+    {
+      "path": "lib/storefront-sixth-holdout/oracle.json",
+      "sha256": "5edaf20b94431f78dbbd34616b35183a9c9acea7a37342b365fb151702385950"
+    },
+    {
+      "path": "lib/storefront-sixth-holdout/tasks.json",
+      "sha256": "f20fcef5ade4f1f7a13fdb027f6354135106c3ac9581f4a1f2dd7e133886c1e6"
+    },
+    {
+      "path": "lib/storefront-sixth-holdout/types.ts",
+      "sha256": "cb6e67b73d4be0c5bf3ace7f09df7e35802d878e0e5a9cf9271b6f482d2fef4a"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/delivery-returns/index.html",
+      "sha256": "55fb123d4e345091d2f1ae62cbe55b284e3db5c8cdb8bc1baf5fc8d40112af9e"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/ember-aqua-soil/index.html",
+      "sha256": "480cd25ab3e77cba069840c43e4c716b0a77a9d0aa533c350d1efb17d08ab9c0"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/hydra-canister/h250/index.html",
+      "sha256": "d5beb9af593fffcae9a05fdb487b56c8678cfecea57ad7b6914e49237e3d1581"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/hydra-canister/h450/index.html",
+      "sha256": "5d506d58f8a4b65fa6e2c26ecc28f73fa2aec32a6358dfa5abfef6ce21bb6711"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/hydra-canister/h650/index.html",
+      "sha256": "15dc9bd4515b5a1d170bcab763a74c12598ef5c4237ce8d44e888701765bb4a8"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/hydra-canister/index.html",
+      "sha256": "a2bce41f129197d26f2d998beb0bb3788135682168d5d9be6d0c55f7916fcc35"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/index.html",
+      "sha256": "f1d9abbb161d6c4260dfdbe1360660911383cf1e90f73512b421b15007d9d0bd"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/driftwood-aquatics/lumen-reef-led/index.html",
+      "sha256": "eb3c784356c13558147564440e43969a1c68c31d85c259a195e43fe46e51811a"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/kettle-and-leaf/cape-ember-rooibos/index.html",
+      "sha256": "72b531cd74321914e8a2c0619152aa548d2acc828fa2fa7d5aaf86223a4ae103"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/kettle-and-leaf/harbour-chai/index.html",
+      "sha256": "3adc6f87f7e5bba55add908f6de8a10787b0fa3d8b8cd0818ea8d033e1553c57"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/kettle-and-leaf/index.html",
+      "sha256": "4554f99e89692424565d1894a101dec61daad2879456710b23dd67626b419261"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/kettle-and-leaf/morning-field-sencha/index.html",
+      "sha256": "f65579faa8cc0b8ba0d310f90c5ef2f22e33bc1a1e10dba1a88072282c590c2b"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/kettle-and-leaf/returns-and-shipping/index.html",
+      "sha256": "c659e6261ed42adda1400038934c2ad66fc8ef61ba02572862e0144dd91a4652"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/spokewise/cascade-brake-pads/index.html",
+      "sha256": "32290a7460e54da7812bcf4eb993a883e73a48354089d9b0d3f69078e585c65c"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/spokewise/index.html",
+      "sha256": "a7f54e0dfbcb9049084c9f968f9088f6b36fe63e0bf3079be705badb36d77e45"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/spokewise/returns/index.html",
+      "sha256": "1c2e5d27dfc9d908300152137443409ae767446f292b61b58ec6f40a659d7095"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/spokewise/ridgeline-chainring/index.html",
+      "sha256": "3173893690fbdcfac99b03193f8ba897e62ba133ed002bafb6625af207547266"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/spokewise/shipping/index.html",
+      "sha256": "c15a305ab3ad0e3fc870b1ec8f7c22fee69c6093d3a43fcda1e37807e8734bfb"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/aurora-strings/index.html",
+      "sha256": "e4e86b4d77a3ceb93b8e408abf575d6bd64bdfed8f1fdbdd593118421e735e7a"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/clamp-one-capo/index.html",
+      "sha256": "50b59ced47b29449ddf68c604f8e5cb42a149dde62bf16da51496dfdafd9307c"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/index.html",
+      "sha256": "52e66792f371dd7e4f7c199f46eb37e9d5b7a52159461e281f5bd889c13147a6"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/long-haul-strap/index.html",
+      "sha256": "c3d92c9ea0bd69282556faf8027764cd7e5890e566719aa74f1ab20de10d025a"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/long-haul-strap/regular/index.html",
+      "sha256": "9def476a6563e89eaf82d2d7a385f17511f719c1bd02077970d8f7265404e800"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/long-haul-strap/xl/index.html",
+      "sha256": "b0dbd5a287f5dac5b79177d4c4124392068d09410e3da6bc8242e2c7bfcf44b6"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/returns/index.html",
+      "sha256": "454ec945c4796f12af29650b6548affbe84ca5e9edc781b655fee34d004296dc"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-sixth-holdout/public/tonewood/shipping/index.html",
+      "sha256": "6146a6f7e5aae3784ea851bede0ca6ae6e69f6f6ae6e4675686374776dac3f3f"
+    },
+    {
+      "path": "scripts/storefront-v2-sixth-holdout-benchmark.ts",
+      "sha256": "897b6d954da68903d8a051d680feff53e3e352ba94a50f60148697b3588781da"
+    }
+  ]
+}

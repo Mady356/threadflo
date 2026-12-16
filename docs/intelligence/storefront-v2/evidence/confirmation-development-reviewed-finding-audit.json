@@ -1,0 +1,395 @@
+[
+  {
+    "key": "C05:finding:0",
+    "taskId": "C05",
+    "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+    "finding": {
+      "id": "finding-public-conflict-http-127-0-0-1-54355-storefront-lab-morrow-proof-products-glass-cloche-price",
+      "category": "conflicting_information",
+      "classification": "missing_product_fact",
+      "title": "Conflicting public statements for Hearth Glass Cloche",
+      "rootCauseKey": "public-conflict:http://127.0.0.1:54355/storefront-lab/morrow-proof/products/glass-cloche:price",
+      "pageUrls": [
+        "http://127.0.0.1:54355/storefront-lab/morrow-proof/products/glass-cloche/"
+      ],
+      "productIds": [
+        "product-67b58bfdb34288eca709"
+      ],
+      "variantIds": [
+        "variant-3053bd44ddd7fa7bad6c"
+      ],
+      "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+      "observedBehavior": "Conflicting source-bound public price statements: “8900 USD minor units” (http://127.0.0.1:54355/storefront-lab/morrow-proof/products/glass-cloche/) / “$89.00 USD” (http://127.0.0.1:54355/storefront-lab/morrow-proof/products/glass-cloche/) / “Hearth Glass Cloche — $79.00” (http://127.0.0.1:54355/storefront-lab/morrow-proof/bread-tools/) / “Hearth Glass Cloche — $79.00” (http://127.0.0.1:54355/storefront-lab/morrow-proof/bread-tools/). No source was silently selected.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to verify the cited contradictory wording and its conditions, resolve the sources, then repeat the same product task.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Which product statement is authoritative and under what conditions?"
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54355/storefront-lab/morrow-proof/products/glass-cloche/",
+        "pageVersion": "43c6d4792102de0db1ab7118ba8d1db45c8baf7816a042bf13ef011195a82c5d",
+        "kind": "browser_display",
+        "text": "Hearth Glass Cloche\n\nA borosilicate glass lid on a cordierite baking base.\n\nPrice: $89.00 USD\n\nIn stock\n\nCloche size\n28 cm base\nAdd cloche to bag\n\nSKU: MP-C28\n\nOven safe up to 240 °C. Not microwave safe.\n\nThe 28 cm base fits one round loaf.\n\nBack to bread tools and listed prices",
+        "observedAt": "2026-12-12T08:29:14.454Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-67b58bfdb34288eca709",
+        "variantId": "variant-3053bd44ddd7fa7bad6c"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54355/storefront-lab/morrow-proof/bread-tools/",
+        "pageVersion": "a375e9529994bc565988751f5d97b36f37031ad38fab4a34adee900d67683a5d",
+        "kind": "browser_display",
+        "text": "Bread tools\nCoil Proofing Basket\n\nFrom $28.00. Three shapes and capacities.\n\nHearth Glass Cloche\n\nHearth Glass Cloche — $79.00\n\nLinen Basket Liner\n\n$18.00. Unbleached flax linen.",
+        "observedAt": "2026-12-12T08:29:14.477Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C06:finding:0",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-54355-storefront-lab-morrow-proof-products-linen-liner-shrinkage",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "shrinkage was not established for Linen Basket Liner",
+      "rootCauseKey": "missing:http://127.0.0.1:54355/storefront-lab/morrow-proof/products/linen-liner:shrinkage",
+      "pageUrls": [
+        "http://127.0.0.1:54355/storefront-lab/morrow-proof/products/linen-liner/"
+      ],
+      "productIds": [
+        "product-ce3359b4707763794a9a"
+      ],
+      "variantIds": [
+        "variant-8d907701851b1ff77835"
+      ],
+      "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "observedBehavior": "The requested shrinkage was not established by visible product text.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact shrinkage for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed shrinkage for Round 21 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54355/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T08:29:15.277Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-ce3359b4707763794a9a",
+        "variantId": "variant-8d907701851b1ff77835"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C12:finding:0",
+    "taskId": "C12",
+    "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+    "finding": {
+      "id": "finding-public-conflict-http-127-0-0-1-54355-storefront-lab-marsh-hive-products-canvas-gloves-availability",
+      "category": "conflicting_information",
+      "classification": "missing_product_fact",
+      "title": "Conflicting public statements for Canvas Cuff Gloves",
+      "rootCauseKey": "public-conflict:http://127.0.0.1:54355/storefront-lab/marsh-hive/products/canvas-gloves:availability",
+      "pageUrls": [
+        "http://127.0.0.1:54355/storefront-lab/marsh-hive/products/canvas-gloves/"
+      ],
+      "productIds": [
+        "product-8c5d71d7867e2eef2615"
+      ],
+      "variantIds": [
+        "variant-34d278d509afcb65b620"
+      ],
+      "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+      "observedBehavior": "Conflicting source-bound public availability statements: “Sold out. Orders cannot currently be placed.” (http://127.0.0.1:54355/storefront-lab/marsh-hive/products/canvas-gloves/) / “Canvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock” (http://127.0.0.1:54355/storefront-lab/marsh-hive/). No source was silently selected.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to verify the cited contradictory wording and its conditions, resolve the sources, then repeat the same product task.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Which product statement is authoritative and under what conditions?"
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54355/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T08:29:22.740Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c5d71d7867e2eef2615",
+        "variantId": "variant-34d278d509afcb65b620"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54355/storefront-lab/marsh-hive/",
+        "pageVersion": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+        "kind": "browser_display",
+        "text": "Equipment for the apiary\nEquipment From Dispatch\nReed Beekeeping Veil $42.00 USD In stock\nCanvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock\nBellows Bee Smoker $68.00 USD In stock",
+        "observedAt": "2026-12-12T08:29:22.778Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C17:finding:0",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-54355-storefront-lab-silver-grains-products-amber-lamp-intended-use",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "intended use was not established for Amber Paper Safelight",
+      "rootCauseKey": "missing:http://127.0.0.1:54355/storefront-lab/silver-grains/products/amber-lamp:intended_use",
+      "pageUrls": [
+        "http://127.0.0.1:54355/storefront-lab/silver-grains/products/amber-lamp/"
+      ],
+      "productIds": [
+        "product-1e0016045d18167e563e"
+      ],
+      "variantIds": [
+        "variant-8cb883a91d1d3620bd31"
+      ],
+      "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "observedBehavior": "No explicit selected product/variant intended_use statement establishes black-and-white paper; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact intended use for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed intended use for Desk mount."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54355/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T08:29:27.170Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-1e0016045d18167e563e",
+        "variantId": "variant-8cb883a91d1d3620bd31"
+      }
+    ],
+    "manual": null
+  },
+  {
+    "key": "C22:finding:0",
+    "taskId": "C22",
+    "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-54355-storefront-lab-silver-grains-products-spiral-tank-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Spiral Film Tank",
+      "rootCauseKey": "missing:http://127.0.0.1:54355/storefront-lab/silver-grains/products/spiral-tank:care",
+      "pageUrls": [
+        "http://127.0.0.1:54355/storefront-lab/silver-grains/products/spiral-tank/"
+      ],
+      "productIds": [
+        "product-fbe6f4b5c02f4114ebfd"
+      ],
+      "variantIds": [
+        "variant-e6ff2a398c2308daf6d9"
+      ],
+      "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+      "observedBehavior": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for Two 35 mm reels."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54355/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T08:29:31.995Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-fbe6f4b5c02f4114ebfd",
+        "variantId": "variant-e6ff2a398c2308daf6d9"
+      }
+    ],
+    "manual": null
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "label": "development-followup-c40056e5",
+  "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.followup-development-inspector.cjs",
+  "moduleSha256": "c40056e51eca3062ee872ab6dc01127b79de8928357d90eaf2cf11eea3263365",
+  "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+  "rawPath": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-raw.ndjson",
+  "rawSha256": "4acc1f44275aabe25d0fab4e1a70cec3627a0e1bb8a5efa088cc533038df5423",
+  "taskCount": 24,
+  "capturedAt": "2026-12-12T19:27:00.689Z",
+  "oracleLoadedDuringCapture": false
+}

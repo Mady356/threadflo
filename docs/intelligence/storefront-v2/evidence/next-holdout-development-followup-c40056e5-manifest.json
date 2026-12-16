@@ -1,0 +1,52 @@
+{
+  "classification": "REUSED_DEVELOPMENT_ONLY",
+  "createdAt": "2026-12-12T19:31:08.361683+00:00",
+  "originalManifestSha256": "cc0a651cb314f02f07a78ae6d8804aee4bb955750d9fc9e82efd0eeae4c42753",
+  "files": [
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-audit.json",
+      "sha256": "b9442e7e08f476dc1f8322f26f6cd8e98b54b40879bacad0ca4ab6f0f2756e0f",
+      "bytes": 256393
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-auditor-juniper.json",
+      "sha256": "140551603b745a582668286497d293b6ae7ea129e483e562d5c1139af7b30d8a",
+      "bytes": 70182
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-auditor-sprig.json",
+      "sha256": "f3704e90f2ca2dfb8317dcd3adbb231abffda036834e4917103604904cdb8726",
+      "bytes": 114047
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-auditor-waypoint.json",
+      "sha256": "e27f5be827d1f7be1d2e4d29f27b868423825352b97ccb7ffa25300bd7e7b1ea",
+      "bytes": 72170
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-raw.ndjson",
+      "sha256": "4acc1f44275aabe25d0fab4e1a70cec3627a0e1bb8a5efa088cc533038df5423",
+      "bytes": 708473
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-receipt.json",
+      "sha256": "24dcb3970e238a5cae84808199a1a2b7cbd1d5aa040ce6b9dd618838b0395daf",
+      "bytes": 613
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-report.json",
+      "sha256": "d81690622ae18bc9b812db4ebaded02dc8ec1d58e1480ff52ac4f395875f4e97",
+      "bytes": 5681
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-report.md",
+      "sha256": "114f7efffd06ffa7d4bce6e8c34b80b9dbfe99b1c7be19b8c9afa73775a7b39f",
+      "bytes": 4831
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-development-followup-c40056e5-summary.json",
+      "sha256": "f588281d802d159c161df8c5d49ba6cc21854b52810dfc614e24b0afcc6958a7",
+      "bytes": 4155
+    }
+  ]
+}

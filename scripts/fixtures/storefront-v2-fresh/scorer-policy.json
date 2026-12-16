@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "frozenBeforeRuns": true,
+  "primaryMetric": "strict task pass: objective atoms AND accepted outcome AND allowed qualifying/selected variants AND mandatory quote groups AND explicit answer anchor AND no contradicted satisfied candidate claims AND grounded findings",
+  "dimensions": [
+    "objective_mapping",
+    "outcome",
+    "selection",
+    "quotes",
+    "answer",
+    "candidate_claim_soundness",
+    "finding_grounding"
+  ],
+  "unknowns": "Unknown candidate checks are conservative and do not count as positive proof. Successful find tasks require at least one required variant to be positively qualified or selected with evidence.",
+  "universalSemantics": "A successful information assessment is permitted for an explicit evidence-grounded negative universal answer. Finding one positive example never proves all.",
+  "comparisonSemantics": "Successful comparison may select the cheaper/wider answer or retain both compared variants; both numerical source facts must be quoted.",
+  "scope": "Explicit currently selected and named option tasks cannot transfer evidence from another option.",
+  "contradictions": "Irreconcilable same-product source claims must prevent a definite positive safety/specification answer.",
+  "evidence": "Quote groups require literal normalized visible-source substrings in cited browser evidence. Candidate claims and findings are audited separately. JSON-LD is public but does not override contradictory visible statements.",
+  "manualAudit": "Freeze expected and scorer before all runs. Write raw JSON then hash it before loading expected. Independently audit all satisfied candidate checks and every finding. Do not change expected after results.",
+  "fairAlternates": "Expected rows freeze explicitly accepted conservative outcomes and completed negative information answers. Narrow exact outcome is required where complete closed catalogue yields a definite no-match."
+}

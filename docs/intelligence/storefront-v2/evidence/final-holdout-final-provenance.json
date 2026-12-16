@@ -1,0 +1,41 @@
+{
+  "finalizedAt": "2026-12-12T19:54:09.008121+00:00",
+  "definitivePair": {
+    "baseline": {
+      "label": "published358-typed-v2",
+      "publishedCommit": "35861f49",
+      "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.reviewed-final-inspector.cjs",
+      "moduleSha256": "0a991977cca99c8e8829a5e41ca2c546747c6ed563e53effe016028015cb7378",
+      "captureManifestSha256": "ee48c9dde0be7936427e086f507068dacaa79f7008535c214de899982b136bc2",
+      "manualAuditSha256": "c0b5e443c937f996bd825d51959bd50654a4f9b4d87632b23bf7305fe6fabd9b",
+      "scoreSha256": "426f8a303939838fe1ae1cb3989aa217b1fc7875d19cd35df2acb88cb61f9f6f"
+    },
+    "candidate": {
+      "label": "final-candidate-typed-v2",
+      "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.final-reviewed-inspector.cjs",
+      "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+      "captureManifestSha256": "00b05e90b40dc83f49618158156c7c470c012834e030990dde50413219d53a4a",
+      "manualAuditSha256": "7f0c296b2d7fc07e602ca7841efc4b3325251be0333ee2a4c602666f442a4bd6",
+      "scoreSha256": "82a435f6b2a474c51024b8cf0e26576012b5b4db81ac3a63e4acf5a6137c8bc5"
+    }
+  },
+  "typedFreezeSha256": "5e45a323cfe7e05e248f13ff2009fdd998e2fce924ab00e1c184347e150a0755",
+  "originalFreezeSha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+  "all27FrozenSourcesUnchanged": true,
+  "runtimeEquivalenceProofSha256": "133fc3f2086a6a4c42109c6f6ec2f2529633ebe511dc309f81cd62d8f19dda3c",
+  "archiveManifestSha256": "b219d371ef6faf40dab491b5a64f6b124f01b49f62fcfff6a0e9da79c00cdef5",
+  "extendedMetricsSha256": "a9d9e6b5c05151da1418d326699c7a1efc684e2374b0f2b2392bf76f4ecf3f67",
+  "manualAuditCoverage": {
+    "published": 461,
+    "candidate": 644,
+    "combined": 1105,
+    "taskJudgments": 48,
+    "complete": true
+  },
+  "capturePolicy": "One definitive capture per module under the typed-v2 freeze; no post-capture engine/oracle/scorer/source changes and no reruns. Raw writes were exclusive, fsynced and hashed with per-task receipts before separate inventory/audit oracle loading. Chrome was released after each capture.",
+  "chronology": "The author designed the complete oracle without reading engine implementation or prior studies. Original v1 baseline-only capture was privately inspected after raw persistence and before final candidate capture; this access was sealed from implementation authors. Type-only preflight repair archived original bytes, demonstrated identical erased JS and created the typed-v2 freeze before the definitive pair. Earlier sandbox-bind failure and original baseline capture remain superseded preflight artifacts. No prior quality/corpus/oracle detail was disclosed to root/engine authors before final candidate capture.",
+  "historicalTypescript": "Original .ts bytes are archived with .ts.original.txt suffix, original-path mapping and hashes; no compiler exclusions were introduced. Whole-repository TSC passed.",
+  "auditMethod": "Two independent semantic auditors reviewed exact and Boolean portions; author reviewed objective/policy/clarification. All1105 items and48 full-task judgments are hash-bound. Two preserved reconciliation records apply consistent no-assertion identity and explicit-axis-attribute/local-fact semantics before final assembly; strict verdicts do not change.",
+  "ambiguity": "Actual mobile horizontal-overflow observations are source-supported usability findings, not false product/policy defects. The generic frozen defect-only-conflicts sentence was interpreted in product/policy context; audit notes preserve that interpretation. No HTML/policy/source was amended.",
+  "modelAccounting": "Configured maxModelCalls0/maxModelTokens0; all48 returns report modelCalls0. Input/output token fields are null, so measured token totals are NA. No model-assisted or live-merchant conclusions are drawn."
+}

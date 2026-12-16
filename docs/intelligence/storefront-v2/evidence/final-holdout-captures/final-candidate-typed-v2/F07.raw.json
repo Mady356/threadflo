@@ -1,0 +1,745 @@
+{
+  "schemaVersion": 2,
+  "id": "3c39ca3e-74e0-48ad-9f52-009b86feafcd",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "marrow-moss",
+    "name": "marrow-moss",
+    "origin": "http://127.0.0.1:63338",
+    "startUrl": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/marrow-moss/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+    "intent": "information",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "category",
+        "operator": "is",
+        "value": "blanket",
+        "hard": true,
+        "sourceText": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "category"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "information",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "information",
+        "operator": "exists",
+        "value": "dimensions",
+        "hard": true,
+        "sourceText": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "dimensions"
+      },
+      {
+        "id": "requirement-4",
+        "kind": "information",
+        "operator": "exists",
+        "value": "price",
+        "hard": true,
+        "sourceText": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "price"
+      },
+      {
+        "id": "requirement-5",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Basket Fog Eveningfield",
+        "hard": true,
+        "sourceText": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required category (category): is blanket; Required information (availability): is true; Required information (dimensions): exists dimensions; Required information (price): exists price; Required attribute (product_query): contains Basket Fog Eveningfield",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3",
+        "requirement-4",
+        "requirement-5"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "marrow-moss",
+    "pages": [
+      {
+        "id": "page-5c3c3760af7b278a8de6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+        "title": "Shop Marrow & Moss",
+        "kind": "collection",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Eveningfield throw",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+            "role": "link",
+            "context": "Eveningfield throw Throws $58.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Stillroom candle",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+            "role": "link",
+            "context": "Stillroom candle Candles $13.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Shoreline towel",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+            "role": "link",
+            "context": "Shoreline towel Towels $22.00"
+          },
+          {
+            "id": "link-8",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 12,
+        "status": 200
+      },
+      {
+        "id": "page-635d427011969a86635e",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "title": "Eveningfield throw",
+        "kind": "product",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nBasket / Fog\n\n$72.00 USD\n\nIn stock\n\n160 × 210 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Weave",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Plain",
+                "label": "Plain",
+                "disabled": false
+              },
+              {
+                "value": "Basket",
+                "label": "Basket",
+                "disabled": false
+              }
+            ],
+            "value": "Basket",
+            "disabled": false,
+            "fieldName": "weave",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "combobox",
+            "name": "Tint",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Fog",
+                "label": "Fog",
+                "disabled": false
+              },
+              {
+                "value": "Rust",
+                "label": "Rust",
+                "disabled": false
+              }
+            ],
+            "value": "Fog",
+            "disabled": false,
+            "fieldName": "tint",
+            "group": ""
+          },
+          {
+            "id": "control-2",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-635d427011969a86635e",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageId": "page-635d427011969a86635e",
+        "name": "Eveningfield throw",
+        "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-b247c82f02f9e0ab384c",
+            "label": "Fog / Plain",
+            "options": {
+              "tint": "Fog",
+              "weave": "Plain"
+            },
+            "price": {
+              "amountMinor": 5800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Plain",
+              "tint": "Fog",
+              "price": "$58.00 USD",
+              "availability": "In stock",
+              "product care card": "Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.",
+              "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm",
+              "visible_facts": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Plain weave measures 140 by 180 cm\n$58.00 USD\nIn stock\n140 × 180 cm\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "id": "variant-1334b7358a9637edeb1f",
+            "label": "Fog / Basket",
+            "options": {
+              "tint": "Fog",
+              "weave": "Basket"
+            },
+            "price": {
+              "amountMinor": 7200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Basket",
+              "tint": "Fog",
+              "price": "$72.00 USD",
+              "availability": "In stock",
+              "product care card": "Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.",
+              "description": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Basket weave measures 160 by 210 cm.",
+              "visible_facts": "A soft throw woven from 55% cotton and 45% hemp; No wool is used; Basket weave measures 160 by 210 cm.\n$72.00 USD\nIn stock\n160 × 210 cm\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-3"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+        "pageVersion": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "kind": "browser_display",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:10.980Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageVersion": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "kind": "browser_display",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nPlain / Fog\n\n$58.00 USD\n\nIn stock\n\n140 × 180 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:11.000Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-b247c82f02f9e0ab384c"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+        "pageVersion": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+        "kind": "browser_display",
+        "text": "Eveningfield throw\n\nA soft throw woven from 55% cotton and 45% hemp. No wool is used. Plain weave measures 140 by 180 cm. Basket weave measures 160 by 210 cm.\n\nChoose your option\n\nWeave \nPlain\nBasket\n\nTint \nFog\nRust\n\nBasket / Fog\n\n$72.00 USD\n\nIn stock\n\n160 × 210 cm\n\nAdd to bag\nUseful details\n\nProduct care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page.\n\nOption guide\nEveningfield throw — every option\nWeave Tint Price Availability Details\nPlain Fog $58.00 USD In stock 140 × 180 cm\nPlain Rust $58.00 USD In stock 140 × 180 cm\nBasket Fog $72.00 USD In stock 160 × 210 cm\nBasket Rust $72.00 USD Sold out 160 × 210 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:11.142Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-1334b7358a9637edeb1f"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:39:10.683Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 286,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Marrow & Moss",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 297,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 297,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "reason": "Follow the visible “Eveningfield throw” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 306,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Eveningfield throw",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 317,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "select_option",
+      "target": "Weave",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 449,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Eveningfield throw",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 459,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+      "depth": 1,
+      "elapsedMs": 460,
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "ambiguous",
+    "summary": "The objective needs clarification before an exact success claim can be made.",
+    "candidates": [
+      {
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-b247c82f02f9e0ab384c",
+        "name": "Eveningfield throw · Fog / Plain",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Observed product category/name: Eveningfield throw.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Yes. The selected option is publicly displayed as available; this is an information answer, not a claim of purchase qualification or internal sellable stock.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "unknown",
+            "reason": "The requested dimensions was not established by visible product text.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "satisfied",
+            "reason": "Selected variant displays 5800 USD minor units.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-5",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Basket Fog Eveningfield”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-635d427011969a86635e",
+        "variantId": "variant-1334b7358a9637edeb1f",
+        "name": "Eveningfield throw · Fog / Basket",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Observed product category/name: Eveningfield throw.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Yes. The selected option is publicly displayed as available; this is an information answer, not a claim of purchase qualification or internal sellable stock.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "unknown",
+            "reason": "The requested dimensions was not established by visible product text.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-4",
+            "status": "satisfied",
+            "reason": "Selected variant displays 7200 USD minor units.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-5",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Basket Fog Eveningfield”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": false
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [
+      "display-2",
+      "display-3"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Clarify the native option combination for this price question; the observed options do not establish one common exact price for the requested subject."
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-missing-http-127-0-0-1-63338-storefront-lab-marrow-moss-products-eveningfield-throw-dimensions",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "dimensions was not established for Eveningfield throw",
+      "rootCauseKey": "missing:http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw:dimensions",
+      "pageUrls": [
+        "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw"
+      ],
+      "productIds": [
+        "product-635d427011969a86635e"
+      ],
+      "variantIds": [
+        "variant-1334b7358a9637edeb1f"
+      ],
+      "objective": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+      "observedBehavior": "The requested dimensions was not established by visible product text.",
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact dimensions for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed dimensions for Fog / Basket."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    }
+  ],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 3,
+    "elapsedMs": 503,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:39:10.683Z",
+  "completedAt": "2026-12-12T19:39:11.186Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Clarify the native option combination for this price question; the observed options do not establish one common exact price for the requested subject.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 2,
+  "id": "9298cb4b-ee50-436a-843b-ed14cad7e71f",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "kestrel-fieldware",
+    "name": "kestrel-fieldware",
+    "origin": "http://127.0.0.1:63338",
+    "startUrl": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/kestrel-fieldware/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "How much is the Roomy Ochre Breakwater jacket, is it in stock, and what is its garment chest measurement?",
+    "intent": "information",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "category",
+        "operator": "is",
+        "value": "jacket",
+        "hard": true,
+        "sourceText": "How much is the Roomy Ochre Breakwater jacket, is it in stock, and what is its garment chest measurement?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "category"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "information",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "How much is the Roomy Ochre Breakwater jacket, is it in stock, and what is its garment chest measurement?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Roomy Ochre Breakwater",
+        "hard": true,
+        "sourceText": "How much is the Roomy Ochre Breakwater jacket, is it in stock, and what is its garment chest measurement?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required category (category): is jacket; Required information (availability): is true; Required attribute (product_query): contains Roomy Ochre Breakwater",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "kestrel-fieldware",
+    "pages": [
+      {
+        "id": "page-d954ee4593d8bdabf15a",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+        "title": "Shop Kestrel Fieldware",
+        "kind": "collection",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Breakwater jacket",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "role": "link",
+            "context": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Wellmouth flask",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+            "role": "link",
+            "context": "Wellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Estuary crossbody",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+            "role": "link",
+            "context": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 21,
+        "status": 200
+      },
+      {
+        "id": "page-6686d5c73d1a7c5dce5c",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "title": "Breakwater jacket",
+        "kind": "product",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRoomy / Ochre\n\n$98.00 USD\n\nIn stock\n\nChest circumference 116 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "radio",
+            "name": "Regular",
+            "type": "radio",
+            "value": "Regular",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "cut",
+            "group": "Cut"
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Roomy",
+            "type": "radio",
+            "value": "Roomy",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "cut",
+            "group": "Cut"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Ochre",
+            "type": "radio",
+            "value": "Ochre",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-3",
+            "role": "radio",
+            "name": "Seagrass",
+            "type": "radio",
+            "value": "Seagrass",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-4",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-6686d5c73d1a7c5dce5c",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageId": "page-6686d5c73d1a7c5dce5c",
+        "name": "Breakwater jacket",
+        "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-63ae50e08a15ec3fc9da",
+            "label": "Ochre / Regular",
+            "options": {
+              "colour": "Ochre",
+              "cut": "Regular"
+            },
+            "price": {
+              "amountMinor": 8600,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "cut": "Regular",
+              "colour": "Ochre",
+              "price": "$86.00 USD",
+              "availability": "In stock",
+              "garment chest circumference": "Regular 104 cm",
+              "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+              "visible_facts": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n$86.00 USD\nIn stock\nChest circumference 104 cm\nGarment chest circumference: Regular 104 cm"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "id": "variant-f7532e9f3931bfbc4aad",
+            "label": "Ochre / Roomy",
+            "options": {
+              "colour": "Ochre",
+              "cut": "Roomy"
+            },
+            "price": {
+              "amountMinor": 9800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "cut": "Roomy",
+              "colour": "Ochre",
+              "price": "$98.00 USD",
+              "availability": "In stock",
+              "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+              "visible_facts": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n$98.00 USD\nIn stock\nChest circumference 116 cm\nRoomy 116 cm; These are garment measurements, not body measurements; Choose room for your layers."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-3"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+        "pageVersion": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "kind": "browser_display",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:00.784Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageVersion": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "kind": "browser_display",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRegular / Ochre\n\n$86.00 USD\n\nIn stock\n\nChest circumference 104 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:00.804Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-63ae50e08a15ec3fc9da"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageVersion": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "kind": "browser_display",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRoomy / Ochre\n\n$98.00 USD\n\nIn stock\n\nChest circumference 116 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:00.985Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-f7532e9f3931bfbc4aad"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:39:00.108Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 667,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Kestrel Fieldware",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 677,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 677,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "reason": "Follow the visible “Breakwater jacket” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 686,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Breakwater jacket",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 702,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "select_option",
+      "target": "Roomy",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 867,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Breakwater jacket",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 878,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 880,
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "The public-information question was answered. Yes. The selected option is publicly displayed as available; this is an information answer, not a claim of purchase qualification or internal sellable stock.",
+    "candidates": [
+      {
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-63ae50e08a15ec3fc9da",
+        "name": "Breakwater jacket · Ochre / Regular",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Observed product category/name: Breakwater jacket.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Yes. The selected option is publicly displayed as available; this is an information answer, not a claim of purchase qualification or internal sellable stock.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Roomy Ochre Breakwater”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-f7532e9f3931bfbc4aad",
+        "name": "Breakwater jacket · Ochre / Roomy",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Observed product category/name: Breakwater jacket.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Yes. The selected option is publicly displayed as available; this is an information answer, not a claim of purchase qualification or internal sellable stock.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Roomy Ochre Breakwater”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-6686d5c73d1a7c5dce5c"
+    ],
+    "selectedVariantIds": [
+      "variant-f7532e9f3931bfbc4aad"
+    ],
+    "evidenceIds": [
+      "display-2",
+      "display-3"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 3,
+    "elapsedMs": 927,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:39:00.108Z",
+  "completedAt": "2026-12-12T19:39:01.035Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

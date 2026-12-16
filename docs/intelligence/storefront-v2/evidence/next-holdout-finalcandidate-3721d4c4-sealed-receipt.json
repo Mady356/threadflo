@@ -1,0 +1,11 @@
+{
+  "label": "finalcandidate-3721d4c4-sealed",
+  "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.next-remediation-final-inspector.cjs",
+  "moduleSha256": "3721d4c4d15d5141151ddaa3694258b350896e52163b4def2622e36dd377a57f",
+  "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+  "rawPath": "docs/intelligence/storefront-v2/evidence/next-holdout-finalcandidate-3721d4c4-sealed-raw.ndjson",
+  "rawSha256": "eaf489e71518456f2324675d75b2a8d95a3d549ffb4d2400befa9f3bba8057df",
+  "taskCount": 24,
+  "capturedAt": "2026-12-12T18:56:51.359Z",
+  "oracleLoadedDuringCapture": false
+}

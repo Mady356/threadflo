@@ -1,0 +1,492 @@
+{
+  "taskId": "C04",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:05.312Z",
+  "finishedAt": "2026-12-12T08:24:05.903Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "c0dce1f1-fa73-4bf0-af5b-ca9ca47939b2",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "ashgrove-cycling",
+      "name": "ashgrove-cycling",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+      "allowedPathPrefixes": [
+        "/storefront-lab/ashgrove-cycling/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Find the large black Ridge Merino Socks for EU shoe sizes 44 to 47, in stock and no more than $20.",
+      "intent": "find",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "colour",
+          "operator": "is",
+          "value": "black",
+          "hard": true,
+          "sourceText": "Find the large black Ridge Merino Socks for EU shoe sizes 44 to 47, in stock and no more than $20.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "colour"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "availability",
+          "operator": "is",
+          "value": true,
+          "hard": true,
+          "sourceText": "Find the large black Ridge Merino Socks for EU shoe sizes 44 to 47, in stock and no more than $20.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "availability"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "attribute",
+          "operator": "is",
+          "value": "large",
+          "hard": true,
+          "sourceText": "Find the large black Ridge Merino Socks for EU shoe sizes 44 to 47, in stock and no more than $20.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "size"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required colour (colour): is black; Required availability (availability): is true; Required attribute (size): is large",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2",
+          "requirement-3"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "ashgrove-cycling",
+      "pages": [
+        {
+          "id": "page-738c969a51fc7ffeaf76",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "title": "Ridge Merino Socks",
+          "kind": "product",
+          "text": "All products / Ridge Merino Socks\nRidge Merino Socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nCategory: Cycling socks\n\nChoose an option\n Small / Black — $18.00 USD — In stock\n Medium / Rust — $20.00 USD — In stock\n Large / Black — $20.00 USD — Sold out\nAdd to basket\nProduct details\nMaterial\n70% merino wool, 30% nylon\nBreathable\nYes\nCare\nMachine wash at 30 °C\nOption specifications\nRidge Merino Socks options, prices and stock\nSize Colour Price Availability EU shoe size\nSmall Black $18.00 USD In stock 36–39\nMedium Rust $20.00 USD In stock 40–43\nLarge Black $20.00 USD Sold out 44–47\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "radio",
+              "name": "Small / Black — $18.00 USD — In stock",
+              "type": "radio",
+              "value": "ridge-small-black",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "radio",
+              "name": "Medium / Rust — $20.00 USD — In stock",
+              "type": "radio",
+              "value": "ridge-medium-rust",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-2",
+              "role": "radio",
+              "name": "Large / Black — $20.00 USD — Sold out",
+              "type": "radio",
+              "value": "ridge-large-black",
+              "checked": true,
+              "disabled": false
+            },
+            {
+              "id": "control-3",
+              "role": "button",
+              "name": "Add to basket",
+              "type": "button",
+              "value": "",
+              "disabled": true
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 17,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-738c969a51fc7ffeaf76",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "pageId": "page-738c969a51fc7ffeaf76",
+          "name": "Ridge Merino Socks",
+          "category": "Cycling socks",
+          "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-08bd38471a738683b225",
+              "label": "Small / Black",
+              "options": {
+                "option": "Small / Black"
+              },
+              "price": {
+                "amountMinor": 1800,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "70% merino wool, 30% nylon",
+                "breathable": "Yes",
+                "care": "Machine wash at 30 °C",
+                "category": "Cycling socks",
+                "option": "Small / Black",
+                "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "id": "variant-e73d5b8afc0997f9715f",
+              "label": "Large / Black",
+              "options": {
+                "option": "Large / Black"
+              },
+              "price": {
+                "amountMinor": 1800,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "70% merino wool, 30% nylon",
+                "breathable": "Yes",
+                "care": "Machine wash at 30 °C",
+                "category": "Cycling socks",
+                "option": "Large / Black",
+                "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "pageVersion": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+          "kind": "browser_display",
+          "text": "All products / Ridge Merino Socks\nRidge Merino Socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nCategory: Cycling socks\n\nChoose an option\n Small / Black — $18.00 USD — In stock\n Medium / Rust — $20.00 USD — In stock\n Large / Black — $20.00 USD — Sold out\nAdd to basket\nProduct details\nMaterial\n70% merino wool, 30% nylon\nBreathable\nYes\nCare\nMachine wash at 30 °C\nOption specifications\nRidge Merino Socks options, prices and stock\nSize Colour Price Availability EU shoe size\nSmall Black $18.00 USD In stock 36–39\nMedium Rust $20.00 USD In stock 40–43\nLarge Black $20.00 USD Sold out 44–47\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:05.661Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-738c969a51fc7ffeaf76",
+          "variantId": "variant-08bd38471a738683b225"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "pageVersion": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+          "kind": "browser_display",
+          "text": "All products / Ridge Merino Socks\nRidge Merino Socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nCategory: Cycling socks\n\nChoose an option\n Small / Black — $18.00 USD — In stock\n Medium / Rust — $20.00 USD — In stock\n Large / Black — $20.00 USD — Sold out\nAdd to basket\nProduct details\nMaterial\n70% merino wool, 30% nylon\nBreathable\nYes\nCare\nMachine wash at 30 °C\nOption specifications\nRidge Merino Socks options, prices and stock\nSize Colour Price Availability EU shoe size\nSmall Black $18.00 USD In stock 36–39\nMedium Rust $20.00 USD In stock 40–43\nLarge Black $20.00 USD Sold out 44–47\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:05.849Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-738c969a51fc7ffeaf76",
+          "variantId": "variant-e73d5b8afc0997f9715f"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:05.312Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 0,
+        "elapsedMs": 338,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Ridge Merino Socks",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 0,
+        "elapsedMs": 349,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 0,
+        "elapsedMs": 349,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "select_option",
+        "target": "Large / Black — $20.00 USD — Sold out",
+        "reason": "Inspect a visible product option without invoking a purchase action.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 0,
+        "elapsedMs": 533,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Ridge Merino Socks",
+        "reason": "Record the selected radio option and its visible commercial information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 0,
+        "elapsedMs": 537,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 0,
+        "elapsedMs": 537,
+        "evidenceIds": [
+          "display-1",
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      }
+    ],
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-738c969a51fc7ffeaf76",
+          "variantId": "variant-08bd38471a738683b225",
+          "name": "Ridge Merino Socks · Small / Black",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays Small / Black.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "failed",
+              "reason": "Selected option explicitly names small / small; no measurement is inferred from the label.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-738c969a51fc7ffeaf76",
+          "variantId": "variant-e73d5b8afc0997f9715f",
+          "name": "Ridge Merino Socks · Large / Black",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays Large / Black.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Selected option explicitly names large / large; no measurement is inferred from the label.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-738c969a51fc7ffeaf76"
+      ],
+      "selectedVariantIds": [
+        "variant-e73d5b8afc0997f9715f"
+      ],
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 2,
+      "elapsedMs": 591,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:05.312Z",
+    "completedAt": "2026-12-12T08:24:05.903Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "any",
+      "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task."
+    }
+  },
+  "error": null
+}

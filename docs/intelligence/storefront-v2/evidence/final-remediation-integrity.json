@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12T19:56:26.169196+00:00",
+  "independentManifestFilesVerified": 289,
+  "allInventoryRowsBoundExactly": {
+    "published358-typed-v2": {
+      "inventoryRows": 461,
+      "auditedRows": 461,
+      "taskJudgments": 24
+    },
+    "final-candidate-typed-v2": {
+      "inventoryRows": 644,
+      "auditedRows": 644,
+      "taskJudgments": 24
+    }
+  },
+  "allRuntimeFilesMatchFinalFreeze": 10,
+  "independentManifestSha256": "3be8083a86b63cc3d2eb42f9ec3e12d4a8033e786459339150b73322f12d258d"
+}

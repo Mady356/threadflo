@@ -1,0 +1,101 @@
+{
+  "frozenAt": "2026-12-12T09:03:33.728Z",
+  "files": [
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-policy.md",
+      "sha256": "58b24bcd13f2cc712aa89fd63a333ff286bd55df1a8c94afa4681e6b913d3805"
+    },
+    {
+      "path": "lib/storefront-next-holdout/types.ts",
+      "sha256": "70d8c1367eb0adf2ce8546dbe121aaea71bda674858157f788eaed85fb7cc379"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/author.py",
+      "sha256": "d0b2879ccd82871f4e782ac2b8f062f851e718e7c11b06a911f14e790c119a3e"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/catalogue.json",
+      "sha256": "474b319f5dfd60db6681059a5493e510578104f517106800df362514c442819c"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/expected.json",
+      "sha256": "9c06a80f907450df1b5acf8ee37afc68ece011c4db6ad15f30d37df1aaa6dc5c"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/juniper-loom/index.html",
+      "sha256": "d47f672081382090b09f15c37d1eac61fcae547665d1a09e2e468010f010b602"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/juniper-loom/policies.html",
+      "sha256": "8a47bb3e4ba03f16feec1dfbd1f1197017c1e00785dc6887f3e66d1f558660fd"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/juniper-loom/products/cedar-travel-shirt.html",
+      "sha256": "a52d4029a6e07a4af041647951d88b97b96acef2db8019aa82eaf6fdae99eddc"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/juniper-loom/products/harbor-overshirt.html",
+      "sha256": "639b593a179519fa9144a4cb6262490a306fa431ef18a4832b86d3bbfa63c022"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/juniper-loom/products/orchard-scarf.html",
+      "sha256": "e74e3de93a860cbc1492b6b0444e6f8f9a3d8faf791d8009274807312dd7b47a"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/sprig-stone/index.html",
+      "sha256": "151f3eb072d23b909e46cd557c581f99902ffbd641d65b0cd529ba0f6ceacd14"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/sprig-stone/policies.html",
+      "sha256": "bb03ab95efe82328d7bcee19c8bf126f33040fb1ce768a4ede61650eb5a84c35"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/sprig-stone/products/alder-serving-bowl.html",
+      "sha256": "f31e062b3d901a572538c9395252f9610db636cbf3c0cb8765057a83100795bc"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/sprig-stone/products/flint-mug.html",
+      "sha256": "3a74632a500f0697c42a27b041d4b840bff9aeb6be0f22b7d235c6675a30563b"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/sprig-stone/products/fold-flat-lunchbox.html",
+      "sha256": "ca005a317a0268209383444b31f1f6d9f7bceb8b489c6dce9bfaa4120fcf8742"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/tasks.json",
+      "sha256": "751f42a193897e4bb2cf03dd15e4be3903aa9263f4c01958601c7524ee65cb65"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/tasks.py",
+      "sha256": "b5584f0e0df0186b5bc0d6e10d8a57861bad0a2e3ec5c90fbfa366f9917ad164"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/waypoint-supply/index.html",
+      "sha256": "fdfd6e6af1a081840a9b664a8a96b8ac7842676324e401f0aebba3e1ebaaa113"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/waypoint-supply/policies.html",
+      "sha256": "a5123716afcc25e999cf958e16d61148e716cb79587648cebddc663ff5ddc559"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/waypoint-supply/products/beacon-trail-lantern.html",
+      "sha256": "806237eaa9f8a8980f75eccf283c2b52bc04d44b78a2902a52f3819d7b0d48a5"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/waypoint-supply/products/cove-insulated-bottle.html",
+      "sha256": "b514c5814c67f22be51d2197c5c9bded8923698f68e88751d59a4f53742db190"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-next-holdout/waypoint-supply/products/ridge-daypack.html",
+      "sha256": "eb70a97cf99f24f078245b540c0fb57e9087a99487be0aaf7ba09aa5b3b8a6bf"
+    },
+    {
+      "path": "scripts/storefront-v2-next-holdout-benchmark.ts",
+      "sha256": "40b0ea508420a32e4accfb51d68ac3d8085d156976c1d9b0d3c821dd4f544cd8"
+    }
+  ],
+  "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+  "tasks": 24,
+  "products": 9,
+  "routePolicy": "GET/HEAD only: /storefront-lab/<store>/, /policies, /products/<slug>; only static local files, no query mutations"
+}

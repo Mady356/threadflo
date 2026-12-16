@@ -1,6 +1,7 @@
 /** Isolated fixture setup. Native business/product/permission migrations are reused; no hosted connection. */
 import { readFile } from "node:fs/promises";
 import type { Pool } from "pg";
+import { seedGeneralStorefront } from "./storefront-v2-setup";
 import { createStorefrontFixtures } from "../lib/intelligence/storefront/fixtures";
 import { seedOrders, owner, entity, otherEntity } from "./order-operations-fixture";
 export { owner, entity, otherEntity, foreign, salesperson } from "./order-operations-fixture";
@@ -15,4 +16,5 @@ export async function seedStorefront(db: Pool) {
       [owner.businessId, entityId, scenario.bundle.original.landingPageId, scenario.id, scenario.label, scenario.description, scenario.request.objective, JSON.stringify(scenario.bundle)]);
     }
   }
+  await seedGeneralStorefront(db);
 }

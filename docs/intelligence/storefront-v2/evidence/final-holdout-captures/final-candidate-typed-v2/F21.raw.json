@@ -1,0 +1,1431 @@
+{
+  "schemaVersion": 2,
+  "id": "1eca55c9-ff3f-49c4-b8a5-3be9bb1b4e7a",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "kestrel-fieldware",
+    "name": "kestrel-fieldware",
+    "origin": "http://127.0.0.1:63338",
+    "startUrl": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/kestrel-fieldware/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "If I add a personalised patch to the Wide Ink Estuary crossbody, can I send it back unused within 30 days?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "crossbody",
+        "hard": true,
+        "sourceText": "If I add a personalised patch to the Wide Ink Estuary crossbody, can I send it back unused within 30 days?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "carry_style"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Wide Ink Estuary",
+        "hard": true,
+        "sourceText": "If I add a personalised patch to the Wide Ink Estuary crossbody, can I send it back unused within 30 days?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "unknown",
+        "operator": "exists",
+        "value": "the                  crossbody, can I send it back unused within 30 days?",
+        "hard": true,
+        "sourceText": "If I add a personalised patch to the Wide Ink Estuary crossbody, can I send it back unused within 30 days?",
+        "evidenceRequired": [
+          "A supported subject, operator and unit interpretation for this exact measured clause"
+        ],
+        "key": "unresolved_numeric_qualifier"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required attribute (carry_style): contains crossbody; Required attribute (product_query): contains Wide Ink Estuary; Required unknown (unresolved_numeric_qualifier): exists the                  crossbody, can I send it back unused within 30 days?",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "kestrel-fieldware",
+    "pages": [
+      {
+        "id": "page-d954ee4593d8bdabf15a",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+        "title": "Shop Kestrel Fieldware",
+        "kind": "collection",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Breakwater jacket",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "role": "link",
+            "context": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Wellmouth flask",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+            "role": "link",
+            "context": "Wellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Estuary crossbody",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+            "role": "link",
+            "context": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 18,
+        "status": 200
+      },
+      {
+        "id": "page-4342960675dbd3ae5429",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "title": "Estuary crossbody",
+        "kind": "product",
+        "text": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\n\nChoose your option\n\nStrap \nNarrow\nWide\n\nShade\n Ink Clay\nWide / Ink\n\n$62.00 USD\n\nIn stock\n\n4 cm strap\n\nAdd to bag\nUseful details\n\nThe narrow strap is 1.5 cm wide; the wide strap is 4 cm wide. A personalised patch can be ordered for $9 extra. Read our returns page before choosing a patch.\n\nOption guide\nEstuary crossbody — every option\nStrap Shade Price Availability Details\nNarrow Ink $54.00 USD In stock 1.5 cm strap\nWide Ink $62.00 USD In stock 4 cm strap\nNarrow Clay $54.00 USD Sold out 1.5 cm strap\nWide Clay $62.00 USD In stock 4 cm strap\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Strap",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Narrow",
+                "label": "Narrow",
+                "disabled": false
+              },
+              {
+                "value": "Wide",
+                "label": "Wide",
+                "disabled": false
+              }
+            ],
+            "value": "Wide",
+            "disabled": false,
+            "fieldName": "strap",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Ink",
+            "type": "radio",
+            "value": "Ink",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "shade",
+            "group": "Shade"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Clay",
+            "type": "radio",
+            "value": "Clay",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "shade",
+            "group": "Shade"
+          },
+          {
+            "id": "control-3",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 10,
+        "status": 200
+      },
+      {
+        "id": "page-6686d5c73d1a7c5dce5c",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "title": "Breakwater jacket",
+        "kind": "product",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRoomy / Seagrass\n\n$104.00 USD\n\nIn stock\n\nChest circumference 116 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "evidenceIds": [
+          "display-4",
+          "display-5",
+          "display-6",
+          "display-7"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "radio",
+            "name": "Regular",
+            "type": "radio",
+            "value": "Regular",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "cut",
+            "group": "Cut"
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Roomy",
+            "type": "radio",
+            "value": "Roomy",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "cut",
+            "group": "Cut"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Ochre",
+            "type": "radio",
+            "value": "Ochre",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-3",
+            "role": "radio",
+            "name": "Seagrass",
+            "type": "radio",
+            "value": "Seagrass",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-4",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 20,
+        "status": 200
+      },
+      {
+        "id": "page-377f0d51b7cb7a7cc377",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "title": "Wellmouth flask",
+        "kind": "product",
+        "text": "Wellmouth flask\n\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\n\nChoose your option\n\nCapacity \n480 ml\n720 ml\n\nLid \nScrew\nFlip\n\n720 ml / Flip\n\n$38.00 USD\n\nIn stock\n\nPlastic contact; cold only\n\nAdd to bag\nUseful details\n\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\n\nOption guide\nWellmouth flask — every option\nCapacity Lid Price Availability Details\n480 ml Screw $28.00 USD In stock No plastic contact; hot or cold\n480 ml Flip $30.00 USD In stock Plastic contact; cold only\n720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold\n720 ml Flip $38.00 USD In stock Plastic contact; cold only\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+        "evidenceIds": [
+          "display-8",
+          "display-9",
+          "display-10",
+          "display-11"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Capacity",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "480 ml",
+                "label": "480 ml",
+                "disabled": false
+              },
+              {
+                "value": "720 ml",
+                "label": "720 ml",
+                "disabled": false
+              }
+            ],
+            "value": "720 ml",
+            "disabled": false,
+            "fieldName": "capacity",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "combobox",
+            "name": "Lid",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Screw",
+                "label": "Screw",
+                "disabled": false
+              },
+              {
+                "value": "Flip",
+                "label": "Flip",
+                "disabled": false
+              }
+            ],
+            "value": "Flip",
+            "disabled": false,
+            "fieldName": "lid",
+            "group": ""
+          },
+          {
+            "id": "control-2",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 13,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-4342960675dbd3ae5429",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "pageId": "page-4342960675dbd3ae5429",
+        "name": "Estuary crossbody",
+        "description": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-6712ae7d41ff28abc524",
+            "label": "Ink / Narrow",
+            "options": {
+              "shade": "Ink",
+              "strap": "Narrow"
+            },
+            "price": {
+              "amountMinor": 5400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "strap": "Narrow",
+              "shade": "Ink",
+              "price": "$54.00 USD",
+              "availability": "In stock",
+              "description": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.",
+              "visible_facts": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\n$54.00 USD\nIn stock\n1.5 cm strap",
+              "colour": "Ink"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "id": "variant-147b70014859c13e3a80",
+            "label": "Ink / Wide",
+            "options": {
+              "shade": "Ink",
+              "strap": "Wide"
+            },
+            "price": {
+              "amountMinor": 6200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "strap": "Wide",
+              "shade": "Ink",
+              "price": "$62.00 USD",
+              "availability": "In stock",
+              "description": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.",
+              "visible_facts": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\n$62.00 USD\nIn stock\n4 cm strap\nthe wide strap is 4 cm wide; A personalised patch can be ordered for $9 extra; Read our returns page before choosing a patch.",
+              "colour": "Ink"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-3"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-6686d5c73d1a7c5dce5c",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageId": "page-6686d5c73d1a7c5dce5c",
+        "name": "Breakwater jacket",
+        "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-63ae50e08a15ec3fc9da",
+            "label": "Ochre / Regular",
+            "options": {
+              "colour": "Ochre",
+              "cut": "Regular"
+            },
+            "price": {
+              "amountMinor": 8600,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "cut": "Regular",
+              "colour": "Ochre",
+              "price": "$86.00 USD",
+              "availability": "In stock",
+              "garment chest circumference": "Regular 104 cm",
+              "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+              "visible_facts": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n$86.00 USD\nIn stock\nChest circumference 104 cm\nGarment chest circumference: Regular 104 cm"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6",
+              "display-7"
+            ]
+          },
+          {
+            "id": "variant-61262a16fb386865d474",
+            "label": "Seagrass / Regular",
+            "options": {
+              "colour": "Seagrass",
+              "cut": "Regular"
+            },
+            "price": {
+              "amountMinor": 9200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-5"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "cut": "Regular",
+              "colour": "Seagrass",
+              "price": "$92.00 USD",
+              "availability": "Sold out",
+              "garment chest circumference": "Regular 104 cm",
+              "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+              "visible_facts": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n$92.00 USD\nSold out\nChest circumference 104 cm\nGarment chest circumference: Regular 104 cm"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-5"
+            ]
+          },
+          {
+            "id": "variant-f7532e9f3931bfbc4aad",
+            "label": "Ochre / Roomy",
+            "options": {
+              "colour": "Ochre",
+              "cut": "Roomy"
+            },
+            "price": {
+              "amountMinor": 9800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-6"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "cut": "Roomy",
+              "colour": "Ochre",
+              "price": "$98.00 USD",
+              "availability": "In stock",
+              "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+              "visible_facts": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n$98.00 USD\nIn stock\nChest circumference 116 cm\nRoomy 116 cm; These are garment measurements, not body measurements; Choose room for your layers."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-6"
+            ]
+          },
+          {
+            "id": "variant-272cf21c0eb58b29ae2f",
+            "label": "Seagrass / Roomy",
+            "options": {
+              "colour": "Seagrass",
+              "cut": "Roomy"
+            },
+            "price": {
+              "amountMinor": 10400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-7"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "cut": "Roomy",
+              "colour": "Seagrass",
+              "price": "$104.00 USD",
+              "availability": "In stock",
+              "description": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.",
+              "visible_facts": "An unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n$104.00 USD\nIn stock\nChest circumference 116 cm\nRoomy 116 cm; These are garment measurements, not body measurements; Choose room for your layers."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-7"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-4",
+          "display-5",
+          "display-6",
+          "display-7"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-377f0d51b7cb7a7cc377",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "pageId": "page-377f0d51b7cb7a7cc377",
+        "name": "Wellmouth flask",
+        "description": "A stainless steel drinks flask; The screw lid is steel inside, with no plastic touching your drink",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-47fc7a87f5d892a2e5cd",
+            "label": "480 ml / Screw",
+            "options": {
+              "capacity": "480 ml",
+              "lid": "Screw"
+            },
+            "price": {
+              "amountMinor": 2800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-8"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "capacity": "480 ml",
+              "lid": "Screw",
+              "price": "$28.00 USD",
+              "availability": "In stock",
+              "description": "A stainless steel drinks flask; The screw lid is steel inside, with no plastic touching your drink",
+              "visible_facts": "A stainless steel drinks flask; The screw lid is steel inside, with no plastic touching your drink\n$28.00 USD\nIn stock\nNo plastic contact; hot or cold\nScrew lids suit hot or cold drinks"
+            },
+            "measurements": [
+              {
+                "kind": "capacity",
+                "min": 480,
+                "max": 480,
+                "unit": "ml",
+                "evidenceIds": [
+                  "display-8",
+                  "display-9",
+                  "display-10",
+                  "display-11"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-8",
+              "display-9",
+              "display-10",
+              "display-11"
+            ]
+          },
+          {
+            "id": "variant-fc99d5efc07f5c22930f",
+            "label": "480 ml / Flip",
+            "options": {
+              "capacity": "480 ml",
+              "lid": "Flip"
+            },
+            "price": {
+              "amountMinor": 3000,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-9"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "capacity": "480 ml",
+              "lid": "Flip",
+              "price": "$30.00 USD",
+              "availability": "In stock",
+              "description": "A stainless steel drinks flask; The flip lid has a plastic drinking spout in contact with the drink; Both styles are leakproof.",
+              "visible_facts": "A stainless steel drinks flask; The flip lid has a plastic drinking spout in contact with the drink; Both styles are leakproof.\n$30.00 USD\nIn stock\nPlastic contact; cold only\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only."
+            },
+            "measurements": [
+              {
+                "kind": "capacity",
+                "min": 480,
+                "max": 480,
+                "unit": "ml",
+                "evidenceIds": [
+                  "display-9"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-9"
+            ]
+          },
+          {
+            "id": "variant-7fa42a70d49451bc4963",
+            "label": "720 ml / Screw",
+            "options": {
+              "capacity": "720 ml",
+              "lid": "Screw"
+            },
+            "price": {
+              "amountMinor": 3600,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-10"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "capacity": "720 ml",
+              "lid": "Screw",
+              "price": "$36.00 USD",
+              "availability": "Sold out",
+              "description": "A stainless steel drinks flask; The screw lid is steel inside, with no plastic touching your drink",
+              "visible_facts": "A stainless steel drinks flask; The screw lid is steel inside, with no plastic touching your drink\n$36.00 USD\nSold out\nNo plastic contact; hot or cold\nScrew lids suit hot or cold drinks"
+            },
+            "measurements": [
+              {
+                "kind": "capacity",
+                "min": 720,
+                "max": 720,
+                "unit": "ml",
+                "evidenceIds": [
+                  "display-10"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-10"
+            ]
+          },
+          {
+            "id": "variant-971589fce0e1eddfcf69",
+            "label": "720 ml / Flip",
+            "options": {
+              "capacity": "720 ml",
+              "lid": "Flip"
+            },
+            "price": {
+              "amountMinor": 3800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-11"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "capacity": "720 ml",
+              "lid": "Flip",
+              "price": "$38.00 USD",
+              "availability": "In stock",
+              "description": "A stainless steel drinks flask; The flip lid has a plastic drinking spout in contact with the drink; Both styles are leakproof.",
+              "visible_facts": "A stainless steel drinks flask; The flip lid has a plastic drinking spout in contact with the drink; Both styles are leakproof.\n$38.00 USD\nIn stock\nPlastic contact; cold only\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only."
+            },
+            "measurements": [
+              {
+                "kind": "capacity",
+                "min": 720,
+                "max": 720,
+                "unit": "ml",
+                "evidenceIds": [
+                  "display-11"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-11"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-8",
+          "display-9",
+          "display-10",
+          "display-11"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+        "pageVersion": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "kind": "browser_display",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.119Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "pageVersion": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+        "kind": "browser_display",
+        "text": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\n\nChoose your option\n\nStrap \nNarrow\nWide\n\nShade\n Ink Clay\nNarrow / Ink\n\n$54.00 USD\n\nIn stock\n\n1.5 cm strap\n\nAdd to bag\nUseful details\n\nThe narrow strap is 1.5 cm wide; the wide strap is 4 cm wide. A personalised patch can be ordered for $9 extra. Read our returns page before choosing a patch.\n\nOption guide\nEstuary crossbody — every option\nStrap Shade Price Availability Details\nNarrow Ink $54.00 USD In stock 1.5 cm strap\nWide Ink $62.00 USD In stock 4 cm strap\nNarrow Clay $54.00 USD Sold out 1.5 cm strap\nWide Clay $62.00 USD In stock 4 cm strap\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.140Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4342960675dbd3ae5429",
+        "variantId": "variant-6712ae7d41ff28abc524"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "pageVersion": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+        "kind": "browser_display",
+        "text": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\n\nChoose your option\n\nStrap \nNarrow\nWide\n\nShade\n Ink Clay\nWide / Ink\n\n$62.00 USD\n\nIn stock\n\n4 cm strap\n\nAdd to bag\nUseful details\n\nThe narrow strap is 1.5 cm wide; the wide strap is 4 cm wide. A personalised patch can be ordered for $9 extra. Read our returns page before choosing a patch.\n\nOption guide\nEstuary crossbody — every option\nStrap Shade Price Availability Details\nNarrow Ink $54.00 USD In stock 1.5 cm strap\nWide Ink $62.00 USD In stock 4 cm strap\nNarrow Clay $54.00 USD Sold out 1.5 cm strap\nWide Clay $62.00 USD In stock 4 cm strap\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.283Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4342960675dbd3ae5429",
+        "variantId": "variant-147b70014859c13e3a80"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageVersion": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "kind": "browser_display",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRegular / Ochre\n\n$86.00 USD\n\nIn stock\n\nChest circumference 104 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.324Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-63ae50e08a15ec3fc9da"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageVersion": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "kind": "browser_display",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRegular / Seagrass\n\n$92.00 USD\n\nSold out\n\nChest circumference 104 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.537Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-61262a16fb386865d474"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageVersion": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "kind": "browser_display",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRoomy / Ochre\n\n$98.00 USD\n\nIn stock\n\nChest circumference 116 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.811Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-f7532e9f3931bfbc4aad"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+        "pageVersion": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+        "kind": "browser_display",
+        "text": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon. It is not insulated. All cuts have the same weatherproof fabric.\n\nChoose your option\nCut\n Regular Roomy\nColour\n Ochre Seagrass\nRoomy / Seagrass\n\n$104.00 USD\n\nIn stock\n\nChest circumference 116 cm\n\nAdd to bag\nUseful details\n\nGarment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers.\n\nOption guide\nBreakwater jacket — every option\nCut Colour Price Availability Details\nRegular Ochre $86.00 USD In stock Chest circumference 104 cm\nRegular Seagrass $92.00 USD Sold out Chest circumference 104 cm\nRoomy Ochre $98.00 USD In stock Chest circumference 116 cm\nRoomy Seagrass $104.00 USD In stock Chest circumference 116 cm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.963Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6686d5c73d1a7c5dce5c",
+        "variantId": "variant-272cf21c0eb58b29ae2f"
+      },
+      {
+        "id": "display-8",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "pageVersion": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+        "kind": "browser_display",
+        "text": "Wellmouth flask\n\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\n\nChoose your option\n\nCapacity \n480 ml\n720 ml\n\nLid \nScrew\nFlip\n\n480 ml / Screw\n\n$28.00 USD\n\nIn stock\n\nNo plastic contact; hot or cold\n\nAdd to bag\nUseful details\n\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\n\nOption guide\nWellmouth flask — every option\nCapacity Lid Price Availability Details\n480 ml Screw $28.00 USD In stock No plastic contact; hot or cold\n480 ml Flip $30.00 USD In stock Plastic contact; cold only\n720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold\n720 ml Flip $38.00 USD In stock Plastic contact; cold only\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:29.990Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-377f0d51b7cb7a7cc377",
+        "variantId": "variant-47fc7a87f5d892a2e5cd"
+      },
+      {
+        "id": "display-9",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "pageVersion": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+        "kind": "browser_display",
+        "text": "Wellmouth flask\n\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\n\nChoose your option\n\nCapacity \n480 ml\n720 ml\n\nLid \nScrew\nFlip\n\n480 ml / Flip\n\n$30.00 USD\n\nIn stock\n\nPlastic contact; cold only\n\nAdd to bag\nUseful details\n\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\n\nOption guide\nWellmouth flask — every option\nCapacity Lid Price Availability Details\n480 ml Screw $28.00 USD In stock No plastic contact; hot or cold\n480 ml Flip $30.00 USD In stock Plastic contact; cold only\n720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold\n720 ml Flip $38.00 USD In stock Plastic contact; cold only\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:30.131Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-377f0d51b7cb7a7cc377",
+        "variantId": "variant-fc99d5efc07f5c22930f"
+      },
+      {
+        "id": "display-10",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "pageVersion": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+        "kind": "browser_display",
+        "text": "Wellmouth flask\n\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\n\nChoose your option\n\nCapacity \n480 ml\n720 ml\n\nLid \nScrew\nFlip\n\n720 ml / Screw\n\n$36.00 USD\n\nSold out\n\nNo plastic contact; hot or cold\n\nAdd to bag\nUseful details\n\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\n\nOption guide\nWellmouth flask — every option\nCapacity Lid Price Availability Details\n480 ml Screw $28.00 USD In stock No plastic contact; hot or cold\n480 ml Flip $30.00 USD In stock Plastic contact; cold only\n720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold\n720 ml Flip $38.00 USD In stock Plastic contact; cold only\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:30.385Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-377f0d51b7cb7a7cc377",
+        "variantId": "variant-7fa42a70d49451bc4963"
+      },
+      {
+        "id": "display-11",
+        "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "pageVersion": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+        "kind": "browser_display",
+        "text": "Wellmouth flask\n\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\n\nChoose your option\n\nCapacity \n480 ml\n720 ml\n\nLid \nScrew\nFlip\n\n720 ml / Flip\n\n$38.00 USD\n\nIn stock\n\nPlastic contact; cold only\n\nAdd to bag\nUseful details\n\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\n\nOption guide\nWellmouth flask — every option\nCapacity Lid Price Availability Details\n480 ml Screw $28.00 USD In stock No plastic contact; hot or cold\n480 ml Flip $30.00 USD In stock Plastic contact; cold only\n720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold\n720 ml Flip $38.00 USD In stock Plastic contact; cold only\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:30.516Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-377f0d51b7cb7a7cc377",
+        "variantId": "variant-971589fce0e1eddfcf69"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:39:28.770Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 335,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Kestrel Fieldware",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 349,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 349,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "reason": "Follow the visible “Estuary crossbody” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "depth": 1,
+      "elapsedMs": 359,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Estuary crossbody",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "depth": 1,
+      "elapsedMs": 370,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "select_option",
+      "target": "Strap",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "depth": 1,
+      "elapsedMs": 504,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Estuary crossbody",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "depth": 1,
+      "elapsedMs": 513,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "reason": "Follow the visible “Breakwater jacket” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 535,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "observe",
+      "target": "Breakwater jacket",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 554,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "select_option",
+      "target": "Seagrass",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 752,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-11",
+      "action": "observe",
+      "target": "Breakwater jacket",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 767,
+      "evidenceIds": [
+        "display-5"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-12",
+      "action": "select_option",
+      "target": "Roomy",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 903,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-13",
+      "action": "select_option",
+      "target": "Ochre",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 1035,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-14",
+      "action": "observe",
+      "target": "Breakwater jacket",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 1041,
+      "evidenceIds": [
+        "display-6"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-15",
+      "action": "select_option",
+      "target": "Seagrass",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 1187,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-16",
+      "action": "observe",
+      "target": "Breakwater jacket",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+      "depth": 1,
+      "elapsedMs": 1193,
+      "evidenceIds": [
+        "display-7"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-17",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "reason": "Follow the visible “Wellmouth flask” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1208,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-18",
+      "action": "observe",
+      "target": "Wellmouth flask",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1220,
+      "evidenceIds": [
+        "display-8"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-19",
+      "action": "select_option",
+      "target": "Lid",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1355,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-20",
+      "action": "observe",
+      "target": "Wellmouth flask",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1361,
+      "evidenceIds": [
+        "display-9"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-21",
+      "action": "select_option",
+      "target": "Capacity",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1486,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-22",
+      "action": "select_option",
+      "target": "Lid",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1609,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-23",
+      "action": "observe",
+      "target": "Wellmouth flask",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1615,
+      "evidenceIds": [
+        "display-10"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-24",
+      "action": "select_option",
+      "target": "Lid",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1740,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-25",
+      "action": "observe",
+      "target": "Wellmouth flask",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1746,
+      "evidenceIds": [
+        "display-11"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-26",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:63338/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 1748,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "evidence_unavailable",
+    "summary": "The investigation did not resolve every requested clause. Some conditions remain interpreter limitations, not established merchant-information gaps.",
+    "candidates": [
+      {
+        "productId": "product-4342960675dbd3ae5429",
+        "variantId": "variant-6712ae7d41ff28abc524",
+        "name": "Estuary crossbody · Ink / Narrow",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Visible selected product/variant carry_style wording establishes crossbody.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Wide Ink Estuary”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: the                  crossbody, can I send it back unused within 30 days?. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4342960675dbd3ae5429",
+        "variantId": "variant-147b70014859c13e3a80",
+        "name": "Estuary crossbody · Ink / Wide",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Visible selected product/variant carry_style wording establishes crossbody.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Wide Ink Estuary”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "unknown",
+            "reason": "The current interpreter has not resolved this requested clause: the                  crossbody, can I send it back unused within 30 days?. This is an interpretation limitation; it does not establish that merchant information is absent.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [
+      "display-2",
+      "display-3"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 4,
+    "interactions": 13,
+    "elapsedMs": 1795,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:39:28.770Z",
+  "completedAt": "2026-12-12T19:39:30.565Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

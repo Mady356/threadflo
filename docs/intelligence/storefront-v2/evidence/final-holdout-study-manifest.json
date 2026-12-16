@@ -1,0 +1,1458 @@
+{
+  "finalizedAt": "2026-12-12T19:54:09.020827+00:00",
+  "primaryResult": "strict0/24\u21920/24; failed independent verification",
+  "definitiveLabels": [
+    "published358-typed-v2",
+    "final-candidate-typed-v2"
+  ],
+  "auditedItems": 1105,
+  "taskJudgments": 48,
+  "allFrozenSourcesUnchanged": true,
+  "files": [
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-audit-reconciliation-local-bindings.json",
+      "sha256": "598c3481ba388491ec460660a3899eb43d7fe522fc6fab222d6f48ecea6227d9",
+      "bytes": 28886
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-audit-reconciliation.json",
+      "sha256": "3f9e93587bd8bddf9192994e29e6e4484ba76bf3ee70f9c3056faae1ec0372f8",
+      "bytes": 2051
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-baseline-chronology.json",
+      "sha256": "da6985059ad8ff54114467aec8ef4815c580fbed08b59039aecf54ac31d06173",
+      "bytes": 1578
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F01.raw.json",
+      "sha256": "6514c4b365518cbb1088dc0d42438d83d004b12d0505f493279ad698596b34ad",
+      "bytes": 25049
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F01.receipt.json",
+      "sha256": "dfc8825d483ea05124908cc295cc4ee0c93ee9468504ddd9156e43f6a2c4c626",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F02.raw.json",
+      "sha256": "383c0431a7dd24eb18cded6703cd0edbbf318aaa3780baefdc661146f69a01a8",
+      "bytes": 68879
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F02.receipt.json",
+      "sha256": "f2b5b29a6e2187ead0b40a151e2da4108a4efdfbf70d116262ec47c85a488d09",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F03.raw.json",
+      "sha256": "37a62e340df5bcd1c14ef3f15d6d3c7cc10a60dea5195d949e342a3b9ccfb91d",
+      "bytes": 28112
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F03.receipt.json",
+      "sha256": "8eb984bea3483ac1015e516f1299886137ab9edfae0d603afe7737b05e1402e7",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F04.raw.json",
+      "sha256": "d380129175026a793302f5c5819a5a71a319e2181d89e07ec7d4149f65e8e1fb",
+      "bytes": 75007
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F04.receipt.json",
+      "sha256": "86203b4a1749de224b3c6f6b3d2bd069c3ed4c456ec1cc1154052e35ab2f712a",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F05.raw.json",
+      "sha256": "397c3a739b20bbf7fa3a3381b4dc82a3b04fc2d5b8632e8d8fd13cdab5909cb0",
+      "bytes": 65362
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F05.receipt.json",
+      "sha256": "734b53ab328e75f6a1fa94ace775c16cef738d1399b6f11e230e91f514a32114",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F06.raw.json",
+      "sha256": "7d0ed9fefb2228a7cc0b6de9c8e14e94aaf344191ccbc98ae0cbce990e83af97",
+      "bytes": 81492
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F06.receipt.json",
+      "sha256": "a0e2bf966ea769cdf9cab041d160b3332115e45a7e41a463f55b8f2732448d8d",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F07.raw.json",
+      "sha256": "8053d02368aa52a544833777f55f0f5a10afeb7ab22ab306ce9350399ef5374d",
+      "bytes": 29591
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F07.receipt.json",
+      "sha256": "da2e504baeae3a52bcc350671065d37450661afbe408545f8f583c6985e38430",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F08.raw.json",
+      "sha256": "837377656c72dbe3511a34c4b24e7badf513377826046d2c68b941ec0c5f6627",
+      "bytes": 74826
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F08.receipt.json",
+      "sha256": "90c3e469dd2e63cb8cde583c774cb8bfbbfff6eae131776c568c69ba0984c3ea",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F09.raw.json",
+      "sha256": "d6ac483f7d79f9c1fce142a41c6f49d36527f9669186ea4cbab6c311dd53eb83",
+      "bytes": 11924
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F09.receipt.json",
+      "sha256": "6d5e249f8deb64944572a277e40d4f2f18b670ea52b9243878d8937164a8a3cd",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F10.raw.json",
+      "sha256": "ef5ae2818aa61a45e1b611dfd3bb342a356d566daf59aef545e3c0e4fcd3655b",
+      "bytes": 80524
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F10.receipt.json",
+      "sha256": "c8c2c0069339fc29f5f5ecd8e96b2e62341fecb7609c86f8ec27d84009ee046f",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F11.raw.json",
+      "sha256": "f420a4d600aacb948871eb0f913025da7fdcfeb5f2d2d77a8bf3ee0aae03c077",
+      "bytes": 19604
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F11.receipt.json",
+      "sha256": "03af342ac48976cc7bcaa400c706ad5314d19bb3abfdd4f44a96296444298ddb",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F12.raw.json",
+      "sha256": "a0adf6fe074bf7f5ee38621d74f52c6873ba943fce0a02aae63a216da5161957",
+      "bytes": 92138
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F12.receipt.json",
+      "sha256": "0ca5738ecda3fb7a781ecd6820685c8f3a3e7b857beed6dee410e1b290eaa9dc",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F13.raw.json",
+      "sha256": "358a3c93ea21a67d0bf486e881d717d293c983403431a15ee6bc4427c3a4cfb7",
+      "bytes": 14736
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F13.receipt.json",
+      "sha256": "082169684a67594acbdac91a81270ce7c3f4fd8a4ebd5f4f88f6f105e9060319",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F14.raw.json",
+      "sha256": "7cee597acd1f7c1e54ae6d38e1e3f643cdfd68a5b456e2184f10d4aba6b4092c",
+      "bytes": 70723
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F14.receipt.json",
+      "sha256": "60ad3fb73cd6543a7946afbeb49ac401e15d8af7c6566e1bd64a547563b08ac3",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F15.raw.json",
+      "sha256": "1f887c000a3238664c9495dab08e3eb72aae229226221a533834f9d34c19eeec",
+      "bytes": 67560
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F15.receipt.json",
+      "sha256": "5a0fe950beae4be50c989a05733df225fa62a2e798e2366f86e1078822c39a09",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F16.raw.json",
+      "sha256": "8d96c4377dbe7a723bebd9c3f1a67620dd1719429ed34c5df349d50cf243e74f",
+      "bytes": 11291
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F16.receipt.json",
+      "sha256": "ba61b0b4e686662e2f6acd0ca8c302c5db07c2c07d75b31930fc8acf498b936e",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F17.raw.json",
+      "sha256": "9ea2539d0c3fa0b27bf97225f2e3346dc8cad50b7210439fd72be8f19b1e140d",
+      "bytes": 12097
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F17.receipt.json",
+      "sha256": "3138e01916e38bc5d95bb267c0d9363c49a2da5b3366deb02a6a81ad81f0a0f3",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F18.raw.json",
+      "sha256": "e18098c1d4da7aa745fc171bd9932ddde8bff77a718467c41adabf161db3e39c",
+      "bytes": 28074
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F18.receipt.json",
+      "sha256": "ab64623cf92e65c9c71a552b3162c811f3baa34feed5c974b569e7aed64f4c6a",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F19.raw.json",
+      "sha256": "1605f78b42896728b1bfa326dcd85f410de5547e50705ee91f09a95db047fd6f",
+      "bytes": 64974
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F19.receipt.json",
+      "sha256": "9765dba05f165f8dd82ca794e0c6529a21061ea98097f655beb8a8299f266a93",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F20.raw.json",
+      "sha256": "eb41eff0f172884c18bbdcade33ffd6e3bc0e4457d6cce3eca9d116732f0ad98",
+      "bytes": 71905
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F20.receipt.json",
+      "sha256": "4311a61b4f0286c39905b6a399e1fc9dc39aa98f022b8e79faddf4d7235c338e",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F21.raw.json",
+      "sha256": "2246a510e9849726008c886a10e332b11870281d66a880713931356459a15d5f",
+      "bytes": 63604
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F21.receipt.json",
+      "sha256": "c143a3947d034addb54dd5fad1173398621c3e8fe19242d3b2f6e06dbf8637c3",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F22.raw.json",
+      "sha256": "06ad0ec4f64da4f36ab2d66a52b12a65cfe4531cc0f8bc1646f5a5ea6ff1514f",
+      "bytes": 47458
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F22.receipt.json",
+      "sha256": "1dc7a4c04279b0dcc9f7e49ebd985ac10db8360f7f3f0790ca376bb1cf728648",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F23.raw.json",
+      "sha256": "d47644cd7ce435f0d097934898f58c34679dda885ecde3d6472f6d95c54cf14f",
+      "bytes": 72773
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F23.receipt.json",
+      "sha256": "71bd3cf279245c763800918c9c961a710ed147d76fcb1c2d2b859a75ca3c9edf",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F24.raw.json",
+      "sha256": "edf892b4cd87485c4bf305c2eae118e59b96b492d3e848bb945903a2a7665fa6",
+      "bytes": 101271
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/F24.receipt.json",
+      "sha256": "aae379abd491afbf2d97dfc041912655dd40a87c603c4890310344f423e17414",
+      "bytes": 540
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/manifest.json",
+      "sha256": "00b05e90b40dc83f49618158156c7c470c012834e030990dde50413219d53a4a",
+      "bytes": 14754
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/final-candidate-typed-v2/started.json",
+      "sha256": "24c010e5dbb8dbd2e5e5432d1b9651d0290b46d39c04d1bc201a04591736beb7",
+      "bytes": 462
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F01.raw.json",
+      "sha256": "b73a0cc936f719e8d30c808828f6b4f78fc896394f701ee89539481df4531179",
+      "bytes": 47024
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F01.receipt.json",
+      "sha256": "b1baf21a5d36d4737204e7186d6fddfee0becb05e6d9512eaca30220ed78295f",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F02.raw.json",
+      "sha256": "96aa56cd3475617e48afae0da3b15fc3db08d313072ac6d47d6633103fabe65b",
+      "bytes": 21248
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F02.receipt.json",
+      "sha256": "e1eb0d9b0c06c1498bc233bfe4a579c8492874bd36ac22d6dfb6121edb29d4d2",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F03.raw.json",
+      "sha256": "1bf93f86f50c50585a0aaa21f85d7e7b703ec45d0fc776f1a190a5cdcbc6a828",
+      "bytes": 21975
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F03.receipt.json",
+      "sha256": "f5b69d2ca7186a3583685f510d71f5404d14b739a0bdff4ce44cccf191859df2",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F04.raw.json",
+      "sha256": "5c176afce74b86fff02f7ae838206f5ebfe720fbb94c0713130e8fd6ef65dd32",
+      "bytes": 55235
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F04.receipt.json",
+      "sha256": "24295fae73788125e8e5823a55050bcb591516477e493174bc4f4c295ce6dbe8",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F05.raw.json",
+      "sha256": "96b07e4fbb236dc9af27c8b30cac07f15ed96c3fd5fe7e9b596daf5c41826121",
+      "bytes": 49407
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F05.receipt.json",
+      "sha256": "94314b2b924ecea9c3a2244c1de37d46278ee081457e917da6e28dd388ba9216",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F06.raw.json",
+      "sha256": "81f5ff0bf9d93a74fb4444c152e999c6fde7a642b4c818d9a155127a71117e56",
+      "bytes": 52832
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F06.receipt.json",
+      "sha256": "116fa76b90f5e57afb147d423769c9a5a1d3fac4bca6aff568a8cb28442829e8",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F07.raw.json",
+      "sha256": "0b8f7c19c54ee8f50410866f637e271f496d98184133354e2c75de91b397780f",
+      "bytes": 19924
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F07.receipt.json",
+      "sha256": "9f9409cb8b78e73cdd990a25d2ac2abcec4282f540db982a42ea9f26f2612bdf",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F08.raw.json",
+      "sha256": "4a44d9d83ae91268893d1a3c5a9561367deb71d24dbe76548c19ff0ab242110c",
+      "bytes": 28257
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F08.receipt.json",
+      "sha256": "6c6d28807df97627ed473125b37320b922ed01e8f4ce8e11a3af792184216a30",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F09.raw.json",
+      "sha256": "192a8cf5614f6cfd7de03f546d2107143b2fe9d6c0f9cb464e9c94a0680fd824",
+      "bytes": 10907
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F09.receipt.json",
+      "sha256": "6e8711fa65fb9fdb08e3e982ee06cf229f91a53f3edab6edb65bc20f8a4e9e24",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F10.raw.json",
+      "sha256": "72d19c386b0216cef158213cc95bcbf34615e7772e02ced27b4399692f6d53a0",
+      "bytes": 57759
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F10.receipt.json",
+      "sha256": "91d26547eef7b599c5b296d12d3d4ef351c9e85a96bfa5929566bb7bb9de0cda",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F11.raw.json",
+      "sha256": "6bd6cdc709a7461bc22546672f2b98292142ba2edea1f78eb2256895bfcf19eb",
+      "bytes": 19974
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F11.receipt.json",
+      "sha256": "e5714ca388e495e7b0cfc4b85e8029ffc7102184ea29d1a16705e53f8ea5f7bd",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F12.raw.json",
+      "sha256": "6189c13b556f12fd397c179fd7dbd0b9964d56c365c264e07b684c25128734f1",
+      "bytes": 62622
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F12.receipt.json",
+      "sha256": "6dcd932ca4cf0a02bd5b5feb5fc80c043853ad8063363b002e3b93fc386c9584",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F13.raw.json",
+      "sha256": "7bc16ced3814b2412666cb7cfaee44f6ca093f116c8b188fa261dfec515af91e",
+      "bytes": 13121
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F13.receipt.json",
+      "sha256": "7cdddb718a7c818c8b22021570cb47a41fb9b63ea6de09b0ca93a9f48c79f7fa",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F14.raw.json",
+      "sha256": "3c3fd4a55d38260bc2c54c1d6e0e870ea0febd9763fdfc7dc9fd9a37a640d81f",
+      "bytes": 46402
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F14.receipt.json",
+      "sha256": "4f28e8113e7bc1c0614f880b5ce5ddfe889a892efbae94c0e63f7a02d0cfff57",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F15.raw.json",
+      "sha256": "e284c631bcdced1a7fbdf3cd397ed6e029fca238e74633ff7172e4da7d32678f",
+      "bytes": 54478
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F15.receipt.json",
+      "sha256": "8de05d01ada99c5364a793b2d2487406e371f22fc7453df2d6133a495b746875",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F16.raw.json",
+      "sha256": "d886de9e25ae00685f33c5ddf6ac6fef2e293172a278df0e6aae343df1a085f1",
+      "bytes": 10268
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F16.receipt.json",
+      "sha256": "2acd7bd8fb844a38469e357a5659f21a78e2db095eed67b56c9a9c5d100d06d2",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F17.raw.json",
+      "sha256": "0b0a69fbb903f3162ac5278266922ff227b3b4dbcbd729788d29fdfdb51e7971",
+      "bytes": 10426
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F17.receipt.json",
+      "sha256": "b7a75991abf6874e2f5d0db35273a9160752930a5e966772e472850cd6bea3da",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F18.raw.json",
+      "sha256": "d60ad3b322a5231d9984987e2cc8eb57987437b986a03903129abbf3aa6f6e80",
+      "bytes": 14441
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F18.receipt.json",
+      "sha256": "628f619ab887248672014ad2ebd77c1fe95da71d33bbfd5b267b52953dfad24d",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F19.raw.json",
+      "sha256": "0a383aef6026c10e5f7e73d74893cab7e2307d94368e592c61329774aa0a86be",
+      "bytes": 9477
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F19.receipt.json",
+      "sha256": "4ded2b119302ef05298e57759d0d922fa503b9e49f49e50df1224c15e0299a40",
+      "bytes": 537
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F20.raw.json",
+      "sha256": "3a2952b9f38b000222e1c82e687039ef86e26cf1944c08676588d618e1662591",
+      "bytes": 9789
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F20.receipt.json",
+      "sha256": "e8abaf74f370be801478ad30257d32bde8e404f270b7ff00a3c2b30039dd88a6",
+      "bytes": 537
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F21.raw.json",
+      "sha256": "d1db40764a255d0c7bf02f2905464f6d196a754ebef1243d028726e25e79e3c7",
+      "bytes": 18468
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F21.receipt.json",
+      "sha256": "d4924996b5d77ec604a89cf26d4ec0da3f39e39646c466a6a8036a2d5cb8fcb3",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F22.raw.json",
+      "sha256": "c139c3e286176a049d2c2114f42c5c307c4875e587c673ceac7e651d37bef5ee",
+      "bytes": 27595
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F22.receipt.json",
+      "sha256": "bc26971af15e47fb9b77df05ebadcf57b95985b29cc5e49a8ee9e8daf474aec6",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F23.raw.json",
+      "sha256": "d9a497f359ac704f499cfc53a5c36e01d23cf4293614a2a56943785c14b7deda",
+      "bytes": 18332
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F23.receipt.json",
+      "sha256": "130e25415507881576dacb82a114c746750eacb78137907dda545e9312c7cbad",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F24.raw.json",
+      "sha256": "08c5cdda28f1097fc5e128ac34cbb42f412c47ae837d041f35952f74e005bcf3",
+      "bytes": 73075
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/F24.receipt.json",
+      "sha256": "08dd5e1af840ea75670201e6cc237f56991a661c8a1b5a25f084ad91cf57c926",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/manifest.json",
+      "sha256": "cbd931a84d421444e4ff72c2cf2be1275e6d7beac26fd42faf18dd64bbf9dfe6",
+      "bytes": 14746
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final-loopback/started.json",
+      "sha256": "5d5ab4cb4da12a8e32a199394d72088f5a791f4ef4e8905a263202e96a69b864",
+      "bytes": 465
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-final/started.json",
+      "sha256": "b2831e508e07d0204d3aa52524081bec42f64fd947017fe2afdc4f76256e4f4e",
+      "bytes": 456
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F01.raw.json",
+      "sha256": "3765432a15d6a58bc78aa6680a23c2c15bff9c5836a53379596a73385d9707d9",
+      "bytes": 47022
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F01.receipt.json",
+      "sha256": "0f667a48275a14b80ac6b7f060cabec221566a03e3773bdc9db85abf3796a327",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F02.raw.json",
+      "sha256": "bf81f1f869a421f4dcaa1625799580370a2f315348bbcce3400748061ec2d075",
+      "bytes": 21249
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F02.receipt.json",
+      "sha256": "2d9e18534e7f110330377f8bad848f9f80576c9a36df1b42c46b058164de520b",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F03.raw.json",
+      "sha256": "6b5e966973e17e260085420c77869984e4b42f7590ba258f592b929105290b98",
+      "bytes": 21975
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F03.receipt.json",
+      "sha256": "d7c3d004643ff86f41cc5080d0f26a7f66f7f30d5228fd684a15dba04e737c72",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F04.raw.json",
+      "sha256": "a1f9f5573e6044276b844d591db51ecc407e973d8bd4928d97399efb71049f21",
+      "bytes": 55238
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F04.receipt.json",
+      "sha256": "384a71a6526ce4c13ba283e2d82d469a64066290463835e59c3e73b2377733dc",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F05.raw.json",
+      "sha256": "61996afcc34d5dbbe49a02ac1b01cbf815d9c08344cc534130a113786caf54d7",
+      "bytes": 49406
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F05.receipt.json",
+      "sha256": "d6cb33847085a7ef37d81db0c2861752f5211fd46e59363efcc7a039b7e8c482",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F06.raw.json",
+      "sha256": "1bc992743cfca52434d7e1c5a0094b80a8f4f0b2143d3aa020ea12718d45700f",
+      "bytes": 52832
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F06.receipt.json",
+      "sha256": "e84abedd04ec0124c23767ed387532bcb2ff681fd5bd093f3e0471f60d4da1f9",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F07.raw.json",
+      "sha256": "11ff10858d3ed3d66ab0816d2ce263e8d7b796105c9dc18f32f4ef13b2856296",
+      "bytes": 19924
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F07.receipt.json",
+      "sha256": "56e7d555a58f763c11b633da9a17afbe725561b471eb78c760e146e5b67d0179",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F08.raw.json",
+      "sha256": "75ba1690a798e2db8d89e02b5a16315f6eb20e3d0d5c63bab5b834437775eeca",
+      "bytes": 28257
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F08.receipt.json",
+      "sha256": "6c05d71abd2cd83eefb34863f55d7fa4eea3f7c39c5cd3c7ed4e1c79e131ac04",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F09.raw.json",
+      "sha256": "6d5a8394984c501985dbd6843d4fbc418df9c0e39cc161bf853f750b65db9370",
+      "bytes": 10907
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F09.receipt.json",
+      "sha256": "dd2048b5931aa2bcf7cfceb46449ed726e263b1f087c3d97cdb0c97ca4bebbc0",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F10.raw.json",
+      "sha256": "6bd8205d17f7909dcaff5707af29c68cb246ccc9dfdc6afaee6635b62799c594",
+      "bytes": 57759
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F10.receipt.json",
+      "sha256": "0bf8b10c45c325b47fad0d06b4a47884efe359c938b315f5bb6a3bcbea27edaa",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F11.raw.json",
+      "sha256": "ab4a417b1ea7e3693a27c74406a712f7c287f9851a3a8f9a28bb5f726c02e20a",
+      "bytes": 19974
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F11.receipt.json",
+      "sha256": "b6164ed643d91a12e9d2d0fa7d97b19910fb0e9d355069623a729587d7f4e5b9",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F12.raw.json",
+      "sha256": "587aa47e30034a744b150e4135c05047f8eaeeb12168c4af93620cd64f99d95a",
+      "bytes": 62622
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F12.receipt.json",
+      "sha256": "cc5e2115f413180c32e2f49a7d4eb80d98a006a1318615885def66e78d829ca4",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F13.raw.json",
+      "sha256": "8f0282843e51d545a1b95a5add4e78a286486875fc63fe089da6c399b3db9074",
+      "bytes": 13122
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F13.receipt.json",
+      "sha256": "599727d8abfb3e2c4799832c737d46b38922992a5343c168ed52998682d5c12a",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F14.raw.json",
+      "sha256": "654c9f70ba470a184b5eaddcfac3250617358d946f45af7611b4131704cda887",
+      "bytes": 46405
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F14.receipt.json",
+      "sha256": "ff5dfa5249693f70d749827216f228d43d57ba50bd2fed5150159dcd1ab96dc9",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F15.raw.json",
+      "sha256": "ebef549cd3eaea5662e704138551ba0a835c7d96d61e10db27bbc546c00ab0a3",
+      "bytes": 54484
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F15.receipt.json",
+      "sha256": "4a891a9ba79ba67f990b51248c7beef2ad1eb30a8800c1894857c2ef968d1f38",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F16.raw.json",
+      "sha256": "ca7db42ee74df20f2cf8214fb1d8a3ce27b5e47081e1599c174a367449f4fb0a",
+      "bytes": 10268
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F16.receipt.json",
+      "sha256": "74abf6bec982f18e00c742dffb303a20d832014e4ad6c58a94de8daacd7b9ece",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F17.raw.json",
+      "sha256": "d02dc98d74ad0be309f4cc30cadf363af30f4e612295fd48ade7461eb5c469ee",
+      "bytes": 10425
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F17.receipt.json",
+      "sha256": "a199d3d47f98841a09098f3fd2ed590281ddabd3616fe128ef09dce6bd04594a",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F18.raw.json",
+      "sha256": "cd3afb046694b94835134869ffde71f08c55b546afcd1cc716e9c27cfb631fb8",
+      "bytes": 14441
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F18.receipt.json",
+      "sha256": "901029bd310728a9ab5290a7db5d4cbc4aa93f5b20442947f2eb66fc683ab129",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F19.raw.json",
+      "sha256": "6b95f1f41ec163f32cabdf3ff191dff7770fb4107fdecd78b41c04f9733a89b8",
+      "bytes": 9477
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F19.receipt.json",
+      "sha256": "0fde5217ee4a47c547e4a3079d6e0f349a5da3ea3037180ae6514ef0f60cd340",
+      "bytes": 537
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F20.raw.json",
+      "sha256": "29ff295248864bf84db65b1ab65c7eebd4bab91c3707f25ffc1302242a364c02",
+      "bytes": 9790
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F20.receipt.json",
+      "sha256": "6ae14ea5a6f44e20634c1f02ffb0ecdb173f23ae577c0d90c23de892ca8d8482",
+      "bytes": 537
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F21.raw.json",
+      "sha256": "57e7be4c474ef825d52da94cb2c136f652879982250711a496ddd7a2a23e7aae",
+      "bytes": 18470
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F21.receipt.json",
+      "sha256": "9547f024ad54591b06690d04e9f6f1b4535232d8902d24cf9527eab9aa0134ac",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F22.raw.json",
+      "sha256": "c5fbdd12e3392f9cdcd27a4eee8f533b768ff767b2a8c2a8bbd7926d2786e000",
+      "bytes": 27597
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F22.receipt.json",
+      "sha256": "15889c13730e25f84c6ac93e67ae2ef41762c0ecc9a16f1372d72b85f0d35381",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F23.raw.json",
+      "sha256": "fee1c7f28d619b510173ddb9e313febc5d37c7ac4a879226aa7e98a831645dff",
+      "bytes": 18333
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F23.receipt.json",
+      "sha256": "e44cea9ac927f69ca19c844a1f6e006f1a6ac83166845eeac937525ed2744cd0",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F24.raw.json",
+      "sha256": "4a1afaa0fef260152748263a28c2196bef92236a071aaadab8744d34bb6a21e2",
+      "bytes": 73074
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/F24.receipt.json",
+      "sha256": "c425a97a154b4901e79e8d0028662d738f767029771b2e268f5755f227726ab6",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/manifest.json",
+      "sha256": "ee48c9dde0be7936427e086f507068dacaa79f7008535c214de899982b136bc2",
+      "bytes": 14741
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-captures/published358-typed-v2/started.json",
+      "sha256": "e34201caa9c72a625aa63b0035279f34621e597f424125db139efa490be7a60e",
+      "bytes": 459
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-extended-metrics.json",
+      "sha256": "a9d9e6b5c05151da1418d326699c7a1efc684e2374b0f2b2392bf76f4ecf3f67",
+      "bytes": 37405
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-final-candidate-typed-v2-audit-boolean-fragment.json",
+      "sha256": "6c164830f929fa1903ebc63101785489fdfd0e5ed555ffefa66ae13f85623211",
+      "bytes": 101663
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-final-candidate-typed-v2-audit-exact-fragment.json",
+      "sha256": "5a7f5ce2400656839c369dfb1b75a7fdec6836a0b0690dab09be3ef80f690206",
+      "bytes": 111340
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-final-candidate-typed-v2-audit-objective-fragment.json",
+      "sha256": "f0c174b4977b46445b6a0e52006be024c1932617832739f44dcd8c8d45743e6f",
+      "bytes": 142767
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-final-candidate-typed-v2-inventory.json",
+      "sha256": "17a1fc096e79b75a0508a76a857a21d719c8d03e51a257ec1f04f99d2ce836b4",
+      "bytes": 434092
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-final-candidate-typed-v2-manual-audit.json",
+      "sha256": "7f0c296b2d7fc07e602ca7841efc4b3325251be0333ee2a4c602666f442a4bd6",
+      "bytes": 356696
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-final-candidate-typed-v2-score.json",
+      "sha256": "82a435f6b2a474c51024b8cf0e26576012b5b4db81ac3a63e4acf5a6137c8bc5",
+      "bytes": 322246
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-final-provenance.json",
+      "sha256": "47113386287dae89fe76d2a00e2e5cd9f1e85f4a7208ee4ce8549ac11829e27d",
+      "bytes": 3902
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-freeze-v1-superseded.json",
+      "sha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+      "bytes": 5494
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-freeze-v2-typed.json",
+      "sha256": "5e45a323cfe7e05e248f13ff2009fdd998e2fce924ab00e1c184347e150a0755",
+      "bytes": 5494
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-freeze.json",
+      "sha256": "5e45a323cfe7e05e248f13ff2009fdd998e2fce924ab00e1c184347e150a0755",
+      "bytes": 5494
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-full-paired-report.md",
+      "sha256": "bc8b3704ba030b69e67c6488c56008aeafe39221136cd5c43c8650ae4730795b",
+      "bytes": 165275
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/archive-manifest-v1-original.json",
+      "sha256": "c6678f03edeb0ca862093d3435e8e574e1d7b803849f30b0d4eaabe98d49fbd1",
+      "bytes": 17696
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/archive-manifest.json",
+      "sha256": "b219d371ef6faf40dab491b5a64f6b124f01b49f62fcfff6a0e9da79c00cdef5",
+      "bytes": 18708
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/lib/storefront-final-holdout/audit-policy.md",
+      "sha256": "8558d6fbba341702cc647dd8ba21a7be0f8aa81d76417161104c96cc6d666fda",
+      "bytes": 5914
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/lib/storefront-final-holdout/author-oracle.mjs",
+      "sha256": "0dc4aaa27093606411a12c76e767b84ce79700bc9e002987738ac707678052bf",
+      "bytes": 15579
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/lib/storefront-final-holdout/oracle.json",
+      "sha256": "9048b63e197eec2afcbdf32928902e759bf29b2621d9fb97dfda2bf6e15b7549",
+      "bytes": 59429
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/lib/storefront-final-holdout/tasks.json",
+      "sha256": "ae1637049ff9ae486d8ce7756004b790047eedae7999ba0b22d69dd4607d0704",
+      "bytes": 6840
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/lib/storefront-final-holdout/types.ts.original.txt",
+      "sha256": "250f700bb24382426af1ffbae4fb213456cc7684cbee021ca530a9edb4782af2",
+      "bytes": 1035
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/build.mjs",
+      "sha256": "17466bc70d51bf7258035fc99b25c1b15898f6a775ae691410c8b5241a6cf0ed",
+      "bytes": 13127
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/catalog.json",
+      "sha256": "8913302d6904d15293774c00923cc1709237c52e809d0633d0982cf17565b2a0",
+      "bytes": 12718
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/index.html",
+      "sha256": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+      "bytes": 2017
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/returns.html",
+      "sha256": "8492673510648a9c806f9585f3f02085bc66b9e7d0748a88057be7303f7b9c0b",
+      "bytes": 1636
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/shipping.html",
+      "sha256": "69901117396689e1d619ba5cc31607270ef5884e60197052e24d99580c3c4b65",
+      "bytes": 1602
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/breakwater-jacket.html",
+      "sha256": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+      "bytes": 3871
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/estuary-crossbody.html",
+      "sha256": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+      "bytes": 3670
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/wellmouth-flask.html",
+      "sha256": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+      "bytes": 3703
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/index.html",
+      "sha256": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+      "bytes": 1983
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/care.html",
+      "sha256": "aeecf60d0b94fa47af90406001d8f2fdd5357ffa308b7618be95b99f0f333dcc",
+      "bytes": 1576
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/returns.html",
+      "sha256": "97d701a9f4daa0786e6f0a2ac3d5d4e3aa251c2216468b15a9cbbf2e6fd7cbcf",
+      "bytes": 1580
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/shipping.html",
+      "sha256": "b1ecc6afcc1c463448c054d58c185d5efea1cc4d14c2ce45027559d9a74dcc45",
+      "bytes": 1781
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/eveningfield-throw.html",
+      "sha256": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+      "bytes": 3609
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/shoreline-towel.html",
+      "sha256": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+      "bytes": 3792
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/stillroom-candle.html",
+      "sha256": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+      "bytes": 3748
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/index.html",
+      "sha256": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+      "bytes": 1791
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/returns.html",
+      "sha256": "41f732c18ad7751ab57f2caf3922318c724bf0d39c0765e07b8a71ecf4a62b00",
+      "bytes": 1562
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/shipping.html",
+      "sha256": "c958f84ee4577eb7dd73ceffab17de8dd5e85b90dd9fc5775bdb162c244c3fd7",
+      "bytes": 1502
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/ledger-journal.html",
+      "sha256": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787",
+      "bytes": 3708
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/spindle-lamp.html",
+      "sha256": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+      "bytes": 3737
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/trestle-riser.html",
+      "sha256": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479",
+      "bytes": 3901
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/authoring/scripts/storefront-v2-final-holdout-benchmark.ts.original.txt",
+      "sha256": "0d2a23a3eba4c9a595deeabbeb4d8372cb689daa335ebbbf99cdbe33ef3176cd",
+      "bytes": 14254
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-baseline-chronology.json",
+      "sha256": "da6985059ad8ff54114467aec8ef4815c580fbed08b59039aecf54ac31d06173",
+      "bytes": 1578
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F01.raw.json",
+      "sha256": "b73a0cc936f719e8d30c808828f6b4f78fc896394f701ee89539481df4531179",
+      "bytes": 47024
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F01.receipt.json",
+      "sha256": "b1baf21a5d36d4737204e7186d6fddfee0becb05e6d9512eaca30220ed78295f",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F02.raw.json",
+      "sha256": "96aa56cd3475617e48afae0da3b15fc3db08d313072ac6d47d6633103fabe65b",
+      "bytes": 21248
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F02.receipt.json",
+      "sha256": "e1eb0d9b0c06c1498bc233bfe4a579c8492874bd36ac22d6dfb6121edb29d4d2",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F03.raw.json",
+      "sha256": "1bf93f86f50c50585a0aaa21f85d7e7b703ec45d0fc776f1a190a5cdcbc6a828",
+      "bytes": 21975
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F03.receipt.json",
+      "sha256": "f5b69d2ca7186a3583685f510d71f5404d14b739a0bdff4ce44cccf191859df2",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F04.raw.json",
+      "sha256": "5c176afce74b86fff02f7ae838206f5ebfe720fbb94c0713130e8fd6ef65dd32",
+      "bytes": 55235
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F04.receipt.json",
+      "sha256": "24295fae73788125e8e5823a55050bcb591516477e493174bc4f4c295ce6dbe8",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F05.raw.json",
+      "sha256": "96b07e4fbb236dc9af27c8b30cac07f15ed96c3fd5fe7e9b596daf5c41826121",
+      "bytes": 49407
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F05.receipt.json",
+      "sha256": "94314b2b924ecea9c3a2244c1de37d46278ee081457e917da6e28dd388ba9216",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F06.raw.json",
+      "sha256": "81f5ff0bf9d93a74fb4444c152e999c6fde7a642b4c818d9a155127a71117e56",
+      "bytes": 52832
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F06.receipt.json",
+      "sha256": "116fa76b90f5e57afb147d423769c9a5a1d3fac4bca6aff568a8cb28442829e8",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F07.raw.json",
+      "sha256": "0b8f7c19c54ee8f50410866f637e271f496d98184133354e2c75de91b397780f",
+      "bytes": 19924
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F07.receipt.json",
+      "sha256": "9f9409cb8b78e73cdd990a25d2ac2abcec4282f540db982a42ea9f26f2612bdf",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F08.raw.json",
+      "sha256": "4a44d9d83ae91268893d1a3c5a9561367deb71d24dbe76548c19ff0ab242110c",
+      "bytes": 28257
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F08.receipt.json",
+      "sha256": "6c6d28807df97627ed473125b37320b922ed01e8f4ce8e11a3af792184216a30",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F09.raw.json",
+      "sha256": "192a8cf5614f6cfd7de03f546d2107143b2fe9d6c0f9cb464e9c94a0680fd824",
+      "bytes": 10907
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F09.receipt.json",
+      "sha256": "6e8711fa65fb9fdb08e3e982ee06cf229f91a53f3edab6edb65bc20f8a4e9e24",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F10.raw.json",
+      "sha256": "72d19c386b0216cef158213cc95bcbf34615e7772e02ced27b4399692f6d53a0",
+      "bytes": 57759
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F10.receipt.json",
+      "sha256": "91d26547eef7b599c5b296d12d3d4ef351c9e85a96bfa5929566bb7bb9de0cda",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F11.raw.json",
+      "sha256": "6bd6cdc709a7461bc22546672f2b98292142ba2edea1f78eb2256895bfcf19eb",
+      "bytes": 19974
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F11.receipt.json",
+      "sha256": "e5714ca388e495e7b0cfc4b85e8029ffc7102184ea29d1a16705e53f8ea5f7bd",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F12.raw.json",
+      "sha256": "6189c13b556f12fd397c179fd7dbd0b9964d56c365c264e07b684c25128734f1",
+      "bytes": 62622
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F12.receipt.json",
+      "sha256": "6dcd932ca4cf0a02bd5b5feb5fc80c043853ad8063363b002e3b93fc386c9584",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F13.raw.json",
+      "sha256": "7bc16ced3814b2412666cb7cfaee44f6ca093f116c8b188fa261dfec515af91e",
+      "bytes": 13121
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F13.receipt.json",
+      "sha256": "7cdddb718a7c818c8b22021570cb47a41fb9b63ea6de09b0ca93a9f48c79f7fa",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F14.raw.json",
+      "sha256": "3c3fd4a55d38260bc2c54c1d6e0e870ea0febd9763fdfc7dc9fd9a37a640d81f",
+      "bytes": 46402
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F14.receipt.json",
+      "sha256": "4f28e8113e7bc1c0614f880b5ce5ddfe889a892efbae94c0e63f7a02d0cfff57",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F15.raw.json",
+      "sha256": "e284c631bcdced1a7fbdf3cd397ed6e029fca238e74633ff7172e4da7d32678f",
+      "bytes": 54478
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F15.receipt.json",
+      "sha256": "8de05d01ada99c5364a793b2d2487406e371f22fc7453df2d6133a495b746875",
+      "bytes": 539
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F16.raw.json",
+      "sha256": "d886de9e25ae00685f33c5ddf6ac6fef2e293172a278df0e6aae343df1a085f1",
+      "bytes": 10268
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F16.receipt.json",
+      "sha256": "2acd7bd8fb844a38469e357a5659f21a78e2db095eed67b56c9a9c5d100d06d2",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F17.raw.json",
+      "sha256": "0b0a69fbb903f3162ac5278266922ff227b3b4dbcbd729788d29fdfdb51e7971",
+      "bytes": 10426
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F17.receipt.json",
+      "sha256": "b7a75991abf6874e2f5d0db35273a9160752930a5e966772e472850cd6bea3da",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F18.raw.json",
+      "sha256": "d60ad3b322a5231d9984987e2cc8eb57987437b986a03903129abbf3aa6f6e80",
+      "bytes": 14441
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F18.receipt.json",
+      "sha256": "628f619ab887248672014ad2ebd77c1fe95da71d33bbfd5b267b52953dfad24d",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F19.raw.json",
+      "sha256": "0a383aef6026c10e5f7e73d74893cab7e2307d94368e592c61329774aa0a86be",
+      "bytes": 9477
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F19.receipt.json",
+      "sha256": "4ded2b119302ef05298e57759d0d922fa503b9e49f49e50df1224c15e0299a40",
+      "bytes": 537
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F20.raw.json",
+      "sha256": "3a2952b9f38b000222e1c82e687039ef86e26cf1944c08676588d618e1662591",
+      "bytes": 9789
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F20.receipt.json",
+      "sha256": "e8abaf74f370be801478ad30257d32bde8e404f270b7ff00a3c2b30039dd88a6",
+      "bytes": 537
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F21.raw.json",
+      "sha256": "d1db40764a255d0c7bf02f2905464f6d196a754ebef1243d028726e25e79e3c7",
+      "bytes": 18468
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F21.receipt.json",
+      "sha256": "d4924996b5d77ec604a89cf26d4ec0da3f39e39646c466a6a8036a2d5cb8fcb3",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F22.raw.json",
+      "sha256": "c139c3e286176a049d2c2114f42c5c307c4875e587c673ceac7e651d37bef5ee",
+      "bytes": 27595
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F22.receipt.json",
+      "sha256": "bc26971af15e47fb9b77df05ebadcf57b95985b29cc5e49a8ee9e8daf474aec6",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F23.raw.json",
+      "sha256": "d9a497f359ac704f499cfc53a5c36e01d23cf4293614a2a56943785c14b7deda",
+      "bytes": 18332
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F23.receipt.json",
+      "sha256": "130e25415507881576dacb82a114c746750eacb78137907dda545e9312c7cbad",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F24.raw.json",
+      "sha256": "08c5cdda28f1097fc5e128ac34cbb42f412c47ae837d041f35952f74e005bcf3",
+      "bytes": 73075
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/F24.receipt.json",
+      "sha256": "08dd5e1af840ea75670201e6cc237f56991a661c8a1b5a25f084ad91cf57c926",
+      "bytes": 538
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/manifest.json",
+      "sha256": "cbd931a84d421444e4ff72c2cf2be1275e6d7beac26fd42faf18dd64bbf9dfe6",
+      "bytes": 14746
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final-loopback/started.json",
+      "sha256": "5d5ab4cb4da12a8e32a199394d72088f5a791f4ef4e8905a263202e96a69b864",
+      "bytes": 465
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-captures/published358-final/started.json",
+      "sha256": "b2831e508e07d0204d3aa52524081bec42f64fd947017fe2afdc4f76256e4f4e",
+      "bytes": 456
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-freeze.json",
+      "sha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+      "bytes": 5494
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-original-freeze-v1/evidence/final-holdout-published358-final-loopback-inventory.json",
+      "sha256": "959d9558db1b7d2e361dfa111b03ce63ee796fb516312709f91bff4e3378aea0",
+      "bytes": 309071
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-paired-report-readable.md",
+      "sha256": "c0cffa8790617a130f38e986aed6ce0236c497b4fc4d857510a31a18c851a10e",
+      "bytes": 160227
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-paired-report.md",
+      "sha256": "c0cffa8790617a130f38e986aed6ce0236c497b4fc4d857510a31a18c851a10e",
+      "bytes": 160227
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-published358-final-loopback-inventory.json",
+      "sha256": "959d9558db1b7d2e361dfa111b03ce63ee796fb516312709f91bff4e3378aea0",
+      "bytes": 309071
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-published358-typed-v2-audit-boolean-fragment.json",
+      "sha256": "dba073f9327208457a543ff11f042c6e198467af9e0320034399fc4e47d92e66",
+      "bytes": 82258
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-published358-typed-v2-audit-exact-fragment.json",
+      "sha256": "6cf26bf9cd55bd039daa4cac0a63bc97b837184f25923b248c3111ac666902b8",
+      "bytes": 85303
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-published358-typed-v2-audit-objective-fragment.json",
+      "sha256": "e0d745c196631851ff3a0280413c20b0aa4c93029f3f6c0c6d2ea4e44630ee38",
+      "bytes": 87147
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-published358-typed-v2-inventory.json",
+      "sha256": "14d3cacc7e0648565f30ac7513adb79b850f76a0c278a394ae4e74e63638b6d3",
+      "bytes": 309065
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-published358-typed-v2-manual-audit.json",
+      "sha256": "c0b5e443c937f996bd825d51959bd50654a4f9b4d87632b23bf7305fe6fabd9b",
+      "bytes": 255718
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-published358-typed-v2-score.json",
+      "sha256": "426f8a303939838fe1ae1cb3989aa217b1fc7875d19cd35df2acb88cb61f9f6f",
+      "bytes": 262852
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-typed-runtime-equivalence.json",
+      "sha256": "133fc3f2086a6a4c42109c6f6ec2f2529633ebe511dc309f81cd62d8f19dda3c",
+      "bytes": 689
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-typed-v2-archive-chronology.json",
+      "sha256": "27c6ed0f12b1180b52277a241efd68f9bdf5ca0d6e2cc8d12079fa25d96aec1d",
+      "bytes": 1064
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-typed-v2-baseline-chronology.json",
+      "sha256": "b8b9ea17a20dc5d1a6ea48a39bed8b028b1c9471a0e7445f0fba5bc471307fc5",
+      "bytes": 717
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/final-holdout-typed-v2-chronology.json",
+      "sha256": "7bf4314856b3d3ee7d455b86178d40a46ec512b3b0021199c40a56efea8854e5",
+      "bytes": 1515
+    },
+    {
+      "path": "lib/storefront-final-holdout/audit-policy.md",
+      "sha256": "8558d6fbba341702cc647dd8ba21a7be0f8aa81d76417161104c96cc6d666fda",
+      "bytes": 5914
+    },
+    {
+      "path": "lib/storefront-final-holdout/author-oracle.mjs",
+      "sha256": "0dc4aaa27093606411a12c76e767b84ce79700bc9e002987738ac707678052bf",
+      "bytes": 15579
+    },
+    {
+      "path": "lib/storefront-final-holdout/oracle.json",
+      "sha256": "9048b63e197eec2afcbdf32928902e759bf29b2621d9fb97dfda2bf6e15b7549",
+      "bytes": 59429
+    },
+    {
+      "path": "lib/storefront-final-holdout/tasks.json",
+      "sha256": "ae1637049ff9ae486d8ce7756004b790047eedae7999ba0b22d69dd4607d0704",
+      "bytes": 6840
+    },
+    {
+      "path": "lib/storefront-final-holdout/types.ts",
+      "sha256": "250f700bb24382426af1ffbae4fb213456cc7684cbee021ca530a9edb4782af2",
+      "bytes": 1035
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/build.mjs",
+      "sha256": "17466bc70d51bf7258035fc99b25c1b15898f6a775ae691410c8b5241a6cf0ed",
+      "bytes": 13127
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/catalog.json",
+      "sha256": "8913302d6904d15293774c00923cc1709237c52e809d0633d0982cf17565b2a0",
+      "bytes": 12718
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/index.html",
+      "sha256": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+      "bytes": 2017
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/returns.html",
+      "sha256": "8492673510648a9c806f9585f3f02085bc66b9e7d0748a88057be7303f7b9c0b",
+      "bytes": 1636
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/shipping.html",
+      "sha256": "69901117396689e1d619ba5cc31607270ef5884e60197052e24d99580c3c4b65",
+      "bytes": 1602
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/breakwater-jacket.html",
+      "sha256": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+      "bytes": 3871
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/estuary-crossbody.html",
+      "sha256": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+      "bytes": 3670
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/wellmouth-flask.html",
+      "sha256": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+      "bytes": 3703
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/index.html",
+      "sha256": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+      "bytes": 1983
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/care.html",
+      "sha256": "aeecf60d0b94fa47af90406001d8f2fdd5357ffa308b7618be95b99f0f333dcc",
+      "bytes": 1576
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/returns.html",
+      "sha256": "97d701a9f4daa0786e6f0a2ac3d5d4e3aa251c2216468b15a9cbbf2e6fd7cbcf",
+      "bytes": 1580
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/shipping.html",
+      "sha256": "b1ecc6afcc1c463448c054d58c185d5efea1cc4d14c2ce45027559d9a74dcc45",
+      "bytes": 1781
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/eveningfield-throw.html",
+      "sha256": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+      "bytes": 3609
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/shoreline-towel.html",
+      "sha256": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+      "bytes": 3792
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/stillroom-candle.html",
+      "sha256": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+      "bytes": 3748
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/index.html",
+      "sha256": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+      "bytes": 1791
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/returns.html",
+      "sha256": "41f732c18ad7751ab57f2caf3922318c724bf0d39c0765e07b8a71ecf4a62b00",
+      "bytes": 1562
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/shipping.html",
+      "sha256": "c958f84ee4577eb7dd73ceffab17de8dd5e85b90dd9fc5775bdb162c244c3fd7",
+      "bytes": 1502
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/ledger-journal.html",
+      "sha256": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787",
+      "bytes": 3708
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/spindle-lamp.html",
+      "sha256": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+      "bytes": 3737
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/trestle-riser.html",
+      "sha256": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479",
+      "bytes": 3901
+    },
+    {
+      "path": "scripts/storefront-v2-final-holdout-benchmark.ts",
+      "sha256": "25414f22e1f5a4294b7b8171da66951befd4e36d663a7d8646379b6effe33009",
+      "bytes": 14298
+    }
+  ]
+}

@@ -230,12 +230,24 @@ export async function reviewStorefront(actor: OperationalActor, entity: string, 
   if (!Number.isSafeInteger(input.revision) || !["accept", "reject", "revise", "restore"].includes(String(input.decision)) ||
     (input.reason !== undefined && (typeof input.reason !== "string" || input.reason.length > 1000))) throw new AuthError("Choose a valid review decision and current revision.", 400);
   const hash = digest({ action: "review", actor: actor.userId, id: input.id, revision: input.revision, decision: input.decision, reason: input.reason ?? "" });
+  let sourceGuard: ((client: PoolClient) => Promise<void>) | undefined;
+  if (input.decision === "accept") {
+    const candidate = await rowFor(db, actor, entity, input.id);
+    if (candidate.page_id.startsWith("v2-local-")) {
+      const replay = await transaction(db, client => receipt(client, actor, entity, input.requestId, hash));
+      if (replay) return storefrontDetail(actor, entity, candidate.id);
+      if (candidate.revision !== input.revision || candidate.status !== "ready") throw new AuthError("Reload the current local preview before acceptance.", 409);
+      const { validateGeneralPreviewFreshness } = await import("./storefront-general-service");
+      sourceGuard = await validateGeneralPreviewFreshness(actor, entity, candidate.id);
+    }
+  }
   await transaction(db, async tx => {
     const previous = await receipt(tx, actor, entity, input.requestId, hash);
     if (previous) return;
     const before = await rowFor(tx, actor, entity, input.id);
     const bundle = await catalogue(tx, actor, entity, before.page_id, true);
     const row = await rowFor(tx, actor, entity, input.id, true);
+    await sourceGuard?.(tx);
     if (row.revision !== input.revision) throw new AuthError("This investigation changed. Reload its current review.", 409);
     if (input.decision === "accept" && (row.read_only || !row.plan.proposed || row.status !== "ready" || !row.verification?.passed || stale(bundle, row.evidence_fingerprint)))
       throw new AuthError("This preview needs current evidence and passing independent tests before acceptance.", 409);

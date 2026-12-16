@@ -1,0 +1,187 @@
+{
+  "synthetic": true,
+  "authentication": "ordinary ticket session cookies",
+  "browser": "Installed Chrome through Playwright; Browser plugin not available",
+  "viewports": [
+    "1440x1100",
+    "390x844"
+  ],
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Anonymous requests cannot read tenant investigation records",
+      "status": "PASS",
+      "evidence": {
+        "status": 401,
+        "privateCredentialsInjected": false
+      }
+    },
+    {
+      "name": "Ordinary local sign-in exposes both V1 previews and three independent storefronts",
+      "status": "PASS",
+      "evidence": {
+        "ordinaryCookies": true,
+        "stores": 3,
+        "pageTitle": "threadflo local"
+      }
+    },
+    {
+      "name": "A multi-constraint unfamiliar task produces a sourced real browser journey",
+      "status": "PASS",
+      "evidence": {
+        "outcome": "successful",
+        "requirements": [
+          "category",
+          "colour",
+          "availability",
+          "attribute",
+          "fit",
+          "price"
+        ],
+        "pages": 5,
+        "interactions": 9,
+        "findings": 1
+      }
+    },
+    {
+      "name": "A general review selects and explains bounded tasks on a different storefront",
+      "status": "PASS",
+      "evidence": {
+        "selectedTasks": [
+          {
+            "reason": "Return conditions were not observed in the bounded starting-page inspection; test whether relevant navigation exposes them.",
+            "objective": "Can a shopper understand the return conditions before purchasing?"
+          },
+          {
+            "reason": "Relevant page links can be tested without assuming a product category or commercial problem.",
+            "objective": "Can a shopper navigate from the starting page to a product and its specifications?"
+          }
+        ],
+        "findings": 0,
+        "outcome": "successful"
+      }
+    },
+    {
+      "name": "The same investigator reads public purchasing conditions outside apparel",
+      "status": "PASS",
+      "evidence": {
+        "outcome": "successful",
+        "policies": [
+          "returns"
+        ],
+        "findings": 0
+      }
+    },
+    {
+      "name": "Rerun and earlier-run comparison retain durable independent versions",
+      "status": "PASS",
+      "evidence": {
+        "earlier": "e6445e31-c8d5-4fea-a4a9-4f2280a80bf6",
+        "current": "b8fe5c1e-7d6f-4262-9a55-7f0dcd2026e7",
+        "persisted": true
+      }
+    },
+    {
+      "name": "Missing public fit information retains exact merchant evidence and actionable specification",
+      "status": "PASS",
+      "evidence": {
+        "outcome": "evidence_unavailable",
+        "finding": "head circumference was not established for Surveyor Wool",
+        "sources": [
+          "synthetic-workshop-measurement-2026-12-10:headCircumference:Charcoal"
+        ]
+      }
+    },
+    {
+      "name": "Recommendation revision, dismissal and acceptance are real merchant actions",
+      "status": "PASS",
+      "evidence": {
+        "reviewHistory": [
+          "recommendation_revise",
+          "recommendation_dismiss",
+          "recommendation_accept"
+        ],
+        "published": false
+      }
+    },
+    {
+      "name": "A finding opens a verified V1 reconstruction with an explicit theme-fidelity boundary",
+      "status": "PASS",
+      "evidence": {
+        "previewId": "23cd7805-595d-40b1-911b-7968a63f28f2",
+        "workingProductSection": true,
+        "testCart": true,
+        "faithfulThemePreview": false
+      }
+    },
+    {
+      "name": "Reloading the app reopens durable general evidence and history",
+      "status": "PASS",
+      "evidence": {
+        "persisted": true,
+        "runId": "655b233a-b21b-4a3c-b4d7-0822ec75ed86",
+        "previewId": "23cd7805-595d-40b1-911b-7968a63f28f2"
+      }
+    },
+    {
+      "name": "Changed source approval blocks stale recommendation and linked V1 preview acceptance",
+      "status": "PASS",
+      "evidence": {
+        "recommendationStatus": 409,
+        "linkedPreviewStatus": 409
+      }
+    },
+    {
+      "name": "Keyboard controls, mobile layout, private APIs and client errors retain boundaries",
+      "status": "PASS",
+      "evidence": {
+        "pageErrors": [],
+        "externalRequests": [],
+        "viewport": "390x844"
+      }
+    }
+  ],
+  "screenshots": [
+    "v2-merchant-desktop.png",
+    "v2-constraints-desktop.png",
+    "v2-general-review-mobile.png",
+    "v2-home-goods-policies-mobile.png",
+    "v2-run-comparison-mobile.png",
+    "v2-source-backed-finding-desktop.png",
+    "v2-reconstructed-local-preview.png",
+    "v2-stale-source-blocked.png"
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "failedResponses": [
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    }
+  ],
+  "limitations": [
+    "Fictional shops/products/stock/measurements; no real model, purchase, traffic, commercial outcomes or Shopify editing.",
+    "Storage mutation in stale-source test affects only disposable local fixture approvals."
+  ]
+}

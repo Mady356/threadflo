@@ -1,0 +1,1195 @@
+{
+  "schemaVersion": 2,
+  "id": "abcaf7a0-f6c1-4947-a554-99854b0f7bbc",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "tonewood",
+    "name": "tonewood",
+    "origin": "http://127.0.0.1:54095",
+    "startUrl": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/tonewood/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "Show me the Aurora sets except the coated ones, and leave out the extra light gauge too. Which of those can I order today, and at what price?",
+    "intent": "find",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "availability",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "Show me the Aurora sets except the coated ones, and leave out the extra light gauge too. Which of those can I order today, and at what price?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "information",
+        "operator": "exists",
+        "value": "price",
+        "hard": true,
+        "sourceText": "Show me the Aurora sets except the coated ones, and leave out the extra light gauge too. Which of those can I order today, and at what price?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "price"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Aurora",
+        "hard": true,
+        "sourceText": "Show me the Aurora sets except the coated ones, and leave out the extra light gauge too. Which of those can I order today, and at what price?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required availability (availability): is true; Required information (price): exists price; Required attribute (product_query): contains Aurora",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "tonewood",
+    "pages": [
+      {
+        "id": "page-d606ac1a85e5dfa300c6",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+        "title": "Aurora acoustic guitar strings",
+        "kind": "home",
+        "text": "Aurora acoustic guitar strings\n\nSix-string sets for steel-string acoustic guitars. Gauges are given as thickness of the high E to low E string in thousandths of an inch. Coated sets carry a thin polymer film for longer life; uncoated sets are plain wound.\n\nGauge Coating Wrap wire Price per set Status\nExtra Light 10–47 Uncoated 80/20 bronze €8.90 In stock\nExtra Light 10–47 Coated 80/20 bronze €13.50 In stock\nLight 12–53 Uncoated Phosphor bronze €9.50 In stock\nLight 12–53 Coated Phosphor bronze €14.90 Sold out\nMedium 13–56 Uncoated Phosphor bronze €9.90 In stock\nMedium 13–56 Coated Phosphor bronze €15.50 In stock\nFrequently bought together\n\nString winder with cutter — €6.00 — In stock",
+        "version": "a3d8f0f04b57eb090b4cca100d70c61eedb2769cb80035cd4457a49a3c605680",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 12,
+        "status": 200
+      },
+      {
+        "id": "page-31a5e6376cac193b72ae",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+        "title": "Tonewood Strings & Things",
+        "kind": "home",
+        "text": "Tonewood Strings & Things\n\nGuitar accessories from our Leipzig workshop. Prices in euros (€), incl. VAT.\n\nAurora acoustic guitar strings\nLong Haul leather strap\nClamp One capo\n\nShipping · Returns",
+        "version": "41ee56902a26817fc1188833607928fbf4ad4af050c772b4b2a357be2b0384db",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-3",
+            "text": "Aurora acoustic guitar strings",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+            "role": "link",
+            "context": "Aurora acoustic guitar strings"
+          },
+          {
+            "id": "link-4",
+            "text": "Long Haul leather strap",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+            "role": "link",
+            "context": "Long Haul leather strap"
+          },
+          {
+            "id": "link-5",
+            "text": "Clamp One capo",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+            "role": "link",
+            "context": "Clamp One capo"
+          },
+          {
+            "id": "link-6",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-7",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      },
+      {
+        "id": "page-73f872455f1161eb2bb9",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+        "title": "Long Haul leather strap",
+        "kind": "home",
+        "text": "Long Haul leather strap\n\nVegetable-tanned leather strap, 6 cm wide, with a padded shoulder section. Two sizes:\n\nLong Haul — Regular\nLong Haul — XL\n\nPersonalised embossing is available on request.",
+        "version": "839840d234c6ece43a716904de22199fee2129f79621aa2bf8f3dd48a89fbe5a",
+        "evidenceIds": [
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-3",
+            "text": "Long Haul — Regular",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/regular/",
+            "role": "link",
+            "context": "Long Haul — Regular"
+          },
+          {
+            "id": "link-4",
+            "text": "Long Haul — XL",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+            "role": "link",
+            "context": "Long Haul — XL"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 6,
+        "status": 200
+      },
+      {
+        "id": "page-59dc112933ae36da7d32",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+        "title": "Clamp One capo",
+        "kind": "product",
+        "text": "Clamp One capo\n\nA one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\n\nFinish \nBlack\nGold\nRosewood inlay\n\nPrice: €29.00 · Sold out · Weight: 45 g",
+        "version": "ce53a7d5c449349469223e419b000481a820d40d497e87e5a34bfba30950963f",
+        "evidenceIds": [
+          "display-4",
+          "display-5",
+          "display-6"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Finish",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "black",
+                "label": "Black",
+                "disabled": false
+              },
+              {
+                "value": "gold",
+                "label": "Gold",
+                "disabled": false
+              },
+              {
+                "value": "rosewood",
+                "label": "Rosewood inlay",
+                "disabled": false
+              }
+            ],
+            "value": "rosewood",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 5,
+        "status": 200
+      },
+      {
+        "id": "page-e38923970a6d3da7822a",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/regular/",
+        "title": "Long Haul — Regular",
+        "kind": "product",
+        "text": "Back to Long Haul\n\nLong Haul — Regular\n\nAdjustable length: 96–132 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 210 g\nPrice: €39.00\nAvailability: In stock",
+        "version": "7115618ecea22018515663e4dbe8f4d9e3ad22643f91bc9d51e6e98d0c58eb36",
+        "evidenceIds": [
+          "display-7"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-3",
+            "text": "Back to Long Haul",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+            "role": "link",
+            "context": "Back to Long Haul"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 14,
+        "status": 200
+      },
+      {
+        "id": "page-00d1a3c915bb39ded5e8",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+        "title": "Long Haul — XL",
+        "kind": "product",
+        "text": "Back to Long Haul\n\nLong Haul — XL\n\nAdjustable length: 112–160 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 250 g\nPrice: €44.00\nAvailability: Back-ordered — ships within 10 days",
+        "version": "3cd8e432c2acbc1a26b01dfcc32e914b68b63c3bb5e1abe5cbf058d010e8be2e",
+        "evidenceIds": [
+          "display-8"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-3",
+            "text": "Back to Long Haul",
+            "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+            "role": "link",
+            "context": "Back to Long Haul"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-59dc112933ae36da7d32",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+        "pageId": "page-59dc112933ae36da7d32",
+        "name": "Clamp One capo",
+        "description": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-59a12343058d0d425dd3",
+            "label": "Black",
+            "options": {
+              "finish": "Black"
+            },
+            "price": {
+              "amountMinor": 1900,
+              "currency": "EUR",
+              "evidenceIds": [
+                "display-4",
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "€19.00 · In stock · Weight: 38 g\n€19.00",
+              "availability": "In stock",
+              "finish": "Black",
+              "description": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.",
+              "visible_facts": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\nPrice: €19.00 · In stock · Weight: 38 g",
+              "colour": "Black"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6"
+            ]
+          },
+          {
+            "id": "variant-adbdcdcd6a7b98bae5f5",
+            "label": "Gold",
+            "options": {
+              "finish": "Gold"
+            },
+            "price": {
+              "amountMinor": 2400,
+              "currency": "EUR",
+              "evidenceIds": [
+                "display-5",
+                "display-2"
+              ]
+            },
+            "availability": "unknown",
+            "attributes": {
+              "price": "€24.00 · Only 3 left · Weight: 38 g\n€24.00",
+              "finish": "Gold",
+              "description": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.",
+              "visible_facts": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\nPrice: €24.00 · Only 3 left · Weight: 38 g",
+              "colour": "Gold"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-5"
+            ]
+          },
+          {
+            "id": "variant-fe15915bbcc0ceeebca8",
+            "label": "Rosewood inlay",
+            "options": {
+              "finish": "Rosewood inlay"
+            },
+            "price": {
+              "amountMinor": 2900,
+              "currency": "EUR",
+              "evidenceIds": [
+                "display-6",
+                "display-2"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "price": "€29.00 · Sold out · Weight: 45 g\n€29.00",
+              "availability": "Sold out",
+              "finish": "Rosewood inlay",
+              "description": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.",
+              "visible_facts": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\nPrice: €29.00 · Sold out · Weight: 45 g",
+              "colour": "Rosewood inlay"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-6"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-4",
+          "display-5",
+          "display-6"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-e38923970a6d3da7822a",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/regular/",
+        "pageId": "page-e38923970a6d3da7822a",
+        "name": "Long Haul — Regular",
+        "description": "Adjustable length: 96–132 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 210 g\nPrice: €39.00\nAvailability: In stock",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-8938da5be77dede16a2d",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 3900,
+              "currency": "EUR",
+              "evidenceIds": [
+                "display-7",
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "adjustable length": "96–132 cm",
+              "width": "6 cm",
+              "material": "vegetable-tanned leather",
+              "weight": "210 g",
+              "price": "€39.00",
+              "availability": "In stock",
+              "description": "Adjustable length: 96–132 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 210 g\nPrice: €39.00\nAvailability: In stock",
+              "visible_facts": "Back to Long Haul\nAdjustable length: 96–132 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 210 g\nPrice: €39.00\nAvailability: In stock"
+            },
+            "measurements": [
+              {
+                "kind": "adjustable_length",
+                "min": 96,
+                "max": 132,
+                "unit": "cm",
+                "evidenceIds": [
+                  "display-7"
+                ]
+              },
+              {
+                "kind": "width",
+                "min": 6,
+                "max": 6,
+                "unit": "cm",
+                "evidenceIds": [
+                  "display-7"
+                ]
+              },
+              {
+                "kind": "weight",
+                "min": 210,
+                "max": 210,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-7"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-7"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-7"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-00d1a3c915bb39ded5e8",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+        "pageId": "page-00d1a3c915bb39ded5e8",
+        "name": "Long Haul — XL",
+        "description": "Adjustable length: 112–160 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 250 g\nPrice: €44.00\nAvailability: Back-ordered — ships within 10 days",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-df03f1397ffd28cc3e2a",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 4400,
+              "currency": "EUR",
+              "evidenceIds": [
+                "display-8",
+                "display-2"
+              ]
+            },
+            "availability": "unknown",
+            "attributes": {
+              "adjustable length": "112–160 cm",
+              "width": "6 cm",
+              "material": "vegetable-tanned leather",
+              "weight": "250 g",
+              "price": "€44.00",
+              "availability": "Back-ordered — ships within 10 days",
+              "description": "Adjustable length: 112–160 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 250 g\nPrice: €44.00\nAvailability: Back-ordered — ships within 10 days",
+              "visible_facts": "Back to Long Haul\nAdjustable length: 112–160 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 250 g\nPrice: €44.00\nAvailability: Back-ordered — ships within 10 days"
+            },
+            "measurements": [
+              {
+                "kind": "adjustable_length",
+                "min": 112,
+                "max": 160,
+                "unit": "cm",
+                "evidenceIds": [
+                  "display-8"
+                ]
+              },
+              {
+                "kind": "width",
+                "min": 6,
+                "max": 6,
+                "unit": "cm",
+                "evidenceIds": [
+                  "display-8"
+                ]
+              },
+              {
+                "kind": "weight",
+                "min": 250,
+                "max": 250,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-8"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-8"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-8"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+        "pageVersion": "a3d8f0f04b57eb090b4cca100d70c61eedb2769cb80035cd4457a49a3c605680",
+        "kind": "browser_display",
+        "text": "Aurora acoustic guitar strings\n\nSix-string sets for steel-string acoustic guitars. Gauges are given as thickness of the high E to low E string in thousandths of an inch. Coated sets carry a thin polymer film for longer life; uncoated sets are plain wound.\n\nGauge Coating Wrap wire Price per set Status\nExtra Light 10–47 Uncoated 80/20 bronze €8.90 In stock\nExtra Light 10–47 Coated 80/20 bronze €13.50 In stock\nLight 12–53 Uncoated Phosphor bronze €9.50 In stock\nLight 12–53 Coated Phosphor bronze €14.90 Sold out\nMedium 13–56 Uncoated Phosphor bronze €9.90 In stock\nMedium 13–56 Coated Phosphor bronze €15.50 In stock\nFrequently bought together\n\nString winder with cutter — €6.00 — In stock",
+        "observedAt": "2026-12-16T21:46:42.537Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+        "pageVersion": "41ee56902a26817fc1188833607928fbf4ad4af050c772b4b2a357be2b0384db",
+        "kind": "browser_display",
+        "text": "Tonewood Strings & Things\n\nGuitar accessories from our Leipzig workshop. Prices in euros (€), incl. VAT.\n\nAurora acoustic guitar strings\nLong Haul leather strap\nClamp One capo\n\nShipping · Returns",
+        "observedAt": "2026-12-16T21:46:42.548Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+        "pageVersion": "839840d234c6ece43a716904de22199fee2129f79621aa2bf8f3dd48a89fbe5a",
+        "kind": "browser_display",
+        "text": "Long Haul leather strap\n\nVegetable-tanned leather strap, 6 cm wide, with a padded shoulder section. Two sizes:\n\nLong Haul — Regular\nLong Haul — XL\n\nPersonalised embossing is available on request.",
+        "observedAt": "2026-12-16T21:46:42.558Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+        "pageVersion": "ce53a7d5c449349469223e419b000481a820d40d497e87e5a34bfba30950963f",
+        "kind": "browser_display",
+        "text": "Clamp One capo\n\nA one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\n\nFinish \nBlack\nGold\nRosewood inlay\n\nPrice: €19.00 · In stock · Weight: 38 g",
+        "observedAt": "2026-12-16T21:46:42.571Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-59dc112933ae36da7d32",
+        "variantId": "variant-59a12343058d0d425dd3"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+        "pageVersion": "ce53a7d5c449349469223e419b000481a820d40d497e87e5a34bfba30950963f",
+        "kind": "browser_display",
+        "text": "Clamp One capo\n\nA one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\n\nFinish \nBlack\nGold\nRosewood inlay\n\nPrice: €24.00 · Only 3 left · Weight: 38 g",
+        "observedAt": "2026-12-16T21:46:42.708Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-59dc112933ae36da7d32",
+        "variantId": "variant-adbdcdcd6a7b98bae5f5"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+        "pageVersion": "ce53a7d5c449349469223e419b000481a820d40d497e87e5a34bfba30950963f",
+        "kind": "browser_display",
+        "text": "Clamp One capo\n\nA one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\n\nFinish \nBlack\nGold\nRosewood inlay\n\nPrice: €29.00 · Sold out · Weight: 45 g",
+        "observedAt": "2026-12-16T21:46:42.841Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-59dc112933ae36da7d32",
+        "variantId": "variant-fe15915bbcc0ceeebca8"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/regular/",
+        "pageVersion": "7115618ecea22018515663e4dbe8f4d9e3ad22643f91bc9d51e6e98d0c58eb36",
+        "kind": "browser_display",
+        "text": "Back to Long Haul\n\nLong Haul — Regular\n\nAdjustable length: 96–132 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 210 g\nPrice: €39.00\nAvailability: In stock",
+        "observedAt": "2026-12-16T21:46:42.864Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-e38923970a6d3da7822a",
+        "variantId": "variant-8938da5be77dede16a2d"
+      },
+      {
+        "id": "display-8",
+        "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+        "pageVersion": "3cd8e432c2acbc1a26b01dfcc32e914b68b63c3bb5e1abe5cbf058d010e8be2e",
+        "kind": "browser_display",
+        "text": "Back to Long Haul\n\nLong Haul — XL\n\nAdjustable length: 112–160 cm\nWidth: 6 cm\nMaterial: vegetable-tanned leather\nWeight: 250 g\nPrice: €44.00\nAvailability: Back-ordered — ships within 10 days",
+        "observedAt": "2026-12-16T21:46:42.878Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-00d1a3c915bb39ded5e8",
+        "variantId": "variant-df03f1397ffd28cc3e2a"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:46:42.217Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+      "depth": 0,
+      "elapsedMs": 309,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Aurora acoustic guitar strings",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+      "depth": 0,
+      "elapsedMs": 320,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/aurora-strings/",
+      "depth": 0,
+      "elapsedMs": 320,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+      "reason": "Follow the visible “Catalogue” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+      "depth": 1,
+      "elapsedMs": 327,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Tonewood Strings & Things",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/",
+      "depth": 1,
+      "elapsedMs": 331,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+      "reason": "Follow the visible “Long Haul leather strap” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+      "depth": 2,
+      "elapsedMs": 337,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Long Haul leather strap",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/",
+      "depth": 2,
+      "elapsedMs": 341,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+      "reason": "Follow the visible “Clamp One capo” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 2,
+      "elapsedMs": 346,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "observe",
+      "target": "Clamp One capo",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 2,
+      "elapsedMs": 354,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "select_option",
+      "target": "Finish",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 2,
+      "elapsedMs": 485,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-11",
+      "action": "observe",
+      "target": "Clamp One capo",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 2,
+      "elapsedMs": 491,
+      "evidenceIds": [
+        "display-5"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-12",
+      "action": "select_option",
+      "target": "Finish",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 2,
+      "elapsedMs": 617,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-13",
+      "action": "observe",
+      "target": "Clamp One capo",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 2,
+      "elapsedMs": 624,
+      "evidenceIds": [
+        "display-6"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-14",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/regular/",
+      "reason": "Follow the visible “Long Haul — Regular” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/regular/",
+      "depth": 3,
+      "elapsedMs": 641,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-15",
+      "action": "observe",
+      "target": "Long Haul — Regular",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/regular/",
+      "depth": 3,
+      "elapsedMs": 647,
+      "evidenceIds": [
+        "display-7"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-16",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+      "reason": "Follow the visible “Long Haul — XL” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+      "depth": 3,
+      "elapsedMs": 657,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-17",
+      "action": "observe",
+      "target": "Long Haul — XL",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+      "depth": 3,
+      "elapsedMs": 661,
+      "evidenceIds": [
+        "display-8"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-18",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:54095/storefront-lab/tonewood/long-haul-strap/xl/",
+      "depth": 3,
+      "elapsedMs": 663,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "no_qualifying_product",
+    "summary": "No inspected product variant satisfies all hard requirements in the completed bounded catalogue traversal.",
+    "candidates": [
+      {
+        "productId": "product-59dc112933ae36da7d32",
+        "variantId": "variant-59a12343058d0d425dd3",
+        "name": "Clamp One capo · Black",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 1900 EUR minor units.",
+            "evidenceIds": [
+              "display-4",
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Aurora”.",
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-59dc112933ae36da7d32",
+        "variantId": "variant-adbdcdcd6a7b98bae5f5",
+        "name": "Clamp One capo · Gold",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 2400 EUR minor units.",
+            "evidenceIds": [
+              "display-5",
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Aurora”.",
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-59dc112933ae36da7d32",
+        "variantId": "variant-fe15915bbcc0ceeebca8",
+        "name": "Clamp One capo · Rosewood inlay",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "failed",
+            "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 2900 EUR minor units.",
+            "evidenceIds": [
+              "display-6",
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Aurora”.",
+            "evidenceIds": [
+              "display-4",
+              "display-5",
+              "display-6"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-e38923970a6d3da7822a",
+        "variantId": "variant-8938da5be77dede16a2d",
+        "name": "Long Haul — Regular · Default",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-7"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 3900 EUR minor units.",
+            "evidenceIds": [
+              "display-7",
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Aurora”.",
+            "evidenceIds": [
+              "display-7"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-00d1a3c915bb39ded5e8",
+        "variantId": "variant-df03f1397ffd28cc3e2a",
+        "name": "Long Haul — XL · Default",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-8"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 4400 EUR minor units.",
+            "evidenceIds": [
+              "display-8",
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Aurora”.",
+            "evidenceIds": [
+              "display-8"
+            ]
+          }
+        ],
+        "qualifies": false
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [
+      "display-4",
+      "display-5",
+      "display-6",
+      "display-2",
+      "display-7",
+      "display-8"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 6,
+    "interactions": 8,
+    "elapsedMs": 708,
+    "navigationDepth": 3,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:46:42.217Z",
+  "completedAt": "2026-12-16T21:46:42.925Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

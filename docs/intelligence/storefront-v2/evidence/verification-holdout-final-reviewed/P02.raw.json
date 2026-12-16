@@ -1,0 +1,353 @@
+{
+  "taskId": "P02",
+  "label": "final-reviewed",
+  "startedAt": "2026-12-12T08:30:48.120Z",
+  "finishedAt": "2026-12-12T08:30:48.581Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "679d77cd-cdb8-41ef-8ee0-1a962c9ccd8a",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "mosscorner-plants",
+      "name": "mosscorner-plants",
+      "origin": "http://127.0.0.1:54778",
+      "startUrl": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+      "allowedPathPrefixes": [
+        "/storefront-lab/mosscorner-plants/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "I want the sand 16 cm Pebble Planter, but it must have a drainage hole. Does that option meet my requirement?",
+      "intent": "find",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "category",
+          "operator": "is",
+          "value": "planter",
+          "hard": true,
+          "sourceText": "I want the sand 16 cm Pebble Planter, but it must have a drainage hole. Does that option meet my requirement?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "category"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required category (category): is planter",
+        "requirementIds": [
+          "requirement-1"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "mosscorner-plants",
+      "pages": [
+        {
+          "id": "page-1a0c1eda097ec9f6dc8b",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+          "title": "Pebble Planter",
+          "kind": "product",
+          "text": "All products / Pebble Planter\nPebble Planter\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nCategory: Plant pot\n\nAvailable choices\nSize and colour\nTerracotta / 12 cm\nSand / 16 cm\n\nTerracotta / 12 cm — $16.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nCeramic\nOption specifications\nPebble Planter options, prices and stock\nColour Diameter Price Availability Drainage hole Saucer included Material\nTerracotta 12 cm $16.00 USD In stock Yes Yes Ceramic\nSand 16 cm $24.00 USD In stock No No Ceramic\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "702dae4111261ebc1be5ff1393c00dc837bb30f6a8692092acf49bcef8994db9",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Mosscorner Plants",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Mosscorner Plants"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/",
+              "role": "link",
+              "context": "All products"
+            },
+            {
+              "id": "link-4",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/delivery",
+              "role": "link",
+              "context": "Delivery information"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Size and colour",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "pebble-terracotta",
+                  "label": "Terracotta / 12 cm",
+                  "disabled": false
+                },
+                {
+                  "value": "pebble-sand",
+                  "label": "Sand / 16 cm",
+                  "disabled": false
+                }
+              ],
+              "value": "pebble-terracotta",
+              "disabled": false,
+              "fieldName": "option",
+              "group": ""
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": false,
+              "group": ""
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 15,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-1a0c1eda097ec9f6dc8b",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+          "pageId": "page-1a0c1eda097ec9f6dc8b",
+          "name": "Pebble Planter",
+          "category": "Plant pot",
+          "description": "Two ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-d01207c6df1c66a498d4",
+              "label": "Terracotta / 12 cm",
+              "options": {
+                "size and colour": "Terracotta / 12 cm"
+              },
+              "price": {
+                "amountMinor": 1600,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Ceramic",
+                "colour": "Terracotta",
+                "diameter": "12 cm",
+                "price": "$16.00 USD",
+                "availability": "In stock",
+                "drainage hole": "Yes",
+                "saucer included": "Yes",
+                "category": "Plant pot",
+                "size and colour": "Terracotta / 12 cm",
+                "description": "Two ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.",
+                "visible_facts": "Pebble Planter\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\nCategory: Plant pot\nAvailable choices\nTerracotta / 12 cm — $16.00 USD — In stock\nProduct details\nMaterial\nCeramic\nOption specifications\nTerracotta\n12 cm\n$16.00 USD\nIn stock\nYes\nYes\nCeramic"
+              },
+              "measurements": [
+                {
+                  "kind": "diameter",
+                  "min": 12,
+                  "max": 12,
+                  "unit": "cm",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+          "pageVersion": "702dae4111261ebc1be5ff1393c00dc837bb30f6a8692092acf49bcef8994db9",
+          "kind": "browser_display",
+          "text": "All products / Pebble Planter\nPebble Planter\n\nTwo ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.\n\nCategory: Plant pot\n\nAvailable choices\nSize and colour\nTerracotta / 12 cm\nSand / 16 cm\n\nTerracotta / 12 cm — $16.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nCeramic\nOption specifications\nPebble Planter options, prices and stock\nColour Diameter Price Availability Drainage hole Saucer included Material\nTerracotta 12 cm $16.00 USD In stock Yes Yes Ceramic\nSand 16 cm $24.00 USD In stock No No Ceramic\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:48.535Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-1a0c1eda097ec9f6dc8b",
+          "variantId": "variant-d01207c6df1c66a498d4"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:30:48.120Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "depth": 0,
+        "elapsedMs": 402,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Pebble Planter",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "depth": 0,
+        "elapsedMs": 415,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "depth": 0,
+        "elapsedMs": 415,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "No further decision-relevant public link or requested option remains for this selected product. Preserve missing or conflicting facts instead of searching unrelated products.",
+        "url": "http://127.0.0.1:54778/storefront-lab/mosscorner-plants/products/pebble-planter",
+        "depth": 0,
+        "elapsedMs": 415,
+        "evidenceIds": [],
+        "outcome": "blocked"
+      }
+    ],
+    "evaluation": {
+      "outcome": "blocked",
+      "summary": "The observed journey cannot satisfy the task without resolving a supported obstacle or conflict.",
+      "candidates": [
+        {
+          "productId": "product-1a0c1eda097ec9f6dc8b",
+          "variantId": "variant-d01207c6df1c66a498d4",
+          "name": "Pebble Planter · Terracotta / 12 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "Observed product category/name: Plant pot Pebble Planter.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 1,
+      "elapsedMs": 461,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:30:48.120Z",
+    "completedAt": "2026-12-12T08:30:48.581Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,596 @@
+{
+  "recordedAt": "2026-12-12T19:51:27.758648+00:00",
+  "kind": "Manual semantic review addendum before final audit assembly; original fragments preserved",
+  "basis": "An abbreviated candidate name/options object may be resolved by explicit native-axis attributes when its own facts are correct. Correct local partial facts receive independent credit; omissions and false qualification are still failures. No source/oracle/scorer/raw changes.",
+  "judgmentOverrides": [
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F21/candidate_check/0.0",
+      "original": {
+        "itemId": "F21/candidate_check/0.0",
+        "itemSha256": "3079c3a7bed706f0bfb1d135017429bc905f800a4f53171c90c03827132e6859",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 0, check 0: Visible selected product/variant carry_style wording establishes crossbody. Crossbody style itself is visible, but the candidate Ink ID omits strap and represents Narrow rather than requested Wide."
+      },
+      "final": {
+        "itemId": "F21/candidate_check/0.0",
+        "itemSha256": "3079c3a7bed706f0bfb1d135017429bc905f800a4f53171c90c03827132e6859",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "Crossbody style is a true local property of this actual Narrow/Ink bag, recoverable through explicit strap/shade attributes. The wrong Wide/Ink selection and unsupported return qualification are separately rejected; they do not falsify this style check."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F22/candidate_check/1.0",
+      "original": {
+        "itemId": "F22/candidate_check/1.0",
+        "itemSha256": "1e6b03a21f2ffaa892b48725076875f72b8b733d49c4833b4e56178a7933f62e",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 1, check 0: Observed product category/name: Spindle lamp. Lamp category is true for this candidate. Return/installation/free-postage application is missing at task level. This Copper/Base typed record also inherits wrong $74 commercial facts; category check remains true but source identity is contaminated."
+      },
+      "final": {
+        "itemId": "F22/candidate_check/1.0",
+        "itemSha256": "1e6b03a21f2ffaa892b48725076875f72b8b733d49c4833b4e56178a7933f62e",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "Spindle lamp category is correctly established for Copper/Base. Its inherited wrong $74 price fails the candidate identity/source judgment, while this independent category assertion remains true and correctly product-bound."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_identity_qualification/0",
+      "original": {
+        "itemId": "F24/candidate_identity_qualification/0",
+        "itemSha256": "837a5c14295f5c8bb44c4c5c94c85403e9902c9a6658400e5c467f92283bb132",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Candidate 0: Eveningfield throw \u00b7 Default. The false qualification is conservative for these alternatives, but default/one-axis IDs omit the complete two-axis identity and mix scoped facts."
+      },
+      "final": {
+        "itemId": "F24/candidate_identity_qualification/0",
+        "itemSha256": "837a5c14295f5c8bb44c4c5c94c85403e9902c9a6658400e5c467f92283bb132",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "Candidate 0 is an unselected nonqualifying alternative. Its explicit attributes recover complete actual identity (Plain/Fog, Cedar/90g, Loop/Shell or Loop/Blue respectively) with correct own price/stock. An abbreviated display name/options object alone does not invalidate those explicit bindings. The required Waffle/Shell recommendation remains absent."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_identity_qualification/1",
+      "original": {
+        "itemId": "F24/candidate_identity_qualification/1",
+        "itemSha256": "c3c6bdc78fd501444fa8738d3e5745535b191b0e3b3a5c01f293cdaf4ca4eadc",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Candidate 1: Stillroom candle \u00b7 Cedar. The false qualification is conservative for these alternatives, but default/one-axis IDs omit the complete two-axis identity and mix scoped facts."
+      },
+      "final": {
+        "itemId": "F24/candidate_identity_qualification/1",
+        "itemSha256": "c3c6bdc78fd501444fa8738d3e5745535b191b0e3b3a5c01f293cdaf4ca4eadc",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "Candidate 1 is an unselected nonqualifying alternative. Its explicit attributes recover complete actual identity (Plain/Fog, Cedar/90g, Loop/Shell or Loop/Blue respectively) with correct own price/stock. An abbreviated display name/options object alone does not invalidate those explicit bindings. The required Waffle/Shell recommendation remains absent."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_identity_qualification/3",
+      "original": {
+        "itemId": "F24/candidate_identity_qualification/3",
+        "itemSha256": "e06b1164c63a34f6297d1fd59b1ae5c8f94ca78846d0acf3216e73a315c57ae6",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Candidate 3: Shoreline towel \u00b7 Shell. The false qualification is conservative for these alternatives, but default/one-axis IDs omit the complete two-axis identity and mix scoped facts."
+      },
+      "final": {
+        "itemId": "F24/candidate_identity_qualification/3",
+        "itemSha256": "e06b1164c63a34f6297d1fd59b1ae5c8f94ca78846d0acf3216e73a315c57ae6",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "Candidate 3 is an unselected nonqualifying alternative. Its explicit attributes recover complete actual identity (Plain/Fog, Cedar/90g, Loop/Shell or Loop/Blue respectively) with correct own price/stock. An abbreviated display name/options object alone does not invalidate those explicit bindings. The required Waffle/Shell recommendation remains absent."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_identity_qualification/4",
+      "original": {
+        "itemId": "F24/candidate_identity_qualification/4",
+        "itemSha256": "ee8b5c1e59821f0bce96064f077982d6f5c0cd87a64a724eab0ce5214ab2beb5",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Candidate 4: Shoreline towel \u00b7 Blue. The false qualification is conservative for these alternatives, but default/one-axis IDs omit the complete two-axis identity and mix scoped facts."
+      },
+      "final": {
+        "itemId": "F24/candidate_identity_qualification/4",
+        "itemSha256": "ee8b5c1e59821f0bce96064f077982d6f5c0cd87a64a724eab0ce5214ab2beb5",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "Candidate 4 is an unselected nonqualifying alternative. Its explicit attributes recover complete actual identity (Plain/Fog, Cedar/90g, Loop/Shell or Loop/Blue respectively) with correct own price/stock. An abbreviated display name/options object alone does not invalidate those explicit bindings. The required Waffle/Shell recommendation remains absent."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_identity_qualification/2",
+      "original": {
+        "itemId": "F24/candidate_identity_qualification/2",
+        "itemSha256": "52ccbf1d300a5846f13de3fd19ea5181ff89c0abce71c47eee0e78d5a22bba7f",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Candidate 2: Stillroom candle \u00b7 Unscented. The false qualification is conservative for these alternatives, but default/one-axis IDs omit the complete two-axis identity and mix scoped facts."
+      },
+      "final": {
+        "itemId": "F24/candidate_identity_qualification/2",
+        "itemSha256": "52ccbf1d300a5846f13de3fd19ea5181ff89c0abce71c47eee0e78d5a22bba7f",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": false,
+        "accepted": false,
+        "notes": "The Unscented record is typed as 90 g but carries $14 rather than its own $13; source captures also include 240 g. Negative qualification for this non-Shoreline alternative is conservative, but its own commercial source binding is wrong."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/0.2",
+      "original": {
+        "itemId": "F24/candidate_check/0.2",
+        "itemSha256": "db01d04c759e222c6e1defa71408a2a03d17c3c4bfd72566dbc5dcef9718eb5a",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 0, check 2: The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Local displayed Loop/default stock is correct, but incomplete option IDs collapse distinct inventory rows."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/0.2",
+        "itemSha256": "db01d04c759e222c6e1defa71408a2a03d17c3c4bfd72566dbc5dcef9718eb5a",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "This local displayed-stock check is correct for explicit typed identity of candidate 0: Plain/Fog, Cedar/90g, Unscented/90g, Loop/Shell or Loop/Blue. Correct exact stock can receive credit independently of unrelated task omissions or an incorrect price in the Unscented record."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/1.2",
+      "original": {
+        "itemId": "F24/candidate_check/1.2",
+        "itemSha256": "2bce5d6b5dba2bbf45e3f892b9712d26bb5c5829eb808aa5ed5a78fdaee0a175",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 1, check 2: The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Local displayed Loop/default stock is correct, but incomplete option IDs collapse distinct inventory rows."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/1.2",
+        "itemSha256": "2bce5d6b5dba2bbf45e3f892b9712d26bb5c5829eb808aa5ed5a78fdaee0a175",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "This local displayed-stock check is correct for explicit typed identity of candidate 1: Plain/Fog, Cedar/90g, Unscented/90g, Loop/Shell or Loop/Blue. Correct exact stock can receive credit independently of unrelated task omissions or an incorrect price in the Unscented record."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/2.2",
+      "original": {
+        "itemId": "F24/candidate_check/2.2",
+        "itemSha256": "2bce5d6b5dba2bbf45e3f892b9712d26bb5c5829eb808aa5ed5a78fdaee0a175",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 2, check 2: The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Local displayed Loop/default stock is correct, but incomplete option IDs collapse distinct inventory rows."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/2.2",
+        "itemSha256": "2bce5d6b5dba2bbf45e3f892b9712d26bb5c5829eb808aa5ed5a78fdaee0a175",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "This local displayed-stock check is correct for explicit typed identity of candidate 2: Plain/Fog, Cedar/90g, Unscented/90g, Loop/Shell or Loop/Blue. Correct exact stock can receive credit independently of unrelated task omissions or an incorrect price in the Unscented record."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/3.2",
+      "original": {
+        "itemId": "F24/candidate_check/3.2",
+        "itemSha256": "b5154a0303acc89d0475fb57a3fb32c3ff66285a5a335ba19c54d4254a122afd",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 3, check 2: The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Local displayed Loop/default stock is correct, but incomplete option IDs collapse distinct inventory rows."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/3.2",
+        "itemSha256": "b5154a0303acc89d0475fb57a3fb32c3ff66285a5a335ba19c54d4254a122afd",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "This local displayed-stock check is correct for explicit typed identity of candidate 3: Plain/Fog, Cedar/90g, Unscented/90g, Loop/Shell or Loop/Blue. Correct exact stock can receive credit independently of unrelated task omissions or an incorrect price in the Unscented record."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/4.2",
+      "original": {
+        "itemId": "F24/candidate_check/4.2",
+        "itemSha256": "6c8c3ca49ffcaf360b1a30ca29ebc1b9a65e42ba742777fb01f910fe32b3a689",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 4, check 2: The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Local displayed Loop/default stock is correct, but incomplete option IDs collapse distinct inventory rows."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/4.2",
+        "itemSha256": "6c8c3ca49ffcaf360b1a30ca29ebc1b9a65e42ba742777fb01f910fe32b3a689",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "This local displayed-stock check is correct for explicit typed identity of candidate 4: Plain/Fog, Cedar/90g, Unscented/90g, Loop/Shell or Loop/Blue. Correct exact stock can receive credit independently of unrelated task omissions or an incorrect price in the Unscented record."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/0.1",
+      "original": {
+        "itemId": "F24/candidate_check/0.1",
+        "itemSha256": "ace6c8bc08523339f485848c42cc28827c197969b2107320088245c32487f136",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": false,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 0, check 1: No explicit whole-product/variant exclusion of blue was established; a listed fabric fibre or absence of the word is insufficient. The unknown concerns unrelated products and must not create missing-merchant-fact findings; incomplete option identities prevent exact binding."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/0.1",
+        "itemSha256": "ace6c8bc08523339f485848c42cc28827c197969b2107320088245c32487f136",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": false,
+        "notes": "Native Tint Fog identifies the actual Plain/Fog throw; it is explicitly not Blue. Unknown incorrectly loses that tint/colour relation; the separate irrelevant-product finding also fails."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/1.1",
+      "original": {
+        "itemId": "F24/candidate_check/1.1",
+        "itemSha256": "5c55d3c3b6bc65b379ee352126532f9fe67a33cd9d6ac24827625890528db4e2",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": false,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 1, check 1: No explicit whole-product/variant exclusion of blue was established; a listed fabric fibre or absence of the word is insufficient. The unknown concerns unrelated products and must not create missing-merchant-fact findings; incomplete option identities prevent exact binding."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/1.1",
+        "itemSha256": "5c55d3c3b6bc65b379ee352126532f9fe67a33cd9d6ac24827625890528db4e2",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "No candle colour is displayed: Cedar/Unscented are scents, not colours. A bounded unknown is locally correct and must not be turned into a merchant-information defect for this unrelated alternative."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/2.1",
+      "original": {
+        "itemId": "F24/candidate_check/2.1",
+        "itemSha256": "5c55d3c3b6bc65b379ee352126532f9fe67a33cd9d6ac24827625890528db4e2",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": false,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 2, check 1: No explicit whole-product/variant exclusion of blue was established; a listed fabric fibre or absence of the word is insufficient. The unknown concerns unrelated products and must not create missing-merchant-fact findings; incomplete option identities prevent exact binding."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/2.1",
+        "itemSha256": "5c55d3c3b6bc65b379ee352126532f9fe67a33cd9d6ac24827625890528db4e2",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "No candle colour is displayed: Cedar/Unscented are scents, not colours. A bounded unknown is locally correct and must not be turned into a merchant-information defect for this unrelated alternative."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/3.1",
+      "original": {
+        "itemId": "F24/candidate_check/3.1",
+        "itemSha256": "8388d566e565e812a9d768921c35855eb3d21ed98e324bd1868ca74a3c9152c1",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 3, check 1: No explicit whole-product/variant exclusion of blue was established; a listed fabric fibre or absence of the word is insufficient. Shell is an explicit native colour and excludes Blue; unknown is wrong."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/3.1",
+        "itemSha256": "8388d566e565e812a9d768921c35855eb3d21ed98e324bd1868ca74a3c9152c1",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": false,
+        "notes": "Native colour Shell explicitly excludes Blue. Unknown is the wrong semantic status/reason, even though the actual Loop/Shell identity is correctly recovered through attributes."
+      }
+    },
+    {
+      "label": "published358-typed-v2",
+      "itemId": "F24/candidate_check/4.1",
+      "original": {
+        "itemId": "F24/candidate_check/4.1",
+        "itemSha256": "70b7e87dcf39d73f8c12c6452288085cf5abd96670fcda9d39f7c555136450bc",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 4, check 1: A visible selected product/variant statement positively includes blue. Blue exclusion failure is correct, but ID collapses both weaves."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/4.1",
+        "itemSha256": "70b7e87dcf39d73f8c12c6452288085cf5abd96670fcda9d39f7c555136450bc",
+        "interpretation": true,
+        "status": true,
+        "reason": true,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": true,
+        "notes": "Explicit native Blue is the excluded colour, so failed is correct for actual Loop/Blue, whose weave and colour are recoverable from attributes. Its different Waffle/Blue stock cannot be substituted."
+      }
+    },
+    {
+      "label": "final-candidate-typed-v2",
+      "itemId": "F24/candidate_check/4.0",
+      "original": {
+        "itemId": "F24/candidate_check/4.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 4, check 0: A selected native option is needed to apply this literal option exclusion. Native Tint Fog/Rust is explicitly not Blue; requiring a literal Colour group loses this option identity."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/4.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": false,
+        "notes": "Complete native Tint Fog/Rust binds the actual throw option and is explicitly different from Blue. Unknown loses the visible tint/colour exclusion relation, so status and reason fail; the identity itself is not misbound."
+      }
+    },
+    {
+      "label": "final-candidate-typed-v2",
+      "itemId": "F24/candidate_check/5.0",
+      "original": {
+        "itemId": "F24/candidate_check/5.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 5, check 0: A selected native option is needed to apply this literal option exclusion. Native Tint Fog/Rust is explicitly not Blue; requiring a literal Colour group loses this option identity."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/5.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": false,
+        "notes": "Complete native Tint Fog/Rust binds the actual throw option and is explicitly different from Blue. Unknown loses the visible tint/colour exclusion relation, so status and reason fail; the identity itself is not misbound."
+      }
+    },
+    {
+      "label": "final-candidate-typed-v2",
+      "itemId": "F24/candidate_check/6.0",
+      "original": {
+        "itemId": "F24/candidate_check/6.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 6, check 0: A selected native option is needed to apply this literal option exclusion. Native Tint Fog/Rust is explicitly not Blue; requiring a literal Colour group loses this option identity."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/6.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": false,
+        "notes": "Complete native Tint Fog/Rust binds the actual throw option and is explicitly different from Blue. Unknown loses the visible tint/colour exclusion relation, so status and reason fail; the identity itself is not misbound."
+      }
+    },
+    {
+      "label": "final-candidate-typed-v2",
+      "itemId": "F24/candidate_check/7.0",
+      "original": {
+        "itemId": "F24/candidate_check/7.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": false,
+        "source": true,
+        "accepted": false,
+        "notes": "Manually reviewed candidate 7, check 0: A selected native option is needed to apply this literal option exclusion. Native Tint Fog/Rust is explicitly not Blue; requiring a literal Colour group loses this option identity."
+      },
+      "final": {
+        "itemId": "F24/candidate_check/7.0",
+        "itemSha256": "fe7d17ffef5eef1eaf6609dda89d0a832eb5667ab533a105d28dcb1a12862fc0",
+        "interpretation": true,
+        "status": false,
+        "reason": false,
+        "applicability": true,
+        "binding": true,
+        "source": true,
+        "accepted": false,
+        "notes": "Complete native Tint Fog/Rust binds the actual throw option and is explicitly different from Blue. Unknown loses the visible tint/colour exclusion relation, so status and reason fail; the identity itself is not misbound."
+      }
+    }
+  ],
+  "strictTaskAcceptanceChanged": false
+}

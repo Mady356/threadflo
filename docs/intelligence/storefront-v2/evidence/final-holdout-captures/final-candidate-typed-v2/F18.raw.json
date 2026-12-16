@@ -1,0 +1,692 @@
+{
+  "schemaVersion": 2,
+  "id": "a420b51b-10ac-4d0c-8e0a-a187729867ff",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "marrow-moss",
+    "name": "marrow-moss",
+    "origin": "http://127.0.0.1:63338",
+    "startUrl": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/marrow-moss/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "If I order a Waffle Shell Shoreline towel with standard shipping, will it reach Alder Bay by Friday?",
+    "intent": "information",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Waffle Shell Shoreline",
+        "hard": true,
+        "sourceText": "If I order a Waffle Shell Shoreline towel with standard shipping, will it reach Alder Bay by Friday?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "information",
+        "operator": "exists",
+        "value": "shipping",
+        "hard": true,
+        "sourceText": "If I order a Waffle Shell Shoreline towel with standard shipping, will it reach Alder Bay by Friday?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "shipping"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required attribute (product_query): contains Waffle Shell Shoreline; Required information (shipping): exists shipping",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "marrow-moss",
+    "pages": [
+      {
+        "id": "page-5c3c3760af7b278a8de6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+        "title": "Shop Marrow & Moss",
+        "kind": "collection",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Eveningfield throw",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/eveningfield-throw",
+            "role": "link",
+            "context": "Eveningfield throw Throws $58.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Stillroom candle",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/stillroom-candle",
+            "role": "link",
+            "context": "Stillroom candle Candles $13.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Shoreline towel",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+            "role": "link",
+            "context": "Shoreline towel Towels $22.00"
+          },
+          {
+            "id": "link-8",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 24,
+        "status": 200
+      },
+      {
+        "id": "page-316bc908846274ca1c81",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+        "title": "Shipping to your door",
+        "kind": "policy",
+        "text": "Shipping to your door\n\nMainland standard shipping is $7; orders totalling at least $85 receive free standard shipping. Dispatch takes two business days and mainland delivery normally takes three to five business days after dispatch. Alder Bay is an island destination: allow extra time and request a quote. We do not guarantee delivery by a particular Friday.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "b1ecc6afcc1c463448c054d58c185d5efea1cc4d14c2ce45027559d9a74dcc45",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 10,
+        "status": 200
+      },
+      {
+        "id": "page-4725303e69f3d2fd5fb6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "title": "Shoreline towel",
+        "kind": "product",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nWaffle / Shell\n\n$32.00 USD\n\nIn stock\n\n75 × 150 cm; no tassels; quick drying\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "evidenceIds": [
+          "display-3",
+          "display-4"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "radio",
+            "name": "Loop",
+            "type": "radio",
+            "value": "Loop",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "weave",
+            "group": "Weave"
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Waffle",
+            "type": "radio",
+            "value": "Waffle",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "weave",
+            "group": "Weave"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Shell",
+            "type": "radio",
+            "value": "Shell",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-3",
+            "role": "radio",
+            "name": "Blue",
+            "type": "radio",
+            "value": "Blue",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "colour",
+            "group": "Colour"
+          },
+          {
+            "id": "control-4",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 10,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-4725303e69f3d2fd5fb6",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageId": "page-4725303e69f3d2fd5fb6",
+        "name": "Shoreline towel",
+        "description": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-847fea5c17b4ad231025",
+            "label": "Shell / Loop",
+            "options": {
+              "colour": "Shell",
+              "weave": "Loop"
+            },
+            "price": {
+              "amountMinor": 2200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Loop",
+              "colour": "Shell",
+              "price": "$22.00 USD",
+              "availability": "In stock",
+              "description": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm",
+              "visible_facts": "A 100% cotton towel; Loop weave has tassels and measures 50 by 90 cm\n$22.00 USD\nIn stock\n50 × 90 cm; tassels\nEach price is for one towel, not a set."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-3",
+              "display-4"
+            ]
+          },
+          {
+            "id": "variant-187958bed5fe2f80818a",
+            "label": "Shell / Waffle",
+            "options": {
+              "colour": "Shell",
+              "weave": "Waffle"
+            },
+            "price": {
+              "amountMinor": 3200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "weave": "Waffle",
+              "colour": "Shell",
+              "price": "$32.00 USD",
+              "availability": "In stock",
+              "description": "A 100% cotton towel; Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.",
+              "visible_facts": "A 100% cotton towel; Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n$32.00 USD\nIn stock\n75 × 150 cm; no tassels; quick drying\nEach price is for one towel, not a set."
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-4"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-3",
+          "display-4"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [
+      {
+        "id": "policy-316bc908846274ca1c81",
+        "kind": "shipping",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+        "title": "Shipping to your door",
+        "text": "Shipping to your door\n\nMainland standard shipping is $7; orders totalling at least $85 receive free standard shipping. Dispatch takes two business days and mainland delivery normally takes three to five business days after dispatch. Alder Bay is an island destination: allow extra time and request a quote. We do not guarantee delivery by a particular Friday.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "evidenceIds": [
+          "display-2"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+        "pageVersion": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "kind": "browser_display",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:24.461Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+        "pageVersion": "b1ecc6afcc1c463448c054d58c185d5efea1cc4d14c2ce45027559d9a74dcc45",
+        "kind": "browser_display",
+        "text": "Shipping to your door\n\nMainland standard shipping is $7; orders totalling at least $85 receive free standard shipping. Dispatch takes two business days and mainland delivery normally takes three to five business days after dispatch. Alder Bay is an island destination: allow extra time and request a quote. We do not guarantee delivery by a particular Friday.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:24.479Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageVersion": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "kind": "browser_display",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nLoop / Shell\n\n$22.00 USD\n\nIn stock\n\n50 × 90 cm; tassels\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:24.501Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-847fea5c17b4ad231025"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+        "pageVersion": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+        "kind": "browser_display",
+        "text": "Shoreline towel\n\nA 100% cotton towel. Loop weave has tassels and measures 50 by 90 cm. Waffle weave has no tassels, measures 75 by 150 cm, and dries quickly after the gym.\n\nChoose your option\nWeave\n Loop Waffle\nColour\n Shell Blue\nWaffle / Shell\n\n$32.00 USD\n\nIn stock\n\n75 × 150 cm; no tassels; quick drying\n\nAdd to bag\nUseful details\n\nEach price is for one towel, not a set.\n\nOption guide\nShoreline towel — every option\nWeave Colour Price Availability Details\nLoop Shell $22.00 USD In stock 50 × 90 cm; tassels\nLoop Blue $22.00 USD Sold out 50 × 90 cm; tassels\nWaffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nWaffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:39:24.675Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-187958bed5fe2f80818a"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:39:24.069Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 377,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Marrow & Moss",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 393,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 393,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+      "reason": "Follow the visible “Shipping to your door” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+      "depth": 1,
+      "elapsedMs": 403,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Shipping to your door",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/pages/shipping",
+      "depth": 1,
+      "elapsedMs": 410,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "reason": "Follow the visible “Shoreline towel” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 421,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Shoreline towel",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 432,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "select_option",
+      "target": "Waffle",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 599,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "observe",
+      "target": "Shoreline towel",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 606,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+      "url": "http://127.0.0.1:63338/storefront-lab/marrow-moss/products/shoreline-towel",
+      "depth": 1,
+      "elapsedMs": 607,
+      "evidenceIds": [
+        "display-2",
+        "display-3",
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "The public-information question was answered. Public shipping information was located: Shipping to your door / Mainland standard shipping is $7 / orders totalling at least $85 receive free standard shipping / Dispatch takes two business days and mainland delivery normally takes three to five business days after dispatch / We do not guarantee delivery by a particular Friday",
+    "candidates": [
+      {
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-847fea5c17b4ad231025",
+        "name": "Shoreline towel · Shell / Loop",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Waffle Shell Shoreline”.",
+            "evidenceIds": [
+              "display-3",
+              "display-4"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-4725303e69f3d2fd5fb6",
+        "variantId": "variant-187958bed5fe2f80818a",
+        "name": "Shoreline towel · Shell / Waffle",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Waffle Shell Shoreline”.",
+            "evidenceIds": [
+              "display-3",
+              "display-4"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [
+      {
+        "requirementId": "requirement-2",
+        "status": "satisfied",
+        "reason": "Public shipping information was located: Shipping to your door / Mainland standard shipping is $7 / orders totalling at least $85 receive free standard shipping / Dispatch takes two business days and mainland delivery normally takes three to five business days after dispatch / We do not guarantee delivery by a particular Friday",
+        "evidenceIds": [
+          "display-2"
+        ]
+      }
+    ],
+    "selectedProductIds": [
+      "product-4725303e69f3d2fd5fb6"
+    ],
+    "selectedVariantIds": [
+      "variant-187958bed5fe2f80818a"
+    ],
+    "evidenceIds": [
+      "display-2",
+      "display-3",
+      "display-4"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 3,
+    "interactions": 4,
+    "elapsedMs": 655,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:39:24.069Z",
+  "completedAt": "2026-12-12T19:39:24.724Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

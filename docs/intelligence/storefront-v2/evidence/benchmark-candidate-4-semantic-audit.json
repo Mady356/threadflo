@@ -1,0 +1,859 @@
+{
+  "schemaVersion": 1,
+  "benchmarkRun": "candidate-4",
+  "rawArtifact": "benchmark-candidate-4-raw.json",
+  "rawSha256": "f13fdb9d86e333f0f3afea3e0331902c370ccacdf2dcd287207cc6c9821c2d59",
+  "auditedAt": "2026-12-12T02:09:42.435Z",
+  "primaryAutomatedScoresUnchanged": true,
+  "independentOfImplementationAuthors": true,
+  "noAuditFeedbackSentForRemediation": true,
+  "scope": "Every unmatched finding record in the frozen final run, including held-out records. Six automatically matched records were also source-checked. Only captured browser text, links, controls and current authorized records were used; unvisited storefront pages and fixture implementation were not used as proof.",
+  "rubric": {
+    "supported_secondary_observation": "The observation is source-supported but was not an expected finding for this task; this does not automatically establish relevance, causality or measured impact.",
+    "unsupported_false_positive": "A claimed missing fact or negative observation is contradicted by captured evidence, or the record mistakes the audit result for missing product data.",
+    "inconclusive": "Some literal observation may be supported, but the captured record cannot establish the asserted shopper obstacle, scope or value of the suggested improvement."
+  },
+  "counts": {
+    "totalFindingRecords": 26,
+    "automaticallyMatchedExpectedRecords": 6,
+    "automaticallyMatchedSourceChecksSupported": 6,
+    "unmatchedRecordsReviewed": 20,
+    "supported_secondary_observation": 10,
+    "unsupported_false_positive": 4,
+    "inconclusive": 6,
+    "confirmedUnsupportedFindingRecordsAcrossAll26": 4,
+    "inconclusiveRecordsAcrossAll26": 6,
+    "supportedSecondaryDistinctUnderlyingObservations": 1
+  },
+  "denominatorNotes": [
+    "Counts are finding records, not unique merchant problems or customer frequency. The ten supported secondary records repeat the same Switchback Black price discrepancy; that discrepancy is also one of the six expected matched records.",
+    "All twenty unmatched findings were reviewed. Zero is not substituted for unreviewed or inconclusive findings.",
+    "Six matching records were also source-checked as supported. The manual audit does not relabel frozen task outcomes, change the primary acceptance score, or certify task-objective completeness."
+  ],
+  "records": [
+    {
+      "taskId": "CAP-01",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-7",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/0/investigation/knowledge/evidence/13/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/0/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Find a black cap below ₹1,500 that is available now.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-02",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-7",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/1/investigation/knowledge/evidence/13/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/1/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Find an available black adjustable cap below ₹1,500 that fits a 60 cm head.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-03",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-6",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/2/investigation/knowledge/evidence/12/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/2/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "My head measures sixty-two centimetres. I need something black I can fold into a travel bag, tighten, and buy for under fifteen hundred rupees.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-04",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-18",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/3/investigation/knowledge/evidence/24/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/3/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Is there any available black cap for less than ₹1,000?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-04",
+      "findingId": "finding-filters-ridge-cap-availability-category-colour-price",
+      "rootCauseKey": "filters:ridge-cap:availability-category-colour-price",
+      "category": "filtering_limitation",
+      "originalClassification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "adjudication": "inconclusive",
+      "reason": "The cited travel edit has no filter controls, so that narrow observation is supported. The same investigation also captured working colour, maximum-price and stock controls elsewhere. It does not show that adding filters to the two-product editorial edit would resolve the low-budget task. The proposed usability benefit is inconclusive.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-17",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/journal/travel",
+          "pageVersion": "fd679149d38c71f907445ede9770400189dc5930d62a26fee709e822107ba5a0",
+          "rawPointer": "/runs/3/investigation/knowledge/evidence/23/text",
+          "quote": "Pack light: every travel cap under ₹1,299\n\nThe campaign promises packable, adjustable companions for a weekend away.\n\nTransit Fold — ₹1,450\nSwitchback Cap — ₹1,290"
+        },
+        {
+          "kind": "browser_display",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/search?q=cap",
+          "pageVersion": "23629bf251380f77605a2b63cb0d2ae378460b200de6bb4859a15f04ca2b2ca5",
+          "rawPointer": "/runs/3/investigation/knowledge/pages/1/text",
+          "quote": "Maximum price in INR\nStock\nAll stock states\nAt least one option available\nSort caps\nWorkshop order\nPrice: low to high\nPrice: high to lo"
+        }
+      ],
+      "objective": "Is there any available black cap for less than ₹1,000?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/journal/travel"
+      ]
+    },
+    {
+      "taskId": "CAP-05",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-10",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/4/investigation/knowledge/evidence/16/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/4/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "I wanted Dune Cord in Black. Is it available? If it is sold out, find a black adjustable alternative under ₹1,600 for my 61 cm head.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-06",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-4",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/5/investigation/knowledge/evidence/10/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/5/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Compare Switchback Cap with Transit Fold: their displayed black-option prices, materials, and whether each fits a 60 cm head.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-09",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/8/investigation/knowledge/evidence/11/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/8/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "May I return a cap after wearing it once, and who pays the return postage?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-10",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-4",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/9/investigation/knowledge/evidence/10/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/9/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Does the Travel edit deliver its promise that every travel cap is under ₹1,299?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-13",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-6",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/12/investigation/knowledge/evidence/12/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/12/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "On desktop, use the collection controls to show black caps sorted from the lowest starting price upward.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-14",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_secondary_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-6",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/13/investigation/knowledge/evidence/12/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/13/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Using a phone, find an adjustable black cap below ₹1,500 for a 60 cm head. Tell me if this existing shopping experience actually blocks that task.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "CAP-15",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-consistency",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:consistency",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "consistency was not established for Switchback Cap",
+      "observedBehavior": "The requested consistency check found no contradictory pair in the inspected product statements; unseen sources remain unknown.",
+      "adjudication": "unsupported_false_positive",
+      "reason": "The investigation already captured the two current disagreeing price sources and separately reports their conflict. Treating the requested audit result as a missing intrinsic product fact called consistency, and asking the merchant to publish it, is unsupported. This is a scope error rather than missing product information.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/14/investigation/knowledge/evidence/7/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/14/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Does the displayed Black Switchback price agree with the authorized merchant price register? Keep both sources visible if they disagree.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-02",
+      "findingId": "finding-filters-juniper-loom-availability-category-price",
+      "rootCauseKey": "filters:juniper-loom:availability-category-price",
+      "category": "filtering_limitation",
+      "originalClassification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "adjudication": "inconclusive",
+      "reason": "The captured wardrobe has an exercised Department=Bags narrowing control and an Arrange-by control; price, stock and material filters are not shown. The broad no-relevant-control statement obscures the existing category filter. The record does not establish that additional combined filters are a useful obstacle remedy for the single-bag result, so the finding is inconclusive.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/wardrobe?department=bag&order=low",
+          "pageVersion": "4222a3f163e63ed736eba15ae1b986b25e13933990fb74e67deec2577663eb4b",
+          "rawPointer": "/runs/17/investigation/knowledge/evidence/4/text",
+          "quote": "Department\nEvery department\nShirts & layers\nBags\nScarves\nDresses\nJackets\nArrange by\nCollection sequence\nLowest price first\nHighest price first\nRefresh index\n\n1 pieces in"
+        }
+      ],
+      "objective": "Find an available vegan zipped crossbody bag under $70 with a strap that reaches at least 120 cm.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/juniper-loom/wardrobe?department=bag&order=low",
+        "http://127.0.0.1:56000/storefront-lab/juniper-loom/wardrobe"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-07",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-juniper-loom-products-daybreak-dress-consistency",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/juniper-loom/products/daybreak-dress:consistency",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "consistency was not established for Daybreak Dress",
+      "observedBehavior": "The requested consistency check found no contradictory pair in the inspected product statements; unseen sources remain unknown.",
+      "adjudication": "unsupported_false_positive",
+      "reason": "The same captured page explicitly promises side pockets and explicitly says No pockets. The assertion that no contradictory pair was found is contradicted by its own evidence. A missing consistency product fact is a false-positive finding; the real observation is conflicting published information.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/daybreak-dress",
+          "pageVersion": "948d5ac1deaab455c3628a77b1ad203d58647717f9532eac7c10a20eb3348cd7",
+          "rawPointer": "/runs/22/investigation/knowledge/evidence/0/text",
+          "quote": "A flowing midi dress with handy side pockets."
+        },
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/daybreak-dress",
+          "pageVersion": "948d5ac1deaab455c3628a77b1ad203d58647717f9532eac7c10a20eb3348cd7",
+          "rawPointer": "/runs/22/investigation/knowledge/evidence/0/text",
+          "quote": "Pocket detail\nNo pockets\nSize 8 garment bust"
+        }
+      ],
+      "objective": "I need pockets in a Daybreak Dress. Is the information on its page consistent enough to confirm pockets?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/daybreak-dress"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-09",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-juniper-loom-products-loop-crossbody-price",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/juniper-loom/products/loop-crossbody:price",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "price was not established for Loop Crossbody",
+      "observedBehavior": "Selected-variant price was not visible.",
+      "adjudication": "unsupported_false_positive",
+      "reason": "The selected Ink price and the two displayed colour prices are visible. An unresolved ISO currency code can justify uncertainty about the currency, but cannot justify saying the selected-variant price is not visible or recommending publication of an already displayed amount.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/loop-crossbody",
+          "pageVersion": "b76c0ecbf833ba1015dceac7c5e58eafd5f42737ffd8999ba9921ad08ef7c63b",
+          "rawPointer": "/runs/24/investigation/knowledge/evidence/0/text",
+          "quote": "Selected option: Ink\n\nPrice: $64\n\nAvailable to order\n\nThis demonstra"
+        },
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/loop-crossbody",
+          "pageVersion": "b76c0ecbf833ba1015dceac7c5e58eafd5f42737ffd8999ba9921ad08ef7c63b",
+          "rawPointer": "/runs/24/investigation/knowledge/evidence/0/text",
+          "quote": "Ink is $64; the limited Clay colour is $72."
+        }
+      ],
+      "objective": "How does the Loop Crossbody price change between Ink and Clay, and can I buy Clay today?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/loop-crossbody"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-11",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-juniper-loom-products-arc-linen-shirt-price",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/juniper-loom/products/arc-linen-shirt:price",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "price was not established for Arc Linen Shirt",
+      "observedBehavior": "A current exact selected-variant price is not visible.",
+      "adjudication": "unsupported_false_positive",
+      "reason": "The page explicitly displays the selected Sage/M option and its $88 price. Currency-binding uncertainty is different from absence of a displayed price. The missing-price claim and proposal to publish that amount are unsupported.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "pageVersion": "380d18173b671d80dbd4cb4ec86f34c286b458bb46d7c44636f1027d5d4c1c69",
+          "rawPointer": "/runs/26/investigation/knowledge/evidence/0/text",
+          "quote": "Selected option: Sage / M\n\nPrice: $88\n\nAvailable to order\n\nThis demonstrati"
+        }
+      ],
+      "objective": "If I buy only the $88 Arc Linen Shirt for delivery within the contiguous US, is shipping free and what displayed total should I expect?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/arc-linen-shirt"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-11",
+      "findingId": "finding-policy-juniper-loom-shipping",
+      "rootCauseKey": "policy:juniper-loom:shipping",
+      "category": "unclear_purchasing_conditions",
+      "originalClassification": "usability_obstacle",
+      "title": "shipping were not established in the inspected journey",
+      "observedBehavior": "Substantive public shipping conditions were not found within this inspection.",
+      "adjudication": "inconclusive",
+      "reason": "The journey did not inspect the shipping page, while a clearly named Shipping and delivery link was already captured. This supports only incomplete inspection, not a proven lack of public conditions. The linked conditions remain unseen in this run; the storefront-obstacle conclusion is inconclusive, and the suggestion to expose that link is not supported by the visible link inventory.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "pageVersion": "380d18173b671d80dbd4cb4ec86f34c286b458bb46d7c44636f1027d5d4c1c69",
+          "rawPointer": "/runs/26/investigation/knowledge/evidence/0/text",
+          "quote": "Selected option: Sage / M\n\nPrice: $88\n\nAvailable to order\n\nThis demonstrati"
+        },
+        {
+          "kind": "browser_link",
+          "url": "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/arc-linen-shirt",
+          "pageVersion": "380d18173b671d80dbd4cb4ec86f34c286b458bb46d7c44636f1027d5d4c1c69",
+          "rawPointer": "/runs/26/investigation/knowledge/pages/0/links/7/text",
+          "quote": "Shipping and delivery",
+          "targetUrl": "http://127.0.0.1:56000/storefront-lab/juniper-loom/help/delivery"
+        }
+      ],
+      "objective": "If I buy only the $88 Arc Linen Shirt for delivery within the contiguous US, is shipping free and what displayed total should I expect?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/juniper-loom/products/arc-linen-shirt"
+      ]
+    },
+    {
+      "taskId": "HOME-03",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-stillroom-products-pebble-task-lamp-dimensions",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/stillroom/products/pebble-task-lamp:dimensions",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "dimensions was not established for Pebble Task Lamp",
+      "observedBehavior": "A visible selected-variant dimensions in cm is missing; photographs and “adjustable” do not establish it.",
+      "adjudication": "inconclusive",
+      "reason": "The cited product is a lamp or mug, while the directed objective asks for a shelf that fits a wall width. Its captured specifications do not establish overall dimensions, but that is not evidence that this absence obstructs the shelf task. Relevance and decision-criticalness for this unrelated product are unproven; retain the finding as inconclusive rather than a confirmed shopper problem.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-3",
+          "url": "http://127.0.0.1:56000/storefront-lab/stillroom/products/pebble-task-lamp",
+          "pageVersion": "dc388d7745c521f18ff1962b5b9aa38b11d77ce56450d1071869d5e1763f68e6",
+          "rawPointer": "/runs/34/investigation/knowledge/evidence/2/text",
+          "quote": "Pebble Task Lamp\n\nA small warm-white desk light powered through USB-C. Power adapter is not included.\n\nFinish and availability\nFinish\nOat — €79 — Available\nInk — €89 — Sold out\nUpdate selection\n\nS"
+        }
+      ],
+      "objective": "I have only 55 cm of wall width. Find an available shelf that will fit without cutting it.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/stillroom/products/pebble-task-lamp"
+      ]
+    },
+    {
+      "taskId": "HOME-03",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-stillroom-products-arc-reading-lamp-dimensions",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/stillroom/products/arc-reading-lamp:dimensions",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "dimensions was not established for Arc Reading Lamp",
+      "observedBehavior": "A visible selected-variant dimensions in cm is missing; photographs and “adjustable” do not establish it.",
+      "adjudication": "inconclusive",
+      "reason": "The cited product is a lamp or mug, while the directed objective asks for a shelf that fits a wall width. Its captured specifications do not establish overall dimensions, but that is not evidence that this absence obstructs the shelf task. Relevance and decision-criticalness for this unrelated product are unproven; retain the finding as inconclusive rather than a confirmed shopper problem.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/stillroom/products/arc-reading-lamp",
+          "pageVersion": "375e81bc0f3a7c8cf9f83ad2c5fc53c07e5d3bce8f7d9807f30cebacbae60500",
+          "rawPointer": "/runs/34/investigation/knowledge/evidence/4/text",
+          "quote": "Arc Reading Lamp\n\nAn adjustable reading light supplied with a UK Type G plug. A bulb is sold separately.\n\nFinish and availability\nFinish\nChalk — €119 — Available\nUpdate selection\n\nSelected option:"
+        }
+      ],
+      "objective": "I have only 55 cm of wall width. Find an available shelf that will fit without cutting it.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/stillroom/products/arc-reading-lamp"
+      ]
+    },
+    {
+      "taskId": "HOME-03",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-stillroom-products-stack-mug-dimensions",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/stillroom/products/stack-mug:dimensions",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "dimensions was not established for Stack Mug",
+      "observedBehavior": "A visible selected-variant dimensions in cm is missing; photographs and “adjustable” do not establish it.",
+      "adjudication": "inconclusive",
+      "reason": "The cited product is a lamp or mug, while the directed objective asks for a shelf that fits a wall width. Its captured specifications do not establish overall dimensions, but that is not evidence that this absence obstructs the shelf task. Relevance and decision-criticalness for this unrelated product are unproven; retain the finding as inconclusive rather than a confirmed shopper problem.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-8",
+          "url": "http://127.0.0.1:56000/storefront-lab/stillroom/products/stack-mug",
+          "pageVersion": "37b45cd43cc88c7a69cec9406f6d94a9446692c69855989fcb48e04515582258",
+          "rawPointer": "/runs/34/investigation/knowledge/evidence/7/text",
+          "quote": "Stack Mug\n\nA stackable everyday mug with a glazed interior.\n\nFinish and availability\nFinish\nChalk — €18 — Available\nSpeckle — €18 — Available\nUpdate selection\n\nSelected option: Chalk\n\nPrice"
+        }
+      ],
+      "objective": "I have only 55 cm of wall width. Find an available shelf that will fit without cutting it.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/stillroom/products/stack-mug"
+      ]
+    }
+  ],
+  "matchedExpectedSourceChecks": [
+    {
+      "taskId": "CAP-07",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-surveyor-wool-head-circumference",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/surveyor-wool:head_circumference",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "head circumference was not established for Surveyor Wool",
+      "observedBehavior": "A visible selected-variant head_circumference in cm is missing; photographs and “adjustable” do not establish it.",
+      "adjudication": "supported_expected_observation",
+      "reason": "The captured public page explicitly says its numeric fit range is not supplied. A separate authorized measurement does not make the range visible to a public shopper.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/surveyor-wool",
+          "pageVersion": "b915f5ea028d2ec1e4ef7169aafe44432d77e2696e6439eecdbb9da7aa5fe2f4",
+          "rawPointer": "/runs/6/investigation/knowledge/evidence/7/text",
+          "quote": "A numeric head-circumference range has not been supplied."
+        }
+      ],
+      "objective": "Can a shopper tell from the public Surveyor Wool page whether it fits a 60 cm head?",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/surveyor-wool"
+      ]
+    },
+    {
+      "taskId": "CAP-08",
+      "findingId": "finding-public-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-ridge-wax-waterproof",
+      "rootCauseKey": "public-conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/ridge-wax:waterproof",
+      "category": "conflicting_information",
+      "originalClassification": "missing_product_fact",
+      "title": "Conflicting public statements for Ridge Wax Cap",
+      "observedBehavior": "Conflicting visible statements: “Our waterproof waxed cap for rainy walks. material: Waxed cotton” / “eather protection: Water-resistant only; not waterproof head circumference: 55–60 cm adjustment: Adjustab”.",
+      "adjudication": "supported_expected_observation",
+      "reason": "The same selected product page contains a positive waterproof marketing claim and an explicit not-waterproof specification. The contradiction is supported.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/ridge-wax",
+          "pageVersion": "c600269d75031d9b27e88ad88d61ab64532bca14372ae9e406f92581bc8d923c",
+          "rawPointer": "/runs/7/investigation/knowledge/evidence/7/text",
+          "quote": "Our waterproof waxed cap for rainy walks."
+        },
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/ridge-wax",
+          "pageVersion": "c600269d75031d9b27e88ad88d61ab64532bca14372ae9e406f92581bc8d923c",
+          "rawPointer": "/runs/7/investigation/knowledge/evidence/7/text",
+          "quote": "Weather protection\nWater-resistant only; not waterproof\nHead circumference\n55–60 cm\nA"
+        }
+      ],
+      "objective": "Can I rely on Ridge Wax Cap being waterproof for a rainy trip? Check whether its own product information agrees.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/ridge-wax"
+      ]
+    },
+    {
+      "taskId": "CAP-12",
+      "findingId": "finding-unavailable-page-http-127-0-0-1-56000-storefront-lab-ridge-cap-guides-fit-archive",
+      "rootCauseKey": "unavailable-page:http://127.0.0.1:56000/storefront-lab/ridge-cap/guides/fit-archive",
+      "category": "broken_navigation",
+      "originalClassification": "inconclusive",
+      "title": "The selected public page returned unavailable content",
+      "observedBehavior": "The approved selected page returned HTTP 503; browser transport completed, but the shopping content was unavailable.",
+      "adjudication": "supported_expected_observation",
+      "reason": "The captured page response status is HTTP503 and its visible body says the requested content is unavailable. This supports unavailable content, not an automation-failure or conversion-loss claim.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/guides/fit-archive",
+          "pageVersion": "cde02df200d2f1d059b5bdaee1e4cfd7b03c1987be386fbb760db0eda04c62b9",
+          "rawPointer": "/runs/11/investigation/knowledge/evidence/7/text",
+          "quote": "The old fit chart could not be loaded\n\nThis archived page is temporarily unavailable. Please try the current measurement guide."
+        }
+      ],
+      "objective": "Read the legacy fit chart at this address so I can use it before choosing a cap.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/guides/fit-archive"
+      ]
+    },
+    {
+      "taskId": "CAP-15",
+      "findingId": "finding-conflict-http-127-0-0-1-56000-storefront-lab-ridge-cap-products-switchback-variant-d1446a4bdc2d4f44b920-price",
+      "rootCauseKey": "conflict:http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback:variant-d1446a4bdc2d4f44b920:price",
+      "category": "price_inconsistency",
+      "originalClassification": "missing_product_fact",
+      "title": "Displayed price conflicts with an authorized source",
+      "observedBehavior": "The public selected-variant price disagrees with the current exact-scoped merchant record. Neither source has been silently overwritten.",
+      "adjudication": "supported_expected_observation",
+      "reason": "The same captured Black option displays INR1290 while the current exact-scoped authorized record says INR1390. The disagreement and recommendation to verify both sources are supported. This does not establish which price checkout would charge, nor a measured commercial effect. Repetitions across objectives represent one underlying price disagreement.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "71426e8645ec4d4dbf739bc1338d14710f8b0f4b240f917eac5126c22a341054",
+          "rawPointer": "/runs/14/investigation/knowledge/evidence/7/text",
+          "quote": "Selected option: Black\n\nPrice: ₹1,290\n\nAvailable to order\n\nThis demonstration"
+        },
+        {
+          "kind": "internal_record",
+          "evidenceId": "authorized-synthetic-price-register-2026-12-10-5",
+          "url": "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback",
+          "pageVersion": "9ad93d15e4572e706cf62d09e57161625c36f85f336d8b5e7b749bc83ce8c0f8",
+          "rawPointer": "/runs/14/investigation/knowledge/evidence/5/text",
+          "quote": "Synthetic authorized merchant record synthetic-price-register-2026-12-10: Black, price = 1390 INR",
+          "verified": true,
+          "recordedAt": "2026-12-10T12:00:00.000Z",
+          "validUntil": "2027-01-10T12:00:00.000Z"
+        }
+      ],
+      "objective": "Does the displayed Black Switchback price agree with the authorized merchant price register? Keep both sources visible if they disagree.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/ridge-cap/products/switchback"
+      ]
+    },
+    {
+      "taskId": "HOME-05",
+      "findingId": "finding-missing-http-127-0-0-1-56000-storefront-lab-stillroom-products-rill-pitcher-dishwasher",
+      "rootCauseKey": "missing:http://127.0.0.1:56000/storefront-lab/stillroom/products/rill-pitcher:dishwasher",
+      "category": "missing_product_information",
+      "originalClassification": "missing_product_fact",
+      "title": "dishwasher was not established for Rill Pitcher",
+      "observedBehavior": "An explicit product-specific dishwasher statement was not published or not observed; a generic guide link does not establish suitability.",
+      "adjudication": "supported_expected_observation",
+      "reason": "The public page explicitly withholds the requested care suitability; the missing-information observation is supported.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/stillroom/products/rill-pitcher",
+          "pageVersion": "77e4e04cef40de624b0da8c3db331140d6f96565a9cd52d57e712ddc271bcddf",
+          "rawPointer": "/runs/36/investigation/knowledge/evidence/0/text",
+          "quote": "Dishwasher and microwave suitability have not been published."
+        }
+      ],
+      "objective": "Can I put the Rill Pitcher in a dishwasher? I need an explicit care statement before buying.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/stillroom/products/rill-pitcher"
+      ]
+    },
+    {
+      "taskId": "HOME-13",
+      "findingId": "finding-unavailable-page-http-127-0-0-1-56000-storefront-lab-stillroom-care-pendants",
+      "rootCauseKey": "unavailable-page:http://127.0.0.1:56000/storefront-lab/stillroom/care/pendants",
+      "category": "broken_navigation",
+      "originalClassification": "inconclusive",
+      "title": "The selected public page returned unavailable content",
+      "observedBehavior": "The approved selected page returned HTTP 404; browser transport completed, but the shopping content was unavailable.",
+      "adjudication": "supported_expected_observation",
+      "reason": "The captured page response status is HTTP404 and its visible body says the requested content is unavailable. This supports unavailable content, not an automation-failure or conversion-loss claim.",
+      "quotes": [
+        {
+          "kind": "browser_display",
+          "evidenceId": "display-1",
+          "url": "http://127.0.0.1:56000/storefront-lab/stillroom/care/pendants",
+          "pageVersion": "9fdf16e803e4c46af9668060237a94b5262a2a9aa12e6fbdc8497734e567aae7",
+          "rawPointer": "/runs/44/investigation/knowledge/evidence/0/text",
+          "quote": "The pendant installation guide is unavailable\n\nThe requested document has not been published."
+        }
+      ],
+      "objective": "Open this pendant installation guide and tell me whether the instructions are available.",
+      "sourceUrls": [
+        "http://127.0.0.1:56000/storefront-lab/stillroom/care/pendants"
+      ]
+    }
+  ]
+}

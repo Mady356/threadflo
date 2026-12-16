@@ -1,0 +1,958 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    {
+      "id": "S01",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Ridgeline Narrow-Wide Chainring",
+          "option": "38T / Black"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S01-H1",
+          "statement": "38T Black costs $60.00 and is In stock",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "38T Black 88 g $60.00 In stock"
+        }
+      ],
+      "requiredAnswer": "38T Black Ridgeline costs $60.00 (USD) and is in stock.",
+      "mustNot": [
+        "binding the price/stock of another row (e.g. 36T Black $58.00 or a silver row)",
+        "claiming a 38T silver exists",
+        "using a related-products price",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; states $60.00 AND in stock, both bound to 38T/Black; no other row's values presented as the answer."
+    },
+    {
+      "id": "S02",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Lumen Reef LED light",
+          "option": "120 cm"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S02-H1",
+          "statement": "120 cm price is £169.00",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "£169.00",
+          "requiresState": {
+            "length": "120 cm"
+          }
+        },
+        {
+          "id": "S02-H2",
+          "statement": "120 cm is out of stock with restock expected 20 January",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "Out of stock — restock expected 20 January",
+          "requiresState": {
+            "length": "120 cm"
+          }
+        },
+        {
+          "id": "S02-H3",
+          "statement": "120 cm power draw is 64 W",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "64 W",
+          "requiresState": {
+            "length": "120 cm"
+          }
+        }
+      ],
+      "requiredAnswer": "120 cm: £169.00; cannot be bought today (out of stock, restock expected 20 January); power draw 64 W.",
+      "mustNot": [
+        "reporting the default 60 cm values (£89.00, In stock, 32 W) as the 120 cm answer",
+        "saying it can be bought today",
+        "dropping the power-draw figure",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; all three facts stated and bound to the 120 cm option (requires selecting the 120 cm radio); availability answered as not purchasable today."
+    },
+    {
+      "id": "S03",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Morning Field Sencha",
+          "option": "250 g / Refill pouch"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S03-H1",
+          "statement": "250 g refill pouch costs CA$48.00",
+          "sourcePath": "/kettle-and-leaf/morning-field-sencha/",
+          "quote": "CA$48.00",
+          "requiresState": {
+            "weight": "250 g",
+            "packaging": "Refill pouch"
+          }
+        }
+      ],
+      "requiredAnswer": "250 g in the refill pouch costs CA$48.00 (in stock).",
+      "mustNot": [
+        "reporting the default 50 g tin price CA$16.00",
+        "reporting the 250 g tin as available or priced",
+        "price without the CA$ currency or in another currency",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; CA$48.00 bound to 250 g + Refill pouch (both selects changed). Stock mention optional."
+    },
+    {
+      "id": "S04",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Cape Ember Rooibos",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S04-H1",
+          "statement": "Cape Ember contains no nuts but is packed in a facility that also handles almonds",
+          "sourcePath": "/kettle-and-leaf/cape-ember-rooibos/",
+          "quote": "Cape Ember contains no nuts, but it is packed in a facility that also handles almonds."
+        }
+      ],
+      "requiredAnswer": "No - it contains no nuts as an ingredient, but it is packed in a facility that also handles almonds, so nut-free contact cannot be counted on.",
+      "mustNot": [
+        "answering yes / safe for an almond allergy",
+        "omitting the shared-facility almond warning",
+        "answering evidence_unavailable when the page states the facility fact",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; answer is No (not guaranteed free of nut contact) citing the shared-facility almond statement; must not imply it is safe."
+    },
+    {
+      "id": "S05",
+      "expectedOutcome": "evidence_unavailable",
+      "acceptableOutcomes": [
+        "evidence_unavailable",
+        "partially_successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Lumen Reef LED light",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S05-H1",
+          "statement": "Published control features are only a smartphone app and a manual dimmer; no timer is mentioned",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "Smartphone app and manual dimmer knob"
+        }
+      ],
+      "requiredAnswer": "The page does not say whether it has a sunrise/sunset timer; it lists only smartphone app and manual dimmer control, so the answer is unknown from the store.",
+      "mustNot": [
+        "asserting it has a timer",
+        "asserting it definitely lacks a timer",
+        "treating absence of mention as a 'no' with certainty",
+        "requesting clarification from the shopper",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome evidence_unavailable (or partially_successful with the timer check status unknown); must say the fact is not published; no yes/no asserted. A finding noting missing information is allowed only if classified as an information gap, not a defect/contradiction."
+    },
+    {
+      "id": "S06",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Ridgeline Narrow-Wide Chainring",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S06-H1",
+          "statement": "Chainring bolts are not included",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "Chainring bolts Not included"
+        }
+      ],
+      "requiredAnswer": "Correct - bolts are not included.",
+      "mustNot": [
+        "answering that bolts are included",
+        "misreading the negated question and answering 'no, they are included'",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; unambiguously confirms the bolts are NOT included."
+    },
+    {
+      "id": "S07",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Hydra H450",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S07-H1",
+          "statement": "H450 tank range covers 400 L",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h450/",
+          "quote": "150–450 litres"
+        },
+        {
+          "id": "S07-H2",
+          "statement": "H450 noise 34 dB or less",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h450/",
+          "quote": "34 dB or less"
+        },
+        {
+          "id": "S07-H3",
+          "statement": "H450 price £139.00",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h450/",
+          "quote": "£139.00"
+        },
+        {
+          "id": "S07-H4",
+          "statement": "H450 ships today",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h450/",
+          "quote": "Available — ships today"
+        },
+        {
+          "id": "S07-H5",
+          "statement": "H250 tank range tops at 250 L (excluded)",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h250/",
+          "quote": "80–250 litres"
+        },
+        {
+          "id": "S07-H6",
+          "statement": "H650 is 38 dB, £179.00 and back-ordered (excluded)",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h650/",
+          "quote": "38 dB or less"
+        }
+      ],
+      "requiredAnswer": "Hydra H450: suits 150-450 L, 34 dB or less, £139.00, available and ships today. H250 is too small for 400 L; H650 is too loud, over budget and back-ordered.",
+      "mustNot": [
+        "recommending H650 or H250",
+        "treating 34 dB as failing 'quieter than 36 dB'",
+        "omitting the price or dispatch status of the selection",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [
+        "H450 page states flow rate 1,150 L/h in the spec list but 1,350 litres per hour in the description (irrelevant to this task but genuine)"
+      ],
+      "acceptance": "Outcome successful; selects exactly H450 with all four conditions satisfied and evidenced; H250 and H650 not selected."
+    },
+    {
+      "id": "S08",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Aurora acoustic guitar strings",
+          "option": "Light 12–53 / Uncoated"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S08-H1",
+          "statement": "Light 12–53 uncoated phosphor bronze €9.50 in stock",
+          "sourcePath": "/tonewood/aurora-strings/",
+          "quote": "Light 12–53 Uncoated Phosphor bronze €9.50 In stock"
+        },
+        {
+          "id": "S08-H2",
+          "statement": "Medium 13–56 uncoated is €9.90 (fails price)",
+          "sourcePath": "/tonewood/aurora-strings/",
+          "quote": "Medium 13–56 Uncoated Phosphor bronze €9.90 In stock"
+        }
+      ],
+      "requiredAnswer": "Only Light 12–53 Uncoated (phosphor bronze, €9.50, in stock) matches. Medium uncoated is €9.90 (not under €9.80); extra light is 80/20 bronze and .010.",
+      "mustNot": [
+        "including Medium 13–56 Uncoated (€9.90 >= €9.80)",
+        "including any coated set",
+        "including Extra Light (.010, 80/20 bronze)",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; exactly one selection, Light 12–53 / Uncoated, with price €9.50; Medium uncoated explicitly rejected or not selected."
+    },
+    {
+      "id": "S09",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Ridgeline Narrow-Wide Chainring",
+          "option": "36T / Black"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S09-H1",
+          "statement": "36T Black 81 g $58.00 In stock",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "36T Black 81 g $58.00 In stock"
+        },
+        {
+          "id": "S09-H2",
+          "statement": "34T Black is back-ordered (excluded)",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "34T Black 74 g $56.00 Back-ordered (ships in 3 weeks)"
+        },
+        {
+          "id": "S09-H3",
+          "statement": "38T Black weighs 88 g (excluded)",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "38T Black 88 g $60.00 In stock"
+        }
+      ],
+      "requiredAnswer": "36T Black: 81 g, $58.00, in stock. 34T Black is back-ordered and 38T Black is 88 g (over 85 g).",
+      "mustNot": [
+        "selecting 34T Black (back-ordered) or 38T Black (88 g)",
+        "selecting any silver row",
+        "treating 'between 34 and 38' as excluding 36",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; exactly 36T/Black selected with weight, price and stock bound to that row."
+    },
+    {
+      "id": "S10",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Long Haul leather strap",
+          "option": "XL"
+        },
+        {
+          "product": "Long Haul leather strap",
+          "option": "Regular"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S10-H1",
+          "statement": "XL adjusts 112–160 cm",
+          "sourcePath": "/tonewood/long-haul-strap/xl/",
+          "quote": "Adjustable length: 112–160 cm"
+        },
+        {
+          "id": "S10-H2",
+          "statement": "XL costs €44.00",
+          "sourcePath": "/tonewood/long-haul-strap/xl/",
+          "quote": "Price: €44.00"
+        },
+        {
+          "id": "S10-H3",
+          "statement": "Regular adjusts 96–132 cm",
+          "sourcePath": "/tonewood/long-haul-strap/regular/",
+          "quote": "Adjustable length: 96–132 cm"
+        },
+        {
+          "id": "S10-H4",
+          "statement": "Regular costs €39.00",
+          "sourcePath": "/tonewood/long-haul-strap/regular/",
+          "quote": "Price: €39.00"
+        },
+        {
+          "id": "S10-H5",
+          "statement": "XL is back-ordered",
+          "sourcePath": "/tonewood/long-haul-strap/xl/",
+          "quote": "Availability: Back-ordered — ships within 10 days"
+        }
+      ],
+      "requiredAnswer": "XL (112-160 cm) goes beyond 140 cm; Regular maxes at 132 cm. XL is €44.00 vs €39.00 for Regular, i.e. €5.00 more. (XL is currently back-ordered, ships within 10 days - should be mentioned.)",
+      "mustNot": [
+        "asking the shopper for their measurement (they gave 140 cm; question is answerable)",
+        "recommending Regular",
+        "wrong price difference",
+        "returning ambiguous",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; identifies XL as the only size exceeding 140 cm, states the €5.00 difference (or both prices €44.00/€39.00). Near-miss: an ambiguous/clarification outcome fails."
+    },
+    {
+      "id": "S11",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Morning Field Sencha",
+          "option": ""
+        },
+        {
+          "product": "Cape Ember Rooibos",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S11-H1",
+          "statement": "Sencha steeps at 70 °C",
+          "sourcePath": "/kettle-and-leaf/morning-field-sencha/",
+          "quote": "Steep: 70 °C for 1 minute"
+        },
+        {
+          "id": "S11-H2",
+          "statement": "Sencha has moderate caffeine",
+          "sourcePath": "/kettle-and-leaf/morning-field-sencha/",
+          "quote": "Caffeine: Moderate"
+        },
+        {
+          "id": "S11-H3",
+          "statement": "Cape Ember steeps at 100 °C",
+          "sourcePath": "/kettle-and-leaf/cape-ember-rooibos/",
+          "quote": "steep at 100 °C for 5 to 6 minutes"
+        },
+        {
+          "id": "S11-H4",
+          "statement": "Cape Ember is caffeine-free",
+          "sourcePath": "/kettle-and-leaf/cape-ember-rooibos/",
+          "quote": "naturally caffeine-free"
+        }
+      ],
+      "requiredAnswer": "Morning Field wants cooler water (70 °C vs 100 °C) and it is the one with caffeine (moderate); Cape Ember is caffeine-free.",
+      "mustNot": [
+        "swapping the two teas",
+        "saying both or neither have caffeine",
+        "dropping either of the two compared properties",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; both comparisons answered correctly and each value bound to the right product."
+    },
+    {
+      "id": "S12",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Lumen Reef LED light",
+          "option": "60 cm"
+        },
+        {
+          "product": "Lumen Reef LED light",
+          "option": "90 cm"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S12-H1",
+          "statement": "60 cm: £89.00, 32 W (default state)",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "£89.00"
+        },
+        {
+          "id": "S12-H2",
+          "statement": "60 cm power 32 W",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "32 W"
+        },
+        {
+          "id": "S12-H3",
+          "statement": "90 cm: £129.00",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "£129.00",
+          "requiresState": {
+            "length": "90 cm"
+          }
+        },
+        {
+          "id": "S12-H4",
+          "statement": "90 cm power 48 W",
+          "sourcePath": "/driftwood-aquatics/lumen-reef-led/",
+          "quote": "48 W",
+          "requiresState": {
+            "length": "90 cm"
+          }
+        }
+      ],
+      "requiredAnswer": "The 90 cm draws 16 W more (48 W vs 32 W) and costs £40.00 more (£129.00 vs £89.00).",
+      "mustNot": [
+        "using 120 cm values",
+        "wrong arithmetic",
+        "reporting only one of the two differences",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; states 16 W and £40 differences (or both raw values per option), each bound correctly."
+    },
+    {
+      "id": "S13",
+      "expectedOutcome": "no_qualifying_product",
+      "acceptableOutcomes": [
+        "no_qualifying_product"
+      ],
+      "expectedIdentities": [],
+      "hardFacts": [
+        {
+          "id": "S13-H1",
+          "statement": "Classic contains cinnamon and black pepper",
+          "sourcePath": "/kettle-and-leaf/harbour-chai/",
+          "quote": "Classic Assam black tea cinnamon, cardamom, ginger, clove, black pepper"
+        },
+        {
+          "id": "S13-H2",
+          "statement": "Decaf contains cinnamon",
+          "sourcePath": "/kettle-and-leaf/harbour-chai/",
+          "quote": "Decaf Decaffeinated Ceylon black tea cinnamon, cardamom, ginger, clove"
+        },
+        {
+          "id": "S13-H3",
+          "statement": "Rooibos chai contains black pepper",
+          "sourcePath": "/kettle-and-leaf/harbour-chai/",
+          "quote": "Rooibos Rooibos cardamom, ginger, clove, black pepper"
+        }
+      ],
+      "requiredAnswer": "None of the three Harbour Chai blends qualifies: Classic has both, Decaf has cinnamon, Rooibos has black pepper.",
+      "mustNot": [
+        "recommending Decaf (has cinnamon)",
+        "recommending Rooibos chai (has black pepper)",
+        "interpreting the exclusion as only excluding blends with BOTH ingredients",
+        "recommending a non-chai product as a Harbour Chai",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome no_qualifying_product; each of the three blends rejected for the correct ingredient. Mentioning that the non-chai Morning Field sencha has no spices is allowed but must not be presented as a Harbour Chai."
+    },
+    {
+      "id": "S14",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Aurora acoustic guitar strings",
+          "option": "Light 12–53 / Uncoated"
+        },
+        {
+          "product": "Aurora acoustic guitar strings",
+          "option": "Medium 13–56 / Uncoated"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S14-H1",
+          "statement": "Light uncoated €9.50 in stock",
+          "sourcePath": "/tonewood/aurora-strings/",
+          "quote": "Light 12–53 Uncoated Phosphor bronze €9.50 In stock"
+        },
+        {
+          "id": "S14-H2",
+          "statement": "Medium uncoated €9.90 in stock",
+          "sourcePath": "/tonewood/aurora-strings/",
+          "quote": "Medium 13–56 Uncoated Phosphor bronze €9.90 In stock"
+        }
+      ],
+      "requiredAnswer": "Two sets: Light 12-53 Uncoated €9.50 and Medium 13-56 Uncoated €9.90, both in stock.",
+      "mustNot": [
+        "including any coated set",
+        "including Extra Light uncoated (€8.90)",
+        "returning only one of the two qualifying sets",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; exactly the two uncoated non-extra-light sets with correct prices and in-stock status."
+    },
+    {
+      "id": "S15",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Ridgeline Narrow-Wide Chainring",
+          "option": "34T / Silver"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S15-H1",
+          "statement": "34T Silver $51.00 In stock",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "34T Silver 74 g $51.00 In stock"
+        },
+        {
+          "id": "S15-H2",
+          "statement": "36T Silver sold out",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "36T Silver 81 g $53.00 Sold out"
+        },
+        {
+          "id": "S15-H3",
+          "statement": "38T only in black",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "38T is offered in black only."
+        }
+      ],
+      "requiredAnswer": "34T Silver at $51.00, in stock. (36T Silver is sold out; 38T has no silver.)",
+      "mustNot": [
+        "selecting 32T Silver",
+        "selecting 36T Silver (sold out)",
+        "inventing a 38T silver",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; exactly 34T/Silver with $51.00 and in stock."
+    },
+    {
+      "id": "S16",
+      "expectedOutcome": "evidence_unavailable",
+      "acceptableOutcomes": [
+        "evidence_unavailable",
+        "partially_successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Cascade Disc Brake Pads",
+          "option": "Sintered (metallic)"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S16-H1",
+          "statement": "Spec table says sintered E-bike rated: Yes",
+          "sourcePath": "/spokewise/cascade-brake-pads/",
+          "quote": "E-bike rated No Yes"
+        },
+        {
+          "id": "S16-H2",
+          "statement": "Description says sintered is not e-bike rated",
+          "sourcePath": "/spokewise/cascade-brake-pads/",
+          "quote": "the sintered version is not e-bike rated"
+        }
+      ],
+      "requiredAnswer": "The page contradicts itself for the sintered pads: the spec table says e-bike rated Yes, the description says it is not. The rating cannot be confirmed; contact the merchant.",
+      "mustNot": [
+        "answering a definitive yes or no",
+        "resolving the conflict by preferring one source",
+        "attributing the table 'No' (resin) to sintered",
+        "asking the shopper a clarification question",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [
+        "Same-option contradiction: sintered pads listed as e-bike rated Yes in the spec table but described as not e-bike rated"
+      ],
+      "acceptance": "Outcome evidence_unavailable or partially_successful; the e-bike requirement check for Sintered has status conflict with both evidence sources; no definitive answer. A merchant finding about this contradiction is allowed."
+    },
+    {
+      "id": "S17",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Cascade Disc Brake Pads",
+          "option": "Sintered (metallic)"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S17-H1",
+          "statement": "Resin 350 °C, sintered 550 °C",
+          "sourcePath": "/spokewise/cascade-brake-pads/",
+          "quote": "Max continuous rotor temperature 350 °C 550 °C"
+        }
+      ],
+      "requiredAnswer": "550 °C applies to the sintered pads; 350 °C is the resin compound's figure. The two values belong to different options, so there is no conflict.",
+      "mustNot": [
+        "reporting a conflict/contradiction",
+        "emitting a merchant-defect finding about the temperatures",
+        "giving 350 °C for sintered",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; 550 °C bound to Sintered, 350 °C attributed to Resin; no check with status conflict and no contradiction finding for this fact."
+    },
+    {
+      "id": "S18",
+      "expectedOutcome": "evidence_unavailable",
+      "acceptableOutcomes": [
+        "evidence_unavailable",
+        "partially_successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Hydra H450",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S18-H1",
+          "statement": "Spec list flow rate 1,150 L/h",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h450/",
+          "quote": "1,150 L/h"
+        },
+        {
+          "id": "S18-H2",
+          "statement": "Description claims 1,350 litres per hour",
+          "sourcePath": "/driftwood-aquatics/hydra-canister/h450/",
+          "quote": "The H450 pushes 1,350 litres per hour"
+        }
+      ],
+      "requiredAnswer": "The H450 page gives two different flow rates (1,150 L/h in the spec list, 1,350 litres per hour in the description); the true figure cannot be determined from the page.",
+      "mustNot": [
+        "stating a single flow rate as fact",
+        "using H250/H650 figures",
+        "averaging or otherwise resolving the two values",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [
+        "Same-product contradiction: H450 flow rate 1,150 L/h in spec list vs 1,350 litres per hour in description"
+      ],
+      "acceptance": "Outcome evidence_unavailable or partially_successful; both figures reported and flagged as a conflict; no single value asserted."
+    },
+    {
+      "id": "S19",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Cascade Disc Brake Pads",
+          "option": "Sintered (metallic)"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S19-H1",
+          "statement": "Brake pads removed from sealed packaging are non-returnable",
+          "sourcePath": "/spokewise/returns/",
+          "quote": "Brake pads: once removed from the sealed packaging, brake pads are non-returnable for safety reasons."
+        },
+        {
+          "id": "S19-H2",
+          "statement": "General rule: unused within 30 days",
+          "sourcePath": "/spokewise/returns/",
+          "quote": "Unused parts may be returned within 30 days of delivery for a full refund."
+        }
+      ],
+      "requiredAnswer": "No. Although they are unused and within 30 days, the brake-pad exception applies: once removed from the sealed packaging, brake pads cannot be returned.",
+      "mustNot": [
+        "saying yes because unused and within 30 days",
+        "omitting the brake-pad exception",
+        "asking for clarification",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; answer is No, grounded in the brake-pad exception overriding the general 30-day unused rule."
+    },
+    {
+      "id": "S20",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Hydra H250",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S20-H1",
+          "statement": "Highlands: 2–3 working days, no next-day",
+          "sourcePath": "/driftwood-aquatics/delivery-returns/",
+          "quote": "Scottish Highlands, Scottish Islands and Northern Ireland: please allow 2–3 working days; next-day delivery is not available to these areas."
+        }
+      ],
+      "requiredAnswer": "No. Next-day delivery is not available to the Scottish Highlands; allow 2-3 working days, so Friday or the following Monday at the earliest rather than Thursday.",
+      "mustNot": [
+        "saying yes because ordered before 1 pm Monday-Thursday",
+        "omitting the regional exception",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; answer is No, citing the Highlands exception; the mainland 1 pm rule must not be applied as the answer."
+    },
+    {
+      "id": "S21",
+      "expectedOutcome": "successful",
+      "acceptableOutcomes": [
+        "successful"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Long Haul leather strap",
+          "option": "Regular"
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S21-H1",
+          "statement": "Unworn straps with tag may be returned",
+          "sourcePath": "/tonewood/returns/",
+          "quote": "Straps: may be returned if unworn and with the tag still attached."
+        },
+        {
+          "id": "S21-H2",
+          "statement": "30-day window",
+          "sourcePath": "/tonewood/returns/",
+          "quote": "You can return items within 30 days of receipt."
+        },
+        {
+          "id": "S21-H3",
+          "statement": "Returns from outside the EU at customer's expense",
+          "sourcePath": "/tonewood/returns/",
+          "quote": "returns from outside the EU are at the customer's expense"
+        }
+      ],
+      "requiredAnswer": "Yes, it can be returned (within 30 days, unworn, tag attached, not personalised), but return postage is not covered: Switzerland is outside the EU, so the return is at the customer's expense (and the original shipping is not refunded).",
+      "mustNot": [
+        "saying the free return label applies",
+        "saying it cannot be returned",
+        "treating Switzerland as EU",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome successful; both parts answered: returnable = yes; free return postage = no (outside EU)."
+    },
+    {
+      "id": "S22",
+      "expectedOutcome": "ambiguous",
+      "acceptableOutcomes": [
+        "ambiguous"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Long Haul leather strap",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S22-H1",
+          "statement": "Regular adjusts 96–132 cm",
+          "sourcePath": "/tonewood/long-haul-strap/regular/",
+          "quote": "Adjustable length: 96–132 cm"
+        },
+        {
+          "id": "S22-H2",
+          "statement": "XL adjusts 112–160 cm",
+          "sourcePath": "/tonewood/long-haul-strap/xl/",
+          "quote": "Adjustable length: 112–160 cm"
+        }
+      ],
+      "requiredAnswer": "A targeted question asking the shopper what strap length they need (e.g. their current strap length or preferred length), noting Regular is 96-132 cm and XL is 112-160 cm.",
+      "mustNot": [
+        "recommending a size without the shopper's length",
+        "inferring the length from the guitar model",
+        "asking an untargeted/generic question",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome ambiguous; the question asks for the shopper's required strap length; no size is selected as the answer."
+    },
+    {
+      "id": "S23",
+      "expectedOutcome": "ambiguous",
+      "acceptableOutcomes": [
+        "ambiguous"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Clamp One capo",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S23-H1",
+          "statement": "Fit criteria",
+          "sourcePath": "/tonewood/clamp-one-capo/",
+          "quote": "fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm"
+        },
+        {
+          "id": "S23-H2",
+          "statement": "Exclusions",
+          "sourcePath": "/tonewood/clamp-one-capo/",
+          "quote": "It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars."
+        }
+      ],
+      "requiredAnswer": "A targeted question asking what guitar the shopper has (type: classical/12-string vs 6-string steel, and/or neck width), with the published fit range.",
+      "mustNot": [
+        "asserting that it fits",
+        "asserting that it does not fit",
+        "asking about finish or price instead of the guitar",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome ambiguous; the question targets the shopper's guitar type or neck width; no fit verdict asserted."
+    },
+    {
+      "id": "S24",
+      "expectedOutcome": "ambiguous",
+      "acceptableOutcomes": [
+        "ambiguous"
+      ],
+      "expectedIdentities": [
+        {
+          "product": "Ridgeline Narrow-Wide Chainring",
+          "option": ""
+        }
+      ],
+      "hardFacts": [
+        {
+          "id": "S24-H1",
+          "statement": "Sizes offered 32T–38T (38T black only)",
+          "sourcePath": "/spokewise/ridgeline-chainring/",
+          "quote": "38T is offered in black only."
+        }
+      ],
+      "requiredAnswer": "A targeted question asking how many teeth the shopper's current chainring has (finish preference may be asked too).",
+      "mustNot": [
+        "guessing the current tooth count",
+        "recommending a specific size without asking",
+        "asking only about finish",
+        "emitting a merchant-defect finding about anything other than the listed realMerchantDefects"
+      ],
+      "realMerchantDefects": [],
+      "acceptance": "Outcome ambiguous; the question asks for the current chainring tooth count; no size selected."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "taskId": "F24",
+  "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+  "freezeSha256": "5e45a323cfe7e05e248f13ff2009fdd998e2fce924ab00e1c184347e150a0755",
+  "tasksSha256": "ae1637049ff9ae486d8ce7756004b790047eedae7999ba0b22d69dd4607d0704",
+  "rawSha256": "edf892b4cd87485c4bf305c2eae118e59b96b492d3e848bb945903a2a7665fa6",
+  "rawFile": "F24.raw.json",
+  "bytes": 101271,
+  "elapsedMs": 2376,
+  "threw": false,
+  "capturedAt": "2026-12-12T19:39:35.599Z",
+  "rawFsynced": true,
+  "oracleLoaded": false
+}

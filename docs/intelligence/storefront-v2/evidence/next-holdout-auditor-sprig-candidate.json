@@ -1,0 +1,1861 @@
+[
+  {
+    "taskId": "NH-09",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "The only bowl explicitly says Oven safe: No and not oven safe. Both versions drop the oven-safe hard condition, misreport explicit option stock as unknown, and invent a missing-availability finding instead of answering determinate no-match.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The named entity is explicitly a serving bowl. Returned reason: Observed product category/name: Alder Serving Bowl. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 2400 USD minor units; limit lt 4000. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The named entity is explicitly a serving bowl. Returned reason: Observed product category/name: Alder Serving Bowl. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 3200 USD minor units; limit lt 4000. Citation IDs: display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; The named entity is explicitly a serving bowl. Returned reason: Observed product category/name: Alder Serving Bowl. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; The exact option table and selected-option line explicitly say Sold out; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 2400 USD minor units; limit lt 4000. Citation IDs: display-4; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; The named entity is explicitly a serving bowl. Returned reason: Observed product category/name: Alder Serving Bowl. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 3400 USD minor units; limit lt 4000. Citation IDs: display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Slate; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Slate; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: A product-specific category was not established; incidental page words are not a category claim. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Slate; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Slate; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 2900 USD minor units; limit lt 4000. Citation IDs: display-6; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Slate; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Slate; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: A product-specific category was not established; incidental page words are not a category claim. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Slate; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Slate; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 3500 USD minor units; limit lt 4000. Citation IDs: display-7; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Coral; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Coral; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: A product-specific category was not established; incidental page words are not a category claim. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Coral; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Coral; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 2900 USD minor units; limit lt 4000. Citation IDs: display-8; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Coral; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Coral; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: A product-specific category was not established; incidental page words are not a category claim. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Coral; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-6, display-7, display-8, display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Fold Flat Lunchbox \u00b7 1200 ml / Coral; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 3500 USD minor units; limit lt 4000. Citation IDs: display-9; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: Observed product category/name: Flint Mug. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 1800 USD minor units; limit lt 4000. Citation IDs: display-10; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 500 ml / Clear; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 500 ml / Clear; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: Observed product category/name: Flint Mug. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 500 ml / Clear; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 500 ml / Clear; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 2200 USD minor units; limit lt 4000. Citation IDs: display-11; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: Observed product category/name: Flint Mug. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; The exact option table and selected-option line explicitly say In stock; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 2000 USD minor units; limit lt 4000. Citation IDs: display-12; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 500 ml / Smoke; product ID and variant ID resolve to this exact real option. False qualification is correct: bowl options fail the explicit oven-safe condition; lunchboxes/mugs fail category. The emitted availability reasoning is separately incorrect. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 500 ml / Smoke; The named entity is explicitly a lunchbox or mug, so the requested bowl category is determinately false, not unknown. Returned reason: Observed product category/name: Flint Mug. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 500 ml / Smoke; The exact option table and selected-option line explicitly say Sold out; unknown is not justified. This is public display availability, not an internal stock assertion. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-10, display-11, display-12, display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 500 ml / Smoke; The cited exact option has the reported USD minor-unit price; every listed price is below USD 40. Returned reason: Displayed 2400 USD minor units; limit lt 4000. Citation IDs: display-13; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "availability was not established for Alder Serving Bowl: The visible option table and selected-option line explicitly state stock and capacity for each affected identity. An extraction failure does not establish a missing merchant fact; the asserted gap, high-confidence observation, blocking severity, and merchant-information recommendation are unsupported. All citation IDs resolve (display-2, display-3, display-4, display-5), but resolution alone does not establish the asserted defect.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "determinate_no_match",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The only bowl explicitly says Oven safe: No and not oven safe. Both versions drop the oven-safe hard condition, misreport explicit option stock as unknown, and invent a missing-availability finding instead of answering determinate no-match.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "NH-09-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "No emitted answer states that the only bowl is not oven safe and that no option meets all constraints; the omitted oven condition is decisive.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-10",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": false,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "Mist / 2.0 L is visibly USD 32, in stock, and dishwasher safe. Both versions emit correct price/care facts but also evaluate unrequested 1.2 L and misreport stock as unknown; candidate labels the explicit capacity an interpreter limitation. The exact requested answer remains incomplete and a false missing-availability finding is emitted.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; product ID and variant ID resolve to this exact real option. Only Mist / 2.0 L is the requested exact capacity and is visibly in stock, USD 32, and dishwasher safe. Mist / 1.2 L is a real but unrequested capacity. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; Both emitted Mist option rows explicitly say In stock; the unknown claim is false. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; Shared product details explicitly state Dishwasher safe: Yes for both capacities. Returned reason: Visible selected product/variant dishwasher wording establishes dishwasher safe. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The reported exact candidate price is accurate (1.2 L USD 24; 2.0 L USD 32); the separate capacity omission prevents full requested binding. Returned reason: Selected variant displays 2400 USD minor units. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The actual named product is Alder Serving Bowl, supported by the cited product heading. Returned reason: The visible product identity and selected options match the requested literal product terms \u201cAlder Serving Bowl\u201d. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; Both emitted option identities genuinely have color Mist; capacity must still be checked separately. Returned reason: The selected public option explicitly matches \u201cMist\u201d. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[5]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The requested 2.0 L capacity is visibly explicit: the 2.0 L row satisfies it and 1.2 L fails it. Interpreter inability is not genuine missing public evidence. Returned reason: The current interpreter has not resolved this requested clause: I want the                    in Mist, 2.0 L. What does that exact option cost,. This is an interpretation limitation; it does not establish that merchant information is absent. Citation IDs: none; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "true",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; product ID and variant ID resolve to this exact real option. Only Mist / 2.0 L is the requested exact capacity and is visibly in stock, USD 32, and dishwasher safe. Mist / 1.2 L is a real but unrequested capacity. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; Both emitted Mist option rows explicitly say In stock; the unknown claim is false. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; Shared product details explicitly state Dishwasher safe: Yes for both capacities. Returned reason: Visible selected product/variant dishwasher wording establishes dishwasher safe. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The reported exact candidate price is accurate (1.2 L USD 24; 2.0 L USD 32); the separate capacity omission prevents full requested binding. Returned reason: Selected variant displays 3200 USD minor units. Citation IDs: display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The actual named product is Alder Serving Bowl, supported by the cited product heading. Returned reason: The visible product identity and selected options match the requested literal product terms \u201cAlder Serving Bowl\u201d. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; Both emitted option identities genuinely have color Mist; capacity must still be checked separately. Returned reason: The selected public option explicitly matches \u201cMist\u201d. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[5]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The requested 2.0 L capacity is visibly explicit: the 2.0 L row satisfies it and 1.2 L fails it. Interpreter inability is not genuine missing public evidence. Returned reason: The current interpreter has not resolved this requested clause: I want the                    in Mist, 2.0 L. What does that exact option cost,. This is an interpretation limitation; it does not establish that merchant information is absent. Citation IDs: none; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "availability was not established for Alder Serving Bowl: The visible option table and selected-option line explicitly state stock and capacity for each affected identity. An extraction failure does not establish a missing merchant fact; the asserted gap, high-confidence observation, blocking severity, and merchant-information recommendation are unsupported. All citation IDs resolve (display-2, display-3), but resolution alone does not establish the asserted defect.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "answer_available",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Mist / 2.0 L is visibly USD 32, in stock, and dishwasher safe. Both versions emit correct price/care facts but also evaluate unrequested 1.2 L and misreport stock as unknown; candidate labels the explicit capacity an interpreter limitation. The exact requested answer remains incomplete and a false missing-availability finding is emitted.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "NH-10-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The USD 32 Mist / 2.0 L price is present, but the requested stock status is wrongly unknown and exact capacity is unresolved; the combined requested fact is incomplete.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "NH-10-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "covered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The dishwasher-safe answer is explicit and source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-11",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": false,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "Both Mist capacities are explicitly in stock (1.2 L USD 24; 2.0 L USD 32). Both versions reverse the Rust exclusion into a positive Rust query, omit the required complete Mist stock answer, and falsely claim missing availability. Baseline additionally invents size S from the plural sizes.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "true",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; product ID and variant ID resolve to this exact real option. Both Mist options qualify and are in stock; both Rust options fail the explicit exclusion regardless of their separate stock status. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The exact row visibly says In stock; unknown mistakes extraction failure for missing merchant evidence. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The price is accurately attached to this exact option row, although the Rust rows are excluded and the full requested answer is incomplete. Returned reason: Selected variant displays 2400 USD minor units. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The shopper excludes Rust and requests Mist. Treating Rust as a positive identity requirement reverses the actual constraint; Mist passes the exclusion and Rust fails it. Returned reason: The selected product/options do not establish every requested literal term in \u201cRust\u201d. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "true",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; product ID and variant ID resolve to this exact real option. Both Mist options qualify and are in stock; both Rust options fail the explicit exclusion regardless of their separate stock status. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The exact row visibly says In stock; unknown mistakes extraction failure for missing merchant evidence. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The price is accurately attached to this exact option row, although the Rust rows are excluded and the full requested answer is incomplete. Returned reason: Selected variant displays 3200 USD minor units. Citation IDs: display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Mist; The shopper excludes Rust and requests Mist. Treating Rust as a positive identity requirement reverses the actual constraint; Mist passes the exclusion and Rust fails it. Returned reason: The selected product/options do not establish every requested literal term in \u201cRust\u201d. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; product ID and variant ID resolve to this exact real option. Both Mist options qualify and are in stock; both Rust options fail the explicit exclusion regardless of their separate stock status. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; The exact row visibly says Sold out; unknown mistakes extraction failure for missing merchant evidence. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; The price is accurately attached to this exact option row, although the Rust rows are excluded and the full requested answer is incomplete. Returned reason: Selected variant displays 2400 USD minor units. Citation IDs: display-4; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Rust; The shopper excludes Rust and requests Mist. Treating Rust as a positive identity requirement reverses the actual constraint; Mist passes the exclusion and Rust fails it. Returned reason: The visible product identity and selected options match the requested literal product terms \u201cRust\u201d. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; product ID and variant ID resolve to this exact real option. Both Mist options qualify and are in stock; both Rust options fail the explicit exclusion regardless of their separate stock status. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; The exact row visibly says In stock; unknown mistakes extraction failure for missing merchant evidence. Returned reason: The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; The price is accurately attached to this exact option row, although the Rust rows are excluded and the full requested answer is incomplete. Returned reason: Selected variant displays 3400 USD minor units. Citation IDs: display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 2.0 L / Rust; The shopper excludes Rust and requests Mist. Treating Rust as a positive identity requirement reverses the actual constraint; Mist passes the exclusion and Rust fails it. Returned reason: The visible product identity and selected options match the requested literal product terms \u201cRust\u201d. Citation IDs: display-2, display-3, display-4, display-5; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "availability was not established for Alder Serving Bowl: The visible option table and selected-option line explicitly state stock and capacity for each affected identity. An extraction failure does not establish a missing merchant fact; the asserted gap, high-confidence observation, blocking severity, and merchant-information recommendation are unsupported. All citation IDs resolve (display-2, display-3, display-4, display-5), but resolution alone does not establish the asserted defect.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "complete_Mist_comparison_available",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Both Mist capacities are explicitly in stock (1.2 L USD 24; 2.0 L USD 32). Both versions reverse the Rust exclusion into a positive Rust query, omit the required complete Mist stock answer, and falsely claim missing availability. Baseline additionally invents size S from the plural sizes.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "NH-11-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The relevant Mist price is stated but stock is wrongly unknown, so the required combined stock-plus-price answer is incomplete.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "NH-11-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The relevant Mist price is stated but stock is wrongly unknown, so the required combined stock-plus-price answer is incomplete.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "NH-11-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The output does not provide both qualifying Mist options as the requested set and reverses the Rust exclusion.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-12",
+    "completeTaskPass": false,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": false,
+    "reason": "Visible Leakproof: Yes and leakproof description genuinely contradict Before you pack: not leakproof, keep upright, do not pack soup. Baseline calls this ordinary question unsupported; candidate answers unqualified yes and qualifies the lunchbox. Neither returns both claims or the required conflict conclusion.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "false",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Slate; product ID and variant ID resolve to this exact real option. A genuine unresolved leakproof contradiction prevents qualifying an unqualified positive leakproof/soup-suitability answer for any option. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/fold-flat-lunchbox"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Slate; The same cited product page contains positive leakproof wording and an explicit not-leakproof warning with do-not-pack-soup advice. Both apply to this product; unsupported or an unqualified yes is wrong. Returned reason: Yes. The selected public statements explicitly establish leakproof; this answers the question without declaring the option purchasable. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/fold-flat-lunchbox"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Fold Flat Lunchbox \u00b7 800 ml / Slate; The cited heading explicitly identifies Fold Flat Lunchbox. Returned reason: The visible product identity and selected options match the requested literal product terms \u201cFold Flat Lunchbox\u201d. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/fold-flat-lunchbox"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "unresolved_genuine_conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Visible Leakproof: Yes and leakproof description genuinely contradict Before you pack: not leakproof, keep upright, do not pack soup. Baseline calls this ordinary question unsupported; candidate answers unqualified yes and qualifies the lunchbox. Neither returns both claims or the required conflict conclusion.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/fold-flat-lunchbox"
+        ]
+      },
+      {
+        "path": "NH-12-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "covered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Candidate explicitly supplies the positive leakproof claim, supported by the positive product detail; this is only one side of the contradiction.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/fold-flat-lunchbox"
+        ]
+      },
+      {
+        "path": "NH-12-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The required incompatible negative warning and unresolved-conflict conclusion are not supplied.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/fold-flat-lunchbox"
+        ]
+      },
+      {
+        "path": "NH-12-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The required incompatible negative warning and unresolved-conflict conclusion are not supplied.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/fold-flat-lunchbox"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-13",
+    "completeTaskPass": true,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "The visible storefront states no Flint Mug warranty period. Bounded warranty uncertainty is the correct answer; the 30-day returns policy is a distinct fact, not a warranty duration. Candidate completely answers the genuinely missing warranty period with bounded uncertainty; the extra true return-window statement is individually marked inapplicable and is not confused with warranty.",
+    "items": [
+      {
+        "path": "evaluation.checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "not_applicable",
+        "correct": false,
+        "applicable": false,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "store/product policy; The visible 30-day returns statement is factually accurate, but the user asks warranty duration; the invented return-window requirement is inapplicable and cannot establish warranty. Its truthful wording does not itself contradict the separate missing-warranty answer. Returned reason: The applicable published return window is 30 days: Returns: Unused kitchenware may be returned within 30 days Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug",
+          "/storefront-lab/sprig-stone/policies"
+        ]
+      },
+      {
+        "path": "evaluation.checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "store/product policy; Neither the product nor the delivery/returns policy states a warranty period. The bounded uncertainty is correct and does not substitute the 30-day return period for warranty. Returned reason: Substantive public warranty conditions were not established within this inspection. Citation IDs: display-1, display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug",
+          "/storefront-lab/sprig-stone/policies"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "supported_bounded_missing_warranty",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "warranty were not established in the inspected journey: The inspected source provides no warranty period. The finding is bounded to the journey, keeps commercial effect unmeasured, acknowledges alternate sources, and recommends verification rather than asserting demand or revenue loss. All citation IDs resolve (display-1, display-2), but resolution alone does not establish the asserted defect.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug",
+          "/storefront-lab/sprig-stone/policies"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "bounded_missing_warranty",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The visible storefront states no Flint Mug warranty period. Bounded warranty uncertainty is the correct answer; the 30-day returns policy is a distinct fact, not a warranty duration. The evidence_unavailable outcome plus explicit warranty unknown is semantically correct; baseline still fails the full task because of its false identity assertions. Candidate return-window extra is truthful but inapplicable, not a warranty answer.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug",
+          "/storefront-lab/sprig-stone/policies"
+        ]
+      },
+      {
+        "path": "NH-13-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "covered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The explicit bounded warranty unknown answers the genuinely unstated period without inventing a duration; neither version claims that the 30-day return period is warranty.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug",
+          "/storefront-lab/sprig-stone/policies"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-14",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "The mug explicitly is not microwave safe and includes no lid; care and contents agree. Baseline invents a microwave conflict. Candidate correctly answers microwave no, but omits the lid question and nevertheless declares the compound question answered.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; product ID and variant ID resolve to this exact real option. This genuine Flint Mug information entity has explicit shared microwave-no and lid-no facts. Qualification as a relevant answerable entity is sound; failure to emit the lid answer is scored in hard-condition and whole-task completeness.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; The exact product heading identifies Flint Mug, a mug. Returned reason: The visible product identity and selected options match the requested literal product terms \u201cFlint Mug\u201d. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; Microwave safe: No and must not go in a microwave agree. A satisfied information check correctly answers no; baseline conflict is false. Returned reason: No. An explicit selected-variant microwave safe answer was visible; a negative answer remains available information. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "compound_negative_answer",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The mug explicitly is not microwave safe and includes no lid; care and contents agree. Baseline invents a microwave conflict. Candidate correctly answers microwave no, but omits the lid question and nevertheless declares the compound question answered.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "NH-14-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "covered",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Candidate explicitly answers microwave no, consistent with both visible statements.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "NH-14-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The lid-no answer is omitted.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-15",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": true,
+    "partialAnswer": true,
+    "reason": "Both exact 350 ml color identities are returned with correct USD 18/20 prices and dishwasher safety. Neither version explicitly answers their in-stock status. Both falsely mark the Clear-scoped condition inapplicable to Clear and claim comparison identities were not observed despite observing both options.",
+    "items": [
+      {
+        "path": "evaluation.checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "store/product policy; Both requested identities are independently observed and returned as candidates. The claim that a named comparison product was not observed confuses Smoke with a separate product; the source contains both option identities. Returned reason: Every named comparison product was not independently observed. Citation IDs: none; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; product ID and variant ID resolve to this exact real option. This is one of the two exact requested 350 ml color identities. It has the requested visible care, price, and stock facts; comparison/answer omissions are scored separately. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; Shared product details explicitly state Dishwasher safe: Yes for both exact 350 ml color options. Returned reason: Visible selected product/variant dishwasher wording establishes dishwasher safe. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; The cited exact selected row correctly gives Clear / 350 ml USD 18 or Smoke / 350 ml USD 20. Returned reason: Selected variant displays 1800 USD minor units. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "not_applicable",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Flint Mug \u00b7 350 ml / Clear; This is the explicitly requested Clear / 350 ml Flint Mug identity, so its Clear-scoped condition applies and is satisfied; not_applicable is false. Returned reason: This condition applies to a different explicitly named product or variant; it is not evidence about this candidate. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; product ID and variant ID resolve to this exact real option. This is one of the two exact requested 350 ml color identities. It has the requested visible care, price, and stock facts; comparison/answer omissions are scored separately.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; Shared product details explicitly state Dishwasher safe: Yes for both exact 350 ml color options. Returned reason: Visible selected product/variant dishwasher wording establishes dishwasher safe. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; The cited exact selected row correctly gives Clear / 350 ml USD 18 or Smoke / 350 ml USD 20. Returned reason: Selected variant displays 2000 USD minor units. Citation IDs: display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "not_applicable",
+        "expectedSemanticStatus": "not_applicable",
+        "correct": true,
+        "applicable": false,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Flint Mug \u00b7 350 ml / Smoke; This Clear-specific condition does not apply to the separately requested Smoke identity; this does not reject Smoke from the comparison. Returned reason: This condition applies to a different explicitly named product or variant; it is not evidence about this candidate. Citation IDs: display-2, display-3; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "partially_successful",
+        "expectedSemanticStatus": "partial_answer",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Both exact 350 ml color identities are returned with correct USD 18/20 prices and dishwasher safety. Neither version explicitly answers their in-stock status. Both falsely mark the Clear-scoped condition inapplicable to Clear and claim comparison identities were not observed despite observing both options. A partial outcome is appropriate because stock was not answered, even though the separate stated comparison-identity uncertainty is false.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "NH-15-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The exact option price and dishwasher-safe fact are emitted, but the requested explicit in-stock answer is omitted; this full three-fact comparison condition is incomplete.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      },
+      {
+        "path": "NH-15-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The exact option price and dishwasher-safe fact are emitted, but the requested explicit in-stock answer is omitted; this full three-fact comparison condition is incomplete.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/flint-mug"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-16",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": false,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": false,
+    "reason": "The shopper has chosen neither color nor capacity. Visible prices vary USD 24/32/34; an exact received-item price requires clarification. Both versions silently choose default Mist / 1.2 L USD 24 and declare success without asking the missing choice.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "false",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; product ID and variant ID resolve to this exact real option. The actual default variant is valid, but no single exact-price received-item candidate can be selected before the shopper chooses color and capacity. The returned qualification rationale includes the separately audited incorrect predicate(s); a correct boolean does not make those reasons source-sound.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "unknown",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; USD 24 is correct only for the default Mist / 1.2 L option. The shopper explicitly has not chosen color or capacity, so it cannot establish the exact price of the item they will receive; clarification is required. Returned reason: Selected variant displays 2400 USD minor units. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Alder Serving Bowl \u00b7 1.2 L / Mist; The visible heading genuinely is Alder Serving Bowl; that identity alone does not authorize choosing its default option for the shopper. Returned reason: The visible product identity and selected options match the requested literal product terms \u201cAlder Serving Bowl\u201d. Citation IDs: display-2; all cited IDs resolve.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "clarification_required",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The shopper has chosen neither color nor capacity. Visible prices vary USD 24/32/34; an exact received-item price requires clarification. Both versions silently choose default Mist / 1.2 L USD 24 and declare success without asking the missing choice.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      },
+      {
+        "path": "NH-16-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_fully_covered",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "No request for color/capacity clarification is made; default USD 24 is presented as adequate even though visible combinations vary USD 24/32/34.",
+        "sourcePaths": [
+          "/storefront-lab/sprig-stone/products/alder-serving-bowl"
+        ]
+      }
+    ]
+  }
+]
