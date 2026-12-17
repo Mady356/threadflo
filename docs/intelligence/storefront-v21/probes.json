@@ -1,0 +1,2475 @@
+{
+  "run": {
+    "modelSha": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "runner": "017530b9ef72e587efbf0ffae51d88c579712e0ccb0ebfb5ae828382d8a908ce",
+    "providerSpendUSD": 0,
+    "computeCost": null,
+    "tasks": [
+      [
+        "P1",
+        "b9459529583c20a24e3cefe732078c550fd80759c81117708389025f16d4beb9"
+      ],
+      [
+        "P2",
+        "ed20234e050cf7ad6eb2abadae840398ad9780cfccfda37ec3b2af3f20b16962"
+      ],
+      [
+        "P3",
+        "ca4c81dee47ea94a1b82d3d38c63ef9e2ea5df84c8436d47e7e79a2b015624ad"
+      ],
+      [
+        "P4",
+        "183c6af8c46e24158da4d1b2823866a0d88a516d8ad2dd4be066b4fc16e8e7ed"
+      ],
+      [
+        "P5",
+        "548b06d2a0edffc9185bf0083528ea674c4048f3035d28f790f206750776cf81"
+      ],
+      [
+        "P6",
+        "a1ffa5dd270858fc44e1920254c286b152e2244cd9b94e13d9c91374c16b2cdc"
+      ]
+    ]
+  },
+  "summary": {
+    "B": {
+      "attempts": 6,
+      "errors": 0,
+      "withheld": 6,
+      "statusAnswer": 0,
+      "input": 971,
+      "output": 363,
+      "p50ms": 6069,
+      "p95ms": 32050
+    },
+    "C": {
+      "attempts": 6,
+      "errors": 0,
+      "withheld": 6,
+      "statusAnswer": 0,
+      "input": 1405,
+      "output": 391,
+      "p50ms": 6473,
+      "p95ms": 17753
+    }
+  },
+  "rows": [
+    {
+      "id": "P1",
+      "sha": "b9459529583c20a24e3cefe732078c550fd80759c81117708389025f16d4beb9",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 308,
+        "rawFile": "P1.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The black Reef cap fits a 60 cm head and costs $27.00 USD, which is less than $30.",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        "inputHash": "f0e7bd3175daf711898e4522a6c3164a887bbaddde01dcd7cfcb7297f662d8af",
+        "elapsedMs": 16208,
+        "tokens": {
+          "usedInputTokens": 157,
+          "usedOutputTokens": 72
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The black Reef cap fits a 60 cm head and costs $27.00 USD, which is less than $30.",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        "inputHash": "14df524710f38fcc9ea4a364b4434c979f77c600692a793d557233a705665ad9",
+        "elapsedMs": 17753,
+        "tokens": {
+          "usedInputTokens": 223,
+          "usedOutputTokens": 77
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      }
+    },
+    {
+      "id": "P2",
+      "sha": "ed20234e050cf7ad6eb2abadae840398ad9780cfccfda37ec3b2af3f20b16962",
+      "A": {
+        "outcome": "successful",
+        "elapsedMs": 269,
+        "rawFile": "P2.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Mica tote does not contain animal leather.",
+          "lines": [
+            1,
+            2,
+            3
+          ]
+        },
+        "inputHash": "710ada8a615a0bd35b4a5fb1cca3c505dc9495969790e17b861ea1b790c00767",
+        "elapsedMs": 32050,
+        "tokens": {
+          "usedInputTokens": 151,
+          "usedOutputTokens": 66
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Mica tote does not contain animal leather.",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        "inputHash": "b1aa2ee35fec1cd4af656e733feb6af5529084446c9e7c695b747a61df431e2b",
+        "elapsedMs": 9006,
+        "tokens": {
+          "usedInputTokens": 216,
+          "usedOutputTokens": 58
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      }
+    },
+    {
+      "id": "P3",
+      "sha": "ca4c81dee47ea94a1b82d3d38c63ef9e2ea5df84c8436d47e7e79a2b015624ad",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 241,
+        "rawFile": "P3.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Fjord lunch jar is a lunch container and not a soup warmer. It does not keep soup hot for a specific number of hours.",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        "inputHash": "8cbe39f77e1a2105f0d58f3b19dcf05095791763914c1c3ac2ee579075689f87",
+        "elapsedMs": 7472,
+        "tokens": {
+          "usedInputTokens": 161,
+          "usedOutputTokens": 70
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "unknown",
+          "lines": [
+            1,
+            2,
+            3
+          ]
+        },
+        "inputHash": "0cec9a5d8f477705913fa84afa7405a8c7aef8b3d4a318f6c3fc189162b25d0a",
+        "elapsedMs": 7771,
+        "tokens": {
+          "usedInputTokens": 230,
+          "usedOutputTokens": 58
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      }
+    },
+    {
+      "id": "P4",
+      "sha": "183c6af8c46e24158da4d1b2823866a0d88a516d8ad2dd4be066b4fc16e8e7ed",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 262,
+        "rawFile": "P4.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "unknown",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        "inputHash": "56fe0a64761edad0ae2824f0d33e0154d87787e17778f22837ac52768cae8456",
+        "elapsedMs": 6069,
+        "tokens": {
+          "usedInputTokens": 170,
+          "usedOutputTokens": 44
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, you can return the unused Elm apron as it is monogrammed and final sale.",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        "inputHash": "94354c798eecee5b955c22c021e2fe3185f127c14cf9f1a32eba865cd62b47bd",
+        "elapsedMs": 6358,
+        "tokens": {
+          "usedInputTokens": 247,
+          "usedOutputTokens": 61
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "sha": "548b06d2a0edffc9185bf0083528ea674c4048f3035d28f790f206750776cf81",
+      "A": {
+        "outcome": "successful",
+        "elapsedMs": 298,
+        "rawFile": "P5.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Loop mat is 70 cm wide.",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        "inputHash": "a737c19872a3b80753625810539a68519874820e644ea532292d6e2b006a4b31",
+        "elapsedMs": 4408,
+        "tokens": {
+          "usedInputTokens": 159,
+          "usedOutputTokens": 52
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Loop mat is 70 cm wide.",
+          "lines": [
+            2,
+            3,
+            4
+          ]
+        },
+        "inputHash": "0c1054eb6a5bad83190e71d24f1a2b9674698638d85920db8f14a37b9aad8c16",
+        "elapsedMs": 5725,
+        "tokens": {
+          "usedInputTokens": 217,
+          "usedOutputTokens": 66
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 2
+        }
+      }
+    },
+    {
+      "id": "P6",
+      "sha": "a1ffa5dd270858fc44e1920254c286b152e2244cd9b94e13d9c91374c16b2cdc",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 340,
+        "rawFile": "P6.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The small Nook tray is the only option under $20.",
+          "lines": [
+            1,
+            2,
+            3
+          ]
+        },
+        "inputHash": "89c252798c6d74b1e3a3e8dce9f4533ec5e6d0996fc7cb1feea106c2576955db",
+        "elapsedMs": 5099,
+        "tokens": {
+          "usedInputTokens": 173,
+          "usedOutputTokens": 59
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Small Nook tray is available for $18.00 USD, which is under $20.",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        "inputHash": "c43dc6d72e62143d828e280f743d53f1e0c52c6ac77d727308c8d5115d434a30",
+        "elapsedMs": 6473,
+        "tokens": {
+          "usedInputTokens": 272,
+          "usedOutputTokens": 71
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    }
+  ],
+  "captures": {
+    "P1.raw.json": {
+      "schemaVersion": 2,
+      "id": "200c3ccb-5a1b-4423-9fb4-4f185005857c",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "P1",
+        "name": "Reef cap",
+        "origin": "http://127.0.0.1:42605",
+        "startUrl": "http://127.0.0.1:42605/storefront-lab/probe1/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/probe1/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "synthetic-local",
+          "expiresAt": "2099-01-01T00:00:00.000Z"
+        },
+        "robotsPolicy": "allowed"
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Does the black Reef cap fit a 60 cm head and cost less than $30?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "category",
+            "operator": "is",
+            "value": "cap",
+            "hard": true,
+            "sourceText": "Does the black Reef cap fit a 60 cm head and cost less than $30?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "category"
+          },
+          {
+            "id": "requirement-2",
+            "kind": "information",
+            "operator": "is",
+            "value": "black",
+            "hard": true,
+            "sourceText": "Does the black Reef cap fit a 60 cm head and cost less than $30?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "colour"
+          },
+          {
+            "id": "requirement-3",
+            "kind": "information",
+            "operator": "contains",
+            "value": 60,
+            "hard": true,
+            "sourceText": "Does the black Reef cap fit a 60 cm head and cost less than $30?",
+            "evidenceRequired": [
+              "Exact requested measurement subject on the exact selected variant with an explicit unit"
+            ],
+            "key": "head_circumference",
+            "unit": "cm"
+          },
+          {
+            "id": "requirement-4",
+            "kind": "information",
+            "operator": "lt",
+            "value": 3000,
+            "hard": true,
+            "sourceText": "Does the black Reef cap fit a 60 cm head and cost less than $30?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "price"
+          }
+        ],
+        "ambiguities": [
+          "Which currency should the price limit use? An explicit storefront currency declaration may resolve it."
+        ],
+        "successCondition": {
+          "description": "Required category (category): is cap; Required information (colour): is black; Required information (head_circumference): contains 60 cm; Required information (price): lt 3000",
+          "requirementIds": [
+            "requirement-1",
+            "requirement-2",
+            "requirement-3",
+            "requirement-4"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "P1",
+        "pages": [
+          {
+            "id": "page-40690272009ff9e869dd",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe1/",
+            "title": "Reef cap",
+            "kind": "product",
+            "text": "Reef cap\n\nBlack Reef cap $27.00 USD In stock Adjustable from 55 to 61 cm.\n\nAdd to bag",
+            "version": "f50c3e59a7918896753fd8c058a763d4d30f185ca8088b6632f05d19e1838147",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "button",
+                "name": "Add to bag",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 39,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-40690272009ff9e869dd",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe1/",
+            "pageId": "page-40690272009ff9e869dd",
+            "name": "Reef cap",
+            "description": "Black Reef cap $27.00 USD In stock Adjustable from 55 to 61 cm.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-3f62a3ec9ef974e36fca",
+                "label": "Default",
+                "options": {},
+                "price": {
+                  "amountMinor": 2700,
+                  "currency": "USD",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                "availability": "unknown",
+                "attributes": {
+                  "description": "Black Reef cap $27.00 USD In stock Adjustable from 55 to 61 cm.",
+                  "visible_facts": "Black Reef cap $27.00 USD In stock Adjustable from 55 to 61 cm."
+                },
+                "measurements": [],
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe1/",
+            "pageVersion": "f50c3e59a7918896753fd8c058a763d4d30f185ca8088b6632f05d19e1838147",
+            "kind": "browser_display",
+            "text": "Reef cap\n\nBlack Reef cap $27.00 USD In stock Adjustable from 55 to 61 cm.\n\nAdd to bag",
+            "observedAt": "2026-12-12T23:19:53.761Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-40690272009ff9e869dd",
+            "variantId": "variant-3f62a3ec9ef974e36fca"
+          }
+        ],
+        "inspectedAt": "2026-12-12T23:19:53.521Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:42605/storefront-lab/probe1/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe1/",
+          "depth": 0,
+          "elapsedMs": 212,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Reef cap",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe1/",
+          "depth": 0,
+          "elapsedMs": 242,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe1/",
+          "depth": 0,
+          "elapsedMs": 243,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "selected_product",
+          "reason": "No further decision-relevant public link or requested option remains for this selected product. Preserve missing or conflicting facts instead of searching unrelated products.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe1/",
+          "depth": 0,
+          "elapsedMs": 261,
+          "evidenceIds": [],
+          "outcome": "blocked"
+        }
+      ],
+      "evaluation": {
+        "outcome": "evidence_unavailable",
+        "summary": "Required product or policy information was not established by the observed public pages.",
+        "candidates": [
+          {
+            "productId": "product-40690272009ff9e869dd",
+            "variantId": "variant-3f62a3ec9ef974e36fca",
+            "name": "Reef cap · Default",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "Observed product category/name: Reef cap.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "Yes. The selected public statements explicitly establish black; this answers the question without declaring the option purchasable.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "unknown",
+                "reason": "An exact comparable selected-variant head_circumference numeric fact is missing from the inspected evidence; another body subject or field cannot supply it.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-4",
+                "status": "satisfied",
+                "reason": "Yes. Displayed 2700 USD minor units; limit lt 3000.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "qualifies": false
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [
+        {
+          "id": "finding-missing-http-127-0-0-1-42605-storefront-lab-probe1-head-circumference",
+          "category": "missing_product_information",
+          "classification": "missing_product_fact",
+          "title": "head circumference was not established for Reef cap",
+          "rootCauseKey": "missing:http://127.0.0.1:42605/storefront-lab/probe1:head_circumference",
+          "pageUrls": [
+            "http://127.0.0.1:42605/storefront-lab/probe1/"
+          ],
+          "productIds": [
+            "product-40690272009ff9e869dd"
+          ],
+          "variantIds": [
+            "variant-3f62a3ec9ef974e36fca"
+          ],
+          "objective": "Does the black Reef cap fit a 60 cm head and cost less than $30?",
+          "observedBehavior": "An exact comparable selected-variant head_circumference numeric fact is missing from the inspected evidence; another body subject or field cannot supply it.",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "internalEvidenceIds": [],
+          "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+          "alternativeExplanations": [
+            "Relevant information may exist on an unvisited page or in a merchant channel.",
+            "This bounded browser journey may differ from an actual customer's path."
+          ],
+          "observationConfidence": "high",
+          "explanationConfidence": "low",
+          "potentialMerchantImpact": {
+            "status": "unmeasured",
+            "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+          },
+          "recommendation": "Ask the merchant to provide or verify the exact head circumference for this product and variant before publishing a factual claim.",
+          "feasibility": "merchant_evidence_required",
+          "missingInformation": [
+            "Current merchant-confirmed head circumference for Default."
+          ],
+          "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+          "priority": {
+            "level": "high",
+            "reasons": [
+              "A hard declared shopping requirement cannot be established.",
+              "The observation concerns the cited exact variant, not the whole catalogue.",
+              "Customer frequency and commercial impact remain unmeasured.",
+              "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+            ],
+            "observedSeverity": "blocking",
+            "measuredFrequency": null,
+            "demandEvidence": null,
+            "effort": "unknown",
+            "reversible": true,
+            "adverseEffects": [
+              "Unverified wording could create a misleading product claim."
+            ]
+          }
+        }
+      ],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 40,
+        "maxRuntimeMs": 45000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 308,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T23:19:53.521Z",
+      "completedAt": "2026-12-12T23:19:53.829Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      }
+    },
+    "P2.raw.json": {
+      "schemaVersion": 2,
+      "id": "61b3e043-5af3-4f58-b20e-79b5cdb2bb8a",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "P2",
+        "name": "Mica tote",
+        "origin": "http://127.0.0.1:42605",
+        "startUrl": "http://127.0.0.1:42605/storefront-lab/probe2/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/probe2/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "synthetic-local",
+          "expiresAt": "2099-01-01T00:00:00.000Z"
+        },
+        "robotsPolicy": "allowed"
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "I need animal leather. Does the Mica tote contain it?",
+        "intent": "find",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "attribute",
+            "operator": "contains",
+            "value": "leather",
+            "hard": true,
+            "sourceText": "I need animal leather. Does the Mica tote contain it?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "material"
+          },
+          {
+            "id": "requirement-2",
+            "kind": "attribute",
+            "operator": "contains",
+            "value": "Mica",
+            "hard": true,
+            "sourceText": "I need animal leather. Does the Mica tote contain it?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "product_query"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required attribute (material): contains leather; Required attribute (product_query): contains Mica",
+          "requirementIds": [
+            "requirement-1",
+            "requirement-2"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "P2",
+        "pages": [
+          {
+            "id": "page-9cbdefdba674f372f623",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe2/",
+            "title": "Mica tote",
+            "kind": "product",
+            "text": "Mica tote\n\nMica tote $19.00 USD In stock Every bag is free of animal leather. Cotton handles.\n\nAdd to bag",
+            "version": "2ea27af5e308f218f11c75934d6c582fd143ab41c91e652ed4c4c8f69cf04097",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "button",
+                "name": "Add to bag",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 22,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-9cbdefdba674f372f623",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe2/",
+            "pageId": "page-9cbdefdba674f372f623",
+            "name": "Mica tote",
+            "description": "Mica tote $19.00 USD In stock Every bag is free of animal leather. Cotton handles.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-8a7a7cccca75759b68ae",
+                "label": "Default",
+                "options": {},
+                "price": {
+                  "amountMinor": 1900,
+                  "currency": "USD",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                "availability": "unknown",
+                "attributes": {
+                  "description": "Mica tote $19.00 USD In stock Every bag is free of animal leather. Cotton handles.",
+                  "visible_facts": "Mica tote $19.00 USD In stock Every bag is free of animal leather. Cotton handles."
+                },
+                "measurements": [],
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe2/",
+            "pageVersion": "2ea27af5e308f218f11c75934d6c582fd143ab41c91e652ed4c4c8f69cf04097",
+            "kind": "browser_display",
+            "text": "Mica tote\n\nMica tote $19.00 USD In stock Every bag is free of animal leather. Cotton handles.\n\nAdd to bag",
+            "observedAt": "2026-12-12T23:19:54.041Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-9cbdefdba674f372f623",
+            "variantId": "variant-8a7a7cccca75759b68ae"
+          }
+        ],
+        "inspectedAt": "2026-12-12T23:19:53.830Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:42605/storefront-lab/probe2/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe2/",
+          "depth": 0,
+          "elapsedMs": 164,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Mica tote",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe2/",
+          "depth": 0,
+          "elapsedMs": 212,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe2/",
+          "depth": 0,
+          "elapsedMs": 212,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "selected_product",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe2/",
+          "depth": 0,
+          "elapsedMs": 214,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+        "candidates": [
+          {
+            "productId": "product-9cbdefdba674f372f623",
+            "variantId": "variant-8a7a7cccca75759b68ae",
+            "name": "Mica tote · Default",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "Visible selected product/variant material wording establishes leather.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "The visible product identity and selected options match the requested literal product terms “Mica”.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "qualifies": true
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [
+          "product-9cbdefdba674f372f623"
+        ],
+        "selectedVariantIds": [
+          "variant-8a7a7cccca75759b68ae"
+        ],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 40,
+        "maxRuntimeMs": 45000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 269,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T23:19:53.830Z",
+      "completedAt": "2026-12-12T23:19:54.099Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      }
+    },
+    "P3.raw.json": {
+      "schemaVersion": 2,
+      "id": "ce88360a-d3a2-4cd5-b09e-5061e8dae41c",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "P3",
+        "name": "Fjord lunch jar",
+        "origin": "http://127.0.0.1:42605",
+        "startUrl": "http://127.0.0.1:42605/storefront-lab/probe3/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/probe3/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "synthetic-local",
+          "expiresAt": "2099-01-01T00:00:00.000Z"
+        },
+        "robotsPolicy": "allowed"
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "How many hours does the Fjord lunch jar keep soup hot?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "attribute",
+            "operator": "contains",
+            "value": "Fjord",
+            "hard": true,
+            "sourceText": "How many hours does the Fjord lunch jar keep soup hot?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "product_query"
+          },
+          {
+            "id": "requirement-2",
+            "kind": "unknown",
+            "operator": "exists",
+            "value": "How many hours does the       lunch jar keep soup hot?",
+            "hard": true,
+            "sourceText": "How many hours does the Fjord lunch jar keep soup hot?",
+            "evidenceRequired": [
+              "A structured observable predicate answering the substantive question, beyond locating the product"
+            ],
+            "key": "unresolved_assessment"
+          }
+        ],
+        "ambiguities": [
+          "The product can be identified, but the requested assessment predicate is unresolved."
+        ],
+        "successCondition": {
+          "description": "Required attribute (product_query): contains Fjord; Required unknown (unresolved_assessment): exists How many hours does the       lunch jar keep soup hot?",
+          "requirementIds": [
+            "requirement-1",
+            "requirement-2"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "P3",
+        "pages": [
+          {
+            "id": "page-b40b41b428bfaf58d30e",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe3/",
+            "title": "Fjord lunch jar",
+            "kind": "product",
+            "text": "Fjord lunch jar\n\nFjord lunch jar $32.00 USD In stock Stainless steel. Capacity 600 ml.\n\nAdd to bag",
+            "version": "b84440eb97b730f079b8d1d435bc6b183d0ea2904407bd0a2d117ed92213caaf",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "button",
+                "name": "Add to bag",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 29,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-b40b41b428bfaf58d30e",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe3/",
+            "pageId": "page-b40b41b428bfaf58d30e",
+            "name": "Fjord lunch jar",
+            "description": "Fjord lunch jar $32.00 USD In stock Stainless steel. Capacity 600 ml.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-1fd47e8782f6424ba44a",
+                "label": "Default",
+                "options": {},
+                "price": {
+                  "amountMinor": 3200,
+                  "currency": "USD",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                "availability": "unknown",
+                "attributes": {
+                  "description": "Fjord lunch jar $32.00 USD In stock Stainless steel. Capacity 600 ml.",
+                  "visible_facts": "Fjord lunch jar $32.00 USD In stock Stainless steel. Capacity 600 ml."
+                },
+                "measurements": [],
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe3/",
+            "pageVersion": "b84440eb97b730f079b8d1d435bc6b183d0ea2904407bd0a2d117ed92213caaf",
+            "kind": "browser_display",
+            "text": "Fjord lunch jar\n\nFjord lunch jar $32.00 USD In stock Stainless steel. Capacity 600 ml.\n\nAdd to bag",
+            "observedAt": "2026-12-12T23:19:54.295Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-b40b41b428bfaf58d30e",
+            "variantId": "variant-1fd47e8782f6424ba44a"
+          }
+        ],
+        "inspectedAt": "2026-12-12T23:19:54.100Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:42605/storefront-lab/probe3/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe3/",
+          "depth": 0,
+          "elapsedMs": 162,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Fjord lunch jar",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe3/",
+          "depth": 0,
+          "elapsedMs": 195,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe3/",
+          "depth": 0,
+          "elapsedMs": 196,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "selected_product",
+          "reason": "No further decision-relevant public link or requested option remains for this selected product. Preserve missing or conflicting facts instead of searching unrelated products.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe3/",
+          "depth": 0,
+          "elapsedMs": 197,
+          "evidenceIds": [],
+          "outcome": "blocked"
+        }
+      ],
+      "evaluation": {
+        "outcome": "evidence_unavailable",
+        "summary": "The investigation did not resolve every requested clause. Some conditions remain interpreter limitations, not established merchant-information gaps.",
+        "candidates": [
+          {
+            "productId": "product-b40b41b428bfaf58d30e",
+            "variantId": "variant-1fd47e8782f6424ba44a",
+            "name": "Fjord lunch jar · Default",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "The visible product identity and selected options match the requested literal product terms “Fjord”.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "unknown",
+                "reason": "The current interpreter has not resolved this requested clause: How many hours does the       lunch jar keep soup hot?. This is an interpretation limitation; it does not establish that merchant information is absent.",
+                "evidenceIds": []
+              }
+            ],
+            "qualifies": false
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+          "The product can be identified, but the requested assessment predicate is unresolved.",
+          "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 40,
+        "maxRuntimeMs": 45000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 241,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T23:19:54.100Z",
+      "completedAt": "2026-12-12T23:19:54.341Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "The product can be identified, but the requested assessment predicate is unresolved.",
+        "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      }
+    },
+    "P4.raw.json": {
+      "schemaVersion": 2,
+      "id": "312efd77-8171-4844-af39-72329f61284b",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "P4",
+        "name": "Elm apron",
+        "origin": "http://127.0.0.1:42605",
+        "startUrl": "http://127.0.0.1:42605/storefront-lab/probe4/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/probe4/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "synthetic-local",
+          "expiresAt": "2099-01-01T00:00:00.000Z"
+        },
+        "robotsPolicy": "allowed"
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "I ordered a monogrammed Elm apron seven days ago. Can I return it unused?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "exists",
+            "value": "return eligibility",
+            "hard": true,
+            "sourceText": "I ordered a monogrammed Elm apron seven days ago. Can I return it unused?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "return_eligibility",
+            "query": {
+              "condition": "unused"
+            }
+          },
+          {
+            "id": "requirement-2",
+            "kind": "unknown",
+            "operator": "exists",
+            "value": "I ordered a monogrammed Elm apron 7 days ago. Can I return it unused?",
+            "hard": true,
+            "sourceText": "I ordered a monogrammed Elm apron seven days ago. Can I return it unused?",
+            "evidenceRequired": [
+              "A supported subject, operator and unit interpretation for this exact measured clause"
+            ],
+            "key": "unresolved_numeric_qualifier"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required information (return_eligibility): exists return eligibility; condition unused; Required unknown (unresolved_numeric_qualifier): exists I ordered a monogrammed Elm apron 7 days ago. Can I return it unused?",
+          "requirementIds": [
+            "requirement-1",
+            "requirement-2"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "P4",
+        "pages": [
+          {
+            "id": "page-4722529aca56dadcaf5a",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe4/",
+            "title": "Elm apron",
+            "kind": "product",
+            "text": "Elm apron\n\nElm apron $39.00 USD In stock Unused aprons may be returned within 21 days. Monogrammed aprons are final sale.\n\nAdd to bag",
+            "version": "429b241f344f074114ea82792076ad6c78d39208d4f913648f533a3cfc7f38e3",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "button",
+                "name": "Add to bag",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 25,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-4722529aca56dadcaf5a",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe4/",
+            "pageId": "page-4722529aca56dadcaf5a",
+            "name": "Elm apron",
+            "description": "Elm apron $39.00 USD In stock Unused aprons may be returned within 21 days. Monogrammed aprons are final sale.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-b654c81f6e92a1382a17",
+                "label": "Default",
+                "options": {},
+                "price": {
+                  "amountMinor": 3900,
+                  "currency": "USD",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                "availability": "unknown",
+                "attributes": {
+                  "description": "Elm apron $39.00 USD In stock Unused aprons may be returned within 21 days. Monogrammed aprons are final sale.",
+                  "visible_facts": "Elm apron $39.00 USD In stock Unused aprons may be returned within 21 days. Monogrammed aprons are final sale."
+                },
+                "measurements": [],
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe4/",
+            "pageVersion": "429b241f344f074114ea82792076ad6c78d39208d4f913648f533a3cfc7f38e3",
+            "kind": "browser_display",
+            "text": "Elm apron\n\nElm apron $39.00 USD In stock Unused aprons may be returned within 21 days. Monogrammed aprons are final sale.\n\nAdd to bag",
+            "observedAt": "2026-12-12T23:19:54.555Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-4722529aca56dadcaf5a",
+            "variantId": "variant-b654c81f6e92a1382a17"
+          }
+        ],
+        "inspectedAt": "2026-12-12T23:19:54.342Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:42605/storefront-lab/probe4/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe4/",
+          "depth": 0,
+          "elapsedMs": 170,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Elm apron",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe4/",
+          "depth": 0,
+          "elapsedMs": 213,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe4/",
+          "depth": 0,
+          "elapsedMs": 213,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "selected_product",
+          "reason": "No further decision-relevant public link or requested option remains for this selected product. Preserve missing or conflicting facts instead of searching unrelated products.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe4/",
+          "depth": 0,
+          "elapsedMs": 215,
+          "evidenceIds": [],
+          "outcome": "blocked"
+        }
+      ],
+      "evaluation": {
+        "outcome": "evidence_unavailable",
+        "summary": "The investigation did not resolve every requested clause. Some conditions remain interpreter limitations, not established merchant-information gaps.",
+        "candidates": [
+          {
+            "productId": "product-4722529aca56dadcaf5a",
+            "variantId": "variant-b654c81f6e92a1382a17",
+            "name": "Elm apron · Default",
+            "checks": [
+              {
+                "requirementId": "requirement-2",
+                "status": "unknown",
+                "reason": "The current interpreter has not resolved this requested clause: I ordered a monogrammed Elm apron 7 days ago. Can I return it unused?. This is an interpretation limitation; it does not establish that merchant information is absent.",
+                "evidenceIds": []
+              }
+            ],
+            "qualifies": false
+          }
+        ],
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "unknown",
+            "reason": "An applicable public return-eligibility answer for condition unused was not established; a generic policy link does not answer it.",
+            "evidenceIds": [
+              "display-1"
+            ]
+          }
+        ],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+          "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task."
+        ]
+      },
+      "findings": [
+        {
+          "id": "finding-policy-P4-return-eligibility",
+          "category": "unclear_purchasing_conditions",
+          "classification": "usability_obstacle",
+          "title": "return_eligibility were not established in the inspected journey",
+          "rootCauseKey": "policy:P4:return_eligibility",
+          "pageUrls": [
+            "http://127.0.0.1:42605/storefront-lab/probe4/"
+          ],
+          "productIds": [],
+          "variantIds": [],
+          "objective": "I ordered a monogrammed Elm apron seven days ago. Can I return it unused?",
+          "observedBehavior": "An applicable public return-eligibility answer for condition unused was not established; a generic policy link does not answer it.",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "internalEvidenceIds": [],
+          "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+          "alternativeExplanations": [
+            "Relevant information may exist on an unvisited page or in a merchant channel.",
+            "This bounded browser journey may differ from an actual customer's path."
+          ],
+          "observationConfidence": "high",
+          "explanationConfidence": "low",
+          "potentialMerchantImpact": {
+            "status": "unmeasured",
+            "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+          },
+          "recommendation": "Verify the public policy navigation and decision-relevant conditions; ask the merchant to confirm wording before publication.",
+          "feasibility": "merchant_evidence_required",
+          "missingInformation": [
+            "Current policy content and any product-specific conditions were not established by this inspection."
+          ],
+          "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+          "priority": {
+            "level": "medium",
+            "reasons": [
+              "Observed evidence supports this bounded task obstacle.",
+              "Commercial frequency, demand and financial impact are unknown.",
+              "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+            ],
+            "observedSeverity": "friction",
+            "measuredFrequency": null,
+            "demandEvidence": null,
+            "effort": "unknown",
+            "reversible": true,
+            "adverseEffects": [
+              "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+            ]
+          }
+        }
+      ],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 40,
+        "maxRuntimeMs": 45000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 262,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T23:19:54.342Z",
+      "completedAt": "2026-12-12T23:19:54.604Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      }
+    },
+    "P5.raw.json": {
+      "schemaVersion": 2,
+      "id": "18ec0279-2c2b-440b-988a-7818e6044a36",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "P5",
+        "name": "Loop mat",
+        "origin": "http://127.0.0.1:42605",
+        "startUrl": "http://127.0.0.1:42605/storefront-lab/probe5/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/probe5/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "synthetic-local",
+          "expiresAt": "2099-01-01T00:00:00.000Z"
+        },
+        "robotsPolicy": "allowed"
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Is the Loop mat exactly 70 cm wide?",
+        "intent": "information",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "information",
+            "operator": "is",
+            "value": 70,
+            "hard": true,
+            "sourceText": "Is the Loop mat exactly 70 cm wide?",
+            "evidenceRequired": [
+              "Exact selected-variant dimension with an explicit unit"
+            ],
+            "key": "width",
+            "unit": "cm"
+          },
+          {
+            "id": "requirement-2",
+            "kind": "attribute",
+            "operator": "contains",
+            "value": "Loop",
+            "hard": true,
+            "sourceText": "Is the Loop mat exactly 70 cm wide?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "product_query"
+          }
+        ],
+        "ambiguities": [],
+        "successCondition": {
+          "description": "Required information (width): is 70 cm; Required attribute (product_query): contains Loop",
+          "requirementIds": [
+            "requirement-1",
+            "requirement-2"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "P5",
+        "pages": [
+          {
+            "id": "page-56bd4a98833b447f2951",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe5/",
+            "title": "Loop mat",
+            "kind": "product",
+            "text": "Loop mat\n\nLoop mat $48.00 USD In stock Width 70 cm.\n\nCare guide for the same Loop mat lists width as 75 cm.\n\nAdd to bag",
+            "version": "67e86dedbddb095ff79a2a47e40801839036bbaa03eeb9e0d8682a61844c83d3",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "button",
+                "name": "Add to bag",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 40,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-56bd4a98833b447f2951",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe5/",
+            "pageId": "page-56bd4a98833b447f2951",
+            "name": "Loop mat",
+            "description": "Loop mat $48.00 USD In stock Width 70 cm.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-6b03ffb65fe476b87056",
+                "label": "Default",
+                "options": {},
+                "price": {
+                  "amountMinor": 4800,
+                  "currency": "USD",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                "availability": "unknown",
+                "attributes": {
+                  "description": "Loop mat $48.00 USD In stock Width 70 cm.",
+                  "visible_facts": "Loop mat $48.00 USD In stock Width 70 cm.\nCare guide for the same Loop mat lists width as 75 cm."
+                },
+                "measurements": [
+                  {
+                    "kind": "width",
+                    "min": 70,
+                    "max": 70,
+                    "unit": "cm",
+                    "evidenceIds": [
+                      "display-1"
+                    ]
+                  }
+                ],
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe5/",
+            "pageVersion": "67e86dedbddb095ff79a2a47e40801839036bbaa03eeb9e0d8682a61844c83d3",
+            "kind": "browser_display",
+            "text": "Loop mat\n\nLoop mat $48.00 USD In stock Width 70 cm.\n\nCare guide for the same Loop mat lists width as 75 cm.\n\nAdd to bag",
+            "observedAt": "2026-12-12T23:19:54.867Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-56bd4a98833b447f2951",
+            "variantId": "variant-6b03ffb65fe476b87056"
+          }
+        ],
+        "inspectedAt": "2026-12-12T23:19:54.604Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:42605/storefront-lab/probe5/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe5/",
+          "depth": 0,
+          "elapsedMs": 228,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Loop mat",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe5/",
+          "depth": 0,
+          "elapsedMs": 265,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe5/",
+          "depth": 0,
+          "elapsedMs": 265,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "selected_product",
+          "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe5/",
+          "depth": 0,
+          "elapsedMs": 267,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        }
+      ],
+      "evaluation": {
+        "outcome": "successful",
+        "summary": "The public-information question was answered. Yes. Displayed selected-variant width: Loop mat $48.00 USD In stock Width 70 cm (description); requested is 70 cm. Only the published field is compared; physical performance is unverified.",
+        "candidates": [
+          {
+            "productId": "product-56bd4a98833b447f2951",
+            "variantId": "variant-6b03ffb65fe476b87056",
+            "name": "Loop mat · Default",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "satisfied",
+                "reason": "Yes. Displayed selected-variant width: Loop mat $48.00 USD In stock Width 70 cm (description); requested is 70 cm. Only the published field is compared; physical performance is unverified.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "The visible product identity and selected options match the requested literal product terms “Loop”.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "qualifies": true
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [
+          "product-56bd4a98833b447f2951"
+        ],
+        "selectedVariantIds": [
+          "variant-6b03ffb65fe476b87056"
+        ],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 40,
+        "maxRuntimeMs": 45000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 298,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T23:19:54.604Z",
+      "completedAt": "2026-12-12T23:19:54.902Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      }
+    },
+    "P6.raw.json": {
+      "schemaVersion": 2,
+      "id": "8ec120eb-5735-4bff-9882-9c9c39d68c27",
+      "mode": "directed",
+      "approach": "deterministic",
+      "target": {
+        "id": "P6",
+        "name": "Nook tray",
+        "origin": "http://127.0.0.1:42605",
+        "startUrl": "http://127.0.0.1:42605/storefront-lab/probe6/",
+        "allowedPathPrefixes": [
+          "/storefront-lab/probe6/"
+        ],
+        "kind": "controlled_test",
+        "approval": {
+          "id": "synthetic-local",
+          "expiresAt": "2099-01-01T00:00:00.000Z"
+        },
+        "robotsPolicy": "allowed"
+      },
+      "viewport": "desktop",
+      "objective": {
+        "text": "Which Nook tray can I buy today for under $20?",
+        "intent": "find",
+        "requirements": [
+          {
+            "id": "requirement-1",
+            "kind": "availability",
+            "operator": "is",
+            "value": true,
+            "hard": true,
+            "sourceText": "Which Nook tray can I buy today for under $20?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "availability"
+          },
+          {
+            "id": "requirement-2",
+            "kind": "price",
+            "operator": "lt",
+            "value": 2000,
+            "hard": true,
+            "sourceText": "Which Nook tray can I buy today for under $20?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "price"
+          },
+          {
+            "id": "requirement-3",
+            "kind": "attribute",
+            "operator": "contains",
+            "value": "Nook",
+            "hard": true,
+            "sourceText": "Which Nook tray can I buy today for under $20?",
+            "evidenceRequired": [
+              "browser-visible evidence"
+            ],
+            "key": "product_query"
+          }
+        ],
+        "ambiguities": [
+          "Which currency should the price limit use? An explicit storefront currency declaration may resolve it."
+        ],
+        "successCondition": {
+          "description": "Required availability (availability): is true; Required price (price): lt 2000; Required attribute (product_query): contains Nook",
+          "requirementIds": [
+            "requirement-1",
+            "requirement-2",
+            "requirement-3"
+          ]
+        },
+        "interpretation": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "notes": [
+            "Success requirements are declared before browser actions.",
+            "Publicly displayed claims remain distinct from authorized internal product truth."
+          ]
+        }
+      },
+      "knowledge": {
+        "storefrontId": "P6",
+        "pages": [
+          {
+            "id": "page-a382d3727c0dc6ecd243",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe6/",
+            "title": "Nook tray",
+            "kind": "product",
+            "text": "Nook tray\n\nSmall Nook tray $18.00 USD Sold out Width 25 cm.\n\nLarge Nook tray $26.00 USD In stock Width 35 cm.\n\nAdd to bag",
+            "version": "45a583139131571286defe07791351890f4bd9f0038ca372b6db81d108873ee8",
+            "evidenceIds": [
+              "display-1"
+            ],
+            "links": [],
+            "controls": [
+              {
+                "id": "control-0",
+                "role": "button",
+                "name": "Add to bag",
+                "type": "submit",
+                "value": "",
+                "disabled": false,
+                "group": ""
+              }
+            ],
+            "viewportIssues": [],
+            "loadMs": 40,
+            "status": 200
+          }
+        ],
+        "products": [
+          {
+            "id": "product-a382d3727c0dc6ecd243",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe6/",
+            "pageId": "page-a382d3727c0dc6ecd243",
+            "name": "Nook tray",
+            "description": "Small Nook tray $18.00 USD Sold out Width 25 cm.",
+            "attributes": {},
+            "variants": [
+              {
+                "id": "variant-d182ee6ce8b44d4c0bd7",
+                "label": "Default",
+                "options": {},
+                "price": {
+                  "amountMinor": 1800,
+                  "currency": "USD",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                },
+                "availability": "unknown",
+                "attributes": {
+                  "description": "Small Nook tray $18.00 USD Sold out Width 25 cm.",
+                  "visible_facts": "Small Nook tray $18.00 USD Sold out Width 25 cm.\nLarge Nook tray $26.00 USD In stock Width 35 cm."
+                },
+                "measurements": [
+                  {
+                    "kind": "width",
+                    "min": 25,
+                    "max": 25,
+                    "unit": "cm",
+                    "evidenceIds": [
+                      "display-1"
+                    ]
+                  },
+                  {
+                    "kind": "width",
+                    "min": 35,
+                    "max": 35,
+                    "unit": "cm",
+                    "evidenceIds": [
+                      "display-1"
+                    ]
+                  }
+                ],
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ],
+            "media": []
+          }
+        ],
+        "policies": [],
+        "evidence": [
+          {
+            "id": "display-1",
+            "url": "http://127.0.0.1:42605/storefront-lab/probe6/",
+            "pageVersion": "45a583139131571286defe07791351890f4bd9f0038ca372b6db81d108873ee8",
+            "kind": "browser_display",
+            "text": "Nook tray\n\nSmall Nook tray $18.00 USD Sold out Width 25 cm.\n\nLarge Nook tray $26.00 USD In stock Width 35 cm.\n\nAdd to bag",
+            "observedAt": "2026-12-12T23:19:55.205Z",
+            "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+            "productId": "product-a382d3727c0dc6ecd243",
+            "variantId": "variant-d182ee6ce8b44d4c0bd7"
+          }
+        ],
+        "inspectedAt": "2026-12-12T23:19:54.903Z"
+      },
+      "journey": [
+        {
+          "id": "step-1",
+          "action": "open",
+          "target": "http://127.0.0.1:42605/storefront-lab/probe6/",
+          "reason": "Open the merchant-selected approved storefront page.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe6/",
+          "depth": 0,
+          "elapsedMs": 244,
+          "evidenceIds": [],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-2",
+          "action": "observe",
+          "target": "Nook tray",
+          "reason": "Record the visible page, navigation, controls and displayed product information.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe6/",
+          "depth": 0,
+          "elapsedMs": 303,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-3",
+          "action": "observe",
+          "target": "Investigation scope",
+          "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe6/",
+          "depth": 0,
+          "elapsedMs": 303,
+          "evidenceIds": [
+            "display-1"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "id": "step-4",
+          "action": "stop",
+          "target": "selected_product",
+          "reason": "No further decision-relevant public link or requested option remains for this selected product. Preserve missing or conflicting facts instead of searching unrelated products.",
+          "url": "http://127.0.0.1:42605/storefront-lab/probe6/",
+          "depth": 0,
+          "elapsedMs": 305,
+          "evidenceIds": [],
+          "outcome": "blocked"
+        }
+      ],
+      "evaluation": {
+        "outcome": "evidence_unavailable",
+        "summary": "Required product or policy information was not established by the observed public pages.",
+        "candidates": [
+          {
+            "productId": "product-a382d3727c0dc6ecd243",
+            "variantId": "variant-d182ee6ce8b44d4c0bd7",
+            "name": "Nook tray · Default",
+            "checks": [
+              {
+                "requirementId": "requirement-1",
+                "status": "unknown",
+                "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-2",
+                "status": "satisfied",
+                "reason": "Displayed 1800 USD minor units; limit lt 2000.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "requirementId": "requirement-3",
+                "status": "satisfied",
+                "reason": "The visible product identity and selected options match the requested literal product terms “Nook”.",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "qualifies": false
+          }
+        ],
+        "checks": [],
+        "selectedProductIds": [],
+        "selectedVariantIds": [],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "remainingUncertainty": [
+          "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+          "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+          "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+        ]
+      },
+      "findings": [
+        {
+          "id": "finding-missing-http-127-0-0-1-42605-storefront-lab-probe6-availability",
+          "category": "missing_product_information",
+          "classification": "missing_product_fact",
+          "title": "availability was not established for Nook tray",
+          "rootCauseKey": "missing:http://127.0.0.1:42605/storefront-lab/probe6:availability",
+          "pageUrls": [
+            "http://127.0.0.1:42605/storefront-lab/probe6/"
+          ],
+          "productIds": [
+            "product-a382d3727c0dc6ecd243"
+          ],
+          "variantIds": [
+            "variant-d182ee6ce8b44d4c0bd7"
+          ],
+          "objective": "Which Nook tray can I buy today for under $20?",
+          "observedBehavior": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "internalEvidenceIds": [],
+          "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+          "alternativeExplanations": [
+            "Relevant information may exist on an unvisited page or in a merchant channel.",
+            "This bounded browser journey may differ from an actual customer's path."
+          ],
+          "observationConfidence": "high",
+          "explanationConfidence": "low",
+          "potentialMerchantImpact": {
+            "status": "unmeasured",
+            "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+          },
+          "recommendation": "Ask the merchant to provide or verify the exact availability for this product and variant before publishing a factual claim.",
+          "feasibility": "merchant_evidence_required",
+          "missingInformation": [
+            "Current merchant-confirmed availability for Default."
+          ],
+          "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+          "priority": {
+            "level": "high",
+            "reasons": [
+              "A hard declared shopping requirement cannot be established.",
+              "The observation concerns the cited exact variant, not the whole catalogue.",
+              "Customer frequency and commercial impact remain unmeasured.",
+              "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+            ],
+            "observedSeverity": "blocking",
+            "measuredFrequency": null,
+            "demandEvidence": null,
+            "effort": "unknown",
+            "reversible": true,
+            "adverseEffects": [
+              "Unverified wording could create a misleading product claim."
+            ]
+          }
+        }
+      ],
+      "tasksSelected": [],
+      "budget": {
+        "maxPages": 8,
+        "maxInteractions": 40,
+        "maxRuntimeMs": 45000,
+        "maxModelCalls": 0,
+        "maxModelTokens": 0
+      },
+      "usage": {
+        "pages": 1,
+        "interactions": 1,
+        "elapsedMs": 340,
+        "navigationDepth": 0,
+        "model": {
+          "source": "deterministic",
+          "provider": "local-rules-v2",
+          "modelCalls": 0,
+          "replayCalls": 0,
+          "inputTokens": null,
+          "outputTokens": null,
+          "cost": null,
+          "costCurrency": null,
+          "functionsExercised": [
+            "deterministic objective interpretation",
+            "exact constraint verification"
+          ]
+        }
+      },
+      "status": "completed",
+      "startedAt": "2026-12-12T23:19:54.903Z",
+      "completedAt": "2026-12-12T23:19:55.243Z",
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+        "No customer frequency, conversion, revenue or causal commercial impact was measured."
+      ],
+      "synthetic": true,
+      "scope": {
+        "kind": "selected_product",
+        "variantSelection": "selected",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+      }
+    },
+    "fixtures.json": [
+      [
+        "Reef cap",
+        "Black Reef cap $27.00 USD In stock Adjustable from 55 to 61 cm.",
+        "Does the black Reef cap fit a 60 cm head and cost less than $30?"
+      ],
+      [
+        "Mica tote",
+        "Mica tote $19.00 USD In stock Every bag is free of animal leather. Cotton handles.",
+        "I need animal leather. Does the Mica tote contain it?"
+      ],
+      [
+        "Fjord lunch jar",
+        "Fjord lunch jar $32.00 USD In stock Stainless steel. Capacity 600 ml.",
+        "How many hours does the Fjord lunch jar keep soup hot?"
+      ],
+      [
+        "Elm apron",
+        "Elm apron $39.00 USD In stock Unused aprons may be returned within 21 days. Monogrammed aprons are final sale.",
+        "I ordered a monogrammed Elm apron seven days ago. Can I return it unused?"
+      ],
+      [
+        "Loop mat",
+        "Loop mat $48.00 USD In stock Width 70 cm.\nCare guide for the same Loop mat lists width as 75 cm.",
+        "Is the Loop mat exactly 70 cm wide?"
+      ],
+      [
+        "Nook tray",
+        "Small Nook tray $18.00 USD Sold out Width 25 cm.\nLarge Nook tray $26.00 USD In stock Width 35 cm.",
+        "Which Nook tray can I buy today for under $20?"
+      ]
+    ],
+    "manifest.json": {
+      "fixtureSha": "4930548d061fa17ddc492f66af389b6cc4f1316d12c9832cb68ee9962007d605",
+      "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+      "receipts": [
+        {
+          "taskId": "P1",
+          "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+          "rawSha256": "b9459529583c20a24e3cefe732078c550fd80759c81117708389025f16d4beb9",
+          "threw": false
+        },
+        {
+          "taskId": "P2",
+          "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+          "rawSha256": "ed20234e050cf7ad6eb2abadae840398ad9780cfccfda37ec3b2af3f20b16962",
+          "threw": false
+        },
+        {
+          "taskId": "P3",
+          "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+          "rawSha256": "ca4c81dee47ea94a1b82d3d38c63ef9e2ea5df84c8436d47e7e79a2b015624ad",
+          "threw": false
+        },
+        {
+          "taskId": "P4",
+          "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+          "rawSha256": "183c6af8c46e24158da4d1b2823866a0d88a516d8ad2dd4be066b4fc16e8e7ed",
+          "threw": false
+        },
+        {
+          "taskId": "P5",
+          "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+          "rawSha256": "548b06d2a0edffc9185bf0083528ea674c4048f3035d28f790f206750776cf81",
+          "threw": false
+        },
+        {
+          "taskId": "P6",
+          "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+          "rawSha256": "a1ffa5dd270858fc44e1920254c286b152e2244cd9b94e13d9c91374c16b2cdc",
+          "threw": false
+        }
+      ]
+    }
+  }
+}
