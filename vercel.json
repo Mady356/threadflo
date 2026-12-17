@@ -7,6 +7,7 @@
     "deploymentEnabled": {
       "main": false,
       "codex/living-map-explorer": false,
+      "claude/control-room-hosted-store": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,

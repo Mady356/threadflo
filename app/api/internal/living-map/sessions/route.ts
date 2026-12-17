@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
+import { requireControlRoomFounder } from "@/lib/observability/engineering-access";
+import { requireLocalEngineering, withKnowledge, type LedgerMode } from "@/lib/living-map/knowledge-ledger";
 import { engineeringResponseHeaders as headers, readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { engineeringTransition } from "@/lib/living-map/engineering-transition";
 import { updateBrainIndex, verifySessionDecisions } from "@/lib/living-map/session-decision-verification";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
-import { SharedKnowledge, type DecisionHistoryCursor, type InboxPage } from "@/lib/living-map/shared-knowledge";
+import type { DecisionHistoryCursor, InboxPage } from "@/lib/living-map/shared-knowledge";
 import { summarizeDecision, type DecisionHistory } from "@/lib/living-map/scoped-session";
 import { component, id, invalid, object, revision, short, version } from "@/lib/living-map/scoped-session-schema";
 import { brainStatus, clientPrincipal, componentKnowledge, indexedDecisions, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
   type KnowledgeActor } from "@/lib/living-map/scoped-session-service";
-import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
-import { WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,7 +18,7 @@ const reply = (value: unknown, status = 200) => NextResponse.json(value, { heade
 const errors: Record<string, number> = {
   invalid_command: 400, invalid_note: 400, not_found: 404, scope_denied: 403, origin_denied: 403, approval_required: 403,
   session_conflict: 409, note_conflict: 409, decision_changed: 409, decision_conflict: 409, idempotency_conflict: 409,
-  invalid_transition: 409, scope_unsupported: 409, brain_refresh_conflict: 409, brain_connector_unconfigured: 503, brain_sign_in_required: 503, brain_permission_denied: 503, brain_temporarily_unavailable: 503, revalidation_required: 409, baseline_not_approved: 409, baseline_configuration_required: 503,
+  invalid_transition: 409, scope_unsupported: 409, engineering_local_only: 409, brain_local_only: 409, ledger_too_large: 503, ledger_key_mismatch: 503, brain_refresh_conflict: 409, brain_connector_unconfigured: 503, brain_sign_in_required: 503, brain_permission_denied: 503, brain_temporarily_unavailable: 503, revalidation_required: 409, baseline_not_approved: 409, baseline_configuration_required: 503,
 };
 function fail(error: unknown) {
   const code = error instanceof Error && Object.hasOwn(errors, error.message) ? error.message : "knowledge_unavailable";
@@ -37,28 +36,29 @@ function historyCursor(value: string): DecisionHistoryCursor | undefined {
   return { id: id(cursor.id), at: cursor.at };
 }
 
-async function actorFor(req: NextRequest, write: boolean): Promise<KnowledgeActor | null> {
+async function actorFor(req: NextRequest, write: boolean): Promise<(KnowledgeActor & { mode: LedgerMode }) | null> {
   if (req.headers.has("authorization")) {
     const origin = process.env.THREADFLO_ENGINEERING_ORIGIN;
     if (!origin || !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(origin) || req.headers.get("host") !== new URL(origin).host ||
         req.headers.has("origin") || process.env.SATVASEEKR_APP_ENV !== "development" || process.env.VERCEL || process.env.VERCEL_ENV ||
         !process.env.THREADFLO_ENGINEERING_STATE_DIR) return null;
-    return clientPrincipal(req.headers.get("authorization"));
+    const client = clientPrincipal(req.headers.get("authorization"));
+    return client && { ...client, mode: "local" };
   }
-  const founder = await requireEngineeringFounder();
+  const founder = await requireControlRoomFounder();
   if (!founder) return null;
   if (write && !sameOriginEngineeringCommand(req, founder.origin)) throw new Error("origin_denied");
-  return { id: founder.id, founder: true };
+  return { id: founder.id, founder: true, mode: founder.mode };
 }
 
-async function withLedger<T>(run: (store: SharedKnowledge, goals: WorkspaceStore, root: string) => T | Promise<T>) {
-  const directory = process.env.THREADFLO_ENGINEERING_STATE_DIR!;
-  const { store, root } = openState(directory, SharedKnowledge);
-  try {
-    const { store: goalStore } = openState(directory, WorkspaceStore);
-    try { return await run(store as SharedKnowledge, goalStore as WorkspaceStore, root); }
-    finally { goalStore.close(); }
-  } finally { store.close(); }
+// Hosted mode holds one ledger lock per write. Brain calls go over the network, so
+// they stay on the local Control Room until they run outside that lock. Scope
+// changes stay local too: hosted mode cannot see engineering handoffs.
+function hostedCommand(body: Record<string, unknown>) {
+  if (["refresh_brain", "sync", "authorize_brain_write"].includes(String(body.action))) throw new Error("brain_local_only");
+  if (body.action === "edit" && body.input && typeof body.input === "object" &&
+      ["components", "writable", "participants"].some(field => Object.hasOwn(body.input as object, field)))
+    throw new Error("engineering_local_only");
 }
 
 export async function GET(req: NextRequest) {
@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
       if ((inbox !== "approvals" && inbox !== "threads") || new Set(keys).size !== keys.length ||
           keys.some(key => key !== "inbox" && key !== "after")) return invalid();
       const after = historyCursor(params.get("after") ?? "first");
-      return await withLedger(store => {
+      return await withKnowledge(actor.mode, false, store => {
         const page = store.founderInbox(inbox, session => sessionAccess(session, actor), after);
         return reply({ viewer: actor.id, items: page.items,
           next: page.next ? Buffer.from(JSON.stringify(page.next)).toString("base64url") : null,
@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
     if (node && !actor.founder && !actor.read?.includes(node)) throw new Error("not_found");
     const detail = params.has("componentDetail") ? component(params.get("componentDetail")) : undefined;
     const after = history === null ? undefined : historyCursor(history);
-    return await withLedger((store, goals) => {
+    return await withKnowledge(actor.mode, false, (store, goals) => {
       if (history !== null) {
         const page = store.decisionHistory(session => sessionAccess(session, actor), actor.session, node, after);
         return reply({
@@ -123,17 +123,18 @@ export async function POST(req: NextRequest) {
     if (!req.headers.get("content-type")?.startsWith("application/json")) return invalid();
     const body = object(await readEngineeringCommand(req, 32 * 1024), ["key", "action", "session", "version", "input"]);
     const key = id(body.key);
+    if (actor.mode === "hosted") hostedCommand(body);
     if (body.action === "refresh_brain" && body.session === undefined) {
       if (!actor.founder) throw new Error("scope_denied");
       object(body.input ?? {}, []);
-      return await withLedger(async store => {
+      return await withKnowledge(actor.mode, true, async store => {
         await updateBrainIndex(store);
         return reply({ brain: brainStatus(store) });
       });
     }
     const sessionId = id(body.session);
     const registry = componentRegistry();
-    return await withLedger(async (store, goals, root) => {
+    return await withKnowledge(actor.mode, true, async (store, goals, root) => {
       if (body.action === "refresh_brain") {
         if (!actor.founder) throw new Error("scope_denied");
         object(body.input ?? {}, []);
@@ -143,6 +144,7 @@ export async function POST(req: NextRequest) {
       }
       if (body.action === "preview_transition" || body.action === "approve_transition") {
         if (!actor.founder) throw new Error("scope_denied");
+        requireLocalEngineering(actor.mode);
         const session = sessionFor(store, actor, sessionId);
         const input = object(body.input, ["handoff", "finding", "digest"]);
         const handoff = id(input.handoff);
@@ -171,6 +173,7 @@ export async function POST(req: NextRequest) {
       if (body.action === "handoff") {
         object(body.input ?? {}, []);
         if (!actor.founder) throw new Error("scope_denied");
+        requireLocalEngineering(actor.mode);
         const session = sessionFor(store, actor, sessionId);
         const requestVersion = version(body.version);
         const command = { action: "submit", key, objective: session.objective, session: sessionId, contextVersion: requestVersion };

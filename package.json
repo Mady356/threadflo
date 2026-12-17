@@ -218,6 +218,7 @@
     "test:invoice-worker": "node --import tsx scripts/invoice-worker-tests.ts",
     "test:branch-facts": "node --import tsx scripts/branch-facts-tests.ts",
     "test:control-room": "node --import tsx scripts/control-room-tests.ts",
+    "test:control-room-hosted": "node --import tsx --test scripts/control-room-hosted-tests.ts",
     "test:bridge:claim-postgres": "node --import tsx scripts/bridge-claim-concurrency-pg-tests.mts",
     "test:vision-phase7-worker": "python3 scripts/vision-model-timing-tests.py && node --import tsx scripts/vision-phase7-worker-tests.ts",
     "test:vision-phase7-worker-db": "node --import tsx scripts/vision-phase7-worker-db-tests.ts",
