@@ -58,6 +58,17 @@ Dev-server numbers include compilation on first hit and vary by run (the 50k bro
 
 1. **Sales catalogue browse** (10–36 s at 50,000 products, 5.5 s at 10,000). It describes every product's stock and variants before taking a page, because filters, facets and totals depend on that. Results are correct. The fix is a server-side stock-and-variant summary per product (one aggregate read instead of every stock row) so filters and facets are computed in SQL. This changes Sales' read path and needs its own parity test; not done here.
    *Partly addressed on 18 Dec (search only).* A search that already holds the branch's facets now sends `facets=0` and the server describes only the matching products. Tax profiles are read for the returned 40 only, because filters, totals and facets never use them. Browse with no search still describes everything; the SQL summary above is still the fix for it. The old and new code gave identical answers in 20 cases: browse and later pages, searches, categories, colours, sizes, locations, availability, price range, both price sorts, wholesale and liked. Timings come from the isolated Sales adapter on local PostgreSQL 16 with 15,000 synthetic products and 60,000 stock rows, so they are relative only: a search went from 2.3–2.6 s to 0.29–0.58 s, and its second page from 2.5 s to 0.68 s. A search matching most of the catalogue barely changes, and browse stays at 1.0–2.9 s.
+   *Browse, 18 Dec.* Filtering, totals, order and facets are now computed from stock grouped in SQL
+   (`sales_catalogue_stock_summary`). Each group holds stock rows that the catalogue's filter, price and facet rules cannot
+   tell apart, with quantities summed. The 40 returned items are then rebuilt from their own rows as before. If that
+   rebuild ever disagrees with the grouped answer, or the function is missing, the whole catalogue is read from its rows.
+   The old and new code gave identical answers in 48 cases (24 views at two selling locations). The fixture had stock at
+   another branch, reserved, held, damaged, customer-owned, work-in-progress, zero-quantity and sold rows, missing receipt
+   prices, and colourways. With 15,000 synthetic products and 76,350 stock rows on local PostgreSQL 16, browse went from
+   3.6–3.9 s to 1.25–1.37 s and filtered views from about 1.4 s to about 1.05 s. The first version tested
+   `product_id = any(array)` and took 9 s per 2,000 products, because a parameter array is searched linearly for every
+   row; joining the ids fixed it. The 50,000-product hosted case has not been measured. The remaining cost is reading
+   every product row and describing them in the server.
 2. **Barcode scan** (2.1–2.3 s at 50,000 products, 0.6 s at 10,000). `scanner_label_candidates` builds every product's code list to offer one-character near-miss suggestions. An exact-match fast path through the barcode indexes would keep suggestions for misses only.
 3. **Purchase source for a very large supplier** (6,250 items: 7.8–11.5 s, about 20 MB). Correct and complete, but it ships every item with a ready-made line. A supplier with a few hundred items (realistic) is about 1 s. Searching a large supplier's items on the server would bound it.
 4. **Device snapshot** remains a working set of up to 5,000 products / 10,000 stock rows / 2,000 jobs and is about 30 MB uncompressed at the largest size. Screens that must see everything no longer depend on it; reducing what the device downloads is Performance V4's area.
@@ -73,10 +84,11 @@ Dev-server numbers include compilation on first hit and vary by run (the 50k bro
 
 ## Migrations
 
-Both are additive and sort after `20261212100000` (the newest on #114):
+All three are additive and sort after `20261212100000` (the newest on #114):
 
 - `20261213010000_scale_read_indexes.sql` — indexes only. On a large hosted database, build them with `CREATE INDEX CONCURRENTLY` outside a transaction.
 - `20261213020000_keyset_read_models.sql` — three new service-role functions; existing functions untouched.
+- `20261213030000_sales_catalogue_stock_summary.sql` adds one read-only service-role function, `sales_catalogue_stock_summary`. Without it, Sales browse reads stock rows as before. Rollback: `drop function public.sales_catalogue_stock_summary(uuid,uuid[]);`
 
 ## Reproducing
 

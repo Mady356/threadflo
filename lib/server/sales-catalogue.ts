@@ -153,6 +153,32 @@ async function rowsIn(
   return parts.flat();
 }
 
+/**
+ * Stock rows grouped by every field the filter, price and facet rules read,
+ * with quantities summed (migration 20261213030000). Used to filter, count and
+ * list facets; the returned page is rebuilt from its own rows. Null when the
+ * function is unavailable, so callers read the rows as before.
+ */
+async function stockSummary(actor: OperationalActor, ids: string[]): Promise<Row[] | null> {
+  if (!ids.length) return [];
+  const db = salesDatabase();
+  try {
+    const parts = await mapLimit(
+      Array.from({ length: Math.ceil(ids.length / SUMMARY_CHUNK) }, (_, i) => ids.slice(i * SUMMARY_CHUNK, (i + 1) * SUMMARY_CHUNK)),
+      PARALLEL,
+      async (part) => {
+        const { data, error } = await db.rpc("sales_catalogue_stock_summary", { p_group: actor.businessGroupId, p_products: part });
+        if (error || !Array.isArray(data)) throw error || Error("summary");
+        return data as Row[];
+      },
+    );
+    return parts.flat();
+  } catch {
+    return null;
+  }
+}
+const SUMMARY_CHUNK = 2000;
+
 /** Same sellable-unit rule as confirm: in stock, not reserved, no condition hold. */
 const sellable = saleableUnit;
 
@@ -410,6 +436,8 @@ async function describe(
   permittedLocations?: Set<string>,
   catalogue: Row[] = products,
   tax = true,
+  /** Grouped stock for these products and their colourways (stockSummary), instead of their rows. */
+  summary?: Row[],
 ) {
   if (!products.length) return [];
   const ids = products.map((p) => p.id as string);
@@ -418,9 +446,11 @@ async function describe(
     (family.children.get(p.id) || []).map((c) => c.id as string),
   );
   const [units, profiles] = await Promise.all([
-    rowsIn("inventory_units", "*", "product_id", [
-      ...new Set([...ids, ...colourwayIds]),
-    ]),
+    summary
+      ? Promise.resolve(summary)
+      : rowsIn("inventory_units", "*", "product_id", [
+          ...new Set([...ids, ...colourwayIds]),
+        ]),
     tax
       ? loadTaxProfiles(
           actor.businessGroupId,
@@ -659,26 +689,47 @@ export async function salesCataloguePage(
   // page only: filters, totals and facets never use them.
   const withFacets = !input.offset && input.facets !== false;
   const pool = withFacets ? all : all.filter((p) => ids.has(p.id));
+  const family = familiesOf(all);
+  const stockIds = (rows: Row[]) => [
+    ...new Set(rows.flatMap((p) => [p.id as string, ...(family.children.get(p.id) || []).map((c) => c.id as string)])),
+  ];
+  // Filter, count and list facets from grouped stock (one row per distinct
+  // stock fact instead of every piece); without the summary, read the rows.
+  const summary = await stockSummary(actor, stockIds(pool));
+  const summaryOf = summary && new Map<string, Row[]>();
+  for (const u of summary || []) {
+    const list = summaryOf!.get(u.product_id);
+    if (list) list.push(u);
+    else summaryOf!.set(u.product_id, [u]);
+  }
+  const describeAll = (rows: Row[], grouped: boolean) =>
+    mapLimit(chunks(rows), PARALLEL, (part) =>
+      describe(actor, part, input.location, masters, undefined, permitted, all, false,
+        grouped && summaryOf ? stockIds(part).flatMap((id) => summaryOf.get(id) || []) : undefined),
+    ).then((parts) => parts.flat());
   // Evaluate real variants, source stock and channel prices BEFORE pagination.
-  const described: CatalogueItem[] = (
-    await mapLimit(chunks(pool), PARALLEL, (part) =>
-      describe(actor, part, input.location, masters, undefined, permitted, all, false),
-    )
-  ).flat();
-  const filtered = filterCatalogueCandidates(
-    described.filter((item) => ids.has(item.product.id)),
-    f,
-    input.location,
-    f.channel,
-  );
+  let described: CatalogueItem[] = await describeAll(pool, true);
+  const filter = (rows: CatalogueItem[]) =>
+    filterCatalogueCandidates(rows.filter((item) => ids.has(item.product.id)), f, input.location, f.channel);
+  let filtered = filter(described);
+  let page = filtered.slice(input.offset, input.offset + CATALOGUE_PAGE);
+  if (summary) {
+    // The page itself is built from its products' own stock rows, as before.
+    // Grouping cannot change which products match or their order; if it ever
+    // did, the whole catalogue is read from its rows instead.
+    const byId = new Map(all.map((p) => [p.id as string, p]));
+    const exact = filter(await describeAll(page.map((item) => byId.get(item.product.id as string)!), false));
+    if (exact.length === page.length && exact.every((item, i) => item.product.id === page[i].product.id)) page = exact;
+    else {
+      described = await describeAll(pool, false);
+      filtered = filter(described);
+      page = filtered.slice(input.offset, input.offset + CATALOGUE_PAGE);
+    }
+  }
   const items = await withPhotos(
     actor,
     input.entity,
-    await withTaxFields(
-      actor,
-      filtered.slice(input.offset, input.offset + CATALOGUE_PAGE),
-      new Map(all.map((p) => [p.id as string, p])),
-    ),
+    await withTaxFields(actor, page, new Map(all.map((p) => [p.id as string, p]))),
   );
   const next =
     input.offset + CATALOGUE_PAGE < filtered.length
