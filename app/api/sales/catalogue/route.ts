@@ -46,6 +46,8 @@ async function handleGET(request: Request) {
       entity,
       location,
       offset,
+      // facets=0: the caller already holds this branch's facets (search typing).
+      facets: url.searchParams.get("facets") !== "0",
       filters: { query: text(url, "q"), category: text(url, "category"), occasion: text(url, "occasion"), liked, maxPrice,categories:multiple('categories'),colours:multiple('colours'),sizes:multiple('sizes'),fabrics:multiple('fabrics'),locations,availability,minPrice,sort:sort as 'name'|'price-asc'|'price-desc',channel:text(url,'channel')==='Wholesale'?'Wholesale':'Retail' },
     });
     return NextResponse.json(result, { headers });
