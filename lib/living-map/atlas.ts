@@ -379,7 +379,7 @@ const reviews: Record<string, Review> = {
     goal: "Keep received and outstanding quantities consistent with the original supplier invoice.",
     proof: "A synthetic posted purchase reached inventory. The historical design run separately covered partial receipts.",
     next: "Reopen a partial delivery, complete it and show that no piece was added twice.",
-    frames: ["2873:92645", "2873:92655"], families: [4],
+    frames: ["2873:92645", "2873:92655", "2873:92178"], families: [4],
     criteria: [
       "The invoice keeps its original quantities.",
       "The shop can distinguish what arrived from what remains due.",
@@ -423,7 +423,7 @@ const reviews: Record<string, Review> = {
     parent: "module:purchase", name: "Purchase Returns",
     overview: "Choose the original invoice, select eligible goods and review the amount before confirming a return.",
     goal: "Return the right goods to the supplier once, with the right stock movement, date and balance.",
-    proof: "The earlier review covered 35 return states. PR #114 reports a date issue on the staging baseline between midnight and 5:30 am in India. Its fix passed on a separate branch.",
+    proof: "The #114 database calendar checks passed. The form on #124 still defaults to the device calendar. In a local check, a UTC device showed the previous date at 00:15 IST.",
     next: "Repeat a supplier return just after midnight on the intended release. Check the invoice, stock and supplier account together.",
     frames: ["2873:92218", "2878:29218"], families: [6],
     criteria: [
@@ -440,7 +440,7 @@ const reviews: Record<string, Review> = {
     parent: "workflow:purchase.return", name: "Find the original invoice",
     overview: "Scan a barcode or search recorded purchases.",
     goal: "When two invoices share a barcode, require staff to choose the original purchase before continuing.",
-    proof: "The documented decision keeps the scan as a lookup. A scan alone must never change inventory.",
+    proof: "Supplier and invoice searches worked in a fixture. A scan of the code shared by both invoices returned no choices.",
     next: "Use a barcode shared by two invoices, cancel the selection and confirm that stock is unchanged.",
     frames: ["2947:26521", "2947:26536", "2873:91896"], families: [],
     criteria: [
@@ -1362,6 +1362,7 @@ register("newpurchase", "module:purchase",
 register("confirm", "workflow:purchase.new",
   "Save the reviewed purchase and reopen its record.",
   "The posting operation commits stock and the purchase record together. A visible success message alone cannot prove the balances agree.");
+reviews["step:purchase.confirm"].frames = ["2873:92712"];
 register("pieces", "workflow:purchase.return",
   "Find and select the goods going back to a supplier.",
   "The piece picker and the selected-piece test cover the selection step. Check that the actual locations match the displayed ones.");

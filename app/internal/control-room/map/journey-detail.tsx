@@ -2,16 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { GitMerge, GitPullRequest, GitPullRequestDraft, Maximize2, Minimize2, X } from "lucide-react";
+import { Maximize2, Minimize2, X } from "lucide-react";
 import { atlas, childrenOf } from "@/lib/living-map/atlas";
 import { JOURNEYS, journeyByComponent, journeyReferences, type Journey } from "@/lib/living-map/journeys";
-import { hasJourneyPreview, journeyFrames, journeyPullRequests, nextCheck } from "@/lib/living-map/journey-links";
+import { hasJourneyPreview, journeyFrames, nextCheck } from "@/lib/living-map/journey-links";
 import { journeyEvidence } from "@/lib/living-map/journey-evidence";
 import { mapHref, mapRoute, type Component } from "@/lib/living-map/component-workspace";
 import { itemGoal } from "@/lib/living-map/directory-items";
 import { decisionStatusLabel } from "@/lib/living-map/scoped-session";
 import type { ComponentGoal } from "@/lib/living-map/component-workspace-server";
 import type { MapSnapshot } from "./map-model";
+import { componentReviews, possibleLinks } from "@/lib/living-map/github-changes";
+import { ChangeIcon, ReviewStamp, type Reviews } from "./github-changes";
+import { ComponentWorkPanel } from "./work-queue";
+import { evidenceChanges } from "@/lib/living-map/work-queue";
+import { AuditReview } from "./purchase-review";
 import { ComponentNotes } from "./notes";
 import { useDecisionHistory, useSessionIndex, sessionHref } from "./scoped-sessions";
 import { explorerHref } from "./atlas-page";
@@ -19,7 +24,7 @@ import { backToMap, detailUrl, directoryFor } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import styles from "./journey-detail.module.css";
 
-type Props = { item: Component; snapshot: MapSnapshot; goals: ComponentGoal[]; showScale: () => void };
+type Props = { reviews: Reviews; item: Component; snapshot: MapSnapshot; goals: ComponentGoal[]; showScale: () => void };
 type Frames = ReturnType<typeof journeyFrames>;
 
 function relatedWork(entry: Journey) {
@@ -60,27 +65,35 @@ function Gallery({ frames, selected, select }: { frames: Frames; selected?: numb
   </>;
 }
 
-function PullRequests({ entry }: { entry: Journey }) {
-  const reviews = journeyPullRequests(entry);
+function PullRequests({ entry, reports }: { entry: Journey; reports: Reviews }) {
+  const reviews = componentReviews(entry, reports.feed);
+  const matches = possibleLinks(entry, reports.feed);
   return <section className={styles.section}>
     <div className={styles.rowHeading}>
       <h2>{reviews[0]?.inherited ? "Related pull requests" : "Pull requests"}</h2>
-      {reviews.length > 0 && <span className={styles.muted}>As of 12 Dec 2026</span>}
+      {(reviews.length > 0 || matches.length > 0) && <ReviewStamp {...reports} />}
     </div>
     {!reviews.length && <p className={styles.muted}>No pull requests linked yet.</p>}
     {reviews.map(pr => <a key={pr.number} className={styles.row} href={pr.href} rel="noreferrer" target="_blank" data-state={pr.state}>
-      {pr.state === "Merged" ? <GitMerge /> : pr.state === "Draft" ? <GitPullRequestDraft /> : <GitPullRequest />}
-      <span>{pr.title}</span><small>#{pr.number}</small><small>{pr.state}</small><Glyph name="arrow-up-right" />
+      <ChangeIcon state={pr.state} />
+      <span>{pr.title}{pr.changes.length > 0 &&
+        <em className={styles.change}>{pr.changes.join(" · ")} · Recheck evidence</em>}</span><small>#{pr.number}</small><small>{pr.state}</small><Glyph name="arrow-up-right" />
     </a>)}
+    {matches.length > 0 && <details className={styles.matches}>
+      <summary>{matches.length === 1 ? "1 possible link" : matches.length + " possible links"}</summary>
+      <p>Check whether this work affects the goal before using it as evidence.</p>
+      {matches.map(p => <a key={p.number} target="_blank" rel="noreferrer"
+        href={"https://github.com/Mady356/threadflo/pull/" + p.number + "/files"}>#{p.number} · {p.state} · {p.basedOn ? "Based on #" + p.basedOn : "Touches " + entry.source.split("/").at(-1)} ↗</a>)}
+    </details>}
   </section>;
 }
 
-export function JourneyDetail({ item, snapshot, goals, showScale }: Props) {
+export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Props) {
   const { id } = item;
   const entry = journeyByComponent[id];
   const record = atlas[id];
   const allowed = Boolean(snapshot.notesAllowed && snapshot.author);
-  const { data, failed } = useSessionIndex(id, allowed);
+  const { data, failed } = useSessionIndex(id, allowed, snapshot.checkedAt);
   const sessions = data?.sessions.filter(s => s.components.includes(id) && s.status !== "archived") ?? [];
   const active = sessions.find(s => s.status === "active" && s.writable?.includes(id));
   const session = sessionHref(id, active?.id ?? "new") + "&explore=1";
@@ -89,7 +102,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale }: Props) {
   const goal = snapshot.itemGoals?.[id];
   const effective = goal?.text ?? registered;
   const evidence = journeyEvidence[entry.id];
-  const suggested = !approved && !goal?.revision ? evidence?.score : undefined;
+  const changed = evidenceChanges(id, reviews.feed).length > 0 || item.state === "stale" || item.state === "failing";
+  const suggested = !approved && !goal?.revision && !changed ? evidence?.score : undefined;
   const outcome = goal?.revision ? goal.text : approved?.assessment.goal ?? entry.goal;
   const check = approved?.assessment.milestone || nextCheck(entry);
   const visible = new Set(snapshot.registry.components.map(c => c.id));
@@ -207,15 +221,18 @@ export function JourneyDetail({ item, snapshot, goals, showScale }: Props) {
           </div>
         </details>
         <p className={styles.next}><strong>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
+        {changed && <p role="note">Evidence needs a fresh check. The audit below describes its original revision.</p>}
+        <ComponentWorkPanel id={id} snapshot={snapshot} feed={reviews.feed} />
+        <AuditReview key={id} id={id} revised={Boolean(goal?.revision)} />
         <section className={styles.section}>
           <div className={styles.heading}><h2>Figma designs</h2>
             {!!frames.length && <button type="button" className={styles.text} onClick={() => open(0)}>View all ({frames.length}) <Glyph name="chevron-right" /></button>}
           </div>
           {frames.length ? <Gallery frames={frames} select={open} /> : <p className={styles.muted}>No exact frame linked yet.</p>}
         </section>
-        <PullRequests entry={entry} />
+        <PullRequests entry={entry} reports={reviews} />
         <section className={styles.section}>
-          {allowed && snapshot.author ? <ComponentNotes component={{ ...item, name: entry.name }} author={snapshot.author} goals={goals} sidebar />
+          {allowed && snapshot.author ? <ComponentNotes checkedAt={snapshot.checkedAt} component={{ ...item, name: entry.name }} author={snapshot.author} goals={goals} sidebar />
             : <><div className={styles.heading}><h2>Notes</h2></div><p className={styles.muted}>Founder access is required for notes and sessions.</p></>}
         </section>
         <details className={styles.related}>
