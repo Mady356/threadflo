@@ -86,3 +86,24 @@ All routes require a worker access token (see Security) and reject a fence or at
 
 - **Brain sync:** stays local-only, as in #133.
 - **Execution policy:** the model, sandbox, policies, checks and review rules from phases 2–4 are unchanged. Only where the state lives and who can approve changes.
+
+## Built so far: the phase 1 queue
+
+Storage, device tokens, leases and the worker API exist. No Mac companion, no HQ screens and no delivery yet. Nothing in this code starts an agent or runs a command.
+
+- **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
+- **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
+- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs, jobs and one job's events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume` and `cancel`.
+- **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
+- **Tests:** `scripts/hq-worker-tests.ts`, against a throwaway local Postgres 16 (`THREADFLO_HQ_TEST_SOCKET`).
+
+Choices made where the design left room:
+
+1. Goal state for queued work lives on the job row, not in the ledger snapshot. The snapshot is read once, when a founder queues a handoff, and its pinned packet is copied to the job. Worker calls never lock or rewrite the 8 MiB ledger.
+2. A handoff is queued only when a founder asks. Creating a handoff does not queue it.
+3. The fence is the only claim token the server checks. Attempt numbers stay on the Mac.
+4. The server computes the plan digest (`contractDigest`) from the plan the worker reports. A founder approves that digest. A changed plan clears the approval.
+5. Pause and cancel are requests while a Mac holds the job. The Mac acknowledges them. A job no Mac holds changes at once.
+6. A stalled job can be cancelled, or reclaimed by the same Mac within 10 minutes. Release to another Mac is phase 2, so until then a job stalled for longer can only be cancelled.
+7. Delivery authorization and the mirrored delivery receipt are not built. A job stops at awaiting delivery.
+8. A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ.

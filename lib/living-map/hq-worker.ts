@@ -1,0 +1,331 @@
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import type { Pool, PoolClient } from "pg";
+import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
+import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
+import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
+
+/**
+ * Shared engineering worker, phase 1 (docs/architecture/hq-shared-worker.md).
+ * The queue stores, leases and fences jobs. Nothing here starts an agent or runs a command.
+ *
+ *  - Enrolment codes: 6 characters, 10 minutes, single use, stored as an HMAC.
+ *  - Device secret: 256-bit, returned once; only its hash is stored.
+ *  - Access tokens: 15-minute HMAC tokens bound to the device's token version.
+ *    Every request re-reads the device row, so revoking takes effect at once.
+ *  - Every report quotes the claim fence. A lapsed lease stalls the job. It never requeues it.
+ */
+
+export const leaseSeconds = 90;
+export const reclaimMinutes = 10;
+export const tokenSeconds = 15 * 60;
+const enrolmentMinutes = 10;
+const enrolmentAttempts = 5;
+// No 0/O, 1/I/L: codes are read aloud and typed by hand.
+const alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const active = ["claimed", "discovery", "awaiting_plan_approval", "running", "candidate_ready"];
+const sha = /^[0-9a-f]{64}$/;
+const jobs = "threadflo_hq.worker_jobs";
+
+export class WorkerError extends Error {
+  constructor(public code: string, public status = 409) { super(code); }
+}
+
+export type WorkerDevice = { id: string; name: string; tokenVersion: number };
+type Json = Record<string, unknown>;
+
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+const isObject = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const lease = `clock_timestamp() + interval '${leaseSeconds} seconds'`;
+
+function signingSecret() {
+  const raw = process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET?.trim();
+  if (!raw || raw.length < 32) throw new WorkerError("workspace_unavailable", 503);
+  return createHash("sha256").update(raw).digest();
+}
+
+const sign = (purpose: string, value: string) => createHmac("sha256", signingSecret()).update(`hq-worker.${purpose}.${value}`).digest();
+
+export function issueWorkerToken(device: { id: string; tokenVersion: number }, now = Date.now()) {
+  const exp = Math.floor(now / 1000) + tokenSeconds;
+  const body = Buffer.from(JSON.stringify({ v: 1, sub: device.id, tv: device.tokenVersion, exp })).toString("base64url");
+  return { accessToken: `tfw.${body}.${sign("token", body).toString("base64url")}`, accessTokenExpiresAt: new Date(exp * 1000).toISOString() };
+}
+
+export function verifyWorkerToken(token: string, now = Date.now()) {
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts[0] !== "tfw") return null;
+  const given = Buffer.from(parts[2], "base64url");
+  const expected = sign("token", parts[1]);
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  try {
+    const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    return claims.v === 1 && agentId.test(claims.sub) && Number.isInteger(claims.tv) && claims.exp * 1000 >= now
+      ? { id: claims.sub as string, tokenVersion: claims.tv as number } : null;
+  } catch { return null; }
+}
+
+async function transaction<T>(db: Pool, run: (client: PoolClient) => Promise<T>) {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SET LOCAL lock_timeout = '4s'");
+    const result = await run(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally { client.release(); }
+}
+
+/** A lapsed lease does not prove the Mac stopped, so the job stalls instead of returning to the queue. */
+const sweep = (db: Pool | PoolClient) => db.query(`UPDATE ${jobs} SET state='stalled', stalled_at=lease_expires_at,
+  lease_expires_at=NULL, updated_at=clock_timestamp() WHERE lease_expires_at <= clock_timestamp()`);
+
+export async function createEnrolment(db: Pool, founder: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const code = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
+    // Only one code is ever live.
+    const { rows: [row] } = await db.query<{ expires_at: Date }>(`WITH retired AS (
+        UPDATE threadflo_hq.worker_enrolments SET expires_at=clock_timestamp()
+        WHERE redeemed_at IS NULL AND expires_at > clock_timestamp())
+      INSERT INTO threadflo_hq.worker_enrolments(code_hash, created_by, expires_at)
+      VALUES ($1, $2, clock_timestamp() + interval '${enrolmentMinutes} minutes')
+      ON CONFLICT DO NOTHING RETURNING expires_at`, [sign("enrol", code).toString("hex"), founder]);
+    if (row) return { code, expiresAt: row.expires_at.toISOString() };
+  }
+  throw new WorkerError("workspace_unavailable", 503);
+}
+
+export async function enrolDevice(db: Pool, input: Json) {
+  const code = String(input.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const name = typeof input.name === "string" ? input.name.trim().slice(0, 60) : "";
+  if (!name || code.length !== 6 || [...code].some(letter => !alphabet.includes(letter))) throw new WorkerError("invalid_command", 400);
+  const secret = `tfw_${randomBytes(32).toString("base64url")}`;
+  // Any wrong guess counts against the live code, so six characters cannot be searched.
+  const { rows: [device] } = await db.query<{ id: string; token_version: number }>(`WITH hit AS (
+      UPDATE threadflo_hq.worker_enrolments SET redeemed_at=clock_timestamp()
+      WHERE code_hash=$1 AND redeemed_at IS NULL AND expires_at > clock_timestamp() AND failed_attempts < ${enrolmentAttempts}
+      RETURNING created_by),
+    miss AS (
+      UPDATE threadflo_hq.worker_enrolments SET failed_attempts=failed_attempts+1
+      WHERE redeemed_at IS NULL AND expires_at > clock_timestamp() AND NOT EXISTS (SELECT 1 FROM hit))
+    INSERT INTO threadflo_hq.worker_devices(name, secret_hash, enrolled_by, last_seen_at)
+    SELECT $2, $3, created_by, clock_timestamp() FROM hit RETURNING id, token_version`,
+    [sign("enrol", code).toString("hex"), name, sha256(`device:${secret}`)]);
+  if (!device) throw new WorkerError("enrolment_rejected", 400);
+  return { deviceId: device.id, deviceSecret: secret, ...issueWorkerToken({ id: device.id, tokenVersion: device.token_version }) };
+}
+
+export async function exchangeDeviceSecret(db: Pool, input: Json) {
+  const { deviceId, deviceSecret } = input;
+  if (typeof deviceId !== "string" || !agentId.test(deviceId) || typeof deviceSecret !== "string" ||
+      !/^tfw_[A-Za-z0-9_-]{43}$/.test(deviceSecret)) throw new WorkerError("unauthorized", 401);
+  const { rows: [device] } = await db.query<{ token_version: number }>(`SELECT token_version FROM threadflo_hq.worker_devices
+    WHERE id=$1 AND secret_hash=$2 AND revoked_at IS NULL`, [deviceId, sha256(`device:${deviceSecret}`)]);
+  if (!device) throw new WorkerError("unauthorized", 401);
+  return issueWorkerToken({ id: deviceId, tokenVersion: device.token_version });
+}
+
+export async function authenticateWorker(db: Pool, authorization: string | null): Promise<WorkerDevice> {
+  const claims = authorization?.startsWith("Bearer ") ? verifyWorkerToken(authorization.slice(7)) : null;
+  if (!claims) throw new WorkerError("unauthorized", 401);
+  const { rows: [device] } = await db.query<{ name: string }>(`UPDATE threadflo_hq.worker_devices SET last_seen_at=clock_timestamp()
+    WHERE id=$1 AND token_version=$2 AND revoked_at IS NULL RETURNING name`, [claims.id, claims.tokenVersion]);
+  if (!device) throw new WorkerError("unauthorized", 401);
+  return { ...claims, name: device.name };
+}
+
+export async function revokeDevice(db: Pool, id: unknown) {
+  if (typeof id !== "string" || !agentId.test(id)) throw new WorkerError("invalid_command", 400);
+  const { rowCount } = await db.query(`UPDATE threadflo_hq.worker_devices SET revoked_at=clock_timestamp(), token_version=token_version+1
+    WHERE id=$1 AND revoked_at IS NULL`, [id]);
+  if (!rowCount) throw new WorkerError("unknown_device", 404);
+}
+
+/** One row per handoff. The caller has already checked that this founder may read the handoff. */
+export async function queueJob(db: Pool, founder: string, goal: string, packet: { spec: { repository: string } } & Json) {
+  if (!agentId.test(goal) || typeof packet.spec?.repository !== "string") throw new WorkerError("invalid_command", 400);
+  const { rowCount } = await db.query(`INSERT INTO ${jobs}(goal, packet, repository, queued_by) VALUES ($1, $2, $3, $4)
+    ON CONFLICT DO NOTHING`, [goal, JSON.stringify(packet), packet.spec.repository, founder]);
+  if (!rowCount) throw new WorkerError("already_queued");
+}
+
+/** One attempt. The route repeats it to long-poll. A worker's own recently stalled job comes before the queue. */
+export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown) {
+  if (typeof repository !== "string" || !repository || repository.length > 200) throw new WorkerError("invalid_command", 400);
+  await sweep(db);
+  const { rows: [job] } = await db.query(`WITH next AS (
+      SELECT goal FROM ${jobs}
+      WHERE repository=$2 AND (state='queued' OR (state='stalled' AND worker=$1 AND
+          stalled_at > clock_timestamp() - interval '${reclaimMinutes} minutes'))
+        AND EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d WHERE d.id=$1 AND d.token_version=$3 AND d.revoked_at IS NULL)
+      ORDER BY (state='stalled') DESC, queued_at
+      FOR UPDATE SKIP LOCKED LIMIT 1)
+    UPDATE ${jobs} j SET state='claimed', worker=$1, fence=j.fence+1, lease_expires_at=${lease}, stalled_at=NULL,
+      updated_at=clock_timestamp()
+    FROM next WHERE j.goal=next.goal
+    RETURNING j.goal, j.fence::int AS fence, j.packet, j.control, j.plan_sha256 AS "planSha256",
+      j.approved_plan_sha256 AS "approvedPlanSha256", j.lease_expires_at AS "leaseExpiresAt"`,
+    [device.id, repository, device.tokenVersion]);
+  return job ?? null;
+}
+
+function claimOf(input: Json) {
+  if (typeof input.goal !== "string" || !agentId.test(input.goal) || !Number.isSafeInteger(input.fence) || (input.fence as number) < 1) {
+    throw new WorkerError("invalid_command", 400);
+  }
+  return [input.goal, input.fence as number] as const;
+}
+
+export async function heartbeat(db: Pool, device: WorkerDevice, input: Json) {
+  const [goal, fence] = claimOf(input);
+  const { rows: [job] } = await db.query(`UPDATE ${jobs} SET lease_expires_at=${lease}
+    WHERE goal=$1 AND fence=$2 AND worker=$3 AND lease_expires_at > clock_timestamp()
+    RETURNING state, control, plan_sha256 AS "planSha256", approved_plan_sha256 AS "approvedPlanSha256",
+      lease_expires_at AS "leaseExpiresAt"`, [goal, fence, device.id]);
+  if (!job) throw new WorkerError("stale_claim");
+  return job;
+}
+
+type Held = { state: string; control: string | null; spec: unknown; plan_sha256: string | null; approved_plan_sha256: string | null };
+
+async function held(client: PoolClient, device: WorkerDevice, input: Json) {
+  const [goal, fence] = claimOf(input);
+  const { rows: [job] } = await client.query<Held>(`SELECT state, control, packet->'spec' AS spec, plan_sha256, approved_plan_sha256
+    FROM ${jobs} WHERE goal=$1 AND fence=$2 AND worker=$3 AND lease_expires_at > clock_timestamp() FOR UPDATE`,
+    [goal, fence, device.id]);
+  if (!job) throw new WorkerError("stale_claim");
+  return { goal, fence, job };
+}
+
+const bounded = (value: unknown, limit: number) => {
+  if (!isObject(value)) throw new WorkerError("invalid_command", 400);
+  const text = JSON.stringify(value);
+  if (text.length > limit || containsPrivateMaterial(text)) throw new WorkerError("invalid_command", 400);
+  return text;
+};
+
+const from: Record<string, string[]> = {
+  discovery: ["claimed"], awaiting_plan_approval: ["claimed", "discovery"], running: ["claimed", "awaiting_plan_approval"],
+  candidate_ready: ["running"], paused: active, cancelled: active, failed: active,
+};
+
+/** A state transition, an event batch, or both. */
+export async function report(db: Pool, device: WorkerDevice, input: Json) {
+  const events = input.events === undefined ? [] : input.events;
+  if (!Array.isArray(events) || events.length > 50 || (input.state === undefined && !events.length)) throw new WorkerError("invalid_command", 400);
+  const rows = events.map(event => {
+    if (!isObject(event) || !Number.isSafeInteger(event.seq) || (event.seq as number) < 0 || (event.seq as number) > 2147483647 ||
+        typeof event.kind !== "string" || !/^[a-z][a-z0-9_.-]{0,63}$/.test(event.kind)) throw new WorkerError("invalid_command", 400);
+    return { seq: event.seq, kind: event.kind, details: JSON.parse(bounded(event.details ?? {}, 4096)) };
+  });
+  return transaction(db, async client => {
+    const { goal, fence, job } = await held(client, device, input);
+    let state = job.state;
+    if (input.state !== undefined) {
+      const next = String(input.state);
+      if (!Object.hasOwn(from, next) || !from[next].includes(state)) throw new WorkerError("invalid_transition");
+      const stop = ["paused", "cancelled", "failed"].includes(next);
+      // A pending founder control is acknowledged before anything else moves.
+      const acknowledged = job.control === "pause" ? "paused" : job.control === "cancel" ? "cancelled" : null;
+      if (next !== "failed" && next !== acknowledged && (acknowledged || ["paused", "cancelled"].includes(next))) {
+        throw new WorkerError(acknowledged ? "control_pending" : "invalid_transition");
+      }
+      let plan: string | null = null, digest = job.plan_sha256;
+      if (next === "awaiting_plan_approval") {
+        plan = bounded(input.plan, 16000);
+        digest = contractDigest(job.spec, JSON.parse(plan));
+      }
+      if (next === "running" && (!digest || digest !== job.approved_plan_sha256)) throw new WorkerError("approval_required");
+      const reason = next === "failed" ? input.reason : null;
+      if (next === "failed" && (typeof reason !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(reason))) throw new WorkerError("invalid_command", 400);
+      await client.query(`UPDATE ${jobs} SET state=$2, reason=$3, updated_at=clock_timestamp(),
+          plan=coalesce($4::json, plan), plan_sha256=$5,
+          approved_plan_sha256=CASE WHEN approved_plan_sha256=$5 THEN approved_plan_sha256 END,
+          approved_by=CASE WHEN approved_plan_sha256=$5 THEN approved_by END,
+          approved_at=CASE WHEN approved_plan_sha256=$5 THEN approved_at END,
+          control=CASE WHEN $6 THEN NULL ELSE control END,
+          lease_expires_at=CASE WHEN $6 THEN NULL ELSE lease_expires_at END WHERE goal=$1`,
+        [goal, next, reason, plan, digest, stop]);
+      state = next;
+    }
+    let recorded = 0;
+    for (const event of rows) {
+      recorded += (await client.query(`INSERT INTO threadflo_hq.worker_events(goal, fence, seq, worker, kind, details)
+        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (goal, fence, seq) DO NOTHING`,
+        [goal, fence, event.seq, device.id, event.kind, event.details])).rowCount ?? 0;
+    }
+    return { state, recorded };
+  });
+}
+
+/** Records the verified candidate and releases the lease. Delivery needs a founder and is not part of this phase. */
+export async function recordResult(db: Pool, device: WorkerDevice, input: Json) {
+  const candidate = input.candidate;
+  if (!isObject(candidate) || Object.keys(candidate).sort().join() !== "artifactSha256,receipt,verdict,verificationKey" ||
+      !sha.test(String(candidate.artifactSha256)) || !sha.test(String(candidate.verificationKey)) ||
+      !["ready", "human_review"].includes(String(candidate.verdict))) throw new WorkerError("invalid_command", 400);
+  bounded(candidate.receipt, 16000);
+  return transaction(db, async client => {
+    const { goal, job } = await held(client, device, input);
+    if (!["running", "candidate_ready"].includes(job.state)) throw new WorkerError("invalid_transition");
+    if (job.control) throw new WorkerError("control_pending");
+    if (!job.plan_sha256 || job.plan_sha256 !== job.approved_plan_sha256) throw new WorkerError("approval_required");
+    await client.query(`UPDATE ${jobs} SET state='awaiting_delivery', candidate=$2, lease_expires_at=NULL, updated_at=clock_timestamp()
+      WHERE goal=$1`, [goal, JSON.stringify(candidate)]);
+    return { state: "awaiting_delivery" };
+  });
+}
+
+/** Founder controls for this phase: approve the exact plan, pause, resume, cancel. */
+export async function founderControl(db: Pool, founder: string, input: Json) {
+  const { action, goal } = input;
+  if (typeof goal !== "string" || !agentId.test(goal)) throw new WorkerError("invalid_command", 400);
+  return transaction(db, async client => {
+    await sweep(client);
+    const { rows: [job] } = await client.query<{ state: string; control: string | null; plan_sha256: string | null }>(
+      `SELECT state, control, plan_sha256 FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [goal]);
+    if (!job) throw new WorkerError("unknown_goal", 404);
+    const leased = active.includes(job.state);
+    const set = (sql: string, ...values: unknown[]) => client.query(
+      `UPDATE ${jobs} SET ${sql}, updated_at=clock_timestamp() WHERE goal=$1`, [goal, ...values]);
+    if (action === "approve_plan") {
+      if (job.state !== "awaiting_plan_approval" || job.control) throw new WorkerError("invalid_transition");
+      if (typeof input.planSha256 !== "string" || input.planSha256 !== job.plan_sha256) throw new WorkerError("stale_plan");
+      await set("approved_plan_sha256=plan_sha256, approved_by=$2, approved_at=clock_timestamp()", founder);
+    } else if (action === "pause") {
+      // A running Mac acknowledges the pause. Nothing is assumed to have stopped until it does.
+      if (leased && !job.control) await set("control='pause', control_by=$2", founder);
+      else if (job.state === "queued") await set("state='paused'");
+      else throw new WorkerError("invalid_transition");
+    } else if (action === "resume") {
+      if (job.state === "paused") await set("state='queued'");
+      else if (leased && job.control === "pause") await set("control=NULL, control_by=NULL");
+      else throw new WorkerError("invalid_transition");
+    } else if (action === "cancel") {
+      if (leased) await set("control='cancel', control_by=$2", founder);
+      else if (["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state)) {
+        await set("state='cancelled', stalled_at=NULL, control=NULL, control_by=$2", founder);
+      } else throw new WorkerError("invalid_transition");
+    } else throw new WorkerError("invalid_command", 400);
+    return (await client.query(`SELECT state, control FROM ${jobs} WHERE goal=$1`, [goal])).rows[0];
+  });
+}
+
+/** What a founder sees: enrolled Macs, jobs without their packets, and one job's recent progress. */
+export async function workerOverview(db: Pool, goal: string | null) {
+  if (goal !== null && !agentId.test(goal)) throw new WorkerError("invalid_command", 400);
+  await sweep(db);
+  const [devices, queue, events] = await Promise.all([
+    db.query(`SELECT id, name, enrolled_at AS "enrolledAt", last_seen_at AS "lastSeenAt", revoked_at AS "revokedAt"
+      FROM threadflo_hq.worker_devices ORDER BY enrolled_at`),
+    db.query(`SELECT goal, state, control, fence::int AS fence, worker, lease_expires_at AS "leaseExpiresAt", stalled_at AS "stalledAt",
+        plan, plan_sha256 AS "planSha256", approved_plan_sha256 AS "approvedPlanSha256", approved_by AS "approvedBy",
+        candidate, reason, queued_by AS "queuedBy", queued_at AS "queuedAt", updated_at AS "updatedAt"
+      FROM ${jobs} ORDER BY queued_at DESC LIMIT 200`),
+    goal ? db.query(`SELECT id::int AS id, fence::int AS fence, seq, worker, kind, details, at FROM threadflo_hq.worker_events
+      WHERE goal=$1 ORDER BY id DESC LIMIT 200`, [goal]) : { rows: [] },
+  ]);
+  return { devices: devices.rows, jobs: queue.rows, events: events.rows.reverse() };
+}

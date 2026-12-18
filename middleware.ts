@@ -76,7 +76,7 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/auth/me", "/api/auth/signout"];
+      "/api/internal/hq-worker/founder", "/api/auth/me", "/api/auth/signout"];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
@@ -84,6 +84,10 @@ async function handleRequest(request: NextRequest) {
     if (pathname === hqChatGptConsentPath && !config.pilot) return NextResponse.next();
     // Each approved HQ route verifies its own session or scoped tool credential.
     if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
+    // Enrolled Macs authenticate every worker call with a short-lived device token. No session is involved.
+    if (["enrol", "token", "claim", "heartbeat", "report", "result"].some(name => pathname === `/api/internal/hq-worker/${name}`)) {
+      return NextResponse.next();
+    }
     // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.
     const livingMapReads = pathname === "/api/internal/living-map/atlas" || /^\/api\/internal\/living-map\/nodes\/[^/]+$/.test(pathname);
     if (!staffRoutes.includes(pathname) && !livingMapReads && !signin.includes(pathname) &&
