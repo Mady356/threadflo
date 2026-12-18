@@ -21,6 +21,7 @@ export async function capWorkerReady(businessId: string, entityId: string) {
   const { data, error } = await captureDB()
     .from("product_worker_heartbeats")
     .select("capabilities")
+    .is("capabilities->>classificationScope", null)
     .gte("last_seen", new Date(Date.now() - 90_000).toISOString());
   const scope = capScopeId(businessId, entityId);
   return (

@@ -21,6 +21,7 @@ import {
 import { appendClassification } from "@/lib/vision/category/classification-profile";
 import {classificationDispatchAuthorized} from "@/lib/vision/category/processing-authorization";
 import {classificationQuestions11,interpretClassification11,QUESTION_VERSION_11} from "@/lib/vision/category/classification-v11";
+import { CLASSIFICATION_FIELDS, CLASSIFICATION_LANE } from './classification-lane';
 import { CAP_TAXONOMY, CAP_TAXONOMY_11 } from "@/lib/vision/category/taxonomy";
 
 /** Separate opt-in from the retained comparison experiment. No browser key or broad implicit consent. */
@@ -75,6 +76,8 @@ function databaseStore(
 export async function enrichCapturedProduct(input: {
   job: GarmentJob;
   ctx: WorkerContext;
+  classificationOnly?: boolean;
+  downloadMs?: number;
   files: {
     assetId: string;
     originalBytes: Buffer;
@@ -110,17 +113,18 @@ export async function enrichCapturedProduct(input: {
     };
     return;
   }
-  const v11=process.env.THREADFLO_CLASSIFICATION_TAXONOMY==='1.1.0';
-  const taxonomy=v11?CAP_TAXONOMY_11:CAP_TAXONOMY,questionVersion=v11?QUESTION_VERSION_11:QUESTION_VERSION,batchSize=v11?32:8;
-  const questions=v11?classificationQuestions11():classificationQuestions(taxonomy,files.length);
+  const v11=input.classificationOnly||process.env.THREADFLO_CLASSIFICATION_TAXONOMY==='1.1.0';
+  const taxonomy=v11?CAP_TAXONOMY_11:CAP_TAXONOMY,questionVersion=input.classificationOnly?CLASSIFICATION_LANE:v11?QUESTION_VERSION_11:QUESTION_VERSION,batchSize=input.classificationOnly?8:v11?32:8;
+  const questions=v11?classificationQuestions11().filter(q=>!input.classificationOnly||CLASSIFICATION_FIELDS.has(q.attribute)):classificationQuestions(taxonomy,files.length);
   const timings:{stage:string;ms:number}[]=[];
+  if(input.downloadMs!==undefined)timings.push({stage:'source_download',ms:input.downloadMs});
   const queueWait=Date.parse(input.job.started_at)-Date.parse(input.job.created_at);
   if(Number.isFinite(queueWait)&&queueWait>=0)timings.push({stage:'queue_wait',ms:queueWait});
   const signature = classificationDigest([
     actor.businessId,
     initial.entity_id,
     initial.id,
-    files.map((f) => f.source.originalSha256),
+    files.map((f) => input.classificationOnly?[f.assetId,f.source.originalSha256]:f.source.originalSha256),
     taxonomy,
     questions,
     CLASSIFICATION_MODEL,
@@ -128,7 +132,10 @@ export async function enrichCapturedProduct(input: {
     CLASSIFICATION_PREPROCESS,
   ]);
   const runId = "classification:" + signature;
-  if (initialProfile.analysis_runs.some((r) => r.run_id === runId)) return;
+  if (initialProfile.analysis_runs.some((r) => r.run_id === runId)) {
+    input.output.productClassification = {...input.output.productClassification,signature,status:'completed'};
+    return;
+  }
   const store = databaseStore(actor, initial.entity_id, initial.id),
     receipts: ClassificationReceipt[] = [];
   let remaining = Math.min(
@@ -157,7 +164,14 @@ export async function enrichCapturedProduct(input: {
       remainingUsd: remaining,
       signal: input.ctx.signal,
       taxonomy,questionVersion,maxQuestions:batchSize,onTiming:(stage,ms)=>timings.push({stage,ms}),
+    }).catch(error=>{
+      if(!(error instanceof Error)||!['classification_budget_exhausted','aggregate_classification_budget_exhausted'].includes(error.message))throw error;
+      return null;
     });
+    if(!receipt){
+      input.output.productClassification={signature,receipts,timings,status:'budget_exhausted'};
+      return;
+    }
     receipts.push(receipt);
     remaining -=
       receipt.costUsd ??
@@ -183,12 +197,13 @@ export async function enrichCapturedProduct(input: {
     viewVerified: false,
     usable: true,
   }));
-  const attributes = v11?interpretClassification11(questions,answers):interpretClassification(questions, answers, views, !all);
+  const attributes = v11?interpretClassification11(questions,answers).filter(a=>!input.classificationOnly||CLASSIFICATION_FIELDS.has(a.key)):interpretClassification(questions, answers, views, !all);
   input.output.productClassification = {
     signature,
     receipts,
     attributes,
     status: all ? "completed" : "processing_error",
+    failure: all?undefined:receipts.at(-1)?.status,
     model: CLASSIFICATION_MODEL,
     taxonomy: taxonomy.version,
     timings,
