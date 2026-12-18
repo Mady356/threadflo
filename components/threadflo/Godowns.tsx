@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
@@ -46,6 +46,7 @@ function ScopedGodowns({
     [query, setQuery] = useState(params.get("q") || ""),
     [rows, setRows] = useState<LocationStockRow[]>([]),
     [next, setNext] = useState<number | null>(null),
+    pageAfter = useRef(new Map<number, string>()),
     [offset, setOffset] = useState(0),
     [mode, setMode] = useState<GodownView>(() => {
       const view = params.get("view");
@@ -129,7 +130,7 @@ function ScopedGodowns({
     setError("");
     const timer = setTimeout(() => {
       void fetch(
-        `/api/workspace/stock?${new URLSearchParams({ entity, location, q: query, offset: String(offset) })}`,
+        `/api/workspace/stock?${new URLSearchParams({ entity, location, q: query, offset: String(offset), keyset: "1", ...(offset && pageAfter.current.get(offset) ? { after: pageAfter.current.get(offset)! } : {}) })}`,
         { cache: "no-store", signal: controller.signal },
       )
         .then(async (response) => {
@@ -161,6 +162,10 @@ function ScopedGodowns({
                 : body.rows,
             );
             setVerifiedLocation(!query && offset === 0 ? location : "");
+            // Remember the row each next page starts after, so stock that sells
+            // out or is archived above the cursor cannot hide a later item.
+            if (!offset) pageAfter.current.clear();
+            if (body.next != null && body.after) pageAfter.current.set(body.next, body.after);
             setNext(body.next ?? null);
           }
         })

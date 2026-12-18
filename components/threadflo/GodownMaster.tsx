@@ -53,6 +53,7 @@ export function GodownMaster(props: Props) {
       entity,
       location: id,
       view: "movements",
+      keyset: "1",
     });
     void fetch(`/api/workspace/stock?${params}`, {
       signal: controller.signal,

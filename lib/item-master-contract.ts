@@ -11,6 +11,8 @@ export type CatalogueRow = {
 export type CatalogueDirectory = {
   rows: CatalogueRow[];
   next: number | null;
+  /** Keyset cursor for the next page (designs view, when requested). */
+  after?: string | null;
   at: string;
   branch: string;
   canCreate: boolean;

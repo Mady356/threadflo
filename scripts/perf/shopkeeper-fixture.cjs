@@ -27,10 +27,10 @@ async function seedShopkeeper(db, { group, branch, location, owner }) {
     await db.query(
       `insert into products(id,title,sku,business_group_id,current_entity_id,current_location_id,status,category,color,price,metadata)
        select gen_random_uuid(),
-         (array['Six-panel','Trucker','Snapback','Bucket','Dad'])[1+d%5]||' cap '||lpad(d::text,3,'0')||' · '||c.colour,
-         $4::text||'-CAP'||lpad(d::text,3,'0')||'-'||c.code, $1,$2,$3,'active','Caps',c.colour,
+         (array['Six-panel','Trucker','Snapback','Bucket','Dad'])[1+d%5]||' cap '||lpad(d::text,greatest(3,length($5::text)),'0')||' · '||c.colour,
+         $4::text||'-CAP'||lpad(d::text,greatest(3,length($5::text)),'0')||'-'||c.code, $1,$2,$3,'active','Caps',c.colour,
          399+(d%7)*100,
-         jsonb_build_object('business_product_code','CAP'||lpad(d::text,3,'0')||'-'||c.code,'colour',c.colour,'size','Free','unit','pcs','perfFixture',$4::text)
+         jsonb_build_object('business_product_code','CAP'||lpad(d::text,greatest(3,length($5::text)),'0')||'-'||c.code,'colour',c.colour,'size','Free','unit','pcs','perfFixture',$4::text)
        from generate_series(1,$5::integer) d
        cross join (values ('BLK','Black'),('NVY','Navy'),('OLV','Olive'),('RED','Red'),('WHT','White')) c(code,colour)`,
       [group, branch, location, run, SCALE.designs],
@@ -76,7 +76,7 @@ async function seedShopkeeper(db, { group, branch, location, owner }) {
        update products p set supplier_id=s.id,
          metadata=p.metadata||jsonb_build_object('supplier_item_code',p.metadata->>'business_product_code')
        from s where p.business_group_id=$1 and p.metadata->>'perfFixture'=$2::text
-         and s.sn=1+((substring(p.metadata->>'business_product_code' from 4 for 3))::int-1)/50`,
+         and s.sn=1+(((substring(p.metadata->>'business_product_code' from 4 for position('-' in substring(p.metadata->>'business_product_code' from 4))-1))::int-1)/50)%8`,
       [group, run],
     );
     // Jobs: newest 12 per worker are active, the rest completed with an agreed rate and partial payment.

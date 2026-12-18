@@ -1,8 +1,8 @@
 import {loadBusinessPeople} from './people';
 import { perfSpan } from "@/lib/server/performance";
-import { mapConcurrent } from "@/lib/async-work";
+import { paged, rowsForParents, type PagedRow, type QueryError } from "@/lib/server/operational/paged-read";
 import type { OperationalActor } from "@/lib/server/operational/authz";
-import { limitsHit, scopeOperationalRows, type SnapshotRow } from "@/lib/server/operational/snapshot";
+import { scopeOperationalRows, type SnapshotRow } from "@/lib/server/operational/snapshot";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { mapOperationalQueryToLocalData } from "@/lib/operational/map-query";
 import { allowedEntities } from "@/lib/server/sales-workspace";
@@ -28,63 +28,9 @@ const PARENT_LIMITS = {
 
 const CHILD_LIMIT = 10000;
 
-type QueryError = { message?: string; code?: string } | null;
-
 function missingRelation(error: QueryError) {
   const message = error?.message || "";
   return error?.code === "42P01" || error?.code === "PGRST205" || /does not exist|schema cache/i.test(message);
-}
-
-/**
- * Reads up to `limit` rows across pages. PostgREST caps every response at its
- * max_rows (1,000 locally and by default when hosted), so a single
- * `.limit(5000)` silently stopped at 1,000 rows and still reported the
- * snapshot as complete. The first page carries an exact count; the rest are
- * read concurrently, stepping by the page size the server actually returned.
- * Queries must have a stable order (id last) so pages neither overlap nor skip.
- */
-type PagedRow = Record<string, any>;
-type PageResult = { data: PagedRow[] | null; error: QueryError; count?: number | null };
-async function paged(
-  label: string,
-  page: (from: number, to: number, count: boolean) => PromiseLike<PageResult>,
-  limit: number,
-): Promise<{ data: PagedRow[]; error: QueryError }> {
-  const first = await perfSpan(label, () => page(0, limit - 1, true));
-  if (first.error) return { data: [], error: first.error };
-  const rows = first.data || [];
-  const total = Math.min(limit, first.count ?? rows.length);
-  if (!rows.length || rows.length >= total) return { data: rows.slice(0, limit), error: null };
-  const starts: number[] = [];
-  for (let from = rows.length; from < total; from += rows.length) starts.push(from);
-  const rest = await mapConcurrent(starts, 4, (from) =>
-    perfSpan(label, () => page(from, Math.min(total, from + rows.length) - 1, false)),
-  );
-  const failed = rest.find((r) => r.error);
-  if (failed) return { data: [], error: failed.error };
-  return { data: [...rows, ...rest.flatMap((r) => r.data || [])].slice(0, limit), error: null };
-}
-
-async function rowsForParents(
-  admin: ReturnType<typeof createSupabaseAdminClient>,
-  table: string,
-  column: string,
-  ids: string[],
-  limit: number,
-) {
-  if (!ids.length) return { data: [] as SnapshotRow[], truncated: false };
-  const chunks = Array.from({length: Math.ceil(ids.length / 80)}, (_, index) => ids.slice(index * 80, index * 80 + 80));
-  const out: SnapshotRow[] = [];
-  for (let start = 0; start < chunks.length && out.length < limit; start += 4) {
-    const results = await mapConcurrent(chunks.slice(start, start + 4), 4, async chunk => {
-      // One chunk can also exceed max_rows (many stock rows per product), so it pages too.
-      const res = await paged(`db_${table}`, (from, to, count) => admin.from(table).select("*", count ? { count: "exact" } : undefined).in(column, chunk).order("id").range(from, to), limit - out.length);
-      if (res.error) throw new Error(res.error.message);
-      return res.data as SnapshotRow[];
-    });
-    out.push(...results.flat());
-  }
-  return { data: out.slice(0, limit), truncated: out.length >= limit };
 }
 
 /**
@@ -93,14 +39,115 @@ async function rowsForParents(
  * that belong to that business.
  */
 export type SnapshotPart = "jobs" | "movements" | "accounting";
-const skipped = async () => ({ data: [] as PagedRow[], error: null as QueryError });
+const skipped = async () => ({ data: [] as PagedRow[], error: null as QueryError, total: 0, truncated: false });
+
+/**
+ * A bounded slice of the business instead of the whole of it: named records,
+ * named products and one supplier's products, with exactly the child rows,
+ * stock rows, movements and accounting rows that belong to them. The same
+ * visibility rules apply as for the full snapshot. Used where a screen needs a
+ * record or a supplier that is outside the device's working set.
+ */
+export type SnapshotScope = {
+  purchases?: string[];
+  sales?: string[];
+  jobs?: string[];
+  products?: string[];
+  /** Every product supplied by this party (direct supplier link). */
+  supplier?: string;
+  /** Stock movements by id (godown transfers are records of their own). */
+  movements?: string[];
+  /** Read purchases from this supplier as well (for Item Master derivation). */
+  supplierPurchases?: boolean;
+};
+const SCOPE_LIMITS = { records: 500, products: 20000, units: 200000, related: 20000 } as const;
+
+/**
+ * Full mode keeps a working set: every parent read is ordered newest first,
+ * so when a business is larger than a limit the device holds its most recent
+ * records (deterministically), and `limitsHit` names what was left out.
+ * Screens that must see everything read it from the server instead.
+ */
+async function parentRows(actor: OperationalActor, admin: ReturnType<typeof createSupabaseAdminClient>, skip: Set<SnapshotPart>, scope?: SnapshotScope) {
+  const bg = actor.businessGroupId;
+  const whole = (table: string, limit: number, newest = false) =>
+    paged(`db_${table}`, (from, to, count) => {
+      const query = admin.from(table).select("*", count ? { count: "exact" } : undefined).eq("business_group_id", bg);
+      return (newest ? query.order("created_at", { ascending: false }) : query).order("id").range(from, to);
+    }, limit);
+  if (!scope) {
+    return Promise.all([
+      whole("products", PARENT_LIMITS.products, true),
+      skip.has("movements") ? skipped() : whole("inventory_movements", PARENT_LIMITS.movements, true),
+      whole("purchase_entries", PARENT_LIMITS.purchases, true),
+      whole("sale_entries", PARENT_LIMITS.sales, true),
+      skip.has("jobs") ? skipped() : whole("production_jobs", PARENT_LIMITS.jobs, true),
+      whole("inventory_locations", PARENT_LIMITS.locations),
+      whole("external_parties", PARENT_LIMITS.parties),
+      whole("company_entities", PARENT_LIMITS.companyEntities),
+      skip.has("accounting") ? skipped() : whole("accounting_transactions", PARENT_LIMITS.accounting, true),
+      whole("media_assets", PARENT_LIMITS.media),
+    ]);
+  }
+  const ours = (query: any) => query.eq("business_group_id", bg);
+  const byId = async (table: string, ids: string[] | undefined, limit: number) => {
+    const res = await rowsForParents(admin, table, "id", ids || [], limit, ours);
+    return { data: res.data, error: null as QueryError, total: res.data.length, truncated: res.truncated };
+  };
+  const supplier = scope.supplier || "";
+  const [purchases, sales, jobs, supplierProducts, supplierPurchases] = await Promise.all([
+    byId("purchase_entries", scope.purchases, SCOPE_LIMITS.records),
+    byId("sale_entries", scope.sales, SCOPE_LIMITS.records),
+    skip.has("jobs") ? skipped() : byId("production_jobs", scope.jobs, SCOPE_LIMITS.records),
+    supplier
+      ? paged("db_products", (from, to, count) => admin.from("products").select("*", count ? { count: "exact" } : undefined).eq("business_group_id", bg).eq("supplier_id", supplier).order("created_at", { ascending: false }).order("id").range(from, to), SCOPE_LIMITS.products)
+      : skipped(),
+    supplier && scope.supplierPurchases
+      ? paged("db_purchase_entries", (from, to, count) => admin.from("purchase_entries").select("*", count ? { count: "exact" } : undefined).eq("business_group_id", bg).eq("supplier_id", supplier).order("created_at", { ascending: false }).order("id").range(from, to), SCOPE_LIMITS.records * 20)
+      : skipped(),
+  ]);
+  const allPurchases = { ...purchases, data: [...purchases.data, ...supplierPurchases.data.filter((row) => !purchases.data.some((p) => p.id === row.id))], truncated: purchases.truncated || supplierPurchases.truncated };
+  // Products the named records refer to, read after their lines are known.
+  const [purchaseLines, saleLines] = await Promise.all([
+    rowsForParents(admin, "purchase_line_items", "purchase_entry_id", allPurchases.data.map((r) => String(r.id)), CHILD_LIMIT),
+    rowsForParents(admin, "sale_line_items", "sale_entry_id", sales.data.map((r) => String(r.id)), CHILD_LIMIT),
+  ]);
+  const referenced = [
+    ...(scope.products || []),
+    ...purchaseLines.data.map((l) => l.product_id),
+    ...saleLines.data.map((l) => l.product_id),
+    ...jobs.data.map((j) => j.product_id),
+  ].filter(Boolean).map(String).filter((id) => !supplierProducts.data.some((p) => p.id === id));
+  const named = await byId("products", referenced, SCOPE_LIMITS.products);
+  const products = { ...named, data: [...supplierProducts.data, ...named.data], truncated: named.truncated || supplierProducts.truncated };
+  const recordIds = [...allPurchases.data, ...sales.data, ...jobs.data].map((r) => String(r.id));
+  const related = async (table: string, part: SnapshotPart) => {
+    if (skip.has(part)) return skipped();
+    const res = await rowsForParents(admin, table, "related_entity_id", recordIds, SCOPE_LIMITS.related, ours);
+    return { data: res.data, error: null as QueryError, total: res.data.length, truncated: res.truncated };
+  };
+  const [relatedMovements, namedMovements, accounting, locations, parties, companyEntities, media] = await Promise.all([
+    related("inventory_movements", "movements"),
+    byId("inventory_movements", scope.movements, SCOPE_LIMITS.records),
+    related("accounting_transactions", "accounting"),
+    whole("inventory_locations", PARENT_LIMITS.locations),
+    whole("external_parties", PARENT_LIMITS.parties),
+    whole("company_entities", PARENT_LIMITS.companyEntities),
+    whole("media_assets", PARENT_LIMITS.media),
+  ]);
+  const movements = { ...relatedMovements, data: [...namedMovements.data, ...relatedMovements.data.filter((m) => !namedMovements.data.some((n) => n.id === m.id))] };
+  return [products, movements, allPurchases, sales, jobs, locations, parties, companyEntities, accounting, media] as const;
+}
+
 /**
  * `skip` leaves out parents a server-side caller does not read (Purchase source
  * reads products, stock, purchases, sales lines, parties and media). Skipped
  * parts come back empty; the client snapshot route never skips.
+ * `scope` reads a bounded slice instead of the whole business (see SnapshotScope).
  */
-export async function loadOperationalSnapshot(actor: OperationalActor, options: { skip?: SnapshotPart[] } = {}) {
+export async function loadOperationalSnapshot(actor: OperationalActor, options: { skip?: SnapshotPart[]; scope?: SnapshotScope } = {}) {
   const skip = new Set(options.skip || []);
+  const scope = options.scope;
   const admin = createSupabaseAdminClient();
   const bg = actor.businessGroupId;
   const peopleTask = loadBusinessPeople(admin,actor);
@@ -108,34 +155,17 @@ export async function loadOperationalSnapshot(actor: OperationalActor, options: 
   // Group metadata is independent of operational parent queries.
   const groupTask=perfSpan('db_group',()=>admin.from("business_groups").select("id, name, is_demo").eq("id",bg).maybeSingle());
 
-  const [
-    products,
-    movements,
-    purchases,
-    sales,
-    jobs,
-    locations,
-    parties,
-    companyEntities,
-    accounting,
-    media,
-    businessPeople,
-  ] = await Promise.all([
-    paged("db_products",(from,to,count)=>admin.from("products").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.products),
-    skip.has("movements")?skipped():paged("db_inventory_movements",(from,to,count)=>admin.from("inventory_movements").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.movements),
-    paged("db_purchase_entries",(from,to,count)=>admin.from("purchase_entries").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.purchases),
-    paged("db_sale_entries",(from,to,count)=>admin.from("sale_entries").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.sales),
-    skip.has("jobs")?skipped():paged("db_production_jobs",(from,to,count)=>admin.from("production_jobs").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.jobs),
-    paged("db_inventory_locations",(from,to,count)=>admin.from("inventory_locations").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.locations),
-    paged("db_external_parties",(from,to,count)=>admin.from("external_parties").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.parties),
-    paged("db_company_entities",(from,to,count)=>admin.from("company_entities").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.companyEntities),
-    skip.has("accounting")?skipped():paged("db_accounting_transactions",(from,to,count)=>admin.from("accounting_transactions").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.accounting),
-    paged("db_media_assets",(from,to,count)=>admin.from("media_assets").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.media),
-    peopleTask,
-  ]);
+  let parents: Awaited<ReturnType<typeof parentRows>>;
+  try {
+    parents = await parentRows(actor, admin, skip, scope);
+  } catch {
+    throw new SnapshotUnavailable("parents");
+  }
+  const [products, movements, purchases, sales, jobs, locations, parties, companyEntities, accounting, media] = parents;
+  const businessPeople = await peopleTask;
 
   const groupRow=await groupTask;
-  const unitRows = products.error ? { data: [] as SnapshotRow[], truncated: false } : await rowsForParents(admin, "inventory_units", "product_id", (products.data || []).map((row) => String(row.id)), PARENT_LIMITS.units).catch(() => { throw new SnapshotUnavailable("parents"); });
+  const unitRows = products.error ? { data: [] as SnapshotRow[], truncated: false } : await rowsForParents(admin, "inventory_units", "product_id", (products.data || []).map((row) => String(row.id)), scope ? SCOPE_LIMITS.units : PARENT_LIMITS.units).catch(() => { throw new SnapshotUnavailable("parents"); });
   const units = { data: unitRows.data, error: null as QueryError };
   if(groupRow.error)throw new SnapshotUnavailable("group");
   const parentErrors = [products, units, movements, purchases, sales, jobs, locations, parties, companyEntities, accounting, media]
@@ -190,19 +220,27 @@ export async function loadOperationalSnapshot(actor: OperationalActor, options: 
     purchaseReturns: purchaseReturns.data,
   });
 
-  const hit = limitsHit([
-    { name: "products", rows: products.data?.length || 0, limit: PARENT_LIMITS.products },
-    { name: "inventoryUnits", rows: units.data?.length || 0, limit: PARENT_LIMITS.units },
-    { name: "movements", rows: movements.data?.length || 0, limit: PARENT_LIMITS.movements },
-    { name: "purchases", rows: purchases.data?.length || 0, limit: PARENT_LIMITS.purchases },
-    { name: "sales", rows: sales.data?.length || 0, limit: PARENT_LIMITS.sales },
-    { name: "jobs", rows: jobs.data?.length || 0, limit: PARENT_LIMITS.jobs },
-    { name: "purchaseLines", rows: purchaseLines.data.length, limit: CHILD_LIMIT },
-    { name: "saleLines", rows: saleLines.data.length, limit: CHILD_LIMIT },
-  ]);
-  if (purchaseLines.truncated) hit.push("purchaseLines");
-  if (unitRows.truncated) hit.push("inventoryUnits");
-  if (saleLines.truncated) hit.push("saleLines");
+  // Exact counts, not "a page came back full": a business with exactly the
+  // limit is complete, and one row over it is reported.
+  const truncation: Array<[string, boolean]> = [
+    ["products", products.truncated],
+    ["inventoryUnits", unitRows.truncated],
+    ["movements", movements.truncated],
+    ["purchases", purchases.truncated],
+    ["sales", sales.truncated],
+    ["jobs", jobs.truncated],
+    ["accounting", accounting.truncated],
+    ["media", media.truncated],
+    ["parties", parties.truncated],
+    ["locations", locations.truncated],
+    ["purchaseLines", purchaseLines.truncated],
+    ["saleLines", saleLines.truncated],
+    ["jobIssueSlips", jobIssueSlips.truncated],
+    ["jobReceiveRecords", jobReceiveRecords.truncated],
+    ["purchaseReturns", purchaseReturns.truncated],
+    ["salesReturns", salesReturns.truncated],
+  ];
+  const hit = truncation.filter(([, cut]) => cut).map(([name]) => name);
 
   const rawData = {
     products: products.data || [],
