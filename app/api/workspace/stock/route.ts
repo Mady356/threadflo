@@ -4,6 +4,7 @@ import { requireOperationalActor } from "@/lib/server/operational/authz";
 import { catalogueBranch } from "@/lib/server/item-master-catalogue";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { UUID } from "@/lib/server/sales-workspace";
+import { decodeCursor, encodeCursor } from "@/lib/server/keyset-cursor";
 export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams,
@@ -59,24 +60,28 @@ export async function GET(request: Request) {
         { headers: { "Cache-Control": "private, no-store" } },
       );
     }
+    // Keyset paging when the client sends a cursor or asks for one (keyset=1);
+    // the offset read models stay for older clients.
+    const keyset = (params.get("keyset") === "1" || params.has("after")) && view !== "journey";
+    const after = keyset ? decodeCursor(params.get("after"), view === "location" ? ["id", "title"] : ["id", "at"]) : null;
     const name =
       view === "location"
-        ? "more_location_stock"
+        ? keyset ? "more_location_stock_after" : "more_location_stock"
         : view === "journey"
           ? "more_stock_journey"
-          : "more_movement_history";
+          : keyset ? "more_movement_history_after" : "more_movement_history";
     const args = {
       p_group: actor.businessGroupId,
       p_entity: entity,
       ...(view === "location"
-        ? { p_location: location, p_query: query, p_offset: offset }
+        ? { p_location: location, p_query: query, ...(keyset ? { p_after_title: after?.title ?? null, p_after_id: after?.id ?? null } : { p_offset: offset }) }
         : view === "journey"
           ? { p_product: product }
           : {
               p_location: location || null,
               p_product: product || null,
               p_query: query,
-              p_offset: offset,
+              ...(keyset ? { p_after_at: after?.at ?? null, p_after_id: after?.id ?? null } : { p_offset: offset }),
             }),
     };
     const result = await createSupabaseAdminClient().rpc(name, args);
@@ -88,6 +93,11 @@ export async function GET(request: Request) {
         /more_scope_denied/.test(result.error.message) ? 403 : 503,
       );
     const data = result.data;
+    if (keyset) {
+      data.after = encodeCursor(data.cursor);
+      delete data.cursor;
+      data.next = data.after ? offset + 40 : null;
+    }
     if (
       view === "movements" &&
       !["owner", "admin", "manager"].includes(actor.role)

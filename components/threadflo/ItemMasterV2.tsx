@@ -45,7 +45,8 @@ export function ItemCatalog() {
     [busy, setBusy] = useState(false),
     [offset, setOffset] = useState(0),
     [version, setVersion] = useState(0),
-    [scan, setScan] = useState(false);
+    [scan, setScan] = useState(false),
+    pageAfter = useRef(new Map<number, string>());
   const selection = useInventoryShareSelection(s.activeEntityId);
   const [sort, setSort] = useState("directory");
   const visible = [...(data?.rows || [])];
@@ -98,7 +99,7 @@ export function ItemCatalog() {
     const timer = setTimeout(
       () =>
         void fetch(
-          `/api/item-master?${new URLSearchParams({ entity: s.activeEntityId, q, category, offset: String(offset), view: minimal ? "designs" : "inventory" })}`,
+          `/api/item-master?${new URLSearchParams({ entity: s.activeEntityId, q, category, offset: String(offset), view: minimal ? "designs" : "inventory", ...(minimal ? { keyset: "1", ...(offset && pageAfter.current.get(offset) ? { after: pageAfter.current.get(offset)! } : {}) } : {}) })}`,
           { cache: "no-store", signal: controller.signal },
         )
           .then(async (r) => {
@@ -108,6 +109,10 @@ export function ItemCatalog() {
           })
           .then((next) => {
             if (controller.signal.aborted) return;
+            // Keyset: the next page starts after this page's last row, so
+            // items added or archived meanwhile cannot hide a later item.
+            if (!offset) pageAfter.current.clear();
+            if (next.next != null && next.after) pageAfter.current.set(next.next, next.after);
             setData((old) => ({
               ...next,
               rows:
