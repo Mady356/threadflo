@@ -61,8 +61,8 @@ export function journeyFrames(entry: Journey, visible: ReadonlySet<string>): Fra
   return [...frames.values()];
 }
 
-type State = "Merged" | "Draft" | "Open" | "Closed" | "Related";
-type PullRequest = { number: number; title: string; state: State; href: string; inherited: boolean };
+type State = "Merged" | "Draft" | "Open" | "Closed";
+export type PullRequest = { number: number; title: string; state: State; href: string; inherited: boolean };
 
 // GitHub snapshot, 12 December 2026. A merged PR is not deployment evidence.
 const reviews = {
@@ -79,25 +79,34 @@ const reviews = {
   89: ["Review stock recommendations before posting", "Draft"],
   90: ["Track order handoffs and exceptions", "Draft"],
   92: ["Reconcile bank statements and courier payments", "Draft"],
-  100: ["Recover a purchase after a lost reply", "Draft"],
+  98: ["Check overlapping courier remittances", "Draft"],
+  100: ["Recover interrupted saves", "Draft"],
   102: ["Receive stock by colourway", "Draft"],
   103: ["Faster catalogue search", "Draft"],
   104: ["Verify a cap match against reference photos", "Draft"],
   106: ["Staging walkthrough", "Draft"],
   107: ["Test storefront changes in a local preview", "Draft"],
   108: ["Verify storefront variants", "Draft"],
+  110: ["Combine merchant pilot changes", "Draft"],
   111: ["Restore catalogue photos", "Merged"],
+  112: ["Confirm Shopify variant mappings", "Draft"],
   114: ["Correct the supplier return date", "Draft"],
   115: ["Cap photo attribute study", "Draft"],
+  117: ["Load the full purchase catalogue", "Merged"],
+  119: ["Offline storefront reasoning study", "Draft"],
+  124: ["Consolidate and test the pilot candidate", "Draft"],
+  126: ["Check storefront answers against their evidence", "Draft"],
+  127: ["Check business dates and concurrent posting", "Draft"],
 } satisfies Record<number, [string, State]>;
 
 const direct: Record<string, (keyof typeof reviews)[]> = {
-  modules: [106], purchase: [21, 100], receive: [21, 102], confirm: [100],
-  supplierreturn: [21, 114], returnreview: [114],
-  production: [23, 75], jobs: [23, 75], sales: [111, 103],
-  more: [77, 41], inventory: [102], bridge: [65, 44], printing: [44], sync: [65],
-  whatsapp: [88], help: [79], stock: [89], ops: [90], cash: [92], ads: [84],
-  storefront: [108, 107], invoice: [21], scanner: [75], vision: [115, 104],
+  modules: [106, 110, 124], purchase: [21, 100, 117], review: [104], receive: [21, 102], confirm: [100],
+  supplierreturn: [21, 114], returnreview: [114, 127],
+  production: [23, 75], jobs: [23, 75], jobreceive: [100, 127], transfers: [127],
+  sales: [111, 103], sell: [111, 103, 127], checkout: [127], orders: [124], cart: [75, 103], salesrecords: [100],
+  more: [77, 41], inventory: [102, 112], connections: [112], bridge: [65, 44], printing: [44], sync: [65],
+  whatsapp: [88], help: [79], stock: [89], ops: [90], cash: [92, 98], ads: [84],
+  storefront: [108, 107, 119, 126], invoice: [21], scanner: [75], vision: [115, 104],
   match: [104], attributes: [115],
 };
 

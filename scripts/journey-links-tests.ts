@@ -8,7 +8,7 @@ const visible = new Set(Object.values(JOURNEYS).map(entry => entry.componentId).
 
 test("the five module briefs lead with exact design frames and reviewed PRs", () => {
   for (const [id, frames, prs] of [
-    ["purchase", ["2931-22227", "2873-90094", "2947-26521"], [21, 100]],
+    ["purchase", ["2931-22227", "2873-90094", "2947-26521"], [21, 100, 117]],
     ["production", ["2940-22547", "2940-22624", "2940-23104"], [23, 75]],
     ["sales", ["2956-26634", "2956-27156", "2959-29539"], [111, 103]],
     ["more", ["2965-33119", "2965-34130", "2965-38324"], [77, 41]],

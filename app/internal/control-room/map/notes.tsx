@@ -16,8 +16,8 @@ const draft = (note: ComponentNote) =>
   ({ id: note.id, expectedVersion: note.version, text: note.text, status: note.status, links: note.links });
 const authorName = (author: string, viewer: string | null) => author === viewer ? "You" : "Operator " + author.slice(0, 8);
 
-export function ComponentNotes({ component, author, goals, compact = false, sidebar = false }: {
-  component: Component; author: string; goals: ComponentGoal[]; compact?: boolean; sidebar?: boolean;
+export function ComponentNotes({ checkedAt, component, author, goals, compact = false, sidebar = false }: {
+  checkedAt?: string; component: Component; author: string; goals: ComponentGoal[]; compact?: boolean; sidebar?: boolean;
 }) {
   const [items, setItems] = useState<ComponentNote[] | null>(null);
   const [more, setMore] = useState(false);
@@ -41,7 +41,7 @@ export function ComponentNotes({ component, author, goals, compact = false, side
       if (!controller.signal.aborted) setLoadError(error.message || "Notes are unavailable.");
     });
     return () => controller.abort();
-  }, [readURL, version]);
+  }, [readURL, version, checkedAt]);
 
   function closeEditor() {
     setShowComposer(false);
@@ -69,6 +69,7 @@ export function ComponentNotes({ component, author, goals, compact = false, side
       } else {
         setForm(empty);
         setMessage("Note saved.");
+        window.dispatchEvent(new Event("threadflo:map-change"));
         closeEditor();
         refresh(value => value + 1);
       }
