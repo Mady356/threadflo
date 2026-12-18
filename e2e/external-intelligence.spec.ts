@@ -42,7 +42,8 @@ async function expectNotFound(page: Page, path: string) {
 async function openCase(page: Page, decision: RegExp) {
   await page.goto("/internal/intelligence/external");
   await page.getByTestId("investigations").getByRole("link").filter({ hasText: decision }).click({ timeout: 30_000 });
-  await expect(page.getByTestId("decision-support")).toBeVisible();
+  // The case route can compile for longer than the 5 s default under `next dev`.
+  await expect(page.getByTestId("decision-support")).toBeVisible({ timeout: 30_000 });
 }
 
 test("signed-in users who are not operators get not found", async ({ page }) => {
