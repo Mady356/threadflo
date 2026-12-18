@@ -84,7 +84,7 @@ writeFileSync(new URL("../docs/performance/diagnosis-example.json", import.meta.
   p95: { serialize: serialize.p95, barcodeScan: scan.p95 },
   slow: report.slow,
 }, null, 2));
-const counted = instrumentRoute("auth-session", async () => new Response(null, { status: 204 }));
+const counted = instrumentRoute("auth-session", async (_request: Request) => new Response(null, { status: 204 }));
 await counted(new Request("http://127.0.0.1/api/auth/me"));
 recordRouteTiming({ route: "image-load", trace: "00000000-0000-4000-8000-0000000000cc", ok: true, status: 200, timings: [{ name: "total", ms: 2 }] });
 const knownZero = diagnosisReport().operations.find(row => row.operation.startsWith("auth-session"));
@@ -94,7 +94,7 @@ assert.equal(knownZero?.queriesKnown, 1);
 assert.equal(unknownQueries?.queriesKnown, 0);
 assert.equal(unknownQueries?.zeroQuerySamples, 0);
 
-const sampleRoute = instrumentRoute("inventory-read", async () => {
+const sampleRoute = instrumentRoute("inventory-read", async (_request: Request) => {
   recordJob({ name: "inventory-job", trace: null, waitMs: 1, runMs: 2, ok: true });
   return new Response("ok");
 });
