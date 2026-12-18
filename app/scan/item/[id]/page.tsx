@@ -3,7 +3,7 @@ import { use, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { lookupLabel, type Resolution } from "@/lib/scanner/identity";
+import { handedOffResolution, lookupLabel, type Resolution } from "@/lib/scanner/identity";
 import { Button } from "@/components/threadflo/ui";
 import "@/components/scanner/scanner.css";
 
@@ -27,13 +27,37 @@ export default function ScannedItem({
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setResult(null);
+    // Show what the scanner resolved a moment ago, then confirm it with the server.
+    const handed = attempt ? null : handedOffResolution(workflow, entity, code, id);
+    setResult(handed);
     setError("");
-    void lookupLabel(workflow, entity, code, controller.signal)
-      .then(async (next) => {
+    const fresh = handed && workflow === "production"
+      // Production asks for the piece with its jobs, which also re-checks the label.
+      ? lookupLabel(workflow, entity, code, controller.signal, "", true).then(
+          (detail) => {
+            if (detail.kind !== "match" || detail.record.id !== id) throw Error("This label changed. Scan it again.");
+            return { first: detail, detailed: true };
+          },
+          (error) => {
+            if (controller.signal.aborted) throw error;
+            // Jobs could not be read: re-check the label alone, as before.
+            return lookupLabel(workflow, entity, code, controller.signal).then((next) => ({ first: next, detailed: false }));
+          },
+        )
+      : lookupLabel(workflow, entity, code, controller.signal).then((next) => ({ first: next, detailed: false }));
+    void fresh
+      .then(async ({ first: next, detailed }) => {
         if (controller.signal.aborted) return;
         if (next.kind !== "match" || next.record.id !== id)
           throw Error("This label changed. Scan it again.");
+        if (detailed) {
+          setResult(next);
+          return;
+        }
+        if (handed && workflow === "production") {
+          setResult({ ...next, jobsUnavailable: true });
+          return;
+        }
         setResult(next);
         if (workflow === "production") {
           try {

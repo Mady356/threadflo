@@ -970,6 +970,8 @@ function useBuildStore() {
     if (!result.ok || !result.data) {
       throw new Error(result.error || "Failed to refresh operational data from server.");
     }
+    if (result.requestSeq < appliedSnapshotSeq.current) return result;
+    appliedSnapshotSeq.current = result.requestSeq;
     setOperationalSnapshotComplete(result.complete !== false);
     applyOperationalSnapshot(result.data);
     void writeLargeCache(`snapshot:v2:${hydrationScope}`, { data: result.data, complete: result.complete !== false });
@@ -977,6 +979,9 @@ function useBuildStore() {
   };
 
   const lastHydratedAt = useRef(0);
+  const appliedSnapshotSeq = useRef(0);
+  const currentHydrationScope = useRef(hydrationScope);
+  currentHydrationScope.current = hydrationScope;
   const snapshotCacheApplied = useRef(false);
   useEffect(() => {
     if (!isServerBackedClient()) {
@@ -1004,8 +1009,14 @@ function useBuildStore() {
       if (lastHydratedAt.current && Date.now() - lastHydratedAt.current < 60000) return;
       try {
         const result = await hydrateOperationalFromServer(hydrationScope);
-        if (cancelled) return;
+        // Moving to another screen re-runs this effect but keeps the same account. A snapshot
+        // for this account that arrives afterwards is still applied, rather than discarded and
+        // downloaded again by the next screen. A different account never receives it.
+        if (cancelled && currentHydrationScope.current !== hydrationScope) return;
         if (!result.ok || !result.data) { lastHydratedAt.current = 0; setOperationalLoadError("Your records could not be loaded. Check your connection and retry."); return; }
+        // A refresh after a commit may already have applied a newer snapshot.
+        if (result.requestSeq < appliedSnapshotSeq.current) return;
+        appliedSnapshotSeq.current = result.requestSeq;
         lastHydratedAt.current = Date.now();
         setOperationalLoadError("");
         setOperationalSnapshotComplete(result.complete !== false);
@@ -1019,11 +1030,16 @@ function useBuildStore() {
       }
     };
     // Screen-specific homes load their own bounded data first. Warm the snapshot once
-    // they are idle so the forms opened from them do not wait for it.
+    // they are idle so the forms opened from them do not wait for it. The first idle moment
+    // comes while the home's own requests are still in flight, so wait for those first:
+    // the snapshot download and its processing otherwise delayed the first Sales results.
     const browser = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const deferred = screenSpecific && !isDemoClient();
-    const idleId = deferred ? browser.requestIdleCallback?.(() => void apply(), { timeout: 3000 }) : undefined;
-    const timerId = deferred && idleId === undefined ? window.setTimeout(() => void apply(), 1500) : undefined;
+    let idleId: number | undefined;
+    const timerId = deferred ? window.setTimeout(() => {
+      idleId = browser.requestIdleCallback?.(() => void apply(), { timeout: 3000 });
+      if (idleId === undefined) void apply();
+    }, 2000) : undefined;
     if (!deferred) void apply();
     const onFocus = () => { void apply(); };
     window.addEventListener("focus", onFocus);
