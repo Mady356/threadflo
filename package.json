@@ -259,11 +259,15 @@
     "research:route-inventory": "node --import tsx scripts/route-auth-inventory.mts",
     "test:provider-normalizers": "node --import tsx scripts/provider-normalizers/normalizer-tests.mts && node --import tsx scripts/provider-normalizers/acceptance.mts",
     "test:persistent-intelligence": "node --import tsx scripts/provider-normalizers/lifecycle-tests.mts && node --import tsx scripts/provider-normalizers/report-semantics-tests.mts && node --import tsx scripts/provider-normalizers/persistent-acceptance.mts",
-    "test:geography": "node --import tsx scripts/geography-pin-tests.ts && node --import tsx scripts/geography-context-tests.ts",
+    "test:geography": "node --import tsx scripts/geography-pin-tests.ts && node --import tsx scripts/geography-context-tests.ts && node --import tsx scripts/geography-v3-tests.ts",
     "geography:pin-lookup": "node --import tsx scripts/geography-pin-lookup.ts",
     "geography:context": "node --import tsx scripts/geography-context.ts",
     "test:vision:classification:v11": "node --import tsx scripts/vision-classification-v11/tests.ts && node --import tsx scripts/vision-classification-v11/budget-tests.ts",
-    "test:vision:classification:v11:sql": "python3 scripts/vision-classification-v11/sql-tests.py"
+    "test:vision:classification:v11:sql": "python3 scripts/vision-classification-v11/sql-tests.py",
+    "geography:v3": "node --import tsx scripts/geography-v3.ts",
+    "geography:sources": "node --import tsx scripts/geography-sources.ts",
+    "decisions:build": "node --import tsx scripts/decision-investigations.ts",
+    "test:decisions": "node --import tsx --test scripts/decision-investigations.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

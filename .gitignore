@@ -89,3 +89,4 @@ public/design-review-assets/pdf.min.mjs
 .tmp/external-intelligence-pg/
 .cache/geography/
 scripts/.competitor-pipeline.bundle.js
+.cache/geography/
