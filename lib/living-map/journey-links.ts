@@ -12,6 +12,7 @@ const highlights: Record<string, string[]> = {
   production: ["productionorders", "jobreceive", "transfers"],
   sales: ["orders", "exchanges", "cart"],
   more: ["masters", "inventory", "connections"],
+  bridge: ["printing", "sync"],
 };
 const labels: Record<string, string> = {
   purchase: "Purchase home", newpurchase: "Scan invoice", capture: "Scan invoice",

@@ -13,7 +13,7 @@ import { JourneyDetail } from "./journey-detail";
 import { journeyState } from "./journey-model";
 import { journeyByComponent } from "@/lib/living-map/journeys";
 import { useReviewFeed } from "./github-changes";
-import { Overview } from "./overview";
+import { Today, Work } from "./overview";
 import { AtlasIndex } from "./atlas-index";
 import { AtlasPage, explorerHref } from "./atlas-page";
 import { KnowledgeDialog } from "./knowledge-dialog";
@@ -52,7 +52,10 @@ export function LivingMapWorkspace() {
   const requestedId = params.get("component");
   const session = params.get("session");
   const savedSession = session !== "new" ? session : null;
-  const inbox = !session && params.get("area") === "overview";
+  const work = !session && params.get("area") === "work";
+  // The HQ opens on Today. A part, branch, component or tool has to be named to leave it.
+  const home = !["area", "component", "group", "catalog", "directory", "branch"].some(key => params.has(key));
+  const inbox = !session && (params.get("area") === "overview" || home);
   const requestedFocus = params.get("focus");
   const focus = requestedFocus === "goal" || requestedFocus === "assessment" || requestedFocus === "audit" ? requestedFocus : undefined;
   const overview = requestedId === ROOT_ID;
@@ -102,7 +105,7 @@ export function LivingMapWorkspace() {
   // The page 10 explorer is the default view of a component. The earlier V2 shell
   // is reached explicitly through Tools → Component index (catalog=1) or explore=0.
   const explore = params.get("explore") !== "0" && params.get("catalog") !== "1";
-  const monitoring = Boolean(data?.author && !session && (inbox || (explore && requestedId)));
+  const monitoring = Boolean(data?.author && !session && (inbox || work || (explore && requestedId)));
   const viewer = data?.author;
   useEffect(() => {
     if (!monitoring) return;
@@ -194,14 +197,16 @@ export function LivingMapWorkspace() {
         </div>;
   const catalog = params.get("catalog") === "1";
   const journey = !catalog && exploring && component && journeyByComponent[component.id];
-  const reviews = useReviewFeed(Boolean(data && (inbox || exploring)), onAccessChanged);
+  const reviews = useReviewFeed(Boolean(data && (inbox || work || exploring)), onAccessChanged);
   const landing = !catalog && map && !requestedId && !session && !group;
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
-      <JourneyShell selection={selection} overview={inbox} detail={journey ? component?.id : undefined} fixture={data?.designFixture}>
+      <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : "map"}
+        detail={journey ? component?.id : undefined} fixture={data?.designFixture}>
         {notice}
-        {data && (inbox ? <Overview reviews={reviews} snapshot={data} onAccessChanged={onAccessChanged} />
+        {data && (inbox ? <Today reviews={reviews} snapshot={data} onAccessChanged={onAccessChanged} />
+          : work ? <Work reviews={reviews} snapshot={data} />
           : <>
             <JourneyMap selection={selection} snapshot={data} detail={journey ? journey.id : undefined} />
             {journey && component && <JourneyDetail key={JSON.stringify([component.id, data.author])}

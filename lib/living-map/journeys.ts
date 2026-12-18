@@ -34,10 +34,10 @@ function add(id: string, componentId: string, parent: string | null, data: Defin
   if (parent) journeyParents[id] = parent;
 }
 
-// Threadflo
+// App. The directory key stays "modules" so saved links keep working.
 add("modules", "infra:threadflo", null, {
   name: "Threadflo", icon: "network", book: 1,
-  kids: ["purchase", "production", "sales", "more", "bridge"],
+  kids: ["purchase", "production", "sales", "more"],
   goal: "Let staff record work as it happens so the owner can trace every piece, every handoff and every balance.",
   check: "Follow one piece from the supplier to a customer and back. Can the owner explain both the stock count and the money owed?",
   source: "PRODUCT.md",
@@ -400,29 +400,6 @@ add("device", "step:more.bridge-status", "connections", {
   source: "app/more/settings/bridge/page.tsx",
 });
 
-// Bridge
-add("bridge", "module:bridge", "modules", {
-  name: "Bridge", icon: "monitor", badge: "Unfinished", book: 6, frame: "2973-98493",
-  kids: ["printing", "sync"], related: ["connections"],
-  goal: "Connect the shop’s desktop, printers and accounting system so staff can trace every print or sync request.",
-  check: "Prove a print and an accounting delivery on the intended setup, then retry without duplication.",
-  source: "components/bridge/desktop/PreviewWorkspace.tsx",
-});
-add("printing", "workflow:bridge.printing", "bridge", {
-  name: "Print queue", icon: "printer", book: 6, frame: "2973-98493",
-  related: ["device"],
-  goal: "Send a label to the intended printer and make a failed job recoverable.",
-  check: "Retry a failed job and account for each printed label.",
-  source: "docs/bridge/README.md",
-});
-add("sync", "workflow:bridge.erp-sync", "bridge", {
-  name: "Accounting sync", icon: "refresh-cw", book: 6, frame: "2973-98519",
-  related: ["accounting"],
-  goal: "Deliver a record to the correct accounting company and reconcile exceptions.",
-  check: "A retry cannot create a duplicate accounting entry.",
-  source: "docs/bridge/IMPLEMENTATION_STATUS.md",
-});
-
 // Agents
 add("agents", "", null, {
   name: "Agents", icon: "bot", book: 8,
@@ -484,14 +461,14 @@ add("storefront", "agent:storefront-conversion", "agents", {
 // Technologies
 add("tech", "", null, {
   name: "Technologies", icon: "layers", book: 6,
-  kids: ["invoice", "scanner", "vision"],
+  kids: ["invoice", "scanner", "monitoring", "signin"], related: ["vision"],
   goal: "Build shared capabilities once and show exactly where staff depend on them.",
   check: "Trace each capability to the workflows it supports and test what happens when it fails.",
   source: "PRODUCT.md",
 });
 add("invoice", "model:invoice-extraction", "tech", {
   name: "Invoice capture", icon: "scan-text", book: 3, frame: "2873-90094",
-  kids: ["capture", "review"], related: ["newpurchase"],
+  kids: ["capture", "review"], related: ["newpurchase", "vision"],
   goal: "Turn a supplier invoice into editable lines while keeping the original image available for review.",
   check: "A hard-to-read quantity remains editable before stock is posted.",
   source: "lib/threadflo/purchase-invoice-scan.ts",
@@ -503,8 +480,54 @@ add("scanner", "capability:barcode-scanning", "tech", {
   check: "Test a real phone. Scanning a Production job opens that job. A Sales scan must still let staff confirm the right piece.",
   source: "docs/release/approved-barcode-scanner/README.md",
 });
-add("vision", "module:vision", "tech", {
-  name: "Vision models", icon: "scan-eye", book: 1,
+add("monitoring", "module:observability", "tech", {
+  name: "Monitoring & reliability", icon: "activity", book: 6,
+  goal: "Review errors, signals and support issues.",
+  check: "Reproduce one failure, link it to a fix and show a successful retry with the same context.",
+  source: "lib/observability/model.ts",
+});
+add("signin", "infra:supabase-auth", "tech", {
+  name: "Sign-in & permissions", icon: "shield-check", book: 6,
+  goal: "Keep each business’s information available only to authorised members.",
+  check: "Verify that users in two isolated test businesses see only their own records.",
+  source: "lib/server/auth.ts",
+});
+
+// Intelligence
+add("intelligence", "module:intelligence", null, {
+  name: "Intelligence", icon: "lightbulb", book: 1,
+  kids: ["internal", "vision"],
+  goal: "Explore what the business data can explain.",
+  check: "Trace one stock answer to source rows and show where missing inputs change the answer.",
+  source: "lib/intelligence/capabilities.ts",
+});
+add("internal", "model:internal-intelligence", "intelligence", {
+  name: "Internal intelligence", icon: "brain", book: 1,
+  kids: ["ask", "reports", "insights"],
+  goal: "Explain business outcomes through profiles traceable to their source records.",
+  check: "Trace one product profile to its sources and preserve what is unknown.",
+  source: "docs/INTELLIGENCE_TWO_TRACK_ARCHITECTURE_20261106.md",
+});
+add("ask", "workflow:intelligence.ask", "internal", {
+  name: "Ask", icon: "message-circle-question", book: 1,
+  goal: "Explain each answer using the same records that staff can inspect.",
+  check: "Ask about available stock and compare the answer with inventory and reservations.",
+  source: "lib/intelligence/ask.ts",
+});
+add("reports", "workflow:intelligence.reports", "internal", {
+  name: "Reports", icon: "chart-column", book: 1,
+  goal: "Keep report totals reproducible for a fixed date range.",
+  check: "Reopen a saved report after another sale and compare its export with the original.",
+  source: "lib/intelligence/reports.ts",
+});
+add("insights", "workflow:intelligence.insight-evaluation", "internal", {
+  name: "Insight evaluation", icon: "radar", book: 1,
+  goal: "Show actionable findings only when the underlying records support them.",
+  check: "Compare every enabled rule against examples just above and below its threshold.",
+  source: "lib/server/intelligence-insights.ts",
+});
+add("vision", "module:vision", "intelligence", {
+  name: "Visual intelligence", icon: "scan-eye", book: 1,
   kids: ["match", "attributes"], related: ["items"],
   goal: "Compare product photos and describe visible details while making uncertain matches easy to review.",
   check: "Check similar designs, different colourways and inconclusive photos separately.",
@@ -523,6 +546,44 @@ add("attributes", "model:garment-attributes", "vision", {
   goal: "Suggest only the details a reviewer can verify from the garment image.",
   check: "If the back of the garment is hidden, leave those details unknown.",
   source: "docs/GARMENT_WORKER.md",
+});
+
+
+// Integrations. Someone else's system, or the shop's own machines.
+add("integrations", "", null, {
+  name: "Integrations", icon: "plug", book: 6,
+  kids: ["zoho", "sync", "printing", "bridge"],
+  goal: "Show which outside systems Threadflo depends on and whether each one is connected and delivering.",
+  check: "For each integration, check the connection, the last delivery and what happens when it fails.",
+  source: "docs/bridge/README.md",
+});
+add("zoho", "integration:zoho-books", "integrations", {
+  name: "Zoho Books", icon: "landmark", book: 6, frame: "2973-99298",
+  kids: ["accounting"], related: ["sync"],
+  goal: "Keep accepted documents consistent with the connected books.",
+  check: "The receiving company matches the intended account. Read back a test voucher and reconcile amounts.",
+  source: "docs/bridge/IMPLEMENTATION_STATUS.md",
+});
+add("sync", "workflow:bridge.erp-sync", "integrations", {
+  name: "Accounting sync", icon: "refresh-cw", book: 6, frame: "2973-98519",
+  related: ["accounting", "zoho", "bridge"],
+  goal: "Deliver a record to the correct accounting company and reconcile exceptions.",
+  check: "A retry cannot create a duplicate accounting entry.",
+  source: "docs/bridge/IMPLEMENTATION_STATUS.md",
+});
+add("printing", "workflow:bridge.printing", "integrations", {
+  name: "Printers & labels", icon: "printer", book: 6, frame: "2973-98493",
+  related: ["device", "bridge"],
+  goal: "Send a label to the intended printer and make a failed job recoverable.",
+  check: "Retry a failed job and account for each printed label.",
+  source: "docs/bridge/README.md",
+});
+add("bridge", "module:bridge", "integrations", {
+  name: "Shop computer (Bridge)", icon: "monitor", badge: "Unfinished", book: 6, frame: "2973-98493",
+  kids: ["device"], related: ["connections", "printing", "sync"],
+  goal: "Connect the shop’s desktop, printers and accounting system so staff can trace every print or sync request.",
+  check: "Prove a print and an accounting delivery on the intended setup, then retry without duplication.",
+  source: "components/bridge/desktop/PreviewWorkspace.tsx",
 });
 
 const repository = "https://github.com/Mady356/threadflo/";

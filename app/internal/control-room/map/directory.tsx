@@ -124,7 +124,7 @@ export function DirectoryInspector({ item, directory, snapshot, goals, close, sh
   </aside>;
 }
 
-const scale = [
+export const goalScale = [
   ["Goal defined", "Most of the work is still ahead."],
   ["Early progress", "A limited example works. Major gaps remain."],
   ["Core path works", "The main use case works under known conditions."],
@@ -137,7 +137,7 @@ export function GoalProgressGuide({ close }: { close: () => void }) {
     <span className={styles.eyebrow}>Living Map</span>
     <h2>Goal progress</h2>
     <p>How close is this item to its stated goal?</p>
-    <ol className={styles.scaleGuide}>{scale.map(([name, description], index) =>
+    <ol className={styles.scaleGuide}>{goalScale.map(([name, description], index) =>
       <li key={name}><strong>{index + 1}</strong><div><strong>{name}</strong><p>{description}</p></div></li>)}</ol>
     <p>Not rated means a review is still needed. Prototype scores are provisional examples.</p>
     <div className={styles.dialogActions}><button type="button" onClick={close}>Close</button></div>

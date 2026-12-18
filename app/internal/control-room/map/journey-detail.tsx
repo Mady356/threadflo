@@ -20,7 +20,8 @@ import { AuditReview } from "./purchase-review";
 import { ComponentNotes } from "./notes";
 import { useDecisionHistory, useSessionIndex, sessionHref } from "./scoped-sessions";
 import { explorerHref } from "./atlas-page";
-import { backToMap, detailUrl, directoryFor } from "./journey-model";
+import { goalScale } from "./directory";
+import { backToMap, detailUrl, directories, directoryFor } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import styles from "./journey-detail.module.css";
 
@@ -164,7 +165,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
       <Link className={styles.back} href={backToMap(id)} prefetch={false}><Glyph name="arrow-left" />Back to map</Link>
       <div className={styles.title}>
         <span><Glyph name={entry.icon} /></span>
-        <h1 aria-live="polite">{entry.name}</h1>
+        <div><small>{directories[directoryFor(entry.id)].name} · {item.kind[0].toUpperCase() + item.kind.slice(1)}</small>
+          <h1 aria-live="polite">{entry.name}</h1></div>
         <button type="button" className={styles.icon} aria-label={expanded ? "Restore sidebar" : "Expand details"}
           onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize2 /> : <Maximize2 />}</button>
         <Link ref={close} className={styles.icon} href={backToMap(id)} prefetch={false} aria-label="Close details"><X /></Link>
@@ -191,15 +193,16 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
       </section>}
 
       <div hidden={page !== null}>
-        <div className={styles.heading}><h2>{goal?.revision ? "Approved goal" : "Goal"}</h2>
+        <div className={styles.heading}><h2 className={styles.label}>{goal?.revision ? "Approved goal" : "Goal"}</h2>
           {entry.badge && <span className={styles.muted}>{entry.badge}</span>}</div>
         <p className={styles.goal}>{outcome}</p>
         <details className={styles.progress}>
           <summary>
             <span className={styles.scale} aria-hidden="true">{[1,2,3,4,5].map(n =>
-              <i key={n} data-met={n <= (approved?.assessment.score ?? 0)} />)}</span>
-            <strong data-assessment>{approved ? approved.assessment.score + "/5 · Approved" : "Not rated"}</strong>
-            {suggested && <span>Suggested {suggested}/5</span>}
+              <i key={n} data-met={n <= (approved?.assessment.score ?? suggested ?? 0)} />)}</span>
+            {/* Only an approved score is the item's rating. A suggestion always says so. */}
+            {approved || !suggested ? <strong data-assessment>{approved ? approved.assessment.score + "/5 · Approved" : "Not rated"}</strong>
+              : <><strong>{suggested}/5</strong><span data-suggested>Suggested · {goalScale[suggested - 1]?.[0]}</span></>}
             <Glyph name="chevron-down" />
           </summary>
           <div className={styles.evidence}>
@@ -220,7 +223,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
             </div>
           </div>
         </details>
-        <p className={styles.next}><strong>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
+        <p className={styles.next}><strong className={styles.label}>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
         {changed && <p role="note">Evidence needs a fresh check. The audit below describes its original revision.</p>}
         <ComponentWorkPanel id={id} snapshot={snapshot} feed={reviews.feed} />
         <AuditReview key={id} id={id} revised={Boolean(goal?.revision)} />

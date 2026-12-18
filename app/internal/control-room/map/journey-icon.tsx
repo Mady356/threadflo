@@ -1,13 +1,13 @@
 import {
-  ArrowLeft, ChevronDown, ArrowRightLeft, ArrowUpRight, BookOpen, Bot, Boxes,
-  CheckCheck, ChevronRight, ClipboardList, ClipboardPen, Clock3, Contact,
+  Activity, ArrowLeft, Brain, ChartColumn, ChevronDown, ArrowRightLeft, ArrowUpRight, BookOpen, Bot, Boxes,
+  CheckCheck, ChevronRight, CircleHelp, ClipboardList, ClipboardPen, Clock3, Contact,
   Ellipsis, Factory, FileCheck2, FilePlus2, FileSearch, FileText,
   Files, History, Images, Inbox, Landmark, Layers,
-  LayoutGrid, ListChecks, MapPin, Megaphone, MessageCircle, MessagesSquare,
+  LayoutGrid, Lightbulb, ListChecks, Map, MapPin, Megaphone, MessageCircle, MessageCircleQuestion, MessagesSquare,
   Monitor, Network, NotebookTabs, PackageCheck, PackageOpen, Plug,
-  Printer, Receipt, RefreshCcw, RefreshCw, Repeat2, Scale,
+  Printer, Radar, Receipt, RefreshCcw, RefreshCw, Repeat2, Scale,
   ScanBarcode, ScanEye, ScanLine, ScanText, Scissors, SearchCheck,
-  Send, Shirt, ShoppingBag, ShoppingCart, Store, Tags,
+  Send, ShieldCheck, Shirt, ShoppingBag, ShoppingCart, Store, Sun, Tags,
   Truck, Undo2, UserRound, Users, Wallet, Warehouse, type LucideIcon,
 } from "lucide-react";
 
@@ -32,9 +32,12 @@ const icons: Record<string, LucideIcon> = {
   "shopping-cart": ShoppingCart, "store": Store, "tags": Tags,
   "truck": Truck, "undo-2": Undo2, "user-round": UserRound,
   "users": Users, "wallet": Wallet, "warehouse": Warehouse,
+  "activity": Activity, "brain": Brain, "chart-column": ChartColumn, "circle-help": CircleHelp,
+  "lightbulb": Lightbulb, "map": Map, "message-circle-question": MessageCircleQuestion,
+  "radar": Radar, "shield-check": ShieldCheck, "sun": Sun,
 };
 
 export function Glyph({ name }: { name: string }) {
   const Icon = icons[name] ?? Layers;
-  return <Icon size={17} strokeWidth={1.8} aria-hidden="true" />;
+  return <Icon size={16} strokeWidth={1.8} aria-hidden="true" />;
 }

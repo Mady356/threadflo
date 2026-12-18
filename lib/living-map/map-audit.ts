@@ -661,8 +661,10 @@ const referenceQuestions: Record<string, string> = {
 // fresh runtime evidence. Unapproved supplier-order ideas stay decision-only.
 export function componentAudit(id: string): Audit | undefined {
   if (!Object.hasOwn(atlas, id)) return;
+  // A map item without a journey review keeps its reference review.
   const journey = journeyByComponent[id];
-  if (journey) return journeyAudit(journey.id);
+  const review = journey && journeyAudit(journey.id);
+  if (review) return review;
   const entry = atlas[id];
   const decision = entry.proposed;
   const group = /:purchase\.|:invoice\./.test(id) ? "Purchase"

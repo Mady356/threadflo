@@ -94,13 +94,20 @@ test("the original directory goals stay compatible with pinned approvals", () =>
 
 test("the product map mirrors the merchant journeys and hides proposed supplier ordering", () => {
   const labels = (key: string) => JOURNEYS[key].kids.map(id => JOURNEYS[id].name);
-  assert.deepEqual(labels("modules"), ["Purchase", "Production", "Sales", "More", "Bridge"]);
+  assert.deepEqual(labels("modules"), ["Purchase", "Production", "Sales", "More"]);
   assert.deepEqual(labels("purchase"), ["New purchase", "Purchase return"]);
   assert.deepEqual(labels("newpurchase"), ["Add an invoice", "Review items", "Receive stock", "Confirm purchase"]);
   assert.deepEqual(labels("production"), ["Jobs", "Production Orders", "Transfers", "Job Receive"]);
   assert.deepEqual(labels("sales"), ["Sell", "Sales Orders", "Returns & exchanges"]);
   assert.deepEqual(labels("more"), ["Records", "Masters", "Inventory & locations", "Connections"]);
-  assert.deepEqual(labels("tech"), ["Invoice capture", "Barcode scanning", "Vision models"]);
+  assert.deepEqual(labels("tech"), ["Invoice capture", "Barcode scanning", "Monitoring & reliability", "Sign-in & permissions"]);
+  assert.deepEqual(labels("intelligence"), ["Internal intelligence", "Visual intelligence"]);
+  assert.deepEqual(labels("internal"), ["Ask", "Reports", "Insight evaluation"]);
+  assert.deepEqual(labels("vision"), ["Visual matching", "Garment attributes"]);
+  assert.deepEqual(labels("integrations"), ["Zoho Books", "Accounting sync", "Printers & labels", "Shop computer (Bridge)"]);
+  assert.equal(journeyParents.bridge, "integrations");
+  assert.equal(journeyParents.vision, "intelligence");
+  assert.equal(JOURNEYS.zoho.componentId, "integration:zoho-books");
   assert.equal(JOURNEYS.bridge.badge, "Unfinished");
   assert.equal(getNode(JOURNEYS.bridge.componentId)?.status, "partial");
   assert.equal(getNode(JOURNEYS.whatsapp.componentId)?.kind, "workflow");
@@ -110,7 +117,9 @@ test("the product map mirrors the merchant journeys and hides proposed supplier 
 });
 
 test("every map entry has an unambiguous identity and a finite primary path independent of cross-links", () => {
-  const roots = ["modules", "agents", "tech"];
+  const roots = ["modules", "intelligence", "agents", "tech", "integrations"];
+  assert.deepEqual(Object.keys(JOURNEYS).filter(id => !journeyParents[id]).sort(), [...roots].sort());
+  assert.equal(JOURNEYS.intelligence.componentId, "module:intelligence");
   assert.equal(JOURNEYS.modules.componentId, ROOT_ID);
   assert.equal(JOURNEYS.__proto__, undefined);
   assert.equal(journeyParents.__proto__, undefined);
@@ -129,7 +138,7 @@ test("every map entry has an unambiguous identity and a finite primary path inde
       cursor = parent;
     }
     assert.ok(roots.includes(cursor), id);
-    if (id === "agents" || id === "tech") assert.equal(componentId, "");
+    if (id === "agents" || id === "tech" || id === "integrations") assert.equal(componentId, "");
     else {
       assert.ok(atlas[componentId] && getNode(componentId), id);
       assert.equal(journeyByComponent[componentId], entry);

@@ -1,0 +1,63 @@
+# One Threadflo HQ
+
+Founder decisions, 18 December 2026. Figma page **13 · Threadflo HQ · One HQ (source of truth)** in file `ma4D4N0ZqiLaChtxI3g50W` is the design source of truth ([page 13](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=142-102)). Code follows Figma. Change Figma first.
+
+## Why
+
+Two HQs existed and did not sync: the repository HQ (Vercel project `threadflo-hq`, Supabase ledger, founder sign-in) and a ChatGPT Site (`threadflo-hq.advikharlalka.chatgpt.site`, version 17, Cloudflare D1). The founders want one. The repository HQ is the base because it owns sign-in and the shared ledger. The Site contributes its map content, its Loops and Operations screens and 86 saved records.
+
+## Shape
+
+Three places, one top navigation:
+
+- **Today**: Needs you, Since you were last here, Running now, Next up. An empty section is hidden.
+- **Map**: five parts, shown as tabs. Every item has one home. Other parts link to it.
+  - **App**: what a shop can do. Purchase, Production, Sales, More.
+  - **Intelligence**: what the business data and outside evidence can explain.
+  - **Agents**: what proposes or acts for a staff member.
+  - **Technologies**: what Threadflo built and runs underneath.
+  - **Integrations**: someone else's system that can break without a Threadflo change.
+- **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
+
+Vocabulary shown to founders: goal, note, work, decision.
+
+Rules:
+
+1. A rating is labelled Suggested until a founder approves it. Never convert a suggestion into an approval.
+2. An integration shows connection status before its rating.
+3. `componentId` is the permanent identity for notes, ratings, decisions and sessions. Navigation ids may change.
+4. Nothing runs without a founder's approval. Importing saved records never replays them.
+
+## Design tokens
+
+CSS custom properties, matching the Figma variables in `HQ / Colours`:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--hq-paper` | `#ffffff` | Surfaces |
+| `--hq-canvas` | `#f7f7fa` | Map background |
+| `--hq-ink` | `#1b1f35` | Text |
+| `--hq-muted` | `#646779` | Secondary text and icons |
+| `--hq-rule` | `#e3e5ec` | Borders and dividers |
+| `--hq-accent` | `#405f9e` | Selection, links, primary buttons |
+| `--hq-soft` | `#ecf1fc` | Selected navigation, on-path node |
+| `--hq-hover` | `#f4f6fb` | Cards, hover, neutral tags |
+| `--hq-wire` | `#c2c9d8` | Inactive map lines (1.25px) |
+| `--hq-line` | `#6a85bf` | Active map lines (1.75px) |
+| `--hq-ok` / `--hq-ok-bg` | `#237556` / `#e7f4ee` | Verified, connected |
+| `--hq-warn` / `--hq-warn-bg` | `#8a5a14` / `#fdf3e3` | Needs a founder, not connected |
+| `--hq-merged` | `#7e52af` | Merged pull request |
+
+Type is Manrope. Wordmark 21/26 800. Title 26/32 700. Panel title 23/30 800. Heading 15/22 700. Body 14/21 500 (strong 600). Node 13/18 700 with −0.2px tracking. Small 12/18 500 (strong 600). Icons are Lucide at 16px.
+
+Layout: header 72px with a bottom rule. Parts bar 52px. Inspector `clamp(353px, 40%, 428px)`. Map nodes are at least 56px tall, 12px radius, 1px rule border. The selected node fills with accent. The on-path node uses soft. An unfinished item has a dashed border. Reading view centres details at up to 685px. Content pages centre a 760px column beside a 300px rail.
+
+## Phases
+
+1. **Shell and parts.** Top navigation, five part tabs, tokens. Today and Work assembled from data the ledger already has. Tree limited to components registered in `lib/living-map/graph.ts`.
+2. **Full tree.** Register the Site's twelve additions and the new integrations (Tally, Shopify, Razorpay, WhatsApp) so they can hold notes and ratings. The Site's ids use `technology:` and `intelligence:` prefixes, which the graph does not yet accept.
+3. **Today feed.** "Since you were last here" per founder, from GitHub, the ledger and co-founder activity.
+4. **Work.** Port the Site's Loops and Operations onto the shared worker ([hq-shared-worker.md](hq-shared-worker.md)).
+5. **Import.** Map the Site's owner to a verified founder identity, then import the 86 records as history. Retire the Site only after counts reconcile. One scan cache was truncated in the export and nine assignment contexts were reconstructed.
+
+The Site's source and private export are held outside this repository. Never commit the private export.
