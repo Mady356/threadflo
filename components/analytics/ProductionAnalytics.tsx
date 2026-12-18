@@ -1,5 +1,6 @@
 "use client";
 
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import { useMemo } from "react";
 import { AnalyticsList, AnalyticsListItem, AnalyticsMetric } from "@/components/analytics/AnalyticsPanel";
 import { useOSStore } from "@/lib/os-store";
@@ -9,7 +10,7 @@ const EXTERNAL_TYPES = new Set(["karigar", "tailor", "dyer", "finisher", "embroi
 /** Owner-facing production intelligence — WIP, workers, QC, and bottlenecks. */
 export function ProductionAnalytics() {
   const store = useOSStore();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
 
   const metrics = useMemo(() => {
     const activeJobs = store.jobs.filter((job) => !["completed", "cancelled"].includes(job.status));

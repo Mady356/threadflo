@@ -1,3 +1,4 @@
+import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { requireOperationalActor, type OperationalActor } from "@/lib/server/operational/authz";
@@ -8,7 +9,7 @@ export async function operationalActor(): Promise<OperationalActor | NextRespons
     return await requireOperationalActor();
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
-    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    return NextResponse.json({ error: SIGN_IN_EXPIRED }, { status: 401 });
   }
 }
 

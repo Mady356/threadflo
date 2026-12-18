@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import {
@@ -60,10 +61,10 @@ export async function POST(request: Request) {
     });
     if (result.error)
       throw new AuthError(
-        result.error.code === "40001"
+        isConflictCode(result.error.code)
           ? "Draft changed. Reload before editing."
           : "Draft action not confirmed. Retry the original request; migration 095 is required.",
-        result.error.code === "40001" ? 409 : 503,
+        isConflictCode(result.error.code) ? 409 : 503,
       );
     return NextResponse.json(
       { draft: result.data },

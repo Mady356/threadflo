@@ -1,3 +1,4 @@
+import { businessDateOf, businessToday } from "@/lib/threadflo/business-calendar";
 import type * as T from "@/lib/os-types";
 import { formatHumanLabel } from "@/lib/os-format";
 
@@ -122,7 +123,7 @@ type ContextArgs = {
 export type PassportWorkItem = ProfileOperationalWorkItem;
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return businessToday();
 }
 
 function isOpenJob(job: T.ProductionJob) {
@@ -359,7 +360,7 @@ export function getProfileOperationalContext({ data, personProfileId }: ContextA
       status: formatHumanLabel(purchase.status),
       href: `/purchase?invoiceId=${purchase.id}`,
       recordLabel: purchase.invoice_number || purchase.id,
-      dueDate: purchase.invoice_date || purchase.created_at.slice(0, 10),
+      dueDate: purchase.invoice_date || businessDateOf(purchase.created_at),
       attention: pendingLines.length ? "Invoice mapping needs review" : purchase.status === "pending_review" ? "Purchase needs review" : null,
       kind: "purchase",
     });
@@ -388,7 +389,7 @@ export function getProfileOperationalContext({ data, personProfileId }: ContextA
       detail: `${items.length} product${items.length === 1 ? "" : "s"} under consideration`,
       status: formatHumanLabel(cart.status),
       href: `/sales/cart?cartId=${cart.id}`,
-      dueDate: cart.updated_at.slice(0, 10),
+      dueDate: businessDateOf(cart.updated_at),
       kind: "customer",
     });
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import { ChangeEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Copy, FilePlus2, FileUp, Printer, RotateCcw, Save, Trash2 } from "lucide-react";
@@ -112,7 +113,7 @@ export function PurchaseEntryForm() {
   const purchaseParties = useMemo(() => s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type)), [s.parties]);
   const firstSupplier = purchaseParties[0] || s.parties[0];
   const defaultGodown = s.locations[0]?.id || "";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
 
   const [header, setHeader] = useState({
     series: "Main",

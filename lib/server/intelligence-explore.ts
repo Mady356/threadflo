@@ -1,3 +1,4 @@
+import { branchTimezone } from "@/lib/threadflo/business-calendar";
 import {AuthError} from './auth';
 import {canAccessFunction} from '@/lib/function-access';
 import type {OperationalActor} from './operational/authz';
@@ -20,8 +21,8 @@ export async function exploreShop(actor:OperationalActor,entity:string,filter:Ex
  if(catalogueGrants.some(g=>g.permissions?.view_product_passport===false))throw new AuthError('Product catalogue viewing is restricted in this store.',403);
  const branch=checked(await db.from('company_entities').select('id,reporting_timezone').eq('id',entity).eq('business_group_id',actor.businessGroupId).maybeSingle());
  if(!branch)throw new AuthError('Store is unavailable.',403);
- const timezone=branch.reporting_timezone||'UTC',bounds=resolvePeriod(reportDefinition({kind:'sales',period:filter.period,compare:true}),now,timezone),warnings:string[]=[];
- if(!branch.reporting_timezone)warnings.push('Reporting timezone is not configured; date bounds use UTC.');
+ const timezone=branchTimezone(branch),bounds=resolvePeriod(reportDefinition({kind:'sales',period:filter.period,compare:true}),now,timezone),warnings:string[]=[];
+ if(!branch.reporting_timezone)warnings.push('Reporting timezone is not configured; date bounds use India time (Asia/Kolkata).');
  const source=await db.rpc('intelligence_report_source',{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_family:'sales',p_from:bounds.previousFrom,p_to:bounds.to});
  if(source.error)throw new AuthError('Sales could not be read completely. Retry or choose a shorter period.',503);
  const {sales,lines}=source.data as {sales:Row[];lines:Row[]};

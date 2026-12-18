@@ -1,3 +1,4 @@
+import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { admittedStaffPhone, appEntryBlock, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
@@ -165,7 +166,7 @@ async function handleRequest(request: NextRequest) {
     }
 
     if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+      return NextResponse.json({ error: SIGN_IN_EXPIRED }, { status: 401 });
     }
     return loginRedirect(request);
   }
@@ -186,7 +187,7 @@ async function handleRequest(request: NextRequest) {
   if (bridgePage || (bridgeHost && pathname.startsWith("/api/bridge/"))) return pass();
 
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    return NextResponse.json({ error: SIGN_IN_EXPIRED }, { status: 401 });
   }
   return loginRedirect(request);
 }

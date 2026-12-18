@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import { randomUUID } from "node:crypto";
 import { AuthError } from "./auth";
 import {
@@ -436,11 +437,11 @@ export async function recordTransfer(
     if (error instanceof AuthError) throw error;
     const code = (error as { code?: string }).code;
     throw new AuthError(
-      code === "40001"
+      isConflictCode(code)
         ? "Transfer or stock changed. Reload before confirming."
         : "Transfer save not confirmed. Retry the original request; migration 097 is required.",
-      code === "40001" ? 409 : 503,
-      code === "40001"
+      isConflictCode(code) ? 409 : 503,
+      isConflictCode(code)
         ? (error as Error).message?.includes("operation_payload_changed")
           ? "transfer_operation_changed"
           : "transfer_not_committed"

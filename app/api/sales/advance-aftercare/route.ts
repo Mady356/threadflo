@@ -249,7 +249,7 @@ export async function POST(request: Request) {
         // Only an explicit, known transaction rollback permits re-review with
         // a new identity. A lost response or changed original operation does not.
         if (
-          ["P0001", "40001"].includes(result.error.code || "") &&
+          ["P0001", "40001", "PT409"].includes(result.error.code || "") &&
           /^(advance_source_changed|advance_target_changed|advance_target_not_eligible|advance_refund_changed|advance_exceeds_available|advance_refund_exceeds_payable|invalid_advance_management_request|invalid_advance_management_amount|invalid_advance_date|verify_actual_advance_refund)$/.test(
             result.error.message,
           )

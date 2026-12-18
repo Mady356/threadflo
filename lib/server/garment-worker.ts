@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import {randomUUID} from 'node:crypto';
 import {claimGarment,claimCapture,renewGarment,publishGarment,getGarmentJob,type GarmentJob} from './garment-queue';
 import {readImageBytes} from './visual-store';
@@ -29,7 +30,7 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
   // Retry/reconcile the SAME operation if a response is lost; never rerun models.
   for(let attempt=0;attempt<3;attempt++){
    try{if(!await publishGarment(job,op,values)){lose();throw new LostGarmentLease();}return;}
-   catch(e){if(e instanceof LostGarmentLease||(e as {code?:string}).code==='40001')throw e;if(attempt===2)throw e;await new Promise(r=>setTimeout(r,100));}
+   catch(e){if(e instanceof LostGarmentLease||isConflictCode((e as {code?:string}).code))throw e;if(attempt===2)throw e;await new Promise(r=>setTimeout(r,100));}
   }
  };
  await noteWorkerPhase(job,'start');

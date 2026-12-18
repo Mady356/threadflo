@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import {createHash} from 'node:crypto';
 import {currentViews,stableJSON} from '@/lib/smart-capture/views';
 import {captureDB,captureCheck,captureAsset,clothingProfile,sourceBytes} from './smart-capture';
@@ -33,7 +34,7 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
    const latest=await clothingProfile(await workerActor(job),input.profileId);
    if(latest.document.analysis_runs.some((r:{run_id:string})=>r.run_id===key))return;
    const document=appendVisual(latest.document,proposal,{id:key,model:geometry?GARMENT_MAPPING_VERSION:visionModel(),assetIds:assetId?[assetId]:input.assetIds,at:new Date().toISOString(),trustedGeometry:geometry,mappingVersion:geometry?GARMENT_MAPPING_VERSION:undefined,visualEvidence:raw?.surfaceAnalysis&&assetId?{run_id:job.id,asset_id:assetId,pipeline_version:'surface-v1',source_image_id:raw.image.id,surface_ids:raw.surfaceAnalysis.surfaces.map(s=>s.id)}:undefined});
-   try{await publish(`import:${key}`, 'processing',latest.revision,document);return;}catch(e){if((e as {code?:string}).code!=='40001'||n===3)throw e;}
+   try{await publish(`import:${key}`, 'processing',latest.revision,document);return;}catch(e){if(!isConflictCode((e as {code?:string}).code)||n===3)throw e;}
   }
  }
  const files:(VisionFile&{assetId:string;originalBytes:Buffer;source:Awaited<ReturnType<typeof prepareCaptureImage>>['source']})[]=[];
@@ -55,7 +56,7 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
    if(doc.cap_design_matches?.some(m=>m.run_id===job.id && m.asset_id===file.assetId))break;
    const next={...doc,revision:row.revision+1,cap_design_matches:[...(doc.cap_design_matches||[]),match]};
    try{await publish('cap-profile','processing',row.revision,validateProfile(next));break;}
-   catch(e){if((e as {code?:string}).code!=='40001'||attempt===3)throw e;}
+   catch(e){if(!isConflictCode((e as {code?:string}).code)||attempt===3)throw e;}
   }
   stages.push({id:'cap_design_match',status:match.outcome==='processing_error'?'failed':'ready'});
   await publish('complete','needs_review');return;
