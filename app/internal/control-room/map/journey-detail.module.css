@@ -64,6 +64,12 @@
 .body .links { justify-content: flex-start; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; }
 .body .links a { min-height: 24px; display: flex; align-items: center; }
 .body .next { margin-top: 14px; }
+.body .status { margin: 12px 0 0; padding: 3px 14px; border-radius: 10px; background: var(--hq-hover); font-size: 12px; line-height: 18px; }
+.status div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.status div + div { border-top: 1px solid var(--hq-rule); }
+.status dt { color: var(--hq-muted); }
+.status dd { margin: 0; font-weight: 600; text-align: right; }
+.status dd[data-unknown] { padding: 1px 9px; border-radius: 999px; color: var(--hq-warn); background: var(--hq-warn-bg); }
 .thumbnails { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .thumbnails button.thumb {
   display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; padding: 0; text-align: left;

@@ -1,6 +1,6 @@
 import {
   Activity, ArrowLeft, Brain, ChartColumn, ChevronDown, ArrowRightLeft, ArrowUpRight, BookOpen, Bot, Boxes,
-  CheckCheck, ChevronRight, CircleHelp, ClipboardList, ClipboardPen, Clock3, Contact,
+  CheckCheck, ChevronRight, CircleHelp, ClipboardList, ClipboardPen, Clock3, Contact, CreditCard,
   Ellipsis, Factory, FileCheck2, FilePlus2, FileSearch, FileText,
   Files, History, Images, Inbox, Landmark, Layers,
   LayoutGrid, Lightbulb, ListChecks, Map, MapPin, Megaphone, MessageCircle, MessageCircleQuestion, MessagesSquare,
@@ -34,7 +34,7 @@ const icons: Record<string, LucideIcon> = {
   "users": Users, "wallet": Wallet, "warehouse": Warehouse,
   "activity": Activity, "brain": Brain, "chart-column": ChartColumn, "circle-help": CircleHelp,
   "lightbulb": Lightbulb, "map": Map, "message-circle-question": MessageCircleQuestion,
-  "radar": Radar, "shield-check": ShieldCheck, "sun": Sun,
+  "radar": Radar, "shield-check": ShieldCheck, "sun": Sun, "credit-card": CreditCard,
 };
 
 export function Glyph({ name }: { name: string }) {

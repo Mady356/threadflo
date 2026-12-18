@@ -1,4 +1,5 @@
 import { atlas } from "./atlas";
+import { getNode } from "./graph";
 import { JOURNEYS, journeyByComponent } from "./journeys";
 import { purchaseAudit, type PurchaseAudit } from "./purchase-audit";
 
@@ -604,7 +605,7 @@ export function journeyAudit(id: string): Audit | undefined {
   const purchase = purchaseAudit(id);
   if (purchase) return { ...purchase, group: "Purchase", kind: "Journey" };
   if (!Object.hasOwn(reviews, id)) return;
-  return { ...reviews[id], kind: "Journey", requirement: JOURNEYS[id].goal };
+  return { ...reviews[id], kind: "Journey", requirement: JOURNEYS[id].goal ?? "" };
 }
 
 const referenceQuestions: Record<string, string> = {
@@ -668,7 +669,9 @@ export function componentAudit(id: string): Audit | undefined {
   const entry = atlas[id];
   const decision = entry.proposed;
   const group = /:purchase\.|:invoice\./.test(id) ? "Purchase"
+    : /^integration:(shopify|razorpay|whatsapp)$/.test(id) ? "Integrations"
     : /^(integration:|entity:accounting)/.test(id) ? "Bridge"
+    : id.startsWith("technology:") ? "Technologies"
     : /^(infra:|module:observability|workflow:observability)/.test(id) ? "Operations"
     : /vision|invoice-document/.test(id) ? "Technologies"
     : /:masters|:inventory|:product/.test(id) ? "More"
@@ -685,7 +688,8 @@ export function componentAudit(id: string): Audit | undefined {
     kind: decision ? "Decision" : "Reference", group,
     requirement: entry.goal ?? entry.overview, observed: entry.proof,
     headline: entry.name,
-    gap: referenceQuestions[id],
+    // A later addition has no reference question. Its recorded gap stands in.
+    gap: referenceQuestions[id] ?? getNode(id)?.gap ?? "",
     action: (decision ? "Prepare an owner decision only. Do not implement this proposal. " : "Use an isolated example. ")
       + entry.next + " " + entry.criteria.join(" "),
     sources,

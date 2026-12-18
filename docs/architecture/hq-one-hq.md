@@ -55,7 +55,12 @@ Layout: header 72px with a bottom rule. Parts bar 52px. Inspector `clamp(353px, 
 ## Phases
 
 1. **Shell and parts.** Top navigation, five part tabs, tokens. Today and Work assembled from data the ledger already has. Tree limited to components registered in `lib/living-map/graph.ts`.
-2. **Full tree.** Register the Site's twelve additions and the new integrations (Tally, Shopify, Razorpay, WhatsApp) so they can hold notes and ratings. The Site's ids use `technology:` and `intelligence:` prefixes, which the graph does not yet accept.
+2. **Full tree.** Register the Site's twelve additions and the new integrations (Tally, Shopify, Razorpay, WhatsApp) so they can hold notes and ratings. The Site's ids use `technology:` and `intelligence:` prefixes. The graph now has those two node kinds (graph version 5), and the twelve ids are kept exactly.
+   - A draft pull request is not code. Competitors, Decision intelligence, Reordering and Assortment & pricing are `proposed` until their drafts land, so they cannot be rated yet. The other eight are `partial`, each with paths on this branch.
+   - The four new integrations have no goal. The map shows "Goal needed". Only a founder writes one.
+   - An integration's status card shows recorded observations only (`connection` in the atlas). Without one it reads "Connection: Not checked".
+   - "Depends on" and "Used by" come from the graph's `depends_on` and `reads_from` edges, then from a shortcut to an item in another branch: a technology or integration is used by what it points at, and anything else depends on what it points at.
+   - Accounting sync now lives under App, More, Connections. Integrations holds only outside systems and the shop's own machines.
 3. **Today feed.** "Since you were last here" per founder, from GitHub, the ledger and co-founder activity.
 4. **Work.** Port the Site's Loops and Operations onto the shared worker ([hq-shared-worker.md](hq-shared-worker.md)).
 5. **Import.** Map the Site's owner to a verified founder identity, then import the 86 records as history. Retire the Site only after counts reconcile. One scan cache was truncated in the export and nine assignment contexts were reconstructed.

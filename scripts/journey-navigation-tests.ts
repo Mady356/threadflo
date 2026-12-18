@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JOURNEYS, journeyParents } from "../lib/living-map/journeys";
-import { backToMap, detailUrl, directories, directoryFor, directoryKeys, directoryUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl } from "../app/internal/control-room/map/journey-model";
+import { backToMap, dependencies, detailUrl, directories, directoryFor, directoryKeys, directoryUrl, journeyState, mapUrl, partLabel, pathFor, todayUrl, workUrl } from "../app/internal/control-room/map/journey-model";
 
 function params(url: string) { return new URL(url, "https://test.invalid").searchParams; }
 
@@ -39,7 +39,14 @@ test("agent and technology links lead to the actual journey, with no duplicate c
   assert.equal(directoryFor("ask"), "intelligence");
   assert.equal(directoryFor("monitoring"), "tech");
   assert.equal(directoryFor("bridge"), "integrations");
-  assert.equal(directoryFor("sync"), "integrations");
+  // Accounting sync is Threadflo's own work. The outside systems it reaches stay in Integrations.
+  assert.equal(directoryFor("sync"), "modules");
+  assert.deepEqual(pathFor("sync"), ["modules", "more", "connections", "sync"]);
+  for (const id of ["tally", "shopify", "razorpay", "whatsappapi"]) assert.deepEqual(pathFor(id), ["integrations", id]);
+  for (const id of ["models", "datasync", "coordination"]) assert.deepEqual(pathFor(id), ["tech", id]);
+  assert.deepEqual(pathFor("signals"), ["intelligence", "external", "signals"]);
+  assert.deepEqual(pathFor("reorder"), ["intelligence", "decisions", "reorder"]);
+  assert.deepEqual(pathFor("categories"), ["intelligence", "vision", "categories"]);
   assert.equal(directoryFor("jobs"), "modules");
   assert.ok(JOURNEYS.scanner.kids.includes("jobs"));
   assert.deepEqual(pathFor("receive"), ["modules", "purchase", "newpurchase", "receive"]);
@@ -73,6 +80,43 @@ test("the Map has five parts, each with its own address, and old addresses still
   assert.equal(params(backToMap("workflow:bridge.printing")).get("branch"), "printing");
   assert.equal(params(backToMap("module:intelligence")).get("directory"), "intelligence");
   assert.notEqual(params(todayUrl).get("area"), params(workUrl).get("area"));
+});
+
+test("Depends on and Used by come from the graph and from shortcuts, and name each item's part", () => {
+  const names = (list: { name: string }[]) => list.map(item => item.name);
+  const of = (id: string) => dependencies(JOURNEYS[id]);
+  // Graph edges.
+  assert.deepEqual(names(of("zoho").usedBy), ["Accounting sync", "Accounting"]);
+  assert.deepEqual(names(of("tally").usedBy), ["Accounting sync"]);
+  assert.deepEqual(names(of("shopify").usedBy), ["Product & Stock"]);
+  assert.deepEqual(names(of("whatsappapi").usedBy), ["WhatsApp"]);
+  assert.deepEqual(names(of("decisions").dependsOn), ["Internal intelligence", "External intelligence"]);
+  // Nothing is recorded about Razorpay's users, so nothing is shown.
+  assert.deepEqual(of("razorpay"), { dependsOn: [], usedBy: [] });
+  // A technology is used by what it points at. An agent depends on what it points at.
+  assert.deepEqual(names(of("coordination").usedBy), ["Order Operations", "Customer Assistance", "Cash & Reconciliation"]);
+  assert.deepEqual(names(of("models").usedBy), ["Cap categories", "Visual intelligence", "Visual matching", "Garment attributes"]);
+  assert.deepEqual(names(of("coordination").dependsOn), ["Monitoring & reliability"]);
+  assert.deepEqual(names(of("datasync").usedBy), ["Connections", "Accounting sync", "Zoho Books"]);
+  assert.ok(names(of("ops").dependsOn).includes("Agent coordination"));
+  assert.ok(names(of("help").dependsOn).includes("Sales Orders"));
+  // A parent answers for its steps, and never lists itself, its own steps or its parents.
+  assert.deepEqual(names(of("purchase").dependsOn), ["Barcode scanning", "Invoice capture"]);
+  for (const entry of Object.values(JOURNEYS)) {
+    if (!entry.componentId) continue;
+    const { dependsOn, usedBy } = dependencies(entry);
+    for (const other of [...dependsOn, ...usedBy]) {
+      assert.ok(other.componentId && !pathFor(other.id).includes(entry.id) && !pathFor(entry.id).includes(other.id), entry.id);
+    }
+    assert.equal(new Set(dependsOn).size, dependsOn.length, entry.id);
+    assert.ok(!dependsOn.some(other => usedBy.includes(other)) || entry.kids.length > 0, entry.id);
+  }
+  assert.equal(partLabel(JOURNEYS.sync), "App · More");
+  assert.equal(partLabel(JOURNEYS.purchase), "App");
+  assert.equal(partLabel(JOURNEYS.cash), "Agent");
+  assert.equal(partLabel(JOURNEYS.datasync), "Technology");
+  assert.equal(partLabel(JOURNEYS.tally), "Integration");
+  assert.equal(partLabel(JOURNEYS.external), "Intelligence");
 });
 
 test("untrusted branch names cannot select object properties or escape the map", () => {

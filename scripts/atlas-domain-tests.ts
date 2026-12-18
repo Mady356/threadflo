@@ -7,10 +7,16 @@ import { GRAPH_NODES, getNode, memberIds, validateGraph } from "../lib/living-ma
 import { JOURNEYS, journeyByComponent, journeyParents, journeyReferences } from "../lib/living-map/journeys";
 import { journeyEvidence } from "../lib/living-map/journey-evidence";
 
+// Preserved from the second HQ. Saved notes and ratings will be imported by these ids.
+const adopted = ["technology:models", "technology:sync", "technology:agents", "intelligence:external", "intelligence:competitors",
+  "intelligence:geography", "intelligence:signals", "intelligence:communications", "intelligence:decisions", "intelligence:reorder",
+  "intelligence:assortment", "intelligence:categories"];
+const outside = ["integration:tally", "integration:shopify", "integration:razorpay", "integration:whatsapp"];
+
 test("each graph node has a single path, an outcome, evidence and a next step", () => {
   assert.deepEqual(validateGraph(), []);
   assert.deepEqual(new Set(Object.keys(atlas)), new Set(GRAPH_NODES.map(node => node.id)));
-  assert.deepEqual(childrenOf(ROOT_ID), [...Object.keys(cards), "module:more"]);
+  assert.deepEqual(childrenOf(ROOT_ID), [...Object.keys(cards), "module:more", "technology:sync", "technology:agents", "technology:models"]);
   assert.equal(childrenOf(ROOT_ID).filter(id => id.startsWith("module:")).length, 11);
   assert.deepEqual(memberIds(ROOT_ID), [ROOT_ID]);
   for (const node of GRAPH_NODES) {
@@ -21,14 +27,76 @@ test("each graph node has a single path, an outcome, evidence and a next step", 
     assert.equal(path.length, new Set(path).size);
     assert.equal(entry.parent, path.at(-2) ?? null);
     if (entry.parent) assert.ok(childrenOf(entry.parent).includes(node.id));
-    assert.ok(entry.name && entry.overview && entry.goal && entry.proof && entry.next, node.id);
+    assert.ok(entry.name && entry.overview && entry.proof && entry.next, node.id);
     assert.ok(entry.sources.length > 0);
-    assert.ok(entry.criteria.length > 0, node.id);
+    // Only the four outside systems lack a goal. Nobody but a founder may write one.
+    if (outside.includes(node.id)) {
+      assert.equal(entry.goal, null, node.id);
+      assert.deepEqual(entry.criteria, [], node.id);
+    } else assert.ok(entry.goal && entry.criteria.length > 0, node.id);
     for (const link of entry.sources) assert.ok(link.label && new URL(link.href).protocol === "https:");
     assert.equal(itemGoal(node), entry.proposed ? null : entry.goal, node.id);
   }
   assert.deepEqual(trail("__proto__"), []);
   assert.deepEqual(childrenOf("constructor"), []);
+});
+
+test("the second HQ's twelve items keep their ids, and new kinds obey the graph's rules", () => {
+  assert.equal(GRAPH_NODES.length, 129);
+  for (const id of adopted) {
+    const node = getNode(id)!, entry = atlas[id], journey = journeyByComponent[id];
+    assert.equal(node.kind, id.split(":")[0], id);
+    assert.ok(journey && entry.goal === node.summary && journey.goal === entry.goal, id);
+    assert.equal(journey.check, entry.next, id);
+    // A pull request is the only evidence unless code is on this branch.
+    assert.ok(node.reviews?.length, id);
+    for (const n of node.reviews!) assert.ok(entry.sources.some(s => s.href.endsWith("/pull/" + n)), id);
+    assert.match(entry.proof, /^Pull requests on 12 December 2026: #\d+ (Draft|Merged)/, id);
+    assert.ok(node.status === "partial" || node.status === "proposed", id);
+    assert.equal(Boolean(entry.proposed), node.evidence.code.length === 0, id);
+  }
+  assert.deepEqual(adopted.filter(id => getNode(id)!.status === "proposed"),
+    ["intelligence:competitors", "intelligence:decisions", "intelligence:reorder", "intelligence:assortment"]);
+  assert.equal(getNode("technology:sync")!.name, "Data sync");
+  assert.equal(JOURNEYS.datasync.componentId, "technology:sync");
+  assert.deepEqual(childrenOf("intelligence:external"), ["intelligence:competitors", "intelligence:geography", "intelligence:signals"]);
+  assert.deepEqual(childrenOf("intelligence:decisions"), ["intelligence:reorder", "intelligence:assortment"]);
+  assert.deepEqual(trail("intelligence:categories"), [ROOT_ID, "module:vision", "intelligence:categories"]);
+  assert.ok(memberIds("module:intelligence").includes("intelligence:reorder"));
+  assert.deepEqual(memberIds("technology:agents"), ["technology:agents"]);
+
+  const node = getNode("intelligence:external")!, tech = getNode("technology:models")!;
+  const problems = (nodes: typeof GRAPH_NODES, edges: Parameters<typeof validateGraph>[1]) => validateGraph(nodes, edges).map(p => p.code);
+  assert.ok(problems([{ ...node, id: "intelligence:x" }], []).includes("orphan_node"));
+  assert.ok(problems([{ ...node, kind: "technology" }], []).includes("kind_prefix_mismatch"));
+  assert.ok(problems([{ ...node, id: "research:external" }], []).includes("bad_id"));
+  assert.ok(problems([{ ...node, gap: undefined }], []).includes("missing_gap"));
+  assert.ok(problems([{ ...node, evidence: { code: [] } }], []).includes("missing_code_evidence"));
+  assert.ok(problems([{ ...node, reviews: [96, 96] }], []).includes("bad_review"));
+  assert.ok(problems([{ ...getNode("intelligence:reorder")!, evidence: { code: ["lib/intelligence/ask.ts"] } }], []).includes("proposal_claims_implementation"));
+  // Shared technology has no owning module, and nothing may claim to belong to it.
+  assert.deepEqual(problems([tech], []), []);
+  assert.ok(problems([tech, node], [{ from: node.id, kind: "belongs_to", to: tech.id }]).includes("invalid_relationship"));
+  assert.ok(problems([tech, getNode("entity:sale")!], [{ from: tech.id, kind: "writes_to", to: "entity:sale" }]).includes("invalid_relationship"));
+});
+
+test("four outside systems are registered with what the repository holds and no invented goal", () => {
+  for (const id of outside) {
+    const node = getNode(id)!, entry = atlas[id], journey = journeyByComponent[id];
+    assert.equal(node.kind, "integration", id);
+    assert.equal(node.status, "partial", id);
+    assert.ok(node.gap && node.evidence.code.length && node.evidence.specs?.length && node.evidence.tests?.length, id);
+    assert.equal(journeyParents[journey.id], "integrations", id);
+    assert.equal(journey.goal, null, id);
+    assert.equal(journey.badge, "Goal needed", id);
+    assert.equal(itemGoal(node), null, id);
+    assert.equal(entry.connection, undefined, id);
+    assert.equal(journeyEvidence[journey.id].score, undefined, id);
+  }
+  assert.deepEqual(atlas["integration:zoho-books"].connection, [["Staging check", "No test company configured"]]);
+  assert.equal(JOURNEYS.whatsappapi.componentId, "integration:whatsapp");
+  assert.notEqual(JOURNEYS.whatsapp.componentId, JOURNEYS.whatsappapi.componentId);
+  assert.deepEqual(Object.values(JOURNEYS).filter(j => j.goal === null).map(j => j.componentId), outside);
 });
 
 test("a purchase return is independently scoped, with nested invoice and receiving steps", () => {
@@ -100,11 +168,21 @@ test("the product map mirrors the merchant journeys and hides proposed supplier 
   assert.deepEqual(labels("production"), ["Jobs", "Production Orders", "Transfers", "Job Receive"]);
   assert.deepEqual(labels("sales"), ["Sell", "Sales Orders", "Returns & exchanges"]);
   assert.deepEqual(labels("more"), ["Records", "Masters", "Inventory & locations", "Connections"]);
-  assert.deepEqual(labels("tech"), ["Invoice capture", "Barcode scanning", "Monitoring & reliability", "Sign-in & permissions"]);
-  assert.deepEqual(labels("intelligence"), ["Internal intelligence", "Visual intelligence"]);
+  assert.deepEqual(labels("connections"), ["Accounting", "Accounting sync", "Bridge status"]);
+  assert.deepEqual(labels("tech"), ["Invoice capture", "Barcode scanning", "AI models", "Data sync", "Agent coordination", "Monitoring & reliability", "Sign-in & permissions"]);
+  assert.deepEqual(labels("models"), ["Visual intelligence", "Visual matching", "Garment attributes"]);
+  assert.deepEqual(labels("datasync"), ["Connections", "Accounting sync", "Zoho Books"]);
+  assert.deepEqual(labels("coordination"), ["Order Operations", "Customer Assistance", "Cash & Reconciliation"]);
+  assert.deepEqual(labels("intelligence"), ["Internal intelligence", "External intelligence", "Visual intelligence", "Communication intelligence", "Decision intelligence"]);
   assert.deepEqual(labels("internal"), ["Ask", "Reports", "Insight evaluation"]);
-  assert.deepEqual(labels("vision"), ["Visual matching", "Garment attributes"]);
-  assert.deepEqual(labels("integrations"), ["Zoho Books", "Accounting sync", "Printers & labels", "Shop computer (Bridge)"]);
+  assert.deepEqual(labels("external"), ["Competitors", "Local demand", "Buyer questions & trends"]);
+  assert.deepEqual(labels("vision"), ["Visual matching", "Garment attributes", "Cap categories"]);
+  assert.deepEqual(labels("comms"), ["WhatsApp", "Customer Assistance"]);
+  assert.deepEqual(labels("decisions"), ["Reordering", "Assortment & pricing"]);
+  assert.deepEqual(labels("integrations"), ["Zoho Books", "Tally", "Shopify", "Razorpay", "WhatsApp", "Printers & labels", "Shop computer (Bridge)"]);
+  // A shortcut never becomes a second home.
+  for (const [id, home] of [["vision", "intelligence"], ["zoho", "integrations"], ["help", "agents"], ["whatsapp", "agents"], ["sync", "connections"], ["stock", "agents"]])
+    assert.equal(journeyParents[id], home, id);
   assert.equal(journeyParents.bridge, "integrations");
   assert.equal(journeyParents.vision, "intelligence");
   assert.equal(JOURNEYS.zoho.componentId, "integration:zoho-books");
@@ -126,7 +204,8 @@ test("every map entry has an unambiguous identity and a finite primary path inde
   assert.equal(journeyByComponent.__proto__, undefined);
   for (const entry of Object.values(JOURNEYS)) {
     const { id, componentId, kids, related } = entry;
-    assert.ok(entry.name && entry.icon && entry.goal && entry.check, id);
+    assert.ok(entry.name && entry.icon && entry.check, id);
+    assert.ok(entry.goal || (entry.goal === null && outside.includes(componentId)), id);
     assert.ok(kids.concat(related).every(target => target !== id && JOURNEYS[target]), id);
     const seen = new Set<string>();
     let cursor = id;
