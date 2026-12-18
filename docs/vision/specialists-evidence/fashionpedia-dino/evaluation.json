@@ -1,0 +1,1339 @@
+{
+  "purpose": "research",
+  "productionPromotion": false,
+  "operationalEffect": "none",
+  "automaticAccept": false,
+  "featureRecipe": "dinov2-vits14-region-mean-v1",
+  "maskSource": "fashionpedia_ground_truth_segmentation",
+  "predictedMasks": false,
+  "labelAudit": {
+    "protocol": "listed_textile_pattern_only",
+    "trace": {
+      "solid": {
+        "listedSource": "plain (pattern)",
+        "supercategory": "textile pattern",
+        "listed": "positive",
+        "unlisted": "unknown"
+      },
+      "stripes": {
+        "listedSource": "stripe",
+        "supercategory": "textile pattern",
+        "listed": "positive",
+        "unlisted": "unknown"
+      },
+      "dots": {
+        "listedSource": "dot",
+        "supercategory": "textile pattern",
+        "listed": "positive",
+        "unlisted": "unknown"
+      },
+      "checks": {
+        "listedSource": "check",
+        "supercategory": "textile pattern",
+        "listed": "positive",
+        "unlisted": "unknown"
+      },
+      "floral": {
+        "listedSource": "floral",
+        "supercategory": "textile pattern",
+        "listed": "positive",
+        "unlisted": "unknown"
+      },
+      "geometric": {
+        "listedSource": "geometric",
+        "supercategory": "textile pattern",
+        "listed": "positive",
+        "unlisted": "unknown"
+      }
+    },
+    "finishing": "textile finishing, manufacturing techniques stays in source.finishing and is not a pattern class",
+    "frozenTestRegionsWithAKnownLabelForEveryClass": 1843,
+    "why": "The frozen run marked every unlisted mapped pattern negative after an instance listed one mapped pattern, then dropped images with no mapped pattern. All 1843 remaining test regions therefore had a positive or an inferred negative on every class.",
+    "basisRefused": "The Fashionpedia supplement uses a 294-way multi-hot zero as a negative for its own F1. That zero is not stored in the release, a separate not-sure count for textile pattern is absent from the JSON, and plain co-occurs with floral, stripe, and geometric. An unlisted name is unknown."
+  },
+  "caseStudies": {
+    "fashionpedia-validation-5761": {
+      "id": "fashionpedia-validation-5761",
+      "group": "fashionpedia:validation:8457",
+      "split": "test",
+      "sourceAttributes": [
+        "plain (pattern)",
+        "bell",
+        "no non-textile material",
+        "perforated",
+        "rivet(a)",
+        "knee (length)",
+        "symmetrical",
+        "no waistline"
+      ],
+      "textilePattern": [
+        "plain (pattern)"
+      ],
+      "finishing": [
+        "perforated",
+        "rivet(a)"
+      ],
+      "mapped": {
+        "solid": "positive",
+        "stripes": "unknown",
+        "dots": "unknown",
+        "checks": "unknown",
+        "floral": "unknown",
+        "geometric": "unknown"
+      },
+      "scores": {
+        "solid": {
+          "score": 0.34511043988821644,
+          "threshold": 0.4,
+          "frozenTruth": "positive",
+          "frozenPrediction": "negative",
+          "explicit": "positive"
+        },
+        "stripes": {
+          "score": 0.0984988134185765,
+          "threshold": 0.2,
+          "frozenTruth": "negative",
+          "frozenPrediction": "negative",
+          "explicit": "unknown"
+        },
+        "dots": {
+          "score": 0.24400133687469164,
+          "threshold": 0.30000000000000004,
+          "frozenTruth": "negative",
+          "frozenPrediction": "negative",
+          "explicit": "unknown"
+        },
+        "checks": {
+          "score": 0.018526260480574597,
+          "threshold": 0.2,
+          "frozenTruth": "negative",
+          "frozenPrediction": "negative",
+          "explicit": "unknown"
+        },
+        "floral": {
+          "score": 0.3478211415641253,
+          "threshold": 0.30000000000000004,
+          "frozenTruth": "negative",
+          "frozenPrediction": "positive",
+          "explicit": "unknown"
+        },
+        "geometric": {
+          "score": 0.32070871856703115,
+          "threshold": 0.30000000000000004,
+          "frozenTruth": "negative",
+          "frozenPrediction": "positive",
+          "explicit": "unknown"
+        }
+      },
+      "reading": "plain (pattern) is the textile pattern and maps to solid. perforated and rivet(a) are textile finishing, not floral or geometric textile pattern. The frozen floral and geometric negatives were inferred from absence."
+    },
+    "fashionpedia-validation-5294": {
+      "id": "fashionpedia-validation-5294",
+      "group": "fashionpedia:validation:8976",
+      "split": "test",
+      "sourceAttributes": [
+        "plain (pattern)",
+        "above-the-hip (length)",
+        "applique(a)",
+        "normal waist",
+        "no non-textile material",
+        "regular (fit)",
+        "symmetrical"
+      ],
+      "textilePattern": [
+        "plain (pattern)"
+      ],
+      "finishing": [
+        "applique(a)"
+      ],
+      "mapped": {
+        "solid": "positive",
+        "stripes": "unknown",
+        "dots": "unknown",
+        "checks": "unknown",
+        "floral": "unknown",
+        "geometric": "unknown"
+      },
+      "scores": {
+        "solid": {
+          "score": 0.260444098090183,
+          "threshold": 0.4,
+          "frozenTruth": "positive",
+          "frozenPrediction": "negative",
+          "explicit": "positive"
+        },
+        "stripes": {
+          "score": 0.13608760900224845,
+          "threshold": 0.2,
+          "frozenTruth": "negative",
+          "frozenPrediction": "negative",
+          "explicit": "unknown"
+        },
+        "dots": {
+          "score": 0.12463433907244986,
+          "threshold": 0.30000000000000004,
+          "frozenTruth": "negative",
+          "frozenPrediction": "negative",
+          "explicit": "unknown"
+        },
+        "checks": {
+          "score": 0.030326288194029178,
+          "threshold": 0.2,
+          "frozenTruth": "negative",
+          "frozenPrediction": "negative",
+          "explicit": "unknown"
+        },
+        "floral": {
+          "score": 0.32071585442786327,
+          "threshold": 0.30000000000000004,
+          "frozenTruth": "negative",
+          "frozenPrediction": "positive",
+          "explicit": "unknown"
+        },
+        "geometric": {
+          "score": 0.3285072244278927,
+          "threshold": 0.30000000000000004,
+          "frozenTruth": "negative",
+          "frozenPrediction": "positive",
+          "explicit": "unknown"
+        }
+      },
+      "reading": "plain (pattern) is the textile pattern and maps to solid. applique(a) is textile finishing, a decorative application, not a floral or geometric textile pattern. The frozen floral and geometric negatives were inferred from absence."
+    }
+  },
+  "splitSummary": {
+    "train": {
+      "instances": 578,
+      "sourceImages": 280,
+      "imageHashes": 280,
+      "classes": {
+        "solid": {
+          "instances": {
+            "positive": 300,
+            "negative": 0,
+            "unknown": 278
+          },
+          "sourceImages": {
+            "positive": 209,
+            "negative": 0,
+            "unknown": 71
+          }
+        },
+        "stripes": {
+          "instances": {
+            "positive": 61,
+            "negative": 0,
+            "unknown": 517
+          },
+          "sourceImages": {
+            "positive": 61,
+            "negative": 0,
+            "unknown": 219
+          }
+        },
+        "dots": {
+          "instances": {
+            "positive": 62,
+            "negative": 0,
+            "unknown": 516
+          },
+          "sourceImages": {
+            "positive": 60,
+            "negative": 0,
+            "unknown": 220
+          }
+        },
+        "checks": {
+          "instances": {
+            "positive": 70,
+            "negative": 0,
+            "unknown": 508
+          },
+          "sourceImages": {
+            "positive": 61,
+            "negative": 0,
+            "unknown": 219
+          }
+        },
+        "floral": {
+          "instances": {
+            "positive": 67,
+            "negative": 0,
+            "unknown": 511
+          },
+          "sourceImages": {
+            "positive": 63,
+            "negative": 0,
+            "unknown": 217
+          }
+        },
+        "geometric": {
+          "instances": {
+            "positive": 63,
+            "negative": 0,
+            "unknown": 515
+          },
+          "sourceImages": {
+            "positive": 60,
+            "negative": 0,
+            "unknown": 220
+          }
+        }
+      }
+    },
+    "development": {
+      "instances": 202,
+      "sourceImages": 103,
+      "imageHashes": 103,
+      "classes": {
+        "solid": {
+          "instances": {
+            "positive": 114,
+            "negative": 0,
+            "unknown": 88
+          },
+          "sourceImages": {
+            "positive": 78,
+            "negative": 0,
+            "unknown": 25
+          }
+        },
+        "stripes": {
+          "instances": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 181
+          },
+          "sourceImages": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 82
+          }
+        },
+        "dots": {
+          "instances": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 181
+          },
+          "sourceImages": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 83
+          }
+        },
+        "checks": {
+          "instances": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 181
+          },
+          "sourceImages": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 83
+          }
+        },
+        "floral": {
+          "instances": {
+            "positive": 23,
+            "negative": 0,
+            "unknown": 179
+          },
+          "sourceImages": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 82
+          }
+        },
+        "geometric": {
+          "instances": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 182
+          },
+          "sourceImages": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 83
+          }
+        }
+      }
+    },
+    "test": {
+      "instances": 1843,
+      "sourceImages": 1083,
+      "imageHashes": 1083,
+      "classes": {
+        "solid": {
+          "instances": {
+            "positive": 1548,
+            "negative": 0,
+            "unknown": 295
+          },
+          "sourceImages": {
+            "positive": 964,
+            "negative": 0,
+            "unknown": 119
+          }
+        },
+        "stripes": {
+          "instances": {
+            "positive": 95,
+            "negative": 0,
+            "unknown": 1748
+          },
+          "sourceImages": {
+            "positive": 89,
+            "negative": 0,
+            "unknown": 994
+          }
+        },
+        "dots": {
+          "instances": {
+            "positive": 41,
+            "negative": 0,
+            "unknown": 1802
+          },
+          "sourceImages": {
+            "positive": 40,
+            "negative": 0,
+            "unknown": 1043
+          }
+        },
+        "checks": {
+          "instances": {
+            "positive": 54,
+            "negative": 0,
+            "unknown": 1789
+          },
+          "sourceImages": {
+            "positive": 52,
+            "negative": 0,
+            "unknown": 1031
+          }
+        },
+        "floral": {
+          "instances": {
+            "positive": 125,
+            "negative": 0,
+            "unknown": 1718
+          },
+          "sourceImages": {
+            "positive": 122,
+            "negative": 0,
+            "unknown": 961
+          }
+        },
+        "geometric": {
+          "instances": {
+            "positive": 58,
+            "negative": 0,
+            "unknown": 1785
+          },
+          "sourceImages": {
+            "positive": 57,
+            "negative": 0,
+            "unknown": 1026
+          }
+        }
+      }
+    },
+    "calibration": {
+      "instances": 202,
+      "sourceImages": 103,
+      "imageHashes": 103,
+      "classes": {
+        "solid": {
+          "instances": {
+            "positive": 114,
+            "negative": 0,
+            "unknown": 88
+          },
+          "sourceImages": {
+            "positive": 78,
+            "negative": 0,
+            "unknown": 25
+          }
+        },
+        "stripes": {
+          "instances": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 181
+          },
+          "sourceImages": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 82
+          }
+        },
+        "dots": {
+          "instances": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 181
+          },
+          "sourceImages": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 83
+          }
+        },
+        "checks": {
+          "instances": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 181
+          },
+          "sourceImages": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 83
+          }
+        },
+        "floral": {
+          "instances": {
+            "positive": 23,
+            "negative": 0,
+            "unknown": 179
+          },
+          "sourceImages": {
+            "positive": 21,
+            "negative": 0,
+            "unknown": 82
+          }
+        },
+        "geometric": {
+          "instances": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 182
+          },
+          "sourceImages": {
+            "positive": 20,
+            "negative": 0,
+            "unknown": 83
+          }
+        }
+      },
+      "sameImagesAs": "development",
+      "separatePartition": false,
+      "role": "Thresholds for the frozen head were chosen on development. There is no further calibration split."
+    }
+  },
+  "leakage": {
+    "sourceImagesCrossingSplits": 0,
+    "checked": "group and image sha256 on the selected subset"
+  },
+  "labelCensusFull": {
+    "instances": {
+      "solid": {
+        "train": {
+          "positive": 52511,
+          "negative": 0,
+          "unknown": 247228
+        },
+        "development": {
+          "positive": 5957,
+          "negative": 0,
+          "unknown": 27705
+        },
+        "test": {
+          "positive": 1548,
+          "negative": 0,
+          "unknown": 7233
+        }
+      },
+      "stripes": {
+        "train": {
+          "positive": 2674,
+          "negative": 0,
+          "unknown": 297065
+        },
+        "development": {
+          "positive": 307,
+          "negative": 0,
+          "unknown": 33355
+        },
+        "test": {
+          "positive": 95,
+          "negative": 0,
+          "unknown": 8686
+        }
+      },
+      "dots": {
+        "train": {
+          "positive": 960,
+          "negative": 0,
+          "unknown": 298779
+        },
+        "development": {
+          "positive": 102,
+          "negative": 0,
+          "unknown": 33560
+        },
+        "test": {
+          "positive": 41,
+          "negative": 0,
+          "unknown": 8740
+        }
+      },
+      "checks": {
+        "train": {
+          "positive": 2050,
+          "negative": 0,
+          "unknown": 297689
+        },
+        "development": {
+          "positive": 225,
+          "negative": 0,
+          "unknown": 33437
+        },
+        "test": {
+          "positive": 54,
+          "negative": 0,
+          "unknown": 8727
+        }
+      },
+      "floral": {
+        "train": {
+          "positive": 3262,
+          "negative": 0,
+          "unknown": 296477
+        },
+        "development": {
+          "positive": 317,
+          "negative": 0,
+          "unknown": 33345
+        },
+        "test": {
+          "positive": 125,
+          "negative": 0,
+          "unknown": 8656
+        }
+      },
+      "geometric": {
+        "train": {
+          "positive": 1110,
+          "negative": 0,
+          "unknown": 298629
+        },
+        "development": {
+          "positive": 130,
+          "negative": 0,
+          "unknown": 33532
+        },
+        "test": {
+          "positive": 58,
+          "negative": 0,
+          "unknown": 8723
+        }
+      }
+    },
+    "sourceImages": {
+      "train": 41036,
+      "development": 4587,
+      "test": 1158
+    },
+    "sourceImagesByClass": {
+      "solid": {
+        "train": {
+          "positive": 33405,
+          "negative": 0,
+          "unknown": 7631
+        },
+        "development": {
+          "positive": 3752,
+          "negative": 0,
+          "unknown": 835
+        },
+        "test": {
+          "positive": 964,
+          "negative": 0,
+          "unknown": 194
+        }
+      },
+      "stripes": {
+        "train": {
+          "positive": 2566,
+          "negative": 0,
+          "unknown": 38470
+        },
+        "development": {
+          "positive": 295,
+          "negative": 0,
+          "unknown": 4292
+        },
+        "test": {
+          "positive": 89,
+          "negative": 0,
+          "unknown": 1069
+        }
+      },
+      "dots": {
+        "train": {
+          "positive": 935,
+          "negative": 0,
+          "unknown": 40101
+        },
+        "development": {
+          "positive": 97,
+          "negative": 0,
+          "unknown": 4490
+        },
+        "test": {
+          "positive": 40,
+          "negative": 0,
+          "unknown": 1118
+        }
+      },
+      "checks": {
+        "train": {
+          "positive": 1921,
+          "negative": 0,
+          "unknown": 39115
+        },
+        "development": {
+          "positive": 212,
+          "negative": 0,
+          "unknown": 4375
+        },
+        "test": {
+          "positive": 52,
+          "negative": 0,
+          "unknown": 1106
+        }
+      },
+      "floral": {
+        "train": {
+          "positive": 3148,
+          "negative": 0,
+          "unknown": 37888
+        },
+        "development": {
+          "positive": 308,
+          "negative": 0,
+          "unknown": 4279
+        },
+        "test": {
+          "positive": 122,
+          "negative": 0,
+          "unknown": 1036
+        }
+      },
+      "geometric": {
+        "train": {
+          "positive": 1079,
+          "negative": 0,
+          "unknown": 39957
+        },
+        "development": {
+          "positive": 130,
+          "negative": 0,
+          "unknown": 4457
+        },
+        "test": {
+          "positive": 57,
+          "negative": 0,
+          "unknown": 1101
+        }
+      }
+    }
+  },
+  "labelCensusSelected": {
+    "solid": {
+      "train": {
+        "positive": 300,
+        "negative": 0,
+        "unknown": 278,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 114,
+        "negative": 0,
+        "unknown": 88,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 1548,
+        "negative": 0,
+        "unknown": 295,
+        "not_applicable": 0
+      }
+    },
+    "stripes": {
+      "train": {
+        "positive": 61,
+        "negative": 0,
+        "unknown": 517,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 21,
+        "negative": 0,
+        "unknown": 181,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 95,
+        "negative": 0,
+        "unknown": 1748,
+        "not_applicable": 0
+      }
+    },
+    "dots": {
+      "train": {
+        "positive": 62,
+        "negative": 0,
+        "unknown": 516,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 21,
+        "negative": 0,
+        "unknown": 181,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 41,
+        "negative": 0,
+        "unknown": 1802,
+        "not_applicable": 0
+      }
+    },
+    "checks": {
+      "train": {
+        "positive": 70,
+        "negative": 0,
+        "unknown": 508,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 21,
+        "negative": 0,
+        "unknown": 181,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 54,
+        "negative": 0,
+        "unknown": 1789,
+        "not_applicable": 0
+      }
+    },
+    "floral": {
+      "train": {
+        "positive": 67,
+        "negative": 0,
+        "unknown": 511,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 23,
+        "negative": 0,
+        "unknown": 179,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 125,
+        "negative": 0,
+        "unknown": 1718,
+        "not_applicable": 0
+      }
+    },
+    "geometric": {
+      "train": {
+        "positive": 63,
+        "negative": 0,
+        "unknown": 515,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 20,
+        "negative": 0,
+        "unknown": 182,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 58,
+        "negative": 0,
+        "unknown": 1785,
+        "not_applicable": 0
+      }
+    }
+  },
+  "permit": {
+    "scope": "image",
+    "off": "Every image is excluded with reason permission. No pixels are written.",
+    "on": [
+      "A safe archive member must exist and its decoded size must match the annotation record.",
+      "The image licence stays research_only and productionEligible stays false.",
+      "Validation-file images are final test. Training-file images are train or development, never test.",
+      "Archive members with no annotation record are unlabelled and stay out of metrics.",
+      "An instance with no mapped textile-pattern attribute stays unknown for every canonical pattern.",
+      "A listed mapped textile-pattern attribute is positive. An unlisted pattern stays unknown.",
+      "Textile finishing attributes are kept apart from the base pattern and are not turned into pattern labels."
+    ],
+    "protocol": "listed_textile_pattern_only",
+    "maskSource": "fashionpedia_ground_truth_segmentation",
+    "predictedMasks": false
+  },
+  "explicitLabels": {
+    "test": {
+      "split": "test",
+      "examples": 1843,
+      "labels": {
+        "solid": {
+          "positiveSupport": 1548,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 1478,
+            "denominator": 1548,
+            "rate": 0.9547803617571059
+          },
+          "listedPositiveMisses": {
+            "numerator": 70,
+            "denominator": 1548,
+            "rate": 0.04521963824289406
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "stripes": {
+          "positiveSupport": 95,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 31,
+            "denominator": 95,
+            "rate": 0.3263157894736842
+          },
+          "listedPositiveMisses": {
+            "numerator": 64,
+            "denominator": 95,
+            "rate": 0.6736842105263158
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "dots": {
+          "positiveSupport": 41,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 10,
+            "denominator": 41,
+            "rate": 0.24390243902439024
+          },
+          "listedPositiveMisses": {
+            "numerator": 31,
+            "denominator": 41,
+            "rate": 0.7560975609756098
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "checks": {
+          "positiveSupport": 54,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 19,
+            "denominator": 54,
+            "rate": 0.35185185185185186
+          },
+          "listedPositiveMisses": {
+            "numerator": 35,
+            "denominator": 54,
+            "rate": 0.6481481481481481
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "floral": {
+          "positiveSupport": 125,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 79,
+            "denominator": 125,
+            "rate": 0.632
+          },
+          "listedPositiveMisses": {
+            "numerator": 46,
+            "denominator": 125,
+            "rate": 0.368
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "geometric": {
+          "positiveSupport": 58,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 30,
+            "denominator": 58,
+            "rate": 0.5172413793103449
+          },
+          "listedPositiveMisses": {
+            "numerator": 28,
+            "denominator": 58,
+            "rate": 0.4827586206896552
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        }
+      },
+      "automaticAccept": false
+    },
+    "development": {
+      "split": "development",
+      "examples": 202,
+      "labels": {
+        "solid": {
+          "positiveSupport": 114,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 104,
+            "denominator": 114,
+            "rate": 0.9122807017543859
+          },
+          "listedPositiveMisses": {
+            "numerator": 10,
+            "denominator": 114,
+            "rate": 0.08771929824561403
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "stripes": {
+          "positiveSupport": 21,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 9,
+            "denominator": 21,
+            "rate": 0.42857142857142855
+          },
+          "listedPositiveMisses": {
+            "numerator": 12,
+            "denominator": 21,
+            "rate": 0.5714285714285714
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "dots": {
+          "positiveSupport": 21,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 8,
+            "denominator": 21,
+            "rate": 0.38095238095238093
+          },
+          "listedPositiveMisses": {
+            "numerator": 13,
+            "denominator": 21,
+            "rate": 0.6190476190476191
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "checks": {
+          "positiveSupport": 21,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 8,
+            "denominator": 21,
+            "rate": 0.38095238095238093
+          },
+          "listedPositiveMisses": {
+            "numerator": 13,
+            "denominator": 21,
+            "rate": 0.6190476190476191
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "floral": {
+          "positiveSupport": 23,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 13,
+            "denominator": 23,
+            "rate": 0.5652173913043478
+          },
+          "listedPositiveMisses": {
+            "numerator": 10,
+            "denominator": 23,
+            "rate": 0.43478260869565216
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        },
+        "geometric": {
+          "positiveSupport": 20,
+          "explicitNegatives": 0,
+          "listedPositiveMatches": {
+            "numerator": 9,
+            "denominator": 20,
+            "rate": 0.45
+          },
+          "listedPositiveMisses": {
+            "numerator": 11,
+            "denominator": 20,
+            "rate": 0.55
+          },
+          "precision": {
+            "status": "NOT_EVALUATED",
+            "reason": "The release has no explicit negative pattern attribute."
+          }
+        }
+      },
+      "automaticAccept": false
+    }
+  },
+  "comparison": {
+    "automaticAccept": false,
+    "productionEligible": false,
+    "test": {
+      "status": "frozen",
+      "path": "benchmarks/vision-specialists/fashionpedia-dino/frozen-sibling-negative/evaluation.json",
+      "usedForModelChanges": false
+    },
+    "currentHead": {
+      "featureRecipe": "dinov2-vits14-region-mean-v1",
+      "trainedOn": "frozen sibling-inferred negatives",
+      "development": {
+        "split": "development",
+        "examples": 202,
+        "labels": {
+          "solid": {
+            "positiveSupport": 114,
+            "explicitNegatives": 0,
+            "listedPositiveMatches": {
+              "numerator": 104,
+              "denominator": 114,
+              "rate": 0.9122807017543859
+            },
+            "listedPositiveMisses": {
+              "numerator": 10,
+              "denominator": 114,
+              "rate": 0.08771929824561403
+            },
+            "precision": {
+              "status": "NOT_EVALUATED",
+              "reason": "The release has no explicit negative pattern attribute."
+            }
+          },
+          "stripes": {
+            "positiveSupport": 21,
+            "explicitNegatives": 0,
+            "listedPositiveMatches": {
+              "numerator": 9,
+              "denominator": 21,
+              "rate": 0.42857142857142855
+            },
+            "listedPositiveMisses": {
+              "numerator": 12,
+              "denominator": 21,
+              "rate": 0.5714285714285714
+            },
+            "precision": {
+              "status": "NOT_EVALUATED",
+              "reason": "The release has no explicit negative pattern attribute."
+            }
+          },
+          "dots": {
+            "positiveSupport": 21,
+            "explicitNegatives": 0,
+            "listedPositiveMatches": {
+              "numerator": 8,
+              "denominator": 21,
+              "rate": 0.38095238095238093
+            },
+            "listedPositiveMisses": {
+              "numerator": 13,
+              "denominator": 21,
+              "rate": 0.6190476190476191
+            },
+            "precision": {
+              "status": "NOT_EVALUATED",
+              "reason": "The release has no explicit negative pattern attribute."
+            }
+          },
+          "checks": {
+            "positiveSupport": 21,
+            "explicitNegatives": 0,
+            "listedPositiveMatches": {
+              "numerator": 8,
+              "denominator": 21,
+              "rate": 0.38095238095238093
+            },
+            "listedPositiveMisses": {
+              "numerator": 13,
+              "denominator": 21,
+              "rate": 0.6190476190476191
+            },
+            "precision": {
+              "status": "NOT_EVALUATED",
+              "reason": "The release has no explicit negative pattern attribute."
+            }
+          },
+          "floral": {
+            "positiveSupport": 23,
+            "explicitNegatives": 0,
+            "listedPositiveMatches": {
+              "numerator": 13,
+              "denominator": 23,
+              "rate": 0.5652173913043478
+            },
+            "listedPositiveMisses": {
+              "numerator": 10,
+              "denominator": 23,
+              "rate": 0.43478260869565216
+            },
+            "precision": {
+              "status": "NOT_EVALUATED",
+              "reason": "The release has no explicit negative pattern attribute."
+            }
+          },
+          "geometric": {
+            "positiveSupport": 20,
+            "explicitNegatives": 0,
+            "listedPositiveMatches": {
+              "numerator": 9,
+              "denominator": 20,
+              "rate": 0.45
+            },
+            "listedPositiveMisses": {
+              "numerator": 11,
+              "denominator": 20,
+              "rate": 0.55
+            },
+            "precision": {
+              "status": "NOT_EVALUATED",
+              "reason": "The release has no explicit negative pattern attribute."
+            }
+          }
+        },
+        "automaticAccept": false
+      }
+    },
+    "classBalanced": {
+      "status": "NOT_RUN",
+      "setting": "LogisticRegression class_weight=balanced on explicit labels",
+      "support": {
+        "solid": {
+          "positiveGroups": 209,
+          "negativeGroups": 0
+        },
+        "stripes": {
+          "positiveGroups": 61,
+          "negativeGroups": 0
+        },
+        "dots": {
+          "positiveGroups": 60,
+          "negativeGroups": 0
+        },
+        "checks": {
+          "positiveGroups": 61,
+          "negativeGroups": 0
+        },
+        "floral": {
+          "positiveGroups": 63,
+          "negativeGroups": 0
+        },
+        "geometric": {
+          "positiveGroups": 60,
+          "negativeGroups": 0
+        }
+      },
+      "reason": "No class has two explicit negative training images. Unlisted attributes stayed unknown."
+    },
+    "localDetail": {
+      "status": "NOT_RUN",
+      "definition": "masked DINOv2 token mean concatenated with the masked token standard deviation",
+      "support": {
+        "solid": {
+          "positiveGroups": 209,
+          "negativeGroups": 0
+        },
+        "stripes": {
+          "positiveGroups": 61,
+          "negativeGroups": 0
+        },
+        "dots": {
+          "positiveGroups": 60,
+          "negativeGroups": 0
+        },
+        "checks": {
+          "positiveGroups": 61,
+          "negativeGroups": 0
+        },
+        "floral": {
+          "positiveGroups": 63,
+          "negativeGroups": 0
+        },
+        "geometric": {
+          "positiveGroups": 60,
+          "negativeGroups": 0
+        }
+      },
+      "reason": "The same explicit-label gate failed, so this variant was not extracted or fit."
+    },
+    "confirmationHoldout": {
+      "status": "not_drawn",
+      "reason": "No variant was fit, so no example informed a model change. The frozen test predictions were not used to choose a model."
+    }
+  },
+  "frozenTest": "benchmarks/vision-specialists/fashionpedia-dino/frozen-sibling-negative/evaluation.json",
+  "provenance": {
+    "version": "threadflo.dinov2-vits14-384@1.0.0",
+    "checkpointSha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+    "recipe": "dinov2-vits14-region-mean-v1",
+    "renderStatistic": {
+      "recipe": "render-statistic-v1",
+      "pixels": [
+        "RGB values inside the supplied mask",
+        "the grayscale bounding box of that mask, resized to 24 by 24",
+        "mean absolute difference between adjacent columns and adjacent rows of the resized crop",
+        "mean RGB of the masked pixels, divided by 255, then L2-normalized with the differences"
+      ],
+      "notUsed": [
+        "pattern labels",
+        "generator parameters",
+        "filenames",
+        "split names",
+        "colour names"
+      ]
+    }
+  },
+  "realSaree": {
+    "status": "NOT_EVALUATED"
+  },
+  "renderStatisticEvaluation": {
+    "status": "NOT_EVALUATED"
+  },
+  "syntheticEvaluation": {
+    "status": "NOT_EVALUATED"
+  }
+}

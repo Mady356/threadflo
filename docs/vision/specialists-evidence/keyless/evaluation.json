@@ -1,0 +1,1072 @@
+{
+  "purpose": "research",
+  "productionPromotion": false,
+  "operationalEffect": "none",
+  "populations": {
+    "synthetic": {
+      "status": "measured",
+      "examples": 24,
+      "labels": {
+        "solid": {
+          "precision": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            },
+            "answered": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 8,
+            "negative": 16
+          }
+        },
+        "stripes": {
+          "precision": {
+            "numerator": 4,
+            "denominator": 7,
+            "rate": 0.5714285714285714
+          },
+          "recall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 21,
+              "denominator": 24,
+              "rate": 0.875
+            },
+            "answered": {
+              "numerator": 21,
+              "denominator": 24,
+              "rate": 0.875
+            }
+          },
+          "falsePositives": {
+            "numerator": 3,
+            "denominator": 20,
+            "rate": 0.15
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "dots": {
+          "precision": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "answeredRecall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            },
+            "answered": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "checks": {
+          "precision": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "answeredRecall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            },
+            "answered": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "floral": {
+          "precision": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "recall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "answeredRecall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 22,
+              "denominator": 24,
+              "rate": 0.9166666666666666
+            },
+            "answered": {
+              "numerator": 22,
+              "denominator": 24,
+              "rate": 0.9166666666666666
+            }
+          },
+          "falsePositives": {
+            "numerator": 1,
+            "denominator": 20,
+            "rate": 0.05
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "geometric": {
+          "precision": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "answeredRecall": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 0,
+              "denominator": 24,
+              "rate": 0.0
+            },
+            "answered": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 24,
+            "denominator": 24,
+            "rate": 1.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 0,
+            "negative": 24
+          }
+        }
+      },
+      "automaticAccept": false
+    },
+    "public_fashion": {
+      "status": "NOT_EVALUATED",
+      "reason": "No permitted Fashionpedia import is loaded."
+    },
+    "real_saree": {
+      "status": "NOT_EVALUATED",
+      "reason": "No authorized saree photographs or labels were supplied."
+    }
+  },
+  "colour": {
+    "population": "synthetic_uniform_regions",
+    "photographicDeltaE": {
+      "mean": 0.1942461610640998,
+      "n": 18
+    },
+    "physicalFabricColour": {
+      "status": "NOT_EVALUATED",
+      "reason": "No controlled physical colour target was supplied."
+    }
+  },
+  "motif": {
+    "population": "synthetic_held_out_prototypes",
+    "recallAt1": {
+      "numerator": 14,
+      "denominator": 24,
+      "rate": 0.5833333333333334
+    },
+    "recallAt5": {
+      "numerator": 21,
+      "denominator": 24,
+      "rate": 0.875
+    },
+    "falseTop1": {
+      "numerator": 10,
+      "denominator": 24,
+      "rate": 0.4166666666666667
+    },
+    "accepted": 0,
+    "reviewedPairs": {
+      "status": "NOT_EVALUATED",
+      "reason": "No independently reviewed motif pairs were supplied."
+    }
+  },
+  "border": {
+    "syntheticReviewedGeometry": [
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "internal",
+        "areaFraction": 0.10297309027777778,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "internal",
+        "areaFraction": 0.10297309027777778,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "internal",
+        "areaFraction": 0.10297309027777778,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.13465711805555555,
+        "edgeFraction": 0.0,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      },
+      {
+        "outcome": "measured",
+        "role": "border",
+        "areaFraction": 0.15625,
+        "edgeFraction": 0.6111111111111112,
+        "centimetres": null,
+        "limitation": "Visible pixel geometry only. No scale reference, so no physical width."
+      }
+    ],
+    "automaticLocalization": {
+      "outcome": "unsupported",
+      "reason": "No validated saree-border detector is registered. A generic edge or SAM surface is only a candidate.",
+      "centimetres": null
+    },
+    "realSareeMasks": {
+      "status": "NOT_EVALUATED",
+      "reason": "No authorized reviewed saree border masks were supplied."
+    },
+    "centimetres": null
+  },
+  "dinoPattern": {
+    "status": "measured",
+    "population": "synthetic",
+    "saree": "NOT_EVALUATED",
+    "pattern": {
+      "status": "measured",
+      "examples": 24,
+      "labels": {
+        "solid": {
+          "precision": {
+            "numerator": 8,
+            "denominator": 9,
+            "rate": 0.8888888888888888
+          },
+          "recall": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            },
+            "answered": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            }
+          },
+          "falsePositives": {
+            "numerator": 1,
+            "denominator": 16,
+            "rate": 0.0625
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 8,
+            "negative": 16
+          }
+        },
+        "stripes": {
+          "precision": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            },
+            "answered": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "dots": {
+          "precision": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            },
+            "answered": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "checks": {
+          "precision": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            },
+            "answered": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "floral": {
+          "precision": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            },
+            "answered": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "geometric": {
+          "precision": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "answeredRecall": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 0,
+              "denominator": 24,
+              "rate": 0.0
+            },
+            "answered": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 24,
+            "denominator": 24,
+            "rate": 1.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 0,
+            "negative": 24
+          }
+        }
+      },
+      "automaticAccept": false
+    }
+  },
+  "routing": {
+    "specialist": {
+      "status": "measured",
+      "examples": 24,
+      "labels": {
+        "solid": {
+          "precision": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            },
+            "answered": {
+              "numerator": 24,
+              "denominator": 24,
+              "rate": 1.0
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 8,
+            "negative": 16
+          }
+        },
+        "stripes": {
+          "precision": {
+            "numerator": 4,
+            "denominator": 7,
+            "rate": 0.5714285714285714
+          },
+          "recall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "answeredRecall": {
+            "numerator": 4,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 21,
+              "denominator": 24,
+              "rate": 0.875
+            },
+            "answered": {
+              "numerator": 21,
+              "denominator": 24,
+              "rate": 0.875
+            }
+          },
+          "falsePositives": {
+            "numerator": 3,
+            "denominator": 20,
+            "rate": 0.15
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "dots": {
+          "precision": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "answeredRecall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            },
+            "answered": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "checks": {
+          "precision": {
+            "numerator": 3,
+            "denominator": 3,
+            "rate": 1.0
+          },
+          "recall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "answeredRecall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            },
+            "answered": {
+              "numerator": 23,
+              "denominator": 24,
+              "rate": 0.9583333333333334
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "floral": {
+          "precision": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "recall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "answeredRecall": {
+            "numerator": 3,
+            "denominator": 4,
+            "rate": 0.75
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 22,
+              "denominator": 24,
+              "rate": 0.9166666666666666
+            },
+            "answered": {
+              "numerator": 22,
+              "denominator": 24,
+              "rate": 0.9166666666666666
+            }
+          },
+          "falsePositives": {
+            "numerator": 1,
+            "denominator": 20,
+            "rate": 0.05
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 4,
+            "negative": 20
+          }
+        },
+        "geometric": {
+          "precision": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "answeredRecall": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 0,
+              "denominator": 24,
+              "rate": 0.0
+            },
+            "answered": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            }
+          },
+          "falsePositives": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "abstentions": {
+            "numerator": 24,
+            "denominator": 24,
+            "rate": 1.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 0,
+            "negative": 24
+          }
+        }
+      },
+      "automaticAccept": false
+    },
+    "jev": {
+      "status": "NOT_RUN",
+      "reason": "Live Jev calls stay off. This command does not invent provider answers."
+    },
+    "specialistFirst": {
+      "status": "replay_only",
+      "providerCallsEstimated": 0,
+      "liveLatency": null
+    },
+    "jevFirst": {
+      "status": "NOT_RUN",
+      "reason": "No authorized live Jev outputs."
+    }
+  }
+}

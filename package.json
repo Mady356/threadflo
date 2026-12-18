@@ -7,6 +7,8 @@
     "test:smart-capture": "node --import tsx scripts/smart-capture-tests.ts && node --import tsx scripts/product-photo-recovery-tests.ts && node --import tsx scripts/product-photo-experience-tests.ts && node --import tsx scripts/purchase-photo-sequence-tests.ts && node --import tsx scripts/photo-progress-tests.ts",
     "vision:benchmark": ".venv-vision/bin/python -m scripts.vision_benchmark",
     "test:vision-benchmark": "PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m scripts.vision_benchmark.test_suite",
+    "test:jev-design-match": "node --import tsx scripts/jev-design-match-tests.ts",
+    "test:vision-specialists": "PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m scripts.vision_specialists.test_suite",
     "test:vision-worker-stage": "node --import tsx scripts/garment-stage-tests.ts && node --import tsx scripts/model-process-tests.ts",
     "test:surface": "node --import tsx scripts/surface-first-tests.ts && node scripts/surface-migration-tests.mjs",
     "vision:surface-trace": "node --import tsx scripts/surface-model-trace.ts",

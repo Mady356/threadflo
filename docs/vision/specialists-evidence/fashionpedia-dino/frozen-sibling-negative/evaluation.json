@@ -1,0 +1,708 @@
+{
+  "purpose": "research",
+  "productionPromotion": false,
+  "operationalEffect": "none",
+  "populations": {
+    "synthetic": {
+      "status": "NOT_EVALUATED",
+      "reason": "No held-out synthetic pattern labels are available.",
+      "labels": {}
+    },
+    "public_fashion": {
+      "status": "measured",
+      "examples": 1843,
+      "labels": {
+        "solid": {
+          "precision": {
+            "numerator": 1478,
+            "denominator": 1542,
+            "rate": 0.9584954604409858
+          },
+          "recall": {
+            "numerator": 1478,
+            "denominator": 1548,
+            "rate": 0.9547803617571059
+          },
+          "answeredRecall": {
+            "numerator": 1478,
+            "denominator": 1548,
+            "rate": 0.9547803617571059
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 1709,
+              "denominator": 1843,
+              "rate": 0.9272924579489962
+            },
+            "answered": {
+              "numerator": 1709,
+              "denominator": 1843,
+              "rate": 0.9272924579489962
+            }
+          },
+          "falsePositives": {
+            "numerator": 64,
+            "denominator": 295,
+            "rate": 0.21694915254237288
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 1548,
+            "negative": 295
+          }
+        },
+        "stripes": {
+          "precision": {
+            "numerator": 31,
+            "denominator": 62,
+            "rate": 0.5
+          },
+          "recall": {
+            "numerator": 31,
+            "denominator": 95,
+            "rate": 0.3263157894736842
+          },
+          "answeredRecall": {
+            "numerator": 31,
+            "denominator": 95,
+            "rate": 0.3263157894736842
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 1748,
+              "denominator": 1843,
+              "rate": 0.9484536082474226
+            },
+            "answered": {
+              "numerator": 1748,
+              "denominator": 1843,
+              "rate": 0.9484536082474226
+            }
+          },
+          "falsePositives": {
+            "numerator": 31,
+            "denominator": 1748,
+            "rate": 0.017734553775743706
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 95,
+            "negative": 1748
+          }
+        },
+        "dots": {
+          "precision": {
+            "numerator": 10,
+            "denominator": 43,
+            "rate": 0.23255813953488372
+          },
+          "recall": {
+            "numerator": 10,
+            "denominator": 41,
+            "rate": 0.24390243902439024
+          },
+          "answeredRecall": {
+            "numerator": 10,
+            "denominator": 41,
+            "rate": 0.24390243902439024
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 1779,
+              "denominator": 1843,
+              "rate": 0.9652740097666848
+            },
+            "answered": {
+              "numerator": 1779,
+              "denominator": 1843,
+              "rate": 0.9652740097666848
+            }
+          },
+          "falsePositives": {
+            "numerator": 33,
+            "denominator": 1802,
+            "rate": 0.018312985571587125
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 41,
+            "negative": 1802
+          }
+        },
+        "checks": {
+          "precision": {
+            "numerator": 19,
+            "denominator": 58,
+            "rate": 0.3275862068965517
+          },
+          "recall": {
+            "numerator": 19,
+            "denominator": 54,
+            "rate": 0.35185185185185186
+          },
+          "answeredRecall": {
+            "numerator": 19,
+            "denominator": 54,
+            "rate": 0.35185185185185186
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 1769,
+              "denominator": 1843,
+              "rate": 0.9598480737927293
+            },
+            "answered": {
+              "numerator": 1769,
+              "denominator": 1843,
+              "rate": 0.9598480737927293
+            }
+          },
+          "falsePositives": {
+            "numerator": 39,
+            "denominator": 1789,
+            "rate": 0.021799888205701508
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 54,
+            "negative": 1789
+          }
+        },
+        "floral": {
+          "precision": {
+            "numerator": 79,
+            "denominator": 133,
+            "rate": 0.5939849624060151
+          },
+          "recall": {
+            "numerator": 79,
+            "denominator": 125,
+            "rate": 0.632
+          },
+          "answeredRecall": {
+            "numerator": 79,
+            "denominator": 125,
+            "rate": 0.632
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 1743,
+              "denominator": 1843,
+              "rate": 0.9457406402604449
+            },
+            "answered": {
+              "numerator": 1743,
+              "denominator": 1843,
+              "rate": 0.9457406402604449
+            }
+          },
+          "falsePositives": {
+            "numerator": 54,
+            "denominator": 1718,
+            "rate": 0.03143189755529686
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 125,
+            "negative": 1718
+          }
+        },
+        "geometric": {
+          "precision": {
+            "numerator": 30,
+            "denominator": 85,
+            "rate": 0.35294117647058826
+          },
+          "recall": {
+            "numerator": 30,
+            "denominator": 58,
+            "rate": 0.5172413793103449
+          },
+          "answeredRecall": {
+            "numerator": 30,
+            "denominator": 58,
+            "rate": 0.5172413793103449
+          },
+          "accuracy": {
+            "overall": {
+              "numerator": 1760,
+              "denominator": 1843,
+              "rate": 0.9549647314161693
+            },
+            "answered": {
+              "numerator": 1760,
+              "denominator": 1843,
+              "rate": 0.9549647314161693
+            }
+          },
+          "falsePositives": {
+            "numerator": 55,
+            "denominator": 1785,
+            "rate": 0.03081232492997199
+          },
+          "abstentions": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "accepted": {
+            "numerator": 0,
+            "denominator": 1843,
+            "rate": 0.0
+          },
+          "support": {
+            "positive": 58,
+            "negative": 1785
+          }
+        }
+      },
+      "automaticAccept": false
+    },
+    "real_saree": {
+      "status": "NOT_EVALUATED",
+      "reason": "No authorized saree photographs or labels were supplied."
+    }
+  },
+  "colour": {
+    "population": "synthetic_uniform_regions",
+    "photographicDeltaE": {
+      "mean": null,
+      "n": 0
+    },
+    "physicalFabricColour": {
+      "status": "NOT_EVALUATED",
+      "reason": "No controlled physical colour target was supplied."
+    }
+  },
+  "motif": {
+    "population": "synthetic_held_out_prototypes",
+    "recallAt1": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "recallAt5": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "falseTop1": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "accepted": 0,
+    "reviewedPairs": {
+      "status": "NOT_EVALUATED",
+      "reason": "No independently reviewed motif pairs were supplied."
+    }
+  },
+  "border": {
+    "syntheticReviewedGeometry": [],
+    "automaticLocalization": {
+      "outcome": "unsupported",
+      "reason": "No validated saree-border detector is registered. A generic edge or SAM surface is only a candidate.",
+      "centimetres": null
+    },
+    "realSareeMasks": {
+      "status": "NOT_EVALUATED",
+      "reason": "No authorized reviewed saree border masks were supplied."
+    },
+    "centimetres": null
+  },
+  "dinoPattern": {
+    "status": "measured",
+    "saree": "NOT_EVALUATED",
+    "maskSource": "fashionpedia_ground_truth_segmentation",
+    "predictedMasks": false
+  },
+  "routing": {
+    "specialist": {
+      "status": "NOT_EVALUATED",
+      "reason": "No held-out synthetic pattern labels are available.",
+      "labels": {}
+    },
+    "jev": {
+      "status": "NOT_RUN",
+      "reason": "Live Jev calls stay off. This command does not invent provider answers."
+    },
+    "specialistFirst": {
+      "status": "replay_only",
+      "providerCallsEstimated": 0,
+      "liveLatency": null
+    },
+    "jevFirst": {
+      "status": "NOT_RUN",
+      "reason": "No authorized live Jev outputs."
+    }
+  },
+  "featureRecipe": "dinov2-vits14-region-mean-v1",
+  "renderStatisticEvaluation": {
+    "status": "NOT_EVALUATED",
+    "reason": "Render statistics stay in the synthetic experiment and are not scored on these photographs."
+  },
+  "syntheticEvaluation": {
+    "status": "NOT_EVALUATED",
+    "reason": "This file contains Fashionpedia photographs only."
+  },
+  "realSaree": {
+    "status": "NOT_EVALUATED",
+    "reason": "No authorized saree labels were supplied."
+  },
+  "provenance": {
+    "status": "present",
+    "recipe": "dinov2-vits14-region-mean-v1",
+    "version": "threadflo.dinov2-vits14-384@1.0.0",
+    "checkpointSha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+    "source": "/Users/maadhavangupta/.cache/torch/hub/facebookresearch_dinov2_main",
+    "maskSource": "fashionpedia_ground_truth_segmentation",
+    "predictedMasks": false,
+    "renderStatistic": {
+      "recipe": "render-statistic-v1",
+      "pixels": [
+        "RGB values inside the supplied mask",
+        "the grayscale bounding box of that mask, resized to 24 by 24",
+        "mean absolute difference between adjacent columns and adjacent rows of the resized crop",
+        "mean RGB of the masked pixels, divided by 255, then L2-normalized with the differences"
+      ],
+      "notUsed": [
+        "pattern labels",
+        "generator parameters",
+        "filenames",
+        "split names",
+        "colour names"
+      ]
+    },
+    "extracted": 2623,
+    "maskMismatchExcluded": []
+  },
+  "permit": {
+    "scope": "image",
+    "off": "Every image is excluded with reason permission. No pixels are written.",
+    "on": [
+      "A safe archive member must exist and its decoded size must match the annotation record.",
+      "The image licence stays research_only and productionEligible stays false.",
+      "Validation-file images are final test. Training-file images are train or development, never test.",
+      "Archive members with no annotation record are unlabelled and stay out of metrics.",
+      "An instance with no mapped textile-pattern attribute stays unknown for every canonical pattern.",
+      "When an instance lists a mapped pattern, the other mapped patterns on that instance are negative. Unmapped source names stay unmapped."
+    ],
+    "protocol": "sibling_negative_when_any_mapped_pattern_present",
+    "maskSource": "fashionpedia_ground_truth_segmentation",
+    "predictedMasks": false
+  },
+  "excluded": {
+    "no_mapped_pattern": 3762,
+    "subset_cap": 41553,
+    "unsafe_archive_members": 0
+  },
+  "labelCensusFull": {
+    "solid": {
+      "train": {
+        "positive": 52511,
+        "negative": 8763,
+        "unknown": 238465,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 5957,
+        "negative": 955,
+        "unknown": 26750,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 1548,
+        "negative": 295,
+        "unknown": 6938,
+        "not_applicable": 0
+      }
+    },
+    "stripes": {
+      "train": {
+        "positive": 2674,
+        "negative": 58600,
+        "unknown": 238465,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 307,
+        "negative": 6605,
+        "unknown": 26750,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 95,
+        "negative": 1748,
+        "unknown": 6938,
+        "not_applicable": 0
+      }
+    },
+    "dots": {
+      "train": {
+        "positive": 960,
+        "negative": 60314,
+        "unknown": 238465,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 102,
+        "negative": 6810,
+        "unknown": 26750,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 41,
+        "negative": 1802,
+        "unknown": 6938,
+        "not_applicable": 0
+      }
+    },
+    "checks": {
+      "train": {
+        "positive": 2050,
+        "negative": 59224,
+        "unknown": 238465,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 225,
+        "negative": 6687,
+        "unknown": 26750,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 54,
+        "negative": 1789,
+        "unknown": 6938,
+        "not_applicable": 0
+      }
+    },
+    "floral": {
+      "train": {
+        "positive": 3262,
+        "negative": 58012,
+        "unknown": 238465,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 317,
+        "negative": 6595,
+        "unknown": 26750,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 125,
+        "negative": 1718,
+        "unknown": 6938,
+        "not_applicable": 0
+      }
+    },
+    "geometric": {
+      "train": {
+        "positive": 1110,
+        "negative": 60164,
+        "unknown": 238465,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 130,
+        "negative": 6782,
+        "unknown": 26750,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 58,
+        "negative": 1785,
+        "unknown": 6938,
+        "not_applicable": 0
+      }
+    }
+  },
+  "labelCensusSelected": {
+    "solid": {
+      "train": {
+        "positive": 300,
+        "negative": 278,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 114,
+        "negative": 88,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 1548,
+        "negative": 295,
+        "unknown": 0,
+        "not_applicable": 0
+      }
+    },
+    "stripes": {
+      "train": {
+        "positive": 61,
+        "negative": 517,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 21,
+        "negative": 181,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 95,
+        "negative": 1748,
+        "unknown": 0,
+        "not_applicable": 0
+      }
+    },
+    "dots": {
+      "train": {
+        "positive": 62,
+        "negative": 516,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 21,
+        "negative": 181,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 41,
+        "negative": 1802,
+        "unknown": 0,
+        "not_applicable": 0
+      }
+    },
+    "checks": {
+      "train": {
+        "positive": 70,
+        "negative": 508,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 21,
+        "negative": 181,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 54,
+        "negative": 1789,
+        "unknown": 0,
+        "not_applicable": 0
+      }
+    },
+    "floral": {
+      "train": {
+        "positive": 67,
+        "negative": 511,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 23,
+        "negative": 179,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 125,
+        "negative": 1718,
+        "unknown": 0,
+        "not_applicable": 0
+      }
+    },
+    "geometric": {
+      "train": {
+        "positive": 63,
+        "negative": 515,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "development": {
+        "positive": 20,
+        "negative": 182,
+        "unknown": 0,
+        "not_applicable": 0
+      },
+      "test": {
+        "positive": 58,
+        "negative": 1785,
+        "unknown": 0,
+        "not_applicable": 0
+      }
+    }
+  },
+  "classSupport": {
+    "solid": 1962,
+    "stripes": 177,
+    "dots": 124,
+    "checks": 145,
+    "floral": 215,
+    "geometric": 141
+  },
+  "includedImages": 1466,
+  "includedInstances": 2623,
+  "maskMismatchExcluded": [],
+  "automaticAccept": false,
+  "trainedClasses": {
+    "solid": "trained",
+    "stripes": "trained",
+    "dots": "trained",
+    "checks": "trained",
+    "floral": "trained",
+    "geometric": "trained"
+  }
+}
