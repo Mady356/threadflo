@@ -1,5 +1,5 @@
 import {loadBusinessPeople} from './people';
-import { perfSpan } from "@/lib/server/performance";
+import { noteDatabaseQuery, perfSpan } from "@/lib/server/performance";
 import { paged, rowsForParents, type PagedRow, type QueryError } from "@/lib/server/operational/paged-read";
 import type { OperationalActor } from "@/lib/server/operational/authz";
 import { scopeOperationalRows, type SnapshotRow } from "@/lib/server/operational/snapshot";
@@ -153,7 +153,7 @@ export async function loadOperationalSnapshot(actor: OperationalActor, options: 
   const peopleTask = loadBusinessPeople(admin,actor);
 
   // Group metadata is independent of operational parent queries.
-  const groupTask=perfSpan('db_group',()=>admin.from("business_groups").select("id, name, is_demo").eq("id",bg).maybeSingle());
+  const groupTask=perfSpan('db_group',()=>{ noteDatabaseQuery(); return admin.from("business_groups").select("id, name, is_demo").eq("id",bg).maybeSingle(); });
 
   let parents: Awaited<ReturnType<typeof parentRows>>;
   try {

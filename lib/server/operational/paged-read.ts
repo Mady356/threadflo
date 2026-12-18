@@ -1,4 +1,4 @@
-import { perfSpan } from "@/lib/server/performance";
+import { noteDatabaseQuery, perfSpan } from "@/lib/server/performance";
 import { mapConcurrent } from "@/lib/async-work";
 import type { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -20,7 +20,7 @@ export async function paged(
   page: (from: number, to: number, count: boolean) => PromiseLike<PageResult>,
   limit: number,
 ): Promise<{ data: PagedRow[]; error: QueryError; total: number; truncated: boolean }> {
-  const first = await perfSpan(label, () => page(0, limit - 1, true));
+  const first = await perfSpan(label, () => { noteDatabaseQuery(); return page(0, limit - 1, true); });
   if (first.error) return { data: [], error: first.error, total: 0, truncated: false };
   const rows = first.data || [];
   const available = first.count ?? rows.length;
@@ -30,7 +30,7 @@ export async function paged(
   const starts: number[] = [];
   for (let from = rows.length; from < total; from += rows.length) starts.push(from);
   const rest = await mapConcurrent(starts, 4, (from) =>
-    perfSpan(label, () => page(from, Math.min(total, from + rows.length) - 1, false)),
+    perfSpan(label, () => { noteDatabaseQuery(); return page(from, Math.min(total, from + rows.length) - 1, false); }),
   );
   const failed = rest.find((r) => r.error);
   if (failed) return { data: [], error: failed.error, total: 0, truncated: false };

@@ -128,6 +128,7 @@
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:observability": "node --import tsx scripts/observability-tests.ts",
     "test:perf-guard": "node scripts/perf/regression-guard.mjs",
+    "test:perf-diagnosis": "node --import tsx scripts/performance-diagnosis-tests.ts",
     "test:observability-db": "node --import tsx scripts/observability-db-tests.ts",
     "test:living-map": "node --import tsx scripts/living-map-tests.ts",
     "test:living-map-db": "node --import tsx scripts/living-map-db-tests.ts",

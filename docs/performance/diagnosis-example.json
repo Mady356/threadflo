@@ -1,0 +1,15 @@
+{
+  "schema": "threadflo.perf-diagnosis.v1",
+  "finding": "A barcode lookup that scans every stock row is slower than serializing the 2,000-product catalogue.",
+  "samples": {
+    "serialize": 20,
+    "scan": 20
+  },
+  "p95": {
+    "serialize": 0.3,
+    "barcodeScan": 52.7
+  },
+  "slow": [
+    "barcode-scan"
+  ]
+}
