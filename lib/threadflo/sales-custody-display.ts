@@ -1,3 +1,4 @@
+import { businessDateOf } from "./business-calendar";
 import type { VisitRecord } from "./sales-visit";
 import { invoicePaymentStatus } from "./sales-invoice-display";
 
@@ -240,7 +241,8 @@ export function customerCustodyIntent(
 }
 
 export function custodyDate(value: string) {
-  const date = new Date(value);
+  // A timestamp is shown on the business calendar, a stored date as recorded.
+  const date = new Date(`${businessDateOf(value)}T12:00:00Z`);
   if (!Number.isFinite(date.getTime())) return "Date unavailable";
   return date.toLocaleDateString("en-IN", {
     day: "numeric",

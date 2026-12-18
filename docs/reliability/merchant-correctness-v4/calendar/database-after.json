@@ -1,0 +1,203 @@
+{
+  "checks": 143,
+  "instants": [
+    {
+      "at": "2026-12-12T18:29:59Z",
+      "label": "23:59:59 IST, last second of 12 Dec",
+      "utc": "2026-12-12",
+      "ist": "2026-12-12",
+      "purchaseAndSale": {
+        "invoice": "2026-12-12",
+        "purchaseAccounting": "2026-12-12",
+        "sale": "2026-12-12",
+        "saleAccounting": "2026-12-12"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-12-12"
+    },
+    {
+      "at": "2026-12-12T18:30:00Z",
+      "label": "00:00 IST on 13 Dec, UTC still 12 Dec",
+      "utc": "2026-12-12",
+      "ist": "2026-12-13",
+      "purchaseAndSale": {
+        "invoice": "2026-12-13",
+        "purchaseAccounting": "2026-12-13",
+        "sale": "2026-12-13",
+        "saleAccounting": "2026-12-13"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-12-12"
+    },
+    {
+      "at": "2026-12-12T21:20:00Z",
+      "label": "02:50 IST, the merchant-day failure time",
+      "utc": "2026-12-12",
+      "ist": "2026-12-13",
+      "purchaseAndSale": {
+        "invoice": "2026-12-13",
+        "purchaseAccounting": "2026-12-13",
+        "sale": "2026-12-13",
+        "saleAccounting": "2026-12-13"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-12-12"
+    },
+    {
+      "at": "2026-12-12T23:59:59Z",
+      "label": "05:29:59 IST, last second of the gap",
+      "utc": "2026-12-12",
+      "ist": "2026-12-13",
+      "purchaseAndSale": {
+        "invoice": "2026-12-13",
+        "purchaseAccounting": "2026-12-13",
+        "sale": "2026-12-13",
+        "saleAccounting": "2026-12-13"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-12-12"
+    },
+    {
+      "at": "2026-12-13T00:00:00Z",
+      "label": "05:30 IST, UTC and IST agree",
+      "utc": "2026-12-13",
+      "ist": "2026-12-13",
+      "purchaseAndSale": {
+        "invoice": "2026-12-13",
+        "purchaseAccounting": "2026-12-13",
+        "sale": "2026-12-13",
+        "saleAccounting": "2026-12-13"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-12-13"
+    },
+    {
+      "at": "2026-11-30T18:29:59Z",
+      "label": "23:59:59 IST on 30 Nov, month-end",
+      "utc": "2026-11-30",
+      "ist": "2026-11-30",
+      "purchaseAndSale": {
+        "invoice": "2026-11-30",
+        "purchaseAccounting": "2026-11-30",
+        "sale": "2026-11-30",
+        "saleAccounting": "2026-11-30"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-11-30"
+    },
+    {
+      "at": "2026-11-30T18:30:00Z",
+      "label": "00:00 IST on 1 Dec, UTC still November",
+      "utc": "2026-11-30",
+      "ist": "2026-12-01",
+      "purchaseAndSale": {
+        "invoice": "2026-12-01",
+        "purchaseAccounting": "2026-12-01",
+        "sale": "2026-12-01",
+        "saleAccounting": "2026-12-01"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-11-30"
+    },
+    {
+      "at": "2026-12-31T18:30:00Z",
+      "label": "00:00 IST on 1 Jan 2027, UTC still 2026",
+      "utc": "2026-12-31",
+      "ist": "2027-01-01",
+      "purchaseAndSale": {
+        "invoice": "2027-01-01",
+        "purchaseAccounting": "2027-01-01",
+        "sale": "2027-01-01",
+        "saleAccounting": "2027-01-01"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2026-12-31"
+    },
+    {
+      "at": "2027-03-31T18:29:59Z",
+      "label": "23:59:59 IST on 31 Mar, last second of FY 2026-27",
+      "utc": "2027-03-31",
+      "ist": "2027-03-31",
+      "purchaseAndSale": {
+        "invoice": "2027-03-31",
+        "purchaseAccounting": "2027-03-31",
+        "sale": "2027-03-31",
+        "saleAccounting": "2027-03-31"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2027-03-31"
+    },
+    {
+      "at": "2027-03-31T18:30:00Z",
+      "label": "00:00 IST on 1 Apr, FY 2027-28 begins; UTC still 31 Mar",
+      "utc": "2027-03-31",
+      "ist": "2027-04-01",
+      "purchaseAndSale": {
+        "invoice": "2027-04-01",
+        "purchaseAccounting": "2027-04-01",
+        "sale": "2027-04-01",
+        "saleAccounting": "2027-04-01"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2027-03-31"
+    },
+    {
+      "at": "2027-03-31T23:00:00Z",
+      "label": "04:30 IST on 1 Apr; 00:00 in London (BST)",
+      "utc": "2027-03-31",
+      "ist": "2027-04-01",
+      "purchaseAndSale": {
+        "invoice": "2027-04-01",
+        "purchaseAccounting": "2027-04-01",
+        "sale": "2027-04-01",
+        "saleAccounting": "2027-04-01"
+      },
+      "supplierPayment": {
+        "today": "accepted",
+        "tomorrow": "refused"
+      },
+      "productionOverdue": 1,
+      "londonBranchPurchaseReturn": "2027-04-01"
+    }
+  ]
+}

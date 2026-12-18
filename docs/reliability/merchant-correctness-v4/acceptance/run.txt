@@ -1,0 +1,34 @@
+PASS purchase: double tap Confirm purchase
+PASS purchase: connection drops before the server commits, then retry
+PASS purchase: response lost after commit, then retry
+PASS purchase: refresh after submit, then reopen and confirm again
+PASS purchase: same draft posted from two tabs at once
+PASS sale: double tap Finalize invoice
+PASS sale: connection drops before the server commits, then retry
+PASS sale: response lost after commit, then check status
+PASS sale: refresh after submit
+PASS sale: same sale finalized from two tabs at once
+PASS sale: one piece sold in two different sales at once
+PASS sales list: a returned invoice says so
+PASS production: double tap Record receipt
+PASS production: response lost after commit
+PASS production: connection drops before the server saves
+PASS production: refresh after submit
+PASS production: second employee records a job already received on another screen
+PASS production: same job received from two screens at the same moment
+PASS production scan: camera blocked, label of a piece back from the karigar opens that exact piece
+PASS production scan: no camera API, typed job slip opens that job
+PASS reliability: two purchase receipts for the same cap posted at the same moment
+PASS reliability: the same purchase sent twice (duplicate submission) is recorded once
+PASS reliability: two employees sell the last piece at the same moment
+PASS reliability: a stale draft reopened after its piece was sold elsewhere
+PASS reliability: failed or invalid payment records nothing
+PASS reliability: price changed by the owner while a sale was open
+PASS reliability: partial return of a two-piece sale, one piece damaged
+PASS reliability: issuing the same piece to two karigar jobs at once
+PASS reliability: sign-in expired just before Finalize invoice
+PASS reliability: browser closed while Finalize invoice was in flight
+PASS reliability: CAP-02 stock, cash and accounting reconcile
+PASS diagnostics: every posting attempt is traceable by operation ID
+PASS fresh session: stock, payments and jobs match the hand count
+stock lots 28 quantity 28

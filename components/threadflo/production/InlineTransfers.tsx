@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, ChevronRight } from "lucide-react";
 import type { Stock } from "@/lib/production/workspace";
@@ -389,7 +390,7 @@ export function InlineTransfers({
                   {locations.find((row) => row.id === move.event.payload.to)
                     ?.name || "Destination"}
                   <small>
-                    {move.recordedAt.slice(0, 10)} · Completed immediate move
+                    {businessDateOf(move.recordedAt)} · Completed immediate move
                   </small>
                 </span>
                 <ChevronRight size={16} />

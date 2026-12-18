@@ -1,3 +1,4 @@
+import { businessDaysFromToday, businessToday } from "@/lib/threadflo/business-calendar";
 import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
 import { getProductLabelCodes } from "@/lib/product-labels";
 import type * as T from "@/lib/os-types";
@@ -148,9 +149,9 @@ const productPurchaseLines = (product: T.Product, data: ProductPassportSearchDat
 
 const getDueStatus = (jobs: T.ProductionJob[]) => {
   const active = jobs.filter((job) => !["completed", "cancelled"].includes(job.status));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   if (active.some((job) => job.due_date && job.due_date < today)) return "overdue";
-  const soon = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const soon = businessDaysFromToday(3);
   if (active.some((job) => job.due_date && job.due_date <= soon)) return "due_soon";
   return "on_track";
 };

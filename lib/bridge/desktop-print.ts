@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { BridgeError, printJobAction, printJobView } from "./service";
 import { getBridgeStore, type Filter } from "./store";
@@ -269,7 +270,7 @@ export async function desktopReprintLabels(ctx: BridgeContext, device: BridgeDev
     p_business:ctx.businessId,p_device:device.id,p_actor:ctx.userId,p_job:id,p_token:token,p_selection:selection
   });
   if(error) throw new BridgeError(error.code==="42501" ? "Original printer unavailable." :
-    error.code==="40001" ? "The job changed. Reopen it to review the original result." :
+    isConflictCode(error.code) ? "The job changed. Reopen it to review the original result." :
     "The reprint could not be confirmed. Check the queue or retry the same selection.",error.code==="42501" ? 403 : 409);
   return {jobId:data};
 }

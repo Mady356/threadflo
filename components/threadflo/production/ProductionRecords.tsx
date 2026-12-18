@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -177,8 +178,8 @@ export function ProductionRecords({
                   </strong>
                   <small>
                     {job.process} ·{" "}
-                    {job.completedAt?.slice(0, 10) ||
-                      job.createdAt.slice(0, 10)}
+                    {businessDateOf(job.completedAt) ||
+                      businessDateOf(job.createdAt)}
                   </small>
                 </span>
                 <Image

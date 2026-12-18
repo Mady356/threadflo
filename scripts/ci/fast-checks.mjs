@@ -24,6 +24,8 @@ export const SUITES = [
   { name: 'production-contracts', area: 'production planning and transfers', cmd: npm('test:production:contracts'), script: 'test:production:contracts' },
   { name: 'sales-v2', area: 'Sales cart, finance, fulfilment, returns', cmd: npm('test:sales:v2'), script: 'test:sales:v2' },
   { name: 'sharing-v2', area: 'shared links and permissions', cmd: npm('test:sharing-v2'), script: 'test:sharing-v2' },
+  { name: 'business-calendar', area: 'transaction dates on the business timezone on any device', cmd: tsx('scripts/business-calendar-device-tests.ts'), requires: ['scripts/business-calendar-device-tests.ts'] },
+  { name: 'merchant-recovery-messages', area: 'staff told whether a transaction happened; conflicts answer at once', cmd: tsx('scripts/merchant-recovery-message-tests.ts'), requires: ['scripts/merchant-recovery-message-tests.ts'] },
   { name: 'auth-onboarding', area: 'sign-in and staff invitations', cmd: tsx('scripts/auth-onboarding-tests.ts'), requires: ['scripts/auth-onboarding-tests.ts'] },
   { name: 'digital-invoice', area: 'PDF invoice output', cmd: tsx('scripts/product-ops/digital-invoice-tests.ts'), requires: ['scripts/product-ops/digital-invoice-tests.ts'] },
   { name: 'atlas', area: 'Living Map hierarchy, design evidence and scoped discussion', cmd: npm('test:atlas'), script: 'test:atlas' },

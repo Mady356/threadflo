@@ -1,3 +1,4 @@
+import { businessToday } from "./business-calendar";
 export const refundMethods = ["Cash", "UPI", "Card", "Bank transfer"] as const;
 export type RefundMethod = (typeof refundMethods)[number];
 export type RefundPayable = {
@@ -50,11 +51,4 @@ export function originalReturnValue(
       : round((line.total * quantity) / line.quantity);
 }
 /** The refund ledger uses the store's India accounting day, not device UTC. */
-export function refundToday() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
+export const refundToday = (timeZone?: string | null) => businessToday(timeZone);

@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import { randomUUID } from "node:crypto";
 import { AuthError } from "./auth";
 import {
@@ -697,11 +698,11 @@ async function commit(
   } catch (e) {
     const err = e as { code?: string; message?: string };
     throw new AuthError(
-      err.code === "40001"
+      isConflictCode(err.code)
         ? "Planning changed or operation identity was reused. Reload before editing."
         : "Production planning could not be confirmed. Migration 082 is required; retry the identical request.",
-      err.code === "40001" ? 409 : 503,
-      err.code === "40001" &&
+      isConflictCode(err.code) ? 409 : 503,
+      isConflictCode(err.code) &&
         !err.message?.includes("operation_payload_changed")
         ? "production_plan_not_committed"
         : undefined,

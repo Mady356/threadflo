@@ -284,6 +284,8 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
       }
     });
   }, [uncertain, cache, savedOutcome, patchResult]);
+  const activeScope = useRef(cache);
+  activeScope.current = cache;
   const send = useCallback(
     async (body: { entity: string; command: Command }) => {
       if (lock.current) return null;
@@ -292,7 +294,12 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
       setBusy(true);
       setError("");
       setStatus("Saving…");
-      const version = generation.current;
+      // A posting outcome belongs to the business and user it was sent for. Reloading the same
+      // workspace (a background refresh or an effect replayed when a lazy chunk such as the camera
+      // loads) must never discard it: staff would be left on "Saving…" although the receipt was
+      // recorded. Only a real scope change (another branch or user) drops the response.
+      const sentScope = cache;
+      const current = () => activeScope.current === sentScope;
       try {
         // Persist the exact identity/body before sending; never a financial offline queue.
         localStorage.setItem(cache, JSON.stringify(body));
@@ -303,7 +310,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
             body: JSON.stringify(body),
           }),
           result = await r.json();
-        if (version !== generation.current) return null;
+        if (!current()) return null;
         if (!r.ok) {
           if (r.status >= 400 && r.status < 500) {
             pending.current = null;
@@ -344,7 +351,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         }
         return result;
       } catch (e) {
-        if (version === generation.current) {
+        if (current()) {
           if (pending.current) {
             setUncertain(true);
             setStatus("Checking whether it saved…");
@@ -352,7 +359,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
             // The connection failed or the server could not answer. Ask for the original
             // operation before telling staff anything, so they never guess.
             const outcome = await savedOutcome(pending.current);
-            if (version !== generation.current) return null;
+            if (!current()) return null;
             if (outcome.status === "committed") {
               pending.current = null;
               localStorage.removeItem(cache);
@@ -374,7 +381,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
       } finally {
         lock.current = false;
         endActivity();
-        if (version === generation.current) setBusy(false);
+        if (current()) setBusy(false);
       }
     },
     [cache, patchResult, load, savedOutcome],
