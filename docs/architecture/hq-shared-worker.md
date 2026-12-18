@@ -75,12 +75,12 @@ All routes require a worker access token (see Security) and reject a fence or at
 2. **GitHub delivery and a second Mac.** Adds GitHub App delivery to a draft PR, stalled-goal release, and enrolling the second Mac. Acceptance: two Macs online, one goal claimed once, a forced lease lapse goes to stalled, and release moves it to the other Mac.
 3. **Retire the local authority.** `WorkspaceStore` becomes per-Mac scratch only. Historical local goals (TF-13 and the others) are imported once as read-only history with their receipts. The local `founder:workspace` launcher opens the hosted HQ instead of a private ledger.
 
-## Decisions for the founders
+## Decisions (founders, 18 December 2026)
 
-1. **Who runs work:** each founder's own Mac with their own Codex allowance, or one designated worker Mac.
-2. **Delivery credential:** a Threadflo GitHub App (recommended), or a fine-grained personal token from one founder.
-3. **Stalled goals:** founder release (recommended, as above), or automatic hand-over after a timeout.
-4. **Hosting tier:** accept Supabase Free pauses, or a paid project for an always-available HQ.
+1. **Who runs work:** either founder's Mac. Both enroll, and each goal uses the Codex allowance of the Mac that claims it.
+2. **Delivery credential:** a Threadflo GitHub App with `contents:write` and `pull_requests:write` on this repository only.
+3. **Stalled goals:** founder release, as designed above. Not reopened.
+4. **Hosting tier:** Supabase Free. Pauses after inactivity are accepted; a founder resumes the project before use. Free has no scheduled backups, so a manual backup is taken before every HQ migration.
 
 ## Not changing
 
