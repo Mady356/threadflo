@@ -59,6 +59,8 @@ export async function withPostgresLedger<T>(db: Pool, write: boolean,
     try {
       await client.query(write ? "BEGIN" : "BEGIN READ ONLY");
       await client.query("SET LOCAL statement_timeout = '5s'");
+      // A second founder's write waits for the ledger lock; fail clearly instead of queueing indefinitely.
+      await client.query("SET LOCAL lock_timeout = '4s'");
       await client.query("SET LOCAL idle_in_transaction_session_timeout = '8s'");
       const { rows: [row] } = await client.query<{ snapshot: Buffer | null }>(
         `SELECT snapshot FROM threadflo_hq.ledger WHERE slot = true ${write ? "FOR UPDATE" : ""}`);

@@ -33,6 +33,9 @@ export async function getHostedFounder() {
   if (isTemporaryAuthError(claimsError)) throw new AuthError("Authentication temporarily unavailable", 503);
   // An OAuth token grants the connector a narrow audience. It never opens founder screens or actions.
   if (claimsError || !verified?.claims || "client_id" in verified.claims) return null;
+  // Founders need a two-factor session unless the owner has accepted password-only access
+  // for this protected deployment. The disposable pilot uses synthetic accounts.
+  if (!config.pilot && verified.claims.aal !== "aal2" && process.env.THREADFLO_HQ_ALLOW_SINGLE_FACTOR !== "1") return null;
   const { data: { user }, error } = await supabase.auth.getUser(bearer);
   if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
   if (error || user?.id !== verified.claims.sub || !user?.email || !user.email_confirmed_at || user.is_anonymous ||
