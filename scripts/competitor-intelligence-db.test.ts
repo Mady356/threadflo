@@ -12,6 +12,7 @@ import type { StoreEntry } from "../lib/intelligence/competitor/pipeline";
 import type { ShopifyProduct } from "../lib/intelligence/competitor/shopify-source";
 import { productState, sha, SNAPSHOT_SCHEMA, type StoreSnapshot } from "../lib/intelligence/competitor/watch";
 import { closeIntelligenceDB, intelligenceLocalDB } from "../lib/server/intelligence-database";
+import { OBSERVED_REGISTRY, seedObservedRegistry, type RegistryCheck } from "./competitor-registry-seed";
 import { changeHistory, CompetitorStoreError, evalRun, evalScores, evalSheet, importEvalRun, listStores, recordLabels, registry, saveSnapshot, snapshotHistory, upsertStore } from "../lib/server/competitor-intelligence/store";
 
 const MIGRATION = "supabase/migrations/20261218090000_competitor_intelligence_store.sql";
@@ -22,7 +23,10 @@ async function reset() {
   await db.query("delete from competitor_eval_runs where run_key like 'test.%'");
   await db.query("delete from competitor_snapshots where host like '%.test'");
   await db.query("delete from competitor_stores where host like '%.test'");
+  // The observed registry is reloaded by its own test; no snapshots hang off it here.
+  await db.query("delete from competitor_stores where host = any($1) and not exists (select 1 from competitor_snapshots s where s.host = competitor_stores.host)", [[...OBSERVED.stores, ...OBSERVED.excluded].map((x) => x.host)]);
 }
+const OBSERVED = JSON.parse(readFileSync(OBSERVED_REGISTRY, "utf8")) as RegistryCheck;
 const rejects = async (work: Promise<unknown>, status: number, pattern?: RegExp) => {
   await assert.rejects(work, (e: unknown) => {
     assert.ok(e instanceof CompetitorStoreError, String(e));
@@ -212,4 +216,33 @@ test("deleting a run removes its labels", async () => {
   const db = intelligenceLocalDB()!;
   await db.query("delete from competitor_eval_runs where run_key = 'test.round-2'");
   assert.equal((await db.query("select count(*)::int n from competitor_eval_labels where evaluator = 'model-a'")).rows[0].n, 4, "only the other run's labels remain");
+});
+
+test("the observed registry check loads: readable India stores active, non-Shopify stores excluded with a reason", async () => {
+  assert.equal(OBSERVED.evidence_class, "observed");
+  const first = await seedObservedRegistry();
+  assert.equal(first.active.length, 11);
+  assert.equal(first.excluded.length, 2);
+  assert.deepEqual(await seedObservedRegistry(), first, "loading twice changes nothing");
+
+  const all = await listStores({ includeExcluded: true });
+  const hosts = new Set([...first.active, ...first.excluded]);
+  const mine = all.filter((s) => hosts.has(s.host));
+  assert.equal(mine.length, 13, "one row per store");
+  for (const s of mine.filter((x) => x.status === "active")) {
+    assert.deepEqual([s.verified?.country, s.verified?.currency], ["IN", "INR"], s.host);
+    assert.equal(s.robots?.status, "rules", `${s.host} robots.txt was read`);
+    assert.ok(s.categories.length >= 1, `${s.host} has a category`);
+    assert.match(s.found_via ?? "", /sample/);
+  }
+  assert.deepEqual(mine.find((s) => s.host === "suta.in")!.categories, ["saree"]);
+  assert.deepEqual(mine.find((s) => s.host === "www.urbanmonkey.com")!.categories, ["cap", "hoodie", "track-pants"]);
+  const out = mine.filter((s) => s.status === "excluded");
+  assert.deepEqual(out.map((s) => s.host).sort(), ["www.bewakoof.com", "www.thesouledstore.com"]);
+  assert.ok(out.every((s) => /Not a public Shopify store/.test(s.status_reason ?? "")));
+
+  const reg = await registry();
+  assert.ok(first.active.every((h) => reg.stores.some((s) => s.host === h)));
+  assert.ok(!reg.stores.some((s) => first.excluded.includes(s.host)));
+  assert.ok(!JSON.stringify(reg).includes("robots"), "the pipeline's registry shape carries no storage-only fields");
 });
