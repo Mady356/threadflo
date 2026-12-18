@@ -71,6 +71,39 @@ export function listingIdFor(url: string) {
   }
 }
 
+/**
+ * Suspicious or inconsistent price data (V4). The same listing exposes its
+ * price several ways (product JSON, schema.org offers, variants); when they
+ * disagree, or a value is off by a factor of 10 or 100 (paise read as rupees,
+ * a dropped digit), the comparison must not use it without a person checking.
+ */
+export function priceConsistency(c: ListingCapture): QualityFlag[] {
+  const flags: QualityFlag[] = [];
+  if (!c.shopify) return flags;
+  const sp = c.shopify.price;
+  const offers = c.jsonld.flatMap((j) => j.offers).filter((o) => o.price != null && o.price > 0);
+  const variantPrices = c.shopify.variants.map((v) => v.price).filter((x) => x > 0);
+  const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(1, b * 0.01);
+  if (offers.length && !offers.some((o) => near(o.price!, sp)) && !offers.some((o) => variantPrices.some((v) => near(o.price!, v)))) {
+    const op = offers[0].price!;
+    const r = op / sp;
+    const unit = [10, 100, 1000, 0.1, 0.01, 0.001].find((f) => Math.abs(r / f - 1) < 0.02);
+    flags.push(
+      unit
+        ? { code: "price_unit_suspect", detail: `Product JSON says ₹${sp} but the page's structured offer says ₹${op} (×${unit}): one of them has a unit or digit error. Not used until checked.` }
+        : { code: "price_sources_disagree", detail: `Product JSON says ₹${sp} but the page's structured offer says ₹${op}. The page may show a different price (an app discount or a stale cache).` },
+    );
+  }
+  if (offers.some((o) => o.currency && o.currency !== "INR")) flags.push({ code: "currency_not_inr", detail: `Structured offer is priced in ${offers.find((o) => o.currency && o.currency !== "INR")!.currency}.` });
+  const mrp = c.shopify.mrp;
+  if (mrp && mrp > sp && 1 - sp / mrp >= 0.8) flags.push({ code: "extreme_discount", detail: `${Math.round((1 - sp / mrp) * 100)}% off (₹${sp} from ₹${mrp}): an unusual reduction, possibly an inflated compare-at price or a data error.` });
+  if (c.shopify.variants.length && c.shopify.variants.every((v) => !v.available)) flags.push({ code: "sold_out", detail: `All ${c.shopify.variants.length} variants are sold out; the price is not one a shopper can pay today.` });
+  if (variantPrices.length > 1 && Math.max(...variantPrices) / Math.min(...variantPrices) >= 3)
+    flags.push({ code: "variant_price_spread", detail: `Variant prices range from ₹${Math.min(...variantPrices)} to ₹${Math.max(...variantPrices)}; the lowest may be an add-on or a different product.` });
+  if (/\{\{|\}\}|lorem ipsum|copy of |untitled/i.test(c.shopify.title)) flags.push({ code: "title_template_placeholder", detail: `Title "${c.shopify.title.slice(0, 80)}" looks like a template or duplicated draft.` });
+  return flags;
+}
+
 function price(c: ListingCapture): { price: Field<number>; mrp: Field<number>; discount: Field<number>; flags: QualityFlag[] } {
   const flags: QualityFlag[] = [];
   let p: Field<number> = unknown();
@@ -87,6 +120,7 @@ function price(c: ListingCapture): { price: Field<number>; mrp: Field<number>; d
       const hi = Number(band[2].replace(/,/g, ""));
       if (c.shopify.price < lo || c.shopify.price > hi) flags.push({ code: "price_tag_mismatch", detail: `Store price-band tag ₹${lo}–₹${hi} does not contain the price ₹${c.shopify.price}; collection filters may misplace it.` });
     }
+    flags.push(...priceConsistency(c));
   } else {
     const offer = c.jsonld.flatMap((j) => j.offers).find((o) => o.price != null);
     if (offer?.price != null) p = field(offer.price, "observed", "jsonld", [`offer price ${offer.price} ${offer.currency ?? ""}`.trim()]);
