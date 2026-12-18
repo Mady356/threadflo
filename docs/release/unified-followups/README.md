@@ -4,7 +4,7 @@ Branch `claude/unified-followups-1218`, based on #124 (`codex/threadflo-unified-
 
 | PR | Source head merged | What it adds |
 | --- | --- | --- |
-| #127 | `claude/project-thread-32sjmj` @ `6da7407b` | Business-timezone dates for every transaction, immediate conflict answers. Migrations `20261213090000`, `20261213093000` |
+| #127 | `claude/project-thread-32sjmj` @ `81fab49e` | Business-timezone dates for every transaction, immediate conflict answers, changed-price warning. Migrations `20261213090000`, `20261213093000` |
 | #130 | `claude/project-thread-3jrsp4` @ `e45a6588` | Bounded reads, keyset paging, read indexes. Migrations `20261213010000`, `20261213020000` |
 | #131 | `claude/project-thread-51nb9c` @ `e1dec61e` | Performance V4: scanner hand-off, snapshot ordering, private image revalidation |
 | #115 | `codex/product-visual-classification` @ `653f76d3` | Cap classification worker lane. Migration `20261212130000` (SHA-256 `4e13f83c…`, matches the pilot checkpoint) |
@@ -26,6 +26,8 @@ No migration file was renamed or edited. Hosted staging is modelled as 225 versi
 No two new migrations redefine the same function except #123's own pair, where `20261214140000` replaces `20261214120000` on the same branch. #127's calendar migration rewrites live function bodies and raises if any body differs from what it expects; it applied cleanly on all three paths below.
 
 ## Checks run on this branch
+
+Results are for `50632363` unless marked. `9093bec6` then merged #127's two later commits (`67c1ad95`, `81fab49e`: a changed catalogue price warning, no migrations); on `9093bec6` the fast gate passed 20/20 (including `tsc`), the Sales catalogue suite passed and ESLint reported no errors on the changed files. The production build was not repeated on `9093bec6`.
 
 Local container, PostgreSQL 16 (hosted staging runs 17). Synthetic data only. No hosted service was contacted.
 
