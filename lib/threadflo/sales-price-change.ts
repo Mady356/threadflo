@@ -22,7 +22,7 @@ export function priceChangedOverrideMessage(name: string, current: number, inCar
 
 /** An automatic catalogue price (not a negotiated, edited or Sales Order price) that no longer matches. */
 export function staleCataloguePrice(
-  line: { priceBinding?: unknown; priceOverridden?: unknown; sourceSalesOrderId?: unknown; rate?: unknown },
+  line: Record<string, unknown>,
   current: number | null | undefined,
   cash: (value: number) => number,
 ) {
