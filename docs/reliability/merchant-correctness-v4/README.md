@@ -119,8 +119,13 @@ colourway prices, original-price return after a price change, and a scanned bean
 
 ## 5. Findings not fixed here
 
-1. **Owners and managers sell at a stale cart price without being told** when the catalogue price changed while the cart was
-   open (admins bypass the price check). Whether to warn them is a product decision.
+1. ~~Owners and managers sell at a stale cart price without being told~~ **Decided and fixed 18 Dec 2026: warn, allow
+   override.** At confirm, an automatic catalogue price that has since changed is refused with 409 `sales_price_changed`:
+   "The price of {item} is now ₹{new}, but this cart has ₹{old}. Nothing was issued. Update the item to the current price,
+   or use Edit item price to keep ₹{old}." Edit item price marks the line overridden, and the next confirm accepts it.
+   Negotiated, edited and Sales Order prices are not affected. The rule and message are unit-tested
+   (`scripts/merchant-recovery-message-tests.ts`), and the Sales catalogue and connected suites still pass. No browser run of
+   an owner hitting the warning has been done yet.
 2. Functions that never mapped 40001 now return a quick 409 whose text may be a raw code (for example
    `stock_changed`) instead of hanging. Purchase receive-remaining, purchase return batch and Sales return finance should get
    friendly messages.
