@@ -97,18 +97,33 @@ export function productURL(host: string, handle: string) {
   return `https://${host}/products/${handle}`;
 }
 
-/** Up to `pages` pages of a store's public catalogue (250 products a page). */
-export async function catalogue(env: SourceEnv, host: string, pages = 2): Promise<ShopifyProduct[]> {
+/**
+ * Up to `pages` pages of a store's public catalogue (250 products a page).
+ * The first page is requested without a `page` parameter, because some
+ * stores disallow `page=` URLs in robots.txt. If robots.txt disallows a later
+ * page, reading stops there and `complete` is false.
+ */
+export async function catalogueRead(env: SourceEnv, host: string, pages = 2): Promise<{ products: ShopifyProduct[]; complete: boolean; stopped?: string }> {
   const out: ShopifyProduct[] = [];
   for (let page = 1; page <= pages; page++) {
-    const url = `https://${host}/products.json?limit=250&page=${page}`;
+    const url = `https://${host}/products.json?limit=250${page > 1 ? `&page=${page}` : ""}`;
     env.onRequest?.(url);
-    const data = (await env.fetchJSON(url)) as { products?: Record<string, unknown>[] };
+    let data: { products?: Record<string, unknown>[] };
+    try {
+      data = (await env.fetchJSON(url)) as typeof data;
+    } catch (e) {
+      if (page > 1 && (e as Error)?.name === "RobotsDisallowed") return { products: out, complete: false, stopped: (e as Error).message };
+      throw e;
+    }
     const batch = (data.products ?? []).map((p) => toShopifyProduct(p, "json"));
     out.push(...batch);
-    if (batch.length < 250) break;
+    if (batch.length < 250) return { products: out, complete: true };
   }
-  return out;
+  return { products: out, complete: false };
+}
+
+export async function catalogue(env: SourceEnv, host: string, pages = 2): Promise<ShopifyProduct[]> {
+  return (await catalogueRead(env, host, pages)).products;
 }
 
 export async function storeMeta(env: SourceEnv, host: string): Promise<{ country: string | null; currency: string | null; name: string | null }> {

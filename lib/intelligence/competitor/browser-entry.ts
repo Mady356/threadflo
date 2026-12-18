@@ -5,6 +5,7 @@
  */
 import { dominantColour } from "./colour";
 import { buildRegistry, listAnchors, monitor, runPipeline, type PipelineOptions } from "./pipeline";
+import { politeEnv } from "./robots";
 import type { SourceEnv } from "./shopify-source";
 import { discoverStores } from "./store-discovery";
 import { evaluateAnchor } from "./evaluate";
@@ -12,7 +13,12 @@ import { compareSnapshots, takeSnapshot } from "./watch";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function browserEnv(opts: { delayMs?: number } = {}): SourceEnv {
+/** Requests are checked against each host's robots.txt unless `robots: false` (tests with stubbed hosts). */
+export function browserEnv(opts: { delayMs?: number; robots?: boolean } = {}): SourceEnv {
+  return opts.robots === false ? rawEnv(opts) : politeEnv(rawEnv(opts));
+}
+
+function rawEnv(opts: { delayMs?: number } = {}): SourceEnv {
   const delay = opts.delayMs ?? 250;
   const get = async (url: string) => {
     await sleep(delay); // polite: one request at a time per call site, never a burst
@@ -48,6 +54,7 @@ export function browserEnv(opts: { delayMs?: number } = {}): SourceEnv {
 
 const api = {
   browserEnv,
+  politeEnv,
   run: (o: Omit<PipelineOptions, "env"> & { env?: SourceEnv }) => runPipeline({ ...o, env: o.env ?? browserEnv() }),
   listAnchors: (host: string, o?: { pages?: number; perCategory?: number; exclude?: string[] }) => listAnchors(browserEnv(), host, o),
   buildRegistry: (stores: { host: string; label: string }[], checkedAt: string, pages?: number) => buildRegistry(browserEnv(), stores, checkedAt, pages),

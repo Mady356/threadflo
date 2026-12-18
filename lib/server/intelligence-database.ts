@@ -62,6 +62,11 @@ const allowed = new Set([
   "external_intelligence_investigations",
   "external_intelligence_runs",
   "external_intelligence_reviews",
+  // Competitor intelligence store (public storefront data; no merchant records).
+  "competitor_stores",
+  "competitor_snapshots",
+  "competitor_eval_runs",
+  "competitor_eval_labels",
 ]);
 /** Local-only adapter executes real PostgreSQL, not mocked success responses. */
 export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
