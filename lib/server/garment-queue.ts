@@ -12,7 +12,7 @@ export function localGarmentDB(){
 export async function closeGarmentDB(){await pool?.end();pool=undefined;}
 export function queueBusinessId(business:string){if(!localGarmentDB())return business;const hex=createHash('sha256').update(business).digest('hex');return `${hex.slice(0,8)}-${hex.slice(8,12)}-4${hex.slice(13,16)}-a${hex.slice(17,20)}-${hex.slice(20,32)}`;}
 export async function garmentRPC<T>(name:string,args:Record<string,unknown>):Promise<T>{
- if(!['enqueue_garment_job','claim_garment_job','claim_capture_job','renew_garment_job','publish_garment_job','retry_garment_job','cancel_garment_job','set_capture_selection'].includes(name))throw Error('Unknown worker operation');
+ if(!['enqueue_garment_job','claim_garment_job','claim_capture_job','claim_capture_job_scoped','renew_garment_job','publish_garment_job','retry_garment_job','cancel_garment_job','set_capture_selection'].includes(name))throw Error('Unknown worker operation');
  const db=localGarmentDB();
  if(db){const keys=Object.keys(args);const {rows}=await db.query(`select public.${name}(${keys.map((k,i)=>`${k} => $${i+1}`).join(',')}) as value`,Object.values(args).map(v=>v&&typeof v==='object'?JSON.stringify(v):v));return rows[0].value;}
  const {data,error}=await createSupabaseAdminClient().rpc(name,args);if(error){const failure=new Error(error.message);Object.assign(failure,{code:error.code});throw failure;}return data as T;
@@ -48,6 +48,8 @@ export async function enqueueGarment(input:{businessId:string;imageId?:string;ca
 }
 export const claimGarment=(worker:string,lease=60,id:string|null=null)=>garmentRPC<GarmentJob|null>('claim_garment_job',{p_worker:worker,p_lease_seconds:lease,p_id:id});
 export const claimCapture=(worker:string,kind:'invoice'|'garment',lease=60,id:string|null=null)=>garmentRPC<GarmentJob|null>('claim_capture_job',{p_worker:worker,p_lease_seconds:lease,p_id:id,p_kind:kind});
+export const claimClassification=(worker:string,lease:number,id:string|null,scope:{businessId:string;entityId:string})=>
+ garmentRPC<GarmentJob|null>('claim_capture_job_scoped',{p_worker:worker,p_lease_seconds:lease,p_id:id,p_kind:'classification',p_classification_business:scope.businessId,p_classification_entity:scope.entityId});
 export const renewGarment=(job:GarmentJob,lease=60)=>garmentRPC<boolean>('renew_garment_job',{p_id:job.id,p_token:job.claim_token,p_lease_seconds:lease});
 export const retryGarment=(business:string,id:string)=>garmentRPC<boolean>('retry_garment_job',{p_business:queueBusinessId(business),p_id:id});
 export async function publishGarment(job:GarmentJob,operation:string,values:{status?:string;stages?:any[];output?:unknown;error?:string|null;profileRevision?:number;profileDocument?:unknown}){

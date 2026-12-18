@@ -23,6 +23,8 @@ import {
 import { sourceManifest } from "./capture-selection";
 import { UUID } from "./sales-workspace";
 
+import {classificationLaneEnabled, CLASSIFICATION_LANE} from './classification-lane';
+
 export type PhotoFinalization = {
   operationId: string;
   role: string;
@@ -268,6 +270,7 @@ export async function finalizeProductPhoto(
           .digest("hex"),
         profileShape: {
           category: document.catalogue_kind,
+          ...(classificationLaneEnabled(actor.businessId,asset.entity_id,document.components.find(c=>c.role==='primary')?.category)?{classificationLane:CLASSIFICATION_LANE}:{}),
           components: document.components,
           views,
         },

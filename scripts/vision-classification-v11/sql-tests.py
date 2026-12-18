@@ -36,7 +36,36 @@ try:
  assert sql(f"set role service_role;select reconcile_visual_classification('test','{b}','{e}','{p}','{other}','id',0,'Cannot reconcile twice');",False).returncode
  grant=f"insert into visual_processing_grants(business_id,entity_id,profile_id,provider,purpose,source_sha256,approved_by,approved_at,expires_at)values('{e}','{e}','{p}','typesafe','product_visual_classification','{'a'*64}','{b}',now(),now()+interval '1 hour');"
  assert sql(grant,False).returncode
- print(json.dumps({'status':'passed','migration':'local only, not applied hosted','concurrentProcesses':16,'reservations':count,'checks':['aggregate ceiling','cross-tenant denial','anon denial','direct service-role mutation denied','durable checkpoint','exact usage settlement','terminal immutability','uncertain dispatch hold','evidence-backed reconciliation','duplicate reconciliation denied','processing-grant profile scope']},indent=2))
+ # Compile the claim migration against the queue columns and test role/lane routing.
+ sql("""
+ create table capture_runs(id uuid primary key,business_id uuid,entity_id uuid,mode text,profile_shape jsonb);
+ create table visual_pipeline_runs(id uuid primary key,business_id uuid,capture_run_id uuid,job_input jsonb,
+ lease_protocol integer default 1,status text default 'queued',next_attempt_at timestamptz default now(),
+ created_at timestamptz default now(),error text,attempt_history jsonb default '[]',attempts integer default 0,
+ claim_token uuid,lease_until timestamptz,completed_at timestamptz,worker_id text,heartbeat_at timestamptz,started_at timestamptz);
+ grant select on capture_runs to service_role;
+ grant select,update on visual_pipeline_runs to service_role;
+ """)
+ sql((W/'supabase/migrations/20261212130000_cap_classification_worker_lane.sql').read_text())
+ general='00000000-0000-4000-8000-000000000004'
+ tagged='00000000-0000-4000-8000-000000000005'
+ sql(f"""insert into capture_runs values('{p}','{b}','{e}','product','{{"classificationLane":"cap-attributes-v1"}}');
+ insert into visual_pipeline_runs(id,business_id,capture_run_id,job_input) values
+ ('{general}','{b}',null,'{{"kind":"capture"}}'),('{tagged}','{b}','{p}','{{"kind":"capture"}}');""")
+ def claim(job,kind,business='null',entity='null'):
+  return sql(f"set role service_role; select claim_capture_job_scoped('test',60,'{job}','{kind}',{business},{entity})->>'id';").stdout.splitlines()[-1]
+ assert claim(tagged,'garment')==''
+ assert claim(general,'classification',f"'{b}'",f"'{e}'")==''
+ assert claim(tagged,'classification',f"'{b}'",f"'{p}'")==''
+ assert claim(tagged,'classification',f"'{p}'",f"'{e}'")==''
+ assert sql("set role authenticated;select claim_capture_job_scoped('test',60,null,'garment',null,null);",False).returncode
+ assert claim(general,'garment')==general
+ assert claim(tagged,'classification',f"'{b}'",f"'{e}'")==tagged
+ assert claim(tagged,'classification',f"'{b}'",f"'{e}'")==''
+ sql(f"update visual_pipeline_runs set lease_until=now()-interval '1 second' where id='{tagged}';")
+ assert claim(tagged,'classification',f"'{b}'",f"'{e}'")==''
+ assert sql(f"select status||':'||attempts||':'||error from visual_pipeline_runs where id='{tagged}';").stdout.strip()=='queued:1:worker_interrupted'
+ print(json.dumps({'status':'passed','migration':'local only, not applied hosted','concurrentProcesses':16,'reservations':count,'checks':['aggregate ceiling','cross-tenant denial','anon denial','direct service-role mutation denied','durable checkpoint','exact usage settlement','terminal immutability','uncertain dispatch hold','evidence-backed reconciliation','duplicate reconciliation denied','processing-grant profile scope','CPU/GPU claim isolation','wrong-tenant and wrong-entity claims','duplicate claim denial','expired lease recovery']},indent=2))
 finally:
  if started:
   stopped=run(['pg_ctl','-D',str(R/'db'),'-w','stop']);assert stopped.returncode==0,stopped.stderr
