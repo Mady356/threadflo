@@ -90,3 +90,13 @@ public/design-review-assets/pdf.min.mjs
 .cache/geography/
 scripts/.competitor-pipeline.bundle.js
 .cache/geography/
+# Storage hygiene (scripts/storage-audit.mjs)
+.DS_Store
+.storage-quarantine/
+blob-report/
+__pycache__/
+*.pyc
+.eslintcache
+# Evidence archives kept out of the tree; restore with scripts/restore-evidence-archives.mjs
+docs/implementation/evidence/purchase/*/tests/execution-bundle.tar.gz
+.test-diagnostics/
