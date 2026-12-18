@@ -88,10 +88,10 @@ export function More() {
             {access.functionAccess.includes("manage_permissions") ? (
               <>
                 <Row title="Users and permissions" href="/more/users" />
-                <Row title="Team invitations" href="/more/team" />
                 <Row title="Audit log" href="/more/audit" />
               </>
             ) : null}
+            <Row title="Team & businesses" href="/more/team" />
             {access.role === "owner" ? (
               <Row title="Return approvals" href="/more/return-approvals" />
             ) : null}

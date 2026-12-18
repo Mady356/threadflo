@@ -9,6 +9,7 @@ import type { SalesVisit, VisitRecord } from "@/lib/threadflo/sales-visit";
 import { visitTotals } from "@/lib/threadflo/sales-visit";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
 import { stagePiece } from "@/lib/threadflo/retail-workflow";
+import { lookupLabel } from "@/lib/scanner/identity";
 import { loadSalePieces } from "@/lib/threadflo/sales-piece-source";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import { saleTax } from "@/lib/tax/sales";
@@ -827,15 +828,15 @@ function ExchangeReplacementPicker({
       alive.current = false;
     };
   }, []);
-  async function select(item: CatalogueItem, barcode?: string) {
+  async function select(item: CatalogueItem, barcode?: string, signal?: AbortSignal) {
     if (locked || busy || item.stock.here <= 0) return false;
     setBusy(true);
     setPending(null);
     setError("");
     try {
       const line = catalogueLine(item),
-        result = await loadSalePieces(line, entity, location, { barcode });
-      if (!alive.current) return false;
+        result = await loadSalePieces(line, entity, location, { barcode,signal });
+      if (!alive.current || signal?.aborted) return false;
       if (!result.pieces.length) {
         setBlocked((old) => [...new Set([...old, item.product.id])]);
         setError(
@@ -874,15 +875,16 @@ function ExchangeReplacementPicker({
       if (alive.current) setBusy(false);
     }
   }
-  async function scanValue(code: string) {
-    const items = await catalogue.lookup({ code });
-    if (items.length !== 1)
-      throw Error(
-        items.length
-          ? "That code matches more than one design. Choose its exact variant."
-          : "That label is not available in this selling location.",
-      );
-    return select(items[0], code);
+  async function scanValue(code: string,signal:AbortSignal) {
+    const result=await lookupLabel("sales",entity,code,signal,location);
+    if(result.kind==="ambiguous")throw Error("Several records match. Choose the exact replacement stock.");
+    if(result.kind!=="match")throw Error("This label is unavailable for this exchange.");
+    const {record}=result;
+    if(record.reason)throw Error(record.reason);
+    const matches=await catalogue.lookup({ids:[record.productId]});
+    signal.throwIfAborted();
+    if(matches.length!==1)throw Error("Choose a saleable replacement variant.");
+    return select(matches[0],record.kind==="piece" || record.kind==="lot"?record.code:undefined,signal);
   }
   const items = pending && !catalogue.items.some(item => item.product.id === pending.item.product.id)
     ? [pending.item, ...catalogue.items] : catalogue.items;

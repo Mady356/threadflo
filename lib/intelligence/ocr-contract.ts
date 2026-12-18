@@ -25,10 +25,10 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
     const rows=(invoice.charges||[]).filter(c=>c.kind===kind),base=rows.reduce((n,c)=>n+(c.amount??0),0);
     return rows.length&&base>0&&rows.every(c=>c.amount!==null&&c.gst_percent!==null)?rows.reduce((n,c)=>n+c.amount!*c.gst_percent!,0)/base:null;
   };
-  // A printed charge whose amount is unreadable stays unknown; it never becomes 0. No charge row observed sums to 0.
+  // Only known amounts enter review as numeric charges, including explicit zero.
   const chargeAmount=(kind:'freight'|'packing'|'other')=>{
     const rows=(invoice.charges||[]).filter(c=>c.kind===kind);
-    return rows.some(c=>c.amount===null)?null:rows.reduce((sum,c)=>sum+c.amount!,0);
+    return !rows.length||rows.some(c=>c.amount===null)?null:rows.reduce((sum,c)=>sum+c.amount!,0);
   };
   return {
     contract: "purchase_invoice_v1" as const,
@@ -42,7 +42,7 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
     buyer_address: invoice.buyer?.address??null,
     place_of_supply: invoice.invoice.place_of_supply??null,
     irn: invoice.invoice.irn??null,
-    reverse_charge: invoice.invoice.reverse_charge??false,
+    reverse_charge: invoice.invoice.reverse_charge??null,
     remarks: invoice.remarks??null,
     freight_payer: invoice.transport?.freight_payer??null,
     supplier_state: invoice.supplier.state,

@@ -217,15 +217,19 @@ export function NavigationRow({
   title,
   detail,
   href,
+  download,
 }: {
   title: string;
   detail?: string;
   href: string;
+  download?: boolean;
 }) {
+  const Anchor = download ? "a" : Link;
   return (
-    <Link
+    <Anchor
       className="tf-navigation-row"
       href={href}
+      download={download}
       data-figma-component="370:245"
     >
       <span>
@@ -238,13 +242,14 @@ export function NavigationRow({
         height="16"
         alt=""
       />
-    </Link>
+    </Anchor>
   );
 }
 
 export function Screen({
   title,
   back,
+  onBack,
   action,
   children,
   footer,
@@ -255,6 +260,7 @@ export function Screen({
 }: {
   title?: string;
   back?: string;
+  onBack?: () => void;
   action?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
@@ -270,6 +276,7 @@ export function Screen({
         <TaskHeader
           title={title}
           back={back}
+          onBack={onBack}
           action={action}
           directory={directory}
         />

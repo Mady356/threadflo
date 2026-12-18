@@ -1,4 +1,5 @@
 import type { Component } from "./component-workspace";
+import { atlas } from "./atlas";
 
 export const cards = {
   "module:purchase": ["Record supplier purchases and returns", "Purchases and returns"],
@@ -15,14 +16,24 @@ export const cards = {
   "agent:product-stock": ["Stock availability and purchase recommendations", "Stock availability"],
   "agent:advertising": ["Creative review and campaign preparation", "Creative review"],
   "agent:customer-assistance": ["Staff answers grounded in product evidence", "Staff-assisted answers"],
+  "agent:cash-reconciliation": ["Explain payments and settlement differences", "Payments and settlements"],
+  "agent:storefront-conversion": ["Investigate where shoppers get stuck", "Storefront improvements"],
   "model:visual-matching": ["Recognize the same design across product photos", "Design recognition"],
   "model:internal-intelligence": ["Connect business records into traceable profiles", "Evidence-backed business profiles"],
+  "model:invoice-extraction": ["Read supplier invoices for staff review", "Invoice recognition"],
+  "model:garment-attributes": ["Identify visible garment details in photos", "Garment recognition"],
 } as const;
 
 export const cardDescription = (item: Component) => cards[item.id as keyof typeof cards] ?? [item.summary, item.summary];
 
-export function itemGoal(item: Component) {
-  if (!Object.hasOwn(cards, item.id)) return null;
-  if (item.id === "module:production") return "Track every piece from issue to receipt and reconcile its movement.";
-  return item.kind === "module" ? cardDescription(item)[0] + "." : item.summary;
+export function itemGoal(item: Pick<Component, "id" | "kind" | "status" | "summary">) {
+  const entry = atlas[item.id];
+  // Proposed outcomes are readable in the map but cannot be rated as registered goals.
+  if (!entry || entry.proposed || item.status === "proposed") return null;
+  // Preserve the registry as the authority for the original agent and model goals.
+  // A new registry summary must invalidate an assessment against an older goal.
+  if (item.kind === "agent" || item.id === "model:visual-matching" || item.id === "model:internal-intelligence") {
+    return item.summary;
+  }
+  return entry.goal;
 }

@@ -1,6 +1,7 @@
 import {Pool} from 'pg';
 import {captureActor,captureDB} from './smart-capture';
 import {AuthError} from './auth';
+import {intelligenceLocalDB} from './intelligence-database';
 import type {OperationalActor} from './operational/authz';
 let pool:Pool|undefined;
 export function passportLocalDB(){
@@ -26,7 +27,7 @@ const COMMANDS:Record<string,string[]>={
 };
 /** Real PostgreSQL fixture adapter, disabled in production. No simulated saves. */
 export function passportDatabase():ReturnType<typeof captureDB>{
- const local=passportLocalDB();if(!local)return captureDB();
+ const local=passportLocalDB() || intelligenceLocalDB();if(!local)return captureDB();
  const identifier=(s:string)=>{if(!/^[a-z_]+$/.test(s))throw Error('Invalid SQL identifier');return `"${s}"`;};
  const tables=new Set(['products','company_entities','entity_access','clothing_profiles','inventory_locations','inventory_units','capture_assets']);
  return {

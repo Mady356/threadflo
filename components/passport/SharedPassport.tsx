@@ -24,6 +24,7 @@ import type {
   PassportReview,
 } from "@/lib/server/passport-review";
 import vocabulary from "@/lib/smart-capture/contracts/clothing-vocabulary.v1.json";
+import { CapDesignReview } from "@/components/vision/CapDesignReview";
 import { currentViews, mainPhoto } from "@/lib/smart-capture/views";
 const ProductPhotoCapture = dynamic(() =>
   import("./ProductPhotoCapture").then((m) => m.ProductPhotoCapture),
@@ -634,6 +635,10 @@ export default function SharedPassport({
                 onHistory={() => setView("history")}
               />
             ) : null}
+            {view === "detail" && p && selectedPhoto && !selectedPhoto.asset_id.startsWith("legacy:") && (
+              <CapDesignReview key={p.profile_id + selectedPhoto.asset_id} profile={p} assetId={selectedPhoto.asset_id}
+                editable={data.canEdit} refresh={() => load().then(setData)} />
+            )}
             {(view === "details" || view === "manual") && !p ? (
               <section className="pp-section">
                 <h2>Optional garment details</h2>

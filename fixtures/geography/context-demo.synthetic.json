@@ -1,0 +1,770 @@
+{
+  "generatedFrom": {
+    "directory": {
+      "title": "Synthetic sample in the schema of the All India Pincode Directory",
+      "provenance": "synthetic",
+      "version": "synthetic-2026-12-11"
+    },
+    "census": {
+      "title": "Census of India 2011: Primary Census Abstract and Houselisting PCA, district totals",
+      "provenance": "mirror",
+      "verification": "Households and population for all 640 districts match the official table A-1 (A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx, sha256 6b649697…84f5) exactly: identical SHA-256 76752ccd…86e0 over sorted 'state,district,households,population' lines, computed on 11 Dec 2026. Area and urban population come from the same official A-1 table. Houselisting asset shares are from the mirror only and have not been checked against the official HH tables.",
+      "districts": 6
+    },
+    "weather": {
+      "source": "NOAA GSOD via AWS Open Data (noaa-gsod-pds), public domain",
+      "window": "2023–2024",
+      "stations": [
+        "BOMBAY/SANTACRUZ (43003099999)",
+        "BARMER (42435099999)"
+      ]
+    },
+    "activity": "SYNTHETIC aggregate order counts per PIN"
+  },
+  "profiles": [
+    {
+      "area": {
+        "label": "MUMBAI, MAHARASHTRA",
+        "level": "district",
+        "postalDistrict": "MUMBAI",
+        "state": "MAHARASHTRA",
+        "census2011Key": "census2011:27-519"
+      },
+      "postal": {
+        "value": {
+          "pins": 3,
+          "offices": 5,
+          "deliveryOffices": 4,
+          "pinsSharedWithOtherDistricts": 1
+        },
+        "source": "Synthetic sample in the schema of the All India Pincode Directory",
+        "vintage": "synthetic-2026-12-11",
+        "join": "district label in the directory",
+        "confidence": "high"
+      },
+      "demographics": {
+        "value": {
+          "households": 674339,
+          "population": 3085411,
+          "densityPerSqKm": 19652,
+          "urbanShare": 1,
+          "literacyRate": 0.892
+        },
+        "source": "Census of India 2011 (mirror, households and population verified against official A-1)",
+        "vintage": "1 March 2011",
+        "join": "exact name",
+        "confidence": "high"
+      },
+      "householdAssets": {
+        "value": {
+          "electricityLighting": 0.981,
+          "television": 0.853,
+          "computerWithInternet": 0.19,
+          "mobilePhone": 0.849,
+          "twoWheeler": 0.166,
+          "carJeepVan": 0.126,
+          "noneOfListedAssets": 0.022
+        },
+        "source": "Census 2011 Houselisting PCA (mirror; not yet checked against official tables)",
+        "vintage": "2011 houselisting",
+        "join": "exact name",
+        "confidence": "medium"
+      },
+      "climate": {
+        "value": {
+          "station": "BOMBAY/SANTACRUZ",
+          "distanceKm": 6,
+          "hottestMonth": 11,
+          "wetMonths": [
+            6,
+            7,
+            9
+          ],
+          "annualRainMm": 3196,
+          "months": [
+            {
+              "month": 1,
+              "tmaxC": 30.6,
+              "tminC": 18.2,
+              "rainMm": 1,
+              "rainyDays": 0,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 2,
+              "tmaxC": 33.7,
+              "tminC": 19.5,
+              "rainMm": 0,
+              "rainyDays": 0,
+              "coverage": {
+                "temperature": 1,
+                "rain": 1
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 3,
+              "tmaxC": 33.3,
+              "tminC": 22.1,
+              "rainMm": 9,
+              "rainyDays": 0.5,
+              "coverage": {
+                "temperature": 0.94,
+                "rain": 0.9
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 4,
+              "tmaxC": 34.3,
+              "tminC": 25.1,
+              "rainMm": 8,
+              "rainyDays": 0.5,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.95
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 5,
+              "tmaxC": 33.9,
+              "tminC": 27.4,
+              "rainMm": 11,
+              "rainyDays": 0.5,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 6,
+              "tmaxC": 33.5,
+              "tminC": 27,
+              "rainMm": 483,
+              "rainyDays": 14.3,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.93
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 7,
+              "tmaxC": 29.7,
+              "tminC": 25.1,
+              "rainMm": 1716,
+              "rainyDays": 27.5,
+              "coverage": {
+                "temperature": 1,
+                "rain": 1
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 8,
+              "tmaxC": 30.9,
+              "tminC": 25.9,
+              "rainMm": 312,
+              "rainyDays": 19.5,
+              "coverage": {
+                "temperature": 0.98,
+                "rain": 0.9
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 9,
+              "tmaxC": 30.9,
+              "tminC": 25,
+              "rainMm": 581,
+              "rainyDays": 19.4,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 10,
+              "tmaxC": 34,
+              "tminC": 24.8,
+              "rainMm": 49,
+              "rainyDays": 4,
+              "coverage": {
+                "temperature": 1,
+                "rain": 1
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 11,
+              "tmaxC": 34.5,
+              "tminC": 21.9,
+              "rainMm": 4,
+              "rainyDays": 0.5,
+              "coverage": {
+                "temperature": 0.93,
+                "rain": 0.9
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 12,
+              "tmaxC": 32.5,
+              "tminC": 20.2,
+              "rainMm": 22,
+              "rainyDays": 0.6,
+              "coverage": {
+                "temperature": 0.98,
+                "rain": 0.95
+              },
+              "rainYears": 2
+            }
+          ]
+        },
+        "source": "NOAA GSOD (public domain)",
+        "vintage": "2023–2024",
+        "join": "nearest station to the median post-office location, 6 km",
+        "confidence": "high"
+      },
+      "limitations": [
+        "1 of 3 PINs in this district also cover another district; orders there are not grouped here.",
+        "One station (BOMBAY/SANTACRUZ) stands for the whole area; conditions vary within a district.",
+        "Averages over 2 years (2023–2024); not a forecast.",
+        "GSOD rainfall can under-count when a station misses synoptic reports; treat totals as approximate.",
+        "60% of days had no precipitation report at all and were counted as dry."
+      ]
+    },
+    {
+      "area": {
+        "label": "BARMER, RAJASTHAN",
+        "level": "district",
+        "postalDistrict": "BARMER",
+        "state": "RAJASTHAN",
+        "census2011Key": "census2011:08-115"
+      },
+      "postal": {
+        "value": {
+          "pins": 3,
+          "offices": 6,
+          "deliveryOffices": 6,
+          "pinsSharedWithOtherDistricts": 1
+        },
+        "source": "Synthetic sample in the schema of the All India Pincode Directory",
+        "vintage": "synthetic-2026-12-11",
+        "join": "district label in the directory",
+        "confidence": "high"
+      },
+      "demographics": {
+        "value": {
+          "households": 451629,
+          "population": 2603751,
+          "densityPerSqKm": 92,
+          "urbanShare": 0.07,
+          "literacyRate": 0.565
+        },
+        "source": "Census of India 2011 (mirror, households and population verified against official A-1)",
+        "vintage": "1 March 2011",
+        "join": "exact name",
+        "confidence": "high"
+      },
+      "householdAssets": {
+        "value": {
+          "electricityLighting": 0.282,
+          "television": 0.118,
+          "computerWithInternet": 0.006,
+          "mobilePhone": 0.651,
+          "twoWheeler": 0.089,
+          "carJeepVan": 0.06,
+          "noneOfListedAssets": 0.288
+        },
+        "source": "Census 2011 Houselisting PCA (mirror; not yet checked against official tables)",
+        "vintage": "2011 houselisting",
+        "join": "exact name",
+        "confidence": "medium"
+      },
+      "climate": {
+        "value": {
+          "station": "BARMER",
+          "distanceKm": 19,
+          "hottestMonth": 5,
+          "wetMonths": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "annualRainMm": 494,
+          "months": [
+            {
+              "month": 1,
+              "tmaxC": 26.1,
+              "tminC": 9.7,
+              "rainMm": 0,
+              "rainyDays": 0,
+              "coverage": {
+                "temperature": 1,
+                "rain": 1
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 2,
+              "tmaxC": 31.6,
+              "tminC": 14.6,
+              "rainMm": 1,
+              "rainyDays": 0,
+              "coverage": {
+                "temperature": 1,
+                "rain": 1
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 3,
+              "tmaxC": 34.7,
+              "tminC": 19,
+              "rainMm": 3,
+              "rainyDays": 0,
+              "coverage": {
+                "temperature": 0.92,
+                "rain": 0.9
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 4,
+              "tmaxC": 38.9,
+              "tminC": 24.6,
+              "rainMm": 9,
+              "rainyDays": 0.5,
+              "coverage": {
+                "temperature": 0.9,
+                "rain": 0.9
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 5,
+              "tmaxC": 42.9,
+              "tminC": 28.1,
+              "rainMm": 13,
+              "rainyDays": 2,
+              "coverage": {
+                "temperature": 0.98,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 6,
+              "tmaxC": 40.3,
+              "tminC": 27.8,
+              "rainMm": 125,
+              "rainyDays": 5.1,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 7,
+              "tmaxC": 37.7,
+              "tminC": 27.9,
+              "rainMm": 153,
+              "rainyDays": 7.7,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 8,
+              "tmaxC": 34.3,
+              "tminC": 26,
+              "rainMm": 123,
+              "rainyDays": 7.2,
+              "coverage": {
+                "temperature": 0.98,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 9,
+              "tmaxC": 36.7,
+              "tminC": 25.9,
+              "rainMm": 52,
+              "rainyDays": 4.1,
+              "coverage": {
+                "temperature": 1,
+                "rain": 0.98
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 10,
+              "tmaxC": 37.3,
+              "tminC": 23.3,
+              "rainMm": 3,
+              "rainyDays": 0.5,
+              "coverage": {
+                "temperature": 1,
+                "rain": 1
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 11,
+              "tmaxC": 33.3,
+              "tminC": 17.7,
+              "rainMm": 12,
+              "rainyDays": 1,
+              "coverage": {
+                "temperature": 0.93,
+                "rain": 0.93
+              },
+              "rainYears": 2
+            },
+            {
+              "month": 12,
+              "tmaxC": 27.6,
+              "tminC": 11.6,
+              "rainMm": 0,
+              "rainyDays": 0,
+              "coverage": {
+                "temperature": 0.95,
+                "rain": 0.95
+              },
+              "rainYears": 2
+            }
+          ]
+        },
+        "source": "NOAA GSOD (public domain)",
+        "vintage": "2023–2024",
+        "join": "nearest station to the median post-office location, 19 km",
+        "confidence": "high"
+      },
+      "limitations": [
+        "1 of 3 PINs in this district also cover another district; orders there are not grouped here.",
+        "One station (BARMER) stands for the whole area; conditions vary within a district.",
+        "Averages over 2 years (2023–2024); not a forecast.",
+        "GSOD rainfall can under-count when a station misses synoptic reports; treat totals as approximate.",
+        "80% of days had no precipitation report at all and were counted as dry."
+      ]
+    }
+  ],
+  "coverage": {
+    "orders": 287,
+    "joinedOrders": 271,
+    "highConfidenceOrders": 235,
+    "unjoined": [
+      {
+        "pin": "400070",
+        "orders": 7,
+        "reason": "PIN spans districts"
+      },
+      {
+        "pin": "560103",
+        "orders": 9,
+        "reason": "District BENGALURU URBAN has no 2011 match"
+      }
+    ]
+  },
+  "investigations": {
+    "advertisingTests": [
+      {
+        "key": "census2011:27-517",
+        "label": "Thane, MAHARASHTRA",
+        "joinConfidence": "low",
+        "observedOrders": 46,
+        "ordersPer100kHouseholds": 1.8,
+        "reachIndex": {
+          "estimate": 0.31,
+          "low": 0.23,
+          "high": 0.41
+        },
+        "reading": "below this merchant's average reach, with confidence",
+        "suggestion": "Candidate for a geo-split ad test: large base, under-reached. Compare against a matched holdout district."
+      },
+      {
+        "key": "census2011:28-536",
+        "label": "Hyderabad, ANDHRA PRADESH",
+        "joinConfidence": "medium",
+        "observedOrders": 30,
+        "ordersPer100kHouseholds": 3.5,
+        "reachIndex": {
+          "estimate": 0.6,
+          "low": 0.41,
+          "high": 0.86
+        },
+        "reading": "below this merchant's average reach, with confidence",
+        "suggestion": "Candidate for a geo-split ad test: large base, under-reached. Compare against a matched holdout district."
+      },
+      {
+        "key": "census2011:08-114",
+        "label": "Jaisalmer, RAJASTHAN",
+        "joinConfidence": "high",
+        "observedOrders": 8,
+        "ordersPer100kHouseholds": 6.8,
+        "reachIndex": {
+          "estimate": 1.16,
+          "low": 0.5,
+          "high": 2.29
+        },
+        "reading": "too few orders to rank",
+        "suggestion": null
+      },
+      {
+        "key": "census2011:08-115",
+        "label": "Barmer, RAJASTHAN",
+        "joinConfidence": "high",
+        "observedOrders": 37,
+        "ordersPer100kHouseholds": 8.2,
+        "reachIndex": {
+          "estimate": 1.4,
+          "low": 0.98,
+          "high": 1.93
+        },
+        "reading": "not distinguishable from average",
+        "suggestion": null
+      },
+      {
+        "key": "census2011:27-519",
+        "label": "Mumbai, MAHARASHTRA",
+        "joinConfidence": "high",
+        "observedOrders": 150,
+        "ordersPer100kHouseholds": 22.2,
+        "reachIndex": {
+          "estimate": 3.79,
+          "low": 3.21,
+          "high": 4.45
+        },
+        "reading": "above this merchant's average reach, with confidence",
+        "suggestion": "Existing strength. Use as the comparison arm rather than the test arm."
+      }
+    ],
+    "regionalPreference": [
+      {
+        "key": "census2011:27-519",
+        "label": "Mumbai, MAHARASHTRA",
+        "units": 150,
+        "share": {
+          "estimate": 0.233,
+          "low": 0.173,
+          "high": 0.307
+        },
+        "restShare": {
+          "estimate": 0.388,
+          "low": 0.306,
+          "high": 0.477
+        },
+        "reading": "no clear difference"
+      },
+      {
+        "key": "census2011:27-517",
+        "label": "Thane, MAHARASHTRA",
+        "units": 46,
+        "share": {
+          "estimate": 0.239,
+          "low": 0.139,
+          "high": 0.379
+        },
+        "restShare": {
+          "estimate": 0.316,
+          "low": 0.258,
+          "high": 0.379
+        },
+        "reading": "no clear difference"
+      },
+      {
+        "key": "census2011:08-115",
+        "label": "Barmer, RAJASTHAN",
+        "units": 37,
+        "share": {
+          "estimate": 0.622,
+          "low": 0.461,
+          "high": 0.759
+        },
+        "restShare": {
+          "estimate": 0.252,
+          "low": 0.201,
+          "high": 0.311
+        },
+        "reading": "Beige over-represented here"
+      },
+      {
+        "key": "census2011:28-536",
+        "label": "Hyderabad, ANDHRA PRADESH",
+        "units": 30,
+        "share": {
+          "estimate": 0.267,
+          "low": 0.142,
+          "high": 0.444
+        },
+        "restShare": {
+          "estimate": 0.307,
+          "low": 0.252,
+          "high": 0.368
+        },
+        "reading": "no clear difference"
+      },
+      {
+        "key": "census2011:08-114",
+        "label": "Jaisalmer, RAJASTHAN",
+        "units": 8,
+        "share": {
+          "estimate": 0.625,
+          "low": 0.306,
+          "high": 0.863
+        },
+        "restShare": {
+          "estimate": 0.293,
+          "low": 0.241,
+          "high": 0.35
+        },
+        "reading": "fewer than 30 units; no reading"
+      }
+    ],
+    "returnsToOrigin": {
+      "overall": {
+        "estimate": 0.098,
+        "low": 0.068,
+        "high": 0.14
+      },
+      "areas": [
+        {
+          "key": "census2011:27-519",
+          "label": "Mumbai, MAHARASHTRA",
+          "shipped": 146,
+          "returnedToOrigin": 8,
+          "rate": {
+            "estimate": 0.055,
+            "low": 0.028,
+            "high": 0.104
+          },
+          "reading": "within normal variation"
+        },
+        {
+          "key": "census2011:27-517",
+          "label": "Thane, MAHARASHTRA",
+          "shipped": 45,
+          "returnedToOrigin": 4,
+          "rate": {
+            "estimate": 0.089,
+            "low": 0.035,
+            "high": 0.207
+          },
+          "reading": "within normal variation"
+        },
+        {
+          "key": "census2011:08-115",
+          "label": "Barmer, RAJASTHAN",
+          "shipped": 36,
+          "returnedToOrigin": 9,
+          "rate": {
+            "estimate": 0.25,
+            "low": 0.138,
+            "high": 0.411
+          },
+          "reading": "return-to-origin rate above the merchant's overall rate; investigate courier, COD and address quality"
+        },
+        {
+          "key": "census2011:28-536",
+          "label": "Hyderabad, ANDHRA PRADESH",
+          "shipped": 29,
+          "returnedToOrigin": 3,
+          "rate": {
+            "estimate": 0.103,
+            "low": 0.036,
+            "high": 0.264
+          },
+          "reading": "within normal variation"
+        },
+        {
+          "key": "census2011:08-114",
+          "label": "Jaisalmer, RAJASTHAN",
+          "shipped": 8,
+          "returnedToOrigin": 2,
+          "rate": {
+            "estimate": 0.25,
+            "low": 0.071,
+            "high": 0.591
+          },
+          "reading": "fewer than 20 shipments; no reading"
+        }
+      ]
+    },
+    "furtherResearch": [
+      {
+        "key": "census2011:27-517",
+        "label": "Thane, MAHARASHTRA",
+        "households2011": 2529165,
+        "tvShare2011": 0.716,
+        "addressableHouseholds2011": 1810882,
+        "observedOrders": 46,
+        "ordersPer100kHouseholds": 1.8,
+        "joinConfidence": "low",
+        "score": 0.92,
+        "caveat": "2011 figures describe a larger parent district"
+      },
+      {
+        "key": "census2011:28-536",
+        "label": "Hyderabad, ANDHRA PRADESH",
+        "households2011": 849051,
+        "tvShare2011": 0.847,
+        "addressableHouseholds2011": 719146,
+        "observedOrders": 30,
+        "ordersPer100kHouseholds": 3.5,
+        "joinConfidence": "medium",
+        "score": 0.24,
+        "caveat": "2011 figures; 15 years old"
+      },
+      {
+        "key": "census2011:08-114",
+        "label": "Jaisalmer, RAJASTHAN",
+        "households2011": 117171,
+        "tvShare2011": 0.171,
+        "addressableHouseholds2011": 20036,
+        "observedOrders": 8,
+        "ordersPer100kHouseholds": 6.8,
+        "joinConfidence": "high",
+        "score": -0.3,
+        "caveat": "2011 figures; 15 years old"
+      },
+      {
+        "key": "census2011:08-115",
+        "label": "Barmer, RAJASTHAN",
+        "households2011": 451629,
+        "tvShare2011": 0.118,
+        "addressableHouseholds2011": 53292,
+        "observedOrders": 37,
+        "ordersPer100kHouseholds": 8.2,
+        "joinConfidence": "high",
+        "score": -0.34,
+        "caveat": "2011 figures; 15 years old"
+      },
+      {
+        "key": "census2011:27-519",
+        "label": "Mumbai, MAHARASHTRA",
+        "households2011": 674339,
+        "tvShare2011": 0.853,
+        "addressableHouseholds2011": 575211,
+        "observedOrders": 150,
+        "ordersPer100kHouseholds": 22.2,
+        "joinConfidence": "high",
+        "score": -0.68,
+        "caveat": "2011 figures; 15 years old"
+      }
+    ]
+  },
+  "separation": "Observed fields are merchant aggregates for this sample. Public fields are area statistics. No individual customer attribute is stored or inferred."
+}

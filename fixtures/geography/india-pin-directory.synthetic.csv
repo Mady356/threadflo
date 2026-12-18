@@ -1,0 +1,22 @@
+circlename,regionname,divisionname,officename,pincode,officetype,delivery,district,statename,latitude,longitude
+Maharashtra Circle,Mumbai Region,Sample City Division,Harbour Point H.O,400001,HO,Delivery,MUMBAI,MAHARASHTRA,18.9388,72.8354
+Maharashtra Circle,Mumbai Region,Sample West Division,Seaview S.O,400050,SO,Delivery,MUMBAI,MAHARASHTRA,19.0544,72.8402
+Maharashtra Circle,Mumbai Region,Sample West Division,Linking Lane S.O,400050,SO,Non-Delivery,MUMBAI,MAHARASHTRA,19.0610,72.8350
+Maharashtra Circle,Mumbai Region,Sample West Division,Bandstand Road S.O,400050,SO,Delivery,Mumbai,Maharashtra,NA,NA
+Maharashtra Circle,Mumbai Region,Sample East Division,Market Lane S.O,400070,SO,Delivery,MUMBAI,MAHARASHTRA,19.0700,72.8800
+Maharashtra Circle,Mumbai Region,Sample East Division,Lake Road S.O,400070,SO,Delivery,MUMBAI SUBURBAN,MAHARASHTRA,19.0750,72.8850
+Maharashtra Circle,Mumbai Region,Sample East Division,Lake Road S.O,400070,SO,Delivery,MUMBAI SUBURBAN,MAHARASHTRA,19.0750,72.8850
+Maharashtra Circle,Navi Mumbai Region,Sample Thane Division,Creek Side S.O,400612,SO,Delivery,THANE,MAHARASHTRA,19.1900,73.0200
+Maharashtra Circle,Mumbai Region,Sample City Division,Typo Office S.O,40005,SO,Delivery,MUMBAI,MAHARASHTRA,19.0000,72.8000
+Rajasthan Circle,Jodhpur Region,Sample Desert Division,Desert Gate H.O,344001,HO,Delivery,BARMER,RAJASTHAN,25.7500,71.3900
+Rajasthan Circle,Jodhpur Region,Sample Desert Division,Sand Dune S.O,344022,SO,Delivery,BARMER,RAJASTHAN,25.9000,71.5000
+Rajasthan Circle,Jodhpur Region,Sample Desert Division,Kheda Dhani B.O,344022,BO,Delivery,BARMER,RAJASTHAN,25.9200,71.5300
+Rajasthan Circle,Jodhpur Region,Sample Desert Division,Ret Talab B.O,344022,BO,Delivery,Barmer,Rajasthan,NA,NA
+Rajasthan Circle,Jodhpur Region,Sample Desert Division,Oont Chowk B.O,344022,BO,Delivery,BARMER,RAJASTHAN,25.8800,71.4700
+Rajasthan Circle,Jodhpur Region,Sample Luni Division,River Bend S.O,344708,SO,Delivery,BALOTRA,RAJASTHAN,25.8300,72.2400
+Rajasthan Circle,Jodhpur Region,Sample Luni Division,Khejri B.O,344708,BO,Delivery,BARMER,RAJASTHAN,25.8000,72.1000
+Rajasthan Circle,Jodhpur Region,Sample Luni Division,Salt Pan B.O,344708,BO,Delivery,BALOTRA,RAJASTHAN,25.8400,72.2600
+Karnataka Circle,Bangalore HQ Region,Sample South Division,Tech Park S.O,560103,SO,Delivery,BENGALURU URBAN,KARNATAKA,12.9300,77.6900
+Telangana Circle,Hyderabad Region,Sample Hyderabad Division,Charminar Gate H.O,500001,HO,Delivery,HYDERABAD,TELANGANA,17.3850,78.4867
+Maharashtra Circle,Navi Mumbai Region,Sample Palghar Division,Coast Road S.O,401404,SO,Delivery,PALGHAR,MAHARASHTRA,19.6970,72.7650
+Rajasthan Circle,Jodhpur Region,Sample Desert Division,Fort View H.O,345001,HO,Delivery,JAISALMER,RAJASTHAN,26.9157,70.9083

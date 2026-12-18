@@ -6,6 +6,7 @@ import {
 } from "@/lib/server/operational/authz";
 import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { resolveCandidates } from "@/lib/scanner/identity";
 import { UUID } from "@/lib/server/sales-workspace";
 import { purchaseReversalLines } from "@/lib/threadflo/purchase-reversal";
 import {
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
     assertOperationRole(actor.role, "purchase_return");
     const params = new URL(request.url).searchParams,
       id = params.get("id") || "",
-      code = (params.get("code") || "").trim();
+      code = params.get("code") || "";
     if (!UUID.test(id) || code.length > 160)
       throw new AuthError("Invalid purchase or item code.", 400);
     const db = createSupabaseAdminClient();
@@ -224,21 +225,17 @@ export async function GET(request: Request) {
     }
     let scanItemIds: string[] = [];
     if (code) {
-      const scanned = await db
-        .from("inventory_units")
-        .select("product_id,status,quantity,metadata")
-        .eq("company_entity_id", p.company_entity_id)
-        .eq("barcode", code)
-        .limit(2);
-      if (scanned.error)
-        throw new AuthError(
-          "Barcode lookup unavailable. Search for the original item instead.",
-          503,
-        );
-      const units = scanned.data || [];
+      const resolution=await db.rpc("scanner_label_candidates",{p_group:actor.businessGroupId,p_entity:p.company_entity_id,p_location:null,p_code:code,p_production:false,p_user:actor.userId});
+      if(resolution.error)throw new AuthError("Barcode lookup unavailable. Search the original purchase or retry.",503);
+      const result=resolveCandidates(resolution.data);
+      if(result.kind==="ambiguous")throw new AuthError("Several records share this label. Select the exact item from the original purchase.",409);
+      const stock=result.kind==="match" && (result.record.kind==="lot" || result.record.kind==="piece") ? result.record : null;
+      const scanned=stock ? await db.from("inventory_units").select("product_id,status,quantity,metadata").eq("company_entity_id",p.company_entity_id).eq("id",stock.id) : {data:[],error:null};
+      if(scanned.error)throw new AuthError("Barcode lookup unavailable. Search the original purchase or retry.",503);
+      const units=scanned.data || [];
       scanItemIds = items
         .filter((item) =>
-          units.length
+          stock
             ? units.some(
                 (unit) =>
                   unit.metadata?.purchaseId === id &&

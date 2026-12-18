@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "fixture": "intercepted local HTTP",
+  "stock": [
+    {
+      "stock": "75000000-0000-4000-8000-000000009401",
+      "barcode": "TFP-000184",
+      "qty": 1,
+      "product": "75000000-0000-4000-8000-000000000010"
+    },
+    {
+      "stock": "75000000-0000-4000-8000-000000009402",
+      "barcode": "TFP-000185",
+      "qty": 1,
+      "product": "75000000-0000-4000-8000-000000000010"
+    }
+  ],
+  "resolutions": [
+    "FIC-A-O1",
+    "FIC-A-01",
+    "UNKNOWN-001",
+    "LOOKUP-OFFLINE",
+    "TFP-000186",
+    "tfp-000184",
+    "TFP-000184",
+    "TFP-000184",
+    "FICBARA0001",
+    "FICBARA0001"
+  ],
+  "writes": [
+    "save",
+    "save"
+  ]
+}

@@ -170,13 +170,6 @@ export function OSGlobalSearch({ placeholder = "Search forms, products, items, i
       <ProductCodeScannerDialog
         open={scannerOpen}
         onClose={() => setScannerOpen(false)}
-        onResolved={(result) => {
-          if (result.type === "product_passport") {
-            router.push(`/products/${result.id}?mode=os&context=${context}`);
-            return;
-          }
-          openResult(result);
-        }}
         title="Scan product QR or barcode"
       />
     </section>

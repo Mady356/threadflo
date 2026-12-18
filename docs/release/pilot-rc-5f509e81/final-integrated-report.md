@@ -1,5 +1,7 @@
 # Threadflo final integrated release candidate
 
+The [consolidated December 4 report](release-readiness-d265cbbf.md) records the final release SHA, current acceptance and remaining gates. This document preserves the December 3 baseline and its test provenance.
+
 December 3, 2026 Pacific. **GO for independent audit and isolated synthetic acceptance. NO-GO for merchant distribution.** The software source tested here is `5b21577e3bfffb8b09be6617404118fc124f0548` on `codex/threadflo-pilot-rc`. This report and the migration evidence follow that source on the same branch. Use `git rev-parse HEAD` for the exact checkout and `git diff --name-only 5b21577e HEAD` to verify the documentation-only difference.
 
 ## Integration and architecture

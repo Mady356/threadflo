@@ -1,0 +1,307 @@
+.label-scanner,
+.scan-record {
+  --scan-bg: var(--tf-background, #f6f4f2);
+  --scan-border: var(--tf-border, #e5dee7);
+  --scan-soft: var(--tf-primary-soft, #e2e7ef);
+  --scan-muted: var(--tf-muted, #685f6d);
+  color: var(--tf-ink, #1a1a2e);
+  font-family: var(--tf-font);
+  background: var(--scan-bg);
+}
+dialog.label-scanner {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(100%, 600px);
+  max-width: 100vw;
+  height: min(100dvh, 900px);
+  max-height: 100dvh;
+  border: 1px solid var(--scan-border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.label-scanner[open],
+.scan-record {
+  display: flex;
+  flex-direction: column;
+}
+.label-scanner::backdrop {
+  background: rgb(26 26 46 / 0.42);
+}
+.label-scanner header,
+.scan-record header {
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: env(safe-area-inset-top) 8px 0;
+  min-height: 52px;
+  flex: none;
+}
+.label-scanner header button,
+.scan-record header button {
+  width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+.label-scanner[open] > header h1,
+.tf-app .scan-record > header h1,
+.scan-record > header h1 {
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 600;
+  margin: 0;
+}
+.label-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overscroll-behavior: contain;
+}
+.label-body > p {
+  color: var(--scan-muted);
+  font-size: 14px;
+  line-height: 20px;
+  margin: 0;
+}
+.label-camera {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 16px;
+  min-height: 280px;
+  background: #1a1a2e;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.label-camera video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.label-camera video[hidden] {
+  display: none;
+}
+.label-camera-paused {
+  min-height: 106px;
+  justify-content: center;
+}
+.label-camera:has(video:not([hidden])) {
+  justify-content: flex-end;
+  text-shadow: 0 1px 3px black;
+}
+.label-camera-ready {
+  min-height: 162px;
+}
+.label-camera:has(video:not([hidden])) {
+  justify-content: space-between;
+}
+.label-target {
+  position: absolute;
+  inset: 28% 13%;
+  border: 2px solid white;
+  border-radius: 12px;
+  box-shadow: 0 0 0 100vmax #1113;
+}
+.label-scanner .tf-button,
+.label-scanner .tf-btn,
+.label-scanner .label-camera button,
+.label-result button,
+.label-entry button,
+.scan-record footer button,
+.scan-record .label-result a {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font: 500 14px/20px var(--tf-font);
+  text-align: center;
+}
+.label-result button,
+.label-camera button,
+.label-entry button,
+.scan-record footer button {
+  background: var(--scan-soft);
+  color: #1a1a2e;
+}
+.label-scanner .label-camera button,
+.label-scanner .label-result .tf-primary {
+  background: var(--tf-primary, #8da0c3);
+  color: #17182b;
+}
+.label-example {
+  display: grid;
+  justify-items: center;
+  background: white;
+  color: #1a1a2e;
+  padding: 12px;
+  width: min(244px, 100%);
+  border-radius: 4px;
+  gap: 2px;
+}
+.label-example img {
+  width: 200px;
+  max-width: 100%;
+  height: 38px;
+}
+.label-example strong,
+.label-example b {
+  font-size: 14px;
+}
+.label-last,
+.label-result {
+  border-radius: 16px;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.label-last {
+  background: var(--scan-soft);
+  gap: 4px;
+  padding: 12px 16px;
+}
+.label-last strong {
+  font-weight: 600;
+}
+.label-result {
+  background: white;
+  border: 1px solid var(--scan-border);
+}
+.label-scanner .label-result h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 600;
+}
+.scan-record .label-body > h2 {
+  font: 600 24px/32px var(--tf-font);
+}
+.scan-record .label-body > h3 {
+  font: 600 18px/25px var(--tf-font);
+}
+.scan-row-action {
+  display: grid;
+  place-content: center;
+  border-radius: 14px;
+  min-height: 48px;
+  background: var(--scan-soft);
+  font: var(--tf-type-action);
+}
+.label-result .label-row-meta {
+  letter-spacing: normal;
+  text-transform: none;
+}
+.label-result > small {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.label-result > span {
+  white-space: pre-line;
+}
+.label-result .tf-button.label-scan-next {
+  background: white;
+  color: var(--tf-ink);
+}
+.label-last small,
+.label-result small,
+.label-entry small {
+  color: var(--scan-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+.label-entry,
+.scan-record footer {
+  background: white;
+  padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--scan-border);
+  flex: none;
+}
+.label-entry > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+.label-entry label {
+  display: grid;
+  border: 1px solid var(--scan-border);
+  border-radius: 12px;
+  gap: 3px;
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--scan-muted);
+}
+.label-entry input,
+.label-result input {
+  width: 100%;
+  font-size: 16px;
+  line-height: 22px;
+  color: #1a1a2e;
+  min-width: 0;
+  background: white;
+  outline: 0;
+}
+.label-entry label:focus-within,
+.label-scanner button:focus-visible,
+.scan-record a:focus-visible {
+  outline: 2px solid #566b94;
+  outline-offset: 1px;
+}
+.label-entry > div button {
+  height: 59px;
+}
+.label-scanner footer.label-entry button {
+  width: 100%;
+}
+.label-entry button:disabled {
+  opacity: 0.65;
+}
+.scan-record {
+  max-width: 600px;
+  margin: auto;
+  height: 100dvh;
+}
+.scan-record h2 {
+  font-size: 24px;
+  font-weight: 600;
+}
+.scan-record h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  dialog.label-scanner {
+    top: var(--scanner-viewport-top, 0px);
+    bottom: auto;
+    height: var(--scanner-viewport-height, 100dvh);
+    border-radius: 0;
+    border: 0;
+  }
+  .label-scanner:has(input:focus) .label-camera {
+    min-height: 70px;
+  }
+}

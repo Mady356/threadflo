@@ -36,7 +36,7 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
  let completed=false;
  try{await Promise.race([work({signal:controller.signal,publish}),new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true}))]);completed=true;}
  catch(e){
-  if(!lost){const latest=await getGarmentJob(job.id).catch(()=>null);const message=e instanceof Error?e.message:'';const code=controller.signal.aborted?'job_deadline_exceeded':/not configured/i.test(message)?'missing_provider_configuration':/timeout|timed out/i.test(message)?'provider_timeout':/sources_changed/.test(message)?'sources_changed':/provider unavailable/i.test(message)?'provider_failure':/download/.test(message)?'source_download_failed':/Incomplete|JSON|schema|extraction/i.test(message)?'validation_failed':'worker_failed';
+  if(!lost){const latest=await getGarmentJob(job.id).catch(()=>null);const message=e instanceof Error?e.message:'';const code=controller.signal.aborted?'job_deadline_exceeded':/not configured/i.test(message)?'missing_provider_configuration':((e instanceof Error && e.name === 'TimeoutError') || /timeout|timed out/i.test(message))?'provider_timeout':/sources_changed/.test(message)?'sources_changed':/provider unavailable/i.test(message)?'provider_failure':/download/.test(message)?'source_download_failed':/Incomplete|JSON|schema|extraction/i.test(message)?'validation_failed':'worker_failed';
    // SQL rechecks token/expiry even in the error path. Never fail a replacement.
    await publishGarment(job,`failure:${job.claim_token}`,{status:'failed',stages:latest?.stages||[],error:code}).catch(()=>undefined);
    await noteWorkerPhase(job,'failure',code,message,e instanceof Error?e.stack:undefined);

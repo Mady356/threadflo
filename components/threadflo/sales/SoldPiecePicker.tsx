@@ -1,4 +1,5 @@
 "use client";
+import { sameLabel } from "@/lib/scanner/identity";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
@@ -183,13 +184,10 @@ export function SoldPiecePicker({
           manualPlaceholder="Type the permanent piece ID"
           onClose={() => setScanning(false)}
           onScanValue={async (value) => {
-            const code = value.trim();
-            setQuery(code);
-            const match = lines.find(
-              (line) =>
-                String(line.snapshot.stockBarcode).toLowerCase() ===
-                code.toLowerCase(),
-            );
+            setQuery(value);
+            const matches=lines.filter(line=>sameLabel(line.snapshot.stockBarcode,value));
+            if(matches.length>1)return {kind:"ambiguous" as const,title:"Several sold pieces match",detail:"Select the exact original line."};
+            const match=matches[0];
             if (match && !locked)
               setMarked((old) =>
                 old.includes(match.id) ? old : [...old, match.id],

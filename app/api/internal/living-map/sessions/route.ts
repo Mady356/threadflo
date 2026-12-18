@@ -4,7 +4,7 @@ import { engineeringResponseHeaders as headers, readEngineeringCommand, sameOrig
 import { engineeringTransition } from "@/lib/living-map/engineering-transition";
 import { updateBrainIndex, verifySessionDecisions } from "@/lib/living-map/session-decision-verification";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
-import type { DecisionHistoryCursor } from "@/lib/living-map/shared-knowledge";
+import type { DecisionHistoryCursor, InboxPage } from "@/lib/living-map/shared-knowledge";
 import { summarizeDecision, type DecisionHistory } from "@/lib/living-map/scoped-session";
 import { component, id, invalid, object, revision, short, version } from "@/lib/living-map/scoped-session-schema";
 import { brainStatus, clientPrincipal, componentKnowledge, indexedDecisions, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
@@ -59,6 +59,19 @@ export async function GET(req: NextRequest) {
     const params = req.nextUrl.searchParams;
     const history = params.get("history");
     const keys = [...params.keys()];
+    const inbox = params.get("inbox");
+    if (inbox !== null) {
+      if (!actor.founder) return reply({ error: "not_found" }, 404);
+      if ((inbox !== "approvals" && inbox !== "threads") || new Set(keys).size !== keys.length ||
+          keys.some(key => key !== "inbox" && key !== "after")) return invalid();
+      const after = historyCursor(params.get("after") ?? "first");
+      return await withEngineeringLedger(false, store => {
+        const page = store.founderInbox(inbox, session => sessionAccess(session, actor), after);
+        return reply({ viewer: actor.id, items: page.items,
+          next: page.next ? Buffer.from(JSON.stringify(page.next)).toString("base64url") : null,
+        } satisfies InboxPage);
+      });
+    }
     const allowed = history === null ? ["session", "component", "componentDetail"] : ["history", "component"];
     if (keys.some(key => !allowed.includes(key)) || new Set(keys).size !== keys.length ||
         (history === null && keys.length > 1)) return invalid();

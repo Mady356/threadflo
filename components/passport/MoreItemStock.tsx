@@ -112,6 +112,9 @@ export function MoreItemStock({
       : variants.flatMap(product => (familyStock[product.id]?.custody || []).map(row => ({
           ...row, variantLabel: [product.colour, product.size].filter(Boolean).join(" / ") || product.title,
         })));
+  const colourwayTotal = variants.some(row => row.available === undefined)
+    ? undefined
+    : variants.reduce((total, row) => total + Number(row.available || 0), 0);
   const selected = data.variants.find(row => row.id === data.id);
   const variantName = [selected?.colour, selected?.size].filter(Boolean).join(" / ") || selected?.title || data.code;
   return (
@@ -154,6 +157,16 @@ export function MoreItemStock({
             </>
           ) : (
             <>
+              {/* The design total is the sum of its colourways, read from the
+                  same per-colourway rows listed below and sold in Sales. */}
+              <div className="more-stock-total" data-testid="design-stock-total">
+                <strong>
+                  {colourwayTotal === undefined
+                    ? "Stock unavailable"
+                    : `${colourwayTotal} ${unit === "pcs" ? "pieces" : unit} available`}
+                </strong>
+                <small>Sum of {variants.length} {variants.length === 1 ? "variant" : "variants"}</small>
+              </div>
               <h3 className="more-caption more-section-label">By variant</h3>
               {variants.map((row) => (
                 <Link
@@ -176,6 +189,17 @@ export function MoreItemStock({
                   <span aria-hidden="true">›</span>
                 </Link>
               ))}
+              {available ? (
+                <div className="more-stock-fact" data-testid="design-unassigned-stock">
+                  <span>
+                    Not assigned to a variant
+                    <small>Recorded on the design without a matching colour · Review before selling</small>
+                  </span>
+                  <strong>
+                    {available} {unit}
+                  </strong>
+                </div>
+              ) : null}
             </>
           )}
           {custody.length ? (

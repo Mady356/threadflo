@@ -168,6 +168,10 @@ export function validateSalesOrderLine(line: SalesOrderLine) {
   )
     throw Error("Choose Make, Source or Later for custom work.");
 }
+export function remainingSalesOrderLineQuantity(line: Pick<SalesOrderLine, "quantity" | "invoiced" | "cancelled">) {
+  return Math.max(0, line.quantity - line.invoiced - line.cancelled);
+}
+
 export function orderQuantities(order: SalesOrder) {
   return order.lines.reduce(
     (totals, line) => ({
@@ -175,7 +179,7 @@ export function orderQuantities(order: SalesOrder) {
       invoiced: totals.invoiced + line.invoiced,
       remaining:
         totals.remaining +
-        Math.max(0, line.quantity - line.invoiced - line.cancelled),
+        remainingSalesOrderLineQuantity(line),
     }),
     { ordered: 0, invoiced: 0, remaining: 0 },
   );

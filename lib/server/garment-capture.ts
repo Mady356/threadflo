@@ -1,18 +1,18 @@
 import {createHash} from 'node:crypto';
-import {stableJSON} from '@/lib/smart-capture/views';
+import {currentViews,stableJSON} from '@/lib/smart-capture/views';
 import {captureDB,captureCheck,captureAsset,clothingProfile,sourceBytes} from './smart-capture';
 import type {OperationalActor} from './operational/authz';
 import {enqueueGarment,type GarmentJob} from './garment-queue';
 import {appendVisual} from '@/lib/smart-capture/profile';
 import {garmentMapping,GARMENT_MAPPING_VERSION} from '@/lib/smart-capture/garment-mapping';
 import {visionModel,type VisionFile} from './vision-provider';
-import type {ClothingProfile,VisualProposal} from '@/lib/smart-capture/validation';
+import {validateProfile,type ClothingProfile,type VisualProposal} from '@/lib/smart-capture/validation';
 import {analyseGarmentBytes,type WorkerContext} from './garment-worker';
 import {prepareCaptureImage} from '@/lib/visual-decomposition/capture-image';
 
 export async function enqueueCaptureGarment(a:OperationalActor,row:any){
  const profile=await clothingProfile(a,row.profile_id);
- return enqueueGarment({businessId:a.businessId,captureRunId:row.id,key:`${row.input_key}:surface-v1`,payload:{kind:'capture',businessId:a.businessId,userId:a.userId,captureId:row.id,profileId:profile.id,assetIds:row.asset_ids,profileAssets:profile.document.assets,components:profile.document.components,category:profile.document.catalogue_kind}});
+ return enqueueGarment({businessId:a.businessId,captureRunId:row.id,key:`${row.input_key}:surface-v1`,payload:{kind:'capture',businessId:a.businessId,userId:a.userId,captureId:row.id,profileId:profile.id,...(row.profile_shape?.capQueryAssetId?{capQueryAssetId:row.profile_shape.capQueryAssetId}:{}),assetIds:row.asset_ids,profileAssets:profile.document.assets,components:profile.document.components,category:profile.document.catalogue_kind}});
 }
 export async function workerActor(job:Pick<GarmentJob,'business_id'|'job_input'>):Promise<OperationalActor>{
  const db=captureDB();const user=captureCheck(await db.from('user_profiles').select('business_id,role').eq('user_id',job.job_input.userId).eq('business_id',job.business_id).maybeSingle());
@@ -41,6 +41,26 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
   files.push({assetId:id,name:`${id}.jpg`,mime:'image/jpeg',...prepared});
  }
 
+ if(input.capQueryAssetId){
+  const file=files[0];
+  if(files.length!==1 || file.assetId!==input.capQueryAssetId)throw Error('sources_changed');
+  const current=await clothingProfile(await workerActor(job),input.profileId);
+  if(!currentViews(current.document).some(a=>a.asset_id===file.assetId))throw Error('sources_changed');
+  const {runCapComparison}=await import('./cap-match-worker');
+  const match=await runCapComparison(actor,current.entity_id,job,ctx,file.assetId,file.bytes,file.source,output);
+  for(let attempt=0;attempt<4;attempt++){
+   const row=await clothingProfile(await workerActor(job),input.profileId);
+   if(!currentViews(row.document).some(a=>a.asset_id===file.assetId))throw Error('sources_changed');
+   const doc:ClothingProfile=row.document;
+   if(doc.cap_design_matches?.some(m=>m.run_id===job.id && m.asset_id===file.assetId))break;
+   const next={...doc,revision:row.revision+1,cap_design_matches:[...(doc.cap_design_matches||[]),match]};
+   try{await publish('cap-profile','processing',row.revision,validateProfile(next));break;}
+   catch(e){if((e as {code?:string}).code!=='40001'||attempt===3)throw e;}
+  }
+  stages.push({id:'cap_design_match',status:match.outcome==='processing_error'?'failed':'ready'});
+  await publish('complete','needs_review');return;
+ }
+
  // An explicitly pinned, registry-approved head is evaluated only in shadow.
  const categoryPin=process.env.THREADFLO_VISION_SHADOW_CATEGORY_PIN?.match(/^([a-zA-Z0-9._-]{1,100})@([a-zA-Z0-9._-]{1,100})$/);
  // Surface measurements and Qwen interpretation share the existing leased worker.
@@ -60,6 +80,7 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
    await importProposal(proposal,`${job.id}:${file.assetId}:${createHash('sha256').update(stableJSON(proposal)).digest('hex').slice(0,20)}`,true,raw,file.assetId);
   });
   output.views[file.assetId]=result;
+
  }
  stages.push({id:'canonical_import',status:'ready'});await publish('complete','needs_review');
 }

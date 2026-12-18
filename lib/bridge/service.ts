@@ -152,7 +152,7 @@ export async function ensureOrganisation(ctx: Pick<BridgeContext, "businessId" |
 }
 
 export async function getSettings(businessId: string): Promise<BridgeSettings> {
-  const rows = await store().select<BridgeSettingsRow>("bridge_settings", { business_id: businessId }, { limit: 1 });
+  const rows = await store().select<BridgeSettingsRow>("bridge_settings", { business_id: businessId }, { columns: "settings", limit: 1 });
   return mergeSettings(rows[0]?.settings);
 }
 
@@ -171,12 +171,12 @@ type World = {
   locationName: (id: string | null) => string | null;
 };
 
-async function loadWorld(businessId: string): Promise<World> {
+async function loadWorld(businessId: string, statusOnly = false): Promise<World> {
   const s = store();
   const [devices, printers, connections, locations, settings] = await Promise.all([
-    s.select<BridgeDeviceRow>("bridge_devices", { business_id: businessId, revoked_at: null }, { order: [{ column: "paired_at" }] }),
+    s.select<BridgeDeviceRow>("bridge_devices", { business_id: businessId, revoked_at: null }, { columns: statusOnly ? "id,location_id,name,os,os_version,bridge_version,revoked_at,last_seen_at,health,discovered_printers,discovered_at,discovery_requested_at" : undefined, order: [{ column: "paired_at" }] }),
     s.select<PrinterRow>("printers", { business_id: businessId, archived_at: null }, { order: [{ column: "created_at" }] }),
-    s.select<ErpConnectionRow>("erp_connections", { business_id: businessId, disconnected_at: null }, { order: [{ column: "is_primary", ascending: false }, { column: "created_at" }] }),
+    s.select<ErpConnectionRow>("erp_connections", { business_id: businessId, disconnected_at: null }, { columns: statusOnly ? "id,provider,display_name,is_primary,status,connection_mode,device_id,config,last_sync_at,last_health_at,last_error_code" : undefined, order: [{ column: "is_primary", ascending: false }, { column: "created_at" }] }),
     s.listLocations(businessId),
     getSettings(businessId),
   ]);
@@ -433,16 +433,16 @@ async function vouchersToday(businessId: string, connectionId?: string) {
   });
 }
 
-export async function getOverview(ctx: BridgeContext): Promise<OverviewView> {
+export async function getOverview(ctx: BridgeContext, statusOnly = false): Promise<OverviewView> {
   const s = store();
-  const w = await loadWorld(ctx.businessId);
+  const w = await loadWorld(ctx.businessId, statusOnly);
   const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString();
   const [activeJobs, failedPrint, failedSync, events, incomingRows, running, runningSync] = await Promise.all([
     s.count("print_jobs", { business_id: ctx.businessId, status: ["queued", "claimed", "printing", "held"] }).then(async (n) => n + await s.count("sync_jobs", { business_id: ctx.businessId, status: ["queued", "running", "paused"] })),
-    s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: weekAgo } }, { order: [{ column: "created_at", ascending: false }], limit: 5 }),
-    s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: weekAgo } }, { order: [{ column: "created_at", ascending: false }], limit: 5 }),
-    s.select<BridgeEventRow>("bridge_events", { business_id: ctx.businessId, audit: false }, { order: [{ column: "created_at", ascending: false }], limit: 6 }),
-    s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, status: "held" }, { order: [{ column: "created_at", ascending: false }], limit: 3 }),
+    s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: weekAgo } }, { columns: statusOnly ? "id,kind,template_snapshot,printer_id,status,error_code,quantity,labels_printed,started_at,created_at" : undefined, order: [{ column: "created_at", ascending: false }], limit: 5 }),
+    s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: weekAgo } }, { columns: statusOnly ? "id,title,connection_id,device_id,is_idempotent,error_code,status,category,started_at,created_at" : undefined, order: [{ column: "created_at", ascending: false }], limit: 5 }),
+    statusOnly ? [] : s.select<BridgeEventRow>("bridge_events", { business_id: ctx.businessId, audit: false }, { order: [{ column: "created_at", ascending: false }], limit: 6 }),
+    s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, status: "held" }, { columns: statusOnly ? "id" : undefined, order: [{ column: "created_at", ascending: false }], limit: 3 }),
     s.count("print_jobs", { business_id: ctx.businessId, status: ["claimed", "printing"] }),
     s.count("sync_jobs", { business_id: ctx.businessId, status: "running" }),
   ]);
@@ -455,9 +455,9 @@ export async function getOverview(ctx: BridgeContext): Promise<OverviewView> {
   const connected = erpViews.filter((c) => c.status === "connected").length;
   const needing = erpViews.filter((c) => c.status === "needs_attention").length;
   const devicesOnline = w.devices.filter((d) => isOnline(d)).length;
-  const templates = await s.select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, archived_at: null });
-  const incoming = incomingRows.map((j) => printRequestView(j, w, templates));
-  const attention = failures.length + needing + incoming.length;
+  const templates = statusOnly ? [] : await s.select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, archived_at: null });
+  const incoming = statusOnly ? [] : incomingRows.map((j) => printRequestView(j, w, templates));
+  const attention = failures.length + needing + incomingRows.length;
   const headline = w.devices.length === 0
     ? "Pair a computer to get started."
     : attention > 0
@@ -487,7 +487,7 @@ export async function getOverview(ctx: BridgeContext): Promise<OverviewView> {
 }
 
 export async function listDevices(ctx: BridgeContext) {
-  const w = await loadWorld(ctx.businessId);
+  const w = await loadWorld(ctx.businessId, true);
   return { devices: w.devices.map((d) => deviceView(d, w)), locations: w.locations };
 }
 

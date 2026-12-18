@@ -1,0 +1,31 @@
+{
+  "schema": "threadflo.external-intelligence.run/v1",
+  "evidence_class": "synthetic_demo",
+  "run": { "id": "demo-fade-2026-12-10", "collected_at": "2026-12-10", "method": "synthetic fixture shaped like Monid free search", "researcher": "fixture", "notes": "Synthetic. Looks like four complaints; it is one voice." },
+  "catalogue_baseline": [
+    { "product": "Classic cotton cap", "url": "https://example.com/synthetic/shop/classic-cotton-cap", "checked_at": "2026-12-10", "verified": true,
+      "answers": { "colour_fastness": "not_stated", "material": "answered" } }
+  ],
+  "retrievals": [
+    { "source": "youtube", "query": "cap fit", "status": "ok", "hits_returned": 10, "hits_reviewed": 5, "comments_available": 40, "comments_reviewed": 10, "calls": 2, "minutes": 11, "missing_fields": ["published_at"] },
+    { "source": "tiktok", "query": "cap fit", "status": "ok", "hits_returned": 10, "hits_reviewed": 5, "comments_available": 18, "comments_reviewed": 10, "calls": 2, "minutes": 8, "missing_fields": [] },
+    { "source": "reddit", "query": "baseball caps", "status": "ok", "hits_returned": 5, "hits_reviewed": 5, "comments_available": 6, "comments_reviewed": 6, "calls": 2, "minutes": 7, "missing_fields": ["body", "published_at"] }
+  ],
+  "evidence": [
+    { "id": "yt-fade-c1", "source": "youtube", "query": "cap fit", "rank": 2, "url": "https://example.com/synthetic/youtube/summer-caps#c1", "author": "neha_r", "published_at": "2026-09-30",
+      "evidence_type": "buyer_observation", "theme": "colour_fastness", "stance": "supports", "relevance": "relevant",
+      "paraphrase": "Black cap faded to grey after two washes.",
+      "excerpt": "My black cap went grey after two washes, so disappointing." },
+    { "id": "tt-fade-repost", "source": "tiktok", "query": "cap fit", "rank": 4, "url": "https://example.com/synthetic/tiktok/trendcaps/8101", "author": "trendcaps", "published_at": "2026-10-05",
+      "evidence_type": "buyer_observation", "theme": "colour_fastness", "stance": "supports", "relevance": "relevant",
+      "paraphrase": "Reposts the same fading complaint.",
+      "excerpt": "My black cap went grey after two washes, so disappointing!!" },
+    { "id": "rd-fade-quote", "source": "reddit", "query": "baseball caps", "rank": 1, "url": "https://example.com/synthetic/reddit/r/malefashionadvice/fade01", "original_url": "https://example.com/synthetic/youtube/summer-caps#c1", "author": "threadwatcher",
+      "evidence_type": "buyer_observation", "theme": "colour_fastness", "stance": "supports", "relevance": "relevant",
+      "paraphrase": "Links the same YouTube comment about a faded cap." },
+    { "id": "yt-fade-c7", "source": "youtube", "query": "cap fit", "rank": 3, "url": "https://example.com/synthetic/youtube/cap-care#c7", "author": "neha_r", "published_at": "2026-10-12",
+      "evidence_type": "buyer_observation", "theme": "colour_fastness", "stance": "supports", "relevance": "relevant",
+      "paraphrase": "Same author repeats the fading complaint under another video.",
+      "excerpt": "Again, black caps fade so fast here." }
+  ]
+}

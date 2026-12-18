@@ -1,4 +1,5 @@
 "use client";
+import { sameLabel } from "@/lib/scanner/identity";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Photo, SearchInput } from "../ui";
@@ -136,7 +137,7 @@ export function ReceiptEditor({
       {pieceMode && scan ? <Button onClick={()=>scan(async value=>{
         const matches = outputs.filter(o=>{
           const input=job.inputs.find(m=>m.id===o.id),stock=data.stocks.find(s=>s.id===input?.stockId);
-          return stock?.barcode===value || stock?.sku===value || stock?.id===value;
+          return [stock?.barcode,stock?.sku,stock?.id].some(label=>sameLabel(label,value));
         });
         if(matches.length!==1) return false;
         update(matches[0].id,{quantity:"1"});

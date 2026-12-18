@@ -47,6 +47,14 @@ export function AdminPage({ kind, id }: { kind: string; id?: string }) {
         <Alert title="This area is hidden for your role" tone="watch" />
       </Screen>
     );
+  if (kind === "import-export")
+    return (
+      <ListImport key={s.activeUserId + ":" + s.activeEntityId} entity={s.activeEntityId} actor={s.activeUserId}
+        canImport={{ items: access.functionAccess.includes("item_master_create"),
+          supplier: access.functionAccess.includes("manage_people"), customer: access.functionAccess.includes("manage_people") }}>
+        <ImportExport entity={s.activeEntityId} />
+      </ListImport>
+    );
   if (kind === "users")
     return id ? (
       <UserMasterDetail key={id} id={id} />
@@ -136,102 +144,47 @@ export function AdminPage({ kind, id }: { kind: string; id?: string }) {
             />
           </div>
         </>
-      ) : kind === "import-export" ? (
-        <ImportExport />
       ) : (
         <Empty title="Area not available" />
       )}
     </Screen>
   );
 }
-function ImportExport() {
-  const s = useOSStore();
+function ImportExport({ entity }: { entity: string }) {
   const [message, setMessage] = useState("");
-  const download = (name: string, data: unknown) => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: "application/json",
-      }),
-      url = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-  const csv = () => {
-    const rows = [
-      ["Code", "Name", "Category", "Fabric", "Colour", "HSN", "Stock"],
-      ...s.itemMasters.map((i) => [
-        i.business_item_code,
-        i.item_name,
-        i.category,
-        i.fabric,
-        i.colour,
-        i.hsn_sac,
-        i.current_stock_quantity,
-      ]),
-    ];
-    const quote = (v: unknown) =>
-      `"${String(v ?? "")
-        .replace(/^[=+@-]/, "'$&")
-        .replaceAll('"', '""')}"`;
-    const blob = new Blob(
-        ["\uFEFF" + rows.map((r) => r.map(quote).join(",")).join("\r\n")],
-        { type: "text/csv;charset=utf-8" },
-      ),
-      url = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = url;
-    a.download = "threadflo-products.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const [loading, setLoading] = useState(false);
+  async function downloadProducts() {
+    setMessage("");
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ entity });
+      const response = await fetch("/api/workspace/product-export?" + params, { cache: "no-store" });
+      if (!response.ok) throw new Error((await response.json()).error || "Could not export the catalogue.");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "threadflo-products.csv";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setMessage((error as Error).message || "Could not export the catalogue.");
+    } finally {
+      setLoading(false);
+    }
+  }
   return (
-    <>
-      {message ? <Alert title={message} /> : null}
-      <div className="tf-stack">
-        <div className="tf-eyebrow">Import</div>
-        <ListImport />
+    <section className="tf-stack">
+      <h2 className="tf-eyebrow">Export</h2>
+      <Button disabled={!entity} loading={loading} onClick={downloadProducts}>
+        {loading ? "Preparing catalogue…" : "Products to CSV"}
+      </Button>
+      <p className="tf-cap">Active catalogue records in authorised branches. Stock quantities and transactions are excluded.</p>
+      <div className="tf-list">
+        <Row title="Transactions" meta="Unavailable" />
+        <Row title="Business snapshot" meta="Unavailable" />
       </div>
-      <div className="tf-stack">
-        <div className="tf-eyebrow">Export</div>
-        <div className="tf-list">
-          <Row title="Products to CSV" onClick={csv} />
-          <Row
-            title="Transactions"
-            onClick={() =>
-              download("threadflo-transactions.json", {
-                purchases: s.purchases,
-                purchaseLines: s.purchaseLines,
-                sales: s.saleEntries,
-                saleLines: s.saleLines,
-                movements: s.movements,
-              })
-            }
-          />
-          <Row
-            title="Business snapshot"
-            onClick={() => {
-              download("threadflo-snapshot.json", {
-                business: s.businessGroup,
-                products: s.products,
-                itemMasters: s.itemMasters,
-                parties: s.parties,
-                purchases: s.purchases,
-                purchaseLines: s.purchaseLines,
-                sales: s.saleEntries,
-                saleLines: s.saleLines,
-                inventory: s.inventoryUnits,
-                locations: s.locations,
-                jobIssues: s.jobIssueSlips,
-                jobReceipts: s.jobReceiveRecords,
-              });
-              setMessage("Snapshot downloaded");
-            }}
-          />
-        </div>
-      </div>
-    </>
+      {message ? <Alert title={message} tone="urgent" /> : null}
+    </section>
   );
 }
 export function IntegrationDetail({ kind }: { kind: string }) {

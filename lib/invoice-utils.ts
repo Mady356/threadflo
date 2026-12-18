@@ -3,7 +3,9 @@
 export function toOcrNumber(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string") {
-    const parsed = Number(value.replace(/,/g, "").replace(/[^\d.-]/g, ""));
+    const numeric = value.replace(/[^\d.-]/g, "");
+    if (!/\d/.test(numeric)) return null;
+    const parsed = Number(numeric);
     return Number.isFinite(parsed) ? parsed : null;
   }
   return null;

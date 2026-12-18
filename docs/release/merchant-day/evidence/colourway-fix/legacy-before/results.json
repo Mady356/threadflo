@@ -1,0 +1,323 @@
+{
+  "started": "2026-12-11T10:05:04.379Z",
+  "base": "http://127.0.0.1:3271",
+  "expected": {
+    "onHand": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "onHandTotal": 14,
+    "soldUnits": 3,
+    "returnedUnits": 1,
+    "netUnits": 2,
+    "saleValue": 1497,
+    "returnValue": 499,
+    "purchaseValue": 3360,
+    "exportRows": 3
+  },
+  "steps": [
+    {
+      "name": "register a new cap business and verify email",
+      "via": "ui",
+      "ok": true,
+      "ms": 10475
+    },
+    {
+      "name": "start with no connected apps",
+      "via": "database",
+      "ok": true,
+      "ms": 39,
+      "detail": {
+        "accounting_connections": 0,
+        "bridge_connections": 0,
+        "erp_connections": 0,
+        "meta_ads_connections": 0,
+        "comms_connections": 0
+      }
+    },
+    {
+      "name": "import the supplier",
+      "via": "ui",
+      "ok": true,
+      "ms": 10414,
+      "detail": [
+        "2. Synthetic Headwear Mill",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "a one-file catalogue with design and colourways needs two passes",
+      "via": "ui",
+      "ok": true,
+      "ms": 2466,
+      "detail": {
+        "review": [
+          "2. Trail Cap",
+          "Ready to import",
+          "3. Trail Cap Olive",
+          "Needs correction",
+          "Parent code must identify one active design in this branch.",
+          "4. Trail Cap Rust",
+          "Needs correction",
+          "Parent code must identify one active design in this branch."
+        ],
+        "pickerAfterLeaving": true
+      }
+    },
+    {
+      "name": "import the cap design linked to the supplier article",
+      "via": "ui",
+      "ok": true,
+      "ms": 2465,
+      "detail": [
+        "2. Trail Cap",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "import the two colourways",
+      "via": "ui",
+      "ok": true,
+      "ms": 3046,
+      "detail": [
+        "2. Trail Cap Olive",
+        "Ready to import",
+        "3. Trail Cap Rust",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "catalogue holds one design and two colourway variants",
+      "via": "database",
+      "ok": true,
+      "ms": 6,
+      "detail": {
+        "design": "da03afce-10a4-4f51-9d69-357204c40c13",
+        "Olive": "fdf6c23c-642d-4aaf-a75b-86f246ecde4e",
+        "Rust": "cedcbab4-a360-4a93-9e07-94b7c4316930"
+      }
+    },
+    {
+      "name": "save business GST registration",
+      "via": "form-endpoint",
+      "ok": true,
+      "ms": 969
+    },
+    {
+      "name": "approve the cap tax review for each catalogue record",
+      "via": "form-endpoint",
+      "ok": true,
+      "ms": 1921
+    },
+    {
+      "name": "receive 10 Olive and 6 Rust caps on one purchase",
+      "via": "ui",
+      "ok": true,
+      "ms": 17331,
+      "detail": {
+        "failures": [
+          "404 /api/sales/visits {\"error\":\"Visit not found in an authorised location\"}",
+          "404 /api/sales/visits {\"error\":\"Visit not found in an authorised location\"}"
+        ]
+      }
+    },
+    {
+      "name": "stock lands on the design as piece-tracked units, not on the colourway variants",
+      "via": "database",
+      "ok": true,
+      "ms": 17,
+      "detail": {
+        "designUnits": 16,
+        "oliveVariantUnits": 0,
+        "rustVariantUnits": 0,
+        "unitRows": 16,
+        "quantityPerRow": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "sell three Olive caps at ₹499 for cash",
+      "via": "ui",
+      "ok": true,
+      "ms": 13361,
+      "detail": [
+        "Trail Cap",
+        "Olive · 3 × ₹499",
+        "₹1,497",
+        "Invoice total",
+        "₹1,497",
+        "Received · Cash",
+        "₹1,497",
+        "Outstanding",
+        "₹0",
+        "GST included in item price. Issued invoice and receipt remain linked.",
+        "Share invoice",
+        "Done"
+      ]
+    },
+    {
+      "name": "return one Olive cap as saleable with a cash refund",
+      "via": "ui",
+      "ok": true,
+      "ms": 6225
+    },
+    {
+      "name": "sign out from More",
+      "via": "ui",
+      "ok": true,
+      "ms": 15305
+    },
+    {
+      "name": "sign back in on a fresh browser",
+      "via": "ui",
+      "ok": true,
+      "ms": 1885
+    },
+    {
+      "name": "database ground truth matches the hand calculation",
+      "via": "database",
+      "ok": true,
+      "ms": 10,
+      "detail": {
+        "onHand": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "statuses": {
+          "in_stock": 14,
+          "archived": 4,
+          "sold": 2
+        }
+      }
+    },
+    {
+      "name": "Sales product sheet shows 8 Olive and 6 Rust available",
+      "via": "ui",
+      "ok": true,
+      "ms": 2602,
+      "detail": {
+        "designSheet": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "colourwayCards": {
+          "Olive": "Out of stock",
+          "Rust": "Out of stock"
+        }
+      }
+    },
+    {
+      "name": "read the Sales invoice list after the return",
+      "via": "ui",
+      "ok": true,
+      "ms": 8312,
+      "detail": [
+        "TF/2627/0000001 · Walk-in",
+        "₹1,497"
+      ]
+    },
+    {
+      "name": "read inventory Stock & movements by colourway",
+      "via": "ui",
+      "ok": true,
+      "ms": 9037,
+      "detail": {
+        "Olive": 0,
+        "Rust": 0
+      }
+    },
+    {
+      "name": "exported catalogue lists the design and colourways, without quantities",
+      "via": "ui",
+      "ok": true,
+      "ms": 9319,
+      "detail": {
+        "header": "\"Product ID\",\"Design ID\",\"Identity\",\"Branch ID\",\"Branch\",\"Name\",\"Category\",\"Status\",\"Product type\",\"Code\",\"Retained aliases (JSON)\",\"Supplier article code\",\"Catalogue barcode\",\"Fabric\",\"Colour\",\"Size\",\"Occasion\",\"HSN reference\",\"Unit\",\"Default retail (INR, GST included)\",\"Default wholesale (INR)\",\"Default cost (INR)\",\"Linked legacy master ID\"",
+        "rows": 3,
+        "quantityColumn": false
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "summary": "Purchase receives colours as pieces on the design. The imported colourway variants keep zero stock and show Out of stock in Sales",
+      "detail": {
+        "designUnits": 16,
+        "oliveVariantUnits": 0,
+        "rustVariantUnits": 0,
+        "unitRows": 16,
+        "quantityPerRow": [
+          1
+        ]
+      },
+      "expected": "Either Purchase receives against the imported variants, or the import does not create separately sellable colourway records."
+    },
+    {
+      "id": "F2",
+      "summary": "The imported ₹499 price is not used for received pieces of the design; Sales asks for an invoice price on every sale",
+      "screen": "Sales → product sheet",
+      "text": "Price pending. Add it to the retained cart, then select its exact stock and set an invoice price before issuing."
+    },
+    {
+      "id": "F4",
+      "summary": "The Sales invoice list still shows 3 pcs · Settled · ₹1,497 after the return; the ₹499 return is visible only inside the invoice",
+      "shown": [
+        "TF/2627/0000001 · Walk-in",
+        "₹1,497"
+      ]
+    },
+    {
+      "id": "F1b",
+      "summary": "Item details → Stock & movements shows each colourway at its variant record's stock, not the received pieces",
+      "shown": {
+        "Olive": 0,
+        "Rust": 0
+      },
+      "expected": {
+        "Olive": 8,
+        "Rust": 6
+      }
+    },
+    {
+      "id": "F3",
+      "summary": "The catalogue export has no quantity column, so exported stock cannot be compared with Sales or inventory",
+      "header": "\"Product ID\",\"Design ID\",\"Identity\",\"Branch ID\",\"Branch\",\"Name\",\"Category\",\"Status\",\"Product type\",\"Code\",\"Retained aliases (JSON)\",\"Supplier article code\",\"Catalogue barcode\",\"Fabric\",\"Colour\",\"Size\",\"Occasion\",\"HSN reference\",\"Unit\",\"Default retail (INR, GST included)\",\"Default wholesale (INR)\",\"Default cost (INR)\",\"Linked legacy master ID\"",
+      "note": "Documented contract: stock, pieces and transactions are outside the export."
+    }
+  ],
+  "surfaces": {
+    "expected": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "database": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "salesDesignSheet": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "salesColourwayCards": {
+      "Olive": "Out of stock",
+      "Rust": "Out of stock"
+    },
+    "salesHistory": [
+      "TF/2627/0000001 · Walk-in",
+      "₹1,497"
+    ],
+    "inventoryByVariant": {
+      "Olive": 0,
+      "Rust": 0
+    },
+    "export": {
+      "header": "\"Product ID\",\"Design ID\",\"Identity\",\"Branch ID\",\"Branch\",\"Name\",\"Category\",\"Status\",\"Product type\",\"Code\",\"Retained aliases (JSON)\",\"Supplier article code\",\"Catalogue barcode\",\"Fabric\",\"Colour\",\"Size\",\"Occasion\",\"HSN reference\",\"Unit\",\"Default retail (INR, GST included)\",\"Default wholesale (INR)\",\"Default cost (INR)\",\"Linked legacy master ID\"",
+      "rows": 3,
+      "quantityColumn": false
+    }
+  },
+  "pageErrors": [],
+  "finished": "2026-12-11T10:06:59.776Z"
+}

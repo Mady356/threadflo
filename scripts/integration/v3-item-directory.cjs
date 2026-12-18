@@ -138,9 +138,9 @@ async function main() {
     "Supply the isolated status and screenshot directory",
   );
   await fs.mkdir(output, { recursive: true });
-  const { auth, branch, browser, context } = await openLocalOwner(configFile, "Catalogue");
+  const { auth, branch, browser, context, signIn } = await openLocalOwner(configFile, "Catalogue");
   const config = JSON.parse(await fs.readFile(configFile));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const db = new Client({connectionString: config.DB_URL});
   try {
     await db.connect();
@@ -441,10 +441,22 @@ async function main() {
     }
     if (process.argv[4] === "edit") { await editItems(); assert.deepEqual(errors, []); return; }
     if (process.argv[4] === "scan") {
-      await require("./v3-sales-piece-scanner.cjs").verify({
-        base, page, capture, db, context, purchaseId, branch, location,
-      });
-      assert.deepEqual(errors, []);
+      try {
+        await require("./v3-sales-piece-scanner.cjs").verify({
+          base, page, capture, db, context, purchaseId, branch, location, output, signIn, actor,
+        });
+        assert.deepEqual(errors, []);
+      } catch (error) {
+        // Only the disposable synthetic screen is stored. Cookies and request headers are excluded.
+        await page.screenshot({path:path.join(output,"last-connected-screen.png")}).catch(() => {});
+        await fs.writeFile(path.join(output,"connected-failure.txt"), [
+          new URL(page.url()).pathname,
+          error.message.split("Call log:")[0],
+          ...(error.stack?.match(/^    at .*scripts\/integration\/.*$/gm) ?? []),
+          await page.locator("body").innerText().catch(() => ""),
+        ].join("\n").slice(0,6000));
+        throw error;
+      }
       return;
     }
     async function directory(node, title, count) {
@@ -614,5 +626,6 @@ async function main() {
 }
 main().catch((err) => {
   console.error(err.message.split("Call log:")[0]);
+  for (const frame of err.stack?.match(/^    at .*scripts\/integration\/.*$/gm) ?? []) console.error(frame);
   process.exitCode = 1;
 });

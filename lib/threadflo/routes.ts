@@ -1,5 +1,6 @@
 /** One URL policy shared by middleware, sign-in, and client navigation. */
 export const LEGACY_ROUTES: Record<string, string> = {
+  "/accounting": "/more/integrations",
   "/owner": "/", "/my-work": "/", "/legacy": "/", "/os": "/", "/flow": "/",
   "/owner/sales": "/sales", "/owner/production": "/production", "/owner/more": "/more",
   "/owner/inventory": "/more/products", "/owner/inventory/items": "/more/products",
@@ -26,12 +27,12 @@ export const LEGACY_ROUTES: Record<string, string> = {
   "/transfer": "/more/products/stock-move", "/production/godown-transfer": "/more/products/stock-move", "/work": "/production",
   "/sell": "/sales/record-sale", "/catalogue": "/sales/record-sale",
   "/retail": "/sales/record-sale", "/sales/catalogue": "/sales/record-sale",
-  "/scan": "/search", "/discover": "/search", "/add": "/purchase",
+  "/discover": "/search", "/add": "/purchase",
   "/customer/login": "/login",
 };
 
 const UNAVAILABLE_ROUTES = new Set([
-  "/accounting", "/finance", "/gst", "/payments", "/rates", "/messages",
+  "/finance", "/gst", "/payments", "/rates", "/messages",
   "/alterations", "/approvals", "/boards", "/orders", "/requests", "/vocabulary",
   "/onboarding", "/settings/phase-readiness", "/customer/me",
   "/inventory/wip", "/inventory/movements", "/production/wip", "/production/timeline",

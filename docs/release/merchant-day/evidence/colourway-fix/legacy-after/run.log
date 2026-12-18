@@ -1,0 +1,7 @@
+PASS sign in on a fresh browser [ui]
+PASS legacy pieces now belong to their colourways; nothing left on the design [database]
+PASS after the fix, the legacy colourways read 8 Olive, 6 Rust, 14 total everywhere [ui]
+PASS return a second Olive cap that was sold before the fix [ui]
+PASS receive 4 more Rust caps on a new purchase after the fix [ui]
+PASS the returned legacy piece and the new receipt land on their colourways once [database]
+PASS every surface shows 9 Olive, 10 Rust, 19 total with no double count [ui]

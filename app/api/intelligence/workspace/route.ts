@@ -80,7 +80,11 @@ async function handleGET(request: Request) {
     }
     if (view === "capabilities") {
       const { CAPABILITIES } = await import("@/lib/intelligence/capabilities");
-      return json({ capabilities: CAPABILITIES.map(({ id, title, mode, enabled, domains, effects, blocker }) => ({ id, title, mode, enabled, domains, effects, blocker })) });
+      const { creativeLocalEnabled } = await import("@/lib/server/intelligence-creative");
+      const { AGENT_ROLES } = await import("@/lib/intelligence/agent-roles");
+      return json({ agents: AGENT_ROLES, capabilities: CAPABILITIES.map(capability =>
+        capability.id === "creative.compose" && creativeLocalEnabled() && adminRole(actor.role)
+          ? { ...capability, enabled: true, blocker: undefined } : capability) });
     }
     if (view === "snapshot") {
       const offset = Number(q.get("offset") || 0);
@@ -386,8 +390,12 @@ async function handlePOST(request: Request) {
       const chat = await thread(actor, uuid(body.id));
       if (chat.archived) throw new AuthError("Unarchive this chat first", 409);
       if(body.recordId && body.kind && body.kind !== "purchase") {
-        const attachment=await intelligenceRecord(actor,chat.entity_id,body.kind,uuid(body.recordId));
-        checked(await db().from("intelligence_threads").update({record_id:null,domain:"business",context:{...chat.context,attachment,recordLabel:null}}).eq("id",chat.id));
+        const attachment = await intelligenceRecord(actor,chat.entity_id,body.kind,uuid(body.recordId));
+        if (attachment.kind === "product" && body.profileId) {
+          const { assertProductContext } = await import("@/lib/server/intelligence-product");
+          await assertProductContext(actor, chat.entity_id, attachment.id, uuid(body.profileId));
+        }
+        checked(await db().from("intelligence_threads").update({record_id:null,domain:"business",context:{...chat.context,attachment:{...attachment,...(attachment.kind === "product" && body.profileId ? {profileId: body.profileId} : {})},recordLabel:null}}).eq("id",chat.id));
         return json(await chatDetails(actor,chat.id));
       }
       const record = body.recordId
@@ -452,6 +460,7 @@ async function handlePOST(request: Request) {
           question: body.question,
           snapshotId: body.snapshotId,
           productId: body.productId,
+          profileId: body.profileId,
           refine: body.refine,
         }),
       );

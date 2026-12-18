@@ -518,7 +518,9 @@ export function PurchaseItemChooser({
         delete value.h.retail_matching_key;
       } else {
         const line = source.purchaseLine(selectedProduct);
-        value.lines.push({ ...line, purchaseNewItem: false, selectedProductId: selectedProduct.id });
+        // Exact matching identifies a saved design by the supplier's article, so carry it with the selection.
+        const supplierCode = String(line.supplierCode || selectedProduct.supplier_item_code || "");
+        value.lines.push({ ...line, supplierCode, purchaseNewItem: false, selectedProductId: selectedProduct.id });
       }
       value.h.physical_receipt_confirmed = false;
     });

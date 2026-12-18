@@ -1,3 +1,4 @@
+import type { FounderActivity } from "@/lib/living-map/founder-activity";
 import type { Component, ComponentOrigin, ComponentRegistry } from "@/lib/living-map/component-workspace";
 import type { ComponentGoal, ComponentWork } from "@/lib/living-map/component-workspace-server";
 
@@ -5,6 +6,8 @@ import type { ApprovedAssessment, ItemGoal } from "@/lib/living-map/scoped-sessi
 
 export type MapSnapshot = {
   registry: ComponentRegistry;
+  activity?: FounderActivity;
+  checkedAt?: string;
   notesAllowed: boolean;
   designFixture?: boolean;
   assessments: Record<string, ApprovedAssessment>;
@@ -13,7 +16,7 @@ export type MapSnapshot = {
   work: ComponentWork;
   origins: (ComponentOrigin & { executable: boolean })[];
 };
-export type Area = "map" | "improvements" | "history" | "connections" | "relationships";
+export type Area = "map" | "improvements" | "history" | "connections" | "relationships" | "designs" | "audit";
 const areaNames: Record<string, string> = {
   "module:masters": "Masters", "module:vision": "Vision", "module:bridge": "Bridge", "module:accounting": "Accounting",
 };
@@ -24,7 +27,7 @@ export const verificationLabel: Record<string, string> = {
   insufficient: "Insufficient evidence", unverified: "Unverified",
 };
 export const implementationLabel = (component: Component) =>
-  component.status === "implemented" ? "Implemented" : component.status === "partial" ? "Partially implemented" : "Implemented · disabled";
+  component.status === "proposed" ? "Proposed" : component.status === "implemented" ? "Implemented" : component.status === "partial" ? "Partially implemented" : "Implemented · disabled";
 
 const active = new Set(["queued", "planning", "awaiting_approval", "executing", "verifying", "human_review"]);
 export const activeGoal = (goal: ComponentGoal) => active.has(goal.status);

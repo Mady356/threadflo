@@ -1,0 +1,229 @@
+{
+  "schema": "threadflo.external-intelligence.run/v1",
+  "evidence_class": "synthetic_demo",
+  "run": {
+    "id": "demo-fit-2026-12-10",
+    "collected_at": "2026-12-10",
+    "method": "synthetic fixture shaped like Monid free search",
+    "researcher": "fixture",
+    "notes": "Synthetic. Two seed queries per platform, first five hits reviewed. Includes one undated Reddit post that is shown but not counted."
+  },
+  "catalogue_baseline": [
+    {
+      "product": "Classic cotton cap",
+      "url": "https://example.com/synthetic/shop/classic-cotton-cap",
+      "checked_at": "2026-12-10",
+      "verified": true,
+      "answers": {
+        "fit": "not_stated",
+        "material": "answered",
+        "colour_fastness": "partial"
+      },
+      "note": "Page lists fabric and colours. No head circumference, size range or strap range."
+    },
+    {
+      "product": "Washed denim cap",
+      "url": "https://example.com/synthetic/shop/washed-denim-cap",
+      "checked_at": "2026-12-10",
+      "verified": true,
+      "answers": {
+        "fit": "not_stated",
+        "material": "answered"
+      }
+    }
+  ],
+  "retrievals": [
+    {
+      "source": "youtube",
+      "query": "baseball caps India",
+      "status": "ok",
+      "hits_returned": 10,
+      "hits_reviewed": 5,
+      "comments_available": 48,
+      "comments_reviewed": 20,
+      "calls": 3,
+      "minutes": 18,
+      "missing_fields": [
+        "published_at",
+        "likes"
+      ]
+    },
+    {
+      "source": "youtube",
+      "query": "cap fit",
+      "status": "ok",
+      "hits_returned": 10,
+      "hits_reviewed": 5,
+      "comments_available": 30,
+      "comments_reviewed": 10,
+      "calls": 2,
+      "minutes": 10,
+      "missing_fields": [
+        "published_at"
+      ]
+    },
+    {
+      "source": "reddit",
+      "query": "baseball caps",
+      "status": "ok",
+      "hits_returned": 5,
+      "hits_reviewed": 5,
+      "comments_available": 12,
+      "comments_reviewed": 10,
+      "calls": 2,
+      "minutes": 12,
+      "missing_fields": [
+        "body",
+        "published_at",
+        "score",
+        "comment_count"
+      ]
+    },
+    {
+      "source": "reddit",
+      "query": "baseball caps India",
+      "status": "empty",
+      "hits_returned": 0,
+      "hits_reviewed": 0,
+      "calls": 1,
+      "minutes": 1,
+      "missing_fields": [],
+      "note": "Provider returned HTTP 404 = no matching posts."
+    },
+    {
+      "source": "tiktok",
+      "query": "baseball caps India",
+      "status": "ok",
+      "hits_returned": 10,
+      "hits_reviewed": 5,
+      "comments_available": 25,
+      "comments_reviewed": 10,
+      "calls": 2,
+      "minutes": 9,
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "id": "yt-guide-c4",
+      "source": "youtube",
+      "query": "baseball caps India",
+      "rank": 1,
+      "url": "https://example.com/synthetic/youtube/cap-buying-guide-india#c4",
+      "author": "rahul_k",
+      "published_at": "2026-11-02",
+      "evidence_type": "buyer_question",
+      "theme": "fit",
+      "stance": "supports",
+      "relevance": "relevant",
+      "paraphrase": "Asks whether a cap will fit a 60 cm head because online listings never state the size.",
+      "excerpt": "Will these fit a 60cm head? None of the sites list a size, I keep returning caps.",
+      "geography": "Mentions ordering from Indian shopping sites"
+    },
+    {
+      "id": "tt-repost-1",
+      "source": "tiktok",
+      "query": "baseball caps India",
+      "rank": 3,
+      "url": "https://example.com/synthetic/tiktok/capdeals/7001",
+      "author": "capdeals_daily",
+      "published_at": "2026-11-09",
+      "evidence_type": "buyer_question",
+      "theme": "fit",
+      "stance": "supports",
+      "relevance": "relevant",
+      "paraphrase": "Reposts the same 60 cm head question word for word.",
+      "excerpt": "Will these fit a 60cm head? None of the sites list a size, I keep returning caps."
+    },
+    {
+      "id": "rd-tight-1",
+      "source": "reddit",
+      "query": "baseball caps",
+      "rank": 2,
+      "url": "https://example.com/synthetic/reddit/r/IndianFashionAddicts/abc123",
+      "author": "mumbai_runner",
+      "published_at": null,
+      "evidence_type": "buyer_observation",
+      "theme": "fit",
+      "stance": "supports",
+      "relevance": "relevant",
+      "paraphrase": "Bought two caps online; both were too tight and neither listing gave a circumference.",
+      "excerpt": "Both caps I ordered were tight and neither listing had a circumference.",
+      "geography": "Posted in an India-focused subreddit"
+    },
+    {
+      "id": "yt-fit-c12",
+      "source": "youtube",
+      "query": "cap fit",
+      "rank": 2,
+      "url": "https://example.com/synthetic/youtube/cap-sizes-explained#c12",
+      "author": "ankit_d",
+      "published_at": "2026-11-14",
+      "evidence_type": "buyer_observation",
+      "theme": "fit",
+      "stance": "supports",
+      "relevance": "relevant",
+      "paraphrase": "Returned a cap bought online because it was too small; the listing had no size or strap range.",
+      "excerpt": "Had to send my cap back, too small, and the page never said what head size it fits.",
+      "geography": "Mentions an Indian courier return"
+    },
+    {
+      "id": "yt-fit-creator",
+      "source": "youtube",
+      "query": "cap fit",
+      "rank": 1,
+      "url": "https://example.com/synthetic/youtube/how-a-cap-should-fit",
+      "author": "hatguide_studio",
+      "published_at": "2026-10-15",
+      "evidence_type": "creator_claim",
+      "theme": "fit",
+      "stance": "supports",
+      "relevance": "relevant",
+      "paraphrase": "Creator advises measuring head circumference and checking the strap range before buying."
+    },
+    {
+      "id": "yt-fit-c9",
+      "source": "youtube",
+      "query": "cap fit",
+      "rank": 1,
+      "url": "https://example.com/synthetic/youtube/how-a-cap-should-fit#c9",
+      "author": "priya_s",
+      "published_at": "2026-10-20",
+      "evidence_type": "buyer_observation",
+      "theme": "fit",
+      "stance": "contradicts",
+      "relevance": "relevant",
+      "paraphrase": "Says fit is rarely a problem because the strap adjusts.",
+      "excerpt": "Never had a fit issue, the strap at the back sorts it out."
+    },
+    {
+      "id": "tt-cleveland",
+      "source": "tiktok",
+      "query": "baseball caps India",
+      "rank": 1,
+      "url": "https://example.com/synthetic/tiktok/mlbcollector/9001",
+      "author": "mlb_collector",
+      "published_at": "2026-11-20",
+      "evidence_type": "other",
+      "theme": null,
+      "stance": "neutral",
+      "relevance": "false_positive",
+      "relevance_note": "Cleveland Indians MLB cap. Matched the word Indians, not India.",
+      "paraphrase": "Shows a vintage Cleveland Indians cap."
+    },
+    {
+      "id": "tt-seller-1",
+      "source": "tiktok",
+      "query": "baseball caps India",
+      "rank": 2,
+      "url": "https://example.com/synthetic/tiktok/capstore/7002",
+      "author": "capstore_official",
+      "published_at": "2026-11-18",
+      "evidence_type": "seller_promotion",
+      "theme": "fit",
+      "stance": "supports",
+      "relevance": "relevant",
+      "paraphrase": "A seller promotes a one-size-fits-all cap."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+PASS: purchase-specific retained OCR freight prepares 42,300 → 43,150 without applying; extraction basis/page retained, no model-invented evidence. This fixture validates stored extraction metadata, not a hosted document read.
+PASS: clerk cannot apply; eligible owner receives proposal only, never the private conversation; foreign business-group scope rejected.
+PASS: private message-body search; aggregation beyond 1,000 rows; returned/cancelled gross-value semantics; missing source amount fails closed; provider unavailable with reports still usable; audit survives deletion.
+PASS: real PostgreSQL migrations twice; 412-invoice summary + 128-invoice Type comparison; source pagination; immutable private snapshots; permission revocation; monetary preview/tax; concurrent exact approval and single audit; changed-payload replay rejection; stale/expiry/archive; read-only polling; question-first persisted candidates + idempotent request.
+Local deterministic planner only. Hosted storage, RLS gateway and paid model execution remain unverified.

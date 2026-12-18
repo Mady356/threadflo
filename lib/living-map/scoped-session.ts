@@ -67,7 +67,7 @@ export type SessionContext = {
   constraints: string[]; verification: string[];
 };
 export type ScopedSession = {
-  id: string; version: number; creator: string; participants: string[]; created: string; updated: string;
+  id: string; version: number; creator: string; participants: string[]; assignee?: string; created: string; updated: string;
   title: string; objective: string; components: string[]; writable: string[];
   completionCriteria?: string[];
   status: "active" | "paused" | "archived"; decisions: DecisionRef[]; findings: string[];
@@ -81,8 +81,11 @@ export type SessionGoal = { id: string; title: string; status: string; candidate
   executionScope?: { pathCeiling: string[]; checks: string[]; planApproved: boolean };
 };
 export type SessionView = {
+  eligibleAgents?: string[];
   session: ScopedSession; read: string[]; write: string[]; founder: boolean;
-  components: { id: string; name: string; summary: string; goal?: string; goalRevision?: string }[];
+  components: { id: string; name: string; summary: string; goal?: string; goalRevision?: string;
+    references?: { nextCheck: string; designs: { title: string; href: string }[]; pullRequests: { title: string; href: string }[] };
+  }[];
   findings: { id: string; title: string }[];
   notes: ComponentNote[]; decisions: Decision[]; goals: SessionGoal[];
   activity: SessionActivity[];

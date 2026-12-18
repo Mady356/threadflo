@@ -1,0 +1,41 @@
+PASS text-native garment and cap invoices (different layouts): GSTINs, invoice no/date, article codes, SKUs, qty/units, rates, discounts, freight, tax, totals in layout order
+PASS multipage digital invoice: both pages native, continued table kept on page 2
+PASS scanned, mixed text+image, image-with-stamp and garbled text layers are classified for the existing visual path
+[invoice-worker] { run: 'run-1', pdf_text: 'all_pages_native' }
+[invoice-worker] { run: 'run-2', pdf_text: 'all_pages_native' }
+[invoice-worker] { run: 'run-3', pdf_text: 'no_text_layer' }
+[invoice-worker] { run: 'run-3', pdf_text: 'mixed_pages' }
+PASS worker sends the text layer for digital PDFs, the untouched original for scanned/mixed, and refuses encrypted, corrupt and fake PDFs with the existing message
+[invoice-worker] { run: 'r', pdf_text: 'no_text_layer' }
+PASS text path uses the same structured contract and provider without sending the PDF; scanned PDF and multipage photos unchanged
+PASS worker records extraction_source (pdf_text / pdf_visual / images) and still produces the existing purchase_invoice_v1 review fields
+PASS inconsistent printed total blocks posting for review; an unreadable charge amount stays null and blocks posting
+PASS compact purchase review preserves explicit zero/false, missing values and a goods row with freight in its name
+PASS staging-only credential and standard tier, no fallback to shared key and no live Ask activation
+PASS Purchase upload accepts one PDF (or ordered photos), rejects mixing and other formats
+PASS invoice-only bounded dispatch, exact job targeting, live-lease avoidance, expiry recovery, tenant/user guards, terminal-state safety, POST scheduling and read-only GET.
+PASS CSV cells neutralise formulas and quote every value
+PASS due dates must be written explicitly; command hash is canonical
+PASS calendar comparisons, timezone boundaries, zero denominators and definition validation
+PASS category wording resolves only exactly or uniquely; otherwise asks
+PASS overdue job rule and per-unit remaining work
+PASS document answers keep extracted vs recorded values distinct and never invent page numbers
+PASS findings state contribution without causation; newer stock never becomes aged-stock insight
+PASS capability registry: every planner intent is bounded; disabled capabilities and rules carry blockers
+PASS intelligence v4 unit checks
+FIXTURE PLANNER: 34/34 cases matched expected intent and fields.
+Fixture success is not evidence of live-model interpretation accuracy.
+  ✓ image format, orientation and size constraints
+  ✓ provider validation, mocked responses, abstention, box independence and cost limit
+  ✓ fixture holdout separates retrieval from verification and records no provider accuracy
+  ✓ design-family split and tenant isolation
+  ✓ human labels are stored before model predictions can be revealed
+  ✓ existing visual pipeline and operational records are outside this experiment
+
+6 Jev design-match checks passed
+{"holdoutPairs":2,"jevOverall":{"correct":1,"denominator":2,"rate":0.5},"jevAnswered":{"correct":1,"denominator":1,"rate":1},"jevDifferent":{"correct":0,"denominator":1,"rate":0},"hybridEndToEnd":{"correct":1,"denominator":2,"rate":0.5},"realPhotographs":0,"providerEvaluation":"blocked"}
+PASS Smart Capture quality, purpose separation, hysteresis, future feedback and integration guards (browser tests cover decode/retention/cleanup).
+PASS mocked durable recovery: lost finalization response retains original, replay does not reupload/reattach/enqueue, and completed recovery is inert.
+PASS additive same-role photos, exact replacement, stable main, retained evidence, scoped shade review, invalid photo identity rejection.
+PASS photo sequence skips saved and locally queued photos and ends after last invoice line.
+PASS upload, queued, offline-worker, running, partial, completed, stopped and stale labels

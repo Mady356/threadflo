@@ -1,0 +1,17 @@
+{
+  "description": "Author-specified fictional evidence. Each profile is rendered twice with unique invoice numbers. All money is INR. Line tuples are [code, description, quantity, unit, rate, line discount, GST percent, line tax, line total]. Total tuples are [before discount, total discount, freight before tax, packing before tax, total GST, rounding, printed total]. Null means absent or ambiguous. The mismatch deliberately keeps the printed total.",
+  "profiles": [
+    {"id":"plain","formats":["digital","printed"],"lines":[["A-12","Cotton cap",4,"pcs",125,0,0,0,500]],"totals":[500,0,null,null,0,0,500]},
+    {"id":"split-gst","formats":["digital","scanned"],"lines":[["B-18","Cotton kurta",3,"pcs",800,0,5,120,2520]],"totals":[2400,0,null,null,120,0,2520],"tax":["CGST 60.00","SGST 60.00","IGST 0.00"]},
+    {"id":"interstate-freight","formats":["digital","printed"],"lines":[["C-30","Blue fabric",12.5,"mtr",160,0,12,240,2240]],"totals":[2000,0,100,null,252,0,2352],"charges":[["Freight",100,12,12]],"tax":["IGST 252.00"]},
+    {"id":"line-discount","formats":["digital","handwritten-simulation"],"lines":[["D-27","Indigo suit",2,"set",1500,300,5,135,2835]],"totals":[3000,300,null,null,135,0,2835]},
+    {"id":"invoice-discount","formats":["digital","scanned"],"lines":[["E-44","Printed cloth",10,"mtr",220,0,5,110,2310]],"totals":[2200,200,null,null,100,0,2100]},
+    {"id":"freight-packing","formats":["digital","poor-photo"],"lines":[["F-30","Plain saree",2,"pcs",2000,0,5,200,4200]],"totals":[4000,0,300,75,218.75,0.25,4594],"charges":[["Freight",300,5,15],["Packing",75,5,3.75]]},
+    {"id":"three-line","formats":["digital","printed"],"lines":[["G-17","Raw cloth",2.5,"mtr",120,0,5,15,315],["G-25","Button set",6,"set",50,0,12,36,336],["G-36","Trims",0.5,"kg",600,0,0,0,300]],"totals":[900,0,null,null,51,0,951]},
+    {"id":"continued","formats":["digital","scanned"],"pages":2,"lines":[["H-18","Freight liner roll",3,"pcs",200,0,5,30,630],["H-29","Cotton dupatta",1,"pcs",500,0,5,25,525],["H-32","Linen yardage",20,"mtr",100,0,5,100,2100],["H-40","Plain kurta",2,"pcs",800,0,5,80,1680]],"totals":[4700,0,null,null,235,0,4935]},
+    {"id":"mixed-continuation","formats":["mixed-pdf","photo-pages"],"pages":2,"lines":[["J-09","Grey fabric",4,"mtr",250,0,5,50,1050],["J-10","Strap pack",3,"set",100,0,5,15,315]],"totals":[1300,0,null,null,65,0,1365]},
+    {"id":"missing-rate","formats":["digital","handwritten-simulation"],"lines":[[null,"Plain cut fabric",null,"mtr",null,null,null,null,null]],"totals":[null,null,null,null,null,null,null]},
+    {"id":"ambiguous","formats":["digital","poor-photo"],"ambiguous":true,"lines":[["L-35","Assorted trims",null,null,80,null,null,null,null]],"totals":[null,null,null,null,null,null,null]},
+    {"id":"printed-mismatch","formats":["digital","handwritten-simulation"],"reconciles":false,"lines":[["M-15","Solid cotton",2,"mtr",100,0,5,10,210]],"totals":[200,0,null,null,10,0,211.5]}
+  ]
+}

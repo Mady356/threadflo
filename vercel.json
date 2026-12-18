@@ -6,7 +6,22 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/living-map-explorer": false,
       "codex/threadflo-pilot-rc": false,
+      "codex/merchant-pilot-closure": false,
+      "codex/merchant-staging-pwa": false,
+      "codex/approved-barcode-scanner": false,
+      "codex/merchant-agent-phase1": false,
+      "codex/product-stock-agent-v1": false,
+      "codex/product-stock-agent-v2": false,
+      "codex/product-stock-agent-v3": false,
+      "codex/order-operations-agent-v1": false,
+      "codex/cash-reconciliation-agent-v2": false,
+      "codex/cash-reconciliation-agent-v1": false,
+      "codex/merchant-agent-phase2": false,
+      "codex/merchant-agent-phase3": false,
+      "codex/merchant-agent-phase4": false,
+      "codex/threadflo-release-evidence-d265cbbf": false,
       "codex/engineering-knowledge-foundation": false,
       "codex/continuous-technical-health": false,
       "codex/shared-infrastructure-control-room": false,
@@ -34,7 +49,9 @@
       "codex/research-tally-zoho": false,
       "codex/research-meta-ads": false,
       "codex/tally-bridge-transport-review": false,
-      "integration/threadflo-unified-v3": false
+      "integration/threadflo-unified-v3": false,
+      "staging": false,
+      "codex/founder-staging-1211": false
     }
   }
 }

@@ -198,8 +198,9 @@ export function ProductionWorkspace({
     setDirty(false);
     const originalChange = entry === "receive" && next === "receive" && params.get("job") === j.id &&
       params.get("order") && params.get("change");
+    const scannerReturn=params.get("fromScanner");
     const jobUrl = originalChange ? "/production/job-receive?" + params.toString()
-      : `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`;
+      : `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`+(scannerReturn?"&fromScanner="+encodeURIComponent(scannerReturn):"");
     if (replace || latest.current?.id === j.id) window.history.replaceState(window.history.state, "", jobUrl);
     else window.history.pushState({...window.history.state, productionView: "job"}, "", jobUrl);
     openSheet(fetchDetail ? null : next);
@@ -504,6 +505,10 @@ export function ProductionWorkspace({
     }
     if (job?.status === "draft" && dirty && !(await saveDraft())) return;
     if (api.uncertain) return;
+    const scannerReturn=params.get("fromScanner");
+    if(scannerReturn?.startsWith("/production?") || scannerReturn?.startsWith("/scan/item/")){
+      router.replace(scannerReturn);setJob(null);setScan(false);return;
+    }
     const sourceReturn=safeMoreReturn(params.get("return"),"");
     if(sourceReturn){router.push(sourceReturn);return;}
     if (window.history.state?.productionView === "job") { window.history.back(); return; }
@@ -1977,7 +1982,10 @@ export function ProductionWorkspace({
           </div>
         </Sheet></div>
       ) : null}
-      {scan ? (
+      {(scan || Boolean(params.get("scanLabel")) && !job && !params.get("records")) && !job && !sheet ? (
+        <ProductCodeScannerDialog open workflow="production" entity={entity} initialCode={params.get("scanLabel") || ""}
+          onClose={() => {setScan(false);if(params.has("scanLabel")){const url=new URL(window.location.href);url.searchParams.delete("scanLabel");router.replace(url.pathname+url.search);}}}/>
+      ) : scan ? (
         <ProductCodeScannerDialog
           open
           title={!job && !sheet ? "Scan job slip" : "Scan item label"}
@@ -1985,21 +1993,6 @@ export function ProductionWorkspace({
           onClose={() => setScan(false)}
           onScanValue={async (value) => {
             if (sheet === "receive" && receiptScan.current) return receiptScan.current(value);
-            if (!job && !sheet) {
-              const code = jobScanQuery(value);
-              if (code.id) {
-                try { const detail: any = await api.load(code.id); if (detail.job) selectJob(detail.job, null, false); else setNotice("Job not found. Search manually."); }
-                catch { setNotice("Job not found. Search manually."); }
-              } else if (code.reference) {
-                const response = await fetch(`/api/production/home?entity=${encodeURIComponent(entity)}&q=${encodeURIComponent(code.reference)}&filter=All&view=workers&type=All`);
-                const found = await response.json();
-                const matches = (found.jobs || []).filter((j: Job) => j.reference.toLowerCase() === code.reference!.toLowerCase());
-                if (response.ok && matches.length === 1) selectJob(matches[0]);
-                else { setQuery(code.reference); setNotice(matches.length > 1 ? "Several jobs match. Choose the exact job." : "Job not found. Search manually."); }
-              } else { setQuery(code.search || ""); setPage(1); }
-              setScan(false);
-              return true;
-            }
             setSearch(value);
             if (sheet === "output") await searchProduction("products", { q: value });
             else if (["items", "additional", "move"].includes(String(sheet))) {
@@ -2010,31 +2003,6 @@ export function ProductionWorkspace({
               });
             }
             return true;
-          }}
-          onResolved={(result) => {
-            if (!job && !sheet) setQuery(result.title);
-            else if (
-              sheet === "items" &&
-              job &&
-              result.type === "product_passport"
-            ) {
-              const matches = data.stocks.filter(
-                (s) =>
-                  s.product_id === result.id &&
-                  s.location_id === job.source &&
-                  s.status === "in_stock" &&
-                  s.quantity > 0 &&
-                  !s.metadata.condition &&
-                  !s.metadata.reservation,
-              );
-              if (matches.length === 1) addStock(matches[0]);
-              else
-                setNotice(
-                  "Choose the exact stock identity and quantity from the matching results.",
-                );
-              setSearch(result.title);
-            } else setSearch(result.title);
-            setScan(false);
           }}
         />
       ) : null}

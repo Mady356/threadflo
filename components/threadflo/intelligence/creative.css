@@ -1,0 +1,15 @@
+.in-creative { max-width: 640px; margin: 0 auto; gap: 16px; }
+.in-creative h1, .in-creative h2 { margin: 0; }
+.in-creative h2 { font-size: 18px; }
+.in-creative section, .in-creative-form, .in-creative-form details { display: grid; gap: 12px; }
+.in-creative section, .in-creative-form { border: 1px solid var(--tf-border); border-radius: 14px; padding: 16px; }
+.in-creative label { display: grid; gap: 4px; font-weight: 600; }
+.in-creative input:not([type="checkbox"]), .in-creative select, .in-creative textarea {
+  width: 100%; border: 1px solid var(--tf-border); border-radius: 8px;
+  padding: 8px; font: inherit; font-weight: 400; min-height: 44px;
+}
+.in-creative .in-creative-check { display: flex; align-items: baseline; gap: 8px; }
+.in-creative-grid { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.in-creative-preview { width: min(100%, 360px); height: auto; border-radius: 8px; }
+.in-product-reply { margin: 12px 0; padding: 12px; background: var(--tf-surface); border-radius: 12px; }
+.in-product-reply p { white-space: pre-line; }

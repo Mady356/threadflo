@@ -4,6 +4,8 @@ import { WorkspaceStore, followUpFor } from "@/scripts/engineering-control-plane
 import { engineeringGoalId } from "@/lib/observability/engineering-goals";
 import { containsOrigin, type ComponentRegistry } from "./component-workspace";
 import { itemGoal } from "./directory-items";
+import { journeyByComponent } from "./journeys";
+import { journeyFrames, journeyPullRequests, nextCheck } from "./journey-links";
 import { assessmentRevision, goalRevision, verifiedAssessment } from "./assessment-revision";
 import { noteChange } from "./component-notes";
 import { SharedKnowledge } from "./shared-knowledge";
@@ -43,6 +45,35 @@ export function clientPrincipal(header: string | null, raw = process.env.THREADF
   return liveClientGrants(raw).find(grant => timingSafeEqual(Buffer.from(grant.sha256, "hex"), presented))?.actor ?? null;
 }
 
+// An assignment is a participant on one knowledge session. It neither issues a
+// credential nor authorizes an engineering transition. Never combine grants.
+export function agentDirectory(raw = process.env.THREADFLO_SCOPED_CLIENTS) {
+  const grants = liveClientGrants(raw);
+  return (scope: string, session?: string) => stable(grants.flatMap(({ actor }) =>
+    (!actor.session || actor.session === session) && actor.read?.includes(scope) &&
+      actor.write?.includes(scope) ? [actor.id] : []));
+}
+
+export function eligibleAgents(scope: string, session?: string) {
+  return agentDirectory()(scope, session);
+}
+
+function assignAgent(session: ScopedSession, value: unknown, actor: KnowledgeActor) {
+  if (!actor.founder || session.components.length !== 1 || session.writable[0] !== session.components[0])
+    throw new Error("scope_denied");
+  const agent = value === null ? null : short(value, 40);
+  if (agent && (!eligibleAgents(session.components[0], session.id).includes(agent)
+    || agent === session.creator || session.participants.includes(agent)))
+    throw new Error("scope_denied");
+  if (session.assignee) session.participants = session.participants.filter(id => id !== session.assignee);
+  delete session.assignee;
+  if (agent) {
+    if (session.participants.length >= 12) throw new Error("scope_denied");
+    session.assignee = agent;
+    session.participants = [...session.participants, agent];
+  }
+}
+
 export function scopedClientSetup(raw = process.env.THREADFLO_SCOPED_CLIENTS) {
   return liveClientGrants(raw).length > 0 ? "grant_ready" : "setup_required";
 }
@@ -74,6 +105,14 @@ function safeText(value: unknown, max: number) {
   const text = short(value, max);
   if (containsPrivateMaterial(text)) return invalid();
   return text;
+}
+
+// Keep labels readable in component history and pinned handoffs, which store plain text.
+function captureNoteText(kind: unknown, value: unknown) {
+  if (kind === undefined) return safeText(value, 2000);
+  if (kind !== "idea" && kind !== "observation" && kind !== "question") return invalid();
+  const prefix = kind[0].toUpperCase() + kind.slice(1) + " · ";
+  return prefix + safeText(value, 2000 - prefix.length);
 }
 
 const proven = (decision: Decision): ProvenDecision => {
@@ -216,15 +255,29 @@ export function readSessionGoals(goals: WorkspaceStore, session: ScopedSession, 
 export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor: KnowledgeActor, session: ScopedSession,
     registry: ComponentRegistry): SessionView {
   const write = noteScope(session, actor);
+  const visible = new Set(session.components);
   const mode = authorityMode();
   const allowedAuthority = mode === "fixture" ? "fixture" : "brain";
   return {
     session: { ...session, linkedGoals: session.linkedGoals.filter(goal => goals.canReadKnowledgeHandoff(goal, actor.id)) },
     read: session.components, write, founder: actor.founder,
+    ...(actor.founder && session.components.length === 1 && session.writable.includes(session.components[0]) && {
+      eligibleAgents: eligibleAgents(session.components[0], session.id)
+        .filter(id => id !== session.creator && (id === session.assignee || !session.participants.includes(id))),
+    }),
     components: registry.components.filter(item => session.components.includes(item.id)).map(item => {
       const { id, name, summary } = item;
       const goal = currentItemGoal(store, item);
-      return { id, name, summary, ...(goal && { goal: goal.text, ...(goal.revision && { goalRevision: goal.revision }) }) };
+      // Reading a session never grants access to the rest of the branch.
+      // The current design and review links are advisory, separate from pinned approvals.
+      const entry = journeyByComponent[id];
+      const references = entry && {
+        nextCheck: nextCheck(entry),
+        designs: journeyFrames(entry, visible).map(({ title, href }) => ({ title, href })),
+        pullRequests: journeyPullRequests(entry).filter(pr => !pr.inherited).map(({ title, href }) => ({ title, href })),
+      };
+      return { id, name, summary, ...(references && { references }),
+        ...(goal && { goal: goal.text, ...(goal.revision && { goalRevision: goal.revision }) }) };
     }),
     findings: registry.findings.filter(item => session.findings.includes(item.id)).map(({ id, summary }) => ({ id, title: summary })),
     notes: session.notes.flatMap(ref => {
@@ -362,9 +415,10 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
   const key = id(raw.key);
   const sessionId = id(raw.session);
   const input = raw.input ?? {};
+  if (!actor.founder && !actor.write?.length) throw new Error("scope_denied");
   return store.once(actor.id, key, raw, () => {
     if (action === "create") {
-      const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
+      const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants", "notes", "assignee"]);
       if (raw.version !== undefined || store.session(sessionId)) throw new Error("session_conflict");
       const components = list(fields.components, 8, component);
       const writable = list(fields.writable ?? [], 8, component);
@@ -375,13 +429,30 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
       if (!components.length || !subset(writable, components) ||
           (!actor.founder && (participants.length || actor.session || !subset(components, actor.read ?? []) || !subset(writable, actor.write ?? []))))
         throw new Error("scope_denied");
+      // Validate every selected revision in the same transaction as the session.
+      // Store links only, so readers see later edits under the existing note policy.
+      if (fields.notes !== undefined && !actor.founder) throw new Error("scope_denied");
+      const selected = fields.notes === undefined ? [] : list(fields.notes, 40, value => {
+        const ref = object(value, ["id", "component", "expectedVersion"]);
+        const key = component(ref.component);
+        const expected = version(ref.expectedVersion);
+        if (!writable.includes(key)) throw new Error("scope_denied");
+        const note = store.note(key, id(ref.id));
+        if (!note || note.version !== expected || note.status !== "open") throw new Error("note_conflict");
+        if (containsPrivateMaterial(note.text)) throw new Error("scope_denied");
+        return { id: note.id, component: key };
+      });
+      const notes = [...new Map(selected.map(note => [note.id, note])).values()];
       const session: ScopedSession = { id: sessionId, version: 1, creator: actor.id, participants, created: stamp(), updated: stamp(),
         title: safeText(fields.title, 100), objective: safeText(fields.objective, 850),
         completionCriteria: list(fields.completionCriteria ?? [], 8, value => safeText(value, 350)), components, writable, status: "active",
-        decisions: [], findings: [], notes: [], linkedGoals: [], pinned: {} as SessionContext, budget: { modelCalls: 0 } };
+        decisions: [], findings: [], notes, linkedGoals: [], pinned: {} as SessionContext, budget: { modelCalls: 0 } };
+      if (fields.assignee !== undefined) assignAgent(session, fields.assignee, actor);
       session.pinned = captureSessionContext(store, session, registry);
       store.saveSession(session);
       store.sessionEvent(session.id, actor.id, "session.created", null);
+      if (session.assignee) store.sessionEvent(session.id, actor.id, "assign", session.assignee);
+      for (const note of notes) store.sessionEvent(session.id, actor.id, "attach_note", note.id);
       return { sessionId, decisionId: null };
     }
     const session = sessionFor(store, actor, sessionId);
@@ -399,12 +470,18 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
       if (session.status !== "active") throw new Error("invalid_transition");
       const writable = noteScope(session, actor);
       switch (action) {
+        case "assign": {
+          const fields = object(input, ["assignee"]);
+          assignAgent(next, fields.assignee, actor);
+          reference = next.assignee ?? null;
+          break;
+        }
         case "edit": {
+          if (!actor.founder && !writable.length) throw new Error("scope_denied");
           const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
           if (fields.title !== undefined) next.title = safeText(fields.title, 100);
           if (fields.objective !== undefined) next.objective = safeText(fields.objective, 850);
           if (fields.completionCriteria !== undefined) {
-            if (!actor.founder && !writable.length) throw new Error("scope_denied");
             next.completionCriteria = list(fields.completionCriteria, 8, value => safeText(value, 350));
           }
           if (fields.components !== undefined || fields.writable !== undefined || fields.participants !== undefined) {
@@ -421,16 +498,26 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
               const name = short(item, 40);
               return principal.test(name) ? name : invalid();
             });
+            if (next.assignee && !next.participants.includes(next.assignee)) delete next.assignee;
+            if (next.assignee && (next.components.join() !== session.components.join()
+              || next.writable.join() !== session.writable.join())) throw new Error("scope_denied");
             if (next.components.join() !== session.components.join()) next.pinned = captureSessionContext(store, next, registry);
           }
           break;
         }
         case "note": {
-          const fields = object(input, ["id", "component", "expectedVersion", "text", "status"]);
-          const change = noteChange({ ...fields, text: safeText(fields.text, 2000), status: fields.status ?? "open", links: {} });
+          const { kind, ...fields } = object(input, ["id", "component", "expectedVersion", "text", "status", "kind"]);
+          if (kind !== undefined && fields.expectedVersion !== 0) return invalid();
+          const change = noteChange({ ...fields, text: captureNoteText(kind, fields.text), status: fields.status ?? "open", links: {} });
           const attached = session.notes.some(note => note.id === change.id && note.component === change.component);
           if (!writable.includes(change.component) || (!attached && (change.expectedVersion || session.notes.length >= 40)) ||
               (!actor.founder && change.expectedVersion && store.note(change.component, change.id)?.createdBy !== actor.id)) throw new Error("scope_denied");
+          // The same key is replayed by store.once. Catch another attempt with a fresh ID too.
+          if (kind !== undefined && session.notes.some(ref => {
+            if (ref.component !== change.component) return false;
+            const prior = store.note(ref.component, ref.id);
+            return prior?.createdBy === actor.id && prior.status === "open" && prior.text === change.text;
+          })) throw new Error("note_conflict");
           const { note, conflict } = store.save(actor.id, change, false);
           if (conflict || !note) throw new Error("note_conflict");
           if (!attached) next.notes = [...session.notes, { id: note.id, component: note.component }];
@@ -536,8 +623,9 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           const created = stamp();
           store.saveDecision({ id: decisionId, sessionId, version: 1, status: fields.draft ? "draft" : "proposed",
             text: safeText(fields.text, 1500), rationale: safeText(fields.rationale, 900), components,
-            criteria: list(fields.criteria ?? [], 8, item => safeText(item, 350)), evidence: list(fields.evidence ?? [], 8, link),
-            discussion: list(fields.discussion ?? [], 8, link), author: actor.id, created, updated: created, previous, sources,
+            criteria: list(fields.criteria ?? [], 8, item => safeText(item, 350)),
+            evidence: list(fields.evidence ?? [], 8, item => link(safeText(item, 500))),
+            discussion: list(fields.discussion ?? [], 8, item => link(safeText(item, 500))), author: actor.id, created, updated: created, previous, sources,
             approval: null, authority: null, syncError: null });
           reference = decisionId;
           break;
@@ -558,7 +646,8 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
             store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(),
               writeAuthorization: { founder: actor.id, approvedVersion: decision.approval.version, at: stamp() } });
           } else {
-            if (!["draft", "proposed"].includes(decision.status) || (!actor.founder && (decision.author !== actor.id || (decision.assessment && !writable.includes(decision.assessment.item)))))
+            if (!actor.founder && !subset(decision.components, writable)) throw new Error("scope_denied");
+            if (!["draft", "proposed"].includes(decision.status) || (!actor.founder && decision.author !== actor.id))
               throw new Error("invalid_transition");
             store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(), status: "awaiting_approval" });
           }

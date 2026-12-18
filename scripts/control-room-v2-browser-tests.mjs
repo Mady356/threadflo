@@ -10,6 +10,7 @@ const gateway = new URL(process.env.THREADFLO_ENGINEERING_BROWSER_LOGIN ?? "http
 assert([origin, gateway].every(url => url.protocol === "http:" && url.hostname === "127.0.0.1"));
 assert(gateway.pathname === "/__fixture/operator", "Use the disposable synthetic Auth gateway");
 const map = origin + "internal/control-room/map";
+const catalog = map + "?catalog=1";
 const artifacts = process.env.THREADFLO_BROWSER_ARTIFACTS ?? "/private/tmp/threadflo-control-room-v2-browser";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const production = '[data-component="module:production"]';
@@ -19,7 +20,7 @@ const frames = {};
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const link = (page, name) => page.getByRole("link", { name, exact: true });
 const heading = (page, name) => page.getByRole("heading", { name, exact: true });
-const mapNav = page => page.getByRole("navigation", { name: "Living Map areas" });
+const mapNav = page => page.getByRole("navigation", { name: "Workspace records" });
 const panel = page => page.getByRole("complementary", { name: "Component inspector" });
 await mkdir(artifacts, { recursive: true });
 
@@ -37,10 +38,19 @@ async function capture(page, name, figma) {
   frames[name] = { figma, viewport: page.viewportSize() };
 }
 async function openMap(page) {
-  await page.goto(map);
-  await expect(heading(page, "Product areas")).toBeVisible();
+  await page.goto(catalog);
+  await expect(heading(page, "Modules")).toBeVisible();
   await expect(page.locator("[data-component]")).toHaveCount(10);
 }
+async function inspectProduction(page) {
+  await page.locator(production).click();
+  const overview = page.locator('[data-atlas-id="module:production"]');
+  await expect(heading(overview, "Production")).toBeVisible();
+  await expect(link(overview, "Browse linked designs →")).toBeVisible();
+  await link(overview, "Open inspector").click();
+  await expect(heading(panel(page), "Production")).toBeVisible();
+}
+const details = page => panel(page).getByText("Evidence and related work", { exact: true });
 try {
   const desktop = await preview(1440, 940);
   await openMap(desktop);
@@ -63,15 +73,17 @@ try {
   await expect(desktop.locator('[data-component="workflow:purchase.inward"]')).toBeVisible();
   await search.clear();
   await expect(desktop.locator("[data-component]")).toHaveCount(10);
-  await desktop.locator(production).click();
-  await expect(heading(panel(desktop), "Production")).toBeVisible();
-  for (const section of ["Current focus", "Related work", "Next action"]) {
-    await expect(panel(desktop).getByRole("heading", { name: section, exact: true })).toBeVisible();
+  await inspectProduction(desktop);
+  for (const section of ["Overarching goal", "Notes", "Output"]) {
+    await expect(heading(panel(desktop), section)).toBeVisible();
   }
-  await expect(desktop.getByText("Open matching product")).toBeVisible();
+  await expect(link(panel(desktop), "Start session")).toBeVisible();
   await capture(desktop, "02-production", "70:378");
   await expect(button(desktop, "Browse workflows and components")).toBeHidden();
-  await desktop.getByText("More area details", { exact: true }).click();
+  await details(desktop).click();
+  await expect(panel(desktop).getByText("Scan a piece label")).toBeVisible();
+  await expect(panel(desktop).getByText("Open matching product")).toBeVisible();
+  await expect(button(panel(desktop), "Barcode scan navigation")).toBeVisible();
   await button(desktop, "Browse workflows and components").click();
   await expect(desktop.getByText("Browse components in this area.")).toBeVisible();
   const child = desktop.getByRole("region", { name: "Component map" }).locator("[data-component]").first();
@@ -88,15 +100,15 @@ try {
   const mobile = await preview(390, 900);
   await openMap(mobile);
   await capture(mobile, "08-mobile-map", "70:424");
-  await mobile.locator(production).click();
-  await expect(heading(panel(mobile), "Production")).toBeVisible();
+  await inspectProduction(mobile);
+  await details(mobile).click();
   await expect(mobile.getByRole("region", { name: "Component map" })).toBeHidden();
   assert(await panel(mobile).evaluate(element => Math.abs(element.getBoundingClientRect().width - innerWidth) < 1));
   await expect(mobile.getByText("Open matching product")).toBeVisible();
   await capture(mobile, "09-mobile-production", "70:438");
 
-  await desktop.locator(production).click();
-  await panel(desktop).getByText("More area details", { exact: true }).click();
+  await inspectProduction(desktop);
+  await details(desktop).click();
   await link(panel(desktop), "Manage component notes").click();
   await expect(heading(desktop, "The reasoning stays with the component.")).toBeVisible();
   await expect(desktop.getByText("No verified decision is recorded for this area.")).toBeVisible();
@@ -150,6 +162,7 @@ try {
 
   await link(mapNav(desktop), "History").click();
   await expect(heading(desktop, "What changed and why")).toBeVisible();
+  await button(desktop, "All activity").click();
   await desktop.getByRole("button", { name: /Internal Living Map and Control Room/ }).click();
   const detail = desktop.getByRole("complementary", { name: "Recorded result" });
   await expect(detail.getByText("Recorded revision")).toBeVisible();
@@ -173,30 +186,35 @@ try {
   await expect(connections.getByText("This workspace uses a test authority.")).toBeVisible();
   await connections.getByText("Codex", { exact: true }).click();
   await expect(button(connections, "Check Codex account")).toBeVisible();
-  await link(mapNav(desktop), "Map").click();
+  await link(desktop.getByRole("navigation", { name: "Map directories" }), "Modules").click();
   await expect(desktop.locator("[data-component]")).toHaveCount(10);
   checks.push("F · Readiness is separate, reports real fixture state and discloses setup per connection");
 
   const denied = await preview(1440, 940, "denied");
-  await denied.goto(map);
-  await expect(denied.getByText(/This page could not be found|Page not found/i)).toBeVisible();
-  await expect(denied.locator("[data-component]")).toHaveCount(0);
+  for (const url of [map, catalog]) {
+    await denied.goto(url);
+    await expect(denied.getByText(/This page could not be found|Page not found/i)).toBeVisible();
+    await expect(denied.locator("[data-component], [data-branch]")).toHaveCount(0);
+  }
   assert.equal((await denied.request.get(origin + "api/internal/living-map/sessions")).status(), 404);
   checks.push("G · Signed-in identity outside the allowlists is denied the Control Room and the session endpoint");
 
   await button(panel(mobile), "Notes & decisions").last().click();
-  await expect(mobile.getByText(observation, { exact: true })).toBeVisible();
+  await expect(mobile.getByRole("dialog", { name: "Notes & decisions" }).getByText(observation, { exact: true })).toBeVisible();
   await capture(mobile, "10-mobile-notes", null);
   await mobile.goBack();
   await expect(heading(panel(mobile), "Production")).toBeVisible();
-  await panel(mobile).getByRole("button", { name: /All product areas$/ }).click();
+  await panel(mobile).getByRole("button", { name: /All modules$/ }).click();
   await expect(mobile.locator("[data-component]")).toHaveCount(10);
   const tablet = await preview(768, 900);
   await openMap(tablet);
   await capture(tablet, "11-tablet-map", null);
-  await tablet.locator(production).click();
-  await expect(heading(panel(tablet), "Production")).toBeVisible();
+  await inspectProduction(tablet);
   await capture(tablet, "12-tablet-production", null);
+  await tablet.goBack();
+  await expect(tablet.locator('[data-atlas-id="module:production"]')).toBeVisible();
+  await tablet.goBack();
+  await expect(tablet.locator("[data-component]")).toHaveCount(10);
   checks.push("H · Focused mobile Production and Notes routes, Back, and no overflow at 390, 768 or 1440px");
 
   let interrupt;

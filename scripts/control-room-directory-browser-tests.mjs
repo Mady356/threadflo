@@ -1,3 +1,4 @@
+import { checkExplorer } from "./atlas-browser-checks.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -10,6 +11,7 @@ const gateway = new URL(process.env.THREADFLO_ENGINEERING_BROWSER_LOGIN ?? "http
 assert([origin, gateway].every(url => url.protocol === "http:" && url.hostname === "127.0.0.1" && !url.username && !url.password));
 assert.equal(gateway.pathname, "/__fixture/operator");
 const root = origin.origin + "/internal/control-room/map";
+const catalog = root + "?catalog=1";
 const endpoint = origin.origin + "/api/internal/living-map/sessions";
 const artifacts = process.env.THREADFLO_BROWSER_ARTIFACTS ?? "/private/tmp/threadflo-directory-proof";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -19,7 +21,7 @@ const mapLink = (page, name) => page.getByRole("navigation", { name: "Map direct
 const directoryHeading = page => page.getByRole("region", { name: "Component map" }).getByRole("heading", { level: 2 });
 const inspector = page => page.getByRole("complementary", { name: "Component inspector" });
 const item = (page, id) => page.locator('[data-component="' + id + '"]');
-const openItem = id => root + "?" + new URLSearchParams({ component: id, area: "map", inspector: "overview" });
+const openItem = id => catalog + "&" + new URLSearchParams({ component: id, area: "map", inspector: "overview" });
 const cases = [
   ["products", "70-356", "70-424", [["module:production", "Production", "70-378", "70-438", "70-560", "70-571"]]],
   ["agents", "63-102", "63-364", [["agent:order-operations", "Order Operations", "63-151", "63-411", "65-354", "65-366"]]],
@@ -65,16 +67,22 @@ async function read(page, query) {
 async function captureDirectories() {
   for (const [width, height] of [[1440, 940], [390, 900]]) {
     const page = await signIn(width, height);
+    await page.goto(root);
+    await checkExplorer(page);
     for (const [directory, desktopFrame, mobileFrame, items] of cases) {
-      await page.goto(directory === "products" ? root : root + "?directory=" + directory, { waitUntil: "domcontentloaded" });
+      const directoryUrl = directory === "products" ? catalog : catalog + "&directory=" + directory;
+      await page.goto(directoryUrl, { waitUntil: "domcontentloaded" });
       const roots = page.locator("[data-component]");
-      await expect(roots).toHaveCount(directory === "products" ? 10 : directory === "agents" ? 4 : 2);
+      await expect(roots).toHaveCount(directory === "products" ? 10 : directory === "agents" ? 6 : 4);
       await expect(inspector(page)).toHaveCount(0);
       await expect(directoryHeading(page)).toHaveCSS("font-size", width === 1440 ? "31px" : "28px");
       assert.equal(await roots.evaluateAll(cards => new Set(cards.map(card => card.getBoundingClientRect().left)).size), width === 1440 ? 2 : 1);
       await capture(page, width === 1440 ? desktopFrame : mobileFrame);
       for (const [id, name, desktop, mobile, sessionFrame, noteFrame] of items) {
         await item(page, id).click();
+        await expect(page).toHaveURL(url => url.searchParams.get("component") === id &&
+          url.searchParams.get("explore") === "1" && url.searchParams.get("catalog") === "1");
+        await page.getByRole("link", { name: "Open inspector", exact: true }).click();
         const title = inspector(page).getByRole("heading", { name, exact: true });
         await expect(title).toBeVisible();
         await expect(title).toHaveCSS("font-size", "27px");
@@ -101,7 +109,8 @@ async function captureDirectories() {
           await button(notes, "Close").click();
         }
         if (width === 390) await inspector(page).getByRole("button", { name: /^‹\s*All / }).click();
-        else await mapLink(page, directory === "products" ? "Product areas" : directory === "agents" ? "Agents" : "Models").click();
+        else await mapLink(page, directory === "products" ? "Modules" : directory === "agents" ? "Agents" : "Technologies").click();
+        await expect(page).toHaveURL(directoryUrl);
         await expect(inspector(page)).toHaveCount(0);
       }
     }
@@ -117,10 +126,11 @@ async function captureDirectories() {
     await expect(guide).toHaveCount(0);
   }
   const tablet = await signIn(768, 900);
-  await tablet.goto(root);
-  await mapLink(tablet, "Models").click();
+  await tablet.goto(catalog);
+  await mapLink(tablet, "Technologies").click();
   await expect(directoryHeading(tablet)).toHaveCSS("font-size", "28px");
   await item(tablet, "model:visual-matching").click();
+  await tablet.getByRole("link", { name: "Open inspector", exact: true }).click();
   const tabletTitle = inspector(tablet).getByRole("heading", { name: "Visual matching" });
   await expect(tabletTitle).toBeVisible();
   await expect(tabletTitle).toHaveCSS("font-size", "27px");
@@ -128,23 +138,27 @@ async function captureDirectories() {
   assert.equal((await inspector(tablet).boundingBox()).width, 768);
   await capture(tablet, "tablet");
   await tablet.goBack();
+  await expect(tablet.getByRole("link", { name: "Open inspector" })).toBeVisible();
+  await tablet.goBack();
   await expect(inspector(tablet)).toHaveCount(0);
-  await expect(mapLink(tablet, "Models")).toHaveAttribute("aria-current", "page");
+  await expect(mapLink(tablet, "Technologies")).toHaveAttribute("aria-current", "page");
   console.log("Captured 14 canonical directory screens, eight scoped dialogs and the guide at desktop and mobile. Verified 768 px overflow and browser Back.");
 }
 
 async function verifyWorkflow() {
   const page = await signIn(1440, 940);
-  await page.goto(root);
+  await page.goto(catalog);
   await expect(page.locator("[data-component]")).toHaveCount(10);
   const production = await read(page, "?history=first&component=module%3Aproduction");
   const previous = production.decisions.find(record => record.status === "approved" &&
     record.text === "After a successful Production barcode scan, open the matching product directly.");
   assert(previous?.authority?.mode === "fixture", "Use the fixture with the original Production approval");
-  await mapLink(page, "Models").click();
+  await mapLink(page, "Technologies").click();
   await expect(item(page, "model:visual-matching")).toContainText("Not rated");
   await item(page, "model:visual-matching").click();
+  await page.getByRole("link", { name: "Open inspector", exact: true }).click();
   await expect(inspector(page).locator("[data-assessment]")).toHaveText("Not rated");
+  await inspector(page).getByText("Evidence and related work").click();
   await expect(inspector(page).getByText("3 photo pairs")).toBeVisible();
   await expect(inspector(page).getByText("Unverified", { exact: true })).toBeVisible();
   await button(inspector(page), "Internal intelligence").click();
@@ -153,7 +167,7 @@ async function verifyWorkflow() {
   await inspector(page).getByRole("link", { name: "Start session", exact: true }).click();
   const goal = "Verify the visual match evidence in fixture " + randomUUID().slice(0, 8);
   const draft = page.getByRole("dialog", { name: "Start session" });
-  await expect(draft).toContainText("Model / Visual matching");
+  await expect(draft).toContainText("Technology / Visual matching");
   await draft.getByLabel("Session goal").fill(goal);
   await button(draft, "Save session").click();
   await expect(page.getByRole("heading", { name: goal, exact: true })).toBeVisible();
@@ -195,6 +209,7 @@ async function verifyWorkflow() {
   await accepted.getByText("Exact wording revision", { exact: true }).click();
   await expect(accepted.getByText(approved.authority.revision, { exact: true })).toBeVisible();
   await button(notes, "Close").click();
+  await inspector(page).getByText("Evidence and related work").click();
   await button(inspector(page), "Internal intelligence").click();
   await button(inspector(page), "Notes & decisions").click();
   await expect(notes.getByText("No approved wording recorded.")).toBeVisible();
@@ -226,6 +241,7 @@ async function verifyWorkflow() {
   assert.equal(denied.status, 404);
 
   await page.goto(openItem("agent:order-operations"));
+  await inspector(page).getByText("Evidence and related work").click();
   await button(inspector(page), "Stock reservations").click();
   await expect(inspector(page).getByRole("heading", { name: "Stock reservations" })).toBeVisible();
   await page.goBack();

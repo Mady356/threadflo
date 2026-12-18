@@ -58,14 +58,14 @@ export function ThreadfloShell({ children, environment }: { children: React.Reac
     };
   }, [auth.status, pathname, router]);
   const showTabs=/^\/(purchase|production|sales|products|more|intelligence)(\/|$)/.test(pathname)||pathname==="/";
-  const migrated = showTabs || pathname.startsWith("/more/") || pathname.startsWith("/r/") || pathname.startsWith("/intelligence/") || pathname === "/search" || ["/purchase/purchase-entry","/purchase/purchase-returns","/production/job-issue","/production/job-receive","/production/godown-transfer","/sales/record-sale","/sales/sales-returns"].includes(pathname);
+  const migrated = showTabs || pathname.startsWith("/more/") || pathname.startsWith("/r/") || pathname.startsWith("/intelligence/") || pathname === "/search" || pathname === "/scan" || /^\/scan\/item\/[^/]+$/.test(pathname) || ["/purchase/purchase-entry","/purchase/purchase-returns","/production/job-issue","/production/job-receive","/production/godown-transfer","/sales/record-sale","/sales/sales-returns"].includes(pathname);
   if (legacyDestination) return <div className="tf-app"><div className="tf-loading" role="status">Opening threadflo…</div></div>;
   // Printable documents retain their document layout and existing access checks.
   // No operational page may fall back to the previous app shell.
   const printDocument = /^\/print\/[^/]+\/[^/]+$/.test(pathname);
   const showHelp = false; // Help remains in Settings, not an extra operational toolbar.
   const routeContent = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
-    : migrated || publicPage || pathname === "/internal/ops" || pathname === "/internal/research" || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
+    : migrated || publicPage || pathname === "/internal/ops" || pathname === "/internal/research" || pathname === "/internal/communication-lab" || pathname === "/internal/geography" || pathname === "/internal/intelligence/external" || pathname.startsWith("/internal/intelligence/external/") || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
   const taskScreen=['/purchase/purchase-entry','/purchase/purchase-returns','/sales/history','/sales/drafts','/sales/services','/sales/orders/fulfilment','/sales/corrections','/sales/sales-returns'].includes(pathname)||/^\/more\/(products|staff|karigars|suppliers|customers|parties|locations|purchases|production|stock-movements|naming-logic|integrations|settings)(\/|$)/.test(pathname);
   const navigationVisible = showTabs && !publicPage && !printDocument && !taskScreen;

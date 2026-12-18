@@ -1,0 +1,15 @@
+{
+  "paper": "100x50",
+  "printer": "isolated offline",
+  "purchaseId": "0ab3889a-c032-4d1a-b2f4-3c82f0c76022",
+  "job": "7d834a01-91c4-4eb5-a99b-fdbb2455ad13",
+  "status": "queued",
+  "barcodes": [
+    "UF-2da54dbe-f02b-402d-9512-1d7e04a56255",
+    "UF-3281553b-290a-4fa5-a5cb-3f7301bc030d",
+    "UF-40b53de7-aedc-4ed2-8e3d-9496feff01d0",
+    "UF-c82db32c-2f1e-4c87-9f1d-b46129ad1a62"
+  ],
+  "decodedPreview": "UF-2da54dbe-f02b-402d-9512-1d7e04a56255",
+  "physicalOutput": "NOT_RUN"
+}

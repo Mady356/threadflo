@@ -1,0 +1,30 @@
+PASS sign in on a fresh browser [ui]
+FAIL Sales colourway cards, design detail and Items agree with the ledger
+Local preview
+Items
++ New item
+Trail Cap
+CAP-TRAIL
+Stock & movements
++ Add photo
+Trail Cap
+CAP-TRAIL · 2 variants
+By variant
+Olive
+CAP-TRAIL-OLV
+0 pcs
+›
+Rust
+CAP-TRAIL-RST
+0 pcs
+›
+Recent movements
+View all ›
+
+Loading recent movements…
+Trail Cap Olive: the colourway card says "Out of stock" while its ledger has 8 sellable units
+Trail Cap Rust: the colourway card says "Out of stock" while its ledger has 6 sellable units
+Sales colourway detail shows {"Olive":0,"Rust":0}, expected {"Olive":8,"Rust":6}
+Items by variant shows {"Olive":0,"Rust":0}, expected {"Olive":8,"Rust":6}
+Sales design detail shows no per-colourway breakdown: Choose colour and size · Colour · Olive · Rust · Size · Not set · 8 pcs available · Main Store Floor
+Items design total null, expected 14

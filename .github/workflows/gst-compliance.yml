@@ -46,4 +46,6 @@ jobs:
       - name: Existing voucher arithmetic regression
         run: node --import tsx scripts/voucher-calculation-tests.ts
       - name: TypeScript
-        run: npx tsc --noEmit
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: /usr/bin/time -v npx tsc --noEmit --extendedDiagnostics

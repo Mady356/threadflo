@@ -31,7 +31,7 @@ export async function financialStatus(
       business_id: ctx.businessId,
       provider: "tally",
       disconnected_at: null,
-    }),
+    }, { columns: "id,provider,connection_mode,device_id,config,display_name" }),
     bindings = await s.select<{
       connection_id: string;
       connection_scope: string;
@@ -40,7 +40,7 @@ export async function financialStatus(
     }>("bridge_automation", {
       business_id: ctx.businessId,
       company_entity_id: v.data.company_entity_id,
-    });
+    }, { columns: "connection_id,connection_scope,company_entity_id,enabled" });
   const candidates = cs.filter((c) =>
     bindings.some(
       (b) =>
@@ -144,7 +144,7 @@ export async function financialStatus(
             connection_scope: connectionScope(c),
             record_id: ids,
           },
-          { limit: 200 },
+          { columns: "record_id,status,error,sync_job_id", limit: 200 },
         )
       : [];
   const jobIds = outbox.flatMap((o) => (o.sync_job_id ? [o.sync_job_id] : [])),
@@ -153,17 +153,17 @@ export async function financialStatus(
           business_id: ctx.businessId,
           connection_id: c.id,
           id: jobIds,
-        })
+        }, { columns: "id,status,error_message" })
       : [];
   const scope = { business_id: ctx.businessId, connection_id: c.id, connection_scope: connectionScope(c) };
   const [invoice] = await s.select<{ status: string; sync_job_id: string | null; error: string | null }>(
-    "bridge_sale_outbox", { ...scope, visit_id: id }, { limit: 1 });
+    "bridge_sale_outbox", { ...scope, visit_id: id }, { columns: "status,sync_job_id,error", limit: 1 });
   const [write] = invoice?.sync_job_id ? await s.select<SyncJobRow>("sync_jobs", {
     ...scope, id: invoice.sync_job_id, entity_id: id, entity_type: "automatic_sale", operation: "create_sale",
-  }, { limit: 1 }) : [];
+  }, { columns: "id,status,error_message", limit: 1 }) : [];
   const [checking] = write?.status === "failed" ? await s.select<SyncJobRow>("sync_jobs", {
     ...scope, entity_type: "tally_reconciliation", entity_id: write.id, status: ["queued", "running"],
-  }, { limit: 1 }) : [];
+  }, { columns: "id,status,error_message", limit: 1 }) : [];
   const invoiceStatus = checking ? "checking" : write?.status || (invoice?.sync_job_id ? "unknown" : invoice?.status) || "not_queued";
   return {
     configured: true,

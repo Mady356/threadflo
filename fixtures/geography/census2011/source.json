@@ -1,0 +1,12 @@
+{
+  "provenance": "mirror",
+  "title": "Census of India 2011: Primary Census Abstract and Houselisting PCA, district totals",
+  "publisher": "Office of the Registrar General & Census Commissioner, India (Ministry of Home Affairs)",
+  "sourceUrl": "https://github.com/pigshell/india-census-2011 (pca-total.csv, hlpca-total.csv)",
+  "officialUrl": "https://censusindia.gov.in/census.website/data/census-tables",
+  "licence": "Government of India census publication; mirror repository states no licence. Facts reproduced with attribution to ORGI. Full files are fetched, not committed.",
+  "vintage": "Census 2011 (reference date 1 March 2011), 640 districts on 2011 boundaries",
+  "retrievedAt": "2026-12-11",
+  "verification": "Households and population for all 640 districts match the official table A-1 (A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx, sha256 6b649697…84f5) exactly: identical SHA-256 76752ccd…86e0 over sorted 'state,district,households,population' lines, computed on 11 Dec 2026. Area and urban population come from the same official A-1 table. Houselisting asset shares are from the mirror only and have not been checked against the official HH tables.",
+  "notes": "Fixture slice: Mumbai, Mumbai Suburban, Thane, Barmer, Jaisalmer, Hyderabad."
+}

@@ -1,0 +1,724 @@
+{
+  "importReport": {
+    "inputSha256": "e70785764c5101a4c72cadc2355f2fd9cc2844b03c99d9d3c4829a5c4098479a",
+    "rowsRead": 18,
+    "rowsKept": 15,
+    "rowsOutsideSample": 1,
+    "duplicateRowsDropped": 1,
+    "rejected": [
+      {
+        "row": 10,
+        "reason": "invalid pincode \"40005\""
+      }
+    ],
+    "officesWithoutPoint": 2,
+    "officesWithoutPlace": 0,
+    "pins": 7,
+    "pinsWithSeveralOffices": 4,
+    "pinsSpanningDistricts": 2,
+    "pinsSpanningStates": 0
+  },
+  "coverage": {
+    "pinPrefixes": [
+      "400",
+      "344"
+    ],
+    "states": []
+  },
+  "source": {
+    "title": "Synthetic sample in the schema of the All India Pincode Directory",
+    "version": "synthetic-2026-12-11",
+    "provenance": "synthetic"
+  },
+  "totals": {
+    "inputRows": 12,
+    "orders": 56,
+    "pins": 11
+  },
+  "byStatus": {
+    "resolved": {
+      "pins": 3,
+      "orders": 25
+    },
+    "several_localities": {
+      "pins": 2,
+      "orders": 12
+    },
+    "spans_districts": {
+      "pins": 2,
+      "orders": 9
+    },
+    "spans_states": {
+      "pins": 0,
+      "orders": 0
+    },
+    "unplaced": {
+      "pins": 0,
+      "orders": 0
+    },
+    "conflict": {
+      "pins": 1,
+      "orders": 2
+    },
+    "not_found": {
+      "pins": 1,
+      "orders": 1
+    },
+    "outside_sample": {
+      "pins": 1,
+      "orders": 6
+    },
+    "invalid": {
+      "pins": 1,
+      "orders": 1
+    }
+  },
+  "byLevel": {
+    "post_office": {
+      "pins": 3,
+      "orders": 25
+    },
+    "district": {
+      "pins": 2,
+      "orders": 12
+    },
+    "state": {
+      "pins": 2,
+      "orders": 9
+    },
+    "none": {
+      "pins": 4,
+      "orders": 10
+    }
+  },
+  "confident": {
+    "orders": 37,
+    "share": 0.661
+  },
+  "groups": [
+    {
+      "observed": {
+        "orders": 23,
+        "pins": [
+          "400001",
+          "400050"
+        ]
+      },
+      "public": {
+        "level": "district",
+        "district": "MUMBAI",
+        "state": "MAHARASHTRA"
+      }
+    },
+    {
+      "observed": {
+        "orders": 10,
+        "pins": [
+          "344001",
+          "344022"
+        ]
+      },
+      "public": {
+        "level": "district",
+        "district": "BARMER",
+        "state": "RAJASTHAN"
+      }
+    },
+    {
+      "observed": {
+        "orders": 4,
+        "pins": [
+          "400612"
+        ]
+      },
+      "public": {
+        "level": "district",
+        "district": "THANE",
+        "state": "MAHARASHTRA"
+      }
+    }
+  ],
+  "review": [
+    {
+      "observed": {
+        "pin": "400070",
+        "orders": 5,
+        "inputs": [
+          "400070"
+        ]
+      },
+      "status": "spans_districts",
+      "public": {
+        "candidateDistricts": [
+          "MUMBAI",
+          "MUMBAI SUBURBAN"
+        ],
+        "candidateStates": [
+          "MAHARASHTRA"
+        ]
+      },
+      "reason": "2 post offices share this PIN (2 deliver). Offices sit in MUMBAI and MUMBAI SUBURBAN. District boundaries may also have changed since the source version. Order text names MUMBAI, one of the candidate districts. Treat as a hint, not a resolution."
+    },
+    {
+      "observed": {
+        "pin": "344708",
+        "orders": 4,
+        "inputs": [
+          "344708"
+        ]
+      },
+      "status": "spans_districts",
+      "public": {
+        "candidateDistricts": [
+          "BALOTRA",
+          "BARMER"
+        ],
+        "candidateStates": [
+          "RAJASTHAN"
+        ]
+      },
+      "reason": "3 post offices share this PIN (3 deliver). Offices sit in BALOTRA and BARMER. District boundaries may also have changed since the source version. Order text names BALOTRA, one of the candidate districts. Treat as a hint, not a resolution."
+    },
+    {
+      "observed": {
+        "pin": "344001",
+        "orders": 2,
+        "inputs": [
+          "344001"
+        ]
+      },
+      "status": "conflict",
+      "public": {
+        "candidateDistricts": [
+          "BARMER"
+        ],
+        "candidateStates": [
+          "RAJASTHAN"
+        ]
+      },
+      "reason": "Order says GUJARAT; source places this PIN in RAJASTHAN."
+    },
+    {
+      "observed": {
+        "pin": "400999",
+        "orders": 1,
+        "inputs": [
+          "400999"
+        ]
+      },
+      "status": "not_found",
+      "public": {
+        "candidateDistricts": [],
+        "candidateStates": []
+      },
+      "reason": "PIN is inside the imported coverage but has no post office in this source version."
+    },
+    {
+      "observed": {
+        "pin": "40005O",
+        "orders": 1,
+        "inputs": [
+          "40005O"
+        ]
+      },
+      "status": "invalid",
+      "public": {
+        "candidateDistricts": [],
+        "candidateStates": []
+      },
+      "reason": "Not a 6-digit PIN starting 1–9."
+    },
+    {
+      "observed": {
+        "pin": "560103",
+        "orders": 6,
+        "inputs": [
+          "560103"
+        ]
+      },
+      "status": "outside_sample",
+      "public": {
+        "candidateDistricts": [],
+        "candidateStates": []
+      },
+      "reason": "Import a source slice that covers this PIN before grouping it."
+    }
+  ],
+  "lookups": [
+    {
+      "input": "400001",
+      "pin": "400001",
+      "status": "resolved",
+      "level": "post_office",
+      "confident": true,
+      "place": {
+        "postOffice": "Harbour Point H.O",
+        "district": "MUMBAI",
+        "state": "MAHARASHTRA"
+      },
+      "candidates": {
+        "districts": [
+          "MUMBAI"
+        ],
+        "states": [
+          "MAHARASHTRA"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Harbour Point H.O",
+          "type": "HO",
+          "delivery": true,
+          "division": "Sample City Division",
+          "region": "Mumbai Region",
+          "circle": "Maharashtra Circle",
+          "district": "MUMBAI",
+          "state": "MAHARASHTRA",
+          "point": {
+            "lat": 18.9388,
+            "lon": 72.8354
+          }
+        }
+      ],
+      "notes": [],
+      "observedOrders": 14
+    },
+    {
+      "input": "400050",
+      "pin": "400050",
+      "status": "several_localities",
+      "level": "district",
+      "confident": true,
+      "place": {
+        "district": "MUMBAI",
+        "state": "MAHARASHTRA"
+      },
+      "candidates": {
+        "districts": [
+          "MUMBAI"
+        ],
+        "states": [
+          "MAHARASHTRA"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Bandstand Road S.O",
+          "type": "SO",
+          "delivery": true,
+          "division": "Sample West Division",
+          "region": "Mumbai Region",
+          "circle": "Maharashtra Circle",
+          "district": "MUMBAI",
+          "state": "MAHARASHTRA",
+          "point": null
+        },
+        {
+          "name": "Linking Lane S.O",
+          "type": "SO",
+          "delivery": false,
+          "division": "Sample West Division",
+          "region": "Mumbai Region",
+          "circle": "Maharashtra Circle",
+          "district": "MUMBAI",
+          "state": "MAHARASHTRA",
+          "point": {
+            "lat": 19.061,
+            "lon": 72.835
+          }
+        },
+        {
+          "name": "Seaview S.O",
+          "type": "SO",
+          "delivery": true,
+          "division": "Sample West Division",
+          "region": "Mumbai Region",
+          "circle": "Maharashtra Circle",
+          "district": "MUMBAI",
+          "state": "MAHARASHTRA",
+          "point": {
+            "lat": 19.0544,
+            "lon": 72.8402
+          }
+        }
+      ],
+      "notes": [
+        "3 post offices share this PIN (2 deliver)."
+      ],
+      "observedOrders": 9
+    },
+    {
+      "input": "400070",
+      "pin": "400070",
+      "status": "spans_districts",
+      "level": "state",
+      "confident": false,
+      "place": {
+        "state": "MAHARASHTRA"
+      },
+      "candidates": {
+        "districts": [
+          "MUMBAI",
+          "MUMBAI SUBURBAN"
+        ],
+        "states": [
+          "MAHARASHTRA"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Lake Road S.O",
+          "type": "SO",
+          "delivery": true,
+          "division": "Sample East Division",
+          "region": "Mumbai Region",
+          "circle": "Maharashtra Circle",
+          "district": "MUMBAI SUBURBAN",
+          "state": "MAHARASHTRA",
+          "point": {
+            "lat": 19.075,
+            "lon": 72.885
+          }
+        },
+        {
+          "name": "Market Lane S.O",
+          "type": "SO",
+          "delivery": true,
+          "division": "Sample East Division",
+          "region": "Mumbai Region",
+          "circle": "Maharashtra Circle",
+          "district": "MUMBAI",
+          "state": "MAHARASHTRA",
+          "point": {
+            "lat": 19.07,
+            "lon": 72.88
+          }
+        }
+      ],
+      "notes": [
+        "2 post offices share this PIN (2 deliver).",
+        "Offices sit in MUMBAI and MUMBAI SUBURBAN. District boundaries may also have changed since the source version.",
+        "Order text names MUMBAI, one of the candidate districts. Treat as a hint, not a resolution."
+      ],
+      "observedOrders": 5
+    },
+    {
+      "input": "400612",
+      "pin": "400612",
+      "status": "resolved",
+      "level": "post_office",
+      "confident": true,
+      "place": {
+        "postOffice": "Creek Side S.O",
+        "district": "THANE",
+        "state": "MAHARASHTRA"
+      },
+      "candidates": {
+        "districts": [
+          "THANE"
+        ],
+        "states": [
+          "MAHARASHTRA"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Creek Side S.O",
+          "type": "SO",
+          "delivery": true,
+          "division": "Sample Thane Division",
+          "region": "Navi Mumbai Region",
+          "circle": "Maharashtra Circle",
+          "district": "THANE",
+          "state": "MAHARASHTRA",
+          "point": {
+            "lat": 19.19,
+            "lon": 73.02
+          }
+        }
+      ],
+      "notes": [
+        "Order city \"Navi Mumbai\" is not a district name in the source. City names often differ from districts; not treated as a conflict."
+      ],
+      "observedOrders": 4
+    },
+    {
+      "input": "344001",
+      "pin": "344001",
+      "status": "resolved",
+      "level": "post_office",
+      "confident": true,
+      "place": {
+        "postOffice": "Desert Gate H.O",
+        "district": "BARMER",
+        "state": "RAJASTHAN"
+      },
+      "candidates": {
+        "districts": [
+          "BARMER"
+        ],
+        "states": [
+          "RAJASTHAN"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Desert Gate H.O",
+          "type": "HO",
+          "delivery": true,
+          "division": "Sample Desert Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BARMER",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.75,
+            "lon": 71.39
+          }
+        }
+      ],
+      "notes": [],
+      "observedOrders": 7
+    },
+    {
+      "input": "344022",
+      "pin": "344022",
+      "status": "several_localities",
+      "level": "district",
+      "confident": true,
+      "place": {
+        "district": "BARMER",
+        "state": "RAJASTHAN"
+      },
+      "candidates": {
+        "districts": [
+          "BARMER"
+        ],
+        "states": [
+          "RAJASTHAN"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Kheda Dhani B.O",
+          "type": "BO",
+          "delivery": true,
+          "division": "Sample Desert Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BARMER",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.92,
+            "lon": 71.53
+          }
+        },
+        {
+          "name": "Oont Chowk B.O",
+          "type": "BO",
+          "delivery": true,
+          "division": "Sample Desert Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BARMER",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.88,
+            "lon": 71.47
+          }
+        },
+        {
+          "name": "Ret Talab B.O",
+          "type": "BO",
+          "delivery": true,
+          "division": "Sample Desert Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BARMER",
+          "state": "RAJASTHAN",
+          "point": null
+        },
+        {
+          "name": "Sand Dune S.O",
+          "type": "SO",
+          "delivery": true,
+          "division": "Sample Desert Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BARMER",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.9,
+            "lon": 71.5
+          }
+        }
+      ],
+      "notes": [
+        "4 post offices share this PIN (4 deliver)."
+      ],
+      "observedOrders": 3
+    },
+    {
+      "input": "344708",
+      "pin": "344708",
+      "status": "spans_districts",
+      "level": "state",
+      "confident": false,
+      "place": {
+        "state": "RAJASTHAN"
+      },
+      "candidates": {
+        "districts": [
+          "BALOTRA",
+          "BARMER"
+        ],
+        "states": [
+          "RAJASTHAN"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Khejri B.O",
+          "type": "BO",
+          "delivery": true,
+          "division": "Sample Luni Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BARMER",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.8,
+            "lon": 72.1
+          }
+        },
+        {
+          "name": "River Bend S.O",
+          "type": "SO",
+          "delivery": true,
+          "division": "Sample Luni Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BALOTRA",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.83,
+            "lon": 72.24
+          }
+        },
+        {
+          "name": "Salt Pan B.O",
+          "type": "BO",
+          "delivery": true,
+          "division": "Sample Luni Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BALOTRA",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.84,
+            "lon": 72.26
+          }
+        }
+      ],
+      "notes": [
+        "3 post offices share this PIN (3 deliver).",
+        "Offices sit in BALOTRA and BARMER. District boundaries may also have changed since the source version.",
+        "Order text names BALOTRA, one of the candidate districts. Treat as a hint, not a resolution."
+      ],
+      "observedOrders": 4
+    },
+    {
+      "input": "344001",
+      "pin": "344001",
+      "status": "conflict",
+      "level": "none",
+      "confident": false,
+      "place": {},
+      "candidates": {
+        "districts": [
+          "BARMER"
+        ],
+        "states": [
+          "RAJASTHAN"
+        ]
+      },
+      "offices": [
+        {
+          "name": "Desert Gate H.O",
+          "type": "HO",
+          "delivery": true,
+          "division": "Sample Desert Division",
+          "region": "Jodhpur Region",
+          "circle": "Rajasthan Circle",
+          "district": "BARMER",
+          "state": "RAJASTHAN",
+          "point": {
+            "lat": 25.75,
+            "lon": 71.39
+          }
+        }
+      ],
+      "notes": [
+        "Order says GUJARAT; source places this PIN in RAJASTHAN."
+      ],
+      "observedOrders": 2
+    },
+    {
+      "input": "400999",
+      "pin": "400999",
+      "place": {},
+      "candidates": {
+        "districts": [],
+        "states": []
+      },
+      "offices": [],
+      "notes": [
+        "PIN is inside the imported coverage but has no post office in this source version."
+      ],
+      "status": "not_found",
+      "level": "none",
+      "confident": false,
+      "observedOrders": 1
+    },
+    {
+      "input": "560103",
+      "pin": "560103",
+      "place": {},
+      "candidates": {
+        "districts": [],
+        "states": []
+      },
+      "offices": [],
+      "notes": [
+        "The imported sample does not cover this PIN. It is not evidence that the PIN is invalid."
+      ],
+      "status": "outside_sample",
+      "level": "none",
+      "confident": false,
+      "observedOrders": 6
+    },
+    {
+      "input": "40005O",
+      "pin": null,
+      "place": {},
+      "candidates": {
+        "districts": [],
+        "states": []
+      },
+      "offices": [],
+      "notes": [
+        "Not a 6-digit PIN starting 1–9."
+      ],
+      "status": "invalid",
+      "level": "none",
+      "confident": false,
+      "observedOrders": 1
+    }
+  ],
+  "limitations": [
+    "Order counts are merchant observations in this sample only. N orders to a PIN establish N observed orders, nothing more.",
+    "Local demand, population or purchasing power need separate evidence and are not estimated here.",
+    "A PIN is a postal delivery area, not an administrative unit. District and state are reported only where every office on the PIN agrees.",
+    "Post office coordinates mark the office, not customers. They are not used to place orders."
+  ]
+}

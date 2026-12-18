@@ -9,11 +9,13 @@ import {
   VERIFICATION_RESEND_LIMIT,
   VERIFICATION_RESEND_WINDOW_MS,
   RateLimiter,
+  admittedStaffPhone,
   appEntryBlock,
   authCallbackUrl,
   canAccessOrganization,
   classifySignUpResponse,
   existingAccountAction,
+  isPublicAuthPath,
   passwordResetRedirectUrl,
   productionAuthCallbackUrl,
   productionPasswordResetRedirectUrl,
@@ -293,6 +295,23 @@ export async function runAuthOnboardingTests() {
     metadata: { pending_organization: true, full_name: "A", business_name: "B", role: "owner" },
   }), null);
   assert.equal(readPendingOrganization({ full_name: "A", business_name: "B", role: "sales" }), null);
+  const invitation = "A".repeat(43);
+  assert(isPublicAuthPath("/join/" + invitation));
+  assert(isPublicAuthPath("/api/onboarding/invitations/" + invitation + "/otp"));
+  assert(isPublicAuthPath("/api/onboarding/invitations/" + invitation + "/accept"));
+  assert.equal(isPublicAuthPath("/api/onboarding/invitations"), false);
+  assert.equal(isPublicAuthPath("/api/onboarding/otp/send"), false);
+  assert.equal(isPublicAuthPath("/join/missing"), false);
+  const phone = "+12025550104";
+  assert(admittedStaffPhone(phone, { threadflo_invited_phone: "12025550104" }));
+  assert.equal(admittedStaffPhone(phone, { threadflo_invited_phone: "12025550108" }), false);
+  assert.equal(admittedStaffPhone(phone, {}), false);
+  assert.equal(appEntryBlock({ emailConfirmedAt: null, createdAt: null, metadata: { threadflo_invited_phone: "12025550104" } }), "unverified");
+  assert.equal(appEntryBlock({ emailConfirmedAt: null, createdAt: null, metadata: null, verifiedStaffPhone: true }), null);
+  assert.equal(provisioningBlock({
+    emailConfirmedAt: null, createdAt: null, metadata: { full_name: "A", business_name: "B", role: "owner" },
+    viaConfirmationCallback: true,
+  }), "unverified");
 
   const server = readFileSync("lib/server/auth.ts", "utf8");
   const client = readFileSync("lib/auth.tsx", "utf8");

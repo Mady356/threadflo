@@ -1,4 +1,5 @@
 "use client";
+import { sameLabel } from "@/lib/scanner/identity";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -542,25 +543,20 @@ export function TransferWorkspace({
     };
     await operation.submit(request);
   }
-  async function scanValue(value: string) {
+  async function scanValue(value: string, signal:AbortSignal) {
     if (!document) {
       setQuery(value);
       return true;
     }
     if (view === "arrival") {
-      const line = document.lines.find(
-        (line) =>
-          line.received < line.quantity &&
-          (selected.find((row) => row.stock.id === line.stockId)?.stock
-            .barcode === value ||
-            data.stocks.find(
-              (stock) =>
-                stock.id === line.custodyId || stock.id === line.stockId,
-            )?.barcode === value),
-      );
+      const matches = document.lines.filter(line => line.received < line.quantity && [
+        selected.find(row=>row.stock.id===line.stockId)?.stock.barcode,
+        data.stocks.find(stock=>stock.id===line.custodyId || stock.id===line.stockId)?.barcode,
+      ].some(label=>sameLabel(label,value)));
+      if(matches.length>1)return {kind:"ambiguous" as const,title:"Several outstanding pieces match",detail:"Select the exact transfer line."};
+      const line=matches[0];
       if (!line) {
-        setError("This barcode is not an outstanding piece on this transfer.");
-        return false;
+        return {kind:"ineligible" as const,title:"No outstanding piece on this transfer",detail:value};
       }
       setVerified((old) => (old.includes(line.id) ? old : [...old, line.id]));
       setArrivals((old) => ({ ...old, [line.id]: "1" }));
@@ -575,17 +571,19 @@ export function TransferWorkspace({
         offset: "0",
       }),
       response = await fetch(`/api/production/stock/search?${params}`, {
-        cache: "no-store",
+        signal, cache: "no-store",
       }),
       body = await response.json();
     if (!response.ok) throw Error(body.error || "Inventory unavailable");
-    const stock = body.stocks?.find(
+    signal.throwIfAborted();
+    const matches = body.stocks?.filter(
       (row: TransferStock["stock"]) =>
-        row.barcode === value || row.sku === value,
+        sameLabel(row.barcode,value) || sameLabel(row.sku,value),
     );
+    if(matches?.length>1)return {kind:"ambiguous" as const,title:"Several lots share this code",detail:"Choose the exact stock from the source list."};
+    const stock=matches?.[0];
     if (!stock) {
-      setError("No matching available stock at the selected source.");
-      return false;
+      return {kind:"ineligible" as const,title:"Unavailable at the selected source",detail:value};
     }
     if (selected.some((row) => row.stock.id === stock.id)) return true;
     const product = body.products?.find(

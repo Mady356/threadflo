@@ -1,41 +1,238 @@
 "use client";
-import { useState } from "react";
-import { useOSStore } from "@/lib/os-store";
-import { useOSAccess } from "@/components/os/useOSAccess";
-import { parseCsv } from "@/lib/threadflo/csv";
-import { Alert, Button, Field, Row } from "./ui";
 
-export function ListImport() {
-  const s = useOSStore(), access = useOSAccess();
-  const [kind, setKind] = useState("items"), [rows, setRows] = useState<Record<string,string>[]>([]), [error, setError] = useState(""), [message, setMessage] = useState("");
-  const allowed = access.functionAccess.includes(kind === "items" ? "item_master_create" : "manage_people");
-  async function read(file: File) {
-    setRows([]); setError(""); setMessage("");
+import { useEffect, useState, type ReactNode } from "react";
+import { writeCsv } from "@/lib/threadflo/csv";
+import { isMasterKind, masterLists, maxCsvBytes, type MasterImport, type MasterKind } from "@/lib/threadflo/master-csv";
+import { ActionLink, Alert, Button, Field, NavigationRow, Screen } from "./ui";
+import "./list-import.css";
+
+type ImportIdentity = Pick<MasterImport, "id" | "kind">;
+type Task = "review" | "confirm" | "check";
+
+class ImportRequestError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
+function importUrl(entity: string, ref: ImportIdentity, params: Record<string, string> = {}) {
+  return "/api/workspace/master-imports?" + new URLSearchParams({ entity, ...ref, ...params });
+}
+
+async function getImport(url: string, options?: RequestInit): Promise<MasterImport> {
+  const response = await fetch(url, { ...options, cache: "no-store", signal: AbortSignal.timeout(30_000) });
+  const result = await response.json();
+  if (!response.ok) throw new ImportRequestError(result.error || "Could not verify the import.", response.status);
+  return result;
+}
+
+function saveCsv(name: string, rows: readonly (readonly string[])[]) {
+  const url = URL.createObjectURL(new Blob([writeCsv(rows)], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function remembered(key: string): ImportIdentity | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "null");
+    return value && typeof value.id === "string" && isMasterKind(value.kind) ? value : null;
+  } catch { return null; }
+}
+
+const count = (amount: number, name: string) => amount + " " + name + (amount === 1 ? "" : "s");
+
+export function ListImport({ entity, actor, canImport, children }: {
+  entity: string;
+  actor: string;
+  canImport: { items: boolean; supplier: boolean; customer: boolean };
+  children: ReactNode;
+}) {
+  const key = "threadflo:merchant-import:" + actor + ":" + entity;
+  const [kind, setKind] = useState<MasterKind>("items");
+  const [ref, setRef] = useState<ImportIdentity | null>(null);
+  const [report, setReport] = useState<MasterImport | null>(null);
+  const [task, setTask] = useState<Task | null>(null);
+  const [interrupted, setInterrupted] = useState(false);
+  const [message, setMessage] = useState("");
+  const [filename, setFilename] = useState("");
+  useEffect(() => { setRef(remembered(key)); }, [key]);
+
+  function remember(value: ImportIdentity | null) {
+    setRef(value);
     try {
-      if (file.size > 2_000_000) throw new Error("Choose a CSV smaller than 2 MB.");
-      const parsed = parseCsv(await file.text());
-      if (!parsed.length || parsed.length > 500) throw new Error("Import between 1 and 500 rows at a time.");
-      const seen = new Set<string>();
-      parsed.forEach((row, i) => {
-        if (!row.name) throw new Error(`Row ${i + 2}: Name is required.`);
-        const identity = (kind === "items" ? row.code || row.name : row.phone || row.name).toLowerCase();
-        if (seen.has(identity)) throw new Error(`Row ${i + 2}: duplicate code, phone or name in this file.`);
-        seen.add(identity);
-        if (kind === "items") {
-          if (s.itemMasters.some(item => row.code ? item.business_item_code?.toLowerCase() === row.code.toLowerCase() : item.item_name.toLowerCase() === row.name.toLowerCase())) throw new Error(`Row ${i + 2}: item already exists. Edit it in Item Master.`);
-          if (row.price && (!Number.isFinite(Number(row.price)) || Number(row.price) < 0)) throw new Error(`Row ${i + 2}: Price must be zero or greater.`);
-        } else if (s.parties.some(party => party.party_type === kind && (row.phone ? party.phone === row.phone : party.name.toLowerCase() === row.name.toLowerCase()))) throw new Error(`Row ${i + 2}: contact already exists. Edit it in the directory.`);
-      });
-      setRows(parsed);
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not read the CSV."); }
+      if (value) localStorage.setItem(key, JSON.stringify(value));
+      else localStorage.removeItem(key);
+    } catch { /* The in-memory identity still supports recovery in this tab. */ }
   }
-  function save() {
-    if (!allowed || !rows.length) return;
-    for (const row of rows) {
-      if (kind === "items") s.createItemMaster({item_name:row.name,business_item_code:row.code||null,category:row.category||"Uncategorised",fabric:row.fabric||null,colour:row.colour||null,hsn_sac:row.hsn||null,default_unit:row.unit||"pcs",sale_rate:Number(row.price)||0});
-      else s.createExternalParty({name:row.name,party_type:kind as "customer"|"supplier",phone:row.phone||null,location:row.city||null,gstin:row.gstin||null});
-    }
-    setMessage(`${rows.length} ${kind === "items" ? "items" : "contacts"} imported`); setRows([]);
+
+  function leave(clear: boolean) {
+    if (clear) remember(null);
+    setReport(null);
+    setInterrupted(false);
+    setMessage("");
   }
-  return <div className="tf-stack"><div className="tf-fields"><Field label="Import list" value={kind} options={[{value:"items",label:"Items"},{value:"supplier",label:"Suppliers"},{value:"customer",label:"Customers"}]} onChange={value=>{setKind(String(value));setRows([]);setError("");setMessage("");}}/></div><p className="tf-cap">Export your spreadsheet as CSV. Columns: {kind === "items" ? "Name, Code, Category, Fabric, Colour, HSN, Unit, Price" : "Name, Phone, City, GSTIN"}. Only Name is required. Item imports create catalogue entries; receive stock through a purchase.</p>{allowed?<input aria-label="Choose CSV file" type="file" accept=".csv,text/csv" onChange={event=>{const file=event.target.files?.[0];if(file)void read(file);event.target.value="";}}/>:<Alert title="Your role cannot import this list"/>}{error?<Alert title={error} tone="urgent"/>:null}{message?<Alert title={message}/>:null}{rows.length?<><div className="tf-list">{rows.slice(0,5).map((row,i)=><Row key={i} title={row.name} meta={row.code||row.phone}/>)}</div><Button variant="primary" onClick={save}>Import {rows.length} rows</Button><Button onClick={()=>setRows([])}>Cancel import</Button></>:null}</div>;
+
+  async function review(file: File) {
+    setMessage("");
+    if (file.size > maxCsvBytes) { setMessage("Choose a CSV up to 2 MB."); return; }
+    const next = { id: crypto.randomUUID(), kind };
+    remember(next);
+    setFilename(file.name);
+    setTask("review");
+    try {
+      setReport(await getImport(importUrl(entity, next, { action: "review", file: file.name }), { method: "POST", body: file }));
+    } catch (error) {
+      if (error instanceof ImportRequestError && error.status < 500 && error.status !== 409) {
+        remember(null);
+        setMessage(error.message);
+      } else setInterrupted(true);
+    } finally { setTask(null); }
+  }
+
+  async function check() {
+    if (!ref || task) return;
+    setMessage("");
+    setTask("check");
+    try {
+      const saved = await getImport(importUrl(entity, ref));
+      setReport(saved);
+      setInterrupted(false);
+    } catch (error) {
+      if (error instanceof ImportRequestError && error.status === 404) {
+        leave(true);
+        setMessage("This import was not found. Choose the file to start a new review.");
+      } else {
+        setInterrupted(true);
+        if (error instanceof ImportRequestError && error.status < 500) setMessage(error.message);
+      }
+    } finally { setTask(null); }
+  }
+
+  async function confirm() {
+    if (!report || task) return;
+    setTask("confirm");
+    setMessage("");
+    try {
+      let saved = report;
+      do {
+        saved = await getImport(importUrl(entity, { id: saved.id, kind: saved.kind }, { action: "confirm" }), { method: "POST" });
+        setReport(saved);
+      } while (saved.rows.some(row => row.state === "pending"));
+    } catch (error) {
+      setInterrupted(true);
+      if (error instanceof ImportRequestError && error.status < 500) setMessage(error.message);
+    } finally { setTask(null); }
+  }
+
+  const list = masterLists[report?.kind ?? ref?.kind ?? kind];
+  const created = report?.rows.filter(row => row.state === "created").length || 0;
+  const exists = report?.rows.filter(row => row.state === "exists").length || 0;
+  const corrections = report?.rows.filter(row => row.state === "correction").length || 0;
+  const pending = report?.rows.filter(row => row.state === "pending").length || 0;
+  const issue = message && <Alert title={message} tone="urgent" />;
+  const taskScreen = !!report || interrupted || task === "review";
+
+  if (!taskScreen) return (
+    <Screen title="Import / export" back="/more/settings" detail>
+      <section className="tf-stack">
+        <h2 className="tf-eyebrow">Import</h2>
+        <div className="tf-fields">
+          <Field label="Import list" value={kind} options={Object.entries(masterLists).map(([value, list]) => ({ value, label: list.label }))}
+            onChange={value => { if (isMasterKind(String(value))) { setKind(String(value) as MasterKind); setMessage(""); } }} />
+        </div>
+        <p className="tf-cap">Choose a UTF-8 CSV up to 2 MB and 500 rows. Only Name is required.</p>
+        <Button onClick={() => saveCsv("threadflo-" + kind + "-template.csv", [masterLists[kind].headers])}>Download CSV template</Button>
+        {ref ? <Button onClick={check} loading={task === "check"}>{task === "check" ? "Checking import…" : "Check previous import"}</Button>
+          : canImport[kind] && entity ? (
+            <input aria-label="Choose CSV file" type="file" accept=".csv,text/csv" onChange={event => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void review(file);
+            }} />
+          ) : <Alert title={entity ? "Your role cannot import this list" : "Choose a branch to import"} tone="watch" />}
+        {issue}
+      </section>
+      {children}
+    </Screen>
+  );
+
+  // Nothing is saved until confirmation starts, so leaving an unconfirmed review frees the file picker.
+  const abandon = () => leave(Boolean(report && !report.confirmed));
+  const back = <Button disabled={!!task} onClick={abandon}>Back to settings</Button>;
+  const done = <Button onClick={() => leave(true)}>Done</Button>;
+  const file = <div className="tf-import-file">
+    <p>{report?.file || filename || "CSV import"}</p>
+    <p>{list.label}{report ? " · " + count(report.rows.length, "row") : ""}</p>
+  </div>;
+  if (interrupted) return (
+    <Screen className="tf-import-task" detail title="Import list" onBack={() => leave(false)}
+      footer={<>{back}<Button variant="primary" onClick={check} loading={task === "check"}>{task === "check" ? "Checking import…" : "Check import"}</Button></>}>
+      {file}
+      <Alert title="Import not yet confirmed" tone="watch"><p>{message || "Connection interrupted."}</p></Alert>
+      <p className="tf-cap">Some rows may already be saved. Check the original import before trying again.</p>
+    </Screen>
+  );
+  if (!report) return (
+    <Screen className="tf-import-task" detail title="Import list">
+      {file}
+      <Alert title="Checking CSV">Reading your file and checking for matching records.</Alert>
+    </Screen>
+  );
+  if (!report.confirmed || pending || task === "confirm") {
+    const status = { created: "Created", exists: "Already exists", correction: "Needs correction", pending: report.confirmed ? "Not yet confirmed" : "Ready to import" };
+    const confirmLabel = report.confirmed ? "Resume import" : pending ? "Confirm " + count(pending, "row") : "Confirm review";
+    return (
+      <Screen className="tf-import-task" detail title="Import list" onBack={task ? undefined : abandon}
+        footer={<>{back}<Button variant="primary" loading={task === "confirm"} onClick={confirm}>
+          {task === "confirm" ? "Confirming import…" : confirmLabel}
+        </Button></>}>
+        {file}
+        <Alert title={report.confirmed ? "Import in progress" : "Review before confirming"}>
+          {report.confirmed ? count(pending, "row") + " still to confirm." : "We’ll check each row again before saving it."}
+        </Alert>
+        {issue}
+        <dl className="tf-import-rows">
+          {report.rows.map(row => <div key={row.number}>
+            <dt>{row.number}. {row.name || "Unnamed row"}</dt>
+            <dd>{status[row.state]}{row.reason ? <small>{row.reason}</small> : null}</dd>
+          </div>)}
+        </dl>
+      </Screen>
+    );
+  }
+
+  const partial = exists + corrections > 0;
+  const noun = report.kind === "items" ? "items" : list.label.toLowerCase();
+  return (
+    <Screen className="tf-import-task" detail title="Import list" onBack={() => leave(true)}
+      footer={<>{done}<ActionLink variant="primary" href={list.href} onClick={() => remember(null)}>
+        {partial && created ? "View imported " + noun : "View " + noun}
+      </ActionLink></>}>
+      {file}
+      <Alert title={count(created, list.noun) + " imported"} tone={partial ? "watch" : "neutral"}>
+        <p>{partial ? count(exists + corrections, "row") + (exists + corrections === 1 ? " was" : " were") + " not created." : "Saved to " + list.destination + "."}</p>
+      </Alert>
+      {partial ? <dl className="tf-import-counts">
+        <div><dt>Created</dt><dd>{created}</dd></div>
+        <div><dt>Already exist</dt><dd>{exists}</dd></div>
+        <div><dt>Need correction</dt><dd>{corrections}</dd></div>
+      </dl> : null}
+      {report.kind === "items" || partial ? <p className="tf-cap">
+        {partial ? "Existing " + noun + " were left unchanged." : "Catalogue entries only."}
+        {report.kind === "items" ? " No stock was added." : ""}
+      </p> : null}
+      {corrections ? <NavigationRow title={"Download " + count(corrections, "row") + " to correct"}
+        href={importUrl(entity, { id: report.id, kind: report.kind }, { download: "corrections" })} download /> : null}
+      {partial ? <details className="tf-import-details"><summary>Row outcomes</summary>
+        <dl className="tf-import-rows">
+          {report.rows.map(row => <div key={row.number}>
+            <dt>{row.number}. {row.name || "Unnamed row"}</dt>
+            <dd>{row.state === "created" ? "Created" : row.state === "exists" ? "Already exists" : "Needs correction"}
+              {row.reason ? <small>{row.reason}</small> : null}</dd>
+          </div>)}
+        </dl>
+      </details> : null}
+    </Screen>
+  );
 }

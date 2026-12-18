@@ -350,7 +350,6 @@ export function SalesHome() {
               setScan(false);
               return true;
             }}
-            onResolved={() => setScan(false)}
           />
         ) : null}
       </Screen>

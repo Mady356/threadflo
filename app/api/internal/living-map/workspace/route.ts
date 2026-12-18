@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { componentRegistry, readComponentWork, workspaceOrigin } from "@/lib/living-map/component-workspace-server";
+import { founderActivity, type FounderActivity } from "@/lib/living-map/founder-activity";
 import { publishedAssessments, publishedItemGoals } from "@/lib/living-map/scoped-session-service";
 import { withEngineeringLedger } from "@/lib/living-map/engineering-ledger";
 import { requireOperatorUser } from "@/lib/observability/access";
@@ -16,16 +17,23 @@ export async function GET() {
   const registry = componentRegistry();
   let assessments = {};
   let itemGoals = {};
+  let activity: FounderActivity | undefined;
   if (founder) {
     try {
-      ({ assessments, itemGoals } = await withEngineeringLedger(false, store => ({
-        assessments: publishedAssessments(store, { id: founder.id, founder: true }, registry),
-        itemGoals: publishedItemGoals(store),
-      })));
+      await withEngineeringLedger(false, store => {
+        assessments = publishedAssessments(store, { id: founder.id, founder: true }, registry);
+        itemGoals = publishedItemGoals(store);
+        try {
+          activity = founderActivity(store, { id: founder.id, founder: true }, registry.components.map(c => c.id));
+        } catch {
+          // A failed summary must not erase the approval inbox or imply an empty queue.
+          activity = undefined;
+        }
+      });
     } catch { return NextResponse.json({ error: "knowledge_unavailable" }, { status: 503, headers }); }
   }
   return NextResponse.json({
-    assessments, itemGoals,
+    assessments, itemGoals, activity, checkedAt: new Date().toISOString(),
     schemaVersion: 1, registry,
     notesAllowed: Boolean(founder),
     designFixture: Boolean(founder && process.env.THREADFLO_MAP_DESIGN_FIXTURE === "1" &&

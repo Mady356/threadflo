@@ -1,12 +1,11 @@
 import { Laptop, Monitor } from "lucide-react";
 import { PageHeader } from "@/components/bridge/ui";
+import { getBridgePageAccess } from "@/lib/bridge/context";
+import { windowsBridgeRelease } from "@/lib/bridge/windows-release";
 
-/**
- * Installer links come from deployment config so releases can move without a
- * code change. Until a signed installer is published, this page says so.
- */
-export default function DownloadPage() {
-  const windows = process.env.NEXT_PUBLIC_BRIDGE_WINDOWS_URL?.trim();
+export default async function DownloadPage() {
+  const { context } = await getBridgePageAccess();
+  const windows = context?.canManage ? windowsBridgeRelease(context.businessId) : null;
   const mac = process.env.NEXT_PUBLIC_BRIDGE_MAC_URL?.trim();
   return (
     <>
@@ -14,7 +13,7 @@ export default function DownloadPage() {
       <div className="br-cards" style={{ maxWidth: 760 }}>
         <div className="br-card br-item">
           <div className="br-item-top"><span className="br-item-icon"><Monitor /></span><div><div className="br-item-name">Windows 10 and 11</div><div className="br-item-meta">Printing, barcodes, TallyPrime and local ERPs</div></div></div>
-          {windows ? <a className="br-btn primary" href={windows}>Download for Windows</a> : <p className="br-subtle">The Windows installer isn&apos;t published yet. Ask the Threadflo team for the current build.</p>}
+          {windows ? <a className="br-btn primary" href={windows.downloadPath}>Download Bridge {windows.version} for Windows</a> : <p className="br-subtle">The Windows installer isn&apos;t published yet. Ask the Threadflo team for the current build.</p>}
         </div>
         <div className="br-card br-item">
           <div className="br-item-top"><span className="br-item-icon"><Laptop /></span><div><div className="br-item-name">macOS</div><div className="br-item-meta">Printing and barcodes</div></div></div>

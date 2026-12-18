@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.INTELLIGENCE_TEST_PORT || 3146);
 export default defineConfig({
   testDir: "e2e",
-  testMatch: process.env.INTELLIGENCE_E2E_EXPLORE ? /intelligence-explore\.spec\.ts/ : process.env.INTELLIGENCE_E2E_ALL ? /intelligence-(v4|connected|explore)\.spec\.ts/ : /intelligence-(v4|explore)\.spec\.ts/,
+  testMatch: process.env.INTELLIGENCE_E2E_PRODUCT_STOCK ? /intelligence-product-stock\.spec\.ts/ : process.env.INTELLIGENCE_E2E_EXPLORE ? /intelligence-explore\.spec\.ts/ : process.env.INTELLIGENCE_E2E_ALL ? /intelligence-(v4|connected|explore)\.spec\.ts/ : /intelligence-(v4|explore)\.spec\.ts/,
   timeout: 240_000,
   fullyParallel: false,
   reporter: [["list"]],

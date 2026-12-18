@@ -26,7 +26,7 @@ const browser = await chromium.launch();
 const inspector = page => page.getByRole("complementary", { name: "Component inspector" });
 const navigate = (page, url) => page.goto(url, { waitUntil: "commit" });
 const decisionArticle = (page, id) => page.locator("#decision-" + id);
-const locationFor = item => map + "?" + new URLSearchParams({ component: item, area: "map", inspector: "overview" });
+const locationFor = item => map + "?" + new URLSearchParams({ catalog: "1", component: item, area: "map", inspector: "overview" });
 const exact = (page, name) => page.getByText(name, { exact: true });
 
 async function signIn() {
@@ -73,6 +73,12 @@ function proposeThroughMcp(args, token) {
 async function scoreOnMap(page, item, score) {
   await navigate(page, locationFor(item));
   await expect(page.locator(`[data-component="${item}"]`)).toContainText(score);
+  await expect(inspector(page).locator("[data-assessment]")).toContainText(score);
+  // Every score must agree across the legacy deep link, the overview and the card.
+  await inspector(page).getByRole("link", { name: /^Explore / }).click();
+  await expect(page.locator('[data-atlas-id="' + item + '"]')).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Progress and discussion" }).locator("[data-assessment]")).toContainText(score);
+  await page.getByRole("link", { name: "Open inspector", exact: true }).click();
   await expect(inspector(page).locator("[data-assessment]")).toContainText(score);
 }
 async function openSession(page, item, title, participant) {

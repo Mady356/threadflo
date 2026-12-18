@@ -1,0 +1,17 @@
+{
+  "sha": "621489132bd0aa7e1841e19a71ccb6779d9ecf2c",
+  "items": {
+    "uiSuccess": true,
+    "postgresRows": 0,
+    "visibleInImportingTab": true,
+    "visibleInFreshSession": false
+  },
+  "suppliers": {
+    "uiSuccess": true,
+    "postgresRows": 0
+  },
+  "export": {
+    "authoritativeSalesProductFound": true,
+    "csvContainedThatProduct": false
+  }
+}

@@ -460,23 +460,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (signingOut.current) return;
     signingOut.current = true;
     authRevision.current += 1;
-    applyUser(null);
+
+    // Keep the route guard from navigating before the session is removed.
+    applyUser(null, "loading");
     try {
-      if (hasAuthBackend) {
-        if (!navigator.onLine) clearBrowserAuthCookies();
-        else {
-          const { error } = await createSupabaseBrowserClient().auth.signOut();
-          if (error) clearBrowserAuthCookies();
-        }
+      if (hasAuthBackend && navigator.onLine) {
+        await createSupabaseBrowserClient().auth.signOut();
       }
     } catch {
-      if (hasAuthBackend) clearBrowserAuthCookies();
+      // Local sign-out still completes when the auth server is unavailable.
     } finally {
+      if (hasAuthBackend) clearBrowserAuthCookies();
       clearLegacyWorkspaceStorage();
       writeDevelopmentUser(null);
       setDevAuthCookie(false);
       try { localStorage.setItem(SIGN_OUT_SIGNAL, crypto.randomUUID()); } catch { /* The SDK also broadcasts sign-out. */ }
       signingOut.current = false;
+      applyUser(null);
     }
   }, [applyUser, hasAuthBackend]);
 

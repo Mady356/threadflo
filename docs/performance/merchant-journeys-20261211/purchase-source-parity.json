@@ -1,0 +1,49 @@
+{
+  "supplier": "Fictional Cap Supplier A CBDE7BCC",
+  "item": "CAP023-RED",
+  "modes": {
+    "store": {
+      "suppliers": [
+        "Fictional Cap Supplier A CBDE7BCC",
+        "Fictional Cap Supplier B CBDE7BCC",
+        "Fictional Cap Supplier C CBDE7BCC",
+        "Fictional Cap Supplier D CBDE7BCC",
+        "Fictional Cap Supplier E CBDE7BCC",
+        "Fictional Cap Supplier F CBDE7BCC",
+        "Fictional Cap Supplier G CBDE7BCC",
+        "Fictional Cap Supplier H CBDE7BCC"
+      ],
+      "offeredCount": 250,
+      "searched": [
+        "Bucket cap 023 · Red CAP023-RED · Saved variant"
+      ],
+      "lineText": "Bucket cap 023 · Red 1 pcs · ₹0/pc",
+      "draftRestored": true,
+      "draft": null
+    },
+    "server": {
+      "suppliers": [
+        "Fictional Cap Supplier A CBDE7BCC",
+        "Fictional Cap Supplier B CBDE7BCC",
+        "Fictional Cap Supplier C CBDE7BCC",
+        "Fictional Cap Supplier D CBDE7BCC",
+        "Fictional Cap Supplier E CBDE7BCC",
+        "Fictional Cap Supplier F CBDE7BCC",
+        "Fictional Cap Supplier G CBDE7BCC",
+        "Fictional Cap Supplier H CBDE7BCC"
+      ],
+      "offeredCount": 250,
+      "searched": [
+        "Bucket cap 023 · Red CAP023-RED · Saved variant"
+      ],
+      "lineText": "Bucket cap 023 · Red 1 pcs · ₹0/pc",
+      "draftRestored": true,
+      "draft": null
+    }
+  },
+  "sameSuppliers": true,
+  "sameOfferedItems": true,
+  "sameSearchResult": true,
+  "sameLine": true,
+  "bothDraftsRestored": true
+}

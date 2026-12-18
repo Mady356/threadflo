@@ -85,3 +85,6 @@ public/design-review-assets/pdf.min.mjs
 /.research-seed/
 # Local real-provider release records and environment state (no secrets; secrets live in Keychain)
 /.research-local/
+# External Intelligence local demo database
+.tmp/external-intelligence-pg/
+.cache/geography/

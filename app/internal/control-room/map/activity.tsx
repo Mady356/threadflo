@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { atlas } from "@/lib/living-map/atlas";
 import { containsOrigin, mapHref, type Component, type ComponentOrigin } from "@/lib/living-map/component-workspace";
 import type { ComponentGoal } from "@/lib/living-map/component-workspace-server";
 import { decisionStatusLabel, decisionRecordedTime } from "@/lib/living-map/scoped-session";
@@ -32,10 +33,10 @@ type RecordRow = {
 const recordTime = (value: string) => value.length === 10 ? value : formatTime(value);
 const openWork = (goal: ComponentGoal) => !["completed", "cancelled"].includes(goal.status) || goal.followUp?.state === "awaiting_integration";
 
-export function ActivityWorkspace({ area, data, component, selected, select }: {
-  area: "improvements" | "history"; data: MapSnapshot; component?: Component; selected: string | null; select: (id: string | null) => void;
+export function ActivityWorkspace({ area, data, component, selected, select, filter }: {
+  area: "improvements" | "history"; data: MapSnapshot; component?: Component; selected: string | null; select: (id: string | null) => void; filter: (id: string) => void;
 }) {
-  const [componentFilter, setComponentFilter] = useState("");
+  const componentFilter = component?.id ?? "";
   const [sourceFilter, setSourceFilter] = useState("");
   const [compare, setCompare] = useState(false);
   const history = area === "history";
@@ -73,7 +74,7 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
   });
   const sessionRows: RecordRow[] = (knowledge?.sessions ?? []).filter(item => history || item.status !== "archived").map(item => ({
     id: "session:" + item.id, title: item.title, summary: history ? "Saved session · " + label(item.status) : item.objective,
-    source: "Session", components: item.components, at: item.updated, href: sessionHref(item.components[0], item.id),
+    source: "Session", components: item.components, at: item.updated, href: sessionHref(item.components.includes(componentFilter) ? componentFilter : item.components[0], item.id),
     action: "Open session", next: item.status === "paused" ? "Resume the saved session when you’re ready." : "Open the session to review its objective and pinned context.",
     group: item.status === "active" ? "In progress" : "Needs you",
     evidence: <p>Open the session activity to inspect its pinned revision and recorded changes.</p>,
@@ -84,7 +85,7 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
     const time = history ? decisionRecordedTime(item.updated, item.created) : undefined;
     return {
       id: "decision:" + item.id, title: item.text, summary: decisionStatusLabel(item),
-      source: "Decision", components: item.components, href: sessionHref(item.components[0], item.sessionId) + "#decision-" + item.id,
+      source: "Decision", components: item.components, href: sessionHref(item.components.includes(componentFilter) ? componentFilter : item.components[0], item.sessionId) + "#decision-" + item.id,
       action: "Open decision", next: item.status === "awaiting_approval" ? "Review the exact proposed wording."
         : item.status.startsWith("sync_") ? "Review the exact Brain write and its current authority."
           : "Open the original session for the record and its history.",
@@ -150,11 +151,11 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
   return <div className={styles.columns}>
     <section className={styles.canvas} aria-label={area === "history" ? "History" : "Improvements"}>
       <div className={styles.filters}>
-        {history && <button type="button" onClick={() => { setComponentFilter(""); setCompare(false); select(null); }}>All activity</button>}
+        {history && <button type="button" onClick={() => { setCompare(false); filter(""); }}>All activity</button>}
         <label><span className={styles.visuallyHidden}>Filter by component</span>
-          <select value={componentFilter} onChange={event => { setComponentFilter(event.target.value); select(null); }}>
+          <select value={componentFilter} onChange={event => { filter(event.target.value); }}>
             <option value="">{history ? "By component" : "All components"}</option>
-            {data.registry.components.filter(item => ["module", "agent", "model"].includes(item.kind)).map(item => <option key={item.id} value={item.id}>{areaName(item)}</option>)}
+            {data.registry.components.map(item => <option key={item.id} value={item.id}>{atlas[item.id]?.name ?? areaName(item)}</option>)}
           </select>
         </label>
         {history ? <button type="button" aria-pressed={comparison} onClick={() => setCompare(value => !value)}>Compare revisions</button>

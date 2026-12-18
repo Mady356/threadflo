@@ -8,7 +8,7 @@ import { getOverview, listDevices } from "@/lib/bridge/service";
 /** Compact status for the main Threadflo app ("ERP status", print availability). */
 export const GET = bridgeRoute(async (ctx) => {
   const [o, devices, zoho, tallySync] = await Promise.all([
-    getOverview(ctx),
+    getOverview(ctx, true),
     listDevices(ctx),
     ctx.canManage ? readZohoStatus(ctx.businessId).catch(() => null) : null,
     readTallySync(ctx.businessId).catch(() => new Map<string, string>()),
@@ -38,8 +38,8 @@ export const GET = bridgeRoute(async (ctx) => {
 async function readTallySync(businessId: string) {
   const store = getBridgeStore();
   const [connections, settings] = await Promise.all([
-    store.select<ErpConnectionRow>("erp_connections", { business_id: businessId, provider: "tally", disconnected_at: null }),
-    store.select<{ connection_id: string; connection_scope: string; enabled: boolean }>("bridge_automation", { business_id: businessId }),
+    store.select<ErpConnectionRow>("erp_connections", { business_id: businessId, provider: "tally", disconnected_at: null }, { columns: "id,provider,connection_mode,device_id,config" }),
+    store.select<{ connection_id: string; connection_scope: string; enabled: boolean }>("bridge_automation", { business_id: businessId }, { columns: "connection_id,connection_scope,enabled" }),
   ]);
   const states = new Map<string, string>();
   for (const connection of connections) {
