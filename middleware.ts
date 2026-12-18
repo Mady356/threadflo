@@ -84,7 +84,9 @@ async function handleRequest(request: NextRequest) {
     if (pathname === hqChatGptConsentPath && !config.pilot) return NextResponse.next();
     // Each approved HQ route verifies its own session or scoped tool credential.
     if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
-    if (!staffRoutes.includes(pathname) && !signin.includes(pathname) &&
+    // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.
+    const livingMapReads = pathname === "/api/internal/living-map/atlas" || /^\/api\/internal\/living-map\/nodes\/[^/]+$/.test(pathname);
+    if (!staffRoutes.includes(pathname) && !livingMapReads && !signin.includes(pathname) &&
         !isPublicAsset(pathname) && !PUBLIC_ASSETS.has(pathname)) return new NextResponse("Not found", { status: 404 });
   }
   if (pathname === inspectionPath) {
