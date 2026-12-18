@@ -6,6 +6,9 @@ import { requireEngineeringFounder } from "@/lib/observability/engineering-goals
 import { engineeringResponseHeaders as headers, readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withEngineeringLedger } from "@/lib/living-map/engineering-ledger";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 

@@ -7,6 +7,9 @@ import { requireOperatorUser } from "@/lib/observability/access";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { engineeringResponseHeaders as headers } from "@/lib/observability/engineering-http";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 

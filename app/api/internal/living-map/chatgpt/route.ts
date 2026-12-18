@@ -5,6 +5,9 @@ import { hostedHqChatGptTools, verifiedHostedHqChatGptUser } from "@/lib/living-
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { callTool, initialization, toolList } from "@/lib/living-map/scoped-mcp.mjs";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 

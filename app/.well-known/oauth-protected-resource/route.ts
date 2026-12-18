@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { hostedHqChatGptReader } from "@/lib/observability/hosted-hq-chatgpt-config";
 import { engineeringResponseHeaders } from "@/lib/observability/engineering-http";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 
 export function GET(req: NextRequest) {

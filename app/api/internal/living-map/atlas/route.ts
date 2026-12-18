@@ -12,6 +12,9 @@ import { createGitHubReader } from "@/lib/living-map/github-read";
 import { projectReviews, trackedNumbers } from "@/lib/living-map/github-changes";
 import { JOURNEYS } from "@/lib/living-map/journeys";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 
 // Use only the reviewed reference PNGs already in this checkout. Never expose

@@ -14,6 +14,9 @@ import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/base
 import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const reply = (value: unknown, status = 200) => NextResponse.json(value, { headers, status });

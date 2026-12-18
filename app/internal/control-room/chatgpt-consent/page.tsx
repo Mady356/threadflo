@@ -6,6 +6,9 @@ import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
 import { hqChatGptConsentPath, isHqChatGptAuthorizationId } from "@/lib/observability/hosted-hq-chatgpt-config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Connect ChatGPT | Threadflo",
