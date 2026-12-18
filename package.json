@@ -154,6 +154,7 @@
     "study:competitor": "node --import tsx scripts/competitor-study.ts",
     "build:competitor-browser": "esbuild lib/intelligence/competitor/browser-entry.ts --bundle --format=iife --platform=browser --target=es2020 --alias:@=. --outfile=scripts/.competitor-pipeline.bundle.js",
     "test:competitor-pipeline": "node --import tsx --test scripts/competitor-pipeline.test.ts",
+    "test:competitor-v4": "node --import tsx --test scripts/competitor-v4.test.ts",
     "test:external-intelligence": "node --import tsx --test scripts/external-intelligence-rules.test.ts",
     "test:external-intelligence:signal": "node --import tsx --experimental-test-module-mocks --test scripts/external-intelligence-signal-eval.test.ts",
     "eval:external-intelligence:signal": "node scripts/external-intelligence-signal-eval.mjs",

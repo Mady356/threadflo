@@ -26,15 +26,24 @@ export const PRICE_BANDS = { direct: [0.67, 1.5], near: [0.4, 2.5], substitute: 
 
 const attrKey = (a: string) => a.split(":")[0];
 
+/** Materials a shopper treats as close substitutes (V4): a different fabric in the same family costs half. */
+export const MATERIAL_FAMILY: Record<string, string> = {
+  cotton: "natural-plant", "mul-cotton": "natural-plant", linen: "natural-plant", chanderi: "natural-plant", denim: "natural-plant",
+  silk: "natural-silk", organza: "natural-silk", georgette: "sheer", modal: "regenerated", rayon: "regenerated",
+  polyester: "synthetic", leather: "hide", suede: "hide",
+};
+const family = (token: string) => (attrKey(token) === "fabric" ? MATERIAL_FAMILY[token.split(":")[1]] : undefined);
+
 function attributeScore(anchor: string[], cand: string[]) {
-  if (!anchor.length) return { score: 0.5, shared: [] as string[], differs: [] as string[] };
+  if (!anchor.length) return { score: 0.5, shared: [] as string[], differs: [] as string[], related: [] as string[] };
   const c = new Set(cand);
   const shared = anchor.filter((a) => c.has(a));
   // A different value for the same key ("pattern:plain" vs "pattern:block-print") is a real difference;
-  // a key the candidate does not describe is unknown and costs half.
+  // a key the candidate does not describe is unknown and costs half; a related material earns half.
   const differs = anchor.filter((a) => !c.has(a) && cand.some((x) => attrKey(x) === attrKey(a)));
+  const related = differs.filter((a) => family(a) && cand.some((x) => family(x) === family(a)));
   const unknown = anchor.length - shared.length - differs.length;
-  return { score: (shared.length + unknown * 0.5) / anchor.length, shared, differs };
+  return { score: (shared.length + unknown * 0.5 + related.length * 0.5) / anchor.length, shared, differs, related };
 }
 
 function priceScore(ratio: number) {
@@ -47,7 +56,10 @@ const TIERS = ["value", "mid", "premium"] as const;
 export function scoreCandidate(listing_id: string, anchor: ProductDescriptor, cand: ProductDescriptor): DiscoveryResult {
   const reasons: string[] = [];
   const misleading: string[] = [];
-  const ratio = cand.price / anchor.price;
+  // Compare per unit when one listing is a pack ("Pack of 3 socks" against a single pair).
+  const packA = anchor.pack ?? 1;
+  const packC = cand.pack ?? 1;
+  const ratio = cand.price / packC / (anchor.price / packA);
   const pct = (x: number) => `${Math.round(x * 100)}%`;
 
   const category = cand.category === anchor.category ? 1 : 0;
@@ -66,9 +78,18 @@ export function scoreCandidate(listing_id: string, anchor: ProductDescriptor, ca
   if (sharedUse.length) reasons.push(`Same use: ${sharedUse.join(", ")}.`);
   else if (anchor.use_cases.length) reasons.push(`No shared use case (${cand.use_cases.join(", ") || "none stated"}).`);
 
-  const gap = Math.abs(TIERS.indexOf(cand.positioning) - TIERS.indexOf(anchor.positioning));
+  const itemGap = Math.abs(TIERS.indexOf(cand.positioning) - TIERS.indexOf(anchor.positioning));
+  // Brand positioning: where each seller's whole range sits, not just this item (a premium brand's sale item is still premium).
+  const storeGap = anchor.store_tier && cand.store_tier ? Math.abs(TIERS.indexOf(cand.store_tier) - TIERS.indexOf(anchor.store_tier)) : null;
+  const gap = storeGap == null ? itemGap : Math.max(itemGap, storeGap);
   const positioning = gap === 0 ? 1 : gap === 1 ? 0.5 : 0;
-  if (gap) reasons.push(`Positioned ${cand.positioning}; anchor is ${anchor.positioning}.`);
+  if (itemGap) reasons.push(`Positioned ${cand.positioning}; anchor is ${anchor.positioning}.`);
+  if (storeGap) reasons.push(`Seller's range is ${cand.store_tier}; the anchor's seller is ${anchor.store_tier}.`);
+  if (packA !== packC) reasons.push(`Sold as ${packC > 1 ? `a pack of ${packC}` : "a single unit"}; anchor is ${packA > 1 ? `a pack of ${packA}` : "a single unit"}. Prices compared per unit.`);
+  const construction = (d: ProductDescriptor) => d.attributes.find((t) => attrKey(t) === "construction");
+  const constructionDiffers = !!construction(anchor) && !!construction(cand) && construction(anchor) !== construction(cand);
+  if (attr.related.length) reasons.push(`Related material (${attr.related.map((a) => a.split(":")[1]).join(", ")} family).`);
+  if (cand.channels.includes("marketplace") && !anchor.channels.includes("marketplace")) reasons.push("Marketplace listing: price and stock may be set by a reseller, not the brand.");
 
   const sharedChannel = cand.channels.filter((c) => anchor.channels.includes(c));
   const channel = !cand.ships_in_india ? 0 : sharedChannel.length ? 1 : 0.5;
@@ -87,7 +108,7 @@ export function scoreCandidate(listing_id: string, anchor: ProductDescriptor, ca
   if (misleading.length) role = "not_a_competitor";
   else if (ratio < PRICE_BANDS.direct[0]) role = "price_challenger";
   else if (ratio > PRICE_BANDS.direct[1]) role = "premium_peer";
-  else if (attr.score < 0.6 || gap) role = "adjacent";
+  else if (attr.score < 0.6 || gap || constructionDiffers || packA !== packC) role = "adjacent";
   else role = "direct";
 
   const verified = cand.evidence_source === "listing";
