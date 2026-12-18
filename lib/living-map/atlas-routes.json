@@ -162,6 +162,7 @@
   "app/api/operational/migrate-local/route.ts",
   "app/api/operational/mutate/route.ts",
   "app/api/operational/query/route.ts",
+  "app/api/operational/record/route.ts",
   "app/api/production/home/route.ts",
   "app/api/production/jobs/[id]/route.ts",
   "app/api/production/media/route.ts",
