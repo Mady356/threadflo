@@ -121,6 +121,17 @@ test("bundle builds", () => {
   execFileSync("npm", ["run", "-s", "build:competitor-browser"], { cwd: root, stdio: "pipe" });
 });
 
+test("an anchor store listed with www. in the registry is never its own competitor", async () => {
+  const registry = { ...REGISTRY, stores: [...REGISTRY.stores.filter((s: { host: string }) => s.host !== "anchor.test"), { host: "www.anchor.test", label: "Anchor", categories: ["t-shirt"] }] };
+  const run = RUN.replace('host: "anchor.test"', 'host: "www.anchor.test"');
+  const r = await withPage((page) => page.evaluate(new Function(`return (${run})`)() as never, [registry]), (s) => { s["www.anchor.test"] = s["anchor.test"]; });
+  const res = r as Awaited<ReturnType<typeof import("@/lib/intelligence/competitor/pipeline").runPipeline>>;
+  assert.equal(res.spec.anchor.listing_id, "anchor.test/products/oversized-black-tee");
+  assert.ok(!res.stores.some((s) => /anchor\.test$/.test(s.host)), "the anchor's store is not read as a competitor store");
+  const all = [...res.study.competitors, ...res.study.rejected].map((c) => c.candidate.listing_id);
+  assert.ok(all.length > 0 && !all.some((id) => id.startsWith("anchor.test/")), "the anchor never appears among its own candidates");
+});
+
 test("pipeline discovers competitors, rejects misleading matches and exports a run file", async () => {
   const r = await withPage((page) => page.evaluate(new Function(`return (${RUN})`)() as never, [REGISTRY]));
   const res = r as Awaited<ReturnType<typeof import("@/lib/intelligence/competitor/pipeline").runPipeline>>;
