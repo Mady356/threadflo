@@ -62,6 +62,11 @@ Layout: header 72px with a bottom rule. Parts bar 52px. Inspector `clamp(353px, 
    - "Depends on" and "Used by" come from the graph's `depends_on` and `reads_from` edges, then from a shortcut to an item in another branch: a technology or integration is used by what it points at, and anything else depends on what it points at.
    - Accounting sync now lives under App, More, Connections. Integrations holds only outside systems and the shop's own machines.
 3. **Today feed.** "Since you were last here" per founder, from GitHub, the ledger and co-founder activity.
+   - The ledger table `founder_visits` holds, per verified founder id, when they last opened Today, the visit before it and a display name (their name, or the part of their email before the @).
+   - Opening Today posts once to the workspace route, which records the visit after reading. Opening it again within 30 minutes continues the same visit and writes nothing. Polling only reads.
+   - The list merges other people's session events and notes with pull requests GitHub reports as updated since the previous visit. A founder's own actions are left out. Session events follow session membership. A first visit shows the latest ten.
+   - Next up lists items either founder touched most recently, then the App modules, four at most. The check is the approved rating's milestone, or the atlas `next` text.
+   - Search HQ reads only what the page has already loaded.
 4. **Work.** Port the Site's Loops and Operations onto the shared worker ([hq-shared-worker.md](hq-shared-worker.md)).
 5. **Import.** Map the Site's owner to a verified founder identity, then import the 86 records as history. Retire the Site only after counts reconcile. One scan cache was truncated in the export and nine assignment contexts were reconstructed.
 

@@ -7,6 +7,7 @@ import { mapRoute } from "@/lib/living-map/component-workspace";
 import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
+import { SearchHq } from "./hq-search";
 import styles from "./journey-map.module.css";
 
 type Selection = ReturnType<typeof journeyState>;
@@ -42,9 +43,10 @@ function Tools({ id }: { id?: string }) {
   </details>;
 }
 
-export function JourneyShell({ selection, place, detail, children, fixture }: {
-  selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean;
+export function JourneyShell({ selection, place, detail, children, fixture, snapshot }: {
+  selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean; snapshot?: MapSnapshot | null;
 }) {
+  const founders = snapshot?.today?.founders ?? [];
   const map = place === "map";
   const item = detail ? journeyByComponent[detail] : undefined;
   const group = item ? directoryFor(item.id) : selection.group;
@@ -80,7 +82,12 @@ export function JourneyShell({ selection, place, detail, children, fixture }: {
           <Glyph name={icon} />{label}
         </Link>)}</nav>
       {fixture && <span className={styles.tag}>Sample data</span>}
-      <Tools id={detail} />
+      <div className={styles.aside}>
+        <SearchHq snapshot={snapshot ?? null} />
+        {founders.length > 0 && <ul className={styles.people} aria-label="Founders">{founders.map((founder, index) =>
+          <li key={index} aria-label={founder.name} title={founder.name}>{founder.name[0].toUpperCase()}</li>)}</ul>}
+        <Tools id={detail} />
+      </div>
     </header>
     <div className={styles.room}>
       {map && <div className={styles.parts}>
