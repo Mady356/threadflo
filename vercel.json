@@ -53,6 +53,7 @@
       "codex/tally-bridge-transport-review": false,
       "integration/threadflo-unified-v3": false,
       "staging": false,
+      "claude/wholesale-catalogue-buyer-followup": false,
       "codex/founder-staging-1211": false
     }
   }
