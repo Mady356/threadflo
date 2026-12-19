@@ -95,7 +95,7 @@ async function withPage<T>(fn: (page: import("playwright").Page) => Promise<T>, 
       if (u.pathname === "/" ) return route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>start</body></html>" });
       if (!s) return route.fulfill({ status: 404, headers: cors, body: "" });
       if (s.fail) return route.fulfill({ status: 500, headers: cors, body: "" });
-      if (u.pathname === "/products.json") return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ products: u.searchParams.get("page") === "1" ? s.products.map((p) => json(p, false)) : [] }) });
+      if (u.pathname === "/products.json") return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ products: (u.searchParams.get("page") ?? "1") === "1" ? s.products.map((p) => json(p, false)) : [] }) });
       const m = u.pathname.match(/^\/products\/([^/.]+)(\.js)?$/);
       const p = m && s.products.find((x) => x.handle === m[1]);
       if (!p) return route.fulfill({ status: 404, headers: cors, body: "" });

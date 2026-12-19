@@ -26,7 +26,7 @@
  *   observation (a product missing from a complete catalogue read).
  */
 import { normalizeCapture } from "./normalize";
-import { captureProduct, catalogue, minPrice, type ShopifyProduct, type SourceEnv } from "./shopify-source";
+import { captureProduct, catalogueRead, minPrice, type ShopifyProduct, type SourceEnv } from "./shopify-source";
 
 export const SNAPSHOT_SCHEMA = "threadflo.competitor-snapshot/v1" as const;
 export const CHANGES_SCHEMA = "threadflo.competitor-changes/v1" as const;
@@ -145,8 +145,12 @@ export async function takeSnapshot(env: SourceEnv, host: string, opts: { pages?:
   const pages = opts.pages ?? 4;
   const e2: SourceEnv = { ...env, onRequest: (u) => (sources.push(u), env.onRequest?.(u)) };
   let products: ShopifyProduct[] = [];
+  let readComplete = false;
   try {
-    products = await catalogue(e2, host, pages);
+    const read = await catalogueRead(e2, host, pages);
+    products = read.products;
+    readComplete = read.complete;
+    if (read.stopped) failures.push(`robots: later catalogue pages not read (${read.stopped.slice(0, 140)})`);
   } catch (e) {
     failures.push(`catalogue: ${String((e as Error)?.message ?? e).slice(0, 160)}`);
   }
@@ -180,7 +184,7 @@ export async function takeSnapshot(env: SourceEnv, host: string, opts: { pages?:
     }
   }
   const states = products.map(productState).sort((a, b) => a.handle.localeCompare(b.handle));
-  const catalogue_complete = !failures.some((f) => f.startsWith("catalogue")) && products.length < pages * 250;
+  const catalogue_complete = readComplete && !failures.some((f) => f.startsWith("catalogue"));
   const body = JSON.stringify({ states, p: Object.values(policies).map((p) => p.sha), tracked });
   return { schema: SNAPSHOT_SCHEMA, host, observed_at, catalogue_complete, products: states, policies, tracked, sources: [...new Set(sources)], failures, content_sha: sha(body) };
 }

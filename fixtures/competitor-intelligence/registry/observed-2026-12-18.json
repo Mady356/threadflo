@@ -1,0 +1,484 @@
+{
+ "schema": "threadflo.competitor-registry-check/v1",
+ "evidence_class": "observed",
+ "collected_on": "2026-12-18",
+ "method": "Each store's own robots.txt page was opened in a browser and three same-origin requests were made through politeEnv: /robots.txt, /meta.json and /products.json?limit=3 or 5 (no page parameter). No URL was skipped by robots.txt on any store. About 40 requests in total, at least 400 ms apart.",
+ "limits": [
+  "Categories come from the 3 to 5 newest products of each store, not its catalogue, so they are a floor. Price tiers and audience were not derived.",
+  "No snapshot, product page or policy page was collected.",
+  "Seed hosts are the 13 hosts already named in this branch's fixtures; the 28-store V3 registry was never committed."
+ ],
+ "agent": "ThreadfloResearch",
+ "stores": [
+  {
+   "host": "www.bonkerscorner.com",
+   "label": "Bonkers Corner",
+   "checked_at": "2026-12-18T19:45:40.958Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "BonkersCorner",
+    "published_products": 3623
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 81
+   },
+   "sample": [
+    {
+     "title": "Christmas at Hogwarts Oversized T-shirt",
+     "product_type": "",
+     "price_min": 999
+    },
+    {
+     "title": "X-Mas Mood White Oversized T-shirt",
+     "product_type": "",
+     "price_min": 999
+    },
+    {
+     "title": "X-Mas Mood Red Oversized T-shirt",
+     "product_type": "",
+     "price_min": 999
+    },
+    {
+     "title": "Spidey Christmas Hoodie",
+     "product_type": "",
+     "price_min": 1699
+    },
+    {
+     "title": "Mickey Christmas Hoodie",
+     "product_type": "",
+     "price_min": 1699
+    }
+   ]
+  },
+  {
+   "host": "suta.in",
+   "label": "Suta",
+   "checked_at": "2026-12-18T19:45:58.730Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "Suta",
+    "published_products": 6629
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 63
+   },
+   "sample": [
+    {
+     "title": "Saffron & Lilac",
+     "product_type": "Saree",
+     "price_min": 4600
+    },
+    {
+     "title": "Eden Bloom",
+     "product_type": "Saree",
+     "price_min": 3200
+    },
+    {
+     "title": "Pink Fern",
+     "product_type": "Saree",
+     "price_min": 4600
+    },
+    {
+     "title": "Goldleaf Ruffle",
+     "product_type": "Saree",
+     "price_min": 3800
+    },
+    {
+     "title": "Firefly Dreams",
+     "product_type": "Saree",
+     "price_min": 6500
+    }
+   ]
+  },
+  {
+   "host": "bluorng.com",
+   "label": "Bluorng",
+   "checked_at": "2026-12-18T19:46:06.691Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "BLUORNG",
+    "published_products": 735
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "sample": [
+    {
+     "title": "Monochrome Stripe Shirt",
+     "product_type": "SHIRT",
+     "price_min": 6000
+    },
+    {
+     "title": "Highland Shacket",
+     "product_type": "SHIRT",
+     "price_min": 7500
+    },
+    {
+     "title": "Green Ombre Birds & Glory T-Shirt",
+     "product_type": "T-Shirt",
+     "price_min": 5500
+    },
+    {
+     "title": "Animal Print Denim",
+     "product_type": "Denim",
+     "price_min": 14000
+    },
+    {
+     "title": "Red Alpha Descent T-Shirt",
+     "product_type": "T-Shirt",
+     "price_min": 5800
+    }
+   ]
+  },
+  {
+   "host": "almostgods.com",
+   "label": "Almost Gods",
+   "checked_at": "2026-12-18T19:46:14.664Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "Almost Gods",
+    "published_products": 416
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 44
+   },
+   "sample": [
+    {
+     "title": "Women's Mystery Box Tier I",
+     "product_type": "",
+     "price_min": 3500
+    },
+    {
+     "title": "Women's Mystery Box Tier II",
+     "product_type": "",
+     "price_min": 6500
+    },
+    {
+     "title": "Pleated Sweatpants",
+     "product_type": "",
+     "price_min": 4500
+    },
+    {
+     "title": "Other Memory Manifesto Tee",
+     "product_type": "",
+     "price_min": 3250
+    },
+    {
+     "title": "Mystery Box Tier II",
+     "product_type": "",
+     "price_min": 6500
+    }
+   ]
+  },
+  {
+   "host": "chidiyaa.com",
+   "label": "Chidiyaa",
+   "checked_at": "2026-12-18T19:46:22.897Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "Chidiyaa",
+    "published_products": 1102
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "sample": [
+    {
+     "title": "Baani Pure Cotton Kurta",
+     "product_type": "Kurtis & Bottoms",
+     "price_min": 2490
+    },
+    {
+     "title": "Bhumi Pure Cotton Kurta",
+     "product_type": "Kurtis & Bottoms",
+     "price_min": 2690
+    },
+    {
+     "title": "Inara Handwoven Linen Saree-Melting Moon",
+     "product_type": "Handwoven Linen Sarees",
+     "price_min": 8600
+    },
+    {
+     "title": "Nasrin Blockprinted Cotton Kurta Set - Flower Girl",
+     "product_type": "Kurtis & Bottoms",
+     "price_min": 3890
+    },
+    {
+     "title": "Ivory Blue Block Printed Cotton Mul Saree",
+     "product_type": "Handprinted Cotton Sarees",
+     "price_min": 4600
+    }
+   ]
+  },
+  {
+   "host": "houseofaaradhya.com",
+   "label": "House Of Aaradhya",
+   "checked_at": "2026-12-18T19:46:46.724Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "House Of Aaradhya",
+    "published_products": 115
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "sample": [
+    {
+     "title": "Crusher Wine  Plain Tissue | Raga Tissue Saree",
+     "product_type": "",
+     "price_min": 999
+    },
+    {
+     "title": "Parrot Green Plain Tissue | Raga Tissue Saree",
+     "product_type": "",
+     "price_min": 999
+    },
+    {
+     "title": "Maroon Plain Tissue | Raga Tissue Saree",
+     "product_type": "",
+     "price_min": 999
+    }
+   ]
+  },
+  {
+   "host": "mayinindia.com",
+   "label": "MAYIN India",
+   "checked_at": "2026-12-18T19:46:54.500Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "MAYIN India",
+    "published_products": 217
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 39
+   },
+   "sample": [
+    {
+     "title": "Magnolia Nuit - Black Red Sequin Pure Chiffon Saree",
+     "product_type": "Sarees > Chiffon Sarees > Sequin Chiffon",
+     "price_min": 7999
+    },
+    {
+     "title": "Magnolia Romance - White Red Sequin Pure Chiffon Saree",
+     "product_type": "Sarees > Chiffon Sarees > Sequin Chiffon",
+     "price_min": 7999
+    },
+    {
+     "title": "Siam Orchid - Yellow Floral Hand Painted Chiffon Partywear Saree",
+     "product_type": "Sarees > Chiffon Sarees > Floral Chiffon",
+     "price_min": 3599
+    }
+   ]
+  },
+  {
+   "host": "thehouseofrare.com",
+   "label": "The House of Rare",
+   "checked_at": "2026-12-18T19:47:02.657Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "THE HOUSE OF RARE",
+    "published_products": 14967
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "sample": [
+    {
+     "title": "Rare Rabbit Men's Jomo-Sh Off White Linen Blend Spread Collar Button Relaxed Plain Shacket",
+     "product_type": "SHACKET",
+     "price_min": 5499
+    },
+    {
+     "title": "Rare Rabbit Men's Mavi-Ss27 White 100% Linen Spread Collar Regular Plain Shirt",
+     "product_type": "SHIRT",
+     "price_min": 5999
+    },
+    {
+     "title": "Rare Rabbit Men's Holla-Ss27 Black Cotton Blend Spread Collar Regular Plain Shirt",
+     "product_type": "SHIRT",
+     "price_min": 3299
+    }
+   ]
+  },
+  {
+   "host": "www.urbanmonkey.com",
+   "label": "Urban Monkey",
+   "checked_at": "2026-12-18T19:47:16.906Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "Urban Monkey®",
+    "published_products": 903
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "sample": [
+    {
+     "title": "Dope - Suede",
+     "product_type": "Snapback Caps",
+     "price_min": 1350
+    },
+    {
+     "title": "90’S Vintage Track pants",
+     "product_type": "Apparel Pants",
+     "price_min": 2450
+    },
+    {
+     "title": "Socially Unavailable // Hoodie",
+     "product_type": "Hoodies",
+     "price_min": 2450
+    }
+   ]
+  },
+  {
+   "host": "www.jaywalking.in",
+   "label": "Jaywalking",
+   "checked_at": "2026-12-18T19:47:44.878Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "JAYWALKING",
+    "published_products": 174
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "sample": [
+    {
+     "title": "TRENCH COAT IN CREAM ONE OF ONE",
+     "product_type": "Trench coat",
+     "price_min": 35000
+    },
+    {
+     "title": "CUTTING MAT POUCH",
+     "product_type": "Pouch",
+     "price_min": 1199
+    },
+    {
+     "title": "CUTTING MAT TOTE BAG",
+     "product_type": "Tote Bags",
+     "price_min": 1800
+    },
+    {
+     "title": "WALKING MAN T-SHIRT IN BROWN [UNISEX]",
+     "product_type": "T-Shirt",
+     "price_min": 3999
+    },
+    {
+     "title": "CARTOON LONGSLEEVE T-SHIRT IN OFF WHITE [UNISEX]",
+     "product_type": "T-Shirt",
+     "price_min": 4999
+    }
+   ]
+  },
+  {
+   "host": "www.teejh.com",
+   "label": "Teejh",
+   "checked_at": "2026-12-18T19:47:53.675Z",
+   "meta": {
+    "country": "IN",
+    "currency": "INR",
+    "name": "Teejh",
+    "published_products": 2599
+   },
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "sample": [
+    {
+     "title": "Teejh Kattam White Multicolour Stripes Mulmul Cotton Saree",
+     "product_type": "Saree",
+     "price_min": 5748
+    },
+    {
+     "title": "Teejh Saaj Black Multicolour Stripes Mulmul Cotton Saree",
+     "product_type": "Saree",
+     "price_min": 5248
+    },
+    {
+     "title": "Teejh Baanki Powder Blue Zari Checkered Saree",
+     "product_type": "Saree",
+     "price_min": 4198
+    },
+    {
+     "title": "Teejh Chann Silver Oxidised Ghungroo Hathphool",
+     "product_type": "Haathphool",
+     "price_min": 599
+    },
+    {
+     "title": "Teejh  Susie Silver Oxidised Ghungroo Necklace Set",
+     "product_type": "Necklace",
+     "price_min": 1299
+    }
+   ]
+  }
+ ],
+ "excluded": [
+  {
+   "host": "www.bewakoof.com",
+   "label": "Bewakoof",
+   "checked_at": "2026-12-18T19:48:01.773Z",
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 48
+   },
+   "reason": "Not a public Shopify store: /meta.json and /products.json answer 404."
+  },
+  {
+   "host": "www.thesouledstore.com",
+   "label": "The Souled Store",
+   "checked_at": "2026-12-18T19:48:08.973Z",
+   "robots": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 6
+   },
+   "reason": "Not a public Shopify store: /meta.json and /products.json answer with an HTML page, not JSON."
+  }
+ ]
+}

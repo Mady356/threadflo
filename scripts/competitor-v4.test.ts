@@ -165,7 +165,7 @@ test("store discovery: vendors of a multi-brand store become verified candidates
 const snap = (at: string, products: ShopifyProduct[], o: Partial<StoreSnapshot> = {}): StoreSnapshot => ({
   schema: SNAPSHOT_SCHEMA, host: "peer.test", observed_at: at, catalogue_complete: true, products: products.map(productState),
   policies: { refund: { url: "u", text: "7 day returns", sha: sha("7 day returns") }, shipping: { url: "u", text: "Ships in 2 days", sha: sha("Ships in 2 days") } },
-  tracked: [], sources: ["https://peer.test/products.json?limit=250&page=1"], failures: [], content_sha: "x", ...o,
+  tracked: [], sources: ["https://peer.test/products.json?limit=250"], failures: [], content_sha: "x", ...o,
 });
 const v = (price: number, compare: number | null = null, available = true) => ({ id: 1, title: "M", price, compare_at_price: compare, available });
 
