@@ -1,5 +1,5 @@
 import { isConflictCode } from "@/lib/server/conflict-code";
-import { priceChangedMessage } from "@/lib/threadflo/sales-price-change";
+import { priceChangedMessage, priceChangedOverrideMessage, staleCataloguePrice } from "@/lib/threadflo/sales-price-change";
 import { resolveSalesTax } from "./sales-tax";
 import { assertDraftVisible, visibleSalesVisit } from "./store-record-visibility";
 import {saleableForOrderLine} from "@/lib/threadflo/retail-workflow";
@@ -528,6 +528,15 @@ export async function salesCommand(
               ? "A manager must approve this price or discount override."
               : priceChangedMessage(String(line.name || product?.title || "This item"), Number(standard), Number(line.rate)),
             403,
+          );
+        // Owners and managers may sell at any price, but not unknowingly at an
+        // automatic price the catalogue has since changed: warn, and accept the
+        // cart price once it is applied with Edit item price (priceOverridden).
+        if (adminRole(actor.role) && staleCataloguePrice(line, standard, cash))
+          throw new AuthError(
+            priceChangedOverrideMessage(String(line.name || product?.title || "This item"), Number(standard), Number(line.rate)),
+            409,
+            "sales_price_changed",
           );
         if (
           number(line.serviceCharge) < 0 ||
