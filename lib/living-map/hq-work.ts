@@ -12,6 +12,8 @@ export type WorkerJobView = {
   proposedByName: string | null; anyDevice: boolean; macApproved: boolean; macApprovedBy: string | null;
   macApprovedAt: string | null; candidate: unknown; reason: string | null; queuedBy: string | null; queuedAt: string;
   updatedAt: string;
+  /** From the stored prompt, derived on the server. The prompt itself is never returned. Absent on older servers. */
+  title?: string | null;
 };
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[] };
@@ -38,6 +40,9 @@ const reasons: Record<string, string> = {
   objective_rejected: "the Mac's rules rejected the objective",
   preflight_failed: "the Mac's checks before planning failed",
   planning_failed: "the Mac could not make a plan",
+  plan_rejected: "the plan made on the Mac broke the Mac's rules",
+  plan_unavailable: "the Mac no longer has the plan it made",
+  planner_unavailable: "the Mac has no agent chosen to plan",
   plan_rejected_by_hq: "HQ refused the plan",
   digest_mismatch: "the plan fingerprint did not match",
   plan_mismatch: "the Mac derived a different plan",
@@ -94,6 +99,12 @@ export function jobStep(job: WorkerJobView) {
   return 1;
 }
 
+/** A job's title: the server's title when it sent one, else from the prompt or plan below. */
+export function titleFor(job: Pick<WorkerJobView, "title" | "goal">, objective: string | null | undefined) {
+  const title = typeof job.title === "string" ? job.title.trim() : "";
+  return title || jobTitle(objective, job.goal);
+}
+
 /** A prompt's title: the `Goal:` line of a V5 objective, else its first line. */
 export function jobTitle(objective: string | null | undefined, goal: string) {
   const lines = (objective ?? "").split("\n").map(line => line.trim()).filter(Boolean);
@@ -104,8 +115,10 @@ export function jobTitle(objective: string | null | undefined, goal: string) {
 
 export type PlanTask = { component: string; order: string; files: string[]; checks: string; builder: string; reviewer: string; instructions: string };
 export type PlanLimits = { sessions: string; tasks: string; starts: string; maxStarts: string; corrections: string; minutes: string };
+/** A plan the Mac made from a prose goal: the goal, the agent that planned it and its one read-only start. */
+export type PlanOrigin = { prose: string; planner: string; planningStarts: string };
 export type KnownPlan = { kind: "plan"; format: string; base: string; key: string; goal: string; objective: string;
-  tasks: PlanTask[]; limits: PlanLimits; boundary: string };
+  tasks: PlanTask[]; limits: PlanLimits; boundary: string; planned: PlanOrigin | null };
 export type Pair = { key: string; value: string };
 export type FallbackPlan = { kind: "fallback"; pairs: Pair[] };
 
@@ -148,6 +161,7 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
         instructions: text(task.instructions) })),
       limits: { sessions: text(limits.sessions), tasks: text(limits.tasks), starts: text(limits.starts), maxStarts: text(limits.maxStarts),
         corrections: text(limits.corrections), minutes: text(limits.minutes) },
+      planned: plan.origin === "planned" ? { prose: text(plan.prose), planner: text(plan.planner), planningStarts: text(limits.planningStarts) } : null,
     };
   }
   return { kind: "fallback", pairs: flatten(plan) };
@@ -166,6 +180,12 @@ const errors: Record<string, string> = {
   not_found: "The Mac queue isn't set up on this HQ yet.",
   workspace_unavailable: "The Mac queue isn't available right now. Try again in a moment.",
 };
+const agentNames: Record<string, string> = { codex: "Codex", claude: "Claude Code", gemini: "Gemini", cursor: "Cursor" };
+/** "Codex", "Gemini" and so on. Unknown names are shown as sent. */
+export const agentName = (id: string) => Object.hasOwn(agentNames, id) ? agentNames[id] : id || "an agent";
+/** "Planned on Advik's Mac by Gemini from the prose goal". */
+export const plannedLine = (mac: string, planner: string) => `Planned on ${mac} by ${agentName(planner)} from the prose goal`;
+
 export const errorText = (code: unknown) =>
   typeof code === "string" && Object.hasOwn(errors, code) ? errors[code] : "Something went wrong. Nothing was changed. Try again.";
 

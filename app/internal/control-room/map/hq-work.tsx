@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { CircleCheck, Clock3, Monitor, Play, Plus } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
-  countdown, errorText, flatten, formatCode, isApproved, isDigest, isLeased, isOnline, jobStatus, jobStep, jobTitle,
-  needsApproval, readPlan, reasonText, relativeTime, steps, type KnownPlan, type Pair, type WorkerDeviceView,
+  countdown, errorText, flatten, formatCode, isApproved, isDigest, isLeased, isOnline, jobStatus, jobStep,
+  needsApproval, plannedLine, readPlan, reasonText, relativeTime, steps, titleFor, type KnownPlan, type Pair, type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
 import { Glyph } from "./journey-icon";
@@ -61,10 +61,10 @@ async function command(body: Record<string, unknown>): Promise<{ ok: true; value
   } catch { return { ok: false, error: "failed" }; }
 }
 
-const titleOf = (snapshot: MapSnapshot, job: Pick<WorkerJobView, "goal" | "plan">) => {
+const titleOf = (snapshot: MapSnapshot, job: Pick<WorkerJobView, "goal" | "plan" | "title">) => {
   const known = snapshot.work.goals.find(goal => goal.id === job.goal)?.objective;
   const plan = readPlan(job.plan);
-  return jobTitle(known ?? (plan?.kind === "plan" ? "Goal: " + plan.goal : null), job.goal);
+  return titleFor(job, known ?? (plan?.kind === "plan" ? "Goal: " + plan.goal : null));
 };
 const day = (value: string | null) => value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
 const clock = (value: string | null, seconds = false) => value ? new Date(value).toLocaleTimeString("en-GB",
@@ -201,15 +201,23 @@ function Fingerprint({ job, approved }: { job: WorkerJobView; approved: boolean 
   </section>;
 }
 
-function GoalCard({ plan, prompt }: { plan: KnownPlan; prompt: string | null }) {
+function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | null; mac: string }) {
   const components = [...new Set(plan.tasks.map(task => task.component).filter(Boolean))];
+  const { planned } = plan;
   return <>
     <div className={styles.goal}>
       <div><span>{components.map(id => atlas[id]?.name ?? id).join(" · ") || "Goal"}</span></div>
       <strong>{plan.goal || "No goal line in this plan."}</strong>
     </div>
-    {prompt && <div className={styles.prompt}><small>Your prompt</small><p>{prompt}</p></div>}
-    {plan.objective && <details className={styles.more}><summary>Full objective the Mac will run</summary><pre>{plan.objective}</pre></details>}
+    {planned ? <>
+      {/* The Mac turned a prose goal into this objective. Both are shown: approve only if the objective does what the goal asks. */}
+      <p className={styles.note} data-planned>{plannedLine(mac, planned.planner)}{planned.planningStarts ? " · " + planned.planningStarts + " read-only planning start" : ""}</p>
+      <div className={styles.prompt}><small>The prose goal</small><p>{planned.prose || "No prose goal in this plan."}</p></div>
+      <div className={styles.prompt}><small>The objective the Mac will run</small><pre>{plan.objective}</pre></div>
+    </> : <>
+      {prompt && <div className={styles.prompt}><small>Your prompt</small><p>{prompt}</p></div>}
+      {plan.objective && <details className={styles.more}><summary>Full objective the Mac will run</summary><pre>{plan.objective}</pre></details>}
+    </>}
   </>;
 }
 
@@ -374,7 +382,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
       <p className={styles.lead}>{lead}</p>
       {job.control && <p className={styles.notice} role="status">{job.control === "pause" ? "Pause requested." : "Cancel requested."} {holder ?? "The Mac"} stops at its next checkpoint and confirms.</p>}
       {job.state === "failed" && <p className={styles.notice} data-tone="warn">Reason code: <code>{job.reason ?? "none"}</code></p>}
-      {known && <GoalCard plan={known} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
+      {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
       {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
         <h2>Approvals</h2>
         <div className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done />

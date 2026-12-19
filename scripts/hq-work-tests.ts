@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  countdown, errorText, flatten, formatCode, isLeased, jobStatus, jobStep, jobTitle, needsApproval, readPlan, reasonText,
-  type WorkerJobView,
+  agentName, countdown, errorText, flatten, formatCode, isLeased, jobStatus, jobStep, jobTitle, needsApproval, plannedLine, readPlan,
+  reasonText, titleFor, type WorkerJobView,
 } from "../lib/living-map/hq-work";
 
 const a = "a".repeat(64), b = "b".repeat(64);
@@ -71,6 +71,13 @@ test("titles come from the Goal line of a V5 objective", () => {
   assert.equal(jobTitle("x".repeat(300), "g").length, 140);
 });
 
+test("the server's title comes first, then the existing fallbacks", () => {
+  assert.equal(titleFor(job({ title: "Receive 28 of 30 pieces" }), "Something else"), "Receive 28 of 30 pieces");
+  assert.equal(titleFor(job({ title: "  " }), "Goal: From the plan"), "From the plan");
+  assert.equal(titleFor(job({ title: null }), null), "Job 33333333");
+  assert.equal(titleFor(job({}), "Make search faster"), "Make search faster");
+});
+
 const known = {
   format: "threadflo-hq-mac/v5-objective/1", base: "435ead7f".padEnd(40, "0"), key: "k", goal: "Receive stock", objective: "HQ V5: objective\nGoal: Receive stock",
   tasks: [{ component: "step:purchase.receive", order: "ordered", files: ["lib/a.ts", "lib/b.ts"], checks: "cases", builder: "codex",
@@ -85,7 +92,26 @@ test("the plan renderer reads packetPlan() output", () => {
   assert.deepEqual(plan.tasks[0].files, ["lib/a.ts", "lib/b.ts"]);
   assert.equal(plan.limits.minutes, "45");
   assert.equal(plan.goal, "Receive stock");
+  assert.equal(plan.planned, null);
   assert.equal(readPlan(null), null);
+});
+
+test("a plan made on the Mac from prose shows where it came from, the prose and the exact objective", () => {
+  const prose = "Make the cap inventory counts correct.";
+  const plan = readPlan({ format: known.format, origin: "planned", prose, planner: "gemini", base: known.base, key: "k", goal: known.goal,
+    objective: known.objective, tasks: known.tasks, limits: { ...known.limits, planningStarts: "1" }, boundary: known.boundary });
+  assert.equal(plan?.kind, "plan");
+  if (plan?.kind !== "plan") return;
+  assert.deepEqual(plan.planned, { prose, planner: "gemini", planningStarts: "1" });
+  assert.equal(plan.objective, known.objective);
+  assert.equal(plannedLine("Advik's Mac", "gemini"), "Planned on Advik's Mac by Gemini from the prose goal");
+  assert.equal(plannedLine("a Mac", "codex"), "Planned on a Mac by Codex from the prose goal");
+  assert.equal(agentName("toString"), "toString");
+  // Any other origin is an ordinary plan.
+  const other = readPlan({ ...known, origin: "elsewhere", prose });
+  assert.equal(other?.kind === "plan" ? other.planned : "x", null);
+  assert.equal(reasonText("plan_rejected"), "the plan made on the Mac broke the Mac's rules");
+  assert.equal(reasonText("plan_unavailable"), "the Mac no longer has the plan it made");
 });
 
 test("an unknown plan shape falls back to readable key/value text", () => {
