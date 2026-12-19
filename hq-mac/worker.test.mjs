@@ -598,3 +598,30 @@ else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',bin+'\\n');process.exit(9)}`
  }
  assert.equal(existsSync(join(home,'LAUNCHED')),false);
 });
+
+// main.swift cannot be compiled here. These are text checks only: they catch a retired
+// path coming back, not a build error.
+test('Swift and installer source: one transport, six routes, no site, no retired grants',()=>{
+ const swift=readFileSync(new URL('main.swift',import.meta.url),'utf8'),install=readFileSync(new URL('install.sh',import.meta.url),'utf8');
+ const service=readFileSync(new URL('service.mjs',import.meta.url),'utf8');
+ assert.ok(!/chatgpt\.site|WKWebView|import WebKit|callAsyncJavaScript|WKWebsiteDataStore/.test(swift));
+ for(const gone of ['Allow V2 handoffs','Allow one V3 session','Allow one V4 batch','Copy V2 request','Copy V3 request','Copy V4 request','Stop V4 or V3','Open HQ / Sign in','Open Operations','Open planner in HQ','armToken','"handoffs"','"v3"','"enabled"','"cancelV3"'])
+  assert.ok(!swift.includes(gone),gone);
+ assert.ok(swift.includes('let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]'));
+ assert.ok(swift.includes('let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]'));
+ assert.ok(swift.includes('url.scheme == "https", url.host == base.host'));
+ assert.ok(swift.includes('let siteFeatures = false'));
+ assert.ok(swift.includes('guard nodeRoutes.contains(route)'));
+ // Both sides agree on the idle state the menu waits for.
+ assert.ok(swift.includes('let idleState = "'+service.match(/const idle='([^']+)'/)[1]+'"'));
+ // The device secret is sent to the token route only, and no reply from enrol or token is written to Node.
+ assert.equal(swift.split('deviceSecret').length-1,4);
+ assert.ok(!/emit\([^)]*(secret|access|token)/i.test(swift));
+ for(const menu of ['Accept HQ jobs on this Mac','Enrol this Mac…','Open HQ','Review V5 objective from clipboard…','Preview V5 drill…','Continue saved batch…','Review saved patches only…','Verify '])
+  assert.ok(swift.includes('"'+menu),menu);
+ const parts=install.match(/for part in ([^;]+);/)[1].split(' ');
+ for(const part of parts)assert.ok(existsSync(new URL(part+'.mjs',import.meta.url)),part);
+ for(const part of ['service','site','ledger','digest','worker'])assert.ok(parts.includes(part),part);
+ assert.ok(!parts.includes('queue')&&!parts.includes('flow'));
+ assert.ok(install.includes('-framework Security')&&!install.includes('WebKit'));
+});

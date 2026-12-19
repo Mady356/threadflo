@@ -12,4 +12,6 @@ if launchctl print "$domain/$label" >/dev/null 2>&1; then launchctl bootout "$do
 rm -f "$HOME/Library/LaunchAgents/$label.plist" "$root/config.json"
 rm -rf "$root/Threadflo HQ.app"
 defaults delete "$label" 2>/dev/null || true
-echo "Removed the login agent and app. Session folders and CLI sign-ins were kept."
+# The HQ device key. Also revoke this Mac in HQ.
+security delete-generic-password -s in.threadflo.hq.companion.worker >/dev/null 2>&1 || true
+echo "Removed the login agent, the app and this Mac's HQ key. Revoke this Mac in HQ. Session folders and CLI sign-ins were kept."

@@ -1,13 +1,62 @@
 import Cocoa
-import WebKit
+import Security
 
-let site = URL(string: "https://threadflo-hq.advikharlalka.chatgpt.site/")!
+// 10.0: this app talks to the Threadflo HQ worker API (/api/internal/hq-worker/*) and to
+// nothing else. The ChatGPT-hosted site, the hidden web view and its cookie session are gone.
+// The base URL comes from config.json ("hq", written by install.sh). https only.
+// NOTE: these edits were written without a Swift compiler. Build and check on a Mac.
+
+// Features of the retired site (scan, queue, loops, planner, private sync). Mirrors
+// SITE_FEATURES in site.mjs. While false their menu items are not built and their
+// handlers refuse. The transport below cannot reach their routes either way.
+let siteFeatures = false
+let retiredNotice = "Not available. This feature needed the retired HQ site."
+// The state the worker reports when this Mac is idle and not taking HQ jobs (service.mjs `idle`).
+let idleState = "Ready · HQ jobs paused"
+// Route allow-list. Node may ask for the first four. enrol and token are called only
+// from Swift, so the device secret and the access token never reach Node.
+let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]
+let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]
+let keychainService = "in.threadflo.hq.companion.worker"
 let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac"]
 let defaults = UserDefaults.standard
 let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Threadflo HQ")
 
+// The device identity: one generic password in the login keychain, created by this app.
+enum Keychain {
+    static func query() -> [String:Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: keychainService,
+         kSecAttrAccount as String: "device"]
+    }
+    static func save(_ data:Data) -> Bool {
+        SecItemDelete(query() as CFDictionary)
+        var item = query()
+        item[kSecValueData as String] = data
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
+    }
+    static func load() -> Data? {
+        var item = query()
+        item[kSecReturnData as String] = true
+        item[kSecMatchLimit as String] = kSecMatchLimitOne
+        var found: CFTypeRef?
+        guard SecItemCopyMatching(item as CFDictionary, &found) == errSecSuccess else { return nil }
+        return found as? Data
+    }
+    static func clear() { SecItemDelete(query() as CFDictionary) }
+}
+
+// A redirect could carry the access token to another host. Never follow one.
+final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session:URLSession, task:URLSessionTask, willPerformHTTPRedirection response:HTTPURLResponse,
+                    newRequest request:URLRequest, completionHandler:@escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
 @MainActor
-final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, NSWindowDelegate {
+final class App: NSObject, NSApplicationDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let menu = NSMenu()
     let state = NSMenuItem(title:"Starting…", action:nil, keyEquivalent:"")
@@ -15,38 +64,39 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     var verificationItems = [String:NSMenuItem]()
     var activeCheck: (provider:String, id:String)?
     let verificationStatus = NSMenuItem(title:"Verify agents · one check per day", action:nil, keyEquivalent:"")
-    var choices = [String:NSMenuItem]()
-    var batchItem: NSMenuItem?
+    // HQ worker queue. `accepting` is the one switch: whether this Mac claims HQ jobs.
+    var accepting = defaults.bool(forKey:"acceptHQJobs")
+    var acceptItem: NSMenuItem?
+    let enrolment = NSMenuItem(title:"Not enrolled", action:nil, keyEquivalent:"")
+    var baseURL: URL?
+    var device: (id:String, secret:String)?
+    var token: (value:String, expires:Date)?
+    var minting = [(String?) -> Void]()
+    var lease: (goal:String, fence:Int)?
+    var beatTimer: Timer?
+    var confirmID: Int?
+    let session: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        config.urlCache = nil
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration:config, delegate:NoRedirect(), delegateQueue:nil)
+    }()
     var loopGrant: String?
     var loopPaths = Set<String>()
     var objectiveBusy = false
     var objectiveToken: String?
     var objectiveJobs = [String:[String:String]]()
-    var operationsOn = defaults.bool(forKey:"continuous7")
+    var operationsOn = siteFeatures && defaults.bool(forKey:"continuous7")
     var operationsOption: NSMenuItem?
     var syncOption:NSMenuItem?
     let syncStatus = NSMenuItem(title:"Private sync off",action:nil,keyEquivalent:"")
-    var privateSync = defaults.bool(forKey:"privateSync6")
-    let objectiveStatus = NSMenuItem(title:"HQ 9.0 · Ready to preview", action:nil, keyEquivalent:"")
-    var batchSize = 0
-    var useCursor = false
-    var armToken: String?
-    var rounds = 1
-    var armItem: NSMenuItem?
-    var handoffs = false
-    var handoffOption: NSMenuItem?
-    var enabled = Set(defaults.stringArray(forKey:"providers") ?? [])
+    var privateSync = siteFeatures && defaults.bool(forKey:"privateSync6")
+    let objectiveStatus = NSMenuItem(title:"HQ 10.0 · Ready to preview", action:nil, keyEquivalent:"")
     var child: Process?
     var input: Pipe?
     var buffer = Data()
-    let window = NSWindow(contentRect:NSMakeRect(0,0,990,740),
-                          styleMask:[.titled,.closable,.resizable,.miniaturizable], backing:.buffered, defer:false)
-    let web:WKWebView = {
-        let config = WKWebViewConfiguration()
-        config.preferences.inactiveSchedulingPolicy = .none
-        return WKWebView(frame:.zero,configuration:config)
-    }()
-    var lastReload = Date.distantPast
 
     func option(_ name:String, _ action:Selector) -> NSMenuItem {
         let line = NSMenuItem(title:name, action:action, keyEquivalent:"")
@@ -56,12 +106,6 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     }
     func applicationDidFinishLaunching(_ note: Notification) {
         if NSRunningApplication.runningApplications(withBundleIdentifier:"in.threadflo.hq.companion").count > 1 { NSApp.terminate(nil); return }
-        // First launch after upgrading: never pick up old work during verification.
-        if !defaults.bool(forKey:"plan800Installed") {
-            enabled.removeAll()
-            defaults.set([String](),forKey:"providers")
-            defaults.set(true,forKey:"plan800Installed")
-        }
         signal(SIGPIPE,SIG_IGN)
         item.button?.title = "HQ"
         item.menu = menu
@@ -69,25 +113,32 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         state.isEnabled = false
         build.isEnabled = false
         verificationStatus.isEnabled = false
+        enrolment.isEnabled = false
         menu.addItem(state)
         menu.addItem(build)
         menu.addItem(.separator())
+        // HQ worker queue: enrolment, the one accept switch, and a link to HQ.
+        menu.addItem(enrolment)
+        acceptItem = option("Accept HQ jobs on this Mac",#selector(toggleAccept))
+        _ = option("Enrol this Mac…",#selector(enrol))
+        _ = option("Open HQ",#selector(openHQ))
+        menu.addItem(.separator())
         objectiveStatus.isEnabled = false
         syncStatus.isEnabled = false
-        syncStatus.title = privateSync ? "Connecting to private HQ…" : "Private sync off"
-        menu.addItem(syncStatus)
-        syncOption = option("Sync results and plan with HQ",#selector(toggleSync))
-        syncOption?.state = privateSync ? .on : .off
-        _ = option("Open Operations",#selector(openOperations))
-        operationsOption = option("Continuous discovery",#selector(toggleOperations))
-        operationsOption?.state = operationsOn ? .on : .off
-        _ = option("Open Loops",#selector(openLoops))
-        _ = option("Approve loop…",#selector(reviewLoop))
-        _ = option("Review work queue…",#selector(reviewQueue))
-        _ = option("Open release candidates",#selector(openCandidates))
-        _ = option("Open planner in HQ",#selector(openPlanner))
-        _ = option("Review selected plan…",#selector(reviewSelected))
-        menu.addItem(.separator())
+        if siteFeatures {
+            // Retired with the site. Not built while siteFeatures is false.
+            syncStatus.title = privateSync ? "Connecting to private HQ…" : "Private sync off"
+            menu.addItem(syncStatus)
+            syncOption = option("Sync results and plan with HQ",#selector(toggleSync))
+            syncOption?.state = privateSync ? .on : .off
+            operationsOption = option("Continuous discovery",#selector(toggleOperations))
+            operationsOption?.state = operationsOn ? .on : .off
+            _ = option("Approve loop…",#selector(reviewLoop))
+            _ = option("Review work queue…",#selector(reviewQueue))
+            _ = option("Open release candidates",#selector(openCandidates))
+            _ = option("Review selected plan…",#selector(reviewSelected))
+            menu.addItem(.separator())
+        }
         menu.addItem(objectiveStatus)
         _ = option("Continue saved batch…", #selector(continueSaved))
         _ = option("Review saved patches only…", #selector(retrySaved))
@@ -96,53 +147,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         _ = option("Review V5 objective from clipboard…", #selector(pasteV5))
         _ = option("Open latest objective report", #selector(reportV5))
         _ = option("Copy latest V5 follow-up", #selector(followupV5))
-        _ = option("Stop loop, batch or objective", #selector(stopV5))
+        _ = option("Stop HQ job, batch or objective", #selector(stopV5))
         menu.addItem(.separator())
-        for key in ["claude","cursor","codex"] {
-            let entry = option(labels[key]!, #selector(toggle(_:)))
-            entry.representedObject = key
-            choices[key] = entry
-        }
-        menu.addItem(.separator())
-        _ = option("Pause new sessions", #selector(pause))
-        _ = option("Check connection", #selector(check))
-        menu.addItem(.separator())
-        batchItem = option("Allow one V4 batch…", #selector(armBatch))
-        let templates4 = NSMenuItem(title:"Copy V4 request", action:nil, keyEquivalent:"")
-        let menu4 = NSMenu()
-        for name in ["Two-task drill","Sales latency","Investigate a goal"] {
-            let item4 = NSMenuItem(title:name, action:#selector(copyBatch(_:)), keyEquivalent:"")
-            item4.target = self
-            menu4.addItem(item4)
-        }
-        templates4.submenu = menu4
-        menu.addItem(templates4)
-        _ = option("Stop V4 or V3 and pause", #selector(stopCycle))
-        menu.addItem(.separator())
-        armItem = option("Allow one V3 session…", #selector(armSession))
-        let v3Templates = NSMenuItem(title:"Copy V3 request", action:nil, keyEquivalent:"")
-        let v3Menu = NSMenu()
-        for (name,line) in [("Receipt drill · Claude fixes, Codex reviews","receipt drill with codex"),("Claude builds, Codex reviews","review with codex"),("Codex builds, Claude reviews","review with claude"),("Review with Cursor","review with cursor")] {
-            let entry = NSMenuItem(title:name, action:#selector(copyCycle(_:)), keyEquivalent:"")
-            entry.target = self
-            entry.representedObject = line
-            v3Menu.addItem(entry)
-        }
-        v3Templates.submenu = v3Menu
-        menu.addItem(v3Templates)
-
-        menu.addItem(.separator())
-        handoffOption = option("Allow V2 handoffs", #selector(toggleHandoffs))
-        let templates = NSMenuItem(title:"Copy V2 request", action:nil, keyEquivalent:"")
-        let choicesMenu = NSMenu()
-        for (label,header) in [("Draft only","draft"),("Review with Cursor","review with cursor"),("Review with Claude Code","review with claude"),("Review with Codex","review with codex")] {
-            let entry = NSMenuItem(title:label, action:#selector(copyRequest(_:)), keyEquivalent:"")
-            entry.target = self
-            entry.representedObject = header
-            choicesMenu.addItem(entry)
-        }
-        templates.submenu = choicesMenu
-        menu.addItem(templates)
+        _ = option("Pause HQ jobs", #selector(pause))
+        _ = option("Check now", #selector(check))
         menu.addItem(.separator())
         menu.addItem(verificationStatus)
         for key in ["codex","cursor","claude"] {
@@ -151,19 +159,16 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             verificationItems[key] = entry
         }
         menu.addItem(.separator())
-        _ = option("Open HQ / Sign in", #selector(show))
         _ = option("Show session folders", #selector(folders))
-        _ = option("Disconnect and clear sign-in…", #selector(disconnect))
+        _ = option("Forget this Mac’s enrolment…", #selector(disconnect))
         _ = option("Quit until next login", #selector(quit))
-        window.title = "Threadflo HQ · Sign in, then close this window"
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.contentView = web
-        window.center()
-        web.navigationDelegate = self
-        web.uiDelegate = self
-        if !defaults.bool(forKey:"connectedBefore") { show() }
-        else { load() }
+        loadBase()
+        loadDevice()
+        refreshEnrolment()
+        // The lease is also kept alive from here, so a busy worker process cannot let it lapse.
+        let timer = Timer(timeInterval:20, target:self, selector:#selector(beat), userInfo:nil, repeats:true)
+        RunLoop.main.add(timer, forMode:.common)
+        beatTimer = timer
         launch()
         NSWorkspace.shared.notificationCenter.addObserver(self, selector:#selector(wake(_:)), name:NSWorkspace.didWakeNotification, object:nil)
     }
@@ -171,50 +176,227 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     func applicationWillTerminate(_ note: Notification) {
         try? input?.fileHandleForWriting.close()
     }
-    func load() {
-        lastReload = Date()
-        let url = !window.isVisible && defaults.bool(forKey:"connectedBefore") ? site.appendingPathComponent("favicon.svg") : site
-        web.load(URLRequest(url:url))
+    // ---- HQ worker transport -------------------------------------------------
+    // config.json "hq" must be a bare https origin. Anything else means "not configured".
+    func loadBase() {
+        baseURL = nil
+        guard let data = try? Data(contentsOf:root.appendingPathComponent("config.json")),
+              let config = (try? JSONSerialization.jsonObject(with:data)) as? [String:Any],
+              let text = config["hq"] as? String, !text.isEmpty,
+              let parts = URLComponents(string:text), parts.scheme == "https",
+              let host = parts.host, !host.isEmpty, parts.user == nil, parts.password == nil,
+              parts.query == nil, parts.fragment == nil, parts.path.isEmpty || parts.path == "/",
+              let url = URL(string:"https://" + host + (parts.port.map { ":" + String($0) } ?? "")) else { return }
+        baseURL = url
     }
-    func windowWillClose(_ notification: Notification) {
-        DispatchQueue.main.async { if defaults.bool(forKey:"connectedBefore") { self.load() } }
+    func loadDevice() {
+        device = nil
+        guard let data = Keychain.load(),
+              let saved = (try? JSONSerialization.jsonObject(with:data)) as? [String:String],
+              let id = saved["deviceId"], UUID(uuidString:id) != nil,
+              let secret = saved["deviceSecret"], secret.hasPrefix("tfw_") else { return }
+        device = (id,secret)
     }
-    @objc func show(){
+    func refreshEnrolment() {
+        if let base = baseURL {
+            enrolment.title = device == nil ? "Not enrolled · " + (base.host ?? "") : "Enrolled · " + (base.host ?? "")
+        } else {
+            enrolment.title = "Not enrolled · no HQ address (run install.sh)"
+        }
+        acceptItem?.state = accepting ? .on : .off
+    }
+    // One POST to one of the six worker routes on the configured host. The body is sent as
+    // given and the reply bytes are handed back untouched. Never logs a body, token or secret.
+    func post(_ route:String, _ body:Data, bearer:String?, timeout:TimeInterval, _ done:@escaping (Int,Data) -> Void) {
+        guard workerRoutes.contains(route), let base = baseURL,
+              let url = URL(string:"/api/internal/hq-worker/" + route, relativeTo:base)?.absoluteURL,
+              url.scheme == "https", url.host == base.host, url.port == base.port else { done(0,Data()); return }
+        var request = URLRequest(url:url, cachePolicy:.reloadIgnoringLocalCacheData, timeoutInterval:timeout)
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField:"Content-Type")
+        if let bearer = bearer { request.setValue("Bearer " + bearer, forHTTPHeaderField:"Authorization") }
+        session.dataTask(with:request) { data, response, _ in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let reply = data ?? Data()
+            DispatchQueue.main.async { done(status,reply) }
+        }.resume()
+    }
+    // Access tokens last 15 minutes. Mint one from the keychain secret when needed. Node never sees either.
+    func withToken(_ use:@escaping (String?) -> Void) {
+        if let current = token, current.expires.timeIntervalSinceNow > 60 { use(current.value); return }
+        guard let d = device,
+              let body = try? JSONSerialization.data(withJSONObject:["deviceId":d.id,"deviceSecret":d.secret]) else { use(nil); return }
+        minting.append(use)
+        if minting.count > 1 { return }
+        post("token", body, bearer:nil, timeout:20) { [weak self] status, data in
+            guard let self = self else { return }
+            var value: String? = nil
+            if status == 200, let reply = (try? JSONSerialization.jsonObject(with:data)) as? [String:Any],
+               let access = reply["accessToken"] as? String, !access.isEmpty {
+                // Refresh well inside the server's 15 minutes instead of trusting a parsed date.
+                self.token = (access, Date().addingTimeInterval(12*60))
+                value = access
+            } else {
+                self.token = nil
+            }
+            let waiting = self.minting
+            self.minting.removeAll()
+            for next in waiting { next(value) }
+        }
+    }
+    func authorized(_ route:String, _ body:Data, retry:Bool, _ done:@escaping (Int,Data) -> Void) {
+        withToken { [weak self] value in
+            guard let self = self, let value = value else { done(401,Data()); return }
+            self.post(route, body, bearer:value, timeout:route == "claim" ? 35 : 20) { [weak self] status, data in
+                // A 401 may only mean the token aged out. Mint once more, then give up.
+                if status == 401, retry, let self = self {
+                    self.token = nil
+                    self.authorized(route, body, retry:false, done)
+                    return
+                }
+                done(status,data)
+            }
+        }
+    }
+    // A single-line JSON reply, or nil. Passed to Node byte for byte: the plan digest
+    // depends on the key order HQ sent, and JSONSerialization would not keep it.
+    func intact(_ data:Data) -> Data? {
+        guard !data.isEmpty, !data.contains(10), !data.contains(13),
+              (try? JSONSerialization.jsonObject(with:data, options:[.fragmentsAllowed])) != nil else { return nil }
+        return data
+    }
+    func emit(_ head:String, _ status:Int, _ data:Data, _ tail:String) {
+        let reply = intact(data)
+        var line = Data((head + String(reply == nil && status == 200 ? 502 : status)).utf8)
+        if let reply = reply { line.append(Data(",\"data\":".utf8)); line.append(reply) }
+        line.append(Data((tail + "\n").utf8))
+        try? input?.fileHandleForWriting.write(contentsOf:line)
+    }
+    // A request from Node: one of four routes and a JSON body as text.
+    func call(_ n:Int, _ route:String, _ payload:String) {
+        let head = "{\"n\":" + String(n) + ",\"status\":"
+        guard nodeRoutes.contains(route), let body = payload.data(using:.utf8), body.count <= 262144 else { emit(head,403,Data(),"}"); return }
+        guard baseURL != nil, device != nil else { emit(head,401,Data(),"}"); return }
+        authorized(route, body, retry:true) { [weak self] status, data in self?.emit(head,status,data,"}") }
+    }
+    // Background heartbeat for the lease Node last announced. The answer goes to Node,
+    // which decides what a pause, a cancel or a lost claim means.
+    @objc func beat() {
+        guard let held = lease, baseURL != nil, device != nil,
+              let body = try? JSONSerialization.data(withJSONObject:["goal":held.goal,"fence":held.fence] as [String:Any]) else { return }
+        authorized("heartbeat", body, retry:true) { [weak self] status, data in
+            guard let self = self, let now = self.lease, now.goal == held.goal, now.fence == held.fence else { return }
+            self.emit("{\"beat\":{\"goal\":\"" + held.goal + "\",\"fence\":" + String(held.fence) + ",\"status\":", status, data, "}}")
+        }
+    }
+    @objc func openHQ() {
+        guard let base = baseURL else { explain("No HQ address is set. Run install.sh again with the HQ address."); return }
+        NSWorkspace.shared.open(base)
+    }
+    @objc func toggleAccept() {
+        guard !objectiveBusy, activeCheck == nil else { return }
+        if accepting { accepting = false; check(); return }
+        guard baseURL != nil, device != nil else { explain("Enrol this Mac in HQ first."); return }
+        let alert = NSAlert()
+        alert.messageText = "Accept HQ jobs on this Mac?"
+        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. Planning reads committed files and starts no agent. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. A run uses your Claude Code and Codex accounts. Patches stay on this Mac."
+        alert.addButton(withTitle:"Accept jobs")
+        alert.addButton(withTitle:"Cancel")
         NSApp.activate(ignoringOtherApps:true)
-        window.makeKeyAndOrderFront(nil)
-        load()
-    }
-    @objc func folders(){ NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Threadflo-HQ-sessions")) }
-    @objc func wake(_ note:Notification){ if !window.isVisible { load() }; check() }
-    @objc func quit(){ if objectiveBusy { explain("Finish or stop V5 before quitting."); return }; NSApp.terminate(nil) }
-    @objc func pause(){ if objectiveBusy { stopV5();return }; armToken = nil; handoffs = false; enabled.removeAll();check() }
-    @objc func stopCycle(){
-        guard !objectiveBusy else { explain("Finish or stop the V5 objective first."); return }
-        armToken = nil
-        handoffs = false
-        enabled.removeAll()
-        defaults.set([String](),forKey:"providers")
-        send(["enabled":[String](),"cancelV3":true])
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        accepting = true
         check()
     }
-    func refreshArm(){
-        let inBatch = armToken != nil && batchSize > 0
-        batchItem?.state = inBatch ? .on : .off
-        batchItem?.title = inBatch ? "V4 enabled · up to "+String(batchSize)+" tasks · pause" : "Allow one V4 batch…"
-        armItem?.isEnabled = !inBatch
-        batchItem?.isEnabled = armToken == nil || inBatch
-        for entry in choices.values { entry.isEnabled = !inBatch }
-        handoffOption?.isEnabled = !inBatch
-        if armToken == nil { batchSize = 0 }
-        armItem?.state = armToken == nil || inBatch ? .off : .on
-        armItem?.title = armToken == nil || inBatch ? "Allow one V3 session…" : "V3 enabled · up to "+String(rounds)+" corrections · disarm"
+    @objc func enrol() {
+        guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish the current work first."); return }
+        guard let base = baseURL else { explain("No HQ address is set. Run install.sh again with the HQ address."); return }
+        let alert = NSAlert()
+        alert.messageText = device == nil ? "Enrol this Mac in HQ" : "Enrol this Mac again?"
+        alert.informativeText = "In HQ, create a one-time code for a new Mac. It works once and expires after 10 minutes. Enter it here with a name the founders will recognise. HQ: " + (base.host ?? "") + (device == nil ? "" : ". Enrolling again replaces this Mac’s key. Revoke the old entry in HQ.")
+        let code = NSTextField(frame:NSRect(x:0,y:34,width:320,height:26))
+        code.placeholderString = "One-time code (6 characters)"
+        let name = NSTextField(frame:NSRect(x:0,y:0,width:320,height:26))
+        name.placeholderString = "Name for this Mac"
+        name.stringValue = Host.current().localizedName ?? "Mac"
+        let box = NSView(frame:NSRect(x:0,y:0,width:320,height:62))
+        box.addSubview(code)
+        box.addSubview(name)
+        alert.accessoryView = box
+        alert.addButton(withTitle:"Enrol")
+        alert.addButton(withTitle:"Cancel")
+        NSApp.activate(ignoringOtherApps:true)
+        alert.window.initialFirstResponder = code
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let entered = code.stringValue.uppercased().filter { $0.isLetter || $0.isNumber }
+        let label = String(name.stringValue.trimmingCharacters(in:.whitespacesAndNewlines).prefix(60))
+        guard entered.count == 6, !label.isEmpty,
+              let body = try? JSONSerialization.data(withJSONObject:["code":entered,"name":label]) else {
+            explain("Enter the 6-character code and a name."); return
+        }
+        post("enrol", body, bearer:nil, timeout:20) { [weak self] status, data in
+            guard let self = self else { return }
+            guard status == 200, let reply = (try? JSONSerialization.jsonObject(with:data)) as? [String:Any],
+                  let id = reply["deviceId"] as? String, UUID(uuidString:id) != nil,
+                  let secret = reply["deviceSecret"] as? String, secret.hasPrefix("tfw_"),
+                  let access = reply["accessToken"] as? String, !access.isEmpty else {
+                self.explain(status == 400 ? "HQ did not accept that code. A code works once and expires after 10 minutes. Create a new one in HQ." : "Could not reach HQ. Nothing was saved.")
+                return
+            }
+            guard let saved = try? JSONSerialization.data(withJSONObject:["deviceId":id,"deviceSecret":secret]), Keychain.save(saved) else {
+                self.explain("HQ enrolled this Mac but the key could not be stored in the keychain. Revoke the new entry in HQ and try again.")
+                return
+            }
+            self.device = (id,secret)
+            self.token = (access, Date().addingTimeInterval(12*60))
+            self.refreshEnrolment()
+            self.check()
+            self.explain("This Mac is enrolled. Verify Claude Code and Codex, then choose Accept HQ jobs on this Mac.")
+        }
     }
+    // The on-Mac approval for an HQ job. Runs from a run-loop perform, not a main-queue
+    // block, so replies and heartbeats keep flowing while the dialog is open.
+    @objc func confirmHQ(_ request:NSDictionary) {
+        guard let id = request["id"] as? Int else { return }
+        guard !objectiveBusy, confirmID == nil,
+              let digest = request["digest"] as? String, digest.count == 64,
+              digest.allSatisfy({ $0.isHexDigit && !$0.isUppercase }),
+              let goal = request["goal"] as? String, UUID(uuidString:goal) != nil,
+              let text = request["text"] as? String, !text.isEmpty,
+              let count = request["count"] as? Int, (1...4).contains(count) else {
+            send(["confirmReply":["id":id,"ok":false] as [String:Any]]); return
+        }
+        let alert = NSAlert()
+        alert.messageText = "Run the plan a founder approved in HQ?"
+        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. Claude Code and Codex can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task, 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
+        alert.accessoryView = detailBox("Plan digest (SHA-256). It must match the digest shown in HQ.\n" + digest + "\nHQ job " + goal + "\n\n" + text, height:305, footer:0)
+        alert.addButton(withTitle:"Cancel")
+        alert.addButton(withTitle:"Run approved plan")
+        confirmID = id
+        NSSound.beep()
+        NSApp.requestUserAttention(.criticalRequest)
+        NSApp.activate(ignoringOtherApps:true)
+        let answer = alert.runModal()
+        // Node withdraws the request on a pause, a cancel, a lost claim or its time limit.
+        let current = confirmID == id
+        confirmID = nil
+        guard answer == .alertSecondButtonReturn, current, !objectiveBusy else {
+            send(["confirmReply":["id":id,"ok":false] as [String:Any]]); return
+        }
+        objectiveBusy = true
+        objectiveStatus.title = "HQ job · starting the approved plan…"
+        send(["confirmReply":["id":id,"ok":true] as [String:Any]])
+    }
+    @objc func folders(){ NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Threadflo-HQ-sessions")) }
+    @objc func wake(_ note:Notification){ check(); beat() }
+    @objc func quit(){ if objectiveBusy { explain("Finish or stop V5 before quitting."); return }; NSApp.terminate(nil) }
+    @objc func pause(){ if objectiveBusy { stopV5();return }; accepting = false; check() }
     @objc func retrySaved(){ promptSaved(false) }
     @objc func continueSaved(){ promptSaved(true) }
     func promptSaved(_ correction:Bool){
-        guard !objectiveBusy, activeCheck == nil, child != nil, enabled.isEmpty, armToken == nil,
-              state.title == "Connected · pickup paused" else {
-            explain("Choose Pause new sessions and wait for Connected · pickup paused."); return
+        guard !objectiveBusy, activeCheck == nil, child != nil, !accepting,
+              state.title == idleState else {
+            explain("Choose Pause HQ jobs and wait for " + idleState + "."); return
         }
         let prompt = NSAlert()
         prompt.messageText = correction ? "Continue saved batch" : "Review saved patches only"
@@ -238,7 +420,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         let value = input.stringValue.trimmingCharacters(in:.whitespacesAndNewlines)
         guard let id = UUID(uuidString:value) else {explain("Enter a valid session UUID.");return}
         objectiveBusy = true
-        objectiveStatus.title = "HQ 9.0 · Checking saved drafts…"
+        objectiveStatus.title = "HQ 10.0 · Checking saved drafts…"
         send(["reviewPreview":id.uuidString.lowercased(),"continuation":correction])
     }
     @objc func reportSaved(){
@@ -252,7 +434,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         NSWorkspace.shared.open(FileManager.default.fileExists(atPath:report.path) ? report : folder)
     }
     @objc func toggleSync(){
-        guard !objectiveBusy, activeCheck == nil, enabled.isEmpty, armToken == nil else {explain("Pause pickup and finish current work first.");return}
+        guard siteFeatures else {explain(retiredNotice);return}
+        guard !objectiveBusy, activeCheck == nil, !accepting else {explain("Pause HQ jobs and finish current work first.");return}
         if !privateSync {
             let d = NSAlert()
             d.messageText = "Connect this Mac to your private Living Map?"
@@ -267,12 +450,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         syncStatus.title = privateSync ? "Connecting to private HQ…" : "Private sync off"
         check()
     }
-    @objc func openPlanner(){
-        if let u=URL(string:"#technology:agents",relativeTo:site){NSWorkspace.shared.open(u.absoluteURL)}
-    }
-    @objc func openLoops(){
-        if let u=URL(string:"#loops",relativeTo:site){NSWorkspace.shared.open(u.absoluteURL)}
-    }
+    @objc func openLoops(){ openHQ() }
     func showLoop(_ message:String){
         NSSound.beep()
         NSApp.requestUserAttention(.criticalRequest)
@@ -284,14 +462,12 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         NSApp.activate(ignoringOtherApps:true)
         if alert.runModal() == .alertFirstButtonReturn { openLoops() }
     }
-    @objc func openOperations(){
-        if let u=URL(string:"#operations",relativeTo:site){NSWorkspace.shared.open(u.absoluteURL)}
-    }
     @objc func openCandidates(){
         NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Threadflo-HQ-sessions"))
     }
     @objc func toggleOperations(){
-        guard privateSync, !objectiveBusy, activeCheck == nil, enabled.isEmpty, armToken == nil else {explain("Enable private sync and pause pickup first.");return}
+        guard siteFeatures else {explain(retiredNotice);return}
+        guard privateSync, !objectiveBusy, activeCheck == nil, !accepting else {explain("Enable private sync and pause HQ jobs first.");return}
         if !operationsOn {
             let d=NSAlert()
             d.messageText="Enable continuous discovery?"
@@ -306,21 +482,24 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         check()
     }
     @objc func reviewLoop(){
-        guard operationsOn, privateSync, !objectiveBusy, activeCheck == nil, child != nil, enabled.isEmpty, armToken == nil, state.title == "Connected · pickup paused" else {explain("Enable private sync and Continuous discovery. Pause new sessions and wait until connected.");return}
+        guard siteFeatures else {explain(retiredNotice);return}
+        guard operationsOn, privateSync, !objectiveBusy, activeCheck == nil, child != nil, !accepting, state.title == idleState else {explain("Enable private sync and Continuous discovery. Pause HQ jobs first.");return}
         objectiveBusy=true
-        objectiveStatus.title="HQ 9.0 · Preparing loop approval…"
+        objectiveStatus.title="HQ 10.0 · Preparing loop approval…"
         send(["loopPreview":true])
     }
     @objc func reviewQueue(){
-        guard operationsOn, privateSync, !objectiveBusy, activeCheck == nil, child != nil, enabled.isEmpty, armToken == nil, state.title == "Connected · pickup paused" else {explain("Enable private sync and Continuous discovery. Pause new sessions and wait until connected.");return}
+        guard siteFeatures else {explain(retiredNotice);return}
+        guard operationsOn, privateSync, !objectiveBusy, activeCheck == nil, child != nil, !accepting, state.title == idleState else {explain("Enable private sync and Continuous discovery. Pause HQ jobs first.");return}
         objectiveBusy=true
-        objectiveStatus.title="HQ 9.0 · Preparing queue preview…"
+        objectiveStatus.title="HQ 10.0 · Preparing queue preview…"
         send(["deskPreview":true])
     }
     @objc func reviewSelected(){
-        guard privateSync, !objectiveBusy, activeCheck == nil, child != nil, enabled.isEmpty, armToken == nil, state.title == "Connected · pickup paused" else {explain("Enable private sync and pause new sessions before previewing a plan.");return}
+        guard siteFeatures else {explain(retiredNotice);return}
+        guard privateSync, !objectiveBusy, activeCheck == nil, child != nil, !accepting, state.title == idleState else {explain("Enable private sync and pause HQ jobs before previewing a plan.");return}
         objectiveBusy=true
-        objectiveStatus.title="HQ 9.0 · Checking the selected plan…"
+        objectiveStatus.title="HQ 10.0 · Checking the selected plan…"
         send(["planPreview":true])
     }
     @objc func drillV5(){
@@ -335,13 +514,13 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         previewV5(text)
     }
     func previewV5(_ text:String){
-        guard !objectiveBusy, activeCheck == nil, child != nil, enabled.isEmpty, armToken == nil,
-              state.title == "Connected · pickup paused" else {
-            explain("Finish active sessions and choose Pause new sessions. Wait for Connected · pickup paused.");return
+        guard !objectiveBusy, activeCheck == nil, child != nil, !accepting,
+              state.title == idleState else {
+            explain("Finish active work and choose Pause HQ jobs. Wait for " + idleState + ".");return
         }
         guard text.utf16.count <= 9000 else {explain("Objective exceeds 9,000 characters.");return}
         objectiveBusy = true
-        objectiveStatus.title = "HQ 9.0 · Checking scope and components…"
+        objectiveStatus.title = "HQ 10.0 · Checking scope and components…"
         send(["objectivePreview":text])
     }
     func confirmV5(_ offer:[String:Any], reviewOnly:Bool = false){
@@ -363,7 +542,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         let alert = NSAlert()
         let correction = reviewOnly && (offer["continuation"] as? Bool) == true
         alert.messageText = reviewOnly ? "Confirm review only" : "Review V5 objective"
-        alert.informativeText = reviewOnly ? "Up to \(count) reviewer starts. Reviewers receive the draft and may read the isolated checkout. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. No builds, corrections, approvals or HQ changes. Verify the patch hashes below." : "Creates the listed HQ sessions in order. Claude Code and Codex can read committed files and build isolated drafts. Check the plan and account limits. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Independent tasks continue when a task needs attention. Limit 45 minutes. No merge or deployment."
+        alert.informativeText = reviewOnly ? "Up to \(count) reviewer starts. Reviewers receive the draft and may read the isolated checkout. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. No builds, corrections, approvals or HQ changes. Verify the patch hashes below." : "Records the listed sessions on this Mac, in order. Claude Code and Codex can read committed files and build isolated drafts. Check the plan and account limits. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Independent tasks continue when a task needs attention. Limit 45 minutes. No merge or deployment."
         if loop {
             alert.messageText="Approve this loop?"
             alert.informativeText="Review the goal, prompt, limits and each file below. Each build, review or correction uses a start. Charges may apply without a dollar cap. Keep this Mac awake. Stop from HQ or this menu."
@@ -385,26 +564,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         let spare = (NSScreen.main?.visibleFrame.height ?? 720) - 380
         let height: CGFloat = loop ? max(150, min(380, spare)) : 305
         let footer: CGFloat = loop ? 0 : 40
-        let box = NSView(frame:NSRect(x:0,y:0,width:510,height:height + footer))
-        let scroll = NSScrollView(frame:NSRect(x:0,y:footer,width:510,height:height))
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        let size = scroll.contentSize
-        let details = NSTextView(frame:NSRect(origin:.zero,size:size))
-        details.minSize = NSSize(width:0,height:size.height)
-        details.maxSize = NSSize(width:size.width,height:100000)
-        details.autoresizingMask = [.width]
-        details.textContainer?.containerSize = NSSize(width:size.width,height:100000)
-        details.isEditable = false
-        details.isVerticallyResizable = true
-        details.isHorizontallyResizable = false
-        details.textContainer?.widthTracksTextView = true
-        details.font = NSFont.systemFont(ofSize:13)
-        details.string = (reviewOnly || loop) ? summary : summary + "\n\nExact session requests\n\n" + jobs.compactMap { $0["request"] }.joined(separator:"\n\n")
-        scroll.documentView = details
-        details.sizeToFit()
-        details.scrollRangeToVisible(NSRange(location:0,length:0))
-        box.addSubview(scroll)
+        let box = detailBox((reviewOnly || loop) ? summary : summary + "\n\nExact session requests\n\n" + jobs.compactMap { $0["request"] }.joined(separator:"\n\n"), height:height, footer:footer)
         let extra = NSButton(checkboxWithTitle:"Allow two corrections per task (up to \(6*count) starts instead of \(2*count))",target:nil,action:nil)
         extra.frame = NSRect(x:0,y:2,width:510,height:30)
         extra.state = desk ? .off : .on
@@ -427,7 +587,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             return
         }
         if reviewOnly {
-            objectiveStatus.title = correction ? "V5.1 · Continuing batch…" : "HQ 9.0 · Starting review only…"
+            objectiveStatus.title = correction ? "V5.1 · Continuing batch…" : "HQ 10.0 · Starting review only…"
             send(["reviewStart":token,"continuation":correction])
             return
         }
@@ -435,12 +595,36 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         for entry in jobs {
             if let id = entry["id"] {objectiveJobs[id] = entry}
         }
-        objectiveStatus.title = "HQ 9.0 · Starting approved objective…"
+        objectiveStatus.title = "HQ 10.0 · Starting approved objective…"
         if desk {send(["deskStart":token,"repairs":extra.state == .on])} else {send(["objectiveStart":token,"repairs":extra.state == .on])}
+    }
+    // The scrollable text of the V5 approval dialog, shared with the HQ job approval.
+    func detailBox(_ text:String, height:CGFloat, footer:CGFloat) -> NSView {
+        let box = NSView(frame:NSRect(x:0,y:0,width:510,height:height + footer))
+        let scroll = NSScrollView(frame:NSRect(x:0,y:footer,width:510,height:height))
+        scroll.hasVerticalScroller = true
+        scroll.borderType = .bezelBorder
+        let size = scroll.contentSize
+        let details = NSTextView(frame:NSRect(origin:.zero,size:size))
+        details.minSize = NSSize(width:0,height:size.height)
+        details.maxSize = NSSize(width:size.width,height:100000)
+        details.autoresizingMask = [.width]
+        details.textContainer?.containerSize = NSSize(width:size.width,height:100000)
+        details.isEditable = false
+        details.isVerticallyResizable = true
+        details.isHorizontallyResizable = false
+        details.textContainer?.widthTracksTextView = true
+        details.font = NSFont.systemFont(ofSize:13)
+        details.string = text
+        scroll.documentView = details
+        details.sizeToFit()
+        details.scrollRangeToVisible(NSRange(location:0,length:0))
+        box.addSubview(scroll)
+        return box
     }
     @objc func stopV5(){
         if !objectiveBusy { return }
-        objectiveStatus.title = "HQ 9.0 · Stopping…"
+        objectiveStatus.title = "HQ 10.0 · Stopping…"
         send(["objectiveStop":true])
     }
     @objc func reportV5(){ readV5(false) }
@@ -461,115 +645,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             NSWorkspace.shared.open(result.appendingPathComponent("Report.txt"))
         }
     }
-    @objc func armBatch(){
-        guard !objectiveBusy else { explain("Finish or stop the V5 objective first."); return }
-        if armToken != nil { pause(); return }
-        guard activeCheck == nil else { return }
-        let picker = NSPopUpButton(frame:NSMakeRect(0,34,356,28),pullsDown:false)
-        picker.addItems(withTitles:["1 task · up to 7 CLI starts","2 tasks · up to 13 CLI starts","3 tasks · up to 19 CLI starts"])
-        picker.selectItem(at:1)
-        let cursor = NSButton(checkboxWithTitle:"Allow Cursor for static reviews",target:nil,action:nil)
-        cursor.frame = NSMakeRect(0,0,356,28)
-        let box = NSView(frame:NSMakeRect(0,0,356,66))
-        box.addSubview(picker)
-        box.addSubview(cursor)
-        let dialog = NSAlert()
-        dialog.messageText = "Allow one V4 batch?"
-        dialog.informativeText = "Check the Claude queue first. This enables Claude Code and Codex for one V4 request or checkpoint. Up to two agents can run at once. Each task allows two corrections. Independent tasks continue if another needs attention. Optional investigation uses one extra start. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. The batch stops after 45 minutes and needs your review."
-        dialog.accessoryView = box
-        dialog.addButton(withTitle:"Cancel")
-        dialog.addButton(withTitle:"Allow one batch")
-        if dialog.runModal() == .alertSecondButtonReturn {
-            useCursor = cursor.state == .on
-            batchSize = picker.indexOfSelectedItem + 1
-            enabled = useCursor ? ["claude","codex","cursor"] : ["claude","codex"]
-            handoffs = false
-            armToken = UUID().uuidString
-            check()
-        }
-    }
-    @objc func copyBatch(_ sender:NSMenuItem){
-        let request:String
-        switch sender.title {
-        case "Two-task drill":
-            request = """
-            HQ V4: batch
-            Goal: Each task requires exactly one standalone named export function with no imports. Build and review only the function specified for the assigned file.
-            Files: hq-checks/available-v4.mjs
-            Checks: {"fn":"available","cases":[[[28,3],25],[[10,10],0],[[0,0],0]]}
-            Return received minus credited in available(received, credited).
-            ---
-            Files: hq-checks/pending-v4.mjs
-            Checks: {"fn":"pending","cases":[[[30,28],2],[[8,8],0],[[4,0],4]]}
-            Return ordered minus received in pending(ordered, received).
-            """
-        case "Sales latency":
-            request = """
-            HQ V4: batch
-            Goal: Reduce reviewed profile reads during liked product search without changing results, pagination, sorting or access.
-            Files: lib/server/sales-catalogue.ts
-            Checks: sales-liked
-            Build a Set for non-null liked IDs and restrict branch profile reads and match filtering to those IDs. Preserve ordinary search and empty likes.
-            """
-        default:
-            request = """
-            HQ V4: investigate
-            Goal: Replace this with the objective and acceptance criteria.
-            Files: path/to/first.ts
-            Checks: static
-            ---
-            Files: path/to/second.ts
-            Checks: static
-            """
-        }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(request,forType:.string)
-        explain("Copied. In HQ select Claude Code. Check the file scopes and task limit before starting once. The drill needs two tasks.")
-    }
-    @objc func armSession(){
-        guard !objectiveBusy else { explain("Finish or stop the V5 objective first."); return }
-        if armToken != nil {armToken = nil; check(); return}
-        guard activeCheck == nil, enabled.count >= 2 else {explain("Enable your verified builder and reviewer first."); return}
-        let choice = NSPopUpButton(frame:NSMakeRect(0,0,310,30),pullsDown:false)
-        choice.addItems(withTitles:["1 correction · up to 4 CLI starts","2 corrections · up to 6 CLI starts","3 corrections · up to 8 CLI starts"])
-        let message = NSAlert()
-        message.messageText = "Allow one V3 session on this Mac?"
-        message.informativeText = "Check your queue first. The next V3 request or pending checkpoint can use your enabled accounts and local code. Each start may use multiple requests and incur charges. There is no dollar cap. Session limit 45 minutes. Review the final patch yourself. Nothing merges automatically."
-        message.accessoryView = choice
-        message.addButton(withTitle:"Cancel")
-        message.addButton(withTitle:"Allow one session")
-        if message.runModal() == .alertSecondButtonReturn {
-            rounds = choice.indexOfSelectedItem + 1
-            armToken = UUID().uuidString
-            check()
-        }
-    }
-    @objc func copyCycle(_ sender:NSMenuItem){
-        guard let header = sender.representedObject as? String else {return}
-        let drill = header.hasPrefix("receipt drill")
-        let clip = NSPasteboard.general
-        clip.clearContents()
-        clip.setString("HQ V3: " + header + (drill ? "" : "\nFiles: path/to/file.mjs\nChecks: static\nDescribe the change and acceptance checks here."),forType:.string)
-        explain(drill ? "Choose Claude Code in Agent coordination. Paste this one line after allowing a V3 session. The built-in fixture deliberately fails on full receipts." : "Choose a different builder from the reviewer. Replace the paths and task. For behavior checks see the README. Allow one V3 session before starting.")
-    }
-    @objc func copyRequest(_ sender:NSMenuItem) {
-        guard let header = sender.representedObject as? String else {return}
-        let clip = NSPasteboard.general
-        clip.clearContents()
-        clip.setString("HQ V2: " + header + "\n",forType:.string)
-        explain("Paste the header into your HQ component. Add your task below it. Choose Codex or Claude Code as the builder. Only this Mac can perform the handoff.")
-    }
-    @objc func toggleHandoffs(){
-        guard !objectiveBusy else { explain("Finish or stop the V5 objective first."); return }
-        if handoffs { handoffs = false; check(); return }
-        guard activeCheck == nil else {return}
-        let alert = NSAlert()
-        alert.messageText = "Allow linked V2 requests until pause or quit?"
-        alert.informativeText = "Only requests with a V2 header can run a builder and one independent reviewer. Both must be enabled and verified. Each can use your allowance. Patches stay on this Mac. A reviewer can read the draft and committed source. Check pending requests and billing before enabling."
-        alert.addButton(withTitle:"Cancel")
-        alert.addButton(withTitle:"Allow handoffs")
-        if alert.runModal() == .alertSecondButtonReturn {handoffs = true;check()}
-    }
+    @objc func explainLater(_ text:NSString){ explain(text as String) }
     func explain(_ text:String){
         let message = NSAlert()
         message.messageText = text
@@ -579,12 +655,12 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     @objc func verifyAgent(_ sender:NSMenuItem){
         guard !objectiveBusy else { return }
         guard let p = sender.representedObject as? String, let name = labels[p], activeCheck == nil else {return}
-        guard child != nil, enabled.isEmpty, state.title == "Connected · pickup paused" else {
-            explain("Choose Pause new sessions, then wait for Connected · pickup paused.");return
+        guard child != nil, !accepting, state.title == idleState else {
+            explain("Choose Pause HQ jobs, then wait for " + idleState + ".");return
         }
         let alert = NSAlert()
         alert.messageText = "Verify " + name + " with one synthetic task?"
-        alert.informativeText = "Creates one HQ session under Agent coordination. One local CLI run, up to two minutes. This can use your allowance or incur charges. Confirm your account and disable paid overages first. No code changes or automatic retries."
+        alert.informativeText = "Records one check on this Mac. Nothing is sent to HQ. One local CLI run, up to two minutes. This can use your allowance or incur charges. Confirm your account and disable paid overages first. No code changes or automatic retries."
         if p == "cursor" {
             alert.informativeText += " Cursor will list models first and trust only a new, empty temporary folder for this check. Ask mode and sandbox stay on."
         }
@@ -596,57 +672,32 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         verificationStatus.title = "Checking " + name + "…"
         send(["verify":p,"id":id])
     }
-    @objc func toggle(_ sender:NSMenuItem){
-        guard !objectiveBusy else { return }
-        guard activeCheck == nil else {return}
-        guard let p = sender.representedObject as? String else { return }
-        if enabled.contains(p) { enabled.remove(p) }
-        else {
-            let alert = NSAlert()
-            alert.messageText = "Enable \(labels[p]!) on this Mac?"
-            alert.informativeText = "Queued and future HQ requests for this agent can start automatically using your CLI and its allowance. The provider receives the brief and can read a local copy of committed code. Disable it here to pause new jobs."
-            alert.addButton(withTitle:"Enable")
-            alert.addButton(withTitle:"Cancel")
-            guard alert.runModal() == .alertFirstButtonReturn else {return}
-            enabled.insert(p)
-        }
+    @objc func disconnect(){
+        guard !objectiveBusy, lease == nil else { explain("Finish or stop the current work first."); return }
+        let alert=NSAlert()
+        alert.messageText = "Forget this Mac’s enrolment?"
+        alert.informativeText = "Removes this Mac’s HQ key from the keychain and stops taking HQ jobs. Also revoke this Mac in HQ. Your session folders and CLI logins are kept."
+        alert.addButton(withTitle:"Cancel")
+        alert.addButton(withTitle:"Forget")
+        guard alert.runModal() == .alertSecondButtonReturn else{return}
+        Keychain.clear()
+        device = nil
+        token = nil
+        accepting = false
         check()
     }
-    @objc func disconnect(){
-        guard !objectiveBusy else { explain("Finish or stop the V5 objective first."); return }
-        let alert=NSAlert()
-        alert.messageText = "Clear this app’s HQ session?"
-        alert.informativeText = "Pause new work and finish any active job first. Closing the service can interrupt a job. Your session folders and CLI logins are kept."
-        alert.addButton(withTitle:"Cancel")
-        alert.addButton(withTitle:"Disconnect")
-        guard alert.runModal() == .alertSecondButtonReturn else{return}
-        pause()
-        defaults.removeObject(forKey:"connectedBefore")
-        web.stopLoading()
-        web.loadHTMLString("",baseURL:nil)
-        defaults.set(false,forKey:"privateSync6")
-        privateSync = false
-        WKWebsiteDataStore.default().removeData(ofTypes:WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince:.distantPast) { NSApp.terminate(nil) }
-    }
+    // Tell the worker the one thing it takes from this menu: whether to take HQ jobs.
     @objc func check(){
         if objectiveBusy { return }
-        refreshArm()
-        handoffOption?.state = handoffs ? .on : .off
-        defaults.set(batchSize > 0 ? [String]() : Array(enabled),forKey:"providers")
-        for (p,entry) in choices {
-            entry.state = enabled.contains(p) ? .on : .off
-            entry.title = labels[p]! + (enabled.contains(p) ? " · checking" : " · off")
-        }
+        defaults.set(accepting,forKey:"acceptHQJobs")
+        refreshEnrolment()
         if child == nil {launch();return}
-        var update: [String:Any] = ["enabled":Array(enabled),"handoffs":handoffs,"privateSync":privateSync,"operations":operationsOn]
-        if let token = armToken {
-            update["v3"] = ["token":token,"limit":batchSize > 0 ? 2 : rounds,"batch":batchSize > 0,"tasks":batchSize,"cursor":useCursor] as [String:Any]
-        }
-        send(update)
+        send(["accepting":accepting,"enrolled":device != nil && baseURL != nil])
     }
     func launch(){
         do {
             let config = try JSONSerialization.jsonObject(with:Data(contentsOf:root.appendingPathComponent("config.json"))) as! [String:String]
+            loadBase()
             let process = Process(), read = Pipe(), write = Pipe()
             process.executableURL = URL(fileURLWithPath:config["node"]!)
             process.currentDirectoryURL = URL(fileURLWithPath:config["repo"]!)
@@ -662,7 +713,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             }
             process.terminationHandler = { [weak self] _ in
                 DispatchQueue.main.async {
-                    if (self?.batchSize ?? 0) > 0 { self?.enabled.removeAll() }
+                    self?.lease=nil
+                    if self?.confirmID != nil { self?.confirmID=nil; NSApp.abortModal() }
                     if self?.loopGrant != nil {
                         DispatchQueue.main.async { [weak self] in self?.showLoop("Worker interrupted. Check saved work before another approval.") }
                     }
@@ -671,8 +723,6 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
                     self?.objectiveBusy=false
                     self?.objectiveJobs.removeAll()
                     self?.objectiveToken=nil
-                    self?.armToken=nil
-                    self?.refreshArm()
                     self?.activeCheck=nil
                     self?.child=nil
                     self?.input=nil
@@ -698,6 +748,24 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             let line=buffer.prefix(upTo:end)
             buffer.removeSubrange(buffer.startIndex...end)
             guard let msg=(try? JSONSerialization.jsonObject(with:line)) as? [String:Any] else{continue}
+            if let request=msg["confirm"] as? [String:Any] {
+                // Outside this main-queue block, so the queue keeps draining while the dialog is open.
+                perform(#selector(confirmHQ(_:)), with:request as NSDictionary, afterDelay:0, inModes:[.common])
+                continue
+            }
+            if let id=msg["confirmCancel"] as? Int {
+                if confirmID == id { confirmID = nil; NSApp.abortModal() }
+                continue
+            }
+            if let held=msg["lease"] {
+                if let l=held as? [String:Any], let goal=l["goal"] as? String, UUID(uuidString:goal) != nil,
+                   let fence=l["fence"] as? Int, fence > 0 { lease=(goal,fence) } else { lease=nil }
+                continue
+            }
+            if let progress=msg["jobState"] as? String {
+                state.title=progress
+                continue
+            }
             if let note=msg["loopNotice"] as? String {
                 DispatchQueue.main.async { [weak self] in self?.showLoop(note) }
                 continue
@@ -730,7 +798,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
                 continue
             }
             if let progress = msg["objectiveState"] as? String {
-                item.button?.title = "HQ 9.0"
+                item.button?.title = "HQ 10.0"
                 objectiveStatus.title = progress
                 continue
             }
@@ -741,15 +809,17 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
                 loopPaths.removeAll()
                 objectiveToken = nil
                 objectiveJobs.removeAll()
-                objectiveStatus.title = "HQ 9.0 · " + String(message.prefix(72))
+                objectiveStatus.title = "HQ 10.0 · " + String(message.prefix(72))
                 objectiveStatus.toolTip = message
                 if msg["loopFinished"] as? Bool == true {
                     DispatchQueue.main.async { [weak self] in self?.showLoop(message) }
-                } else { DispatchQueue.main.async { [weak self] in self?.explain("HQ 9.0 · " + message) } }
+                } else {
+                    // From the run loop, not a main-queue block: replies keep flowing while the note is open.
+                    perform(#selector(explainLater(_:)), with:("HQ 10.0 · " + message) as NSString, afterDelay:0, inModes:[.common])
+                }
                 continue
             }
-            if msg["paused"] as? Bool == true { enabled.removeAll(); defaults.set([String](),forKey:"providers") }
-            if msg["disarmed"] as? Bool == true { armToken = nil; check() }
+            if msg["paused"] as? Bool == true { accepting = false; defaults.set(false,forKey:"acceptHQJobs"); acceptItem?.state = .off }
             if let results = msg["checks"] as? [String:Any] {
                 for (key,entry) in verificationItems {
                     let row = results[key] as? [String:Any]
@@ -764,89 +834,18 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             if let result = msg["outcome"] as? String {
                 activeCheck = nil
                 verificationStatus.title = "Last check · " + result
-                explain(result == "Passed" ? "Passed. The answer matched and HQ confirmed the saved review." : result)
+                explain(result == "Passed" ? "Passed. The answer matched and the check is recorded on this Mac." : result)
             }
             if let step = msg["checking"] as? String {verificationStatus.title = step}
             if let s=msg["state"] as? String {
                 state.title=s
                 let base=msg["base"] as? String ?? ""
                 build.title=base.isEmpty ? "Check installed branch" : "Commit "+base
-                item.button?.title = s.hasPrefix("Sign") || s.hasPrefix("Disconnected") || base.isEmpty ? "HQ !" : "HQ"
-                let ready=msg["ready"] as? [String:String] ?? [:]
-                for (key,entry) in choices {
-                    entry.title=labels[key]! + " · " + (enabled.contains(key) ? (ready[key] ?? "checking") : "off")
-                }
-            }else if let n=msg["n"] as? Int, let body=msg["body"] as? [String:Any] {
-                call(n,body)
+                item.button?.title = s.hasPrefix("Enrol") || s.hasPrefix("HQ unreachable") || base.isEmpty ? "HQ !" : "HQ"
+            }else if let n=msg["n"] as? Int, let route=msg["route"] as? String, let payload=msg["payload"] as? String {
+                call(n,route,payload)
             }
         }
-    }
-    func call(_ n:Int,_ body:[String:Any]){
-        guard let op=body["op"] as? String, ["pickup","claim","progress","brief","records","ratings","macNext","macSelected","macPlan","macSync","macRead","macPRs","mac7State","mac7Poll","mac7Publish","mac7Step","mac7LoopRead","mac7LoopStep"].contains(op) else{send(["n":n,"status":403]);return}
-        if op.hasPrefix("mac7") && !operationsOn {send(["n":n,"status":403]);return}
-        if op.hasPrefix("mac") && !privateSync {send(["n":n,"status":403]);return}
-        let requestID = body["id"] as? String ?? ""
-        let allowed = objectiveJobs[requestID]
-        let isObjective = objectiveBusy && objectiveToken != nil && (body["objectiveToken"] as? String) == objectiveToken && allowed != nil && (body["provider"] as? String) == "claude"
-        if op == "ratings" && !objectiveBusy {send(["n":n,"status":403]);return}
-        if op == "records" && body["objectiveCheck"] as? Bool == true {
-            guard objectiveBusy, let key = body["component"] as? String, !key.isEmpty, key.count <= 100 else {send(["n":n,"status":403]);return}
-        } else if op == "records", body["dependency"] as? Bool == true {
-            guard let key = body["component"] as? String, !key.isEmpty, key.count <= 100,
-                  let session = body["checkId"] as? String, UUID(uuidString:session) != nil
-            else {send(["n":n,"status":403]);return}
-        } else if op == "brief" && isObjective {
-            guard let allowed = allowed, (body["component"] as? String) == allowed["component"],
-                  (body["request"] as? String) == allowed["request"] else {send(["n":n,"status":403]);return}
-        } else if op == "brief" || op == "records" {
-            guard body["component"] as? String == "technology:agents" else {send(["n":n,"status":403]);return}
-        }
-        if op == "brief" && !isObjective {
-            guard let v = activeCheck, enabled.isEmpty, body["provider"] as? String == v.provider,
-                  body["id"] as? String == v.id, body["request"] as? String == "HQ V1 · Mac verification only. If claimed elsewhere, report blocked. Do not inspect files, run commands or start any other work."
-                  else {send(["n":n,"status":403]);return}
-        }
-        if op=="claim", !isObjective, let p=body["provider"] as? String, !enabled.contains(p),
-           body["recoverCheck"] as? Bool != true, !(activeCheck?.provider == p && activeCheck?.id == (body["id"] as? String)) {send(["n":n,"status":409]);return}
-        guard web.url?.scheme=="https",web.url?.host==site.host,!web.isLoading else {
-            if !window.isVisible && Date().timeIntervalSince(lastReload)>60 {load()}
-            send(["n":n,"status":401]);return
-        }
-        // No message handlers from web content, no cookie export, no local network listener.
-        web.callAsyncJavaScript("""
-          if(location.origin !== "https://threadflo-hq.advikharlalka.chatgpt.site")return {status:401};
-          const {objectiveToken,objectiveCheck,...request}=payload;
-          const r=await fetch('/api/work',{method:'POST',credentials:'same-origin',mode:'same-origin',
-             redirect:'manual',cache:'no-store',headers:{'Content-Type':'application/json'},
-             body:JSON.stringify(request),signal:AbortSignal.timeout(18000)});
-          if(r.type==='opaqueredirect'||!r.headers.get('content-type')?.includes('application/json'))return {status:401};
-          const data=await r.json();
-          if(payload.op==='records'&&r.ok&&objectiveCheck){
-            return {status:r.status,data:{sessions:data.sessions.map(({state,phase})=>({state,phase}))}};
-          }
-          if(payload.op==='records'&&r.ok){
-            const sessions=data.sessions.filter(s=>s.id===payload.checkId).map(({id,state,agent,phase,provider,result,request})=>({id,state,agent,phase,provider,result,request}));
-            return {status:r.status,data:{sessions}};
-          }
-          return {status:r.status,data};
-          """,arguments:["payload":body],in:nil,in:.defaultClient) { [weak self] result in
-            guard let self=self else{return}
-            var reply:[String:Any]=["status":503]
-            if case .success(let value)=result, let data=value as? [String:Any] {
-                reply=data
-                if (data["status"] as? Int)==200 {defaults.set(true,forKey:"connectedBefore")}
-            } else if !self.window.isVisible && Date().timeIntervalSince(self.lastReload)>60 {self.load()}
-            reply["n"]=n
-            self.send(reply)
-        }
-    }
-    func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) {
-        if webView.url?.host==site.host && child != nil {check()}
-    }
-    func webViewWebContentProcessDidTerminate(_ webView:WKWebView){load()}
-    func webView(_ webView:WKWebView,createWebViewWith configuration:WKWebViewConfiguration,for navigationAction:WKNavigationAction,windowFeatures:WKWindowFeatures)->WKWebView? {
-        if navigationAction.targetFrame==nil, navigationAction.request.url?.scheme=="https"{webView.load(navigationAction.request)}
-        return nil
     }
 }
 @main

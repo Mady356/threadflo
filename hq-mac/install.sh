@@ -6,12 +6,18 @@ fail(){ printf '%s\n' "$*" >&2; exit 1; }
 [[ "$(id -u)" != 0 ]] || fail "Run as your normal Mac account, without sudo."
 [[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ]] || fail "Requires macOS 14 or newer."
 src="$(cd "$(dirname "$0")" && pwd)"
+# Usage: bash install.sh [https://your-hq-address]
+# The HQ address is the only server this app talks to. Leave it empty to install
+# without one: the app then shows "Not enrolled" and takes no HQ jobs.
+hq="${1:-}"
 command -v node >/dev/null || fail "Install Node.js 22.13 or newer first."
 node -e 'if(parseInt(process.versions.node)<22||!require("node:module").stripTypeScriptTypes)process.exit(1)' || fail "Update Node.js to 22.13+ or newer."
 xcrun --find swiftc >/dev/null || fail "Install Apple's Command Line Tools first with xcode-select --install"
 # Reuse an intact installation only if both the path and branch still match.
 prior="$HOME/Library/Application Support/Threadflo HQ/config.json"
+prior_hq=""
 if [[ -f "$prior" ]]; then
+  prior_hq="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).hq||""' "$prior")"
   prior_repo="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).repo' "$prior")"
   prior_branch="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).branch' "$prior")"
   if [[ -d "$prior_repo" ]]; then
@@ -27,6 +33,12 @@ repo="$(git rev-parse --show-toplevel)" || fail "Choose the local Threadflo chec
 branch="$(git symbolic-ref --short HEAD)" || fail "Choose the intended local branch first."
 origin="$(git remote get-url origin)"
 [[ "$origin" =~ ^(https://github\.com/|git@github\.com:)Mady356/threadflo(\.git)?$ ]] || fail "Expected Mady356/threadflo as origin."
+if [[ -z "$hq" && -t 0 ]]; then
+  read -r -p "HQ address (https://…, Enter to keep '${prior_hq:-none}'): " hq || true
+fi
+hq="${hq:-$prior_hq}"
+hq="${hq%/}"
+[[ -z "$hq" || "$hq" =~ ^https://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$ ]] || fail "The HQ address must look like https://hq.example with no path."
 root="$HOME/Library/Application Support/Threadflo HQ"
 label=in.threadflo.hq.companion
 plist="$HOME/Library/LaunchAgents/$label.plist"
@@ -40,7 +52,7 @@ bundle="Threadflo HQ.app"
 contents="$stage/$bundle/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 echo "Building Threadflo HQ..."
-xcrun swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -framework Cocoa -framework WebKit "$src/main.swift" -o "$contents/MacOS/HQ"
+xcrun swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -framework Cocoa -framework Security "$src/main.swift" -o "$contents/MacOS/HQ"
 for part in service site ledger digest worker agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
  node --check "$src/$part.mjs"
  cp "$src/$part.mjs" "$contents/Resources/"
@@ -56,8 +68,8 @@ cat > "$contents/Info.plist" <<PLIST
 <key>CFBundleIdentifier</key><string>$label</string>
 <key>CFBundleName</key><string>Threadflo HQ</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>15</string>
-<key>CFBundleShortVersionString</key><string>9.0.0</string>
+<key>CFBundleVersion</key><string>16</string>
+<key>CFBundleShortVersionString</key><string>10.0.0</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 </dict></plist>
@@ -65,11 +77,11 @@ PLIST
 plutil -lint "$contents/Info.plist"
 codesign --force --sign - "$stage/$bundle"
 codesign --verify "$stage/$bundle"
-node - "$repo" "$branch" "$stage" "$root/$bundle/Contents/MacOS/HQ" "$label" <<'JS'
+node - "$repo" "$branch" "$stage" "$root/$bundle/Contents/MacOS/HQ" "$label" "$hq" <<'JS'
 const fs=require('node:fs');
-const [repo,branch,stage,exec,label]=process.argv.slice(2);
+const [repo,branch,stage,exec,label,hq='']=process.argv.slice(2);
 const path=[...new Set([require('node:path').dirname(process.execPath),...process.env.PATH.split(':')].filter(p=>p.startsWith('/')&&p!==repo&&!p.startsWith(repo+'/')))].join(':');
-fs.writeFileSync(stage+'/config.json',JSON.stringify({node:process.execPath,repo,branch,path}));
+fs.writeFileSync(stage+'/config.json',JSON.stringify({node:process.execPath,repo,branch,path,hq}));
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 fs.writeFileSync(stage+'/agent.plist','<?xml version="1.0" encoding="UTF-8"?>'+
  '<plist version="1.0"><dict><key>Label</key><string>'+label+'</string>'+
@@ -111,4 +123,8 @@ launchctl bootstrap "$domain" "$plist"
 launchctl print "$domain/$label" >/dev/null
 trap - ERR
 rm -rf "$backup"
-echo "Installed HQ 9.0.0. Pause new sessions, enable private sync and turn on Continuous discovery in the HQ menu."
+if [[ -n "$hq" ]]; then
+ echo "Installed HQ 10.0.0 for $hq. In the HQ menu: Enrol this Mac…, verify Claude Code and Codex, then Accept HQ jobs on this Mac."
+else
+ echo "Installed HQ 10.0.0 with no HQ address. The app shows Not enrolled. Run: bash install.sh https://your-hq-address"
+fi
