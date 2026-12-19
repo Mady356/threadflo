@@ -287,7 +287,7 @@ test("Tally: 42 tally_not_running failures in 7 days is a burst; older ones are 
   assert.equal(few.verdict, "degrading");
 });
 
-test("Tally: a fresh heartbeat does not prove Tally; probe down is action_required", () => {
+test("Tally: a fresh heartbeat does not prove Tally; probe down is degrading, not urgent", () => {
   const a = only(
     assessConnectionHealth(
       snapshot([
@@ -306,6 +306,8 @@ test("Tally: a fresh heartbeat does not prove Tally; probe down is action_requir
     "t1",
   );
   assert.equal(a.primaryReason, "tally_not_running");
+  // Brain 06 INT-W01: an offline durable Tally queue is not automatically urgent.
+  assert.equal(a.verdict, "degrading");
   const noProbe = only(
     assessConnectionHealth(snapshot([tally({}, { tallyProbe: null })])),
     "t1",

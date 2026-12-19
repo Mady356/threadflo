@@ -1,6 +1,6 @@
 # Books Posting agent (first version)
 
-Status: **design + implementation + offline tests only.** Not activated, not deployed, not run against live data. Built from the repository only; the owner's Threadflo Brain was not reachable, so the design has **not** been checked against Brain decisions.
+Status: **design + implementation + offline tests only.** Not activated, not deployed, not run against live data. It was built from the repository, then checked read-only against the Threadflo Brain on 19 December 2026 (00, 06, 07, 08 and 09; INT-AGT-001–007, INT-W01, INT-RESEARCH-08, INT-CORE-001/002). It is not one of the six approved agents. Building it was the owner's explicit instruction in chat, which the Brain has not yet recorded (see the PR).
 
 ## Purpose
 
@@ -115,7 +115,7 @@ Never posts, resends, retries, resumes, links, unblocks or edits an outbox entry
 - `mappingVersion`/`currentMappingVersion` and `companyPin` are contract fields, not existing columns; their derivation is unbuilt.
 - Code lists were read from the source at the base commit; new provider codes will fall to `unknown` (safe: `resend: "never"`).
 - `tally_duplicate` is treated as a validation rejection; an owner should still confirm in Tally whether the existing voucher is the same document.
-- Not checked against Brain decisions; no live provider responses were used.
+- Checked against the Brain on 19 December 2026. No conflict was found: uncertain writes are read back first and never resent, which matches INT-AGT-004 (never invent a balancing adjustment) and INT-W01 (an LLM never writes Tally). No live provider responses were used.
 
 ## Reproduce
 

@@ -148,8 +148,10 @@ export const RULES: Record<HealthReasonCode, RuleEntry> = {
     verdict: "action_required",
     sources: [SOURCES.bridgeTypes, SOURCES.bridgeStatus],
   },
+  // Brain 06 INT-W01: a normal offline durable Tally queue is not
+  // automatically urgent. Held entries resume when Tally answers.
   tally_not_running: {
-    verdict: "action_required",
+    verdict: "degrading",
     sources: [SOURCES.tallyFailures, SOURCES.bridgeService, SOURCES.tally],
   },
   tally_not_running_burst: {
