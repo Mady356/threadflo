@@ -825,6 +825,11 @@ test('local builds simple tasks, a subscription reviews them, and both approvals
  // Not verified: Local is one of this Mac's agents now, so nothing is claimed.
  const g=hq(),n=mac(t,g,{team:()=>withLocal,agents:allReady});g.queue(packetFor(mixedDrill));
  assert.match(await n.w.tick(),/verify claude, codex, local first/);assert.equal(g.calls.length,0);
+ // Verified, but Ollama is not running: it waits and says why.
+ const e=hq(),q=mac(t,e,{team:()=>withLocal,agents:()=>({...allReady(),local:'Ollama is not running on this Mac'})});e.queue(packetFor(mixedDrill));
+ q.receipts.local={status:'Passed'};
+ assert.equal(await q.w.tick(),'HQ jobs paused · local model not ready (Ollama is not running on this Mac) · start Ollama or switch the local model off');
+ assert.equal(e.calls.length,0);
  const h=hq(),m=mac(t,h,{team:()=>withLocal,agents:allReady}),j=h.queue(packetFor(mixedDrill));
  m.receipts.local={status:'Passed'};
  assert.match(await m.through(j),/result recorded/);

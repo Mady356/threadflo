@@ -190,6 +190,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   try{if(!/^[a-f0-9]{40}$/.test(local.revision()))return 'check the installed branch'}catch{return 'check the installed branch'}
   const r=receipts(),a=agents(),need=participants(current());
   if(!need.every(p=>r[p]?.status==='Passed'))return 'verify '+need.join(', ')+' first';
+  // The local model is switched on but Ollama or its model is not there: say so, and wait.
+  if(need.includes('local')&&a.local!=='ready')return 'local model not ready ('+(typeof a.local==='string'?a.local.slice(0,80):'check Ollama')+') · start Ollama or switch the local model off';
   if(!need.every(p=>a[p]==='ready'))return 'check the CLI logins';
   // Nothing could plan or review. Leave jobs queued rather than fail them.
   const out=exhausted();
