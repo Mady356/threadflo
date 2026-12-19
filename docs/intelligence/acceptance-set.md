@@ -96,8 +96,9 @@ The run prints pass counts by condition and by dimension. `--min-pass` sets the 
 | --- | --- | --- |
 | Reference oracle | 38/38 | Independent recalculation; proves the expected answers are reachable from the fixtures. |
 | `naive-adapter.mjs` | 0/38 | Deliberately careless example: ignores reservations, adds Shopify to Threadflo in UTC (Olive gross 9 instead of 8), matches COD on amount alone, never reports gaps and invents a profit figure. Its failures are asserted in the self-test so the scorer stays strict. |
+| `merchant-agents.mjs` | 38/38 | Offline adapter over the Product & Stock, Order Operations, Cash & Reconciliation, Receivables and Karigar balance engines (34/38 before the two balance engines). Results and limits: [merchant-agent-pilot.md](merchant-agent-pilot.md). |
 
-No current Intelligence branch answers these questions end to end. The capability registry on the integration stack (`lib/intelligence/capabilities.ts`) has no planner intent for Product & Stock or Order Operations, Cash & Reconciliation in Ask is limited to recorded customer balances, and `finance.profit` and `forecast.demand` are disabled. Connecting a candidate means writing an adapter that turns these tools into its inputs and its output into this response. That adapter is part of the architecture decision.
+No live Intelligence surface answers these questions end to end: the 38/38 above is an offline evaluation adapter, not Ask. The capability registry on the integration stack (`lib/intelligence/capabilities.ts`) has no planner intent for Product & Stock or Order Operations, Cash & Reconciliation in Ask is limited to recorded customer balances, karigar pay has no enabled capability, and `finance.profit` and `forecast.demand` are disabled. The Receivables and Karigar balance engines are not registered; enabling them is a founder decision. Connecting a candidate means writing an adapter that turns these tools into its inputs and its output into this response. That adapter is part of the architecture decision.
 
 ## Extending the set
 

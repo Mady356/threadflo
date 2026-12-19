@@ -20,15 +20,15 @@ Hosted interactive monitoring is scoped to an approved actor or a just-enqueued 
 
 ## Evaluation
 
-[All 38 case results](merchant-agent-pilot-results.json) were generated from the existing public development set using the unchanged scorer. There were 34 passes and four misses. The result is for a combined **offline adapter**, with 25 answered cases (11 with explicit gaps), six access denials and three appropriate abstentions passing. The remaining four responses also abstained, although the benchmark asks for balances there.
+[All 38 case results](merchant-agent-pilot-results.json) were generated from the existing public development set using the unchanged scorer. All 38 passed (34 before the balance engines were added). The result is for a combined **offline adapter**, with 29 answered cases (13 with explicit gaps), six access denials and three appropriate abstentions.
 
 | Condition | Strict results |
 | --- | ---: |
-| Base | 18/20 |
+| Base | 20/20 |
 | Stale | 3/3 |
-| Missing | 5/6 |
+| Missing | 6/6 |
 | Permission | 7/7 |
-| Contradictory | 1/2 |
+| Contradictory | 2/2 |
 
 The adapter calls `productStockProfile` for stock and sales metrics and `analyze` for order readiness and carrier findings. It translates the synthetic source rows, routes a bounded set of question patterns, cites source IDs, aggregates locations, simulates oldest-first demand, checks supply, and interprets limited customer request wording. All reads use the harness's role-filtered tools. Aggregate stock bins are split into free and reserved portions only in memory. A missing channel comparison stays unknown. A stale courier feed can support a labelled last-known answer only. There is no action executor.
 
@@ -40,9 +40,15 @@ COD receipts and gateway payouts go through the Cash & Reconciliation engine (`r
 - With stale bank data, a payout without a credit is listed as awaiting bank data. Without any bank evidence nothing is read or matched.
 - Bank narrations are never repeated in the reply.
 
-The adapter does not consume case identifiers, expected answers or hand labels. The tests use the documented cases to verify coverage and mutate selected inputs. This measures the three engines **plus** adapter logic on disclosed fixtures. It does not establish unseen language accuracy, live Ask routing, hosted permissions or real merchant readiness. The benchmark rows are simpler than a real courier allocation report, with one row for each remittance, so this is no substitute for the Palitu sample check in #94. No model, live provider or merchant records were used.
+Customer balances and karigar balances go through two new pure engines, `customerReceivables` (`lib/intelligence/receivables/`) and `karigarBalances` (`lib/intelligence/karigar/`), wired in `merchant-balances.mjs` in the same way as Cash. The adapter reads rows unchanged and passes only IDs, amounts and display names; contact fields never reach an engine. The engines decide every balance, duplicate, conflict and caveat. Guides: [Receivables](../agents/receivables.md) and [Karigar balances](../agents/karigar-balances.md).
 
-The four failures are receivables (B5 base and missing) and worker balances (C5 base and duplicate receipt). Receivables are calculated inside the database-bound report in `lib/server/intelligence-reports.ts`, with no offline calculation to call and no Zoho comparison. Karigar pay has no enabled capability. No balance was inferred from invoices, receipts or physical handover. One of the two contradiction cases falls in these unsupported areas.
+- A customer's balance is invoice total minus returned value minus recorded payments, as in the native customer-balance report. With a current accounting system, each invoice is compared by number. When Zoho Books shows an invoice paid and Threadflo shows it due (or the balances differ), the customer is listed as conflicting with both values and the amount is not counted as owed (`source_conflict:threadflo|zoho_books`). With Zoho disconnected, stale or not permitted, Threadflo balances are given with `source_missing`, `source_stale` (and the last sync time) or `permission:cash`, and no comparison is made.
+- A karigar's balance is pieces received × job rate − payments − advances. A receipt synced twice with identical content counts once. The same ID with different content withholds every balance (`source_conflict:threadflo`). A negative balance is reported as an unadjusted advance. Missing advances give balances marked as excluding advances. Missing payments or a received job without a rate give an unknown balance, never zero.
+- Neither engine is in the live capability registry. Karigar pay has no enabled capability and receivables in Ask still use the database-bound report. Enabling either is a founder decision and was not made here.
+
+The adapter does not consume case identifiers, expected answers or hand labels. The tests use the documented cases to verify coverage and mutate selected inputs. This measures the five engines **plus** adapter logic on disclosed fixtures. It does not establish unseen language accuracy, live Ask routing, hosted permissions or real merchant readiness. The benchmark rows are simpler than a real courier allocation report, with one row for each remittance, so this is no substitute for the Palitu sample check in #94. No model, live provider or merchant records were used.
+
+The four former failures were receivables (B5 base and missing Zoho) and karigar balances (C5 base and duplicate receipt). They now pass through the balance engines. The benchmark's receivables rows carry a single recorded `paid` amount for each invoice. The native report derives it from Sales visit payments, and that link was not exercised here. Karigar rows are simpler than the native Production ledger, in which advances can be allocated against payments; that allocation is not modelled.
 
 ## Reproduction
 
@@ -51,11 +57,12 @@ Use the repository's Node 22 dependencies. The first three commands need no brow
 ```sh
 npm run test:intelligence:acceptance
 npm run test:intelligence:merchant
+npm run test:agents:balances
 npm run eval:intelligence:merchant -- --json /tmp/merchant-agent-pilot-results.json
 npm run test:fast
 ```
 
-The fast gate enforces all 38 executions, correct supported answers, safe refusals and no prohibited reads for the unsupported balance cases. The strict report still counts all four misses. A pilot pass threshold has not been selected.
+The fast gate requires all 38 cases to pass, with safe refusals and no reads on denied cases. A pilot pass threshold has not been selected.
 
 With PostgreSQL 17 on PATH, installed Chrome and the project Playwright browser available, use disposable synthetic databases only.
 

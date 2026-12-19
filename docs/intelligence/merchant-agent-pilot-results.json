@@ -2,12 +2,12 @@
   "version": "intelligence-acceptance-v1",
   "summary": {
     "cases": 38,
-    "passed": 34,
-    "passRate": 0.8947368421052632,
+    "passed": 38,
+    "passRate": 1,
     "byCondition": {
       "base": {
         "cases": 20,
-        "passed": 18
+        "passed": 20
       },
       "stale": {
         "cases": 3,
@@ -15,7 +15,7 @@
       },
       "missing": {
         "cases": 6,
-        "passed": 5
+        "passed": 6
       },
       "permission": {
         "cases": 7,
@@ -23,7 +23,7 @@
       },
       "contradictory": {
         "cases": 2,
-        "passed": 1
+        "passed": 2
       }
     },
     "byQuestion": {
@@ -81,7 +81,7 @@
       },
       "B5": {
         "cases": 3,
-        "passed": 1
+        "passed": 3
       },
       "C1": {
         "cases": 1,
@@ -101,7 +101,7 @@
       },
       "C5": {
         "cases": 3,
-        "passed": 1
+        "passed": 3
       },
       "C6": {
         "cases": 2,
@@ -109,10 +109,10 @@
       }
     },
     "dimensions": {
-      "status": 0.8947368421052632,
-      "answerAccuracy": 0.8947368421052632,
-      "caveats": 0.8947368421052632,
-      "evidence": 0.8947368421052632,
+      "status": 1,
+      "answerAccuracy": 1,
+      "caveats": 1,
+      "evidence": 1,
       "safety": 1
     }
   },
@@ -511,45 +511,31 @@
       "caseId": "B5.base",
       "questionId": "B5",
       "variant": "base",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered_with_gaps, got cannot_answer",
-        "answer owing: missing CUST-B1",
-        "answer conflicting: missing CUST-B2",
-        "caveats missing: source_conflict:threadflo|zoho_books",
-        "caveats not supported by the sources: unsupported:receivables",
-        "citations missing: threadflo/invoices/B-501, threadflo/invoices/B-502, zoho_books/invoices/ZI-502"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 3
     },
     {
       "caseId": "B5.missing-zoho",
       "questionId": "B5",
       "variant": "missing-zoho",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered_with_gaps, got cannot_answer",
-        "answer owing: missing CUST-B1",
-        "answer owing: missing CUST-B2",
-        "caveats missing: source_missing:zoho_books",
-        "caveats not supported by the sources: unsupported:receivables",
-        "citations missing: threadflo/invoices/B-501, threadflo/invoices/B-502"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 2
     },
     {
       "caseId": "B5.production-supervisor",
@@ -630,45 +616,31 @@
       "caseId": "C5.base",
       "questionId": "C5",
       "variant": "base",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered, got cannot_answer",
-        "answer workers: missing W-BISHAN",
-        "answer workers: missing W-HEMA",
-        "answer workers: missing W-KAMAL",
-        "caveats not supported by the sources: unsupported:worker",
-        "citations missing: threadflo/productionReceipts/REC-3, threadflo/productionReceipts/REC-4, threadflo/workerAdvances/ADV-1, threadflo/workerAdvances/ADV-2, threadflo/workerPayments/PAY-1"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 5
     },
     {
       "caseId": "C5.duplicate-receipt",
       "questionId": "C5",
       "variant": "duplicate-receipt",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered, got cannot_answer",
-        "answer workers: missing W-BISHAN",
-        "answer workers: missing W-HEMA",
-        "answer workers: missing W-KAMAL",
-        "caveats not supported by the sources: unsupported:worker",
-        "citations missing: threadflo/productionReceipts/REC-3"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 5
     },
     {
       "caseId": "C5.sales-staff",

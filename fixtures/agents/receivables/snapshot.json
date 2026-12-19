@@ -1,0 +1,84 @@
+{
+  "synthetic": true,
+  "note": "Fictional customers. Amounts in paise. Phone values are fake placeholders that must never appear in output.",
+  "asOf": "2026-12-10T12:30:00Z",
+  "today": "2026-12-10",
+  "native": {
+    "source": "threadflo",
+    "collection": "invoices",
+    "customers": [
+      { "id": "CUST-1", "name": "Kesar Boutique", "phone": "+910000000001" },
+      { "id": "CUST-2", "name": "Neel Collective", "phone": "+910000000002" },
+      { "id": "CUST-3", "name": "Mitti Studio", "phone": "+910000000003" },
+      { "id": "CUST-4", "name": "Pankh Stores", "phone": "+910000000004" },
+      { "id": "CUST-5", "name": "Sitara Lane", "phone": "+910000000005" }
+    ],
+    "invoices": [
+      {
+        "id": "INV-1",
+        "customer": "CUST-1",
+        "total": 300000,
+        "paid": 100000,
+        "dueOn": "2026-12-01"
+      },
+      { "id": "INV-2", "customer": "CUST-1", "total": 50000, "paid": 0 },
+      {
+        "id": "INV-3",
+        "customer": "CUST-2",
+        "total": 200000,
+        "paid": 0,
+        "dueOn": "2026-12-20"
+      },
+      {
+        "id": "INV-4",
+        "customer": "CUST-3",
+        "total": 120000,
+        "returned": 20000,
+        "paid": 0
+      },
+      { "id": "INV-5", "customer": "CUST-4", "total": 90000, "paid": 100000 },
+      {
+        "id": "INV-6",
+        "customer": "CUST-5",
+        "total": 70000,
+        "paid": 0,
+        "status": "cancelled"
+      },
+      { "id": "INV-7", "customer": "CUST-5", "total": 60000, "paid": 0 },
+      { "id": "INV-8", "customer": null, "total": 15000, "paid": 0 }
+    ]
+  },
+  "accounting": {
+    "source": "zoho_books",
+    "collection": "invoices",
+    "connection": "connected",
+    "permitted": true,
+    "domain": "cash",
+    "observedAt": "2026-12-10T09:00:00Z",
+    "maxAgeHours": 24,
+    "invoices": [
+      {
+        "id": "Z-1",
+        "number": "INV-1",
+        "status": "partially_paid",
+        "balance": 200000
+      },
+      { "id": "Z-2", "number": "INV-2", "status": "unpaid", "balance": 50000 },
+      {
+        "id": "Z-3",
+        "number": "INV-3",
+        "status": "paid",
+        "balance": 0,
+        "paidOn": "2026-12-09"
+      },
+      {
+        "id": "Z-4",
+        "number": "INV-4",
+        "status": "partially_paid",
+        "balance": 40000
+      },
+      { "id": "Z-5", "number": "INV-5", "status": "paid", "balance": 0 },
+      { "id": "Z-8", "number": "INV-8", "status": "unpaid", "balance": 15000 }
+    ]
+  }
+}

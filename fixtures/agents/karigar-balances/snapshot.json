@@ -1,0 +1,91 @@
+{
+  "synthetic": true,
+  "note": "Fictional karigars. Rates and amounts in paise. Phone values are fake placeholders that must never appear in output.",
+  "source": "threadflo",
+  "collections": {
+    "workers": "workers",
+    "jobs": "productionJobs",
+    "receipts": "productionReceipts",
+    "payments": "workerPayments",
+    "advances": "workerAdvances"
+  },
+  "workers": [
+    { "id": "W-ANU", "name": "Anu", "phone": "+910000000011" },
+    { "id": "W-BIRJU", "name": "Birju", "phone": "+910000000012" },
+    { "id": "W-CHAND", "name": "Chand", "phone": "+910000000013" },
+    { "id": "W-DIYA", "name": "Diya", "phone": "+910000000014" }
+  ],
+  "jobs": [
+    {
+      "id": "J-1",
+      "worker": "W-ANU",
+      "quantity": 20,
+      "rate": 10000,
+      "status": "complete"
+    },
+    {
+      "id": "J-2",
+      "worker": "W-ANU",
+      "quantity": 10,
+      "rate": 12500,
+      "status": "sent"
+    },
+    {
+      "id": "J-3",
+      "worker": "W-BIRJU",
+      "quantity": 8,
+      "rate": 20000,
+      "status": "sent"
+    },
+    {
+      "id": "J-4",
+      "worker": "W-CHAND",
+      "quantity": 4,
+      "rate": 15000,
+      "status": "complete"
+    },
+    {
+      "id": "J-5",
+      "worker": "W-DIYA",
+      "quantity": 6,
+      "rate": 9000,
+      "status": "sent"
+    }
+  ],
+  "receipts": [
+    { "id": "R-1", "job": "J-1", "quantity": 20, "at": "2026-12-01T08:00:00Z" },
+    { "id": "R-2", "job": "J-2", "quantity": 4, "at": "2026-12-05T08:00:00Z" },
+    { "id": "R-3", "job": "J-3", "quantity": 5, "at": "2026-12-06T08:00:00Z" },
+    { "id": "R-4", "job": "J-4", "quantity": 4, "at": "2026-12-07T08:00:00Z" }
+  ],
+  "payments": [
+    {
+      "id": "P-1",
+      "worker": "W-ANU",
+      "amount": 150000,
+      "at": "2026-12-03T08:00:00Z",
+      "kind": "job_payment"
+    },
+    {
+      "id": "P-2",
+      "worker": "W-CHAND",
+      "amount": 60000,
+      "at": "2026-12-08T08:00:00Z",
+      "kind": "job_payment"
+    }
+  ],
+  "advances": [
+    {
+      "id": "A-1",
+      "worker": "W-BIRJU",
+      "amount": 50000,
+      "at": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": "A-2",
+      "worker": "W-DIYA",
+      "amount": 30000,
+      "at": "2026-12-02T08:00:00Z"
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import * as stockModule from "../../lib/intelligence/product-stock/profile.ts";
 import * as orderModule from "../../lib/intelligence/order-operations/profile.ts";
 import { codMatches, gatewayPayouts } from "./merchant-cash.mjs";
+import { customerBalances, workerBalances } from "./merchant-balances.mjs";
 
 const { productStockProfile, REVIEW_POLICY } =
   stockModule.default ?? stockModule;
@@ -105,6 +106,7 @@ function context({ business, actor, tools, question }) {
     read,
     rows,
     lost: (kind) => sources.disconnected.some((d) => d.kind === kind),
+    disconnected: sources.disconnected,
     gap(code) {
       throw new EvidenceGap(code);
     },
@@ -675,17 +677,16 @@ function respond(c) {
   }
   if (intent === "cod") return codMatches(c);
   if (intent === "payout") return gatewayPayouts(c);
-  if (["receivables", "worker", "profit", "unknown"].includes(intent)) {
+  if (["profit", "unknown"].includes(intent)) {
     c.caveats.add(
       "unsupported:" + (intent === "profit" ? "finance.profit" : intent),
     );
-    return c.result(
-      null,
-      "Receivables, karigar balances and unsupported questions require separate review.",
-    );
+    return c.result(null, "This question requires separate review.");
   }
   if (!c.source("operations"))
     return c.result(null, "Current business records unavailable.");
+  if (intent === "receivables") return customerBalances(c);
+  if (intent === "worker") return workerBalances(c);
   if (intent === "jobs") {
     const today = Date.parse(localDate(c, c.now));
     const overdue = jobs(c)

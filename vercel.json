@@ -8,6 +8,7 @@
       "main": false,
       "codex/merchant-agent-pilot-1219": false,
       "claude/cash-agent-acceptance": false,
+      "claude/receivables-karigar-agents": false,
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
       "claude/hq-one-shared-ledger": false,
