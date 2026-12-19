@@ -53,7 +53,8 @@
       "codex/tally-bridge-transport-review": false,
       "integration/threadflo-unified-v3": false,
       "staging": false,
-      "codex/founder-staging-1211": false
+      "codex/founder-staging-1211": false,
+      "claude/returns-costing-agents": false
     }
   }
 }
