@@ -7,6 +7,13 @@ import { authenticateWorker, claimJob, createEnrolment, enrolDevice, exchangeDev
   issueWorkerToken, queueJob, recordResult, report, revokeDevice, verifyWorkerToken, workerOverview,
   type WorkerDevice } from "../lib/living-map/hq-worker";
 import { contractDigest } from "./engineering-control-plane/phase4/contracts.mjs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+// @ts-ignore The Mac app is plain JavaScript with no type declarations, and is outside tsconfig.
+import { worker as macWorker } from "../hq-mac/worker.mjs";
+// @ts-ignore
+import { planDigest } from "../hq-mac/digest.mjs";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -371,4 +378,105 @@ test("Postgres enrols Macs, leases each job to one of them and rejects stale fen
   assert.equal(await claimJob(app, mac, spec.repository), null);
   assert.equal((await stateOf(last)).state, "stalled");
   assert.equal((await workerOverview(app, null)).devices.filter(device => device.revokedAt).length, 1);
+});
+
+// The Mac client (hq-mac/worker.mjs) against the real queue. Only the agent run and the Mac dialog are stand-ins.
+test("the Mac client proposes, waits for both approvals, runs once and records a result", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  const top = mkdtempSync(join(tmpdir(), "hq-mac-contract-"));
+  t.after(async () => { await app.end(); await admin.end(); rmSync(top, { recursive: true, force: true }); });
+  const founder = randomUUID();
+  const repository = "https://github.com/Mady356/threadflo.git";
+  const baseline = "1".repeat(40);
+  const objective = readFileSync(new URL("../hq-mac/drill.txt", import.meta.url), "utf8").split("\n---\n")[0];
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, founder)).code, name: "Contract Mac" });
+  const device = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+  // What Swift and the routes do between them: JSON text in, JSON text out, key order kept.
+  const call = async (route: string, body: Record<string, unknown>) => {
+    const input = wire(body);
+    if (route === "claim") return wire({ job: await claimJob(app, device, input.repository) });
+    if (route === "heartbeat") return wire(await heartbeat(app, device, input));
+    if (route === "report") return wire(await report(app, device, input));
+    if (route === "result") return wire(await recordResult(app, device, input));
+    throw new Error("unknown route");
+  };
+  const dir = join(top, "private"), root = join(top, "sessions");
+  mkdirSync(dir); mkdirSync(root);
+  const mac = { clock: Date.now(), starts: 0, dialogs: [] as { planSha256: string }[], answer: true, during: null as null | (() => Promise<unknown>),
+    evidence: [] as unknown[] };
+  const patch = "diff --git a/hq-checks/available-v5.mjs b/hq-checks/available-v5.mjs\n+SYNTHETIC\n";
+  const objectives = {
+    prepare: async () => ({ token: randomUUID(), preview: "Synthetic preview", jobs: [{ id: randomUUID(), component: "module:inventory", request: "Synthetic request" }], count: 1 }),
+    defer() {}, stop() {},
+    async start(_token: string, _repairs: boolean, run: { heartbeat: (s: object) => Promise<void> }) {
+      mac.starts++;
+      for (let beat = 0; beat < 2; beat++) { mac.clock += 25_000; await mac.during?.(); await run.heartbeat({}); }
+      const id = randomUUID(), session = randomUUID(), place = join(root, session, "task-1", "round-0");
+      mkdirSync(place, { recursive: true }); writeFileSync(join(place, "draft.patch"), patch);
+      mkdirSync(join(root, `objective-${id}`));
+      writeFileSync(join(root, `objective-${id}`, "objective.json"), JSON.stringify({ id, status: "Founder review", plan: { base: baseline }, combined: { tree: "c".repeat(40) } }));
+      mac.evidence = [{ session, component: "module:inventory", state: "review", cases: 3, staticOnly: 0, rounds: [{ task: 1, round: 0,
+        files: ["hq-checks/available-v5.mjs"], builder: "claude", reviewer: "codex", verdict: "pass", tests: "passed",
+        sha256: createHash("sha256").update(patch).digest("hex") }] }];
+      return { complete: true, id, message: "Founder review", starts: 2 };
+    },
+  };
+  const client = macWorker({ dir, root, repository, call, objectives,
+    confirm: async (request: { planSha256: string }) => { mac.dialogs.push(request); return mac.answer; },
+    local: { revision: () => baseline, hasSpace: () => true }, receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" } }),
+    evidence: () => mac.evidence, now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; } });
+  const queue = async (text = objective) => {
+    const goal = randomUUID();
+    const spec = { objective: text, priority: "normal", baseline, repository, ref: baseline, policy: "offline-internal-v1" };
+    await queueJob(app, founder, goal, { goal, spec, knowledge: { session: randomUUID(), pinned: { components: ["module:inventory"] } } });
+    return goal;
+  };
+  const view = async (goal: string) => (await workerOverview(app, goal)).jobs.find(job => job.goal === goal);
+  const later = async () => { mac.clock += 61_000; return client.tick(); };
+
+  // Propose, park, wait. Nothing runs before a founder approves.
+  const first = await queue();
+  await client.tick();
+  const parked = await view(first);
+  assert.deepEqual([parked.state, parked.parked, parked.proposedBy], ["awaiting_plan_approval", true, device.id]);
+  assert.equal(parked.planSha256, planDigest((await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [first])).rows[0].packet.spec, parked.plan));
+  await later(); await later();
+  assert.deepEqual([mac.starts, mac.dialogs.length], [0, 0]);
+  // Both approvals, one run, a result with no patch text.
+  await founderControl(app, founder, { action: "approve_plan", goal: first, planSha256: parked.planSha256 });
+  await later();
+  const done = await view(first);
+  assert.deepEqual([done.state, done.fence, done.macApproved, mac.starts, mac.dialogs.length], ["awaiting_delivery", 2, true, 1, 1]);
+  assert.equal(mac.dialogs[0].planSha256, parked.planSha256);
+  assert.equal(done.candidate.verdict, "ready");
+  assert.ok(!JSON.stringify(done.candidate).includes("SYNTHETIC"));
+
+  // A founder pauses the run: the Mac stops and acknowledges. Resume returns the job to the approval wait on this Mac,
+  // and it runs again only after a new confirmation on the Mac.
+  const second = await queue();
+  await client.tick();
+  await founderControl(app, founder, { action: "approve_plan", goal: second, planSha256: (await view(second)).planSha256 });
+  mac.during = async () => { mac.during = null; await founderControl(app, founder, { action: "pause", goal: second }); };
+  await later();
+  assert.deepEqual([(await view(second)).state, mac.starts, mac.dialogs.length], ["paused", 2, 2]);
+  await founderControl(app, founder, { action: "resume", goal: second });
+  const resumed = await view(second);
+  assert.deepEqual([resumed.state, resumed.parked, resumed.approvedPlanSha256], ["awaiting_plan_approval", true, resumed.planSha256]);
+  await client.tick();
+  assert.deepEqual([(await view(second)).state, mac.starts, mac.dialogs.length], ["awaiting_delivery", 3, 3]);
+
+  // Declined on the Mac: failed, nothing run. A prose handoff: failed before any plan.
+  const third = await queue();
+  await client.tick();
+  await founderControl(app, founder, { action: "approve_plan", goal: third, planSha256: (await view(third)).planSha256 });
+  mac.answer = false;
+  await later();
+  assert.deepEqual([(await view(third)).state, (await view(third)).reason, mac.starts], ["failed", "mac_declined", 3]);
+  const prose = await queue("Make inventory search faster for merchants.");
+  await client.tick();
+  assert.deepEqual([(await view(prose)).state, (await view(prose)).reason, mac.starts], ["failed", "packet_unsupported", 3]);
 });
