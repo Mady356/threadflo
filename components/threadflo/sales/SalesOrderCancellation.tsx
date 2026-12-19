@@ -5,7 +5,8 @@ import {
   cancellationBreakdown,
   cancellationQuantity,
 } from "@/lib/threadflo/sales-order-cancellation";
-import { ActionLink, Button, TaskHeader, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
+import { ActionLink, Button, DirectoryRecord, RecordIdentity, TaskHeader, money } from "../ui";
 import type { OrderOverview } from "./SalesOrderDetails";
 
 type Review = {
@@ -35,6 +36,7 @@ export function SalesOrderCancellation({
   recover: () => void;
   back: () => void;
 }) {
+  const [omitted, setOmitted] = useState<string[]>([]);
   const [review, setReview] = useState<Review | null>(null),
     [readError, setReadError] = useState(""),
     [attempt, setAttempt] = useState(0);
@@ -95,6 +97,49 @@ export function SalesOrderCancellation({
     ],
     references = plans.map((p) => p.reference || "Linked plan").join(" · "),
     advance = review ? money(review.advanceRemaining) : "";
+  const outstanding = order.lines.filter(line => line.quantity > line.invoiced + line.cancelled);
+  const issuedPlan = plans.find(plan => plan.issued);
+  if (canCancel && review && issuedPlan && !error && !readError && !pending &&
+      outstanding.some(line => line.kind === "ready") && outstanding.some(line => line.kind === "custom") &&
+      order.lines.every(line => ["pcs", "pc", "piece", "pieces"].includes(line.unit.toLowerCase())) &&
+      order.lines.some(line => line.invoiced > 0)) {
+    const allSelected = outstanding.every(line => !omitted.includes(line.id));
+    const issuedCount = order.lines.reduce((n, line) => n + line.invoiced, 0);
+    const detail = "/production?" + new URLSearchParams({section:"orders", entity:order.entity,
+      order:issuedPlan.productionOrderId!, returnTo:"/sales/orders?id=" + order.id});
+    return (
+      <FullScreenTask title="Cancel order items" context={order.reference + " · " + order.customer.name}
+        onBack={back} node="2957:28847" locked={locked} className="checkout-native-task cancel-outstanding-order"
+        footer={<>
+          <Button variant="primary" onClick={confirm} disabled={locked || !allSelected}>Record cancellation</Button>
+          <Button onClick={back} disabled={locked}>Keep order open</Button>
+        </>}>
+        <div className="tf-review-value"><span>Already invoiced</span><span>{issuedCount} pcs · unaffected</span></div>
+        <h2>Cancel remaining</h2>
+        {[...outstanding].sort((a,b) => Number(b.kind === "custom") - Number(a.kind === "custom")).map(line => {
+          const quantity = line.quantity - line.invoiced - line.cancelled;
+          const reference = review.overview.plans.find(plan => plan.lineId === line.id)?.reference;
+          const name = line.kind === "custom" ? "Custom item" : "Ready-made item";
+          return <button type="button" className="tf-directory-row" key={line.id} disabled={locked}
+            aria-pressed={!omitted.includes(line.id)}
+            onClick={() => setOmitted(current => current.includes(line.id) ? current.filter(id => id !== line.id) : [...current, line.id])}>
+            <span className="cancel-selection-mark" aria-hidden="true"/>
+            <RecordIdentity name={outstanding.filter(row => row.kind === line.kind).length === 1 ? name : line.name}
+              detail={quantity + (quantity === 1 ? " piece" : " pieces") + (reference ? " · linked " + reference : " · unfulfilled")}/>
+            <span className="tf-directory-value">{quantity} {quantity === 1 ? "pc" : "pcs"}</span>
+          </button>;
+        })}
+        {plans.length === 1 ? <DirectoryRecord name="Linked Production" detail="Active work needs review" href={detail}/> :
+          plans.map(plan => <DirectoryRecord key={plan.productionOrderId} name={plan.reference || "Linked Production"}
+            detail={plan.issued ? "Active work needs review" : "Planned work"} href={"/production?" +
+              new URLSearchParams({section:"orders",entity:order.entity,order:plan.productionOrderId!})}/>)}
+        {review.advanceRemaining > 0 && <DirectoryRecord name="Unapplied advance" detail={advance + " · choose handling"}
+          href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}/>}
+        <p className="source-mixed-note">Only outstanding quantities cancel. Existing sales and work history stay intact.</p>
+        {!allSelected && <p role="status">The order cancellation covers all remaining items. Select each item to continue.</p>}
+      </FullScreenTask>
+    );
+  }
   return (
     <section
       className="so-screen sales-v2-order-editor sales-v2-source-match sales-v2-order-cancellation"

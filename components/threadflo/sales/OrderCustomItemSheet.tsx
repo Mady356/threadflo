@@ -2,12 +2,10 @@
 import { useState } from "react";
 import type { SalesOrderLine } from "@/lib/threadflo/sales-order";
 import { validateSalesOrderLine } from "@/lib/threadflo/sales-order";
-import { Sheet, Button, Photo, IconButton, money } from "../ui";
+import { Sheet, Button, DirectoryRecord, EditableField, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
 import { OrderInstructions } from "./OrderInstructions";
-import {
-  OrderReferencePhotos,
-  orderReferenceUrl,
-} from "./OrderReferencePhotos";
+import { OrderReferencePhotos } from "./OrderReferencePhotos";
 export function OrderCustomItemSheet({
   entity,
   order,
@@ -35,159 +33,119 @@ export function OrderCustomItemSheet({
       setError((e as Error).message);
     }
   }
-  return (
-    <div
-      className={`sales-v2-custom-item${view === "details" ? " sales-v2-instructions" : ""}`}
-      data-figma-node={
-        view === "details"
-          ? "2464:13915"
-          : line.fulfilment === "Source"
-            ? "2464:13990"
-            : "2464:13831"
-      }
-    >
-      <Sheet
-        paused={uploading}
-        title={
-          view === "item"
-            ? "Custom item"
-            : view === "reference"
-              ? "Reference design"
-              : "Instructions"
-        }
-        onClose={view === "item" ? onClose : () => setView("item")}
-      >
-        {error ? (
-          <p className="sales-v2-warning" role="alert">
-            {error}
-          </p>
-        ) : null}
-        {view === "item" ? (
+  if (view === "item") {
+    const photos = line.referenceAssets?.length || 0;
+    return (
+      <FullScreenTask
+        title="Custom item"
+        context="Sales order"
+        onBack={onClose}
+        locked={uploading}
+        className="checkout-native-task sales-custom-task"
+        node={line.fulfilment === "Source" ? "2957:28362" : "2957:28305"}
+        footer={
           <>
-            <div className="sales-v2-custom-quantity">
-              <label>
-                <input
-                  aria-label="Custom item name"
-                  value={line.name}
-                  maxLength={500}
-                  placeholder="Item name"
-                  onChange={(e) => setLine({ ...line, name: e.target.value })}
-                />
-                <small>Quantity</small>
-              </label>
-              <div>
-                <IconButton
-                  icon="minus"
-                  label="Decrease custom quantity"
-                  disabled={line.quantity <= 1}
-                  onClick={() =>
-                    setLine({ ...line, quantity: line.quantity - 1 })
-                  }
-                />
-                <input
-                  aria-label="Custom quantity"
-                  type="number"
-                  min="1"
-                  value={line.quantity}
-                  onChange={(e) =>
-                    setLine({ ...line, quantity: Number(e.target.value) })
-                  }
-                />
-                <IconButton
-                  icon="plus"
-                  label="Increase custom quantity"
-                  onClick={() =>
-                    setLine({ ...line, quantity: line.quantity + 1 })
-                  }
-                />
-              </div>
-            </div>
-            <button
-              className="sales-v2-custom-reference"
-              onClick={() => setView("reference")}
-            >
-              <span>
-                {line.referenceAssets?.[0] ? (
-                  <Photo
-                    src={orderReferenceUrl(
-                      entity,
-                      order,
-                      line.id,
-                      line.referenceAssets[0],
-                    )}
-                  />
-                ) : (
-                  <span className="so-neutral-preview">REF</span>
-                )}
-              </span>
-              <span>
-                <strong>Reference design</strong>
-                <small>
-                  {line.code || "No reference code"} ·{" "}
-                  {line.referenceAssets?.length || 0} photos attached
-                </small>
-              </span>
-              <small>Edit ›</small>
-            </button>
-            <div className="sales-v2-custom-changes">
-              <label>
-                <small>Requested changes</small>
-                <textarea
-                  aria-label="Requested changes"
-                  value={line.instructions}
-                  maxLength={10000}
-                  placeholder="Customer instructions"
-                  onChange={(e) =>
-                    setLine({ ...line, instructions: e.target.value })
-                  }
-                />
-              </label>
-              <button onClick={() => setView("details")}>
-                Details &amp; attachments ›
-              </button>
-            </div>
-            <div className="sales-v2-custom-fulfil">
-              <small>Fulfil through</small>
-              <div
-                className="sales-v2-channel"
-                role="group"
-                aria-label="Fulfil through"
-              >
-                {(["Make", "Source", "Later"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    aria-pressed={line.fulfilment === mode}
-                    onClick={() => setLine({ ...line, fulfilment: mode })}
-                  >
-                    {mode}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <label className="sales-v2-custom-price">
-              <span>Quoted price</span>
-              <input
-                aria-label="Quoted price"
-                type="text"
-                inputMode="decimal"
-                value={
-                  editingPrice ? line.estimatedRate : money(line.estimatedRate)
-                }
-                onFocus={() => setEditingPrice(true)}
-                onBlur={() => setEditingPrice(false)}
-                onChange={(e) =>
-                  setLine({
-                    ...line,
-                    estimatedRate: Number(e.target.value.replace(/[₹,]/g, "")),
-                  })
-                }
-              />
-            </label>
             <Button variant="primary" disabled={uploading} onClick={save}>
               Save custom item
             </Button>
+            <Button variant="secondary" disabled={uploading} onClick={onClose}>
+              Cancel
+            </Button>
           </>
-        ) : view === "reference" ? (
+        }
+      >
+        {error && (
+          <p className="sales-v2-warning" role="alert">
+            {error}
+          </p>
+        )}
+        <EditableField label="Item name">
+          <input
+            aria-label="Custom item name"
+            value={line.name}
+            maxLength={500}
+            placeholder="Item name"
+            onChange={(e) => setLine({ ...line, name: e.target.value })}
+          />
+        </EditableField>
+        <EditableField label="Quantity">
+          <input
+            aria-label="Custom quantity"
+            type="number"
+            min="1"
+            value={line.quantity}
+            onChange={(e) =>
+              setLine({ ...line, quantity: Number(e.target.value) })
+            }
+          />
+        </EditableField>
+        <DirectoryRecord
+          name="Reference design"
+          detail={`${line.code || "No reference code"} · ${photos} ${photos === 1 ? "photo" : "photos"} attached`}
+          onClick={() => setView("reference")}
+        />
+        <EditableField label="Requested changes">
+          <textarea
+            rows={1}
+            aria-label="Requested changes"
+            value={line.instructions}
+            maxLength={10000}
+            placeholder="Customer instructions"
+            onChange={(e) => setLine({ ...line, instructions: e.target.value })}
+          />
+        </EditableField>
+        <DirectoryRecord
+          name="Details & attachments"
+          detail="Photos, video, voice or note"
+          onClick={() => setView("details")}
+        />
+        <fieldset>
+          <legend>Fulfil through</legend>
+          <div className="sales-custom-methods">
+            {(["Make", "Source", "Later"] as const).map((mode) => (
+              <button
+                type="button"
+                key={mode}
+                aria-pressed={line.fulfilment === mode}
+                onClick={() => setLine({ ...line, fulfilment: mode })}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <EditableField label="Quoted price">
+          <input
+            aria-label="Quoted price"
+            type="text"
+            inputMode="decimal"
+            value={
+              editingPrice ? line.estimatedRate : money(line.estimatedRate)
+            }
+            onFocus={() => setEditingPrice(true)}
+            onBlur={() => setEditingPrice(false)}
+            onChange={(e) =>
+              setLine({
+                ...line,
+                estimatedRate: Number(e.target.value.replace(/[₹,]/g, "")),
+              })
+            }
+          />
+        </EditableField>
+      </FullScreenTask>
+    );
+  }
+  return (
+    <div
+      className={`sales-v2-custom-item${view === "details" ? " sales-v2-instructions" : ""}`}
+      data-figma-node={view === "details" ? "2464:13915" : undefined}
+    >
+      <Sheet
+        paused={uploading}
+        title={view === "reference" ? "Reference design" : "Instructions"}
+        onClose={() => setView("item")}
+      >
+        {view === "reference" ? (
           <div className="sales-v2-custom-details">
             <label>
               Reference code

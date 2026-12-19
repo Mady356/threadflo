@@ -7,6 +7,8 @@ import {
   salesActor,
   UUID,
 } from "@/lib/server/sales-workspace";
+import { originalSalesRecordResponse } from "@/lib/server/share/original-sales-record";
+import { advanceRefundReceipt } from "@/lib/threadflo/advance-refund-receipt";
 import { salesDatabase } from "@/lib/server/sales-database";
 import {
   readAdvanceAftercareIntent,
@@ -114,17 +116,17 @@ export async function GET(request: Request) {
             "Original advance operation could not be verified.",
             503,
           );
-        if (!v.confirmedAbsent)
-          readAdvanceManagementResult(
-            v.result,
-            readAdvanceManagementIntent({
-              version: 2,
-              entity,
-              orderId,
-              operation,
-              request: v.request,
-            }),
-          );
+        if (!v.confirmedAbsent) {
+          const intent = readAdvanceManagementIntent({version:2,entity,orderId,operation,request:v.request});
+          const original = readAdvanceManagementResult(v.result,intent);
+          if(q.get("document") === "refund") {
+            if(intent.request.action !== "refund_payment") throw new AuthError("Original advance payout receipt unavailable.",404);
+            const {data:issuer,error} = await salesDatabase().from("company_entities").select("name").eq("id",entity).eq("business_group_id",actor.businessGroupId).maybeSingle();
+            if(error || !issuer) throw new AuthError("Could not check the original store.",503);
+            const paper = advanceRefundReceipt(original,intent.request,issuer.name);
+            return await originalSalesRecordResponse(actor,orderId,paper,"Advance refund receipt",new URL(request.url));
+          }
+        } else if(q.get("document") === "refund") throw new AuthError("Original advance payout receipt unavailable.",404);
         return json(v);
       }
       if (targets) {
@@ -247,7 +249,7 @@ export async function POST(request: Request) {
         // Only an explicit, known transaction rollback permits re-review with
         // a new identity. A lost response or changed original operation does not.
         if (
-          ["P0001", "40001"].includes(result.error.code || "") &&
+          ["P0001", "40001", "PT409"].includes(result.error.code || "") &&
           /^(advance_source_changed|advance_target_changed|advance_target_not_eligible|advance_refund_changed|advance_exceeds_available|advance_refund_exceeds_payable|invalid_advance_management_request|invalid_advance_management_amount|invalid_advance_date|verify_actual_advance_refund)$/.test(
             result.error.message,
           )

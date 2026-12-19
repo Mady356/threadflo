@@ -1,0 +1,5 @@
+Transaction ID,AWB Number,Estimated Freight,Forward Freight,Reverse Freight,RTO Freight,COD Fee,Surcharge,Tax,Credit,Adjustment,Invoice Number
+SYN-FREIGHT-01,900000000001,80.00,90.00,,,20.00,5.00,19.80,,,SYN-INV-01
+SYN-ADJUST-01,900000000001,,,,,,,,,25.00,SYN-INV-02
+SYN-ADJUST-02,900000000001,,,,,,,,-10.00,,SYN-CN-01
+SYN-ADJUST-01,900000000001,,,,,,,,,25.00,SYN-INV-02

@@ -158,7 +158,7 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
     planHref = `/production?section=orders&entity=${order.entity}&sourceOrder=${order.id}&sourceContext=fulfilment`,
     linkedPlanHref =
       planIds.length === 1
-        ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}&returnTo=${encodeURIComponent(`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`)}`
+        ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}&returnTo=${encodeURIComponent(`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`)}` + (order.lines.some(line => line.kind === "ready" && line.invoiced > 0) && plans.some(plan => plan.issued) ? "&salesSummary=" + order.id : "")
         : `/production?section=orders&entity=${order.entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`)}`;
   const pendingVisits = [
     ...new Set(
@@ -365,6 +365,14 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
                 ),
               ].join(" · ") || "Production"
             } planned · ${allocated} pieces, no Job Receive`;
+      if (group.key === "make" && count > 0 && !billed && state.sourceProjectionVersion === 1) {
+        const received = state.pieces.filter(piece => group.lines.some(line =>
+          piece.allocated_line === line.id && matchesOrderPiece(line, piece)));
+        const barcodes = received.map(piece => piece.barcode);
+        if (barcodes.length <= 3 && barcodes.every(Boolean) && new Set(barcodes).size === barcodes.length &&
+            received.every(piece => piece.quantity === 1) && received.length === count)
+          detail = `${count} received · ${barcodes.join(" / ")}`;
+      }
       if (returned) detail += ` · ${returned} returned`;
       return {
         ...group,

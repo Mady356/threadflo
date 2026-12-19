@@ -57,6 +57,36 @@ async fn dispatch(agent: &std::sync::Arc<Agent>, request: &Value) -> Result<Valu
         "unpair" => { agent.unpair().await; Ok(json!({"ok":true})) },
         "discover" => { agent.request_discovery(); Ok(json!({"ok":true})) },
         "workspace" => agent.cloud.desktop("read", &json!({})).await.map_err(|e| e.to_string()),
+        "printLabelPage" => {
+            let offset = text("offset")?;
+            if offset.parse::<u32>().map_or(true, |n| n >= 20_000) { return Err("Invalid label offset".into()); }
+            agent.cloud.desktop("printLabelPage", &json!({"id":text("id")?,"token":text("token")?,"offset":offset})).await.map_err(|e|e.to_string())
+        },
+        "reprintLabels" => {
+            let selection = input["selection"].as_str().unwrap_or("");
+            if selection.is_empty() || selection.len() > 5000 || selection.len()%2 != 0 || !selection.bytes().all(|b| b.is_ascii_hexdigit()) { return Err("Invalid label selection".into()); }
+            agent.cloud.desktop("reprintLabels", &json!({"id":text("id")?,"token":text("token")?,"selection":selection})).await.map_err(|e|e.to_string())
+        },
+        "printQueue" => {
+            let view = text("view")?;
+            if !["pending", "history", "test"].contains(&view.as_str()) { return Err("Unsupported print view".into()); }
+            agent.cloud.desktop("printQueue", &json!({"view":view,"cursor":text("cursor")?})).await.map_err(|e| e.to_string())
+        },
+        "printReview" => {
+            let operation = text("operation")?;
+            if !["printed", "missing", "closed", "retryAll", "retryRemaining"].contains(&operation.as_str()) { return Err("Unsupported print review".into()); }
+            agent.cloud.desktop("printReview", &json!({"id":text("id")?,"token":text("token")?,"operation":operation})).await.map_err(|e| e.to_string())
+        },
+        "printerEdit" => {
+            let field = text("field")?;
+            if !["name", "purpose"].contains(&field.as_str()) { return Err("Unsupported printer field".into()); }
+            agent.cloud.desktop("printerEdit", &json!({"id":text("id")?,"field":field,"value":text("value")?})).await.map_err(|e| e.to_string())
+        },
+        "zohoReview" => {
+            let payload = input["payload"].as_str().unwrap_or("{}");
+            if payload.len() > 6000 { return Err("Review payload too large".into()); }
+            agent.cloud.desktop("zohoReview", &json!({"operation":text("operation")?,"payload":payload})).await.map_err(|e|e.to_string())
+        },
         "tallyReview" => {
             let payload = input["payload"].as_str().unwrap_or("{}");
             if payload.len()>6000 { return Err("Review payload too large".into()); }

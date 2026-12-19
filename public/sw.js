@@ -1,105 +1,63 @@
-const CACHE_NAME = "satvaseekr-static-v1";
-const PRECACHE_URLS = [
-  "/manifest.json",
-  "/offline.html",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/maskable-512.png"
-];
-
-const PRIVATE_PREFIXES = [
-  "/api/",
-  "/uploads/",
-  "/login",
-  "/signup",
-  "/logout",
-  "/auth",
-  "/my-work",
-  "/purchase",
-  "/production",
-  "/inventory",
-  "/sales",
-  "/profiles",
-  "/settings",
-  "/products",
-  "/customers",
-  "/scan",
-  "/flow",
-  "/inward",
-  "/jobwork",
-  "/sell",
-  "/retail",
-  "/gst",
-  "/finance",
-  "/exports",
-  "/orders",
-  "/work",
-  "/legacy",
-  "/vocabulary",
-  "/add"
-];
+// Bump this version when the offline page or its assets change.
+const CACHE = "threadflo-pwa-static-v2";
+const LEGACY_CACHE = "satvaseekr-static-v1";
+const PUBLIC_FILES = new Map([
+  ["/offline.html", "text/html"],
+  ["/icons/icon-192.png", "image/png"],
+  ["/icons/icon-512.png", "image/png"],
+  ["/icons/maskable-512.png", "image/png"],
+]);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).catch(() => undefined)
-  );
+  event.waitUntil((async () => {
+    const files = await Promise.all([...PUBLIC_FILES].map(async ([path, mime]) => {
+      const request = new Request(new URL(path, self.location.origin), {
+        cache: "reload",
+        credentials: "same-origin",
+        redirect: "error",
+      });
+      const response = await fetch(request);
+      if (!response.ok || response.status !== 200 || response.type !== "basic"
+        || response.headers.get("Content-Type")?.split(";")[0].trim() !== mime) {
+        throw new Error("Public Threadflo asset unavailable");
+      }
+      return [request, response];
+    }));
+    const cache = await caches.open(CACHE);
+    await Promise.all(files.map(([request, response]) => cache.put(request, response)));
+  })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys
+    .filter((key) => key === LEGACY_CACHE || (/^threadflo-pwa-static-v\d+$/.test(key) && key !== CACHE))
+    .map((key) => caches.delete(key)))));
+  // Let open documents keep their worker until they navigate or close.
 });
 
-self.addEventListener("message", (event) => {
-  if (!event.data) return;
-  if (event.data.type === "SKIP_WAITING") self.skipWaiting();
-  if (event.data.type === "CLEAR_PRIVATE_CACHE") {
-    event.waitUntil(
-      caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-    );
-  }
-});
-
-const isStaticAsset = (url) => {
-  return url.pathname.startsWith("/_next/static/")
-    || url.pathname.startsWith("/icons/")
-    || url.pathname === "/manifest.json"
-    || url.pathname === "/offline.html";
-};
-
-const isPrivatePath = (pathname) => PRIVATE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix));
+async function offlinePage() {
+  const cached = await caches.open(CACHE).then((cache) => cache.match("/offline.html")).catch(() => undefined);
+  return cached ?? new Response("Threadflo needs an internet connection. Reconnect and try again.", {
+    status: 503,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET") return;
-
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Never cache auth, API, uploads, or business-private app routes.
-  if (isPrivatePath(url.pathname)) return;
-
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request, { cache: "no-store" }).catch(() => caches.match("/offline.html"))
-    );
+    // APIs, including document and photo endpoints, keep their own response types and errors.
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
+    event.respondWith(fetch(request, { cache: "no-store" }).catch(offlinePage));
     return;
   }
 
-  if (isStaticAsset(url)) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (!response || response.status !== 200 || response.type !== "basic") return response;
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          return response;
-        });
-      })
-    );
+  // No writes at runtime. RSC, optimized images, scripts, uploads, queries and
+  // signed URLs follow the network and cannot enter Cache Storage.
+  if (!url.search && request.destination === "image" && PUBLIC_FILES.get(url.pathname) === "image/png") {
+    event.respondWith(caches.open(CACHE).then((cache) => cache.match(request))
+      .catch(() => undefined).then((cached) => cached ?? fetch(request)));
   }
 });

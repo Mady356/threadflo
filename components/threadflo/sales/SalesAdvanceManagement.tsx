@@ -26,7 +26,17 @@ import {
   readAdvanceReconciliation,
   readAdvanceRecovery,
 } from "@/lib/threadflo/sales-advance-management-recovery";
-import { Button, Field, Sheet, TaskHeader, money } from "../ui";
+import { SalesReturnDocumentView } from "./SalesReturnDocumentView";
+import { OrderAdvanceHistory } from "./OrderAdvanceHistory";
+import { FullScreenTask } from "../FullScreenTask";
+import {
+  Button,
+  DirectoryRecord,
+  Field,
+  Sheet,
+  TaskHeader,
+  money,
+} from "../ui";
 import "./advance-management.css";
 
 const choiceClose = "/approved/icons/advance-choice-close.svg";
@@ -238,6 +248,13 @@ function AdvanceManagementWorkspace({
     [targetOffset, setTargetOffset] = useState(0);
   const [targetLoading, setTargetLoading] = useState(false),
     [targetError, setTargetError] = useState("");
+  const [previousAvailable, setPreviousAvailable] = useState<number | null>(
+    null,
+  );
+  const [showPayoutDocument, setShowPayoutDocument] = useState(false);
+  const [lastResult, setLastResult] = useState<AdvanceManagementResult | null>(
+    null,
+  );
   const [last, setLast] = useState<AdvanceManagementRequest | null>(null);
   const lock = useRef(false),
     mounted = useRef(true),
@@ -443,6 +460,8 @@ function AdvanceManagementWorkspace({
   ) {
     retain(null);
     setData(result.state);
+    setLastResult(result);
+    setShowPayoutDocument(result.action === "refund_payment");
     setLast(intent.request);
     setStale(false);
     setReview(null);
@@ -477,6 +496,7 @@ function AdvanceManagementWorkspace({
           setReview(null);
           setMode("ledger");
           if (response.status === 409) {
+            setPreviousAvailable(data?.remaining ?? null);
             setStale(true);
             setRefresh((n) => n + 1);
           }
@@ -779,19 +799,197 @@ function AdvanceManagementWorkspace({
         ? `Record ${money(reviewValue)}${reviewMethod === "Cash" ? "" : " " + reviewMethod} payout`
         : `Confirm ${money(reviewValue)}${reviewMethod === "Cash" ? " refunded" : " " + reviewMethod + " refund"}`;
 
+  const editing = mode !== "ledger";
+  const approvalNode = reviewDue
+    ? "2959:32050"
+    : reviewTransfer
+      ? "2959:32287"
+      : reviewPayout
+        ? "2959:32165"
+        : null;
+  const formNode =
+    mode === "payout"
+      ? "2959:32127"
+      : mode === "transfer"
+        ? "2959:32248"
+        : mode === "refund" && handling === "later"
+          ? "2959:32015"
+          : null;
+  const showOutcome =
+    mode === "ledger" &&
+    data &&
+    !pending &&
+    !recoveryError &&
+    (stale ||
+      last?.action === "transfer" ||
+      last?.action === "refund_payment" ||
+      (data.refundDue > 0 && data.remaining === 0 && dueRows.length === 1));
+  const transferEvent =
+    last?.action === "transfer" &&
+    lastResult?.state.events.find(
+      (event) =>
+        event.kind === "transfer_out" &&
+        event.targetOrderId === last.targetOrderId &&
+        lastResult.allocations.some(
+          (allocation) => allocation.transferId === event.id,
+        ),
+    );
+  const outcomeNode = !showOutcome
+    ? null
+    : stale
+      ? "2959:32386"
+      : last?.action === "transfer"
+        ? "2959:32330"
+        : last?.action === "refund_payment"
+          ? "2959:32202"
+          : "2959:32088";
+  const activeNode =
+    panel === "review" ? approvalNode : !panel ? formNode || outcomeNode : null;
+  const viewTitle =
+    mode === "payout"
+      ? "Record payout"
+      : showOutcome && !stale
+        ? last?.action === "transfer"
+          ? "Advance transfer"
+          : last?.action === "refund_payment"
+            ? "Refund receipt"
+            : "Advance refund"
+        : title;
+  const valueRow = (label: string, value: string) => (
+    <div className="advance-value">
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+  const openTargets = () => {
+    setQuery("");
+    setTargetOffset(0);
+    setTargets([]);
+    setPanel("targets");
+  };
+  const originalHistory =
+    mode === "ledger" &&
+    Boolean(
+      data &&
+      !stale &&
+      !pending &&
+      !last &&
+      !showOutcome &&
+      !data.resolved &&
+      !data.transferIn &&
+      !data.transferOut,
+    );
+  function historyRows() {
+    if (!data) return null;
+    return (
+      <>
+        {" "}
+        {data.events.map((event) => (
+          <AdvanceEvent
+            key={event.kind + event.id}
+            event={event}
+            source={data}
+            disabled={!editable}
+            onPayout={
+              event.kind === "refund_due" &&
+              event.payableId &&
+              dueRows.some((due) => due.id === event.payableId)
+                ? () =>
+                    enter(
+                      "payout",
+                      dueRows.find((due) => due.id === event.payableId)!,
+                    )
+                : undefined
+            }
+          />
+        ))}
+        {!data.events.length ? (
+          <p className="advance-note">
+            No advance activity recorded for this order.
+          </p>
+        ) : null}
+        {data.next !== null ? (
+          <Button
+            disabled={paused || loading}
+            onClick={() => void moreEvents()}
+          >
+            Show more advance events
+          </Button>
+        ) : null}
+        <p className="advance-note">{ledgerNote}</p>
+        {dueRows.length > 1 ? (
+          <div className="advance-payables">
+            {dueRows.map((row) => (
+              <Choice
+                key={row.id}
+                title={`Refund due · ${money(row.remaining)}`}
+                detail={`${dateLabel(row.date)} · Record actual payout`}
+                disabled={!editable}
+                onClick={() => enter("payout", row)}
+              />
+            ))}
+          </div>
+        ) : null}
+      </>
+    );
+  }
+  if (showPayoutDocument && lastResult?.action === "refund_payment")
+    return (
+      <div className="tf-advance-management" data-figma-node="2959:32202">
+        <SalesReturnDocumentView
+          visit={order.id}
+          event={lastResult.operation}
+          advance={{
+            endpoint:
+              endpoint +
+              "&operation=" +
+              lastResult.operation +
+              "&document=refund",
+            onBack: () => setShowPayoutDocument(false),
+          }}
+        />
+      </div>
+    );
   return (
     <div
       className="tf-advance-management"
-      data-figma-node={node}
+      data-figma-node={
+        panel === "manage"
+          ? "2959:31984"
+          : activeNode || (originalHistory ? "2959:31931" : node)
+      }
       aria-busy={paused || undefined}
     >
       <TaskHeader
-        title={title}
+        title={viewTitle}
+        context={
+          originalHistory || editing || showOutcome
+            ? mode === "payout"
+              ? order.reference + " · Refund due"
+              : showOutcome && (stale || last?.action === "refund_payment")
+                ? order.reference
+                : last?.action === "transfer" &&
+                    (transferEvent || target?.id === last.targetOrderId)
+                  ? order.reference +
+                    " → " +
+                    ((transferEvent && transferEvent.targetOrderReference) ||
+                      target?.reference ||
+                      "Linked order")
+                  : source
+            : undefined
+        }
         backIcon="invoice-wholesale"
         onBack={leave}
         disabled={paused}
       />
-      <div className="advance-scroll" ref={scroll}>
+      <div
+        className={
+          originalHistory
+            ? "advance-scroll advance-ledger-scroll"
+            : "advance-scroll"
+        }
+        ref={scroll}
+      >
         {recoveryError ? (
           <p className="advance-alert" role="alert">
             {recoveryError}
@@ -833,94 +1031,163 @@ function AdvanceManagementWorkspace({
         {!data && loading ? (
           <p role="status">Opening original order advance…</p>
         ) : null}
-        {data ? (
-          <div className="advance-content">
-            <strong className="advance-source">{source}</strong>
-            <p className="advance-subtitle">
-              {mode === "ledger"
-                ? "Advance allocation and related activity"
-                : mode === "payout"
-                  ? `Previously recorded refund due · ${money(payable?.remaining || 0)}`
-                  : `Unapplied advance · ${money(data.remaining)} available`}
-            </p>
-            <section className="advance-summary">
-              <strong>
-                {money(
-                  mode === "payout" ? payable?.remaining || 0 : data.remaining,
+        {data && originalHistory ? (
+          <OrderAdvanceHistory
+            data={data}
+            loading={loading}
+            onMore={() => void moreEvents()}
+          />
+        ) : data ? (
+          <div
+            className={
+              formNode || showOutcome
+                ? "advance-content advance-current-content"
+                : "advance-content"
+            }
+          >
+            {editing && formNode ? (
+              valueRow(
+                mode === "payout" ? "Refund due" : "Available",
+                money(available),
+              )
+            ) : showOutcome ? (
+              <div className="advance-outcome">
+                <p className="order-fulfilment-status">
+                  {stale
+                    ? "Advance no longer available"
+                    : last?.action === "transfer"
+                      ? "Recorded"
+                      : last?.action === "refund_payment"
+                        ? "Refund payout recorded"
+                        : "Refund due · not paid"}
+                </p>
+                {stale ? (
+                  <>
+                    {previousAvailable !== null &&
+                      valueRow(
+                        "Previously available",
+                        money(previousAvailable),
+                      )}
+                    {valueRow(
+                      "Available now",
+                      loading || error
+                        ? "Checking balance…"
+                        : money(data.remaining),
+                    )}
+                    <p className="advance-note">
+                      No refund or transfer recorded. Refresh the linked advance
+                      before continuing.
+                    </p>
+                  </>
+                ) : last?.action === "transfer" ? (
+                  <>
+                    {valueRow("Customer", data.order.customer.name)}
+                    {valueRow("Transferred", money(last.amount))}
+                    {valueRow(
+                      "Source remaining",
+                      money(lastResult?.state.remaining ?? data.remaining),
+                    )}
+                    {valueRow("Target increase", money(last.amount))}
+                    <DirectoryRecord
+                      name="Source order"
+                      detail={order.reference}
+                      onClick={() => router.push(back)}
+                    />
+                    <DirectoryRecord
+                      name="Destination order"
+                      detail={
+                        transferEvent
+                          ? transferEvent.targetOrderReference ||
+                            "Open linked order"
+                          : target?.reference || "Open linked order"
+                      }
+                      onClick={() =>
+                        router.push(
+                          `/sales/orders/fulfilment?id=${last.targetOrderId}&entity=${order.entity}&view=progress`,
+                        )
+                      }
+                    />
+                  </>
+                ) : last?.action === "refund_payment" ? (
+                  <>
+                    <Button onClick={() => setShowPayoutDocument(true)}>
+                      Open refund receipt
+                    </Button>
+                    {valueRow("Customer", data.order.customer.name)}
+                    {valueRow("Original order", order.reference)}
+                    {valueRow("Refund paid", money(last.amount))}
+                    {valueRow("Method", labelMethod(last.method))}
+                    {valueRow("Reference", last.reference)}
+                    {valueRow(
+                      "Refund remaining",
+                      money((lastResult?.state || data).refundDue),
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {valueRow("Refundable amount", money(data.refundDue))}
+                    {valueRow("Available advance", money(data.remaining))}
+                    <DirectoryRecord
+                      name="Original advance"
+                      detail={order.reference + " · linked"}
+                      onClick={() => router.push(back)}
+                    />
+                  </>
                 )}
-              </strong>
-              <p>
-                {mode === "ledger"
-                  ? stale
-                    ? "Available now"
-                    : "Unapplied balance"
-                  : mode === "payout"
-                    ? "Refund due · not yet paid"
-                    : mode === "transfer"
-                      ? "Available to transfer"
-                      : "Available to refund"}
-              </p>
-              <small>{summaryDetail}</small>
-            </section>
-            <h2>
-              {mode === "ledger"
-                ? "Advance activity"
-                : mode === "payout"
-                  ? "Payout details"
-                  : mode === "transfer"
-                    ? "Transfer details"
-                    : "Refund details"}
-            </h2>
+              </div>
+            ) : (
+              <>
+                {" "}
+                <strong className="advance-source">{source}</strong>
+                <p className="advance-subtitle">
+                  {mode === "ledger"
+                    ? "Advance allocation and related activity"
+                    : mode === "payout"
+                      ? `Previously recorded refund due · ${money(payable?.remaining || 0)}`
+                      : `Unapplied advance · ${money(data.remaining)} available`}
+                </p>
+                <section className="advance-summary">
+                  <strong>
+                    {money(
+                      mode === "payout"
+                        ? payable?.remaining || 0
+                        : data.remaining,
+                    )}
+                  </strong>
+                  <p>
+                    {mode === "ledger"
+                      ? stale
+                        ? "Available now"
+                        : "Unapplied balance"
+                      : mode === "payout"
+                        ? "Refund due · not yet paid"
+                        : mode === "transfer"
+                          ? "Available to transfer"
+                          : "Available to refund"}
+                  </p>
+                  <small>{summaryDetail}</small>
+                </section>
+                <h2>
+                  {mode === "ledger"
+                    ? "Advance activity"
+                    : mode === "payout"
+                      ? "Payout details"
+                      : mode === "transfer"
+                        ? "Transfer details"
+                        : "Refund details"}
+                </h2>
+              </>
+            )}
             {mode === "ledger" ? (
               <>
-                {data.events.map((event) => (
-                  <AdvanceEvent
-                    key={event.kind + event.id}
-                    event={event}
-                    source={data}
-                    disabled={!editable}
-                    onPayout={
-                      event.kind === "refund_due" &&
-                      event.payableId &&
-                      dueRows.some((due) => due.id === event.payableId)
-                        ? () =>
-                            enter(
-                              "payout",
-                              dueRows.find(
-                                (due) => due.id === event.payableId,
-                              )!,
-                            )
-                        : undefined
-                    }
-                  />
-                ))}
-                {!data.events.length ? (
-                  <p className="advance-note">
-                    No advance activity recorded for this order.
-                  </p>
-                ) : null}
-                {data.next !== null ? (
-                  <Button
-                    disabled={paused || loading}
-                    onClick={() => void moreEvents()}
-                  >
-                    Show more advance events
-                  </Button>
-                ) : null}
-                <p className="advance-note">{ledgerNote}</p>
-                {dueRows.length > 1 ? (
-                  <div className="advance-payables">
-                    {dueRows.map((row) => (
-                      <Choice
-                        key={row.id}
-                        title={`Refund due · ${money(row.remaining)}`}
-                        detail={`${dateLabel(row.date)} · Record actual payout`}
-                        disabled={!editable}
-                        onClick={() => enter("payout", row)}
-                      />
-                    ))}
-                  </div>
-                ) : null}
+                {showOutcome ? (
+                  <details className="advance-outcome-history">
+                    <summary>Advance activity</summary>
+                    {historyRows()}
+                  </details>
+                ) : (
+                  historyRows()
+                )}
               </>
             ) : (
               <>
@@ -941,42 +1208,76 @@ function AdvanceManagementWorkspace({
                     onChange={(v) => setAmount(String(v))}
                   />
                 </fieldset>
-                <Button
-                  variant="navigation"
-                  className="advance-linked"
-                  disabled={!editable}
-                  onClick={() => {
-                    setPanel(mode === "transfer" ? "targets" : "method");
-                    setQuery("");
-                    setTargetOffset(0);
-                    setTargets([]);
-                  }}
-                >
-                  <span>
-                    <strong>
-                      {mode === "transfer"
-                        ? "To Sales Order"
-                        : mode === "payout"
-                          ? "Paid via"
+                {mode === "payout" ? (
+                  <div
+                    className="advance-method-options"
+                    role="group"
+                    aria-label="Paid via"
+                  >
+                    {(["Cash", "UPI", "Bank transfer"] as const).map((m) => (
+                      <button
+                        type="button"
+                        key={m}
+                        aria-pressed={m === handling}
+                        disabled={!editable}
+                        onClick={() => {
+                          if (m !== handling) {
+                            setHandling(m);
+                            setReference("");
+                          }
+                        }}
+                      >
+                        {labelMethod(m)}
+                      </button>
+                    ))}
+                  </div>
+                ) : mode === "transfer" && target ? (
+                  <>
+                    <h2>To Sales Order</h2>
+                    <DirectoryRecord
+                      name={target.reference + " · " + target.customerName}
+                      detail="Same verified customer"
+                      className="advance-selected-target"
+                      disabled={!editable}
+                      onClick={openTargets}
+                    />
+                  </>
+                ) : (
+                  <Button
+                    variant="navigation"
+                    className="advance-linked"
+                    disabled={!editable}
+                    onClick={() => {
+                      setPanel(mode === "transfer" ? "targets" : "method");
+                      setQuery("");
+                      setTargetOffset(0);
+                      setTargets([]);
+                    }}
+                  >
+                    <span>
+                      <strong>
+                        {mode === "transfer"
+                          ? "To Sales Order"
                           : "Refund handling"}
-                    </strong>
-                    <small>
-                      {mode === "transfer"
-                        ? target
-                          ? `${target.reference} · ${target.customerName}`
-                          : "Choose eligible Sales Order"
-                        : handling === "later"
-                          ? "Record for later"
-                          : `${methodLabel} · already ${handling === "Cash" ? "returned" : "sent"}`}
-                    </small>
-                  </span>
-                  <Image
-                    src="/approved/icons/advance-chevron.svg"
-                    width="20"
-                    height="20"
-                    alt=""
-                  />
-                </Button>
+                      </strong>
+                      <small>
+                        {mode === "transfer"
+                          ? target
+                            ? `${target.reference} · ${target.customerName}`
+                            : "Choose eligible Sales Order"
+                          : handling === "later"
+                            ? "Record for later"
+                            : `${methodLabel} · already ${handling === "Cash" ? "returned" : "sent"}`}
+                      </small>
+                    </span>
+                    <Image
+                      src="/approved/icons/advance-chevron.svg"
+                      width="20"
+                      height="20"
+                      alt=""
+                    />
+                  </Button>
+                )}
                 {mode !== "transfer" && handling !== "later" ? (
                   <fieldset disabled={!editable} className="advance-field">
                     <Field
@@ -992,18 +1293,38 @@ function AdvanceManagementWorkspace({
                     />
                   </fieldset>
                 ) : null}
-                <p className="advance-note">{formNote}</p>
+                {mode === "payout" && (
+                  <div className="advance-date">
+                    <small>Paid on</small>
+                    <span>{dateLabel(accountingToday())}</span>
+                  </div>
+                )}
+                {mode !== "payout" && (
+                  <p className="advance-note">
+                    {mode === "refund" && handling === "later"
+                      ? "Creates a refundable balance; no payout yet."
+                      : formNote}
+                  </p>
+                )}
               </>
             )}
           </div>
         ) : null}
       </div>
-      <footer className="advance-footer">
-        <strong>
-          {mode === "payout"
-            ? `Refund due · ${money(payable?.remaining || 0)}`
-            : `${data?.order.reference || order.reference} · ${data ? money(data.remaining) : "Balance unavailable"}${data ? " available" : ""}`}
-        </strong>
+      <footer
+        className={
+          originalHistory || formNode || showOutcome
+            ? "advance-footer advance-ledger-footer"
+            : "advance-footer"
+        }
+      >
+        {!originalHistory && !formNode && !showOutcome && (
+          <strong>
+            {mode === "payout"
+              ? `Refund due · ${money(payable?.remaining || 0)}`
+              : `${data?.order.reference || order.reference} · ${data ? money(data.remaining) : "Balance unavailable"}${data ? " available" : ""}`}
+          </strong>
+        )}
         <Button
           variant="primary"
           loading={busy}
@@ -1023,7 +1344,7 @@ function AdvanceManagementWorkspace({
         >
           {mode === "ledger"
             ? stale
-              ? "Refresh balance"
+              ? "Refresh advance"
               : data && data.remaining > 0
                 ? "Manage advance"
                 : dueRows.length === 1
@@ -1037,57 +1358,146 @@ function AdvanceManagementWorkspace({
                 ? "Review payout"
                 : "Review refund"}
         </Button>
-        <small>
-          {mode === "ledger"
-            ? "Advance history stays linked to original order"
-            : mode === "payout"
-              ? handling === "Cash"
-                ? "Cash payment must already have occurred"
-                : "Advance was already adjusted"
-              : "Review amount and source before posting"}
-        </small>
+        {formNode ? (
+          <Button onClick={leave} disabled={paused}>
+            Cancel
+          </Button>
+        ) : showOutcome ? (
+          stale || dueRows.length || data.remaining > 0 ? (
+            <Button onClick={leave} disabled={paused}>
+              {stale ? "Back" : "Done"}
+            </Button>
+          ) : null
+        ) : originalHistory ? (
+          data &&
+          data.remaining > 0 && (
+            <Button onClick={leave} disabled={paused}>
+              Done
+            </Button>
+          )
+        ) : (
+          <small>
+            {mode === "ledger"
+              ? "Advance history stays linked to original order"
+              : mode === "payout"
+                ? handling === "Cash"
+                  ? "Cash payment must already have occurred"
+                  : "Advance was already adjusted"
+                : "Review amount and source before posting"}
+          </small>
+        )}
       </footer>
-      {panel ? (
+      {panel === "manage" && data ? (
+        <FullScreenTask
+          title="Manage advance"
+          context={`${data.order.reference} · ${money(data.remaining)} available`}
+          node="2959:31984"
+          className="advance-manage-task"
+          onBack={close}
+        >
+          <DirectoryRecord
+            name="Refund advance"
+            detail="Record refundable amount or actual payout"
+            disabled={!editable}
+            onClick={() => enter("refund")}
+          />
+          <DirectoryRecord
+            name="Transfer advance"
+            detail="Same verified customer · another order"
+            disabled={!editable}
+            onClick={() => enter("transfer")}
+          />
+          <p className="advance-note">
+            Only unapplied advance can be refunded or transferred.
+          </p>
+        </FullScreenTask>
+      ) : panel === "review" && approvalNode && data && reviewRequest ? (
+        <FullScreenTask
+          title={
+            reviewTransfer
+              ? "Review transfer"
+              : reviewPayout
+                ? "Review payout"
+                : "Review advance refund"
+          }
+          context={reviewTransfer ? data.order.customer.name : source}
+          node={approvalNode}
+          className="checkout-native-task"
+          locked={paused}
+          onBack={close}
+          footer={
+            <>
+              <Button
+                variant="primary"
+                disabled={!editable}
+                loading={busy}
+                onClick={() => void confirm()}
+              >
+                {reviewPayout ? "Confirm payout" : confirmLabel}
+              </Button>
+              <Button disabled={paused} onClick={close}>
+                Back
+              </Button>
+            </>
+          }
+        >
+          {reviewTransfer ? (
+            <>
+              {valueRow("From", data.order.reference)}
+              {valueRow("To", target?.reference || "Linked order")}
+              {valueRow("Amount", money(reviewValue))}
+              {valueRow(
+                "Source available after",
+                money(data.remaining - reviewValue),
+              )}
+              {valueRow("Target advance increase", money(reviewValue))}
+              <p className="production-caption">
+                No money is paid or received.
+              </p>
+            </>
+          ) : reviewRequest.action === "refund_payment" ? (
+            <>
+              {valueRow("Refund amount paid", money(reviewValue))}
+              {valueRow("Method", reviewMethod)}
+              {valueRow("Reference", reviewRequest.reference)}
+              {valueRow(
+                "Refund due after",
+                money((payable?.remaining || 0) - reviewValue),
+              )}
+            </>
+          ) : (
+            <>
+              {valueRow("Available before", money(data.remaining))}
+              {valueRow("Refund due", money(reviewValue))}
+              {valueRow("Available after", money(data.remaining - reviewValue))}
+              {valueRow("Payout", "Not yet sent")}
+              <p className="production-caption">
+                A linked refund obligation is recorded; no cash movement.
+              </p>
+            </>
+          )}
+        </FullScreenTask>
+      ) : panel && panel !== "manage" ? (
         <div
           className={`advance-sheet advance-sheet-${panel}${mode === "payout" ? " advance-sheet-payout" : ""}`}
         >
           <Sheet
             title={
-              panel === "manage"
-                ? "Manage advance"
-                : panel === "method"
-                  ? mode === "payout"
-                    ? `Pay refund due · ${money(validAmount ? value : 0)}`
-                    : `Refund ${money(validAmount ? value : 0)}`
-                  : panel === "targets"
-                    ? "Choose Sales Order"
-                    : panel === "search"
-                      ? "Search eligible orders"
-                      : reviewTitle
+              panel === "method"
+                ? mode === "payout"
+                  ? `Pay refund due · ${money(validAmount ? value : 0)}`
+                  : `Refund ${money(validAmount ? value : 0)}`
+                : panel === "targets"
+                  ? "Choose Sales Order"
+                  : panel === "search"
+                    ? "Search eligible orders"
+                    : reviewTitle
             }
             onClose={close}
             paused={paused}
             initialFocus="container"
             closeIconSrc={panel === "review" ? reviewClose : choiceClose}
           >
-            {panel === "manage" ? (
-              <div className="advance-choices">
-                <Choice
-                  title="Refund unused advance"
-                  detail="Pay now or record refund due"
-                  onClick={() => enter("refund")}
-                />
-                <Choice
-                  title="Transfer to another order"
-                  detail="Same customer · no new payment"
-                  onClick={() => enter("transfer")}
-                />
-                <p className="advance-sheet-note">
-                  {data?.order.reference} · {money(data?.remaining || 0)}{" "}
-                  available
-                </p>
-              </div>
-            ) : null}
             {panel === "method" ? (
               <>
                 <p className="advance-method-description">

@@ -145,9 +145,10 @@ export const canonicalComponents = {
   },
   SearchInput: {
     file: "components/threadflo/ui.tsx",
-    frames: ["2188:12371", "2188:12314", "2251:296"],
-    densities: { directory: 48, item: 44, standard: 52 },
-    rule: "Approved search instances, not free-form heights; preserves controlled query and existing state.",
+    frames: ["2188:12371", "2188:12314", "2251:296", "2956:26646"],
+    node: "1026:209",
+    densities: { directory: 52, item: 52, standard: 52 },
+    rule: "V3: one 52px search (--tf-search-height) on every list and directory; density classes remain but no longer change height. Preserves controlled query and existing state.",
   },
   DirectoryRecord: {
     file: "components/threadflo/ui.tsx",
@@ -258,8 +259,8 @@ export const canonicalComponents = {
   },
   SalesCheckoutEditors: {
     file: "components/threadflo/sales/SalesCheckoutEditors.tsx",
-    frames: ["2455:7672", "2455:7752", "2455:7834"],
-    rule: "Native578/599/605px shared Sheets with staged transaction-only rate, adjustments and actual receipt allocations. Escape/Close discards unsaved edits. Canonical Back/Close SVGs match the native hashes and dimensions. No invented receiving account, automatic cash receipt or Item Master price mutation; server authorisation and reviewed tax remain independent gates.",
+    frames: ["2956:28434", "2956:28469", "2956:28511"],
+    rule: "Full-screen tasks for staged item rates, bill details and actual payment allocations. Back, Cancel and Escape discard unsaved changes. No invented receiving account, automatic cash receipt or Item Master price mutation; server authorisation and reviewed tax remain independent gates.",
   },
   SalesCustomer: {
     file: "components/threadflo/sales/SalesCustomer.tsx",
@@ -368,6 +369,7 @@ export const canonicalComponents = {
   SalesInvoiceIndex: {
     file: "components/threadflo/sales/SalesInvoiceIndex.tsx",
     frames: ["2475:9096", "2475:9134", "2475:9172", "2548:13248", "2548:13456"],
+    v3: { frame: "2965:33714", tabs: "2965:33736", section: "2939:397", row: "2939:358" },
     supersedes: [
       "2488:15733 Clear search as primary",
       "2488:15762 and 2476:9753 bordered empty-search card",
@@ -400,7 +402,7 @@ export const canonicalComponents = {
   ExactPieceSelectionRow: {
     file: "components/threadflo/sales/ExactPieceSelectionRow.tsx",
     node: "2471:8954",
-    rule: "Native79px selectable row around its30px visual selection mark. A distinct Figma component, not another Action V2 variant. Grouping is visual only; exact original line identities remain separate in custody commands.",
+    rule: "Reservation uses permanent source labels and a full-screen review. Retained invoice and handover variants use their existing selection rows. Original lot quantities, eligibility and replay are checked for each operation.",
   },
   OrderPhysicalHandover: {
     file: "components/threadflo/sales/OrderPhysicalHandover.tsx",
@@ -491,7 +493,8 @@ export const canonicalComponents = {
     directoryInstance: "2188:12371",
     productionInstances: ["2435:4745", "2435:4767", "2435:4791"],
     invoiceInstances: ["2455:7609", "2475:9210", "2475:9286"],
-    rule: "Optional context and native Back callback use the same approved header, not a separate Production header variant. Back-icon slots retain the exact downloaded 20px people, 21px retail-invoice or 22px wholesale-invoice native assets; these are component instances, not new button variants.",
+    v3: { task: "554:164", directory: "2965:34550" },
+    rule: "V3: one geometry for .tf-task-header, .more-task-header and .wf-task-header: --tf-task-header-height (76px), padding 16/gutter/14/16 so a header action sits on the 20px gutter; content-sized with a context line (81 in Figma). Only Sales product details keeps its own 74px V3 variant (2956:27109). Optional context and native Back callback use the same approved header, not a separate Production header variant. Back-icon slots retain the exact downloaded 20px people, 21px retail-invoice or 22px wholesale-invoice native assets; these are component instances, not new button variants.",
   },
   ProductionTask: {
     file: "components/threadflo/production/ProductionTask.tsx",
@@ -548,7 +551,9 @@ export const canonicalComponents = {
     node: "2188:13401",
     frame: "2251:296",
     stylesheet: "components/threadflo/sales/catalogue.css",
-    rule: "Latest instruction: explicit missing-photo/price and unavailable states, two-line names, expandable card, selling action first; no fabricated stock or price.",
+    v3: "2956:26706",
+    reactions: ["2956:26715", "2956:26719"],
+    rule: "V3 card: like/dislike reactions are visible (Figma restored them 28 Nov 2026; all 72 reaction frames visible): 44px target inset 1px in the image well, 32px white chip with 1px border and radius 10, 17px icon. Latest instruction: explicit missing-photo/price and unavailable states, two-line names, expandable card, selling action first; no fabricated stock or price.",
   },
   JobIssueSelection: {
     file: "components/threadflo/production/JobListCard.tsx",
@@ -666,6 +671,41 @@ export const canonicalComponents = {
       "2548:13433",
     ],
     rule: "Native74px header,135px summary,68px activity and123px dock project genuine SC/SR/SI documents and exact grant allocations. T08 View source invoice is a separately validated single-source account context (from plus view=source), not a replacement for SC09 Review next sale. Missing/multiple/incomplete source history cannot infer an invoice. No independent balance ledger, invented reference or example sale. Starting a new customer sale preserves any meaningful current draft first.",
+  },
+  // V3 shared shell and kit (2974:371 reference geometry). Tokens live in app/globals.css.
+  HomeHeader: {
+    file: "components/threadflo/foundation.tsx",
+    node: "554:156",
+    instances: ["2940:22551", "2956:26636", "2965:33123"],
+    rule: "One 74px module-home header (--tf-home-header-height) for every module, including the Production loading state; title uses --tf-type-module. Modules must not restate header height, padding or title font.",
+  },
+  ModuleTabs: {
+    nodes: ["2956:26732", "2940:22556"],
+    stylesheets: ["components/threadflo/sales/sales-v2.css", "components/threadflo/production/production-home.css"],
+    rule: "44px tabs, radius --tf-radius-tab, --tf-type-tab (11px is the approved value); selected tab is primary fill at weight 600.",
+  },
+  MoreGroupLabel: {
+    file: "components/threadflo/More.tsx",
+    node: "2965:33129",
+    rows: "2965:33105",
+    icons: ["public/approved/icons/compact-nav-down.svg", "public/approved/icons/compact-nav-up.svg"],
+    rule: "Group labels use the section role (--tf-type-section) in muted ink. Rows are flat 44px compact navigation rows (14/500, 16px chevron, full-width divider) with no card wrapper; the Account sheet keeps the generic .more-home list style.",
+  },
+  CompactHomeAction: {
+    node: "2947:369",
+    instances: ["2947:26415"],
+    rule: "Right-aligned secondary Action V2 at --tf-context-action-width × --tf-touch (200 × 44) under search, e.g. Job Receive and Purchase return.",
+  },
+  SelectionCircle: {
+    stylesheet: "components/threadflo/approved.css",
+    node: "2939:369",
+    row: "2939:367",
+    rule: "22px circle in a 24px slot: 1.5px primary ring unselected, solid primary fill selected. Never a tick.",
+  },
+  TaskFooter: {
+    file: "components/threadflo/foundation.tsx",
+    nodes: { single: "2939:414", double: "2939:400", transaction: "2955:26919" },
+    rule: "Card footer with 12px block and 20px inline padding and an 8px gap: 72px single, 128px double (plus the retained 1px top border). Full-width 48px Action V2.",
   },
 } as const;
 

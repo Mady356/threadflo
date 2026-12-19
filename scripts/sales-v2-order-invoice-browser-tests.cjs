@@ -195,6 +195,91 @@ const canonical = {
             activeEntityId: entity,
           },
         });
+      if (url.pathname === "/api/sales/advance-aftercare") {
+        assert.equal(url.searchParams.get("order"), order.id);
+        assert.equal(url.searchParams.get("entity"), entity);
+        return route.fulfill({
+          json: {
+            version: 2,
+            orderId: order.id,
+            entity,
+            orderRevision: order.revision,
+            offset: 0,
+            resolved: 0,
+            refundDue: 0,
+            refunded: 0,
+            converted: 0,
+            transferIn: 0,
+            transferOut: 0,
+            payables: [],
+            funding: [
+              {
+                id: id(2220),
+                kind: "receipt",
+                amount: 3000,
+                remaining: 0,
+                method: "UPI",
+                reference: "",
+                date: "2026-11-19",
+                rootAdvanceId: id(2220),
+                sourceOrderId: order.id,
+                sourceOrderReference: order.reference,
+              },
+            ],
+            fulfilmentRevision: 1,
+            order,
+            received: 3000,
+            applied: 3000,
+            remaining: 0,
+            snapshot: "a".repeat(32),
+            next: null,
+            events: [
+              {
+                id: id(2220),
+                kind: "received",
+                amount: 3000,
+                recordedAt: "2026-11-19T10:00:00Z",
+                date: "2026-11-19",
+                method: "UPI",
+                reference: "",
+                visitId: null,
+                invoiceOrdinal: 0,
+                remainingAfter: 3000,
+                sourceOrderId: order.id,
+                sourceOrderReference: order.reference,
+                targetOrderId: null,
+                targetOrderReference: null,
+                payableId: null,
+                payableRemaining: null,
+                quantities: {},
+                ready: 0,
+                custom: 0,
+              },
+              ...invoices.map((invoice, index) => ({
+                id: id(2221 + index),
+                kind: "applied",
+                amount: invoice.advance,
+                recordedAt: invoice.date,
+                date: invoice.date.slice(0, 10),
+                method: null,
+                reference: invoice.reference,
+                visitId: invoice.id,
+                invoiceOrdinal: index + 1,
+                remainingAfter: index ? 0 : 1000,
+                sourceOrderId: order.id,
+                sourceOrderReference: order.reference,
+                targetOrderId: null,
+                targetOrderReference: null,
+                payableId: null,
+                payableRemaining: null,
+                quantities: { pcs: invoice.quantity },
+                ready: invoice.ready,
+                custom: invoice.custom,
+              })),
+            ],
+          },
+        });
+      }
       if (url.pathname === "/api/sales/fulfilment") {
         if (url.searchParams.get("pieces") === "1")
           return route.fulfill({
@@ -203,56 +288,6 @@ const canonical = {
               url,
             ),
           });
-        if (url.searchParams.get("view") === "advance") {
-          assert.equal(url.searchParams.get("order"), order.id);
-          assert.equal(url.searchParams.get("entity"), entity);
-          return route.fulfill({
-            json: {
-              version: 1,
-              fulfilmentRevision: 1,
-              order,
-              received: 3000,
-              applied: 3000,
-              remaining: 0,
-              snapshot: "a".repeat(32),
-              next: null,
-              events: [
-                {
-                  id: id(2220),
-                  kind: "received",
-                  amount: 3000,
-                  recordedAt: "2026-11-19T10:00:00Z",
-                  date: "2026-11-19",
-                  method: "UPI",
-                  reference: "",
-                  visitId: null,
-                  invoiceOrdinal: 0,
-                  remainingAfter: 3000,
-                  balanceExact: true,
-                  quantities: {},
-                  ready: 0,
-                  custom: 0,
-                },
-                ...invoices.map((invoice, index) => ({
-                  id: id(2221 + index),
-                  kind: "applied",
-                  amount: invoice.advance,
-                  recordedAt: invoice.date,
-                  date: invoice.date.slice(0, 10),
-                  method: null,
-                  reference: invoice.reference,
-                  visitId: invoice.id,
-                  invoiceOrdinal: index + 1,
-                  remainingAfter: index ? 0 : 1000,
-                  balanceExact: true,
-                  quantities: { pcs: invoice.quantity },
-                  ready: invoice.ready,
-                  custom: invoice.custom,
-                })),
-              ],
-            },
-          });
-        }
         if (url.searchParams.get("view") === "progress") {
           reads.push(Number(url.searchParams.get("offset")));
           if (gate) await gate;
@@ -295,7 +330,7 @@ const canonical = {
       if (geometry) {
         assert.equal(
           (await screen.locator("> header").boundingBox()).height,
-          74,
+          76,
         );
         const dock = await screen.locator("> footer").boundingBox();
         assert.equal(dock.height, 123);
@@ -346,11 +381,14 @@ const canonical = {
     await expect(
       page.getByRole("heading", { name: "Order advance" }),
     ).toBeVisible();
-    await expect(page.locator(".sales-v2-order-invoice-event")).toHaveCount(3);
     await expect(
-      page.locator(".sales-v2-order-advance footer>strong"),
-    ).toHaveText("SO-2072 · ₹0 unapplied advance");
-    await page.getByRole("link", { name: "View linked invoices" }).click();
+      page.locator(".tf-advance-management .advance-ledger-entry"),
+    ).toHaveCount(3);
+    await expect(
+      page.locator(".tf-advance-management .advance-ledger-summary dd").first(),
+    ).toHaveText("₹0");
+    await expect(page.locator(".tf-advance-management header")).toContainText("SO-2072");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect(page.locator(".sales-v2-order-invoices")).toBeVisible();
     await page.getByRole("link", { name: "View order fulfillment" }).click();
     await expect(page).not.toHaveURL(/view=progress/);

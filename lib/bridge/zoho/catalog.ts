@@ -29,6 +29,7 @@ export async function validateMapping(
   kind: string,
   key: string,
   id: string,
+  requireReturnedId = false,
 ) {
   if (!/^\d+$/.test(id)) throw new CloudReview("Choose an exact Zoho record");
   if (kind === "account") {
@@ -43,6 +44,7 @@ export async function validateMapping(
             : [];
     if (
       !account ||
+      (requireReturnedId && String(account.account_id) !== id) ||
       account.is_active === false ||
       !allowed.includes(account.account_type)
     )
@@ -60,6 +62,7 @@ export async function validateMapping(
       const tax = (await api.get(`/settings/taxes/${id}`)).tax;
       if (
         !tax ||
+        (requireReturnedId && String(tax.tax_id) !== id) ||
         Number(tax.tax_percentage) !== rate ||
         tax.tax_specific_type !== "igst"
       )
@@ -67,7 +70,12 @@ export async function validateMapping(
       return { label: tax.tax_name };
     }
     const group = (await api.get(`/settings/taxgroups/${id}`)).tax_group;
-    if (!group || !Array.isArray(group.taxes) || group.taxes.length !== 2)
+    if (
+      !group ||
+      (requireReturnedId && String(group.tax_group_id) !== id) ||
+      !Array.isArray(group.taxes) ||
+      group.taxes.length !== 2
+    )
       throw new CloudReview(
         "Choose a GST group containing exactly CGST and SGST",
       );
@@ -78,6 +86,14 @@ export async function validateMapping(
           `/settings/taxes/${typeof item === "string" ? item : item.tax_id}`,
         )
       ).tax;
+      if (
+        requireReturnedId &&
+        String(tax?.tax_id) !==
+          String(typeof item === "string" ? item : item.tax_id)
+      )
+        throw new CloudReview(
+          "The GST component identity changed. Review the original tax group.",
+        );
       taxes.push(tax);
     }
     if (

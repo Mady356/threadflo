@@ -10,6 +10,7 @@ import {
   validateShopPage,
   type ShopDataset,
   type ShopQuery,
+  isShopDate,
   type ShopReply,
 } from "./erp/tally-shop";
 import {
@@ -21,16 +22,26 @@ import {
 import { scalarText } from "./erp/xml";
 import type { AgentDevice } from "./service";
 import type { BridgeContext, ErpConnectionRow, SyncJobRow } from "./types";
+type HistoricalCounts = {
+  sales: number;
+  purchases: number;
+  other: number;
+  duplicates: number;
+};
 type Run = {
   id: string;
   business_id: string;
   connection_id: string;
   connection_scope: string;
   as_of: string;
+  from_date: string | null;
   requested_by: string;
   status: string;
   report:
     | (ReturnType<typeof reconcileShop> & {
+        historical?: HistoricalCounts;
+        fromDate?: string;
+        asOf?: string;
         leaseId?: string;
         leaseUntil?: string;
       })
@@ -57,7 +68,7 @@ const db = () => createSupabaseAdminClient();
 function checked<T>(r: { data: T; error: unknown }): T {
   if (r.error)
     throw new BridgeError(
-      "Shop import database unavailable. Apply migration 075.",
+      "Shop import database unavailable. Check the local database connection and shop import migrations.",
       503,
     );
   return r.data;
@@ -82,13 +93,13 @@ export async function startShopImport(
   id: string,
   requestId: string,
   asOf: string,
+  fromDate?: string,
 ) {
   const c = await connection(ctx, id);
   if (
     !/^[0-9a-f-]{36}$/i.test(requestId) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(asOf) ||
-    Number.isNaN(Date.parse(asOf)) ||
-    new Date(asOf).toISOString().slice(0, 10) !== asOf ||
+    !isShopDate(asOf) ||
+    (fromDate !== undefined && (!isShopDate(fromDate) || fromDate > asOf)) ||
     asOf > new Date().toISOString().slice(0, 10)
   )
     throw new BridgeError("Choose a valid snapshot date and request identity.");
@@ -104,6 +115,7 @@ export async function startShopImport(
     if (
       prior.connection_id !== id ||
       prior.as_of !== asOf ||
+      (prior.from_date ?? null) !== (fromDate ?? null) ||
       prior.connection_scope !== connectionScope(c)
     )
       throw new BridgeError(
@@ -123,6 +135,15 @@ export async function startShopImport(
       .maybeSingle(),
   ) as Run | null;
   if (active) {
+    if (
+      active.as_of !== asOf ||
+      (active.from_date ?? null) !== (fromDate ?? null) ||
+      active.connection_scope !== connectionScope(c)
+    )
+      throw new BridgeError(
+        "Finish the active shop scan before starting another date range.",
+        409,
+      );
     await advanceShopImport(c, active);
     return active;
   }
@@ -132,10 +153,37 @@ export async function startShopImport(
     connection_id: id,
     connection_scope: connectionScope(c),
     as_of: asOf,
+    from_date: fromDate ?? null,
     requested_by: ctx.userId,
     status: "reading",
   };
-  checked(await db().from("bridge_shop_runs").insert(r));
+  const inserted = await db().from("bridge_shop_runs").insert(r);
+  if (inserted.error?.code === "23505") {
+    // A racing start may have created the same run, a competing scan, or a
+    // request ID outside this business. Resolve only a visible scoped winner.
+    const winner = checked(
+      await db()
+        .from("bridge_shop_runs")
+        .select("*")
+        .eq("business_id", ctx.businessId)
+        .eq("connection_id", id)
+        .eq("id", requestId)
+        .maybeSingle(),
+    ) as Run | null;
+    if (
+      !winner ||
+      winner.connection_scope !== r.connection_scope ||
+      winner.as_of !== asOf ||
+      winner.from_date !== r.from_date
+    )
+      throw new BridgeError(
+        "Another shop scan claimed this request. Refresh the saved scans.",
+        409,
+      );
+    await advanceShopImport(c, winner);
+    return winner;
+  }
+  checked(inserted);
   await advanceShopImport(c, r as Run);
   return r;
 }
@@ -440,6 +488,9 @@ async function advanceUnlocked(c: ErpConnectionRow, r: Run) {
         from: 0,
         to: 0,
         asOf: r.as_of,
+        ...(dataset === "vouchers" && r.from_date
+          ? { fromDate: r.from_date }
+          : {}),
       });
     return;
   }
@@ -644,20 +695,39 @@ async function advanceUnlocked(c: ErpConnectionRow, r: Run) {
   // Parse expected identities from the saved, bounded request; no new ERP write.
   const known = writeJobs.flatMap((j) => {
     const expected = expectedShopVoucher(j.request?.body || "");
-    return expected && expected.facts.date <= r.as_of.replace(/-/g, "")
+    return expected &&
+      expected.facts.date <= r.as_of.replace(/-/g, "") &&
+      (!r.from_date || expected.facts.date >= r.from_date.replace(/-/g, ""))
       ? [expected]
       : [];
   });
   const originals = await originalVoucherRows(r, [
     ...new Set(known.map((v) => v.remoteId)),
   ]);
-  const report = reconcileShop(
+  const report: NonNullable<Run["report"]> = reconcileShop(
     [...current, ...originals],
     known,
     await canonicalStock(r, c),
   );
   const voucherCount = tasks.find((t) => t.task_key === "vouchers:summary")
     ?.summary?.count;
+  if (r.from_date) {
+    report.historical = checked(
+      await db().rpc("bridge_shop_voucher_preview", {
+        p_business: r.business_id,
+        p_run: r.id,
+      }),
+    ) as HistoricalCounts;
+    if (
+      report.historical.sales +
+        report.historical.purchases +
+        report.historical.other !==
+      voucherCount
+    )
+      throw Error("Historical review counts differ from the verified source.");
+    report.fromDate = r.from_date;
+    report.asOf = r.as_of;
+  }
   if (voucherCount !== undefined) {
     report.counts.vouchers = voucherCount;
     const { hash: _hash, ...facts } = report;
@@ -754,14 +824,21 @@ export async function pumpShopImports(device: AgentDevice) {
   if (getBridgeStore().kind !== "supabase") return;
   const connections = await getBridgeStore().select<ErpConnectionRow>(
     "erp_connections",
-    { business_id: device.business_id, device_id: device.id, disconnected_at: null },
+    {
+      business_id: device.business_id,
+      device_id: device.id,
+      disconnected_at: null,
+    },
   );
   if (!connections.length) return;
   const pending = await db()
     .from("bridge_shop_runs")
     .select("*")
     .eq("business_id", device.business_id)
-    .in("connection_id", connections.map((c) => c.id))
+    .in(
+      "connection_id",
+      connections.map((c) => c.id),
+    )
     .eq("status", "reading")
     .limit(2);
   // Existing deployments may poll before the owner applies the new migration.
@@ -803,7 +880,7 @@ export async function shopImportState(
     checked(
       await db()
         .from("bridge_shop_runs")
-        .select("id,status,as_of")
+        .select("id,status,as_of,from_date")
         .eq("business_id", ctx.businessId)
         .eq("connection_id", id)
         .order("created_at", { ascending: false })
@@ -821,7 +898,15 @@ export async function shopImportState(
           .maybeSingle(),
       ) as Run | null)
     : null;
-  if (!r) return { runs, run: null, tasks: [], rows: [], next: null };
+  if (!r)
+    return {
+      company: c.config.company,
+      runs,
+      run: null,
+      tasks: [],
+      rows: [],
+      next: null,
+    };
   if (r.connection_scope !== connectionScope(c))
     throw new BridgeError(
       "The source company or device changed. Start a new shop scan.",
@@ -887,6 +972,7 @@ export async function shopImportState(
         }
       : null;
   return {
+    company: c.config.company,
     runs,
     run: { ...r, report },
     tasks: tasks.slice(0, 200),
@@ -926,6 +1012,11 @@ export async function approveShopImport(
     p_actor: ctx.userId,
     p_report_hash: hash,
   });
+  if (result.error?.message?.includes("shop_history_preview_changed"))
+    throw new BridgeError(
+      "An overlapping import changed the duplicate count. Scan this range again before importing.",
+      409,
+    );
   if (result.error)
     throw new BridgeError(
       "The complete shop snapshot must pass reconciliation and owner review first.",

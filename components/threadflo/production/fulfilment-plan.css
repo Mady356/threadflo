@@ -2,12 +2,7 @@
 .production-task.fulfilment-demand-plan {
   background: var(--tf-card);
 }
-.production-task.fulfilment-demand-plan .tf-task-header {
-  border-bottom: 0;
-  height: 74px;
-  min-height: 74px;
-  padding: 16px 15px;
-}
+
 .fulfilment-demand-plan .demand-planning-content {
   padding: 17px 18px 24px;
   gap: 0;

@@ -40,6 +40,7 @@ export function compactPassportProfile(
   };
   const retained = new Set([
     ...gallery,
+    ...(p.cap_design_matches || []).map(match => match.asset_id),
     ...p.evidence.flatMap((e) =>
       "asset_id" in e && e.asset_id ? [e.asset_id] : [],
     ),

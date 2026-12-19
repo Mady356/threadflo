@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const {createHash}=require("node:crypto");
 const { mkdirSync, writeFileSync, readFileSync } = require("node:fs");
 const base = process.env.MORE_TEST_BASE || "http://localhost:3195",
-  out = "/private/tmp/threadflo-more-qa";
+  out = process.env.MORE_TEST_OUT || "/private/tmp/threadflo-more-qa";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 require("node:fs").rmSync(`${out}/results.json`,{force:true});
@@ -18,6 +18,9 @@ const id = (n) => `77000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   owner = id(5);
 const now = "2026-11-23T10:00:00Z";
 let detailedAttributes = false;
+const savedProfile = require("../lib/smart-capture/contracts/examples/kurta-set.component-profile.json");
+const savedAnalysis = require("../public/visual-decomposition/kurta_front.json");
+const { extractionPreview } = require("tsx/cjs/api").require("../lib/passport/extraction-preview.ts", __filename);
 const locations = [
   {
     id: location,
@@ -380,9 +383,24 @@ let browser;
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });
-  await context.addCookies([
-    { name: "satvaseekr_dev_auth", value: "1", url: base },
-  ]);
+  const authenticated = process.env.MORE_TEST_AUTHENTICATED === "1";
+  if (authenticated) {
+    assert.equal(base, "http://127.0.0.1:3224", "Use the isolated V3 Supabase test origin");
+    const { localReview } = await import("./purchase-local-target.mjs");
+    const login = await context.newPage();
+    await login.goto(base + "/login", { waitUntil: "networkidle" });
+    await login.locator('input[type="email"]').fill(localReview.email);
+    await login.locator('input[autocomplete="current-password"]').fill(localReview.password);
+    const submit = login.getByRole("button", { name: "Log in", exact: true });
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await login.waitForURL(url => url.pathname !== "/login");
+    const response = await context.request.get(base + "/api/auth/me");
+    assert.equal((await response.json()).user.businessName, "Local Purchase Review · Fictional");
+    await login.close();
+  } else {
+    await context.addCookies([{ name: "satvaseekr_dev_auth", value: "1", url: base }]);
+  }
   await context.addInitScript(
     ({ owner, business, entity, snapshot }) => {
       localStorage.setItem(
@@ -430,11 +448,13 @@ let browser;
     unauthenticated.every((row) => row.status === 401),
     "Real, unmocked read endpoints must reject unauthenticated requests",
   );
+  // Compiling the next fixture route can trigger Fast Refresh on the page being left.
+  await context.routeWebSocket("**/_next/webpack-hmr*", () => {});
   const page = await context.newPage(),
     errors = [],
     writes = [];
   let expectedNetworkAborts=0;const observedExpectedNetworkFailures=[];
-  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("pageerror", (error) => { errors.push(error.message); console.error(error.message); });
   page.on("console",message=>{if(message.type()!=="error")return;if(/net::ERR_FAILED/.test(message.text())&&expectedNetworkAborts>0){expectedNetworkAborts--;observedExpectedNetworkFailures.push({message:message.text(),url:message.location().url,reason:"Intentional lost-response replay test"});return;}if(!/Failed to load resource: the server responded with a status of (403|409|503)/.test(message.text()))errors.push(message.text());});
   page.setDefaultTimeout(25000);
   page.setDefaultNavigationTimeout(120000);
@@ -481,6 +501,7 @@ let browser;
       url = new URL(request.url()),
       p = url.pathname,
       b = request.method() === "POST" ? request.postDataJSON() : null;
+    if (authenticated && p === "/api/auth/me" && request.method() === "GET") return route.continue();
     if (b) writes.push({ path: p, body: b });
     const ok = (json) => route.fulfill({ json }),
       fail = (status, error, extra = {}) =>
@@ -539,6 +560,11 @@ let browser;
         cleanup: [],
         next: null,
       });
+    if (p === "/api/purchase-invoices/linked-records" && url.searchParams.get("purchase") === id(32))
+      return ok({purchase:{id:id(32), invoice:"PUR-1042", date:purchaseDoc.h.date, total:800, document:purchaseDoc, locations}, events:[]});
+    if (p === "/api/sales/home" && url.searchParams.get("records") === "invoices")
+      return ok({version:1, invoices:[], total:0, counts:{All:0, Outstanding:0, Paid:0}, outstandingTotal:0, pageSize:20,
+        legacy:[{id:id(33), invoice_number:"SI-1042", customer_name:customer.name, total:2000, status:"confirmed"}], legacyTotal:1});
     if (p === "/api/sales/invoices")
       return ok({
         rows: [
@@ -629,7 +655,17 @@ let browser;
         history: priceHistory.get(pid)||[],
       });
     }
-    if (/\/api\/products\/[^/]+\/passport\/legacy-photo/.test(p))
+    if (p === "/api/internal/product-analysis" && detailedAttributes && url.searchParams.get("view") === "preview") {
+      assert.equal(url.searchParams.get("product"), id(12));
+      assert.equal(url.searchParams.get("asset"), "set_photo");
+      assert.equal(url.searchParams.get("profile"), savedProfile.profile_id);
+      return ok({
+        productId: id(12), profileId: savedProfile.profile_id, assetId: "set_photo",
+        preview: extractionPreview(savedAnalysis),
+        imageUrl: `/api/products/${id(12)}/passport/photo/set_photo?profile=${savedProfile.profile_id}&view=oriented_source`,
+      });
+    }
+    if (/\/api\/products\/[^/]+\/passport\/(legacy-photo|photo)\//.test(p))
       return route.fulfill({
         contentType: "image/png",
         body: readFileSync("public/visual-decomposition/kurta_front.png"),
@@ -673,10 +709,17 @@ let browser;
           legacyColour: "Navy",
         },
         canEdit: true,
-        canInspect: false,
-        profiles: [],
-        profile: null,
-        gallery: [
+        canInspect: detailedAttributes,
+        profiles: detailedAttributes ? [{ id: savedProfile.profile_id, scope: "design" }] : [],
+        profile: detailedAttributes ? {
+          ...savedProfile,
+          subject: { ...savedProfile.subject, scope: "design", item_id: pid, variant_id: null },
+        } : null,
+        gallery: detailedAttributes ? [{
+          id: "set_photo", source: "capture", role: "overview", main: true,
+          ...Object.fromEntries(["thumbnail","display","original"].map(view => [view,
+            `/api/products/${pid}/passport/photo/set_photo?profile=${savedProfile.profile_id}&view=${view}`])),
+        }] : [
           {
             id: "legacy:fixture",
             source: "legacy",
@@ -993,7 +1036,11 @@ let browser;
                 : tab === "issues"
                   ? "Embroidery"
                   : "Godown transfer",
-            status: "closed",
+            status: tab === "transfers" ? "arrived" : "closed",
+            worker: tab === "issues" ? "Ramesh" : null,
+            origin: tab === "transfers" ? "Main Godown" : null,
+            destination: tab === "transfers" ? "Showroom" : null,
+            quantities: [{name:"Cotton kurta", quantity:6, unit:"pcs"}],
             at: now,
             href:
               tab === "orders"
@@ -1053,7 +1100,7 @@ let browser;
           supplier,
       );
     }
-    if(p==="/api/workspace/party-account"&&url.searchParams.get("kind")==="customer")return ok({contact:customers.find(row=>row.id===url.searchParams.get("party"))||customer,summary:{balanceDue:0,refundDue:1050,returnCredit:1050,refundRecorded:0,spendableCredit:0,invoices:1},entries:[{key:"customer-return",kind:"return",invoice_id:id(33),source_id:id(33),reference:"SR-104",date:"2026-11-21",amount:1050,balance:null,status:"Recorded"}],next:null});
+    if(p==="/api/workspace/party-account"&&url.searchParams.get("kind")==="customer")return ok({contact:customers.find(row=>row.id===url.searchParams.get("party"))||customer,summary:{balanceDue:0,refundDue:1050,returnCredit:1050,refundRecorded:0,spendableCredit:0,invoices:1},entries:[{key:"customer-return",kind:"return",invoice_id:id(33),source_id:id(33),reference:"SR-104",mode:"Refund due",date:"2026-11-21",amount:1050,balance:null,status:"Recorded"}],next:null});
     if(p==="/api/workspace/party-account"&&url.searchParams.get("party")!==supplier.id)return ok({contact:contacts.find(row=>row.id===url.searchParams.get("party")),summary:{balanceDue:0,purchases:0,payments:0,creditsApplied:0,supplierCredit:0,invoices:0},entries:[],next:null});
     if (p === "/api/workspace/party-account")
       return ok({
@@ -1150,7 +1197,7 @@ let browser;
     }),
   ).toBeVisible();
   await expect(
-    accountDialog.getByRole("link", { name: "Log out", exact: true }),
+    accountDialog.getByRole("button", { name: "Log out", exact: true }),
   ).toBeVisible();
   await accountDialog
     .getByRole("button", { name: "Close", exact: true })
@@ -1158,12 +1205,18 @@ let browser;
   await shot("more-collapsed");
   await page.getByRole("button", { name: "Connections", exact: true }).click();
   await expect(page.getByText("TallyPrime", { exact: true })).toBeVisible();
+  const inlineProvider = page.getByRole("link", { name: "TallyPrime Connected", exact: true });
+  await expect(inlineProvider).toBeVisible();
+  const inlineTitle = await inlineProvider.getByText("TallyPrime", { exact: true }).boundingBox();
+  const inlineStatus = await inlineProvider.getByText("Connected", { exact: true }).boundingBox();
+  assert(inlineTitle && inlineStatus && inlineStatus.x > inlineTitle.x && Math.abs((inlineTitle.y + inlineTitle.height / 2) - (inlineStatus.y + inlineStatus.height / 2)) < 2);
   await shot("more-expanded");
   await page.getByText("TallyPrime", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "TallyPrime" })).toBeVisible();
   await expect(
-    page.getByText("Fixture accounting company", { exact: true }),
+    page.locator('[data-figma-node="2965:33941"] header').getByText("Fixture accounting company", { exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".more-tally-status .more-fact").filter({has:page.getByText("Company",{exact:true})}).first()).toContainText("Fixture accounting company");
   await shot("connection-detail");
   await page.getByRole("link", { name: "Back", exact: true }).click();
   await expect(
@@ -1190,7 +1243,7 @@ let browser;
         await expect(
           page.getByText("No connections configured.", { exact: true }),
         ).toBeVisible();
-      else await expect(page.locator(".more-connection-row")).toHaveCount(3);
+      else await expect(page.getByRole("link", { name: /Connected$/ })).toHaveCount(3);
       await shot(`connections-${n}`);
     }
   }
@@ -1204,8 +1257,18 @@ let browser;
   bridgeFail = false;
   await page.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(page.getByText("TallyPrime", { exact: true })).toBeVisible();
+  if (process.env.MORE_TEST_FAMILY === "home") {
+    assert.deepEqual(errors, []);
+    writeFileSync(out + "/results.json", JSON.stringify({ result: "PASS", testMode: "More home", captures: captures.length, environment: base, unauthenticated }, null, 2));
+    await browser.close();
+    console.log("PASS More home navigation, connected provider status, zero/three/four-provider routing, permissions and connection retry.");
+    return;
+  }
   await goto("/more/settings");
-  await expect(page.locator(".more-settings-rows .tf-row")).toHaveCount(2);
+  const settingsLinks = page.locator('[data-figma-node="2965:38559"] .tf-directory-list a');
+  await expect(settingsLinks).toHaveCount(4);
+  await expect(settingsLinks.nth(0)).toHaveAttribute("href", "/more/settings/business");
+  await expect(settingsLinks.nth(1)).toHaveAttribute("href", "/more/naming-logic");
   await shot("settings");
   await page
     .getByRole("link", {
@@ -1258,7 +1321,7 @@ let browser;
   await expect(
     page.getByRole("button", { name: "Review new version" }),
   ).toBeDisabled();
-  await chooseInline("Separator","Slash (/)");
+  await chooseInline("Separator","Slash ( / )");
   await shot("codes-edit");
   await page.getByRole("button", { name: "Review new version" }).click();
   await shot("codes-review");
@@ -1274,10 +1337,10 @@ let browser;
     .getByRole("textbox", { name: "Enter exact item code or alias" })
     .fill("OLD-CK");
   await expect(
-    page.getByText("Several exact matches. Select the correct item."),
+    page.getByText("2 matches · confirm the exact colour and size"),
   ).toBeVisible();
   await expect(
-    page.locator(".more-disclosure-content .more-record-row"),
+    page.getByRole("button", { name: /kurta.*Retained alias/i }),
   ).toHaveCount(2);
   await shot("code-ambiguous");
   await goto("/more/locations");
@@ -1307,7 +1370,7 @@ let browser;
   await expect(page.locator(".more-record-row")).toHaveCount(1);
   await shot("movements-filtered");
   await goto(`/more/products/${id(10)}/journey`);
-  await expect(page.getByText("6 used → 6 pcs · Embroidered kurta ›",{exact:true})).toBeVisible();
+  await expect(page.getByText("6 input units used",{exact:true})).toBeVisible();
   await expect(page.getByText("6 pcs · Embroidered kurta ›")).toBeVisible();
   await expect(page.getByText("4 available · Main Godown")).toBeVisible();
   await shot("journey");
@@ -1318,10 +1381,12 @@ let browser;
   await expect(page.getByText("PO-501 · Navy finishing")).toBeVisible();
   await shot("production-orders");
   await page.getByRole("tab", { name: "Issues & receipts" }).click();
-  await expect(page.getByText("JI-501 · Embroidery")).toBeVisible();
+  await expect(page.getByText("JI-501 · Ramesh")).toBeVisible();
   await shot("production-issues");
   await page.getByRole("tab", { name: "Transfers" }).click();
-  await expect(page.getByText("GT-501 · Godown transfer")).toBeVisible();
+  const transfer = page.getByRole("link", {name:/GT-501 · Arrived/});
+  await expect(transfer).toContainText("Main Godown → Showroom");
+  await expect(transfer).toContainText("6 pcs");
   await shot("production-transfers");
   await page.getByRole("tab", { name: "Orders", exact: true }).click();
   await page.getByText("PO-501 · Navy finishing").click();
@@ -1349,7 +1414,7 @@ let browser;
   ).toBeVisible();
   await shot("suppliers");
   await page.getByText("Fixture Textiles", { exact: true }).click();
-  await expect(page.getByText("₹600 due", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Supplier account/ }).getByText("₹600 due · 2 Dec 2026", { exact: true })).toBeVisible();
   await shot("supplier-details");
   await page.getByRole("button", { name: "Tax details", exact: false }).click();
   await expect(
@@ -1380,9 +1445,16 @@ let browser;
   await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(editor).toHaveCount(0);
   await page.getByRole("button", { name: "Tax details", exact: false }).click();
-  await expect(
-    page.getByText("GSTIN verification: Not verified"),
-  ).toBeVisible();
+  const verificationRow = page.locator(".more-fact").filter({
+    has: page.getByText("Verification", { exact: true }),
+  });
+  await expect(verificationRow.getByText("Not verified", { exact: true })).toBeVisible();
+  const registration = page.locator("details").filter({
+    has: page.getByText("GSTIN", { exact: true }),
+  });
+  await registration.getByText("On file", { exact: true }).click();
+  await expect(registration.getByText("27ABCDE1234F1Z5", { exact: true })).toBeVisible();
+  await registration.getByText("On file", { exact: true }).click();
   await shot("supplier-registered-unverified");
   await page.getByRole("button",{name:"Back",exact:true}).click();
   await page.getByRole("link", { name: /Supplier account/ }).click();
@@ -1401,13 +1473,13 @@ let browser;
     (row) => row.path === "/api/workspace/contacts",
   ).length;
   await editor.getByRole("button", { name: "Save supplier" }).click();
-  await expect(editor.getByText("Review similar contacts")).toBeVisible();
+  await expect(editor.getByText("A matching supplier was found", {exact:true})).toBeVisible();
   assert.equal(
     writes.filter((row) => row.path === "/api/workspace/contacts").length,
     contactsBefore,
   );
   await shot("supplier-duplicate-review");
-  await editor.getByText("Creating a different contact?",{exact:true}).click();
+  await editor.getByLabel("Review supplier match and other options").click();
   await editor.getByLabel("This is a different contact").click();
   await expect(editor.getByLabel("Business name *",{exact:true})).toBeVisible();
   await chooseGst(editor,"Unregistered");
@@ -1430,7 +1502,7 @@ let browser;
     .click();
   await expect(page.getByText("JI-501 · Issue", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Work receipt · Receipt", { exact: true }),
+    page.getByText("JR/" + id(44).replaceAll("-", "").toUpperCase() + " · Receipt", { exact: true }),
   ).toBeVisible();
   await shot("worker-history");
   await page.getByRole("button", { name: "Back", exact: true }).click();
@@ -1438,6 +1510,9 @@ let browser;
     .getByRole("button", { name: "Charges & payments", exact: false })
     .click();
   await expect(page.getByText("₹700", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", {name:"Approved balance", exact:true})).toBeVisible();
+  await expect(page.getByRole("link", {name:"Record payment", exact:true})).toBeInViewport();
+  await expect(page.getByText("Payments recorded", {exact:true})).toBeVisible();
   await shot("worker-account");
   await goto("/more/staff");
   await expect(
@@ -1453,7 +1528,7 @@ let browser;
     .getByRole("button", { name: "Work history", exact: false })
     .click();
   await expect(
-    page.getByText("Posted by Fixture owner", { exact: true }),
+    page.getByRole("link", { name: /Purchase recorded.*Posted by Fixture owner/ }),
   ).toBeVisible();
   await shot("employee-history");
   await goto("/more/customers");
@@ -1485,11 +1560,12 @@ let browser;
   await shot("item-pricing-tax");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page
-    .getByRole("button", { name: /pieces available|Inventory & availability/ })
+    .getByRole("button", { name: /pcs available|pieces available/ })
     .click();
   await expect(page.getByText("4 pieces available", { exact: true })).toBeVisible();
   await shot("item-stock");
   await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Item options", exact: true }).click();
   await page
     .getByRole("button", { name: "Barcodes & labels", exact: false })
     .click();
@@ -1519,37 +1595,31 @@ let browser;
     page.getByText("PUR-1042 · Fixture Textiles", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("textbox", { name: "Search purchase records" })
+    .getByRole("textbox", { name: "Search supplier, invoice or item code" })
     .fill("PUR-1042");
-  await page.getByRole("textbox",{name:"Search purchase records",exact:true}).blur();
-  const registerRow=page.locator('.more-purchase-records .pe-record').first();
+  await page.getByRole("textbox",{name:"Search supplier, invoice or item code",exact:true}).blur();
+  const registerRow=page.getByRole('link',{name:/PUR-1042 · Fixture Textiles/});
   assert.deepEqual(await registerRow.evaluate(node=>({radius:getComputedStyle(node).borderRadius,top:getComputedStyle(node).borderTopWidth,bottom:getComputedStyle(node).borderBottomWidth})),{radius:'0px',top:'0px',bottom:'1px'},'Purchase records use divider rows');
   await shot("purchase-records");
-  await page
-    .getByRole("button", { name: "Open PUR-1042", exact: true })
-    .click();
-  await page.waitForURL((url) => url.pathname === `/r/${id(32)}`);
-  await expect(
-    page.getByRole("button", { name: "Save draft and leave", exact: true }),
-  ).toBeVisible();
+  await registerRow.click();
+  await page.waitForURL(url => url.pathname === `/more/purchases/${id(32)}`);
+  await expect(page.getByRole("heading", {name:"Purchase details",exact:true})).toBeVisible();
+  await expect(page.getByRole("link", {name:/Open purchase record/})).toHaveAttribute("href", `/r/${id(32)}`);
   await shot("purchase-source");
-  await page
-    .getByRole("button", { name: "Save draft and leave", exact: true })
-    .click();
-  await page.waitForURL((url) => url.pathname === "/more/purchases");
+  await page.getByRole("link", {name:"Back",exact:true}).click();
+  await page.waitForURL(url => url.pathname === "/more/purchases" && url.searchParams.get("q") === "PUR-1042");
   await expect(
-    page.getByRole("textbox", { name: "Search purchase records" }),
+    page.getByRole("textbox", { name: "Search supplier, invoice or item code" }),
   ).toHaveValue("PUR-1042");
   assert.equal(
     writes.filter((row) => row.path === "/api/operational/commit").length,
     0,
   );
   await goto("/sales/history?issued=1");
-  await expect(
-    page.getByText("SI-1042 · Meera Fixture", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Recent invoices",exact:true})).toBeVisible();
   await shot("sales-invoices");
-  await page.getByText("SI-1042 · Meera Fixture", { exact: true }).click();
+  await page.getByText("Earlier source records (1)",{exact:true}).click();
+  await page.getByRole("link",{name:/SI-1042.*Meera Fixture/}).click();
   await page.waitForURL((url) => url.pathname === `/r/${id(33)}`);
   await shot("sales-invoice-source");
   }

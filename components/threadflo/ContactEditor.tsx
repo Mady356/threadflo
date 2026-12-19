@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
@@ -10,8 +10,30 @@ import {
   validateContactGst,
   type ContactGstStatus,
 } from "@/lib/threadflo/contact-gst";
-import { Button, Sheet } from "./ui";
+import {
+  Button,
+  EditableActionField,
+  EditableField,
+  IconButton,
+  Sheet,
+  TaskHeader,
+} from "./ui";
 import { ProductionFlow } from "./production/ProductionFlow";
+function ContactLabel({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <label>
+      {label}
+      {children}
+    </label>
+  );
+}
+
 type Form = {
   id: string;
   operationId: string;
@@ -33,11 +55,13 @@ type Form = {
 export function ContactEditor({
   party,
   kind,
+  knownContacts = [],
   onClose,
   onSaved,
 }: {
   party?: ExternalParty;
   kind: string;
+  knownContacts?: Pick<ExternalParty,"name" | "phone">[];
   onClose: () => void;
   onSaved?: (party: ExternalParty) => void;
 }) {
@@ -55,6 +79,7 @@ export function ContactEditor({
     state: String(party?.metadata?.stateCode || ""),
   }));
   const nameErrorId = useId();
+  const gstHintId = useId();
   const [form, setForm] = useState<Form>({
       id: party?.id || crypto.randomUUID(),
       operationId: crypto.randomUUID(),
@@ -148,6 +173,7 @@ export function ContactEditor({
     };
   }, [cache, entity, party]);
   function patch(value: Partial<Form>) {
+    setError("");
     setForm((old) => ({ ...old, ...value }));
     if (
       (value.name !== undefined && value.name !== form.name) ||
@@ -263,52 +289,74 @@ export function ContactEditor({
         : "";
   const canRetainGstin = Boolean(
     party &&
-      gstBaseline.status === "Registered" &&
-      !validateContactGst("Registered", gstBaseline.gstin, gstBaseline.state),
+    gstBaseline.status === "Registered" &&
+    !validateContactGst("Registered", gstBaseline.gstin, gstBaseline.state),
   );
+  const editSupplier = supplier && Boolean(party);
+  const structuredFields = supplier || worker;
+  const ContactField = structuredFields ? EditableField : ContactLabel;
   const noteInput = party ? (
-    <label>
-      Contact note (optional)
+    <ContactField label="Contact note (optional)">
       <input
         maxLength={2000}
+        placeholder={structuredFields ? "Add a note" : undefined}
         value={form.note}
         onChange={(event) => patch({ note: event.target.value })}
       />
-    </label>
+    </ContactField>
   ) : null;
+  const editorTitle = matching
+    ? supplier ? "Check existing supplier" : "Existing job worker"
+    : `${party ? "Edit" : "New"} ${label}`;
+  const phoneDigits = form.phone.replace(/\D/g, "");
+  const sameSupplier = (row: {name:string;phone?:string | null}) =>
+    phoneDigits.length >= 7 && row.name.trim().toLowerCase() === form.name.trim().toLowerCase() &&
+    row.phone?.replace(/\D/g,"") === phoneDigits;
+  const knownSupplier = supplier && !party && knownContacts.some(sameSupplier);
+  const exactSupplierMatch = supplier && duplicates.some(sameSupplier);
+  const differentContact = (
+    <label>
+      <input
+        type="checkbox"
+        checked={duplicatesReviewed}
+        onChange={event => setDuplicatesReviewed(event.target.checked)}
+      />{" "}
+      This is a different contact
+    </label>
+  );
+  function backFromEditor() {
+    if (matching) setDuplicates([]);
+    else onClose();
+  }
   return (
     <ProductionFlow
       label={`${party ? "Edit" : "New"} ${label}`}
       locked={busy}
       onClose={onClose}
     >
-      <header className="wf-task-header">
-        <button
-          disabled={busy}
-          aria-label="Back from contact editor"
-          onClick={() => {
-            if (matching) setDuplicates([]);
-            else onClose();
-          }}
-        >
-          <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
-        </button>
-        <h1>
-          {matching
-            ? supplier
-              ? "Check existing supplier"
-              : "Existing job worker"
-            : `${party ? "Edit" : "New"} ${label}`}
-        </h1>
-      </header>
-      <div className="wf-master-body wf-master-form">
+      {structuredFields ? (
+        <TaskHeader title={editorTitle} onBack={backFromEditor} backLabel="Back from contact editor" disabled={busy} />
+      ) : (
+        <header className="wf-task-header">
+          <button disabled={busy} aria-label="Back from contact editor" onClick={backFromEditor}>
+            <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
+          </button>
+          <h1>{editorTitle}</h1>
+        </header>
+      )}
+      <div
+        className={`wf-master-body wf-master-form${structuredFields ? " more-contact-editor" : ""}${knownSupplier ? " more-known-supplier" : ""}${editSupplier ? " more-supplier-editor" : supplier ? " more-supplier-editor more-supplier-create" : worker ? " more-worker-editor" : ""}`}
+      >
         <fieldset
           hidden={matching}
           disabled={busy || duplicateBusy || Boolean(pending) || !ready}
         >
           <div className="more-contact-name">
-            <label>
-              {supplier ? "Business name *" : worker ? "Worker name *" : "Name"}
+            <ContactField
+              label={
+                supplier ? "Business name *" : worker ? "Worker name *" : "Name"
+              }
+            >
               <input
                 maxLength={150}
                 value={form.name}
@@ -318,26 +366,37 @@ export function ContactEditor({
                 onBlur={() => setNameTouched(true)}
                 onChange={(event) => patch({ name: event.target.value })}
               />
-            </label>
+            </ContactField>
+            {supplier && !party && form.name && (
+              <IconButton
+                icon="return-close"
+                iconSrc="/approved/icons/advance-clear.svg"
+                surface="inset"
+                label="Clear business name"
+                onClick={() => {
+                  patch({ name: "" });
+                  setNameTouched(true);
+                }}
+              />
+            )}
             {nameIssue ? (
               <p id={nameErrorId} className="more-inline-validation">
                 {nameIssue}
               </p>
             ) : null}
           </div>
-          <label>
-            Phone (optional)
+          <ContactField label={supplier ? "Phone" : "Phone (optional)"}>
             <input
               type="tel"
+              aria-label={supplier && !party ? "Phone (optional)" : undefined}
               maxLength={40}
               value={form.phone}
               onChange={(event) => patch({ phone: event.target.value })}
             />
-          </label>
+          </ContactField>
           {supplier ? (
             <>
-              <label>
-                State
+              <ContactField label="State">
                 <select
                   aria-label="State"
                   value={form.state}
@@ -350,29 +409,49 @@ export function ContactEditor({
                     </option>
                   ))}
                 </select>
-              </label>
+              </ContactField>
               {noteInput}
-              <button
-                className="more-menu-row more-gst-choice"
-                type="button"
-                aria-label="GST status"
-                onClick={() => setGstChoice(true)}
-              >
-                <span>
-                  <strong>GST registration (optional)</strong>
-                  <small>{form.gstStatus}</small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
+              {editSupplier ? (
+                <EditableActionField
+                  label="GST registration"
+                  value={form.gstStatus}
+                  aria-label="GST status"
+                  onClick={() => setGstChoice(true)}
+                />
+              ) : knownSupplier || (nameIssue && !form.name.trim()) ? (
+                <button
+                  className="tf-review-value more-gst-validation-row"
+                  type="button"
+                  aria-label="GST status"
+                  onClick={() => setGstChoice(true)}
+                >
+                  <span>{knownSupplier ? "GST registration" : "GST registration (optional)"}</span>
+                  <span>{form.gstStatus}</span>
+                </button>
+              ) : (
+                <button
+                  className="more-menu-row more-gst-choice"
+                  type="button"
+                  aria-label="GST status"
+                  onClick={() => setGstChoice(true)}
+                >
+                  <span>
+                    <strong>GST registration (optional)</strong>
+                    <small>{form.gstStatus}</small>
+                  </span>
+                  <img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt="" />
+                </button>
+              )}
               {form.gstStatus === "Registered" ? (
-                <>
-                  {canRetainGstin ? (
-                    <small>Current GSTIN: {gstBaseline.gstin}</small>
-                  ) : null}
-                  <label>
-                    {canRetainGstin ? "Replace GSTIN (optional)" : "GSTIN *"}
+                <div className="more-gstin-field">
+                  <ContactField
+                    label={
+                      canRetainGstin ? "Replace GSTIN (optional)" : "GSTIN *"
+                    }
+                  >
                     <input
                       maxLength={15}
+                      aria-describedby={gstHintId}
                       placeholder={
                         canRetainGstin
                           ? "Leave existing GSTIN unchanged"
@@ -393,42 +472,32 @@ export function ContactEditor({
                         });
                       }}
                     />
-                  </label>
-                </>
-              ) : null}
-              {form.gstStatus === "Registered" ? (
-                <small>GSTIN entered · Not verified</small>
+                  </ContactField>
+                  <small id={gstHintId}>
+                    {canRetainGstin ? "Current GSTIN: " + gstBaseline.gstin + " · " : ""}
+                    {form.gstin ? "Not verified" : "Enter the supplier’s registered GSTIN"}
+                  </small>
+                </div>
               ) : null}
             </>
           ) : worker ? (
             <>
-              <label>
-                Type
+              <EditableField label="Type">
                 <select
                   aria-label="Type"
                   value={form.workerType}
-                  onChange={(event) =>
-                    patch({ workerType: event.target.value })
-                  }
+                  onChange={(event) => patch({ workerType: event.target.value })}
                 >
                   <option>Individual</option>
                   <option>Workshop</option>
                 </select>
-              </label>
-              <label>
-                <span>Work types</span>
-                <button
-                  className="more-choice-field"
-                  type="button"
-                  aria-label="Work types"
-                  onClick={() => setWorkChoice([...form.workTypes])}
-                >
-                  {form.workTypes.length
-                    ? form.workTypes.join(", ")
-                    : "Select work types"}
-                  <span aria-hidden="true">⌄</span>
-                </button>
-              </label>
+              </EditableField>
+              <EditableActionField
+                label="Work types"
+                value={form.workTypes.join(", ") || "Select work types"}
+                aria-label="Work types"
+                onClick={() => setWorkChoice([...form.workTypes])}
+              />
             </>
           ) : (
             <label>
@@ -452,14 +521,20 @@ export function ContactEditor({
             aria-label="Possible duplicate contacts"
             className="more-contact-match"
           >
-            <div className="more-match-notice">
-              <strong>
-                A matching {supplier ? "supplier" : "worker"} was found
-              </strong>
-              <small>
-                Review similar contacts before creating another record.
-              </small>
-            </div>
+            {supplier ? (
+              <details className="more-match-notice more-match-options">
+                <summary aria-label="Review supplier match and other options">
+                  <strong>A matching supplier was found</strong>
+                  <small>{exactSupplierMatch ? "This name and phone match an existing supplier." : "Review similar contacts before creating another record."}</small>
+                </summary>
+                {differentContact}
+              </details>
+            ) : (
+              <div className="more-match-notice">
+                <strong>A matching worker was found</strong>
+                <small>Review similar contacts before creating another record.</small>
+              </div>
+            )}
             {duplicates.map((row) => {
               const state =
                   typeof row.metadata?.stateCode === "string"
@@ -515,22 +590,15 @@ export function ContactEditor({
                 </div>
               );
             })}
-            <details className="more-contact-extra">
-              <summary>Creating a different contact?</summary>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={duplicatesReviewed}
-                  onChange={(event) =>
-                    setDuplicatesReviewed(event.target.checked)
-                  }
-                />{" "}
-                This is a different contact
-              </label>
-            </details>
+            {!supplier && (
+              <details className="more-contact-extra">
+                <summary>Creating a different contact?</summary>
+                {differentContact}
+              </details>
+            )}
           </section>
         ) : null}
-        {pending ? (
+        {pending && !busy ? (
           <p role="status">
             Save status not confirmed. Check the original request before
             editing.
@@ -568,8 +636,9 @@ export function ContactEditor({
         )}
       </footer>
       {gstChoice ? (
-        <Sheet title="GST registration" onClose={() => setGstChoice(false)}>
-          <div className="more-contact-choice-sheet">
+        <Sheet title="GST registration" className="supplier-gst-sheet" onClose={() => setGstChoice(false)}
+          headerAction={<button type="button" className="supplier-gst-close" aria-label="Close" onClick={() => setGstChoice(false)}>×</button>}>
+          <div className="more-contact-choice-sheet more-gst-options">
             <p className="more-caption">
               Select the supplier’s known tax status
             </p>
@@ -579,6 +648,7 @@ export function ContactEditor({
                   className="more-menu-row"
                   type="button"
                   key={status}
+                  aria-pressed={form.gstStatus === status}
                   onClick={() => {
                     patch({
                       gstStatus: status,
@@ -590,6 +660,10 @@ export function ContactEditor({
                     setGstChoice(false);
                   }}
                 >
+                  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    {form.gstStatus === status && <circle cx="12" cy="12" r="11" fill="currentColor" />}
+                  </svg>
                   <span>
                     <strong>{status}</strong>
                     <small>
@@ -600,7 +674,6 @@ export function ContactEditor({
                           : "No GSTIN"}
                     </small>
                   </span>
-                  <span aria-hidden="true">›</span>
                 </button>
               ),
             )}
@@ -609,7 +682,7 @@ export function ContactEditor({
       ) : null}
       {workChoice ? (
         <Sheet title="Work types" onClose={() => setWorkChoice(null)}>
-          <div className="more-contact-choice-sheet">
+          <div className="more-contact-choice-sheet more-work-type-sheet">
             <p className="more-caption">Choose all that apply</p>
             {Array.from(
               new Set([

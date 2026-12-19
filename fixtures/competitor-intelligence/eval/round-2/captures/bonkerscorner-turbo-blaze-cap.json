@@ -1,0 +1,77 @@
+{
+  "schema": "threadflo.listing-capture/v1",
+  "url": "https://bonkerscorner.com/products/turbo-blaze-cap",
+  "host": "bonkerscorner.com",
+  "captured_at": "2026-12-12T07:30:53.925Z",
+  "sections_opened": 0,
+  "title": "Turbo Blaze Cap",
+  "jsonld": [],
+  "shopify": {
+    "handle": "turbo-blaze-cap",
+    "title": "Turbo Blaze Cap",
+    "vendor": "BonkersCorner store",
+    "type": null,
+    "tags": [
+      "HotWheels",
+      "Men",
+      "New In",
+      "Non-Returnable",
+      "Women"
+    ],
+    "price": 899,
+    "mrp": 1199,
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          "Free Size"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "68578668413292",
+        "title": "Free Size",
+        "price": 899,
+        "mrp": 1199,
+        "available": true
+      }
+    ],
+    "images": [
+      "cap1.jpg",
+      "cap1c.jpg",
+      "cap1b.jpg",
+      "cap1a.jpg",
+      "cap1d.jpg"
+    ],
+    "created_at": "2026-12-11T17:24:45+05:30",
+    "published_at": "2026-12-11T20:28:30+05:30"
+  },
+  "text": {
+    "price": [
+      "Actual product specifications/GSM may vary +/-5% Returns or exchange will not be provided on CAPS MRP: Rs.1199/- incl. of all taxes."
+    ],
+    "delivery": [],
+    "returns": [
+      "Actual product specifications/GSM may vary +/-5% Returns or exchange will not be provided on CAPS MRP: Rs.1199/- incl. of all taxes."
+    ],
+    "sizing": [
+      "Its classic black colour keeps things effortlessly cool, making it an easy match for oversized tees, graphic shirts, hoodies, and your favourite casual fits.",
+      "Buckle up, show up, and bring the heat!"
+    ],
+    "material": [
+      "PRODUCT DETAILS Composition: 100% Cotton GSM: 280 Color: Black Country of production: India Wash care: Hand wash Only non-chlorine.",
+      "Actual product specifications/GSM may vary +/-5% Returns or exchange will not be provided on CAPS MRP: Rs.1199/- incl. of all taxes.",
+      "Crafted from 100% cotton, it offers a naturally soft and breathable feel that keeps comfort in the driver's seat.",
+      "The 280 GSM fabric adds a sturdy, substantial feel, giving this cap a solid presence in your accessory rotation."
+    ],
+    "stock": [],
+    "rating": []
+  },
+  "collapsed_text": {},
+  "image_colours": [
+    "black"
+  ],
+  "description": "PRODUCT DETAILS Composition: 100% Cotton GSM: 280 Color: Black Country of production: India Wash care: Hand wash Only non-chlorine. Tumble dry low. Estimated order processing time: 48hours. Please Note: Color may slightly vary depending on your screen brightness. Actual product specifications/GSM may vary +/-5% Returns or exchange will not be provided on CAPS MRP: Rs.1199/- incl. of all taxes. Full throttle fashion, zero plans of slowing down! The Turbo Blaze Cap brings racing-inspired attitude straight to your everyday streetwear game. Its classic black colour keeps things effortlessly cool, making it an easy match for oversized tees, graphic shirts, hoodies, and your favourite casual fits. Crafted from 100% cotton, it offers a naturally soft and breathable feel that keeps comfort in the driver's seat. The 280 GSM fabric adds a sturdy, substantial feel, giving this cap a solid presence in your accessory rotation. Whether you're heading out with friends, hitting the streets, or simply adding a finishing touch to your outfit, this one's ready to roll. No speed limits on style, no boring accessories allowed. Buckle up, show up, and bring the heat!",
+  "rendering": "static_html"
+}

@@ -7,6 +7,7 @@ import type {
   AccountingOrganization,
   AccountingPurchasePayload,
   AccountingPurchaseReturnPayload,
+  AccountingRemoteEntityType,
   AccountingSalesInvoicePayload,
   AccountingSalesReturnPayload,
   AccountingSupplierPayload,
@@ -54,6 +55,27 @@ export type ZohoLinkStore = {
  * Requires an existing connection row with organization selected.
  */
 export class ZohoBooksConnector implements AccountingConnector {
+  private unconfirmedPost(expectedId: string): SyncResult {
+    return {
+      ok: false, status: "requires_review", requiresReview: true, uncertain: true,
+      message: `Zoho did not return ${expectedId}. Reconcile the remote document before retrying.`,
+    };
+  }
+  private async recordCreatedFinancialDocument(
+    link: Parameters<ZohoLinkStore["upsertLink"]>[0] & { remoteType: AccountingRemoteEntityType },
+  ): Promise<SyncResult> {
+    const identity = { remoteEntityId: link.remoteId, remoteEntityType: link.remoteType };
+    try {
+      await this.store.upsertLink(link);
+    } catch {
+      return {
+        ...identity, ok: false, status: "requires_review", requiresReview: true,
+        message: "Zoho confirmed the document. Reconcile the local link before retrying.",
+      };
+    }
+    return { ...identity, ok: true, status: "synced" };
+  }
+
   readonly provider = "zoho_books";
   private client = new ZohoBooksClient({
     onLog: (entry) => {
@@ -438,15 +460,14 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.invoice?.invoice_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return invoice_id" };
-    await this.store.upsertLink({
+    if (!remoteId) return this.unconfirmedPost("invoice_id");
+    return this.recordCreatedFinancialDocument({
       localType: "sales_invoice",
       localId: invoice.id,
       remoteType: "invoice",
       remoteId,
       remoteReference: `SATVASEEKR-SALE-${invoice.id}`,
     });
-    return { ok: true, status: "synced", remoteEntityId: remoteId, remoteEntityType: "invoice" };
   }
 
   async syncPurchaseEntry(purchase: AccountingPurchasePayload): Promise<SyncResult> {
@@ -505,15 +526,14 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.bill?.bill_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return bill_id" };
-    await this.store.upsertLink({
+    if (!remoteId) return this.unconfirmedPost("bill_id");
+    return this.recordCreatedFinancialDocument({
       localType: "purchase_entry",
       localId: purchase.id,
       remoteType: "bill",
       remoteId,
       remoteReference: `SATVASEEKR-PUR-${purchase.id}`,
     });
-    return { ok: true, status: "synced", remoteEntityId: remoteId, remoteEntityType: "bill" };
   }
 
   async syncSalesReturn(ret: AccountingSalesReturnPayload): Promise<SyncResult> {
@@ -555,15 +575,14 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.creditnote?.creditnote_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return creditnote_id" };
-    await this.store.upsertLink({
+    if (!remoteId) return this.unconfirmedPost("creditnote_id");
+    return this.recordCreatedFinancialDocument({
       localType: "sales_return",
       localId: ret.id,
       remoteType: "credit_note",
       remoteId,
       remoteReference: `SATVASEEKR-SR-${ret.id}`,
     });
-    return { ok: true, status: "synced", remoteEntityId: remoteId, remoteEntityType: "credit_note" };
   }
 
   async syncPurchaseReturn(ret: AccountingPurchaseReturnPayload): Promise<SyncResult> {
@@ -605,14 +624,15 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.purchasereturn?.purchasereturn_id || created.purchase_return?.purchase_return_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return purchase return id" };
-    await this.store.upsertLink({
+    if (!remoteId) return this.unconfirmedPost("purchase return id");
+    const recorded = await this.recordCreatedFinancialDocument({
       localType: "purchase_return",
       localId: ret.id,
       remoteType: "purchase_return",
       remoteId,
       remoteReference: `SATVASEEKR-PR-${ret.id}`,
     });
+    if (!recorded.ok) return recorded;
     // Vendor credit is intentionally NOT created unless createVendorCredit is true (separate path later).
     if (ret.createVendorCredit) {
       return {
@@ -624,7 +644,7 @@ export class ZohoBooksConnector implements AccountingConnector {
         requiresReview: true,
       };
     }
-    return { ok: true, status: "synced", remoteEntityId: remoteId, remoteEntityType: "purchase_return" };
+    return recorded;
   }
 
   async disconnect(): Promise<void> {

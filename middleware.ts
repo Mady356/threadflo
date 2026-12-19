@@ -1,10 +1,15 @@
+import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 import { NextRequest, NextResponse } from "next/server";
-import { appEntryBlock, isPublicAuthPath } from "@/lib/auth/onboarding";
+import { admittedStaffPhone, appEntryBlock, FOUNDER_INVITE_PATH, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 import { appUrl, isMarketingHost } from "@/lib/marketing";
+import { inspectionPath, isHostedInspection } from "@/lib/research/inspection-access";
 import { bridgeUrl, isBridgeHost, isBridgePassthroughPath } from "@/lib/bridge/host";
+
+import { hostedHqConfig, isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
+import { hostedHqChatGptReader, hqChatGptConsentPath, hqChatGptMcpPath, hqChatGptMetadataPath } from "@/lib/observability/hosted-hq-chatgpt-config";
 
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
@@ -12,6 +17,8 @@ const PUBLIC_ASSETS = new Set([
   "/offline.html",
   "/manifest.json",
   "/sw.js",
+  "/pwa/manifest.webmanifest",
+  "/pwa/release",
   "/icon.svg",
 ]);
 
@@ -55,8 +62,43 @@ function isDevelopmentFallback(request: NextRequest) {
     && request.cookies.get(DEV_AUTH_COOKIE)?.value === "1";
 }
 
-export async function middleware(request: NextRequest) {
+async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (process.env.THREADFLO_HQ_CHATGPT_READER === "1") {
+    const reader = hostedHqChatGptReader();
+    const route = pathname === hqChatGptMetadataPath && request.method === "GET" ||
+      pathname === hqChatGptMcpPath && request.method === "POST";
+    return reader && route && request.headers.get("host") === new URL(reader.origin).host
+      ? NextResponse.next()
+      : new NextResponse("Not found", { status: 404 });
+  }
+  if (isHostedHqDeployment()) {
+    const config = hostedHqConfig();
+    const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
+      "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
+      "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
+      "/api/auth/me", "/api/auth/signout"];
+    const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
+    if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
+    if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
+    if (pathname === FOUNDER_INVITE_PATH && !config.pilot) return NextResponse.next();
+    if (pathname === hqChatGptConsentPath && !config.pilot) return NextResponse.next();
+    // Each approved HQ route verifies its own session or scoped tool credential.
+    if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
+    // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.
+    const livingMapReads = pathname === "/api/internal/living-map/atlas" || /^\/api\/internal\/living-map\/nodes\/[^/]+$/.test(pathname);
+    if (!staffRoutes.includes(pathname) && !livingMapReads && !signin.includes(pathname) &&
+        !isPublicAsset(pathname) && !PUBLIC_ASSETS.has(pathname)) return new NextResponse("Not found", { status: 404 });
+  }
+  if (pathname === inspectionPath) {
+    const hosted = isHostedInspection(request.headers.get("host"));
+    const local = process.env.NODE_ENV === "development" && process.env.RESEARCH_EXPLORER_ENABLED === "1" && !process.env.VERCEL_ENV;
+    if (!hosted && !local) return new NextResponse("Not found", { status: 404 });
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-threadflo-surface", "research-inspection");
+    // The route rechecks the generated deployment host or the existing research identity.
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
   // A development-only, browser-local design harness. It never mounts auth,
   // operational stores or native adapters, and cannot open API routes.
   if (process.env.NODE_ENV === 'development' && process.env.THREADFLO_DESIGN_REVIEW === '1'
@@ -64,6 +106,12 @@ export async function middleware(request: NextRequest) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-threadflo-surface', 'design-review');
     return NextResponse.next({request:{headers:requestHeaders}});
+  }
+  // Privacy, terms and data deletion must be readable without signing in (Meta and other providers link to them).
+  if (["/legal/privacy", "/legal/terms", "/legal/data-deletion"].includes(pathname)) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-threadflo-surface", "marketing");
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
   const marketingHost = isMarketingHost(request.headers.get("host"));
   const marketingPreview = pathname === "/marketing-preview";
@@ -82,10 +130,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
   // This exact cloud worker endpoint checks its scheduler bearer secret itself.
-  if (pathname === "/api/bridge/cloud/worker") return NextResponse.next();
+  if (pathname === "/api/bridge/cloud/worker" || pathname === "/api/bridge/research/tally") return NextResponse.next();
   // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
+  // This loopback-only route authenticates connector credentials in its handler.
+  if (pathname === "/api/internal/living-map/sessions" && process.env.SATVASEEKR_APP_ENV === "development" &&
+      !process.env.VERCEL && request.headers.has("authorization") &&
+      request.headers.get("host") === process.env.THREADFLO_ENGINEERING_ORIGIN?.replace(/^http:\/\//, "")) return NextResponse.next();
   const bridgeHost = isBridgeHost(request.headers.get("host"));
   // Native APIs stay available; the hosted desktop is explicitly internal-only.
   if (bridgeHost && !pathname.startsWith("/api/bridge/agent/") && process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED !== "true") {
@@ -110,6 +162,8 @@ export async function middleware(request: NextRequest) {
     const { response, user, unreachable } = await updateSupabaseSession(request);
     const block = user ? appEntryBlock({
       emailConfirmedAt: user.email_confirmed_at ?? null,
+      verifiedStaffPhone: "phone_confirmed_at" in user &&
+        Boolean(user.phone_confirmed_at && admittedStaffPhone(user.phone, user.app_metadata)),
       createdAt: user.created_at ?? null,
       metadata: (user.user_metadata ?? null) as Record<string, unknown> | null,
     }) : null;
@@ -141,7 +195,7 @@ export async function middleware(request: NextRequest) {
     }
 
     if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+      return NextResponse.json({ error: SIGN_IN_EXPIRED }, { status: 401 });
     }
     return loginRedirect(request);
   }
@@ -162,9 +216,19 @@ export async function middleware(request: NextRequest) {
   if (bridgePage || (bridgeHost && pathname.startsWith("/api/bridge/"))) return pass();
 
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    return NextResponse.json({ error: SIGN_IN_EXPIRED }, { status: 401 });
   }
   return loginRedirect(request);
+}
+
+export async function middleware(request: NextRequest) {
+  const response = await handleRequest(request);
+  const { pathname } = request.nextUrl;
+  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname)
+    && !isMarketingHost(request.headers.get("host"))) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+  return response;
 }
 
 export const config = {

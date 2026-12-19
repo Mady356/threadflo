@@ -1,3 +1,4 @@
+import { extractionPreview } from "@/lib/passport/extraction-preview";
 import {AuthError} from './auth';
 import {captureDB,captureCheck} from './smart-capture';
 import {passportAccess,passportProfile,sharedPassport} from './shared-passport';
@@ -14,7 +15,7 @@ import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 import {UUID} from './sales-workspace';
 
 export function assertAnalysisAdmin(actor:Pick<OperationalActor,'role'>){if(!['owner','admin'].includes(actor.role))throw new AuthError('Administrator access required.',403);}
-export async function productAnalysisTrace(actor:OperationalActor,input:{product:string;profile?:string;asset?:string;run?:string;saved?:boolean}){
+export async function productAnalysisTrace(actor:OperationalActor,input:{product:string;profile?:string;asset?:string;run?:string;saved?:boolean;preview?:boolean;optionalPreview?:boolean}){
  assertAnalysisAdmin(actor);
  const db=captureDB();let id=input.product;
  if(!UUID.test(id)){
@@ -45,8 +46,17 @@ export async function productAnalysisTrace(actor:OperationalActor,input:{product
  let legacy:unknown[]=[];try{legacy=await legacyProductMedia(actor,id);}catch{legacy=[{status:'legacy media lookup unavailable'}];}
  const views=Object.fromEntries(Object.entries(job?.output?.views||{}).filter(([asset])=>ids.includes(asset)&&run?.asset_ids.includes(asset))) as Record<string,Decomposition>;
  const selectedAsset=input.asset||(mainPhoto(profile)?.asset_id&&views[mainPhoto(profile)!.asset_id]?mainPhoto(profile)!.asset_id:Object.keys(views)[0]);
- if(input.saved){
-  if(!selectedAsset||!views[selectedAsset]||!run?.asset_ids.includes(selectedAsset))throw new AuthError('No stored decomposition for this exact source. No inference was started.',404);
+ if(input.saved||input.preview){
+  if (input.preview && selectedAsset && !currentViews(profile).some(asset => asset.asset_id === selectedAsset))
+   throw new AuthError('Photo is no longer active.',404);
+  if (!selectedAsset || !views[selectedAsset] || !run?.asset_ids.includes(selectedAsset)) {
+   if (input.preview && input.optionalPreview && selectedAsset && input.asset === selectedAsset)
+    return {productId:id,profileId:row.id,assetId:selectedAsset,preview:null};
+   throw new AuthError('No stored decomposition for this exact source. No inference was started.',404);
+  }
+  if(input.preview){
+   return {productId:id,profileId:row.id,assetId:selectedAsset,runId:run.id,preview:extractionPreview(views[selectedAsset]),imageUrl:`/api/products/${id}/passport/photo/${selectedAsset}?profile=${row.id}&view=oriented_source`};
+  }
   const result=diagnosticSafe(views[selectedAsset]);
   if(JSON.stringify(result).length>15*1024*1024)throw new AuthError('Stored result is too large for browser inspection.',413);
   return {productId:id,profileId:row.id,runId:run.id,assetId:selectedAsset,status:job?.status,result,mappings:job?.output?.mappings?.[selectedAsset]||null,reviewedValues:traceAnalysis(profile,views,job?.id||'').projection.filter(v=>v.status==='reviewed'),imageUrl:`/api/products/${id}/passport/photo/${selectedAsset}?profile=${row.id}&view=oriented_source`,inferenceTriggered:false};

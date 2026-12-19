@@ -70,3 +70,29 @@
   height: auto;
   margin-top: 12px;
 }
+
+.purchase-labels-content.is-selection {
+  padding: 14px 20px 12px;
+  gap: 12px;
+  border-radius: 0;
+}
+.purchase-labels-content.is-selection > h2 { margin: 0; font: 600 17px/23px var(--tf-font); }
+.purchase-labels-content.is-selection > p { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.purchase-labels-content.is-selection small { color: var(--tf-muted); font: 400 11px/16px var(--tf-font); }
+.purchase-label-articles { border-top: 1px solid var(--tf-border); }
+.purchase-label-article, .purchase-label-printer { border-bottom: 1px solid var(--tf-border); }
+.purchase-label-article summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 0; min-height: 44px; cursor: pointer; list-style: none;
+  font: 500 17px/23px var(--tf-font); color: var(--tf-muted);
+}
+.purchase-label-article summary::-webkit-details-marker { display: none; }
+.purchase-label-article summary > span:first-child { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.purchase-label-article summary strong { color: var(--tf-ink); font: 600 14px/19px var(--tf-font); }
+.purchase-label-article .tf-editable-field { margin: 4px 0 8px; }
+.purchase-label-printer { display: grid; gap: 4px; padding-bottom: 4px; }
+.tf-app .purchase-label-printer select {
+  width: 100%; min-height: 36px; padding: 0 24px 0 0; border: 0; border-radius: 0;
+  color: var(--tf-ink); background: transparent url('/approved/icons/filter-chevron.svg') no-repeat right center / 18px;
+  font: 400 14px/20px var(--tf-font); appearance: none;
+}

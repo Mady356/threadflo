@@ -1,0 +1,56 @@
+Applied migration 032 in the same isolated local fixture
+Applied migration 031 to a new local test database; minimal prerequisite fixture, no hosted schema touched
+PASS healthy independent process, heartbeat beyond lease, read-only observations
+PASS independent simultaneous claims, one owner
+PASS expiry, single recovery, stale renewal/partial/final/error fenced, lost-response reconciliation
+[garment-worker] {
+  job: '389b8b85-465e-4ffa-9873-1a1af12e8e39',
+  attempt: 1,
+  error: 'deadline_or_ownership'
+}
+PASS hung deadline stops heartbeat and marks correct error
+PASS killed process recovery and partial output survives stage failure
+PASS two different jobs progress
+PASS browser RPC denied
+PASS cancellation is tenant-scoped and fences late writes
+PASS tenant capacity rejects excess claims without consuming retries
+PASS independent invoice workers, heartbeat, read-only observation, persisted result after request process is absent
+[garment-worker] {
+  job: '95608122-8c23-46f6-a604-8d9246a32ae6',
+  attempt: 1,
+  error: 'worker_failed'
+}
+PASS extraction checkpoint reused after mapping failure, no duplicate provider call or lines
+[garment-worker] {
+  job: '1140187f-ecfa-489a-98e0-807ecf974c9a',
+  attempt: 1,
+  error: 'worker_failed'
+}
+PASS missing configuration: missing_provider_configuration; no review injected, source asset retained, 0 intercepted requests
+[garment-worker] {
+  job: 'fb67080e-882e-499a-92b5-d4f2e8f1dee2',
+  attempt: 1,
+  error: 'worker_failed'
+}
+PASS rejected credential: missing_provider_configuration; no review injected, source asset retained, 1 intercepted requests
+[garment-worker] {
+  job: 'e692f32e-c3e2-48b3-b642-0246b5699abc',
+  attempt: 1,
+  error: 'worker_failed'
+}
+PASS outage: provider_failure; no review injected, source asset retained, 1 intercepted requests
+[garment-worker] {
+  job: '04a83f0b-7e51-4b6c-a7a0-c078ebd53863',
+  attempt: 1,
+  error: 'worker_failed'
+}
+PASS timeout: provider_timeout; no review injected, source asset retained, 1 intercepted requests
+[garment-worker] {
+  job: '4ee4a5b7-f7a8-4684-990e-7243f5ba7d6f',
+  attempt: 1,
+  error: 'worker_failed'
+}
+PASS bad extraction shape: validation_failed; no review injected, source asset retained, 1 intercepted requests
+PASS retake/selection revision and transform changes reject late publication
+PASS invoice lane is not blocked by two garment jobs; legacy request executor cannot claim
+PASS targeted re-read conflict protection and cross-tenant/browser job denial

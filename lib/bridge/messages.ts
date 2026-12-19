@@ -24,6 +24,8 @@ export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): F
       return { title: "Your company isn't open in TallyPrime.", body: "TallyPrime is running, but a different company is open. Open the right company and try again.", action: "Try again" };
     case "tally_company_mismatch":
       return { title: "Tally company identity could not be verified.", body: "Open the selected company and check its saved GUID. Do not resend vouchers or select a different company to bypass this check.", action: "Review connection" };
+    case "tally_target_pending":
+      return { title: "Waiting for Bridge to verify TallyPrime.", body: `Keep the selected company open on ${device} while Bridge checks its identity.`, action: "Check Bridge" };
     case "tally_company_unpinned":
       return { title: "Select a Tally company first.", body: "Discover and select the intended company in ERP Connection so Bridge can verify its GUID before exchanging records.", action: "Review connection" };
     case "tally_missing_ledger":

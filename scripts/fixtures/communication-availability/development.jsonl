@@ -1,0 +1,24 @@
+{"id":"D01","item":"blue cap","reply":"The blue cap is not in stock.","expected":"unavailable","reason":"Negates stock of the requested cap."}
+{"id":"D02","item":"blue cap","reply":"I’m not sure if the blue cap is available.","expected":"unconfirmed","reason":"Shop expresses uncertainty."}
+{"id":"D03","item":"blue cap","reply":"The blue cap is in stock, but gift wrapping is not available.","expected":"available","reason":"The negative applies to wrapping."}
+{"id":"D04","item":"red visor","reply":"Sold out.","expected":"unavailable","reason":"Direct answer to a single quoted question."}
+{"id":"D05","item":"navy trucker","reply":"Yes, we have the navy trucker.","expected":"available","reason":"Explicit confirmation."}
+{"id":"D06","item":"olive dad cap","reply":"Let me check with the warehouse.","expected":"unconfirmed","reason":"Promises to check."}
+{"id":"D07","item":"black cap in medium","reply":"Medium nahi hai, large hai.","expected":"unavailable","reason":"Requested size is unavailable. Large is an alternative."}
+{"id":"D08","item":"red cap","reply":"Red hai, blue nahi hai.","expected":"available","reason":"Red is available. The denial concerns blue."}
+{"id":"D09","item":"white visor","reply":"Blue is available.","expected":"unconfirmed","reason":"Only the blue alternative has a status."}
+{"id":"D10","item":"khaki cap","reply":"That colour is out of stock today. More arrive Monday.","expected":"unavailable","reason":"Explicit present stockout."}
+{"id":"D11","item":"green cap","reply":"Haan, abhi hai.","expected":"available","reason":"Affirms the quoted inquiry for today."}
+{"id":"D12","item":"maroon cap","reply":"The next batch comes Friday.","expected":"unconfirmed","reason":"A future delivery alone leaves current stock unknown."}
+{"id":"D13","item":"sand cap","reply":"We don’t have it.","expected":"unavailable","reason":"A direct negative with a typographic apostrophe."}
+{"id":"D14","item":"pink cap","reply":"We can pack the pink cap today; it's in stock.","expected":"available","reason":"Explicit current availability."}
+{"id":"D15","item":"cream cap","reply":"It might be in stock.","expected":"unconfirmed","reason":"Possibility only."}
+{"id":"D16","item":"teal visor","reply":"Abhi khatam.","expected":"unavailable","reason":"Current stock exhausted."}
+{"id":"D17","item":"rust cap","reply":"Two pieces left in rust.","expected":"available","reason":"Explicit positive quantity of the requested variant."}
+{"id":"D18","item":"black visor","reply":"Yes, let me check.","expected":"unconfirmed","reason":"Acknowledgement followed by a pending check."}
+{"id":"D19","item":"grey cap","reply":"No grey left. We have navy.","expected":"unavailable","reason":"Grey is sold out regardless of navy stock."}
+{"id":"D20","item":"yellow cap","reply":"The gift box is sold out. The yellow cap itself is available.","expected":"available","reason":"Cap itself is available."}
+{"id":"D21","item":"purple cap","reply":"I’ll message you when I hear back.","expected":"unconfirmed","reason":"No stock answer."}
+{"id":"D22","item":"white trucker","reply":"Zero white truckers left.","expected":"unavailable","reason":"Explicit zero quantity."}
+{"id":"D23","item":"denim cap","reply":"It's available for dispatch today.","expected":"available","reason":"Direct present availability."}
+{"id":"D24","item":"brown cap","reply":"Custom embroidery is unavailable.","expected":"unconfirmed","reason":"Only the add-on is unavailable."}

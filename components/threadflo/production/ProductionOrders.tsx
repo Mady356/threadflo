@@ -4,15 +4,15 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, Sheet } from "../ui";
-import { PrimaryActionBar, HomeHeader } from "../foundation";
+import { Button, Sheet, RecordIdentity, DirectoryRecord } from "../ui";
+import { PrimaryActionBar } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
 import { ProductionOrderAmendments } from "./ProductionOrderAmendments";
 import {
   ProductionPlanMedia,
   hasPendingPlanMedia,
 } from "./ProductionPlanMedia";
-import { ProductionAddAction, ProductionSearchScan } from "./ProductionActions";
+import { ProductionSearchScan } from "./ProductionActions";
 import {
   emptyOrder,
   type ProductionOrder,
@@ -124,6 +124,32 @@ const item = (): ProductionOrderItem => ({
   instructions: { text: "", version: 1, attachmentIds: [] },
 });
 
+function batchDisplay(items: ProductionOrderItem[], choices: Selection[]) {
+  if (items.length < 2) return null;
+  const variants = items.map((item, index) => {
+    const source = choices[index]?.line || item.instructions.sourceSnapshot;
+    return {
+      identity: item.productId || source?.code || "",
+      colour: String(source?.colour || ""),
+      size: String(source?.size || ""),
+      name: item.description,
+      unit: item.unit,
+    };
+  });
+  const first = variants[0];
+  if (!first.identity || variants.some(row =>
+    row.identity !== first.identity || row.colour !== first.colour || row.size !== first.size ||
+    row.name !== first.name || row.unit !== first.unit
+  )) return null;
+  const instructions = [...new Set(items.map(row => row.instructions.text))];
+  return {
+    ...first,
+    variant: [first.colour, first.size].filter(Boolean).join(" "),
+    quantity: items.reduce((n, row) => n + row.quantity, 0),
+    instructions: instructions.length === 1 ? instructions[0] || "No additional instructions" : "Review each source’s instructions",
+  };
+}
+
 /** P23–32/P58/P61–63: plans, not stock. The normal workspace contains only
  * real unfinished plans. Unplanned Sales demand is a contextual source picker,
  * not another list of purported Production work. */
@@ -185,6 +211,8 @@ export function ProductionOrders({
       text: string;
     } | null>(null),
     [sourceSheet, setSourceSheet] = useState(false),
+    [planSummary, setPlanSummary] = useState(false),
+    [previewLine, setPreviewLine] = useState<{ source: Demand; line: DemandLine } | null>(null),
     [scan, setScan] = useState<"plans" | "sources" | null>(null),
     [quarantined, setQuarantined] = useState(false);
   const cache = `threadflo:production-order:v1:${user}:${entity}`,
@@ -525,6 +553,7 @@ export function ProductionOrders({
     setView("home");
     setDraft(null);
     setInstructions(null);
+    setPlanSummary(false);
     setNotice("");
     setError("");
     setRefresh((value) => value + 1);
@@ -741,6 +770,7 @@ export function ProductionOrders({
       draft?.sourceAllocations?.length,
     ),
     readOnlyEdit = linked || Boolean(context?.issues || history.length),
+    savedSources = [...new Set([draft?.sourceReference, ...(draft?.sourceAllocations?.map(row => row.reference) || [])].filter((ref): ref is string => Boolean(ref)))],
     selectedOrders = new Set(choices.map((row) => row.source.id)).size,
     visibleOrders = linkedSource
       ? orders.filter((order) =>
@@ -755,6 +785,12 @@ export function ProductionOrders({
             .includes(query.toLowerCase()),
         )
       : orders;
+  const grouped = draft && (selectedOrders > 1 || savedSources.length > 1) ? batchDisplay(draft.items, choices) : null;
+  function updateSourceQuantity(index: number, value: string) {
+    const row = choices[index];
+    setSelected(current => ({...current, [key(row.source, row.line)]: {...row, quantity:value}}));
+    change(plan => { plan.items[index].quantity = Number(value); });
+  }
   return (
     <>
       {salesDemandActive ? (
@@ -765,6 +801,7 @@ export function ProductionOrders({
           open={salesDemandOpen}
           initialOrder={sourceWanted}
           fulfilmentEntry={params.get("sourceContext") === "fulfilment"}
+          orderEntry={params.get("sourceContext") === "order"}
           canWrite={canWrite && !request && !quarantined}
           onOpen={resumeSalesDemand}
           onClose={() => setSalesDemandOpen(false)}
@@ -804,9 +841,9 @@ export function ProductionOrders({
           onScan={() => setScan("plans")}
           disabled={busy}
         />
-        <p className="production-orders-section-title">
+        <h2 className="production-orders-section-title">
           {records ? "Completed Production Orders" : "Active Production Orders"}
-        </p>
+        </h2>
         {notice ? (
           <p role="status" className="production-caption">
             {notice}
@@ -825,34 +862,23 @@ export function ProductionOrders({
           <button
             type="button"
             key={order.id}
-            className="production-order-list-card"
+            className="tf-directory-row production-order-list-card"
             disabled={busy || Boolean(request)}
             onClick={() => void open(order.id)}
           >
-            <span>
-              <strong>
-                {order.name || order.items[0]?.description || order.reference}
-              </strong>
-              <small>{order.reference} ›</small>
-            </span>
-            <small>
-              {order.sourceReference ||
-                order.sourceAllocations
-                  ?.map((source) => source.reference)
-                  .filter((value, index, all) => all.indexOf(value) === index)
-                  .join(" · ") ||
-                "For stock"}{" "}
-              · {order.workType} ·{" "}
-              {progress[order.id]?.state === "needs_review"
-                ? "Attribution needs review"
-                : progress[order.id]?.state === "in_progress"
-                  ? "In progress"
-                  : progress[order.id]?.state === "completed"
-                    ? "Completed"
-                    : progress[order.id]?.state === "planned"
-                      ? "Planned"
-                      : planWorkLabel(order)}
-            </small>
+            <RecordIdentity
+              name={order.name || order.items[0]?.description || order.reference}
+              detail={[order.reference, order.sourceReference ||
+                [...new Set(order.sourceAllocations?.map(source => source.reference).filter(Boolean))].join(" · ") || "For stock",
+                order.workType].filter(Boolean).join(" · ")}
+            />
+            <span className="production-order-progress">{
+              progress[order.id]?.state === "needs_review" ? "Attribution needs review" :
+              progress[order.id]?.state === "in_progress" ? "In progress" :
+              progress[order.id]?.state === "completed" ? "Completed" :
+              progress[order.id]?.state === "planned" ? "Planned" : planWorkLabel(order)
+            }</span>
+            <Image src="/approved/icons/people-chevron.svg" width={16} height={16} alt="" />
           </button>
         ))}
         {!loading && !error && !visibleOrders.length ? (
@@ -895,7 +921,13 @@ export function ProductionOrders({
           key={`${user}:${entity}:${draft.id}`}
           entity={entity}
           orderId={draft.id}
+          salesSummary={params.get("salesSummary") || undefined}
           user={user}
+          onIssue={order => {
+            onIssue(order);
+            setDraft(null);
+            setView("home");
+          }}
           canWrite={canWrite}
           onBack={() => {
             const destination = productionDetailReturnPath(
@@ -915,46 +947,23 @@ export function ProductionOrders({
               ? "New Production Order"
               : view === "select"
                 ? "Select Sales Orders"
-                : view === "created"
-                  ? "Production Order created"
-                  : view === "form" && selectedOrders > 1
-                    ? "Batch Production Order"
-                    : "Production Order"
+                : "Production Order"
           }
           node={
             view === "choose"
-              ? "2435:5079"
+              ? "2940:24003"
               : view === "select"
-                ? choices.length
-                  ? "2435:5173"
-                  : "2435:5150"
+                ? choices.length > 1 ? "2940:24042" : choices.length ? "2941:26655" : "2941:26607"
                 : view === "form"
                   ? choices.length
-                    ? "2435:5196"
-                    : "2435:5289"
+                    ? selectedOrders === 1 ? "2941:25054" : "2941:23944"
+                    : "2941:24989"
                   : view === "created"
-                    ? "2435:5233"
+                    ? linked ? (new Set(draft?.sourceAllocations?.map(row => row.orderId)).size > 1 ? "2941:25125" : "2941:25994") : "2941:25943"
                     : "2435:5257"
           }
-          className="production-plan-task"
-          header={
-            view === "select" ? (
-              <HomeHeader
-                title="Select Sales Orders"
-                action={
-                  <Button
-                    className="production-selection-cancel"
-                    disabled={busy || Boolean(request)}
-                    onClick={() => {
-                      cancelSelection();
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                }
-              />
-            ) : undefined
-          }
+          context={view === "select" ? "Production order" : view === "created" ? draft?.reference : view === "form" && selectedOrders === 1 ? "From " + choices[0].source.reference : view === "form" && selectedOrders > 1 ? "From " + selectedOrders + " Sales Orders" : view === "form" && !linked && !choices.length ? "For stock" : undefined}
+          className={`production-plan-task${view === "choose" || view === "select" ? " production-source-task checkout-native-task" : view === "created" || view === "form" ? " production-plan-document" : ""}`}
           locked={busy || Boolean(request)}
           onBack={() => {
             if (view === "select") cancelSelection();
@@ -964,13 +973,12 @@ export function ProductionOrders({
           }}
           footer={
             view === "choose" ? undefined : view === "select" ? (
-              <Button
-                variant="primary"
-                disabled={!choices.length || !compatible || blocked}
-                onClick={() => formFromSources()}
-              >
-                Continue with {choices.length} lines
-              </Button>
+              <>
+                <Button variant="primary" disabled={!choices.length || !compatible || blocked} onClick={() => formFromSources()}>
+                  Continue with {choices.length} {choices.length === 1 ? "line" : "lines"}
+                </Button>
+                <Button disabled={busy || Boolean(request)} onClick={cancelSelection}>Cancel</Button>
+              </>
             ) : request ? (
               <Button
                 variant="primary"
@@ -991,9 +999,7 @@ export function ProductionOrders({
                     ? "Save Production Order"
                     : "Create Production Order"}
                 </Button>
-                <button
-                  type="button"
-                  className="production-plan-quiet"
+                <Button
                   onClick={() => {
                     if (!draft) return;
                     try {
@@ -1009,7 +1015,7 @@ export function ProductionOrders({
                   }}
                 >
                   Save draft
-                </button>
+                </Button>
               </>
             ) : (
               <>
@@ -1043,13 +1049,7 @@ export function ProductionOrders({
                 >
                   Create Job Issue
                 </Button>
-                <button
-                  type="button"
-                  className="production-plan-quiet"
-                  onClick={home}
-                >
-                  Back to Production Orders
-                </button>
+                <Button onClick={home}>{view === "created" ? "Done" : "Back to Production Orders"}</Button>
               </>
             )
           }
@@ -1084,13 +1084,10 @@ export function ProductionOrders({
             </section>
           ) : view === "choose" ? (
             <>
-              <p>What is this production for?</p>
-              <p className="production-caption">
-                Choose a source to continue creating your plan.
-              </p>
-              <button
-                type="button"
-                className="production-plan-choice"
+              <h2>What is this production for?</h2>
+              <DirectoryRecord
+                name="From Sales Orders"
+                detail="Choose one or more compatible order lines"
                 disabled={blocked || sourceLoading}
                 onClick={() => {
                   selectionReturn.current = "choose";
@@ -1099,15 +1096,10 @@ export function ProductionOrders({
                   setDraft(null);
                   void loadDemand();
                 }}
-              >
-                <span>
-                  From Sales Orders<small>Choose ›</small>
-                </span>
-                <small>Select one or more compatible order lines</small>
-              </button>
-              <button
-                type="button"
-                className="production-plan-choice"
+              />
+              <DirectoryRecord
+                name="For stock"
+                detail="Make or finish items without a Sales Order"
                 disabled={blocked}
                 onClick={() => {
                   const value = emptyOrder(entity);
@@ -1116,16 +1108,8 @@ export function ProductionOrders({
                   setSelected({});
                   setView("form");
                 }}
-              >
-                <span>
-                  For stock<small>Choose ›</small>
-                </span>
-                <small>Make or finish items without a Sales Order</small>
-              </button>
-              <p className="production-caption">
-                Creating a Production Order only records a plan. Stock moves
-                later through Job Issue and Job Receive.
-              </p>
+              />
+              <p className="production-caption">Creating a Production Order is a plan. Stock moves when work is issued or received.</p>
               {sourceLoading ? (
                 <p role="status">Loading actual Sales demand…</p>
               ) : null}
@@ -1134,7 +1118,7 @@ export function ProductionOrders({
             <>
               <ProductionSearchScan
                 label="Sales Order lines"
-                placeholder="Search Sales Orders or customer"
+                placeholder="Search sales order or customer"
                 value={sourceQuery}
                 onChange={setSourceQuery}
                 onScan={() => setScan("sources")}
@@ -1149,59 +1133,27 @@ export function ProductionOrders({
                 .flatMap((source) =>
                   source.lines.map((line) => {
                     const checked = Boolean(selected[key(source, line)]);
+                    const amount = `${line.quantity} ${line.unit}`;
+                    const due = source.neededBy && new Date(`${source.neededBy}T12:00:00`);
+                    const detail = [
+                      line.name, [line.colour, line.size].filter(Boolean).join(" "), amount,
+                      due && Number.isFinite(due.getTime()) && `Due ${due.toLocaleDateString("en-IN", {day: "numeric", month: "short"})}`,
+                    ].filter(Boolean).join(" · ");
                     return (
-                      <article
-                        className="production-source-card"
-                        key={key(source, line)}
-                      >
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={checked}
-                          aria-label={`${source.reference} ${line.name}`}
-                          disabled={blocked}
-                          onClick={() => toggle(source, line)}
-                        >
-                          <Image
-                            src="/approved/icons/selection-circle.svg"
-                            width={24}
-                            height={24}
-                            alt=""
-                          />
-                          {checked ? <span>✓</span> : null}
+                      <article className="tf-directory-row production-source-line" key={key(source, line)}>
+                        <button type="button" role="checkbox" aria-checked={checked} aria-label={`${source.reference} ${line.name}`}
+                          disabled={blocked} onClick={() => toggle(source, line)}>
+                          <span className="tf-selection-circle" aria-hidden="true" data-selected={checked} />
+                          <RecordIdentity name={`${source.reference} · ${source.customer}`} detail={detail} />
                         </button>
-                        <div>
-                          <p>
-                            {source.reference} · {source.customer}
-                          </p>
-                          <small>
-                            {line.name}
-                            {line.colour ? ` · ${line.colour}` : ""} ·{" "}
-                            {line.quantity} {line.unit} to plan
-                          </small>
-                          <small>
-                            {line.instructions ||
-                              "Original source instructions retained"}
-                          </small>
-                          {source.neededBy ? (
-                            <small>Due {source.neededBy}</small>
-                          ) : null}
-                        </div>
-                        <Link
-                          href={`/sales/orders?id=${source.id}&entity=${entity}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          View order ›
-                        </Link>
+                        <button type="button" className="tf-directory-value" aria-label={`View source details for ${source.reference} ${line.name}`}
+                          onClick={() => setPreviewLine({source, line})}>{amount}</button>
                       </article>
                     );
                   }),
                 )}
               <p className="production-caption">
-                {choices.length
-                  ? `${selectedOrders} Sales Orders selected · ${total(choices.map((row) => ({ quantity: Number(row.quantity), unit: row.line.unit })))} to plan. Keep source allocations separate.`
-                  : "Select compatible Sales Order lines to plan work."}
+                {choices.length > 1 ? "Select compatible specifications and source lines." : "Select compatible order lines to plan work."}
               </p>
               {sourceNext !== null ? (
                 <Button
@@ -1221,30 +1173,12 @@ export function ProductionOrders({
           ) : view === "form" && draft ? (
             <>
               {choices.length ? (
-                <section className="production-plan-context">
-                  <div>
-                    <strong>
-                      From {selectedOrders} Sales Order
-                      {selectedOrders === 1 ? "" : "s"}
-                    </strong>
-                    <button
-                      type="button"
-                      className="production-plan-quiet"
-                      onClick={() => setSourceSheet(true)}
-                    >
-                      View sources ›
-                    </button>
-                  </div>
-                  <small>
-                    {choices
-                      .map(
-                        (row) =>
-                          `${row.source.reference} · ${row.quantity} ${row.line.unit}`,
-                      )
-                      .join(" · ")}
-                  </small>
-                </section>
-              ) : null}
+                <DirectoryRecord
+                  name={selectedOrders === 1 ? choices[0].source.reference + " · " + choices[0].source.customer : selectedOrders + " Sales Orders"}
+                  detail={choices.map(row => `${selectedOrders === 1 ? row.line.name : row.source.reference} · ${row.quantity} ${row.line.unit}`).join(" / ")}
+                  onClick={() => setSourceSheet(true)}
+                />
+              ) : !linked ? <small className="production-caption production-plan-status">For stock · no Sales Order linked</small> : null}
               <label className="production-issue-field">
                 <span>Order name</span>
                 <input
@@ -1273,37 +1207,39 @@ export function ProductionOrders({
                   }
                 />
               </label>
-              {draft.items.map((row, index) => (
-                <section className="production-plan-item" key={row.id}>
-                  <strong>
-                    {choices[index] ? row.description : "For stock"}
-                  </strong>
-                  <small>
-                    {choices[index]
-                      ? `${choices[index].source.reference} · source revision ${choices[index].source.revision}`
-                      : "No Sales Order linked"}
-                  </small>
-                  {!choices.length ? (
-                    <label className="production-issue-field">
-                      <span>Item / intended output</span>
-                      <input
-                        aria-label={`Planned item ${index + 1}`}
-                        maxLength={500}
-                        value={row.description}
-                        disabled={blocked}
-                        onChange={(event) =>
-                          change((draft) => {
-                            draft.items[index].description = event.target.value;
-                          })
-                        }
-                      />
-                    </label>
-                  ) : null}
+              <h2>Items</h2>
+              {grouped ? (
+                <section className="production-plan-item">
+                  <div className="production-plan-item-heading">
+                    <strong>{grouped.name}</strong>
+                    <small>{[grouped.variant, ...new Set(choices.map(row => row.source.reference))].filter(Boolean).join(" · ")}</small>
+                  </div>
                   <div className="production-plan-two">
-                    <label className="production-issue-field">
-                      <span>
-                        {choices.length ? "Make" : "Quantity"} · {row.unit}
-                      </span>
+                    <button type="button" className="production-issue-field production-allocation-field"
+                      aria-label="Edit source quantities" disabled={blocked} onClick={() => setSourceSheet(true)}>
+                      <span>Make · {grouped.unit}</span><strong>{grouped.quantity}</strong>
+                    </button>
+                    <div className="production-issue-field"><span>Intended output</span><strong>{grouped.name}</strong></div>
+                  </div>
+                  <DirectoryRecord name="Instructions" detail={grouped.instructions} onClick={() => setSourceSheet(true)} />
+                  <DirectoryRecord name="Photos / video / voice" detail="View source references" onClick={() => setSourceSheet(true)} />
+                </section>
+              ) : draft.items.map((row, index) => (
+                <section className="production-plan-item" key={row.id}>
+                  <div className="production-plan-item-heading">
+                    <strong>{row.description || "New item"}</strong>
+                    <small>{choices[index]
+                      ? [[choices[index].line.colour, choices[index].line.size].filter(Boolean).join(" "), choices[index].source.reference].filter(Boolean).join(" · ")
+                      : "Intended output"}</small>
+                  </div>
+                  <div className="production-plan-two">
+                    <div className="production-issue-field">
+                      <span>Make · {choices.length ? row.unit : (
+                        <select aria-label={`Planned unit ${index + 1}`} value={row.unit} disabled={blocked}
+                          onChange={event => change(draft => { draft.items[index].unit = event.target.value; })}>
+                          {["pcs", "m", "kg", "sets"].map(unit => <option key={unit}>{unit}</option>)}
+                        </select>
+                      )}</span>
                       <input
                         aria-label={`Planned quantity ${index + 1}`}
                         type="number"
@@ -1313,80 +1249,27 @@ export function ProductionOrders({
                         disabled={blocked}
                         onChange={(event) => {
                           const value = event.target.value;
-                          if (choices[index])
-                            setSelected((old) => ({
-                              ...old,
-                              [key(choices[index].source, choices[index].line)]:
-                                { ...choices[index], quantity: value },
-                            }));
-                          change((draft) => {
-                            draft.items[index].quantity = Number(value);
-                          });
+                          if (choices[index]) updateSourceQuantity(index, value);
+                          else change(plan => { plan.items[index].quantity = Number(value); });
                         }}
                       />
+                    </div>
+                    <label className="production-issue-field">
+                      <span>Intended output</span>
+                      <input aria-label={`Planned item ${index + 1}`} maxLength={500}
+                        value={row.description} readOnly={Boolean(choices.length)} disabled={blocked}
+                        onChange={event => change(draft => { draft.items[index].description = event.target.value; })} />
                     </label>
-                    {choices.length ? (
-                      <div className="production-issue-field">
-                        <span>Intended output</span>
-                        <strong>{row.description}</strong>
-                      </div>
-                    ) : (
-                      <label className="production-issue-field">
-                        <span>Unit</span>
-                        <select
-                          aria-label={`Planned unit ${index + 1}`}
-                          value={row.unit}
-                          disabled={blocked}
-                          onChange={(event) =>
-                            change((draft) => {
-                              draft.items[index].unit = event.target.value;
-                            })
-                          }
-                        >
-                          {["pcs", "m", "kg", "sets"].map((unit) => (
-                            <option key={unit}>{unit}</option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
                   </div>
-                  <button
-                    type="button"
-                    className="production-plan-row"
-                    onClick={() =>
-                      setInstructions({
-                        id: row.id,
-                        text: row.instructions.text,
-                      })
-                    }
-                  >
-                    <span>Instructions</span>
-                    <small>{row.instructions.text ? "Edit" : "Add"} ›</small>
-                  </button>
-                  {row.instructions.text ? (
-                    <p className="production-caption">
-                      {row.instructions.text}
-                    </p>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="production-plan-row"
-                    onClick={() =>
-                      setInstructions({
-                        id: row.id,
-                        text: row.instructions.text,
-                      })
-                    }
-                  >
-                    <span>Photos / video / voice</span>
-                    <small>
-                      {row.instructions.attachmentIds.length ? "Open" : "Add"} ›
-                    </small>
-                  </button>
+                  <DirectoryRecord name="Instructions" detail={row.instructions.text || "Add instructions"}
+                    onClick={() => setInstructions({id:row.id, text:row.instructions.text})} />
+                  <DirectoryRecord name="Photos / video / voice"
+                    detail={row.instructions.attachmentIds.length || row.instructions.executionAttachments?.length ? "View reference files" : "Add reference files"}
+                    onClick={() => setInstructions({id:row.id, text:row.instructions.text})} />
                 </section>
               ))}
               {
-                <ProductionAddAction
+                <button type="button" className="production-plan-add" aria-label="Add item"
                   disabled={blocked}
                   onClick={() => {
                     if (choices.length) {
@@ -1400,101 +1283,44 @@ export function ProductionOrders({
                     });
                   }}
                 >
-                  Add item
-                </ProductionAddAction>
+                  + Add item
+                </button>
               }
-              <p className="production-caption">
-                {choices.length
-                  ? choices
-                      .map(
-                        (row) =>
-                          `${row.source.reference}: ${row.quantity} ${row.line.unit}`,
-                      )
-                      .join("; ") + ". Verify matching specifications. "
-                  : ""}
-                Production Order is a plan; no stock is moved until work is
-                actually issued or received.
-              </p>
+              <p className="production-caption">No stock moves until the plan is executed.</p>
             </>
           ) : draft ? (
             <>
-              <section className="production-plan-context">
-                <div>
-                  <strong>{draft.name || draft.items[0]?.description}</strong>
-                  <small>{draft.reference}</small>
-                </div>
-                <small>
-                  {draft.sourceReference ||
-                    draft.sourceAllocations
-                      ?.map((source) => source.reference)
-                      .filter(
-                        (value, index, all) => all.indexOf(value) === index,
-                      )
-                      .join(" · ") ||
-                    "For stock"}{" "}
-                  · {draft.workType}
-                </small>
-              </section>
-              <section className="production-plan-item">
-                {draft.items.map((row) => (
-                  <div className="production-plan-record-item" key={row.id}>
-                    <strong>{row.description}</strong>
-                    <button
-                      className="production-plan-row"
-                      type="button"
-                      disabled={blocked}
-                      onClick={() => {
-                        if (readOnlyEdit) {
-                          setInstructions({
-                            id: row.id,
-                            text: row.instructions.text,
-                          });
-                          return;
-                        }
-                        setSelected({});
-                        setView("form");
-                      }}
-                    >
-                      <span>
-                        {row.quantity} {row.unit}
-                        {row.productId
-                          ? ` · ${String(row.instructions.sourceSnapshot?.code || "")}`
-                          : ""}
-                      </span>
-                      <small>{readOnlyEdit ? "View ›" : "Edit ›"}</small>
-                    </button>
-                    <p className="production-caption">
-                      {row.instructions.text || "No additional instructions"}
-                    </p>
-                    <button
-                      type="button"
-                      className="production-plan-quiet"
-                      onClick={() =>
-                        setInstructions({
-                          id: row.id,
-                          text: row.instructions.text,
-                        })
-                      }
-                    >
-                      Photos &amp; instructions ›
-                    </button>
-                    {context?.items.find((item) => item.itemId === row.id) ? (
-                      <small className="production-caption">
-                        {
-                          context.items.find((item) => item.itemId === row.id)
-                            ?.received
-                        }{" "}
-                        received ·{" "}
-                        {
-                          context.items.find((item) => item.itemId === row.id)
-                            ?.remaining
-                        }{" "}
-                        {row.unit} remaining
-                      </small>
-                    ) : null}
-                  </div>
-                ))}
-              </section>
+              {draft.status === "planned" && !historyLoading && !historyError && historyFor === draft.id && !history.length && (
+                <small className="production-caption production-plan-status">Planned · {linked ? (savedSources.length === 1 ? "from " + savedSources[0] : "no Job Issue yet") : "for stock"}</small>
+              )}
+              <DirectoryRecord name={draft.name || draft.items[0]?.description || "Production Order"}
+                detail={savedSources.length > 1 ? (draft.sourceAllocations || []).map(source =>
+                  `${source.reference}: ${source.quantity} ${draft.items.find(item => item.id === source.itemId)?.unit || ""}`).join(" · ")
+                  : savedSources.length ? [savedSources[0], draft.workType].filter(Boolean).join(" · ") : "No linked Sales Order"}
+                onClick={() => setPlanSummary(true)} />
+              <h2>Planned items</h2>
+              {grouped ? (
+                <section className="production-plan-saved-item">
+                  <DirectoryRecord name={[grouped.name, grouped.variant].filter(Boolean).join(" · ")}
+                    detail={`${grouped.quantity} ${grouped.unit} · ${draft.items[0].instructions.sourceSnapshot?.code || "planned output"}`}
+                    onClick={() => setPlanSummary(true)} />
+                  <DirectoryRecord name="Instructions" detail={grouped.instructions} onClick={() => setPlanSummary(true)} />
+                  <DirectoryRecord name="Reference files" detail="Photos and instructions" onClick={() => setPlanSummary(true)} />
+                </section>
+              ) : draft.items.map(row => {
+                const showInstructions = () => setInstructions({id:row.id, text:row.instructions.text});
+                return <section className="production-plan-saved-item" key={row.id}>
+                  <DirectoryRecord name={row.description}
+                    detail={`${row.quantity} ${row.unit} · ${row.instructions.sourceSnapshot?.code || (linked ? "planned item" : "planned output")}`}
+                    disabled={blocked} onClick={() => {
+                      if (readOnlyEdit) showInstructions();
+                      else { setSelected({}); setView("form"); }
+                    }} />
+                  {linked && <DirectoryRecord name="Instructions" detail={row.instructions.text || "No additional instructions"} onClick={showInstructions} />}
+                  <DirectoryRecord name={linked ? "Reference files" : "Instructions & reference files"}
+                    detail={linked ? "Photos and instructions" : row.instructions.text || "Add or edit"} onClick={showInstructions} />
+                </section>;
+              })}
               {historyLoading ? (
                 <p role="status">Loading linked work…</p>
               ) : null}
@@ -1503,10 +1329,7 @@ export function ProductionOrders({
               !historyError &&
               historyFor === draft.id &&
               !history.length ? (
-                <section className="production-plan-context">
-                  <strong>No Job Issue yet</strong>
-                  <small>{total(draft.items)} planned · work not started</small>
-                </section>
+                <p className="production-caption"><span>No Job Issue yet</span>. No stock has moved.</p>
               ) : null}
               {history.map((job) => (
                 <Link
@@ -1529,10 +1352,7 @@ export function ProductionOrders({
                   Earlier linked work
                 </Button>
               ) : null}
-              <p className="production-caption">
-                Plans do not move stock. View linked Job Issues and Job Receipts
-                for actual quantities.
-              </p>
+              {history.length > 0 && <p className="production-caption">View linked Job Issues and Job Receipts for actual quantities.</p>}
             </>
           ) : null}
           {instructions && draft ? (
@@ -1628,6 +1448,36 @@ export function ProductionOrders({
               </div>
             </Sheet>
           ) : null}
+          {previewLine && (
+            <Sheet title={previewLine.source.reference} onClose={() => setPreviewLine(null)}>
+              <RecordIdentity name={previewLine.source.customer} detail={previewLine.line.name} />
+              {previewLine.line.instructions && <p>{previewLine.line.instructions}</p>}
+              {previewLine.source.neededBy && <p>Due {previewLine.source.neededBy}</p>}
+              <Link href={previewLine.source.sourceKind === "visit" ? `/sales?visit=${previewLine.source.id}` : `/sales/orders?id=${previewLine.source.id}&entity=${entity}`}
+                target="_blank" rel="noreferrer">View original Sales Order</Link>
+            </Sheet>
+          )}
+          {planSummary && draft && (
+            <Sheet title="Production Order details" onClose={() => setPlanSummary(false)}>
+              <RecordIdentity name={draft.name || draft.reference} detail={[draft.workType, total(draft.items)].filter(Boolean).join(" · ")} />
+              {(draft.sourceAllocations || []).map(source => (
+                <DirectoryRecord key={source.orderId + ":" + source.lineId} name={source.reference}
+                  detail={source.customer.name + " · " + source.quantity + " " + (draft.items.find(item => item.id === source.itemId)?.unit || "")}
+                  href={`/sales/orders?id=${source.orderId}&entity=${entity}`} newTab />
+              ))}
+              {grouped && draft.items.map(row => {
+                const source = draft.sourceAllocations?.find(allocation => allocation.itemId === row.id);
+                return <DirectoryRecord key={row.id} name={[row.description, source?.reference].filter(Boolean).join(" · ")}
+                  detail={row.instructions.text || "View reference files"} onClick={() => {
+                    setPlanSummary(false);
+                    setInstructions({id:row.id,text:row.instructions.text});
+                  }} />;
+              })}
+              {context?.items.map(item => (
+                <p key={item.itemId}>{draft.items.find(row => row.id === item.itemId)?.description}: {item.received} received · {item.remaining} {item.unit} remaining</p>
+              ))}
+            </Sheet>
+          )}
           {sourceSheet ? (
             <Sheet
               compact
@@ -1637,7 +1487,7 @@ export function ProductionOrders({
               onClose={() => setSourceSheet(false)}
             >
               <div className="production-issue-sheet">
-                {choices.map((row) => (
+                {choices.map((row, index) => (
                   <section key={key(row.source, row.line)}>
                     <strong>
                       {row.source.reference} · {row.source.customer}
@@ -1645,12 +1495,24 @@ export function ProductionOrders({
                     <p>
                       {row.line.name} · {row.quantity} {row.line.unit}
                     </p>
+                    {grouped && draft && <>
+                      <label className="production-issue-field">
+                        <span>Planned quantity · {row.source.reference}</span>
+                        <input type="number" min="0" max={row.line.quantity} step="any" aria-label={"Planned quantity for " + row.source.reference}
+                          value={row.quantity} disabled={blocked} onChange={event => updateSourceQuantity(index, event.target.value)} />
+                      </label>
+                      <DirectoryRecord name="Instructions and reference files" detail={row.line.instructions || "View originals"}
+                        onClick={() => {
+                          setSourceSheet(false);
+                          setInstructions({id:draft.items[index].id, text:draft.items[index].instructions.text});
+                        }} />
+                    </>}
                     <small>
                       Original revision {row.source.revision}; instruction
                       version {row.line.instructionVersion || 1}
                     </small>
                     <Link
-                      href={`/sales/orders?id=${row.source.id}&entity=${entity}`}
+                      href={row.source.sourceKind === "visit" ? `/sales?visit=${row.source.id}` : `/sales/orders?id=${row.source.id}&entity=${entity}`}
                       target="_blank"
                       rel="noreferrer"
                     >

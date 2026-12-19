@@ -1,0 +1,8 @@
+chain: 223 migrations from /tmp/root-origin_codex_founder-staging-1211
+RAN  2026-12-12T18:29:59Z = IST 2026-12-12: Sales confirm/payment/return and Purchase return accept 2026-12-12, refuse 2026-12-13, hold 2026-12-11 as a backdate
+RAN  2026-12-12T18:30:00Z = IST 2026-12-13: Sales confirm/payment/return and Purchase return accept 2026-12-13, refuse 2026-12-14, hold 2026-12-12 as a backdate
+RAN  2026-12-12T18:30:01Z = IST 2026-12-13: Sales confirm/payment/return and Purchase return accept 2026-12-13, refuse 2026-12-14, hold 2026-12-12 as a backdate
+RAN  2026-12-12T21:20:00Z = IST 2026-12-13: Sales confirm/payment/return and Purchase return accept 2026-12-13, refuse 2026-12-14, hold 2026-12-12 as a backdate
+RAN  2026-12-12T23:59:59Z = IST 2026-12-13: Sales confirm/payment/return and Purchase return accept 2026-12-13, refuse 2026-12-14, hold 2026-12-12 as a backdate
+RAN  2026-12-13T00:00:00Z = IST 2026-12-13: Sales confirm/payment/return and Purchase return accept 2026-12-13, refuse 2026-12-14, hold 2026-12-12 as a backdate
+still on the UTC calendar somewhere between 00:00 and 05:30 IST: sales confirm, purchase return

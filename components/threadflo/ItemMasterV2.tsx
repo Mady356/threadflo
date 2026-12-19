@@ -45,7 +45,8 @@ export function ItemCatalog() {
     [busy, setBusy] = useState(false),
     [offset, setOffset] = useState(0),
     [version, setVersion] = useState(0),
-    [scan, setScan] = useState(false);
+    [scan, setScan] = useState(false),
+    pageAfter = useRef(new Map<number, string>());
   const selection = useInventoryShareSelection(s.activeEntityId);
   const [sort, setSort] = useState("directory");
   const visible = [...(data?.rows || [])];
@@ -82,7 +83,7 @@ export function ItemCatalog() {
   }, []);
   useEffect(() => {
     if (!s.activeEntityId || !permitted) return;
-    const key = JSON.stringify([s.activeEntityId, q, category, version]);
+    const key = JSON.stringify([s.activeEntityId, q, category, minimal, version]);
     const changed = scope.current !== key;
     scope.current = key;
     if (changed) {
@@ -98,7 +99,7 @@ export function ItemCatalog() {
     const timer = setTimeout(
       () =>
         void fetch(
-          `/api/item-master?${new URLSearchParams({ entity: s.activeEntityId, q, category, offset: String(offset) })}`,
+          `/api/item-master?${new URLSearchParams({ entity: s.activeEntityId, q, category, offset: String(offset), view: minimal ? "designs" : "inventory", ...(minimal ? { keyset: "1", ...(offset && pageAfter.current.get(offset) ? { after: pageAfter.current.get(offset)! } : {}) } : {}) })}`,
           { cache: "no-store", signal: controller.signal },
         )
           .then(async (r) => {
@@ -108,6 +109,10 @@ export function ItemCatalog() {
           })
           .then((next) => {
             if (controller.signal.aborted) return;
+            // Keyset: the next page starts after this page's last row, so
+            // items added or archived meanwhile cannot hide a later item.
+            if (!offset) pageAfter.current.clear();
+            if (next.next != null && next.after) pageAfter.current.set(next.next, next.after);
             setData((old) => ({
               ...next,
               rows:
@@ -133,7 +138,7 @@ export function ItemCatalog() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [s.activeEntityId, q, category, offset, version, permitted, refresh]);
+  }, [s.activeEntityId, q, category, minimal, offset, version, permitted, refresh]);
   useEffect(() => {
     if (selected) dialog.current?.showModal();
     else dialog.current?.close();
@@ -160,20 +165,22 @@ export function ItemCatalog() {
         detail
         directory={minimal}
         action={
-          data?.canCreate ? (
+          data?.canCreate && !(minimal && q) ? (
             <ActionLink
-              variant="primary" className="tf-new-action"
+              variant="secondary"
+              className="tf-new-action"
               href="/more/products/new"
               aria-label="New item"
             >
-              + New
+              + New item
             </ActionLink>
           ) : null
         }
       >
-        <div className="im-search">
+        <div className="im-search" data-searching={minimal && Boolean(q)}>
           <SearchInput
             density={minimal ? "item" : "standard"}
+            icon={minimal && q ? <img src="/approved/icons/catalogue-search.svg" alt="" className="wf-item-search-icon" width="11" height="11" /> : undefined}
             value={q}
             onChange={(v) => setParam("q", v)}
             placeholder={
@@ -265,7 +272,7 @@ export function ItemCatalog() {
                             loading="lazy"
                           />
                         ) : (
-                          <Shirt size={25} />
+                          minimal ? null : <Shirt size={25} />
                         )}
                       </span>
                       <span>
@@ -280,7 +287,7 @@ export function ItemCatalog() {
                           </small>
                         ) : null}
                       </span>
-                      <ChevronRight size={17} />
+                      {minimal ? <img src="/approved/icons/catalogue-chevron.svg" alt="" className="wf-item-chevron" width="6" height="9" /> : <ChevronRight size={17} />}
                     </button>
                   </div>
                 ))}
@@ -302,6 +309,9 @@ export function ItemCatalog() {
                 ) : null}
               </Empty>
             )}
+            {minimal && q ? (
+              <Button variant="secondary" className="wf-clear-item-search" onClick={() => setParam("q", "")}>Clear search</Button>
+            ) : null}
             {data.next !== null ? (
               <Button disabled={busy} onClick={() => setOffset(data.next!)}>
                 {busy ? "Loading…" : "Show more items"}

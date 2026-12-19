@@ -1,21 +1,5 @@
 /* T11–T18/T29/T30: customer property and service billing, native Manrope/Ajrakh.
    These selectors intentionally do not restyle ordinary Sales or Production. */
-.tf-app .tf-custody > .tf-task-header,
-.tf-app .sales-v2-service-checkout > .tf-task-header {
-  height: 82px;
-  min-height: 82px;
-  padding: 16px 18px;
-  gap: 10px;
-}
-.tf-app .tf-custody > .tf-task-header .tf-task-context-title h1,
-.tf-app .sales-v2-service-checkout > .tf-task-header .tf-task-context-title h1 {
-  font: 600 18px/28px var(--tf-font);
-}
-.tf-app .tf-custody > .tf-task-header .tf-task-context-title p,
-.tf-app .sales-v2-service-checkout > .tf-task-header .tf-task-context-title p {
-  margin-top: 4px;
-  font: 400 12px/17px var(--tf-font);
-}
 .tf-app
   :is(.tf-custody, .sales-v2-service-checkout)
   .sales-v2-custody-footer
@@ -265,4 +249,61 @@
   .tf-app .tf-custody-record .sales-v2-custody-context > small {
     font-size: 10px;
   }
+}
+
+.tf-app .tf-custody-intake .custody-intake-customer {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.tf-app .tf-custody-intake .sales-v2-custody-field {
+  height: auto;
+  min-height: 56px;
+  margin-bottom: 8px;
+}
+.tf-app .custody-intake-location { display: grid; gap: 8px; }
+.tf-app .custody-intake-location select {
+  min-height: 54px;
+  width: 100%;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  border-radius: 0;
+  font: inherit;
+}
+.tf-app .tf-custody-intake .sales-v2-reference-photos small,
+.tf-app .custody-recipient small { display: block; color: var(--tf-muted); font-size: 11px; }
+.tf-app .tf-custody-intake .sales-v2-custody-footnote { margin-top: 10px; }
+.tf-app :is(.tf-custody-intake,.sales-v2-service-checkout) .sales-v2-custody-footer {
+  min-height: 0;
+  padding: 10px 20px max(11px, env(safe-area-inset-bottom));
+  border: 0;
+}
+.tf-app .sales-v2-service-checkout .tf-directory-row,
+.tf-app .sales-v2-service-checkout .tf-review-value {
+  width: 100%;
+  color: var(--tf-ink);
+  text-align: left;
+}
+.tf-app .sales-v2-service-checkout .sales-v2-custody-scroll h2 {
+  font: 600 15px/24px var(--tf-font);
+  margin: 12px 0 8px;
+  min-height: 0;
+}
+.tf-app .service-payment-methods { display: flex; gap: 8px; }
+.tf-app .service-payment-methods button { flex: 1; }
+.tf-app .custody-piece-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tf-action-primary, #8fa1c5);
+}
+.tf-app .custody-handover-piece .tf-directory-identity { flex: 1; }
+.tf-app .custody-recipient {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
 }

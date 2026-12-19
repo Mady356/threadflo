@@ -146,7 +146,7 @@ export function LegacyAppShell({ children }: { children: React.ReactNode }) {
           <RoleRouteGuard pathname={pathname}>
             <PhaseRouteGuard pathname={pathname}>{children}</PhaseRouteGuard>
           </RoleRouteGuard>
-          <PWAClient />
+          <PWAClient releaseId={process.env.THREADFLO_PWA_BUILD_ID ?? "development"}>{null}</PWAClient>
         </div>
       </div>
     );
@@ -204,7 +204,7 @@ export function LegacyAppShell({ children }: { children: React.ReactNode }) {
           </div>
         </main>
         {!isOwnerPath ? <BottomNav /> : null}
-        <PWAClient />
+        <PWAClient releaseId={process.env.THREADFLO_PWA_BUILD_ID ?? "development"}>{null}</PWAClient>
       </div>
     </div>
   );

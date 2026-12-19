@@ -9,6 +9,7 @@ import {
 } from "@/lib/server/production-workspace";
 import { captureBody } from "@/lib/server/capture-http";
 import { AuthError } from "@/lib/server/auth";
+import { notePosting } from "@/lib/observability/hooks";
 function captureError(error: unknown) {
   return NextResponse.json(
     {
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
     const operation = url.searchParams.get("operation");
     if (operation)
       return NextResponse.json(
-        await productionOperation(a, entity, operation),
+        await productionOperation(a, entity, operation, access),
         { headers: { "Cache-Control": "no-store" } },
       );
     const id = url.searchParams.get("id");
@@ -48,14 +49,23 @@ export async function GET(request: Request) {
   }
 }
 export async function POST(request: Request) {
+  let a: Awaited<ReturnType<typeof productionActor>> | null = null,
+    receive: { id: string; operationId: string } | null = null;
   try {
-    const a = await productionActor(request),
-      body = await captureBody(request);
-    return NextResponse.json(
-      await productionCommand(a, body.entity, body.command),
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    a = await productionActor(request);
+    const body = await captureBody(request);
+    if (body?.command?.action === "receive" && typeof body.command.operationId === "string")
+      receive = { id: String(body.command.id), operationId: body.command.operationId };
+    // Read before the command so a retry of a committed receipt is recorded as a replay.
+    const prior = receive ? await productionOperation(a, body.entity, receive.operationId).catch(() => null) : null;
+    const result = await productionCommand(a, body.entity, body.command);
+    if (receive) await notePosting({ actor: a, name: "production.receipt_created", operationId: receive.operationId,
+      entityType: "production_job", entityId: receive.id, outcome: prior?.status === "committed" ? "replay" : "first" });
+    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
+    if (a && receive) await notePosting({ actor: a, name: "production.receipt_failed", operationId: receive.operationId,
+      entityType: "production_job", entityId: receive.id, outcome: "refused",
+      httpStatus: e instanceof AuthError ? e.status : 503, message: e instanceof AuthError && e.status === 403 ? "forbidden" : "refused" });
     return captureError(e);
   }
 }

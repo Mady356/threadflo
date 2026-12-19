@@ -13,17 +13,12 @@
 .tf-app:has(.tf-credit-account) > :is(.tf-nav, .tf-tabbar) {
   display: none;
 }
-.tf-app .tf-credit-account > .tf-task-header {
-  height: 74px;
-  min-height: 74px;
-  padding: 16px 14px 14px;
-  background: var(--tf-card);
-}
+
 .tf-app .tf-credit-account .tf-task-header .tf-back {
   border-radius: 12px;
 }
 .tf-app .tf-credit-account .tf-task-header h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .tf-app .tf-credit-account-scroll {
   flex: 1;
@@ -531,3 +526,17 @@
     overflow: auto;
   }
 }
+
+.tf-app .credit-checkout-options { position: relative; margin-left: auto; }
+.tf-app .credit-checkout-options summary { cursor: pointer; list-style: none; padding: 12px; }
+.tf-app .credit-checkout-options > div { position: absolute; z-index: 3; right: 0; width: 176px; padding: 6px; background: var(--tf-card); border: 1px solid var(--tf-border); border-radius: 10px; }
+.tf-app .credit-checkout-options .tf-button { width: 100%; }
+.tf-app .tf-store-credit-checkout[data-standard] .sales-v2-checkout-line::before { content: none; }
+.tf-app .tf-store-credit-checkout[data-standard] .sales-v2-checkout-items { margin: 0; padding: 0; }
+.tf-app .tf-store-credit-checkout[data-standard] .tf-store-credit-entry { align-items: center; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; font: var(--tf-type-item); }
+.tf-app .tf-store-credit-checkout[data-standard] .tf-store-credit-entry small { display: block; margin-top: 4px; color: var(--tf-muted); font: var(--tf-type-support); }
+.tf-app .tf-store-credit-checkout[data-standard] .sales-v2-payment-methods { margin: 12px 0; }
+.tf-app .tf-store-credit-checkout[data-standard] .tf-review-value { display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--tf-border); font: var(--tf-type-item); }
+.tf-app .tf-store-credit-checkout[data-standard] .sales-v2-source-location > strong { text-align: left; }
+.tf-app .linked-sales-paper .tf-exchange-original-link,
+.tf-app .linked-sales-paper .tf-store-credit-applied-link { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; }

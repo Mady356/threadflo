@@ -1,43 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
+import { appDescription, appLabel, pwaEnvironment, releaseId } from "@/lib/pwa-release";
 import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/lib/auth";
 import { BRAND } from "@/lib/branding";
-import { OSStoreProvider } from "@/lib/os-store-provider";
-import { WorkspaceBootstrapProvider } from "@/lib/workspace-bootstrap";
-import { PhaseProvider } from "@/lib/phase-context";
-import { PerformanceDiagnostics,PerformanceBoundary } from '@/components/PerformanceDiagnostics';
 import { isMarketingHost } from "@/lib/marketing";
 import { isBridgeHost } from "@/lib/bridge/host";
 import { BridgeSurface } from "@/components/bridge/BridgeSurface";
 
 const appMetadata: Metadata = {
-  title: BRAND.documentTitle,
-  description: BRAND.tagline,
-  manifest: "/manifest.json",
+  title: appLabel,
+  description: appDescription,
   openGraph: {
-    title: BRAND.name,
-    description: BRAND.tagline,
+    title: appLabel,
+    description: appDescription,
     siteName: BRAND.name,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: BRAND.name,
-    description: BRAND.tagline,
-  },
-  appleWebApp: {
-    capable: true,
-    title: BRAND.appName,
-    statusBarStyle: "default",
+    title: appLabel,
+    description: appDescription,
   },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
   },
 };
 
@@ -85,21 +75,30 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const designReview = process.env.NODE_ENV === 'development'
     && process.env.THREADFLO_DESIGN_REVIEW === '1'
     && requestHeaders.get('x-threadflo-surface') === 'design-review';
+  const inspection = requestHeaders.get("x-threadflo-surface") === "research-inspection";
+  const isolatedResearch = process.env.RESEARCH_ISOLATED_WEB === "1" && process.env.RESEARCH_EXPLORER_ENABLED === "1";
+  const operationalApp = !inspection && !designReview && !marketing && !bridge && !isolatedResearch;
   return (
     <html lang="en">
-      <body>
-        {designReview ? children : marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : <>
-          <PerformanceDiagnostics/>
-          <AuthProvider>
-            <WorkspaceBootstrapProvider>
-              <PhaseProvider>
-                <OSStoreProvider>
-                  <PerformanceBoundary><AppShell>{children}</AppShell></PerformanceBoundary>
-                </OSStoreProvider>
-              </PhaseProvider>
-            </WorkspaceBootstrapProvider>
-          </AuthProvider>
+      <head>
+        {operationalApp && <>
+          {/* Install clients read the document head. Async Next metadata can stream into the body. */}
+          <link
+            rel="manifest"
+            href={pwaEnvironment === "production" ? "/manifest.json" : "/pwa/manifest.webmanifest"}
+            crossOrigin="use-credentials"
+          />
+          <link rel="apple-touch-icon" href="/icons/icon-192.png" sizes="192x192" />
+          <meta name="mobile-web-app-capable" content="yes" />
+          <meta name="apple-mobile-web-app-capable" content="yes" />
+          <meta name="apple-mobile-web-app-title" content={appLabel} />
+          <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         </>}
+      </head>
+      <body>
+        {inspection || designReview || marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : isolatedResearch ? <AuthProvider>{children}</AuthProvider> : (
+          <AppShell environment={pwaEnvironment} releaseId={releaseId}>{children}</AppShell>
+        )}
       </body>
     </html>
   );

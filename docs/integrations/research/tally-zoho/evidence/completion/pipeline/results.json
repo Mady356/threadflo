@@ -1,0 +1,160 @@
+{
+  "synthetic": true,
+  "liveVerified": 0,
+  "checks": true,
+  "ranAt": "2026-11-28T01:04:16.181Z",
+  "results": [
+    {
+      "id": "registry-coverage",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 330,
+      "log": "registry-coverage.log"
+    },
+    {
+      "id": "tally-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 5873,
+      "log": "tally-zoho.log"
+    },
+    {
+      "id": "accounting-fixtures",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 501,
+      "log": "accounting-fixtures.log"
+    },
+    {
+      "id": "tally-transport-quarantine",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 149,
+      "log": "tally-transport-quarantine.log"
+    },
+    {
+      "id": "tally-zoho-experiments",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 994,
+      "log": "tally-zoho-experiments.log"
+    },
+    {
+      "id": "tally-consistency",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 994,
+      "log": "tally-consistency.log"
+    },
+    {
+      "id": "foundation-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2825,
+      "log": "foundation-security.log"
+    },
+    {
+      "id": "connector-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 791,
+      "log": "connector-registration.log"
+    },
+    {
+      "id": "fixture-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 150,
+      "log": "fixture-registration.log"
+    },
+    {
+      "id": "collection-hardening",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1044,
+      "log": "collection-hardening.log"
+    },
+    {
+      "id": "oauth-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1080,
+      "log": "oauth-security.log"
+    },
+    {
+      "id": "observation-provenance",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 937,
+      "log": "observation-provenance.log"
+    },
+    {
+      "id": "explorer-standard-worker",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 78763,
+      "log": "explorer-standard-worker.log"
+    },
+    {
+      "id": "typescript",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 22321,
+      "log": "typescript.log"
+    },
+    {
+      "id": "lint",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 10715,
+      "log": "lint.log"
+    },
+    {
+      "id": "operational-accounting",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 261,
+      "log": "operational-accounting.log"
+    },
+    {
+      "id": "operational-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 373,
+      "log": "operational-zoho.log"
+    },
+    {
+      "id": "operational-bridge",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 3936,
+      "log": "operational-bridge.log"
+    },
+    {
+      "id": "operational-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 3856,
+      "log": "operational-integration.log"
+    }
+  ]
+}

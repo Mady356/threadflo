@@ -1,0 +1,205 @@
+{
+  "candidate": "d265cbbfb3efe9b21b9862539422238dcb1b06d8",
+  "releaseBranch": "codex/threadflo-pilot-rc",
+  "asOfPacific": "2026-12-04",
+  "pullRequestHeadAncestry": [
+    {
+      "baseRefName": "main",
+      "headRefOid": "b38dd7b25c2feb1cca88357579468a9069381047",
+      "mergeCommit": null,
+      "number": 53,
+      "state": "OPEN",
+      "title": "Unify approved V3, Bridge and isolated research for release review"
+    },
+    {
+      "baseRefName": "integration/threadflo-unified-v3",
+      "headRefOid": "97dbef19b78060b70f8da083f1afc51437d716eb",
+      "mergeCommit": null,
+      "number": 54,
+      "state": "OPEN",
+      "title": "Post-consolidation architecture, generalization and integration audit"
+    },
+    {
+      "baseRefName": "docs/post-consolidation-audit",
+      "headRefOid": "d6a0ac225542659e048f999e0a9df5a00f3394e6",
+      "mergeCommit": null,
+      "number": 55,
+      "state": "OPEN",
+      "title": "Connect infrastructure on the research engine"
+    },
+    {
+      "baseRefName": "docs/post-consolidation-audit",
+      "headRefOid": "e2cf9cf4a6fcd07b43ba2e2dba80235c0e247690",
+      "mergeCommit": null,
+      "number": 56,
+      "state": "OPEN",
+      "title": "Canonical business data, identity and authority"
+    },
+    {
+      "baseRefName": "feature/canonical-data-authority",
+      "headRefOid": "6d87666aa6d0a139e7ee1dd395c9f513daf3ef71",
+      "mergeCommit": null,
+      "number": 57,
+      "state": "OPEN",
+      "title": "Category-independent vision: versioned protocols, saree compatibility, provisional cap protocol"
+    },
+    {
+      "baseRefName": "feature/canonical-data-authority",
+      "headRefOid": "8855e7e2fa5e608fad799fb3f8ab88f429f81213",
+      "mergeCommit": null,
+      "number": 58,
+      "state": "OPEN",
+      "title": "Product and operations generalization: variants, tracking modes, capability profile, digital PDF invoices"
+    },
+    {
+      "baseRefName": "feature/canonical-data-authority",
+      "headRefOid": "1ce0fafba8960da71b69bc8f22bfad706b0ca52b",
+      "mergeCommit": null,
+      "number": 59,
+      "state": "OPEN",
+      "title": "Provider normalization and canonical projection: Shopify, Razorpay, Shiprocket"
+    },
+    {
+      "baseRefName": "integration/threadflo-unified-v3",
+      "headRefOid": "b943dc3191c504c63294a80a12f5f725ea05ddf2",
+      "mergeCommit": null,
+      "number": 60,
+      "state": "OPEN",
+      "title": "Pilot foundation: one integrated baseline from PRs 53\u201359"
+    },
+    {
+      "baseRefName": "integration/threadflo-pilot-foundation",
+      "headRefOid": "20eb51433d7856090048bf618f4df066c5147912",
+      "mergeCommit": null,
+      "number": 61,
+      "state": "OPEN",
+      "title": "Add the durable canonical projection transaction"
+    },
+    {
+      "baseRefName": "integration/threadflo-pilot-foundation",
+      "headRefOid": "4434c517c35532532c069b92db7074cf9017c650",
+      "mergeCommit": null,
+      "number": 62,
+      "state": "OPEN",
+      "title": "Protected merchant onboarding"
+    },
+    {
+      "baseRefName": "integration/threadflo-pilot-foundation",
+      "headRefOid": "76429455a8ab3c7431156100dd55a7c8fb3deb2f",
+      "mergeCommit": null,
+      "number": 63,
+      "state": "OPEN",
+      "title": "Project fixture evidence into durable pilot reports"
+    },
+    {
+      "baseRefName": "codex/threadflo-pilot-rc",
+      "headRefOid": "ca42c1d43a8a8fbb5bb0c362ad3909efc8e8ee63",
+      "mergeCommit": {
+        "oid": "e72e108eeb0b9707427bc2aac8f35fd40d2a9b88"
+      },
+      "number": 64,
+      "state": "MERGED",
+      "title": "Complete Threadflo PWA pilot readiness"
+    },
+    {
+      "baseRefName": "codex/threadflo-pilot-rc",
+      "headRefOid": "6a31a3c0412051e2f2eb46730f50ebd920a90be0",
+      "mergeCommit": {
+        "oid": "95bb5d3ca93630820f6b8437c04a855bf7ace6b0"
+      },
+      "number": 65,
+      "state": "MERGED",
+      "title": "Hold Tally reads while Tally is down and isolate Bridge origins"
+    },
+    {
+      "baseRefName": "codex/threadflo-pilot-rc",
+      "headRefOid": "27b7eb3c23f6c45a37e49a12dd7ddb898f3b92fa",
+      "mergeCommit": {
+        "oid": "ee3c73cf34e8c85f0fadbafd82902124f963a44e"
+      },
+      "number": 66,
+      "state": "MERGED",
+      "title": "Add read-only Living Map engineering knowledge foundation"
+    }
+  ],
+  "migration": {
+    "manifestSha256": "61e64a965c2b6ff430e6753567876348d08c0709d89772664afd68b32c964913",
+    "freshLedgerRows": 208,
+    "pendingFiles": 17,
+    "heldVersions": 0,
+    "syntheticRestoreLedgerRows": 104,
+    "syntheticRollbackAfterFile": 8,
+    "syntheticRollbackLedgerRows": 104,
+    "syntheticUpgradeLedgerRows": 121,
+    "productionReadOnlyLedgerRows": 104,
+    "ordinaryRoleProbe": {
+      "member": false,
+      "inherits": false,
+      "canSet": false,
+      "memberships": [],
+      "installer": null,
+      "clientQueue": false,
+      "clientSchema": false,
+      "runtimeQueue": true,
+      "runtimePrune": false,
+      "cleanupQueue": false,
+      "cleanupPrune": true,
+      "ownerOperationalWrite": false,
+      "devices": 1
+    }
+  },
+  "runs": {
+    "pilotCandidate": 47456523455,
+    "windowsInstaller": 47456540925,
+    "researchExactCandidate": 47460639239,
+    "researchPr66": 47450169635
+  },
+  "installer": {
+    "distribution": "internal-development-only",
+    "sourceCommit": "d265cbbfb3efe9b21b9862539422238dcb1b06d8",
+    "architecture": "windows-x64-msvc",
+    "installer": "Threadflo Bridge Setup 0.5.1.exe",
+    "bytes": 125180773,
+    "sha256": "48125747e5b710e76f8cc00a19d702280add9e2d2b15c26bf8c5d0910c0fcd31",
+    "authenticode": "NotSigned",
+    "bridgeVersion": "0.5.1",
+    "rustEngineVersion": "0.5.1",
+    "electronVersion": "44.12.1",
+    "rustCompiler": [
+      "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "binary: rustc",
+      "commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+      "commit-date: 2026-11-25",
+      "host: x86_64-pc-windows-msvc",
+      "release: 1.100.1",
+      "LLVM version: 23.1.5"
+    ],
+    "run": "https://github.com/Mady356/threadflo/actions/runs/47456540925",
+    "privateArtifact": 15905637199,
+    "archiveSha256": "7ebe9bee4605e332d37229c2d37ce7ed8a1e7b7aa4932f2f93ed961c4e75eedf"
+  },
+  "exactFixtures": {
+    "operationalRegression": "pass",
+    "connectedPwa": "pass",
+    "purchaseStates": 25,
+    "selectedBarcodeReturnStates": 5,
+    "cameraInvoices": "pass",
+    "digitalPdfInvoices": "pass",
+    "documentSharing": 6,
+    "canonical": 32,
+    "tallyTransport": 21,
+    "bridgeDeviceDatabase": "pass",
+    "researchSuites": 35,
+    "researchEgressChecks": 7
+  },
+  "remaining": {
+    "vmSourceBuild": "blocked_on_vm_github_sign_in",
+    "vmPackagedInstallAndUpgrade": "not_run",
+    "protectedStaging": "awaiting_isolated_destination",
+    "disposableTallyPrime": "not_run",
+    "physicalMobile": "not_run",
+    "physicalPrinting": "not_run",
+    "merchantSigning": "approval_pending",
+    "productionCutover": "on_hold"
+  }
+}

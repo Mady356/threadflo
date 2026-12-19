@@ -6,7 +6,7 @@ import type { RetailPiece } from "@/lib/threadflo/retail-workflow";
 import { saleableUnit } from "@/lib/threadflo/retail-workflow";
 import { readStockIdentity } from "@/lib/inventory/stock-identity";
 import { actualVariantFacts } from "@/lib/threadflo/catalogue-filters";
-import { knownSellingPrice } from "@/lib/threadflo/sales-pricing";
+import { knownSellingPrice, receiptSellingPrice } from "@/lib/threadflo/sales-pricing";
 export async function retailStock(
   actor: OperationalActor,
   input: {
@@ -59,9 +59,23 @@ export async function retailStock(
   if (products.error)
     throw new AuthError("Could not verify item ownership.", 503);
   const owned = new Set((products.data || []).map((r) => r.id));
+  // A colourway without its own price sells at its design's configured price.
+  const designIds = [
+    ...new Set((products.data || []).map((p) => p.parent_product_id).filter(Boolean)),
+  ];
+  const designs = designIds.length
+    ? await db
+        .from("products")
+        .select("*")
+        .eq("business_group_id", actor.businessGroupId)
+        .in("id", designIds)
+    : { data: [], error: null };
+  if (designs.error) throw new AuthError("Could not verify item ownership.", 503);
   const masterIds = [
     ...new Set(
-      (products.data || []).map((p) => p.item_master_id).filter(Boolean),
+      [...(products.data || []), ...(designs.data || [])]
+        .map((p) => p.item_master_id)
+        .filter(Boolean),
     ),
   ];
   const masters = masterIds.length
@@ -85,6 +99,7 @@ export async function retailStock(
       });
       const product = products.data?.find((p) => p.id === r.product_id),
         master = masters.data?.find((m) => m.id === product?.item_master_id),
+        design = designs.data?.find((d) => d.id === product?.parent_product_id),
         facts = actualVariantFacts(product || {}, master);
       return {
         id: r.id,
@@ -105,7 +120,13 @@ export async function retailStock(
         ),
         serialized: identity.kind === "legacy_serial",
         identity,
-        retailPreset: knownSellingPrice(r.selling_price),
+        retailPreset: receiptSellingPrice(
+          r,
+          product || {},
+          master,
+          design,
+          masters.data?.find((m) => m.id === design?.item_master_id),
+        ),
         wholesalePreset: knownSellingPrice(
           master?.wholesale_rate ?? product?.wholesale_rate,
         ),

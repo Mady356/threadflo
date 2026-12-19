@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/threadflo/ui";
 
@@ -70,6 +71,7 @@ export function OpsReview({ issues, signals, friction, module, status }: { issue
   }
 
   return <section className="tf-screen"><div className="tf-safe-top" /><header className="tf-top"><h1>Reports</h1></header>    <div className="tf-body">
+    <Link href="/internal/control-room" prefetch={false}>Open Control Room</Link>
     <p className="tf-meta">Latest 100 reports. Status changes stay after a refresh.</p>
     {message ? <p role="status">{message}</p> : null}
     <form className="tf-horizontal" method="get">

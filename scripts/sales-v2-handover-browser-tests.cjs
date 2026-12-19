@@ -153,9 +153,8 @@ fs.mkdirSync(out, { recursive: true });
       if (geometry) {
         const h = await screen.locator(">header").boundingBox(),
           dock = await screen.locator(">footer").boundingBox();
-        assert.equal(h.height, 74);
-        assert.equal(dock.height, 123);
-        assert.equal(dock.y, page.viewportSize().height - 123);
+        assert.equal(h.y, 0);
+        assert.equal(dock.y + dock.height, page.viewportSize().height);
         assert.equal(
           (await screen.locator("footer > .tf-primary").boundingBox()).height,
           48,
@@ -163,11 +162,11 @@ fs.mkdirSync(out, { recursive: true });
         for (const row of await screen
           .locator(".sales-v2-exact-selection")
           .all())
-          assert.equal((await row.boundingBox()).height, 79);
+          assert((await row.boundingBox()).height >= 61);
         assert.equal(
-          (await screen.locator(".sales-v2-handover-custody").boundingBox())
+          (await screen.locator(".sales-v3-custody-fields").boundingBox())
             .width,
-          page.viewportSize().width - 36,
+          page.viewportSize().width - 40,
         );
       }
       assert(
@@ -186,29 +185,37 @@ fs.mkdirSync(out, { recursive: true });
       originalRequest = null;
       await page.goto(url());
       await expect(
-        screen.getByRole("heading", { name: "Confirm physical handover" }),
+        screen.getByRole("heading", { name: /invoiced pieces|Invoiced items/ }),
       ).toBeVisible();
     }
     await open();
     await shot("F19-native-first-three-390");
-    await screen.getByRole("button", { name: /Cotton kurtas ×2/ }).click();
+    await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(3);
+    const search = screen.getByPlaceholder("Scan or search piece");
+    await search.fill("TF-001B");
+    await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(1);
+    await screen.getByRole("button",{name:/TF-001B/}).click();
+    await expect(screen.locator("footer>strong")).toHaveText("2 verified pieces");
+    await search.fill("");
+    await screen.getByRole("button",{name:/TF-001A/}).click();
     await expect(screen.locator("footer>strong")).toHaveText(
-      "1 selected · first delivery",
+      "1 verified piece",
     );
-    await screen.getByRole("button", { name: /Kids shirt ×1/ }).click();
+    await screen.getByRole("button", { name: /TF-002C/ }).click();
     await expect(screen.locator("footer>.tf-primary")).toBeDisabled();
     await shot("F19-deselected-none-390");
     await screen.getByRole("button", { name: "Back", exact: true }).click();
     await expect(page).not.toHaveURL(/view=handover/);
     assert.equal(posts, 0);
     await open();
+    await screen.getByText("Handover details",{exact:true}).click();
     await screen.getByRole("button", { name: /Handover method/ }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Received by").fill("Fictional recipient");
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(
-      screen.getByText("Received by Aditi Sharma", { exact: true }),
-    ).toBeVisible();
+      screen.getByLabel("Received by", { exact: true }),
+    ).toHaveValue("Aditi Sharma");
     assert.equal(posts, 0);
     await screen.getByRole("button", { name: /Handover method/ }).click();
     await dialog
@@ -217,8 +224,8 @@ fs.mkdirSync(out, { recursive: true });
     await dialog.getByLabel("Received by").fill("Fictional recipient");
     await dialog.getByRole("button", { name: "Save handover details" }).click();
     await expect(
-      screen.getByText("Received by Fictional recipient", { exact: true }),
-    ).toBeVisible();
+      screen.getByLabel("Received by", { exact: true }),
+    ).toHaveValue("Fictional recipient");
     assert.equal(posts, 0);
     await screen
       .getByRole("button", {
@@ -241,13 +248,12 @@ fs.mkdirSync(out, { recursive: true });
     await open("final");
     await shot("F26-native-final-two-390");
     await expect(screen.locator("footer>.tf-primary")).toHaveText(
-      "Confirm final handover",
+      "Confirm 2 pieces handed over",
     );
-    await screen.getByRole("button", { name: /Custom lehengas ×2/ }).click();
+    await screen.getByRole("button",{name:/TF-003D/}).click();
+    await expect(screen.locator("footer>.tf-primary")).toHaveText("Confirm 1 piece handed over");
+    await screen.getByRole("button",{name:/TF-003E/}).click();
     await expect(screen.locator("footer>.tf-primary")).toBeDisabled();
-    await expect(screen.locator("footer>small")).not.toContainText(
-      "completes 5 / 5",
-    );
     await open();
     fixture.record.lines[0].handed = 1;
     await page.reload();
@@ -264,7 +270,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Reload original handover" })
       .click();
     await expect(
-      screen.getByRole("heading", { name: "Confirm physical handover" }),
+      screen.getByRole("heading", { name: /invoiced pieces|Invoiced items/ }),
     ).toBeVisible();
     let release;
     gate = new Promise((r) => (release = r));
@@ -276,16 +282,16 @@ fs.mkdirSync(out, { recursive: true });
     gate = null;
     release();
     await expect(
-      screen.getByRole("heading", { name: "Confirm physical handover" }),
+      screen.getByRole("heading", { name: /invoiced pieces|Invoiced items/ }),
     ).toBeVisible();
     fixture.record.lines[0].readiness = "Awaiting work";
     fixture.record.lines[1].readiness = "Awaiting work";
     await page.reload();
     await expect(
-      screen.getByRole("button", { name: /Cotton kurtas ×2/ }),
+      screen.getByRole("button", { name: /TF-001A/ }),
     ).toBeDisabled();
     await expect(screen.locator("footer>strong")).toHaveText(
-      "1 selected · first delivery",
+      "1 verified piece",
     );
     await shot("F19-not-ready-390");
     await open();
@@ -298,15 +304,11 @@ fs.mkdirSync(out, { recursive: true });
     await page.setViewportSize({ width: 320, height: 568 });
     await page.reload();
     await expect(
-      screen.getByRole("heading", { name: "Confirm physical handover" }),
+      screen.getByRole("heading", { name: /invoiced pieces|Invoiced items/ }),
     ).toBeVisible();
     await shot("F19-short-long-source-320", false);
-    await screen
-      .getByRole("button", { name: /Handover method/ })
-      .scrollIntoViewIfNeeded();
-    await expect(
-      screen.getByRole("button", { name: /Handover method/ }),
-    ).toBeVisible();
+    await screen.getByLabel("Received by").scrollIntoViewIfNeeded();
+    await expect(screen.getByLabel("Received by")).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await open();
     const key = scope() + ":operation";

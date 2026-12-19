@@ -64,9 +64,34 @@
   --tf-space-2: 8px;
   --tf-space-3: 12px;
   --tf-space-4: 16px;
+  --tf-space-14: 14px;
+  --tf-space-5: 20px;
   --tf-space-6: 24px;
   --tf-radius-input: 12px;
   --tf-radius-card: 16px;
+  /* V3 foundations (Figma 2974:371): the only owner of operational type roles and control geometry. */
+  /* Every V3 screen frame is white; paper appears only in the preview device-status strip (2940:22547, 2956:26634, 2965:33119, 2931:22227). */
+  --tf-screen: var(--tf-card);
+  --tf-type-module: 600 22px/30px var(--tf-font);
+  --tf-type-task: 600 18px/28px var(--tf-font);
+  --tf-type-section: 600 15px/22px var(--tf-font);
+  --tf-type-item: 500 14px/20px var(--tf-font);
+  --tf-type-body: 400 13px/18px var(--tf-font);
+  --tf-type-action: 500 13px/18px var(--tf-font);
+  --tf-type-support: 400 12px/16px var(--tf-font);
+  /* Module tabs 2956:26732 / 2940:22556: 11px is the approved value; the selected tab adds weight 600. */
+  --tf-type-tab: 400 11px/15px var(--tf-font);
+  --tf-gutter: 20px;
+  --tf-touch: 44px;
+  --tf-home-header-height: 74px; /* every module home, 554:156 */
+  /* Task header 554:164: 16/16/14 padding around a 44px back target; content-sized with a context line (81 in Figma incl. its top border). */
+  --tf-task-header-height: 76px;
+  --tf-search-height: 52px;
+  --tf-action-height: 48px;
+  --tf-radius-action: 14px; /* Action V2 1736:234 */
+  --tf-radius-tab: 9px;
+  --tf-context-action-width: 200px; /* × --tf-touch, 2947:369 */
+  --tf-selection-size: 22px; /* solid circle in a 24px slot, 2939:369 */
   --tf-nav-height: calc(76px + env(safe-area-inset-bottom, 0px));
   --tf-nav-offset: 0px;
   --tf-brand: var(--tf-primary);
@@ -146,4 +171,16 @@ textarea {
 @media (prefers-reduced-motion: no-preference) {
   .owner-record-panel { animation: owner-panel-in 180ms ease-out; }
   @keyframes owner-panel-in { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+}
+
+.tf-session-recheck {
+  display: none;
+}
+html[data-threadflo-session-check] body > * {
+  visibility: hidden;
+}
+html[data-threadflo-session-check] .tf-session-recheck {
+  display: block;
+  visibility: visible;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 24px;
 }

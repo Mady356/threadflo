@@ -1,4 +1,5 @@
 "use client";
+import { sameLabel } from "@/lib/scanner/identity";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { JobIssueSurface } from "./JobIssueSurface";
@@ -86,6 +87,8 @@ export function JobIssueComposer({
     [orderOffset, setOrderOffset] = useState(0),
     [orderNext, setOrderNext] = useState<number | null>(null),
     [orderLoading, setOrderLoading] = useState(false),
+    [orderError, setOrderError] = useState(""),
+    [orderAttempt, setOrderAttempt] = useState(0),
     [scanOrder, setScanOrder] = useState(false),
     [error, setError] = useState(""),
     [picker, setPicker] = useState<string | null>(null),
@@ -128,6 +131,7 @@ export function JobIssueComposer({
   useEffect(() => {
     const controller = new AbortController();
     setOrderLoading(true);
+    setOrderError("");
     const timer = setTimeout(
       () =>
         void fetch(
@@ -163,7 +167,7 @@ export function JobIssueComposer({
             }
           })
           .catch((reason) => {
-            if (!controller.signal.aborted) setError(reason.message);
+            if (!controller.signal.aborted) setOrderError(reason.message);
           })
           .finally(() => {
             if (!controller.signal.aborted) setOrderLoading(false);
@@ -174,7 +178,7 @@ export function JobIssueComposer({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [entity, orderQuery, orderOffset]);
+  }, [entity, orderQuery, orderOffset, orderAttempt]);
   useEffect(() => {
     const abort = new AbortController();
     const timer = setTimeout(() => {
@@ -314,22 +318,19 @@ export function JobIssueComposer({
     });
     setPicker(null);
   }
-  async function scanned(code: string) {
+  async function scanned(code: string,signal: AbortSignal) {
     if (!picker || !job.source) {
-      setError("Choose the source location first");
-      return false;
+      return {kind:"ineligible" as const,title:"Choose the source location first",detail:code};
     }
     const b = await orderJSON(
       `/api/production/stock/search?${new URLSearchParams({ entity, location: job.source, q: code })}`,
     );
+    signal.throwIfAborted();
     const matches = b.stocks.filter((s: Stock) =>
-      [s.barcode, s.sku, s.metadata.receiptOutputReference].includes(code),
+      [s.barcode, s.sku, s.metadata.receiptOutputReference].some(label=>sameLabel(label,code)),
     );
     if (!matches.length) {
-      setError(
-        "Code not available at this source. Check its location, condition and remaining quantity.",
-      );
-      return false;
+      return {kind:"ineligible" as const,title:"Unavailable at this source",detail:code,meta:"Check its location, condition and remaining quantity."};
     }
     setProducts((current) =>
       Array.from(
@@ -472,6 +473,8 @@ export function JobIssueComposer({
         orders={orders}
         orderQuery={orderQuery}
         orderLoading={orderLoading}
+        orderError={orderError}
+        retryOrders={() => setOrderAttempt(attempt => attempt + 1)}
         orderNext={orderNext}
         setOrderQuery={(value) => {
           setOrderQuery(value);
@@ -543,6 +546,7 @@ export function JobIssueComposer({
           setScan(true);
         }}
         addStock={addStock}
+        canSaveLocally={!initialJob && job.revision === 0}
         save={(confirm) => void save(confirm)}
         onClose={onClose}
         scanner={

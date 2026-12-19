@@ -257,11 +257,11 @@ store.media = [
         "No horizontal page overflow",
       );
     }
-    async function compactAction(name) {
+    async function compactAction(name, label = "+ New", width = 90) {
       const action = page.locator(".tf-new-action");
-      await expect(action).toHaveText("+ New");
+      await expect(action).toHaveText(label);
       const box = await action.boundingBox();
-      assert.equal(box.width, 90);
+      assert(Math.abs(box.width - width) <= 1, `${name} top action ${box.width}px, V3 ${width}px`);
       assert.equal(box.height, 44);
       measurements[name] = await action.evaluate((el) => {
         const c = getComputedStyle(el);
@@ -277,20 +277,45 @@ store.media = [
       assert.equal(measurements[name].radius, "14px");
       assert.equal(measurements[name].size, "13px");
       assert(measurements[name].font.includes("Manrope"));
+      // V3 top action is the secondary Action V2 (2965:34550, 2967:40806).
+      assert.equal(measurements[name].background, "rgb(226, 231, 239)");
     }
 
+    // V3 people directories (2965:34797 Job workers, 2965:34986 Suppliers) over the
+    // real contacts contract { rows, next, canWrite }; rows are the frames' own fixtures.
+    const contacts = {
+      karigars: [
+        { id: id(60), name: "Ramesh", party_type: "karigar", phone: "0000000021", metadata: { workTypes: ["Stitching & finishing"] } },
+        { id: id(61), name: "Neha", party_type: "karigar", phone: "0000000042", metadata: { workTypes: ["Finishing"] } },
+        { id: id(62), name: "Kiran Workshop", party_type: "karigar", phone: "0000000055", metadata: { workTypes: ["Stitching"] } },
+      ],
+      suppliers: [
+        { id: id(63), name: "Example Textiles", party_type: "supplier", supplier_code: "SUP-034", metadata: { stateCode: "19" } },
+        { id: id(64), name: "Demo Weaves", party_type: "supplier", supplier_code: "WB0042", metadata: { stateCode: "19" } },
+        { id: id(65), name: "Sona", party_type: "supplier", supplier_code: "SUP-048", metadata: { stateCode: "08" } },
+      ],
+    };
+    await page.route("**/api/workspace/contacts?**", (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      const q = (params.get("q") || "").toLowerCase();
+      const rows = (contacts[params.get("kind")] || []).filter((row) =>
+        JSON.stringify(row).toLowerCase().includes(q),
+      );
+      return route.fulfill({ json: { rows, next: null, canWrite: true } });
+    });
     await page.goto(base + "/more/karigars");
     await expect(
-      page.getByRole("heading", { name: "Workers", exact: true }),
+      page.getByRole("heading", { name: "Job workers", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Ramesh.*Stitching/ }),
+      page.getByRole("link", { name: /Ramesh.*Stitching & finishing/ }),
     ).toBeVisible();
+    await expect(page.locator(".tf-directory-row")).toHaveCount(3);
     await compactAction("workers");
     await shot("workers");
-    await page.getByRole("button", { name: "New worker" }).click();
+    await page.locator(".tf-new-action").click();
     await expect(
-      page.getByRole("heading", { name: "New worker", exact: true }),
+      page.getByRole("heading", { name: "New job worker", exact: true }),
     ).toBeVisible();
     await page
       .getByRole("button", { name: "Back from contact editor" })
@@ -300,28 +325,23 @@ store.media = [
     });
     await workerSearch.fill("no-such-person");
     await expect(
-      page.getByRole("heading", { name: "No matches" }),
+      page.getByText("No matching contacts.", { exact: true }),
     ).toBeVisible();
     await shot("workers-empty");
-    await page
-      .getByRole("button", { name: "Clear filters", exact: true })
-      .click();
-    await expect(workerSearch).toHaveValue("");
-    await workerSearch.fill("KAR-042");
-    await expect(page.locator(".ms-directory .tf-directory-row")).toHaveCount(
-      1,
-    );
-    await expect(page.locator(".ms-directory .tf-directory-row")).toContainText(
-      "Neha",
-    );
+    await workerSearch.fill("Neha");
+    await expect(page.locator(".tf-directory-row")).toHaveCount(1);
+    await expect(page.locator(".tf-directory-row")).toContainText("Finishing");
 
     await page.goto(base + "/more/suppliers");
     await expect(
       page.getByRole("heading", { name: "Suppliers", exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".tf-directory-row").first()).toContainText(
+      "West Bengal · SUP-034",
+    );
     await compactAction("suppliers");
     await shot("suppliers");
-    await page.getByRole("button", { name: "New supplier" }).click();
+    await page.locator(".tf-new-action").click();
     await expect(
       page.getByRole("heading", { name: "New supplier", exact: true }),
     ).toBeVisible();
@@ -391,6 +411,10 @@ store.media = [
       release();
       await expect(page.locator(".tf-directory-row")).toHaveCount(3);
     }
+    // Godowns reads stock per location over { rows, next } (V3 2965 "S23 · Godowns").
+    await page.route("**/api/workspace/stock?**", (route) =>
+      route.fulfill({ json: { rows: [], next: null } }),
+    );
     await page.goto(base + "/more/locations");
     await expect(
       page.getByRole("heading", { name: "Godowns", exact: true }),
@@ -409,10 +433,10 @@ store.media = [
       page.getByRole("heading", { name: "Items", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".im-directory-row")).toHaveCount(4);
-    await compactAction("items");
+    await compactAction("items", "+ New item", 117); // V3 2967:40741
     assert.equal(
       (await page.locator(".tf-search-item").boundingBox()).height,
-      44,
+      52, // V3 S04 search 2967:41401
     );
     await shot("items");
     await page.getByRole("link", { name: "New item", exact: true }).click();
@@ -427,27 +451,40 @@ store.media = [
     await expect(
       page.getByRole("heading", { name: "Settings", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".tf-settings .tf-body a")).toHaveCount(1);
+    // The owner fixture can import records and install the merchant PWA.
+    const settings = page.locator('[data-figma-node="2965:38559"] .more-body');
+    await expect(settings.getByRole("link")).toHaveCount(4);
+    await expect(settings.getByRole("link", { name: /Import \/ export/ }))
+      .toHaveAttribute("href", "/more/import-export");
+    await expect(settings.getByRole("link", { name: /Install threadflo/ }))
+      .toHaveAttribute("href", "/more/settings/install");
+    await expect(settings.getByRole("link", { name: /Business details/ }))
+      .toHaveAttribute("href", "/more/settings/business");
     await expect(
-      page.getByRole("link", { name: /Naming logic/ }),
+      settings.getByRole("link", { name: /Codes & names/ }),
     ).toHaveAttribute("href", "/more/naming-logic");
     await shot("settings");
-    await page.getByRole("link", { name: /Naming logic/ }).click();
+    await settings.getByRole("link", { name: /Codes & names/ }).click();
     await expect(page).toHaveURL(/\/more\/naming-logic/, { timeout: 45000 });
     await page.goto(base + "/more");
+    // 2965:33119 keeps Connections inline. Account retains role-scoped tools.
+    await expect(page.getByRole("button", { name: "Connections", exact: true }))
+      .toHaveAttribute("aria-expanded", "false");
+    await shot("more");
+    await page.getByRole("button", { name: "Account and administration" }).click();
+    const account = page.getByRole("dialog", { name: "Account" });
     for (const name of [
       "Users and permissions",
-      "Team invitations",
+      "Team & businesses",
       "Audit log",
       "Documents and numbering",
       "Intelligence",
-      "Connections",
       "Threadflo Bridge",
       "Return approvals",
-      "Log out",
     ])
-      await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
-    await shot("more");
+      await expect(account.getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(account.getByRole("button", { name: "Log out", exact: true })).toBeVisible();
+    await shot("account");
 
     await page.goto(base + "/sales");
     await expect(page.locator(".wf-catalogue-card")).toHaveCount(4);
@@ -461,9 +498,7 @@ store.media = [
       "₹0",
     );
     await expect(
-      page.locator('[data-price-known="false"] button', {
-        hasText: "Review item",
-      }),
+      page.locator('[data-price-known="false"]').getByRole("button", { name: /^Review price for / }),
     ).toBeEnabled();
     await expect(
       page.getByRole("button", { name: "Add Cotton dupatta", exact: true }),
@@ -477,7 +512,7 @@ store.media = [
     ).toHaveAttribute("title", longName);
     await shot("sales-real-data");
     await page
-      .getByRole("button", { name: "Review item", exact: true })
+      .getByRole("button", { name: /^Review price for / })
       .click();
     const productDetails = page.getByRole("region", {
       name: "Product details", exact: true,
@@ -526,7 +561,12 @@ store.media = [
     await expect(sheet).toBeVisible();
     const box = await sheet.boundingBox();
     assert(Math.abs(box.y + box.height - 844) < 1);
-    assert.equal(box.height, 484);
+    // Canonical retained filter panel 2956:27137 is 350 × 356; allow its
+    // three-pixel bottom inset at this viewport. Check the controls as well.
+    assert.equal(box.width, 350);
+    assert(Math.abs(box.height - 356) <= 3, "Retained Filters panel height");
+    await expect(sheet.locator(".tf-filter-summary")).toHaveCount(7);
+    await expect(sheet.getByRole("button", { name: "Show items", exact: true })).toBeInViewport();
     await shot("filters");
     await page.getByRole("button", { name: "Category All categories" }).click();
     await page.keyboard.press("Tab");
@@ -536,8 +576,11 @@ store.media = [
         .evaluate((el) => el.contains(document.activeElement)),
       "Facet transition retains modal focus",
     );
-    await page.getByRole("button", { name: "Kurtas", exact: true }).click();
-    await page.getByRole("button", { name: "Done", exact: true }).click();
+    const kurtas = page.getByRole("button", { name: "Kurtas", exact: true });
+    await kurtas.click();
+    await expect(kurtas).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Back to filters", exact: true }).click();
+    await expect(sheet.getByRole("button", { name: "Category Kurtas" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(
       page.getByRole("button", { name: "Filter sales inventory" }),
@@ -552,7 +595,8 @@ store.media = [
     await page.evaluate(() =>
       sessionStorage.setItem("fidelity-logging-out", "1"),
     );
-    await page.getByRole("link", { name: "Log out", exact: true }).click();
+    await page.getByRole("button", { name: "Account and administration" }).click();
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
     await expect(page).toHaveURL(/\/login/, { timeout: 45000 });
     assert.equal(
       await page.evaluate(() =>
@@ -572,8 +616,8 @@ store.media = [
           measurements,
           checks: [
             "compact directory New opens correct editor and cancel returns",
-            "Items approved 44px search, compact New, correct existing form and Back",
-            "worker search by code, empty and clear",
+            "Items approved 52px search, New item, correct existing form and Back",
+            "worker search, empty and clear",
             "customer/employee populated, empty, loading, error and retry",
             "minimal Settings and retained administration destinations",
             "More logout clears the fictional session and returns to login",

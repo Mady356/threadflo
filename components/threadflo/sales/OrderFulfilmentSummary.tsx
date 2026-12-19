@@ -1,12 +1,23 @@
 "use client";
-import type { ReactNode } from "react";
-import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  loadOrderInvoicePage,
+  type OrderInvoicePage,
+} from "@/lib/threadflo/sales-order-invoices";
+
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import {
   fulfilmentOverview,
   fulfilmentQuantityText,
 } from "@/lib/threadflo/sales-fulfilment-overview";
-import { ActionLink, Button, TaskHeader, money } from "../ui";
+import {
+  ActionLink,
+  Button,
+  DirectoryRecord,
+  RecordIdentity,
+  TaskHeader,
+  money,
+} from "../ui";
 const date = (s: string) =>
   new Date(`${s}T12:00:00Z`).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -59,31 +70,93 @@ export function OrderFulfilmentSummary({
     appliedAdvance =
       state?.advanceUsage.reduce((n, a) => n + Number(a.amount), 0) || 0,
     final = v?.status === "Complete",
-    node = final
-      ? state?.preference === "together"
-        ? "2470:8983"
-        : "2470:9515"
-      : v?.status === "Fully invoiced"
-        ? v.handed
-          ? "2470:9439"
-          : "2470:8907"
-        : v?.status === "Partially invoiced"
-          ? "2470:9173"
-          : v?.status === "Partially handed over"
-            ? "2470:9249"
-            : v?.status.startsWith("Last ")
-              ? "2470:9287"
-              : v?.status === "All ready"
-                ? "2470:8755"
-                : v?.held && state?.preference === "partial"
-                  ? "2471:9936"
-                  : v?.held
-                    ? v.planned
-                      ? "2470:8717"
-                      : "2470:8679"
-                    : state?.preference === "partial"
-                      ? "2470:9021"
-                      : "2470:8512";
+    combinedComplete = Boolean(final && state?.preference === "together");
+  const [invoicePage, setInvoicePage] = useState<OrderInvoicePage | null>(null);
+  const entity = order?.entity;
+  const hasInvoices = Boolean(state?.invoices.length);
+  useEffect(() => {
+    setInvoicePage(null);
+    if (!entity || !hasInvoices) return;
+    const abort = new AbortController();
+    void loadOrderInvoicePage(entity, id, 0, abort.signal)
+      .then((page) => {
+        if (!abort.signal.aborted) setInvoicePage(page);
+      })
+      .catch(() => {
+        // Original document links stay available if the separate totals read fails.
+      });
+    return () => abort.abort();
+  }, [entity, id, hasInvoices, state?.revision]);
+  const invoices = new Map<string, { reference: string; quantity: number }>();
+  for (const line of state?.invoices || []) {
+    const existing = invoices.get(line.visitId);
+    invoices.set(line.visitId, {
+      reference: line.reference,
+      quantity: (existing?.quantity || 0) + line.quantity,
+    });
+  }
+  const links = Array.from(invoices, ([visitId, invoice]) => {
+    const issued =
+      invoicePage?.order.id === id && invoicePage.order.entity === entity
+        ? invoicePage.invoices.find(
+            (i) => i.id === visitId && i.reference === invoice.reference,
+          )
+        : undefined;
+    const description =
+      state?.preference === "together" && invoices.size === 1
+        ? "Combined invoice"
+        : "Linked invoice";
+    return (
+      <DirectoryRecord
+        key={visitId}
+        name={invoice.reference}
+        detail={
+          v?.pieceOnly
+            ? description + " · " + invoice.quantity + " pcs"
+            : description
+        }
+        value={issued ? money(issued.invoiceTotal) : undefined}
+        href={`/sales?visit=${visitId}&fromOrder=${id}`}
+      />
+    );
+  });
+  const readyForNextInvoice = Boolean(
+    v &&
+    v.invoiced &&
+    v.remaining &&
+    v.ready >= v.remaining &&
+    !v.handoverPending,
+  );
+  const showContext = Boolean(
+    v &&
+    ((state?.preference === "together" && !v.invoiced) ||
+      (state?.preference === "partial" &&
+        v.handed &&
+        !readyForNextInvoice &&
+        !v.handoverPending)),
+  );
+  const showPreference = Boolean(
+    v && (!v.invoiced || showContext || combinedComplete),
+  );
+  const showAdvance = Boolean(
+    v && (v.remaining || (final && !combinedComplete)),
+  );
+  const preferenceText =
+    state?.preference === "together"
+      ? "Deliver together"
+      : "Allow partial delivery";
+  const advanceLink = v && (
+    <DirectoryRecord
+      name={readyForNextInvoice ? "Advance remaining" : "Order advance"}
+      detail={remainingAdvance ? "" : "View allocation and payments"}
+      value={
+        remainingAdvance
+          ? money(remainingAdvance) + (readyForNextInvoice ? "" : " available")
+          : undefined
+      }
+      href={v.base + "&view=advance"}
+    />
+  );
   let note = "Ready pieces are not reserved yet.",
     detail =
       v?.unplanned === null
@@ -168,6 +241,11 @@ export function OrderFulfilmentSummary({
     <>
       <TaskHeader
         title="Order fulfillment"
+        context={
+          order
+            ? [order.reference, order.customer.name].filter(Boolean).join(" · ")
+            : undefined
+        }
         backIcon="invoice-wholesale"
         back={`/sales/orders?id=${id}`}
         disabled={locked}
@@ -187,100 +265,156 @@ export function OrderFulfilmentSummary({
         {!state && !error ? <p role="status">Opening fulfillment…</p> : null}
         {state && order && v ? (
           <>
-            <div className="sales-v2-order-context">
-              <div>
-                <h2>{order.reference}</h2>
-                <span>{v.status}</span>
-              </div>
-              <small>
-                {order.customer.name}
-                {order.customer.phone
-                  ? ` · •••• ${order.customer.phone.slice(-4)}`
-                  : ""}
-              </small>
-              <small>
-                {order.neededBy
-                  ? `Needed by ${date(order.neededBy)}`
-                  : "No needed-by date"}
-              </small>
+            <div className="sales-v2-order-context order-fulfilment-status">
+              <span>{v.status}</span>
+              {v.pieceOnly &&
+                (final || v.status === "Fully invoiced") &&
+                v.handed !== null &&
+                ` · ${v.handed} handed over`}
             </div>
-            <div
-              className={`sales-v2-order-metrics ${v.pieceOnly ? "" : "sales-v2-order-metrics-units"}`}
-            >
-              <div>
-                <strong>{v.pieceOnly ? v.ordered : v.orderedLabel}</strong>
-                <small>Ordered</small>
+            {order.neededBy && showContext && (
+              <div className="order-fulfilment-fact">
+                <span>Needed by</span>
+                <strong>{date(order.neededBy)}</strong>
               </div>
-              <div>
-                <strong>
-                  {v.pieceOnly
-                    ? `${v.cumulativeReady}${state.hasMore ? "+" : ""}`
-                    : v.cumulativeReadyLabel}
-                </strong>
-                <small>Ready now</small>
+            )}
+            {combinedComplete ? (
+              <div className="order-fulfilment-fact">
+                <span>Delivery preference</span>
+                <strong>{preferenceText}</strong>
               </div>
-              <div>
-                <strong>{v.pieceOnly ? awaiting : v.awaitingLabel}</strong>
-                <small>
-                  {order.lines.some(
-                    (l) => l.kind === "custom" && l.fulfilment !== "Make",
-                  )
-                    ? "Awaiting items"
-                    : "To make"}
-                </small>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="sales-v2-delivery-preference"
-              disabled={locked || !v.remaining || order.status !== "open"}
-              onClick={preference}
-            >
-              <small>DELIVERY PREFERENCE</small>
-              <strong>
-                {state.preference === "together"
-                  ? "Deliver together"
-                  : "Allow partial delivery"}
-              </strong>
-              <span>Change ›</span>
-            </button>
-            <div className="sales-v2-fulfilment-title">
-              <h2>Fulfilment</h2>
-              <small>{v.orderedLabel}</small>
-            </div>
-            <div className="sales-v2-fulfilment-items">
-              {v.groups.map((g) => (
-                <div
-                  className="sales-v2-fulfilment-line"
-                  key={g.key}
-                  data-figma-component="2470:8505"
+            ) : (
+              showPreference && (
+                <button
+                  type="button"
+                  className="tf-directory-row sales-v2-delivery-preference"
+                  aria-label={`Delivery preference: ${state.preference === "together" ? "Deliver together" : "Allow partial delivery"}`}
+                  disabled={locked || !v.remaining || order.status !== "open"}
+                  onClick={preference}
                 >
-                  <span>{g.unit ? g.quantity : "—"}</span>
-                  <strong>{g.title}</strong>
-                  <b>{money(g.amount)}</b>
-                  <p>
-                    {g.lines.length === 1
-                      ? `${g.lines[0].name} · ${fulfilmentQuantityText(g.lines)}`
-                      : g.lines
-                          .map((l) => `${l.name} ×${l.quantity}`)
-                          .join(" · ")}
-                  </p>
-                  <small>{g.detail}</small>
-                  {g.lines[0].fulfilment === "Source" && g.pending ? (
-                    <Link
-                      className="sales-v2-text"
-                      href={`${v.base}&view=source&line=${g.lines[0].id}`}
-                    >
-                      Match received item ›
-                    </Link>
-                  ) : null}
+                  <RecordIdentity
+                    name="Delivery preference"
+                    detail={preferenceText}
+                  />
+                  {v.remaining > 0 && <span aria-hidden="true">›</span>}
+                </button>
+              )
+            )}
+            {!combinedComplete && (
+              <>
+                {showContext && (
+                  <h2 className="order-fulfilment-heading">
+                    Fulfilment · {v.orderedLabel}
+                  </h2>
+                )}
+                <div className="sales-v2-fulfilment-items">
+                  {v.groups.map((group) => (
+                    <details className="order-fulfilment-group" key={group.key}>
+                      <summary className="tf-directory-row sales-v2-fulfilment-line">
+                        <RecordIdentity
+                          name={
+                            group.lines.length === 1 && group.key === "make"
+                              ? group.lines[0].name
+                              : group.title
+                          }
+                          detail={group.detail}
+                        />
+                        <span className="tf-directory-value">
+                          {money(group.amount)}
+                        </span>
+                        <span aria-hidden="true">›</span>
+                      </summary>
+                      {group.lines.map((line) => (
+                        <div key={line.id} className="order-fulfilment-fact">
+                          <span>{line.name}</span>
+                          <strong>{fulfilmentQuantityText([line])}</strong>
+                        </div>
+                      ))}
+                      {group.lines[0].fulfilment === "Source" &&
+                        group.pending > 0 && (
+                          <DirectoryRecord
+                            name="Match received item"
+                            detail="Open original purchase"
+                            href={
+                              v.base + "&view=source&line=" + group.lines[0].id
+                            }
+                          />
+                        )}
+                    </details>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <aside className="sales-v2-fulfilment-notice">
-              <strong>{note}</strong>
-              <small>{detail}</small>
-            </aside>
+              </>
+            )}
+            {!readyForNextInvoice && links}
+            {combinedComplete ? (
+              <>
+                <div className="order-fulfilment-fact">
+                  <span>Handed over</span>
+                  <strong>
+                    {v.pieceOnly ? v.handed + " of " + v.ordered : v.status}
+                  </strong>
+                </div>
+                <div className="order-fulfilment-fact">
+                  <span>Unfulfilled</span>
+                  <strong>{v.remainingLabel}</strong>
+                </div>
+              </>
+            ) : (
+              showAdvance && advanceLink
+            )}
+            <details className="order-fulfilment-extra">
+              <summary>Fulfilment details</summary>
+              {order.customer.phone && (
+                <p>Customer phone · •••• {order.customer.phone.slice(-4)}</p>
+              )}
+              <div
+                className={`sales-v2-order-metrics ${v.pieceOnly ? "" : "sales-v2-order-metrics-units"}`}
+              >
+                <div>
+                  <strong>{v.pieceOnly ? v.ordered : v.orderedLabel}</strong>
+                  <small>Ordered</small>
+                </div>
+                <div>
+                  <strong>
+                    {v.pieceOnly
+                      ? `${v.cumulativeReady}${state.hasMore ? "+" : ""}`
+                      : v.cumulativeReadyLabel}
+                  </strong>
+                  <small>Ready or invoiced</small>
+                </div>
+                <div>
+                  <strong>{v.pieceOnly ? awaiting : v.awaitingLabel}</strong>
+                  <small>Awaiting items</small>
+                </div>
+              </div>
+              <aside className="sales-v2-fulfilment-notice">
+                <strong>{note}</strong>
+                <small>{detail}</small>
+              </aside>
+              <p>{footer}</p>
+              <p>{footnote}</p>
+              {!showAdvance && advanceLink}
+              {readyForNextInvoice && links}
+              {combinedComplete && v.action.href && (
+                <DirectoryRecord
+                  name={v.action.label}
+                  detail="Original invoices and handovers"
+                  href={v.action.href}
+                />
+              )}
+              {!showPreference && !final && (
+                <button
+                  type="button"
+                  onClick={preference}
+                  disabled={locked || !v.remaining || order.status !== "open"}
+                >
+                  Delivery preference ·{" "}
+                  {state.preference === "together"
+                    ? "Deliver together"
+                    : "Allow partial delivery"}
+                </button>
+              )}
+            </details>
             {!hasSource ? (
               <p className="sales-v2-warning" role="alert">
                 Original fulfilment sources require the database update before
@@ -307,10 +441,13 @@ export function OrderFulfilmentSummary({
       </div>
       {state && order && v ? (
         <footer className="sales-v2-fulfilment-footer sales-v2-overview-footer">
-          <strong>{footer}</strong>
-          {v.action.kind === "link" && v.action.href && !locked ? (
+          {combinedComplete ? (
+            <ActionLink variant="primary" href={`/sales/orders?id=${id}`}>
+              Done
+            </ActionLink>
+          ) : v.action.kind === "link" && v.action.href && !locked ? (
             <ActionLink variant="primary" href={v.action.href}>
-              {v.action.label}
+              {final ? "View linked invoices" : v.action.label}
             </ActionLink>
           ) : (
             <Button
@@ -326,7 +463,11 @@ export function OrderFulfilmentSummary({
               {v.action.label}
             </Button>
           )}
-          <small>{footnote}</small>
+          {!combinedComplete && (
+            <ActionLink variant="secondary" href={`/sales/orders?id=${id}`}>
+              Done
+            </ActionLink>
+          )}
         </footer>
       ) : null}
     </>

@@ -7,9 +7,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { Client } = require("pg");
 const fixture = require("./fixtures/design-fidelity.cjs");
-const base = "http://127.0.0.1:3211",
-  out = "/private/tmp/threadflo-production-amendment-qa",
-  configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
+const {
+  base,
+  output: out,
+} = require("./fixtures/production-amendment-env.cjs");
+const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
 const trace = JSON.parse(
     fs.readFileSync(out + "/actual-amendments.json", "utf8"),
@@ -193,6 +195,9 @@ async function main() {
     await expect(
       task.getByRole("button", { name: "Edit order", exact: true }),
     ).toBeVisible();
+    await expect(task.getByRole("heading",{name:"Issued work",exact:true})).toBeVisible();
+    await expect(task.getByRole("button",{name:/remaining to issue/}).first()).toBeVisible();
+    await shot("active-traceable-work");
     // Resume only this fixture's interrupted browser requests through the real
     // response controls; preserve every request and acknowledgement as history.
     const leftovers = (
@@ -204,6 +209,7 @@ async function main() {
     for (const record of leftovers) {
       assert.equal(record.requested_by, user);
       assert.equal(record.instructions, "Add gold trim to cuff of 2 kurtas");
+      await task.getByText("Change requests", { exact: true }).click();
       await task
         .getByRole("button", {
           name: `Change ${record.revision} · Pending confirmation`,
@@ -211,7 +217,7 @@ async function main() {
         })
         .click();
       let responseTask = page.getByRole("dialog", {
-        name: "Change pending",
+        name: "Change request",
         exact: true,
       });
       await responseTask
@@ -231,8 +237,8 @@ async function main() {
         .getByRole("button", { name: "Record acceptance", exact: true })
         .click();
       await page
-        .getByRole("dialog", { name: "Change recorded", exact: true })
-        .getByRole("button", { name: "Back to Production Order", exact: true })
+        .getByRole("dialog", { name: "Amendment", exact: true })
+        .getByRole("button", { name: "Done", exact: true })
         .click();
       task = page.getByRole("dialog", {
         name: "Production Order",
@@ -254,10 +260,43 @@ async function main() {
       .getByLabel("Internal notes")
       .fill("Customer prefers early pickup");
     await shot("PCE02");
+    await task.getByRole("button", { name: /Edit unissued items/ }).click();
+    task = page.getByRole("dialog", {
+      name: "Edit unissued items",
+      exact: true,
+    });
+    const firstQuantity = task.getByLabel("Planned quantity").first();
+    const priorQuantity = await firstQuantity.inputValue();
+    await expect(task.getByText("Unissued items only")).toBeVisible();
+    await shot("PCE-unissued");
+    const firstItem = task.locator("fieldset").filter({ visible: true }).first();
+    const identity = firstItem.locator(".amendment-line-identity > summary");
+    await identity.click();
+    const nameInput = firstItem.getByLabel("Item", { exact: true });
+    const originalName = await nameInput.inputValue();
+    await nameInput.fill(originalName + " · draft edit");
+    await identity.click();
+    await expect(identity).toContainText(originalName + " · draft edit");
+    await firstQuantity.fill(String(Number(priorQuantity) + 1));
+    await task.getByRole("button", { name: "Cancel", exact: true }).click();
+    task = page.getByRole("dialog", { name: "Edit order", exact: true });
+    await task.getByRole("button", { name: /Edit unissued items/ }).click();
+    task = page.getByRole("dialog", {
+      name: "Edit unissued items",
+      exact: true,
+    });
+    await expect(task.getByLabel("Planned quantity").first()).toHaveValue(
+      priorQuantity,
+    );
+    await expect(task.locator(".amendment-line-identity > summary").first()).toContainText(originalName);
+    await expect(task.getByText(originalName + " · draft edit", { exact: true })).toHaveCount(0);
+    await task.getByRole("button", { name: "Cancel", exact: true }).click();
+    task = page.getByRole("dialog", { name: "Edit order", exact: true });
     await task
       .getByRole("button", { name: "Save changes", exact: true })
       .click();
     task = page.getByRole("dialog", { name: "Production Order", exact: true });
+    await task.getByText("Change requests", { exact: true }).click();
     await expect(
       task.getByRole("button", { name: "Request change", exact: true }),
     ).toBeEnabled();
@@ -272,18 +311,26 @@ async function main() {
     await task
       .getByRole("button", { name: "Change selection", exact: false })
       .click();
+    task = page.getByRole("dialog", { name: "Select pieces", exact: true });
     const checks = task.getByRole("checkbox");
     await expect(checks).toHaveCount(3);
     await checks.nth(0).check();
     await checks.nth(1).check();
     await checks.nth(1).uncheck();
     await expect(
-      task.getByText("Selected · 1 of 3", { exact: true }),
+      task.getByRole("button", { name: "Done · 1 piece", exact: true }),
     ).toBeVisible();
     await checks.nth(1).check();
+    await shot("PCE-select-pieces");
+    const query = task.getByRole("textbox", { name: "Search or scan barcode" });
+    await query.fill("UF-FIXTURE-1");
+    await expect(checks).toHaveCount(1);
+    await query.fill("");
+    await expect(checks).toHaveCount(3);
     await task
-      .getByRole("button", { name: "Change selection", exact: false })
+      .getByRole("button", { name: "Done · 2 pieces", exact: true })
       .click();
+    task = page.getByRole("dialog", { name: "Request change", exact: true });
     await task
       .getByLabel("Revised instructions")
       .fill("Add gold trim to cuff of 2 kurtas");
@@ -329,7 +376,7 @@ async function main() {
         exact: true,
       })
       .click();
-    task = page.getByRole("dialog", { name: "Change pending", exact: true });
+    task = page.getByRole("dialog", { name: "Change request", exact: true });
     await expect(
       task.getByRole("button", {
         name: "Record karigar response",
@@ -377,14 +424,20 @@ async function main() {
     await task
       .getByLabel("Staff note")
       .fill("Fixture karigar confirmed the new cuff detail");
+    await task.getByRole("radio", { name: /Yes · Karigar agreed/ }).check();
+    const decline = task.getByRole("button",{name:"Record cannot accommodate",exact:true});
+    await expect(decline).toBeEnabled();
     await shot("PCE05");
+    const writesBeforeMismatch = writes.length;
+    await decline.click();
+    await expect(task.getByRole("alert")).toHaveText("Choose No · Return pieces to boutique before recording a refusal.");
+    await expect(task.getByRole("radio", {name:/Yes · Karigar agreed/})).toBeChecked();
+    assert.equal(writes.length, writesBeforeMismatch, "A conflicting action cannot record or change the selected response");
     await task
       .getByRole("button", { name: "Record acceptance", exact: true })
       .dblclick();
-    task = page.getByRole("dialog", { name: "Change recorded", exact: true });
-    await expect(
-      task.getByText("Accepted · amendment recorded", { exact: true }),
-    ).toBeVisible();
+    task = page.getByRole("dialog", { name: "Amendment", exact: true });
+    await expect(task.getByText(/^Accepted · /)).toBeVisible();
     await shot("PCE06");
     await task
       .getByRole("button", { name: "Share amended instructions", exact: true })
@@ -412,13 +465,12 @@ async function main() {
       ])
     ).rows[0].workspace;
     assert.deepEqual(persisted, trace.originalJob);
-    await task
-      .getByRole("button", { name: "Back to Production Order", exact: true })
-      .click();
+    await task.getByRole("button", { name: "Done", exact: true }).click();
     await expect(
       page.getByRole("dialog", { name: "Production Order", exact: true }),
     ).toBeVisible();
     task = page.getByRole("dialog", { name: "Production Order", exact: true });
+    await task.getByText("Change requests", { exact: true }).click();
     await task
       .getByRole("button", { name: "Request change", exact: true })
       .click();
@@ -429,11 +481,13 @@ async function main() {
     await task
       .getByRole("button", { name: "Change selection", exact: false })
       .click();
+    task = page.getByRole("dialog", { name: "Select pieces", exact: true });
     await expect(task.getByRole("checkbox").nth(2)).toBeDisabled();
     await task.getByRole("checkbox").nth(0).check();
     await task
-      .getByRole("button", { name: "Change selection", exact: false })
+      .getByRole("button", { name: "Done · 1 piece", exact: true })
       .click();
+    task = page.getByRole("dialog", { name: "Request change", exact: true });
     await task
       .getByLabel("Revised instructions")
       .fill("Fictional further change that the worker declines");
@@ -443,11 +497,12 @@ async function main() {
     await task
       .getByRole("button", { name: "Save change request", exact: true })
       .click();
-    task = page.getByRole("dialog", { name: "Change pending", exact: true });
+    task = page.getByRole("dialog", { name: "Change request", exact: true });
     await task
       .getByRole("button", { name: "Record karigar response", exact: true })
       .click();
     task = page.getByRole("dialog", { name: "Record response", exact: true });
+    await task.getByRole("radio", { name: /No · Return pieces/ }).check();
     await task.getByLabel("Confirmation method").fill("Fictional phone call");
     await task
       .getByLabel("Staff note")
@@ -455,25 +510,34 @@ async function main() {
     await task
       .getByRole("button", { name: "Record cannot accommodate", exact: true })
       .click();
-    task = page.getByRole("dialog", { name: "Change recorded", exact: true });
+    task = page.getByRole("dialog", { name: "Amendment", exact: true });
     await expect(
-      task.getByText("Declined · return required", { exact: true }),
+      task.getByText(/^Declined · return required · /),
     ).toBeVisible();
-    await expect(
-      task.getByRole("button", {
-        name: "Share amended instructions",
-        exact: true,
-      }),
-    ).toBeDisabled();
+    const receiveAffected = task.getByRole("link", {name:"Receive affected pieces", exact:true});
+    await expect(receiveAffected).toBeVisible();
     await shot("PCE-refused");
     assert.deepEqual(
       await before(),
       unchanged,
       "Explicit refusal cannot return a piece or release money",
     );
-    await task
-      .getByRole("button", { name: "Back to Production Order", exact: true })
-      .click();
+    await receiveAffected.click();
+    const receive = page.getByRole("dialog",{name:"Job Receive",exact:true});
+    task = receive;
+    await expect(receive.getByRole("heading",{name:"Affected source pieces",exact:true})).toBeVisible();
+    const affected = receive.locator(".declined-piece");
+    await expect(affected).toHaveCount(1);
+    await affected.click();
+    await expect(affected).toHaveAttribute("aria-pressed","true");
+    await expect(receive.getByRole("button",{name:"Review Job Receive",exact:true})).toBeEnabled();
+    await shot("2940-24090");
+    await receive.getByRole("button",{name:"Review Job Receive",exact:true}).click();
+    const review = page.getByRole("dialog",{name:"Review Job Receive",exact:true});
+    await expect(review.getByRole("button",{name:"Confirm Job Receive",exact:true})).toBeEnabled();
+    assert.deepEqual(await before(), unchanged, "Selecting and reviewing a refused piece cannot move stock");
+    await review.locator("footer").getByRole("button", { name: "Back", exact: true }).click();
+    await expect(affected).toHaveAttribute("aria-pressed","true");
     assert.deepEqual(errors, []);
     assert.equal(
       await page
@@ -505,7 +569,7 @@ async function main() {
       ),
     );
     console.log(
-      "PASS actual six-screen amendment browser flow at 390×844: selection/deselection, production-only metadata save, committed-reply loss+reload+same-operation retry, explicit acceptance, double-tap guard, linked pending/accepted PDF, Back, original JI/stock/money unchanged; no page errors.",
+      "PASS actual eight-screen amendment browser flow at 390×844: selection/deselection, production-only metadata save, committed-reply loss+reload+same-operation retry, explicit acceptance, double-tap guard, linked pending/accepted PDF, Back, original JI/stock/money unchanged; no page errors.",
     );
   } finally {
     await browser.close();

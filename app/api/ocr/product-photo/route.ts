@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { invalidOCRResult, runOCR, sourceFromRequest } from "@/lib/server/ocr-service";
+import { isActor, operationalActor } from "@/lib/server/operational/route-guard";
 
 export async function POST(request: Request) {
+  const actor = await operationalActor();
+  if (!isActor(actor)) return actor;
   try {
     const source = await sourceFromRequest(request, "product_photo");
     const result = await runOCR("product_photo", source);

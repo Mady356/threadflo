@@ -1,0 +1,52 @@
+{
+  "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3",
+  "environment": "Loopback Next application and native PostgreSQL with fictional stock, customers, payments and simulated handover acknowledgements.",
+  "scope": "Current two-order invoice and handover continuation; obsolete amendment-navigation portion excluded and recorded separately in README.",
+  "sourceHarness": "scripts/sales-v2-production-bridge-connected-browser-tests.cjs",
+  "scopeChanges": [
+    "Updated heading locators from Confirm physical handover to Record handover and Fulfilment to Order fulfillment.",
+    "The separate read-only amendment navigation block after each completed handover was outside this continuation.",
+    "Retained the original per-order invoice, payment, handover, serial-count, raw stock and page-error assertions."
+  ],
+  "resultsFileSha256": "cd2c2d502f29a51bf439301df0b913d903693093b2cd9a3aeda78dd053276a99",
+  "screenshots": 13,
+  "pageErrors": 0,
+  "consoleErrorsAndWarnings": 18,
+  "responses": [
+    {
+      "route": "/api/capture/profiles",
+      "httpStatus": 503,
+      "count": 2
+    },
+    {
+      "route": "/api/item-naming",
+      "httpStatus": 503,
+      "count": 14
+    },
+    {
+      "route": "/api/sales/visits",
+      "httpStatus": 404,
+      "count": 2
+    }
+  ],
+  "database": {
+    "issues": 1,
+    "receipts": 2,
+    "invoices": 2,
+    "remaining_output": "0",
+    "sold_pieces": 5,
+    "raw_remaining": "15"
+  },
+  "invoices": [
+    {
+      "total": 2100,
+      "paid": 2100,
+      "reference": "TF/2627/0000001"
+    },
+    {
+      "total": 3150,
+      "paid": 3150,
+      "reference": "TF/2627/0000002"
+    }
+  ]
+}

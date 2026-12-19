@@ -1,3 +1,4 @@
+import { branchTimezone } from "@/lib/threadflo/business-calendar";
 import { randomUUID } from "node:crypto";
 import { intelligenceDB } from "./intelligence-database";
 import { scope, checked } from "./intelligence-workspace";
@@ -18,6 +19,7 @@ import {
   type SourceRow,
   type ReportResult,
 } from "@/lib/intelligence/reports";
+import { isAvailable } from "@/lib/intelligence/product-stock/profile";
 import { reportFindings } from "@/lib/intelligence/findings";
 
 /** Raised when an owner's wording maps to more than one (or no) recorded value. */
@@ -65,6 +67,7 @@ export async function calculateReport(
   entity: string,
   input: unknown,
   now = new Date(),
+  productFilter?: string,
 ): Promise<Omit<ReportResult, "id">> {
   const definition = reportDefinition(input),
     family = REPORTS.find((r) => r.kind === definition.kind)!;
@@ -79,7 +82,7 @@ export async function calculateReport(
         .maybeSingle(),
     );
   if (!branch) throw new AuthError("This branch or record type is not available for your role.", 403);
-  const timezone = branch.reporting_timezone || "UTC",
+  const timezone = branchTimezone(branch),
     asOf = now.toISOString(),
     bounds = resolvePeriod(definition, new Date(asOf), timezone),
     warnings: string[] = [],
@@ -87,7 +90,7 @@ export async function calculateReport(
   if(input&&typeof input==='object'&&!('version' in input)&&(input as {from?:unknown}).from!==undefined)warnings.push('Legacy definition executed with recorded-v2 counting rules. Historical answers are unchanged; review How we counted before updating the saved definition.');
   if (!branch.reporting_timezone)
     warnings.push(
-      "Business reporting timezone is not configured. Date bounds use UTC.",
+      "Business reporting timezone is not configured. Date bounds use India time (Asia/Kolkata).",
     );
   if (definition.location) {
     const location = checked(
@@ -203,6 +206,8 @@ export async function calculateReport(
             422,
           );
         for (const l of eligible) {
+          if (productFilter && !l.product_id) throw new AuthError("Product coverage is incomplete.",422);
+          if (productFilter && l.product_id!==productFilter) continue;
           const snapshot = l.snapshot || {},
             lineCategory = String(snapshot.category || "Unclassified");
           if (category && lineCategory.toLowerCase() !== category) continue;
@@ -292,7 +297,7 @@ export async function calculateReport(
     const visitIds=new Set(sales.map(s=>s.sales_visit_id));
     const periodLines=lines.filter(l=>visitIds.has(l.visit_id));
     const sold=new Set(periodLines.map(l=>l.product_id));
-    const available=stock.filter(s=>s.status==='in_stock'&&Number(s.quantity)>0&&!s.metadata?.reservation&&!s.metadata?.condition&&(!definition.location||s.location_id===definition.location));
+    const available=stock.filter(s=>isAvailable({ status: s.status, quantity: Number(s.quantity), reserved: Boolean(s.metadata?.reservation), held: Boolean(s.metadata?.condition) })&&(!definition.location||s.location_id===definition.location));
     const candidates=definition.kind==='unsold'?available.filter(s=>!sold.has(s.product_id)):available;
     const ids=Array.from(new Set(candidates.map(s=>s.product_id).filter(Boolean)));
     if(ids.length>5000)throw new AuthError('Too many products; narrow the location scope.',422);

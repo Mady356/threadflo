@@ -9,8 +9,9 @@ import {
   type CustomerFields,
 } from "@/lib/threadflo/customer-master";
 import { gstStates } from "@/lib/tax/states";
+import { FullScreenTask } from "./FullScreenTask";
 import { ProductionFlow } from "./production/ProductionFlow";
-import { Button, Sheet } from "./ui";
+import { Button, EditableField, PeopleIdentity, Sheet, TaskHeader } from "./ui";
 import "./more.css";
 
 export const emptyCustomer: CustomerFields = {
@@ -33,80 +34,67 @@ export function CustomerIdentity({
   directory?: boolean;
   reference?: string;
 }) {
-  const name = customer.name?.trim() || "Name not added";
-  return (
-    <div className="wf-people-identity">
-      <span aria-hidden="true">
-        {name
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join("")}
-      </span>
-      <div>
-        <strong>{name}</strong>
-        <small>
-          {reference ??
-            [
-              customer.code,
-              directory && customer.phone
-                ? `•••• ${customer.phone.slice(-4)}`
-                : customer.type,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-        </small>
-      </div>
-    </div>
-  );
+  const detail =
+    reference ??
+    [
+      customer.code,
+      directory && customer.phone
+        ? "•••• " + customer.phone.slice(-4)
+        : customer.type,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  return <PeopleIdentity name={customer.name} detail={detail} />;
 }
 export function CustomerContactFields({
   value,
   onChange,
   disabled,
   editing = false,
+  maskPhone = false,
   matches = [],
 }: {
   value: CustomerFields;
   onChange: (fields: CustomerFields) => void;
   disabled: boolean;
   editing?: boolean;
+  maskPhone?: boolean;
   matches?: CustomerContact[];
 }) {
+  const [phoneFocused, setPhoneFocused] = useState(false);
   const change = (key: keyof CustomerFields, next: string) =>
     onChange({ ...value, [key]: next });
   const address = (
-    <label>
-      Address (optional)
+    <EditableField label="Address (optional)">
       <input
         maxLength={1000}
         autoComplete="street-address"
+        placeholder="Not added"
         value={value.address || ""}
         onChange={(e) => change("address", e.target.value)}
       />
-    </label>
+    </EditableField>
   );
   return (
     <fieldset disabled={disabled}>
-      <label>
-        Name
+      <EditableField label="Name">
         <input
           autoComplete="name"
           maxLength={150}
           value={value.name}
           onChange={(e) => change("name", e.target.value)}
         />
-      </label>
-      <label>
-        Phone (optional)
+      </EditableField>
+      <EditableField label="Phone (optional)">
         <input
           type="tel"
           autoComplete="tel"
-          value={value.phone || ""}
+          value={maskPhone && !phoneFocused && value.phone ? "•••• " + value.phone.slice(-4) : value.phone || ""}
+          onFocus={() => setPhoneFocused(true)}
+          onBlur={() => setPhoneFocused(false)}
           onChange={(e) => change("phone", e.target.value)}
         />
-      </label>
+      </EditableField>
       {matches.length ? (
         <div className="more-customer-phone-match">
           <p className="more-inline-validation">
@@ -132,8 +120,7 @@ export function CustomerContactFields({
         </div>
       ) : (
         <>
-          <label>
-            Customer type
+          <EditableField label="Customer type">
             <select
               aria-label="Customer type"
               value={value.type}
@@ -142,35 +129,37 @@ export function CustomerContactFields({
               <option>Retail</option>
               <option>Wholesale</option>
             </select>
-          </label>
+          </EditableField>
           {editing ? (
-            <label>
-              Contact note (optional)
+            <EditableField label="Contact note (optional)">
               <input
                 maxLength={500}
+                placeholder="Add a note"
                 value={value.contactNote || ""}
                 onChange={(e) => change("contactNote", e.target.value)}
               />
-            </label>
+            </EditableField>
           ) : (
             address
           )}
           <details className="wf-customer-tax">
             <summary>
-              {editing ? "Address & tax details" : "Tax details (optional)"}
+              <span>
+                {editing ? "Address & tax details" : "Tax details (optional)"}
+              </span>
+              {!editing && <small>GSTIN and billing state</small>}
             </summary>
             {editing ? address : null}
-            <label>
-              GSTIN (optional)
+            <EditableField label="GSTIN (optional)">
               <input
                 maxLength={15}
+                placeholder="Add GSTIN"
                 autoCapitalize="characters"
                 value={value.gstin || ""}
                 onChange={(e) => change("gstin", e.target.value.toUpperCase())}
               />
-            </label>
-            <label>
-              State (optional)
+            </EditableField>
+            <EditableField label="Billing state (optional)">
               <select
                 aria-label="State (optional)"
                 value={value.state || ""}
@@ -183,7 +172,7 @@ export function CustomerContactFields({
                   </option>
                 ))}
               </select>
-            </label>
+            </EditableField>
           </details>
         </>
       )}
@@ -204,14 +193,17 @@ export function CustomerEditor({
   onClose,
   onSaved,
   appearance = "directory",
+  recentlyCreated = false,
 }: {
   entity: string;
   customer?: CustomerContact;
   initial?: Partial<CustomerFields>;
+  recentlyCreated?: boolean;
   onClose: () => void;
   onSaved: (contact: CustomerContact) => void;
-  appearance?: "directory" | "sales-contact";
+  appearance?: "directory" | "sales-contact" | "checkout";
 }) {
+  const [editingPhone, setEditingPhone] = useState(false);
   const auth = useAuth(),
     cache = `threadflo:customer-editor:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${customer?.id || "new"}`,
     lock = useRef(false),
@@ -348,46 +340,95 @@ export function CustomerEditor({
       if (scope.current === expectedScope) setBusy(false);
     }
   }
-  if (appearance === "sales-contact" && !customer) return (
-    <div className="sales-v2-customer-sheet sales-v2-customer-create" data-figma-node="2455:8127">
-      <Sheet title="Add customer" onClose={onClose} paused={busy} initialFocus="container" closeIcon="customer-close">
-        <fieldset disabled={!ready || busy || Boolean(pending)}>
-          <label><span>Name</span><input autoComplete="name" maxLength={150} value={value.name} onChange={e=>setValue({...value,name:e.target.value})}/></label>
-          <label><span>Phone</span><input aria-label="Phone (optional)" type="tel" autoComplete="tel" value={value.phone} onChange={e=>setValue({...value,phone:e.target.value})}/></label>
-        </fieldset>
-        {error ? <p role="alert">{error}</p> : null}
-        {pending ? <p role="status">Save not confirmed. Check the retained request before creating another customer.</p> : null}
-        <Button variant="primary" disabled={!ready || busy || !UUID.test(entity) || !value.name.trim()} onClick={()=>void save()}>{busy ? "Saving…" : pending ? "Check original customer save" : "Save customer"}</Button>
-      </Sheet>
-    </div>
-  );
+  if (appearance==="checkout" && !customer) return <FullScreenTask title="New customer" node="2956:28606" className="checkout-native-task" locked={busy} onBack={onClose} footer={<>
+    <Button variant="primary" disabled={!ready||busy||!UUID.test(entity)||!value.name.trim()} onClick={()=>void save()}>{busy?"Saving…":pending?"Check original customer save":"Save customer"}</Button>
+    <Button disabled={busy} onClick={onClose}>Cancel</Button></>}>
+    <fieldset disabled={!ready||busy||Boolean(pending)}>
+      <EditableField label="Name"><input autoComplete="name" maxLength={150} value={value.name} onChange={e=>setValue({...value,name:e.target.value})}/></EditableField>
+      <EditableField label="Phone (optional)"><input type="tel" autoComplete="tel" value={!editingPhone && value.phone.replace(/\D/g,"").length >= 7 ? "•••• " + value.phone.slice(-4) : value.phone}
+        onFocus={()=>setEditingPhone(true)} onBlur={()=>setEditingPhone(false)} onChange={e=>setValue({...value,phone:e.target.value})}/></EditableField>
+    </fieldset>
+    {matches.length > 0 && !pending && <div className="more-customer-phone-match">
+      <p>This phone matches an existing customer.</p>
+      {matches.map(match => <Button key={match.id} disabled={busy} onClick={()=>onSaved(match)}>Use {match.name} · {match.phone.slice(-4)}</Button>)}
+    </div>}
+    <p className="production-caption">Retail sales can also remain Walk-in.</p>
+    {error && <p role="alert">{error}</p>}{pending && <p role="status">Save not confirmed. Check the retained request before creating another customer.</p>}
+  </FullScreenTask>;
+  if (appearance === "sales-contact" && !customer)
+    return (
+      <div
+        className="sales-v2-customer-sheet sales-v2-customer-create"
+        data-figma-node="2455:8127"
+      >
+        <Sheet
+          title="Add customer"
+          onClose={onClose}
+          paused={busy}
+          initialFocus="container"
+          closeIcon="customer-close"
+        >
+          <fieldset disabled={!ready || busy || Boolean(pending)}>
+            <label>
+              <span>Name</span>
+              <input
+                autoComplete="name"
+                maxLength={150}
+                value={value.name}
+                onChange={(e) => setValue({ ...value, name: e.target.value })}
+              />
+            </label>
+            <label>
+              <span>Phone</span>
+              <input
+                aria-label="Phone (optional)"
+                type="tel"
+                autoComplete="tel"
+                value={value.phone}
+                onChange={(e) => setValue({ ...value, phone: e.target.value })}
+              />
+            </label>
+          </fieldset>
+          {error ? <p role="alert">{error}</p> : null}
+          {pending ? (
+            <p role="status">
+              Save not confirmed. Check the retained request before creating
+              another customer.
+            </p>
+          ) : null}
+          <Button
+            variant="primary"
+            disabled={
+              !ready || busy || !UUID.test(entity) || !value.name.trim()
+            }
+            onClick={() => void save()}
+          >
+            {busy
+              ? "Saving…"
+              : pending
+                ? "Check original customer save"
+                : "Save customer"}
+          </Button>
+        </Sheet>
+      </div>
+    );
   return (
     <ProductionFlow
       label={customer ? "Edit customer" : "New customer"}
       onClose={onClose}
       locked={busy}
+      className="more-person-editor"
     >
-      <header className="wf-task-header">
-        <button
-          disabled={busy}
-          aria-label="Back from customer form"
-          onClick={onClose}
-        >
-          <span className="wf-people-icon">
-            <img
-              src="/approved/icons/people-back.svg"
-              width="20"
-              height="20"
-              alt=""
-            />
-          </span>
-        </button>
-        <h1>{customer ? "Edit customer" : "New customer"}</h1>
-      </header>
+      <TaskHeader
+        title={customer ? "Edit customer" : "New customer"}
+        onBack={onClose}
+        backLabel="Back from customer form"
+        disabled={busy}
+      />
       <div
         ref={formRoot}
         className="wf-master-body wf-master-form wf-people-form"
-        data-figma-node={customer ? "2188:23812" : "2188:12814"}
+        data-figma-node={customer ? "2965:35497" : "2965:34599"}
       >
         {customer ? <CustomerIdentity customer={customer} /> : null}
         {matches.length ? (
@@ -412,6 +453,7 @@ export function CustomerEditor({
           onChange={setValue}
           disabled={!ready || busy || Boolean(pending)}
           editing={Boolean(customer)}
+          maskPhone={Boolean(customer) && !recentlyCreated}
           matches={matches}
         />
       </div>

@@ -24,12 +24,24 @@ export function BridgePermissionScreen() {
   );
 }
 
-export function MobileBridgeSettings({ devices, backendError = false }: { devices: DeviceView[]; backendError?: boolean }) {
+export function MobileBridgeSettings({ devices, backendError = false, windowsDownload }: {
+  devices: DeviceView[];
+  backendError?: boolean;
+  windowsDownload?: { version: string; downloadPath: string } | null;
+}) {
   return (
     <Screen title="Threadflo Bridge" back="/more/settings" detail>
       <div className="tf-card tf-bridge-intro">
         <p>Connect this business to printers, barcode printers and accounting software on a shop computer, or cloud accounting with Zoho Books.</p>
       </div>
+
+      {windowsDownload ? (
+        <div className="tf-card tf-bridge-intro">
+          <a className="tf-button tf-primary" href={windowsDownload.downloadPath}>
+            Download Bridge {windowsDownload.version} for Windows
+          </a>
+        </div>
+      ) : null}
 
       <div className="tf-stack">
         <div className="tf-eyebrow">Connected computers</div>

@@ -1,0 +1,102 @@
+{
+  "apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)": {
+    "sha256": "1f1340a306dbd1c3ce07a878006a56484260e8a9264913638a6a8169f1ff8728",
+    "file": "apply_stock_delta__2ed65edc.sql"
+  },
+  "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb)": {
+    "sha256": "a115bfbc1c9bda57148bae09cfd6cb4f5fa8c408fa5c3bc092e618edf1d34549",
+    "file": "commit_godown_transfer__70564d3b.sql"
+  },
+  "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text)": {
+    "sha256": "f4c9ff058a16d41bc0aa5519a105bf85ecd165d4e51784ce9fa77cfef6f7dc02",
+    "file": "commit_godown_transfer__47dbc715.sql"
+  },
+  "commit_job_issue(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text,uuid,text,text,date,text,text,text,numeric)": {
+    "sha256": "17186510be75a8e50335c210f4c4f53bd5695146521b3e640ae1b48f261064e5",
+    "file": "commit_job_issue__10d971d5.sql"
+  },
+  "commit_job_receive(uuid,uuid,uuid,uuid,uuid,uuid,numeric,uuid,date,numeric,text,numeric,numeric,text)": {
+    "sha256": "ae7e2c50bff799e5189c3611a6bf9360f35d213127010ac22e2b1358c3421855",
+    "file": "commit_job_receive__12f01a45.sql"
+  },
+  "commit_production_receive_batch(uuid,uuid,uuid,uuid,uuid,text,jsonb)": {
+    "sha256": "64e1bac7ab2015cab1ac2b4c70891a5efd11471802d3a0338818cf8f0d41aa4e",
+    "file": "commit_production_receive_batch__8e4ba027.sql"
+  },
+  "commit_production_workspace_v1(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)": {
+    "sha256": "ec7975374c2af57d03150feb2e9966ca92d9bf8471795c6a3c656c75d0e98d7f",
+    "file": "commit_production_workspace_v1__8e169238.sql"
+  },
+  "commit_purchase_inward(uuid,uuid,uuid,uuid,text,date,numeric,numeric,numeric,boolean,jsonb)": {
+    "sha256": "b3bdabafe507637985e6a9b7a0b11e6ed08c7743a32e6aa41eaeaf18513c4633",
+    "file": "commit_purchase_inward__9572c152.sql"
+  },
+  "commit_purchase_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean)": {
+    "sha256": "4f6cc65d404440ff67d92ad98c2b169632a69e328d19dd058c7cb32350d558f9",
+    "file": "commit_purchase_return__9e3ff9c0.sql"
+  },
+  "commit_safe_purchase_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean)": {
+    "sha256": "d58a68be33db907243f122af030b834f11d4dc4b6878bfa7595a823908382fc6",
+    "file": "commit_safe_purchase_return__9896c259.sql"
+  },
+  "commit_sale(uuid,uuid,uuid,text,text,date,numeric,boolean,jsonb)": {
+    "sha256": "9ebd47098e832cb5855144569ca0416ea59a071e2f377c891e66a412f192a223",
+    "file": "commit_sale__4f0b058e.sql"
+  },
+  "commit_sales_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,text,text,numeric,boolean)": {
+    "sha256": "429291fe4aee729ad66f35ac49ff464d0833c438525b9becf3ac5b1fb5e4aec2",
+    "file": "commit_sales_return__12cd8c6a.sql"
+  },
+  "guard_production_workspace_stock()": {
+    "sha256": "ab31d4c768409d70a631ae1cead8d0799e320d8def36e289e482eb378cdb70a6",
+    "file": "guard_production_workspace_stock__61950462.sql"
+  },
+  "guard_retail_piece()": {
+    "sha256": "910860f8bfaa78be2ae7954b77687f0febddc545ebc4f694979d81e75371c1cf",
+    "file": "guard_retail_piece__4e762407.sql"
+  },
+  "purchase_receive_remaining(uuid,uuid,uuid,uuid,uuid,integer,jsonb)": {
+    "sha256": "2e6c27ade60d2b000a7ba2cd2a645837b5cac97a6dd5684f88831b567e563fa3",
+    "file": "purchase_receive_remaining__c99ad0fa.sql"
+  },
+  "purchase_receiving_validate_variants(jsonb,jsonb)": {
+    "sha256": "0cd2764e27b8d3916dd80f955a86dae3e1f2544ee2469bf2908c8ae104c7d744",
+    "file": "purchase_receiving_validate_variants__c788f282.sql"
+  },
+  "purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb)": {
+    "sha256": "2ec2d5fd77b05d2f5ecbf9cac354bfde1296ec8fa7f211c3bfb867a169d3ef96",
+    "file": "purchase_return_batch__78f81f85.sql"
+  },
+  "retail_stock_rows(uuid,uuid,uuid,uuid,text)": {
+    "sha256": "23136484e2f56418e9551a888e8392116ec4cd55876f255d7a972667e28ae076",
+    "file": "retail_stock_rows__f951379c.sql"
+  },
+  "retail_stock_rows_v2(uuid,uuid,uuid,uuid,text)": {
+    "sha256": "c41a46830d1d6780a94c1cd57fdfdb909e6dafde9cd127fe7d7456bb1c7aee10",
+    "file": "retail_stock_rows_v2__9d6336d1.sql"
+  },
+  "sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)": {
+    "sha256": "8cb59c74498fd255b71e389a65f18161f22407fb28341d99f346f2ece9c99247",
+    "file": "sales_order_command__884b809c.sql"
+  },
+  "sales_v2_custody_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)": {
+    "sha256": "675abb80f79e90c521f4901ad3b8a086b2f5a8d86488f927c40941b35ca0ef19",
+    "file": "sales_v2_custody_command__13431254.sql"
+  },
+  "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)": {
+    "sha256": "f3c46d904500b21bac2fc79ff97d2705ccd02fa14ec644ceb4c1fb29c7ffcabc",
+    "file": "sales_v2_fulfilment_command__79c605ca.sql"
+  },
+  "sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)": {
+    "sha256": "870d7da4aea21888c05efce5993e7c4845232bf446d60caff6e475b55ba00134",
+    "file": "sales_visit_before_v2_finance__32891542.sql"
+  },
+  "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)": {
+    "sha256": "2d3a46ec0847bc019dee517a2f3ee06779099706125e0e5abbee76525b2cc45f",
+    "file": "sales_visit_command__6981e847.sql"
+  },
+  "transition_purchase_invoice(uuid,uuid,uuid,uuid,text,jsonb,jsonb,boolean)": {
+    "sha256": "dd4587413b009a8b248f36bd297868e126164b5d2386bdb4250d838cadf19b56",
+    "file": "transition_purchase_invoice__217d3af5.sql"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "key": "2ce99a816559bdc33d5cc6053f9d4178607bfeaa100791b968d1e1b18f33aac4",
+  "status": "completed",
+  "startedAt": "2026-12-12T07:08:51.128Z",
+  "modelRequested": "jev-1.14.0",
+  "request": {
+    "endpoint": "https://api.typesafe.ai/v1/systemone",
+    "preprocessing": "capture-v2.1:providerImage-jpeg94-max1568-min280-v1",
+    "questions": {
+      "q16": {
+        "type": "choice",
+        "instructions": "Is raised embroidery visibly supported? Visible evidence of technique on one decoration; small listing images cannot reliably distinguish flat from raised stitching. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q17": {
+        "type": "choice",
+        "instructions": "Is print visibly supported? Visible evidence of technique on one decoration; small listing images cannot reliably distinguish flat from raised stitching. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q18": {
+        "type": "choice",
+        "instructions": "Is washed look visibly supported? Visible appearance only; washed/faded/distressed effects are not proof of a manufacturing process or damage history. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q19": {
+        "type": "choice",
+        "instructions": "Is distressed visibly supported? Visible appearance only; washed/faded/distressed effects are not proof of a manufacturing process or damage history. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q20": {
+        "type": "choice",
+        "instructions": "Is dad visibly supported? Visual style associations may coexist. Dad describes a soft low silhouette; trucker requires visible mesh. Snapback and fitted are not styles here. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q21": {
+        "type": "choice",
+        "instructions": "Is trucker visibly supported? Visual style associations may coexist. Dad describes a soft low silhouette; trucker requires visible mesh. Snapback and fitted are not styles here. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      }
+    },
+    "images": [
+      {
+        "sha256": "c4b58e7e70c23fd7a95c59258a89c04290984a1768654ba571922c8b393c6916",
+        "preparedSha256": "df0281e294e02cc0cb9709a77f6decd48c9909416e192c006d23035c94eefee1",
+        "bytes": 189945
+      }
+    ]
+  },
+  "httpStatus": 200,
+  "requestId": "req_01a26915445e75fda4b067c6603099d5",
+  "raw": "{\"model\":\"jev-1.14.0\",\"answers\":{\"q16\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.28,\"probabilities\":{\"yes\":0.34,\"no\":0.19,\"insufficient_evidence\":0.46,\"not_applicable\":0.01}},\"q17\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.32,\"probabilities\":{\"yes\":0.32,\"no\":0.16,\"insufficient_evidence\":0.49,\"not_applicable\":0.03}},\"q18\":{\"type\":\"choice\",\"choice\":\"no\",\"confidence\":0.51,\"probabilities\":{\"yes\":0.15,\"no\":0.63,\"insufficient_evidence\":0.2,\"not_applicable\":0.02}},\"q19\":{\"type\":\"choice\",\"choice\":\"no\",\"confidence\":0.67,\"probabilities\":{\"yes\":0.04,\"no\":0.75,\"insufficient_evidence\":0.16,\"not_applicable\":0.05}},\"q20\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.12,\"probabilities\":{\"yes\":0.33,\"no\":0.18,\"insufficient_evidence\":0.34,\"not_applicable\":0.15}},\"q21\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.28,\"probabilities\":{\"yes\":0.01,\"no\":0.31,\"insufficient_evidence\":0.46,\"not_applicable\":0.22}}},\"usage\":{\"input_tokens\":3907,\"output_tokens\":345}}",
+  "finishedAt": "2026-12-12T07:08:51.280Z",
+  "modelReported": "jev-1.14.0",
+  "inputTokens": 3907,
+  "outputTokens": 345,
+  "costUsd": 0.00016409400000000002,
+  "answers": {
+    "q16": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.28,
+      "probabilities": {
+        "yes": 0.34,
+        "no": 0.19,
+        "insufficient_evidence": 0.46,
+        "not_applicable": 0.01
+      }
+    },
+    "q17": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.32,
+      "probabilities": {
+        "yes": 0.32,
+        "no": 0.16,
+        "insufficient_evidence": 0.49,
+        "not_applicable": 0.03
+      }
+    },
+    "q18": {
+      "type": "choice",
+      "choice": "no",
+      "confidence": 0.51,
+      "probabilities": {
+        "yes": 0.15,
+        "no": 0.63,
+        "insufficient_evidence": 0.2,
+        "not_applicable": 0.02
+      }
+    },
+    "q19": {
+      "type": "choice",
+      "choice": "no",
+      "confidence": 0.67,
+      "probabilities": {
+        "yes": 0.04,
+        "no": 0.75,
+        "insufficient_evidence": 0.16,
+        "not_applicable": 0.05
+      }
+    },
+    "q20": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.12,
+      "probabilities": {
+        "yes": 0.33,
+        "no": 0.18,
+        "insufficient_evidence": 0.34,
+        "not_applicable": 0.15
+      }
+    },
+    "q21": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.28,
+      "probabilities": {
+        "yes": 0.01,
+        "no": 0.31,
+        "insufficient_evidence": 0.46,
+        "not_applicable": 0.22
+      }
+    }
+  }
+}

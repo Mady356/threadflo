@@ -11,7 +11,7 @@ const {
   locations,
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/orders";
+  out = process.env.SALES_ORDER_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/orders";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 const nativeFrames = JSON.parse(
@@ -362,16 +362,20 @@ const nativeFrames = JSON.parse(
         );
         const header = await task.locator("> .tf-task-header").boundingBox(),
           footer = await task.locator("> footer").boundingBox();
-        assert.equal(header.y, 0);
-        assert.equal(header.height, 74);
-        assert.equal(footer.height, 123);
-        assert.equal(footer.y, page.viewportSize().height - 123);
+        const environment = page.locator(".tf-environment");
+        const banner = await environment.isVisible() ? await environment.boundingBox() : null;
+        assert.equal(header.y, banner ? banner.y + banner.height : 0);
+        const issuedReview = node === "2957:28805";
+        assert.equal(header.height, issuedReview ? 81 : 76);
+        const dockHeight = issuedReview ? 128 : 123;
+        assert.equal(footer.height, dockHeight);
+        assert.equal(footer.y, page.viewportSize().height - dockHeight);
         for (const action of await task.locator("footer > .tf-button").all()) {
           assert.equal((await action.boundingBox()).height, 48);
         }
         assert.equal(
-          (await task.locator(".sales-v2-source-context").boundingBox()).width,
-          page.viewportSize().width - 36,
+          (await task.locator(issuedReview ? ".sales-issued-revision" : ".sales-v2-source-context").boundingBox()).width,
+          page.viewportSize().width - (issuedReview ? 40 : 36),
         );
       }
     }
@@ -440,7 +444,8 @@ const nativeFrames = JSON.parse(
       page.getByRole("link", { name: "View Production Orders", exact: true }),
     ).toHaveAttribute(
       "href",
-      `/production?section=orders&entity=${entity}&sourceOrderFilter=${order.id}`,
+      // returnTo added by bec40857/aa2252e0 so Production's Back returns to this order.
+      `/production?section=orders&entity=${entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
     );
     await expect(page.locator(".sales-v2-order-progress small")).toHaveText(
       "10 / 10 planned",
@@ -465,7 +470,7 @@ const nativeFrames = JSON.parse(
       page.getByRole("link", { name: "Open Production Order", exact: true }),
     ).toHaveAttribute(
       "href",
-      `/production?section=orders&entity=${entity}&order=${id(1530)}`,
+      `/production?section=orders&entity=${entity}&order=${id(1530)}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
     );
     await shot("2464-14212-order-linked-plan-390");
     order.lines = order.lines.filter((l) => l.kind === "ready");
@@ -535,7 +540,7 @@ const nativeFrames = JSON.parse(
     await shot("custom-source-390");
     await page.getByRole("button", { name: "Make", exact: true }).click();
     await page
-      .getByRole("button", { name: "Details & attachments ›", exact: true })
+      .getByRole("button", { name: /^Details & attachments/ })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Instructions", exact: true }),
@@ -650,7 +655,7 @@ const nativeFrames = JSON.parse(
       .getByRole("button", { name: "Save instructions", exact: true })
       .click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole("button", { name: /Reference design.*Edit/ }).click();
+    await page.getByRole("button", { name: /^Reference design/ }).click();
     await page.getByLabel("Requested size", { exact: true }).fill("L");
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await page
@@ -673,10 +678,11 @@ const nativeFrames = JSON.parse(
         exact: true,
       }),
     ).toBeVisible();
-    await expect(
-      page.getByText("JI-FICTIONAL-630 · sent to karigar", { exact: true }),
-    ).toBeVisible();
-    await shot("production-impact-review-390");
+    const issuedWork = page.getByRole("link", { name: /JI-FICTIONAL-630/ });
+    await expect(issuedWork).toContainText("Karigar has instructions v1");
+    await expect(issuedWork).toHaveAttribute("href", "/production?" + new URLSearchParams({ entity, job: id(1506) }));
+    await expect(page.getByText("Requested revision", {exact:true})).toBeVisible();
+    await shot("2957-28805-production-impact-review-390");
     await page
       .getByRole("button", {
         name: "Save revision & flag work",
@@ -691,7 +697,7 @@ const nativeFrames = JSON.parse(
       page.getByRole("link", { name: "View linked work", exact: true }),
     ).toHaveAttribute(
       "href",
-      `/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}`,
+      `/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
     );
     assert.equal(writes.filter((w) => w.action === "save").length, 1);
     assert.deepEqual(
@@ -824,11 +830,11 @@ const nativeFrames = JSON.parse(
       { draft, entity },
     );
     await page.goto(base + "/sales/orders?new=1");
-    await expect(page.locator(".so-ready-group")).toContainText(
+    await expect(page.getByRole("button", {name:"Expand ready-made items"})).toContainText(
       "3 designs · 4 pieces",
     );
-    await shot("2464-13734-O02-new-ready-custom");
-    await page.getByRole("button", { name: /Custom lehenga.*Edit/ }).click();
+    await shot("2957-28163-new-ready-custom");
+    await page.getByRole("button", { name: /Custom lehenga.*Make.*REF-LH12/ }).click();
     await expect(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toBeVisible();
@@ -837,7 +843,7 @@ const nativeFrames = JSON.parse(
     ).toHaveAttribute("aria-pressed", "true");
     await shot("O04-initial-order-custom-make");
     await page
-      .getByRole("button", { name: "Details & attachments ›", exact: true })
+      .getByRole("button", { name: /^Details & attachments/ })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Instructions", exact: true }),
@@ -859,9 +865,9 @@ const nativeFrames = JSON.parse(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.locator(".so-line").filter({ hasText: "Custom lehenga" }),
+      page.getByRole("button", {name:/Custom lehenga.*Source/}),
     ).toContainText("Source · REF-LH12");
-    await shot("2464-15269-O32-source-editor");
+    await shot("2957-28234-source-editor");
     assert.equal(
       writes.filter((w) => w.action === "save").length,
       2,
@@ -991,15 +997,15 @@ const nativeFrames = JSON.parse(
       await page
         .locator(".final-sales-orders")
         .evaluate((element) => getComputedStyle(element).backgroundColor),
-      "rgb(249, 248, 250)",
+      "rgb(255, 255, 255)",
     );
     assert.equal(
       await page
         .locator(".so-worklist")
         .evaluate((element) => getComputedStyle(element).backgroundColor),
-      "rgb(249, 248, 250)",
+      "rgb(255, 255, 255)",
     );
-    await shot("2464-13711-O01-all-open");
+    await shot("2956-27156-all-open");
     const neha = {
       ...structuredClone(originalOrder),
       id: id(1673),
@@ -1046,18 +1052,16 @@ const nativeFrames = JSON.parse(
       .getByRole("button", { name: "Show matching orders", exact: true })
       .click();
     await expect(
-      page.getByText("10 needed · 6 planned · 4 unplanned", { exact: true }),
+      page.getByRole("link", {name: /Arjun Textiles/}).filter({hasText: "10 needed · 6 planned · 4 unplanned"}),
     ).toBeVisible();
-    const appliedFilter = page.getByRole("button", {
-      name: "Remove Needs production filter",
-      exact: true,
-    });
-    const filterBox = await appliedFilter.boundingBox();
-    assert(
-      filterBox && filterBox.width >= 163 && filterBox.height >= 44,
-      "Native filter visual width with at least44px target",
-    );
-    await shot("2464-14664-O22-needs-production");
+    await expect(page.getByRole("heading", {name:"Needs production",exact:true})).toBeVisible();
+    await shot("2956-27244-needs-production");
+    const filter = page.getByRole("button", {name:"Filter Sales Orders",exact:true});
+    const box = await filter.boundingBox();
+    assert(box && box.width >= 44 && box.height >= 44);
+    await filter.click();
+    await expect(page.getByRole("button", {name:"Needs production",exact:true})).toHaveAttribute("aria-pressed","true");
+    await page.keyboard.press("Escape");
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleErrors, []);
     writeFileSync(

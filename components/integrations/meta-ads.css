@@ -1,0 +1,5 @@
+.meta-ads-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.meta-ads-table th{text-align:left;font-weight:600;color:var(--tf-muted);padding:6px 8px 6px 0;border-bottom:1px solid var(--tf-border)}
+.meta-ads-table td{padding:8px 8px 8px 0;border-bottom:1px solid var(--tf-border);color:var(--tf-ink)}
+.meta-ads-table th:not(:first-child),.meta-ads-table td:not(:first-child){text-align:right}
+.meta-ads-points{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}

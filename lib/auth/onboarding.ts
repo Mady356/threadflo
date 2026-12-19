@@ -5,6 +5,7 @@
  */
 
 export const AUTH_CALLBACK_PATH = "/auth/callback";
+export const FOUNDER_INVITE_PATH = "/auth/founder-invite";
 export const PASSWORD_RESET_PATH = "/auth/reset-password";
 export const ORGANIZATION_RECOVERY_PATH = "/auth/recovery";
 export const PRODUCTION_SITE_URL = "https://app.threadflo.in";
@@ -20,6 +21,7 @@ export const PUBLIC_AUTH_PAGES = [
   "/signup",
   "/logout",
   AUTH_CALLBACK_PATH,
+  FOUNDER_INVITE_PATH,
   PASSWORD_RESET_PATH,
   ORGANIZATION_RECOVERY_PATH,
 ] as const;
@@ -34,7 +36,15 @@ const AUTO_CONFIRM_WINDOW_MS = 1000;
 
 export function isPublicAuthPath(pathname: string) {
   return (PUBLIC_AUTH_PAGES as readonly string[]).includes(pathname)
-    || (PUBLIC_AUTH_API_PATHS as readonly string[]).includes(pathname);
+    || (PUBLIC_AUTH_API_PATHS as readonly string[]).includes(pathname)
+    || /^\/join\/[A-Za-z0-9_-]{43}$/.test(pathname)
+    || /^\/api\/onboarding\/invitations\/[A-Za-z0-9_-]{43}(?:\/(?:otp|accept))?$/.test(pathname);
+}
+
+export function admittedStaffPhone(phone: unknown, appMetadata: unknown) {
+  const bound = (appMetadata as { threadflo_invited_phone?: unknown } | null)?.threadflo_invited_phone;
+  return typeof phone === "string" && typeof bound === "string" && /^\+?\d{7,15}$/.test(phone)
+    && phone.replace(/^\+/, "") === bound;
 }
 
 export function authCallbackUrl(origin: string) {
@@ -119,8 +129,9 @@ export function appEntryBlock(input: {
   emailConfirmedAt: string | null;
   createdAt: string | null;
   metadata: Record<string, unknown> | null;
+  verifiedStaffPhone?: boolean;
 }): AppEntryBlock | null {
-  if (!input.emailConfirmedAt) return "unverified";
+  if (!input.emailConfirmedAt) return input.verifiedStaffPhone ? null : "unverified";
   const pending = input.metadata?.pending_organization === true;
   const marked = input.metadata?.organization_email_verified === true;
   if (pending && !marked && confirmationLooksAutomatic(input.createdAt, input.emailConfirmedAt)) {

@@ -1,3 +1,4 @@
+import { decodeCursor, encodeCursor } from "@/lib/server/keyset-cursor";
 import { AuthError } from "./auth";
 import { canAccessFunction } from "@/lib/function-access";
 import type { OperationalActor } from "./operational/authz";
@@ -57,6 +58,8 @@ export async function catalogueBranch(
 async function rpc(name: string, args: Record<string, unknown>) {
   const local = passportLocalDB();
   const order: Record<string, string[]> = {
+    item_design_directory: ["p_group", "p_entity", "p_query", "p_category", "p_offset"],
+    item_design_directory_after: ["p_group", "p_entity", "p_query", "p_category", "p_after_at", "p_after_id"],
     item_master_directory: [
       "p_group",
       "p_entity",
@@ -95,6 +98,8 @@ async function rpc(name: string, args: Record<string, unknown>) {
         "This record changed. Reload before editing. A retry must use the original request.",
         409,
       );
+    if (message.includes("catalogue_variant_in_use"))
+      throw new AuthError("This design already has a variant with that colour and size.", 409);
     if (message.includes("catalogue_code_in_use"))
       throw new AuthError(
         "That business code or retained alias is already used. Choose a different code.",
@@ -102,7 +107,7 @@ async function rpc(name: string, args: Record<string, unknown>) {
       );
     if (message.includes("catalogue_permission_denied"))
       throw new AuthError(
-        "Item creation is not permitted in this branch.",
+        "Catalogue changes are not permitted in this branch.",
         403,
       );
     if (message.includes("catalogue_not_found"))
@@ -129,13 +134,23 @@ export async function catalogueDirectory(
   const offset = Number(url.searchParams.get("offset") || 0);
   if (!Number.isInteger(offset) || offset < 0 || offset > 100000)
     throw new AuthError("Invalid page.", 400);
-  const data = await rpc("item_master_directory", {
+  const designs = url.searchParams.get("view") === "designs";
+  // Designs page by keyset when the client sends a cursor or asks for one.
+  const keyset = designs && (url.searchParams.get("keyset") === "1" || url.searchParams.has("after"));
+  const after = keyset ? decodeCursor(url.searchParams.get("after"), ["id", "at"]) : null;
+  const directory = designs ? (keyset ? "item_design_directory_after" : "item_design_directory") : "item_master_directory";
+  const data = await rpc(directory, {
     p_group: actor.businessGroupId,
     p_entity: entity,
     p_query: catalogueSearch(url.searchParams.get("q") || ""),
     p_category: catalogueSearch(url.searchParams.get("category") || ""),
-    p_offset: offset,
+    ...(keyset ? { p_after_at: after?.at ?? null, p_after_id: after?.id ?? null } : { p_offset: offset }),
   });
+  if (keyset) {
+    data.after = encodeCursor(data.cursor);
+    delete data.cursor;
+    data.next = data.after ? offset + 40 : null;
+  }
   let canCreate = false;
   try {
     await catalogueBranch(actor, entity, true);
@@ -264,7 +279,11 @@ async function catalogueDefaults(
       const variant = data.variants.find(
         (candidate) => candidate.id === row.id,
       );
-      if (variant) variant.defaultPrice = value;
+      if (variant) {
+        variant.defaultPrice = value;
+        variant.colour = row.metadata?.colour || "";
+        variant.size = row.metadata?.size || "";
+      }
     }
     const history=local
       ? {data:(await local.query("select operation_id,created_at,actor_id,product_id,request,result from catalogue_operations where business_id=$1 and product_id=any($2::uuid[]) and request->>'action' in ('price','wholesale_price') order by created_at desc limit 50",[actor.businessId,ids])).rows,error:null}
@@ -275,6 +294,11 @@ async function catalogueDefaults(
     // An absent field is rendered as unavailable, not as an unset rate.
   }
 }
+function validPrice(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 &&
+    value <= 100000000 && Math.round(value * 100) / 100 === value;
+}
+
 export async function catalogueCommand(
   actor: OperationalActor,
   body: Record<string, unknown>,
@@ -323,6 +347,29 @@ export async function catalogueCommand(
       colour: String(body.colour || "").trim(),
       size: String(body.size || "").trim(),
     };
+  } else if (body.action === "edit_design" || body.action === "edit_variant") {
+    const access = await passportAccess(actor, String(body.product || ""));
+    if (!access.canEdit) throw new AuthError("Catalogue changes are not permitted.", 403);
+    entity = access.product.current_entity_id;
+    await catalogueBranch(actor, entity, true);
+    if (!Number.isSafeInteger(body.revision) || Number(body.revision) < 0)
+      throw new AuthError("Reload the current item revision.", 400);
+    request = {action: body.action, product: body.product, revision: body.revision};
+    for (const field of body.action === "edit_design" ? ["title", "category"] : ["colour", "size"]) {
+      const value = body[field];
+      if (typeof value !== "string" || value.length > (field === "title" ? 240 : 80) ||
+          (field === "title" && !value.trim()) || /[\u0000-\u001f\u007f]/.test(value))
+        throw new AuthError("Check the " + field + " field.", 400);
+      request[field] = value.trim();
+    }
+    if (["code","barcode","stock","quantity"].some(field => field in body))
+      throw new AuthError("This editor preserves issued codes and stock.", 400);
+    if (body.action === "edit_variant" && body.amount !== undefined) {
+      if (!["owner","admin","manager"].includes(actor.role))
+        throw new AuthError("Selling-price changes require an authorised manager.", 403);
+      if (!validPrice(body.amount)) throw new AuthError("Enter a valid selling price.", 400);
+      request.amount = body.amount;
+    }
   } else if (body.action === "price" || body.action === "wholesale_price") {
     const access = await passportAccess(actor, String(body.product || ""));
     if (!access.canEdit || !["owner", "admin", "manager"].includes(actor.role))
@@ -332,11 +379,7 @@ export async function catalogueCommand(
       );
     entity = access.product.current_entity_id;
     if (
-      typeof body.amount !== "number" ||
-      !Number.isFinite(body.amount) ||
-      body.amount < 0 ||
-      body.amount > 100000000 ||
-      Math.round(body.amount * 100) / 100 !== body.amount ||
+      !validPrice(body.amount) ||
       !Number.isInteger(body.revision) ||
       Number(body.revision) < 0
     )

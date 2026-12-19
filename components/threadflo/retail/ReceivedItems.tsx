@@ -14,10 +14,12 @@ import {
   setReceivingQuantity,
   receiptInvoicedSummary,
   receiptProgressSummary,
+  receiptSummary,
   receiptVariantSummary,
+  pendingReceiptSummary,
   receivingVariantPlan,
 } from "@/lib/threadflo/purchase-receiving";
-import type { ReceiptPartition } from "@/lib/threadflo/receipt-partitions";
+import { receiptPartitions, type ReceiptPartition } from "@/lib/threadflo/receipt-partitions";
 import type { Place } from "../PlaceSelect";
 import "./purchase-receiving.css";
 import { ReceiptAllocations } from "./ReceiptAllocations";
@@ -33,6 +35,7 @@ export function ReceivedItems({
   error,
   readOnly = false,
   recovery,
+  onSaveDraft, photoFor, onPhoto,
 }: {
   doc: VoucherDocument;
   locations: Place[];
@@ -44,6 +47,9 @@ export function ReceivedItems({
   error?: string;
   readOnly?: boolean;
   recovery?: () => void;
+  onSaveDraft?: () => void;
+  photoFor?: (line: VoucherLine) => string | undefined;
+  onPhoto?: (index: number) => void;
 }) {
   const [checked, setChecked] = useState(false),
     defaultLocation = String(doc.h.godown || ""),
@@ -70,24 +76,41 @@ export function ReceivedItems({
     <ProductionFlow label="Received items" onClose={onClose} locked={busy}>
       <TaskHeader
         title="Received items"
-        context={`${doc.h.supplier_name || "Supplier not selected"} · ${doc.h.bill_no || "Unnumbered invoice"}`}
+        context={onPhoto ? undefined : `${doc.h.supplier_name || "Supplier not selected"} · ${doc.h.bill_no || "Unnumbered invoice"}`}
         onBack={onClose}
         backLabel="Back to purchase"
         backDisabled={busy}
       />
-      <div className="purchase-receiving-content" data-figma-node="2387:4277">
+      <div className="purchase-receiving-content" data-article-receiving={Boolean(onPhoto) || undefined} data-figma-node="2387:4277">
         <p className="purchase-receiving-count">
           {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"} ·{" "}
           {receiptInvoicedSummary(doc)} invoiced
         </p>
-        {doc.lines.map((line) => {
+        {doc.lines.map((line, index) => {
+          const picture = photoFor?.(line);
+          const plannedVariants = receiptVariantSummary(line);
+          const showPlan = onPhoto && plannedVariants &&
+            (number(line.receivedQty ?? line.qty) !== number(line.qty) || receiptPartitions(line).some(part => part.colour));
+
+          const receivedParts = receivingAllocations(line, defaultLocation);
+          const pending = onPhoto ? pendingReceiptSummary(line, receivedParts) : "";
+          const quantities = new Map<string, number>();
+          for (const row of receivedParts) {
+            const name = [row.colour, row.size].filter(Boolean).join(" / ");
+            if (row.quantity > 0) quantities.set(name, (quantities.get(name) || 0) + row.quantity);
+          }
+          const sizeSummary = [...quantities].map(([name, qty]) => name ? name + " · " + qty
+            : quantities.size > 1 ? qty + " " + (line.unit || "pcs") + " size not set" : "Size not set").join(" · ");
           return (
             <article key={line.id} className="purchase-receipt-card">
+              {onPhoto ? <button type="button" className="purchase-photo-slot" aria-label={`${picture ? "View" : "Add"} photo for ${line.name}`} onClick={() => onPhoto(index)}>
+                {picture ? <img src={picture} alt="" /> : <><img src="/approved/icons/plus.svg" width="18" height="18" alt="" /><small>Add photo</small></>}
+              </button> : null}
               <div className="purchase-receipt-top">
                 <div>
                   <strong>{line.name}</strong>
                   <small>
-                    {receiptVariantSummary(line) ||
+                    {onPhoto ? `Invoiced · ${number(line.qty)} ${line.unit || "pcs"}` : receiptVariantSummary(line) ||
                       String(line.supplierCode || line.code || "")}
                   </small>
                 </div>
@@ -114,12 +137,17 @@ export function ReceivedItems({
                   />
                 </label>
               </div>
+              {onPhoto ? <div className="purchase-received-sizes">{line.unit === "pcs" || quantities.size > 1 || receivedParts.some(part => part.size || part.colour) ? sizeSummary : null}</div> :
               <div className="purchase-receipt-invoiced">
                 <span>Invoiced</span>
                 <b>
                   {number(line.qty)} {String(line.unit || "pcs")}
                 </b>
-              </div>
+              </div>}
+              {pending ? <details className="purchase-pending-sizes">
+                <summary>{pending}</summary>
+                {plannedVariants && <small className="purchase-invoiced-variants">Invoiced sizes · {plannedVariants}</small>}
+              </details> : showPlan ? <small className="purchase-invoiced-variants"><span>Invoiced sizes · </span>{plannedVariants}</small> : null}
               <ReceiptAllocations
                 line={line}
                 defaultLocation={defaultLocation}
@@ -130,7 +158,7 @@ export function ReceivedItems({
             </article>
           );
         })}
-        <p className="purchase-receiving-summary">{receiptProgressSummary(doc)}</p>
+        {!onSaveDraft ? <p className="purchase-receiving-summary">{receiptProgressSummary(doc)}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         {error && recovery ? (
           <Button variant="navigation" disabled={busy} onClick={recovery}>
@@ -146,6 +174,8 @@ export function ReceivedItems({
         ) : null}
       </div>
       <PrimaryActionBar flow>
+        {onSaveDraft ? <small className="purchase-receiving-summary">{doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty))
+          ? receiptProgressSummary(doc) : receiptSummary(doc)}</small> : null}
         <Button
           variant="primary"
           loading={busy}
@@ -165,6 +195,7 @@ export function ReceivedItems({
         >
           {label}
         </Button>
+        {onSaveDraft ? <Button variant="navigation" className="purchase-summary-back" disabled={busy} onClick={onSaveDraft}>Save draft</Button> : null}
       </PrimaryActionBar>
     </ProductionFlow>
   );

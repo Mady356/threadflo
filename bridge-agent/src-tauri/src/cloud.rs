@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
+use crate::config::parse_server;
 use crate::model::{Heartbeat, HeartbeatResponse, InstructionResult, PairResponse, PollResponse, TokenResponse};
 
 #[derive(Debug)]
@@ -48,11 +49,13 @@ pub struct Cloud {
 
 impl Cloud {
     pub fn new(base: &str) -> Self {
+        let origin = parse_server(base);
         let http = reqwest::Client::builder()
             .user_agent(format!("ThreadfloBridge/{}", env!("CARGO_PKG_VERSION")))
             .connect_timeout(Duration::from_secs(10))
             .timeout(Duration::from_secs(40)) // long-poll holds up to 20s
-            .https_only(!base.starts_with("http://localhost") && !base.starts_with("http://print.localhost"))
+            .redirect(reqwest::redirect::Policy::none())
+            .https_only(!origin.is_some_and(|o| o.loopback))
             .build()
             .expect("http client");
         Cloud { http, base: base.trim_end_matches('/').to_string(), credentials: Mutex::new(None), token: Mutex::new(None) }
@@ -157,6 +160,10 @@ impl Cloud {
 
     pub async fn poll(&self, wait_seconds: u64) -> Result<PollResponse, CloudError> {
         self.call("/api/bridge/agent/poll", &json!({ "waitSeconds": wait_seconds, "maxJobs": 5 })).await
+    }
+
+    pub async fn tally_research<B: Serialize, T: DeserializeOwned>(&self, body: &B) -> Result<T, CloudError> {
+        self.call("/api/bridge/agent/research-tally", body).await
     }
 
     /// Returns `stop = true` when Threadflo says to stop printing this job (cancelled, or superseded).

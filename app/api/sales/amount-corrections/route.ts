@@ -3,6 +3,10 @@ import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { salesActor, requireVisit, UUID } from "@/lib/server/sales-workspace";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { salesFinancialState } from "@/lib/server/sales-finance";
+import { originalSalesRecordResponse } from "@/lib/server/share/original-sales-record";
+import { goodsAdjustmentDocument } from "@/lib/threadflo/goods-adjustment-document";
+import { serviceCreditAdjustment } from "@/lib/threadflo/sales-service-correction";
+import { correctionTaxDocument } from "@/lib/server/sales-tax";
 import { amountCorrectionPreview } from "@/lib/threadflo/sales-finance";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { requireOptionalRefundReference } from "@/lib/server/sales-refund-capability";
@@ -25,6 +29,28 @@ export async function GET(request: Request) {
       operation = url.searchParams.get("operation");
     const source = await requireVisit(actor, id);
     const state = await salesFinancialState(actor, source, true);
+    const documentId = url.searchParams.get("document");
+    if (documentId !== null) {
+      const entry = state?.adjustments.find(row => row.id === documentId);
+      const credit = serviceCreditAdjustment(source.document.document.lines, entry);
+      const h = source.document.document.h;
+      if (!UUID.test(documentId) || !source.sale_id || source.status !== "confirmed" || !h.issued_invoice_number)
+        throw new AuthError("Original adjustment not found on this invoice.", 404);
+      if (!credit) {
+        const paper = goodsAdjustmentDocument(source.document.document, entry);
+        if (!paper) throw new AuthError("Original adjustment document unavailable.", 404);
+        return await originalSalesRecordResponse(actor, source.sale_id, paper, "Amount adjustment", url);
+      }
+      const money = (amount: number) => "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      return await originalSalesRecordResponse(actor, source.sale_id, {
+        context: credit.entry.reference + " · " + h.issued_invoice_number,
+        reference: credit.entry.reference, issuer: String(h.seller_name || "Issuer not recorded"),
+        rows: [["Customer", String(h.customer_name || "Walk-in")], ["Original invoice", String(h.issued_invoice_number)],
+          [credit.line.name + " · original", money(credit.before)], ["Corrected charge", money(credit.after)],
+          ["Customer credit", money(credit.entry.amount)]],
+        notes: [credit.entry.reason.replace(/[.\s]+$/, "") + ". No stock movement."],
+      }, "Credit adjustment", url);
+    }
     if (operation) {
       if (!UUID.test(operation))
         throw new AuthError("Invalid original operation.", 400);
@@ -53,7 +79,7 @@ export async function GET(request: Request) {
     }
     return NextResponse.json(
       {
-        record: source,
+        record: { ...source, document: { ...source.document, document: await correctionTaxDocument(actor.businessGroupId, source.document.document) } },
         finance: state,
         canCorrect: ["owner", "admin"].includes(actor.role),
       },
@@ -143,7 +169,7 @@ export async function POST(request: Request) {
     let preview;
     try {
       preview = amountCorrectionPreview(
-        source.document.document,
+        await correctionTaxDocument(actor.businessGroupId, source.document.document),
         body.request.lines,
         finance!.adjustments.at(-1)?.snapshot.revised,
         prices,

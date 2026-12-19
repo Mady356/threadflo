@@ -2,7 +2,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { Button, Sheet, TaskHeader, money } from "../ui";
+import {
+  Button,
+  DirectoryRecord,
+  EditableField,
+  RecordIdentity,
+  Sheet,
+  TaskHeader,
+  money,
+} from "../ui";
 import {
   amountCorrectionPreview,
   type AmountCorrectionPreview,
@@ -30,6 +38,11 @@ import {
   type CorrectionRequest,
   type CorrectionScope,
 } from "@/lib/threadflo/sales-correction-recovery";
+import { FullScreenTask } from "../FullScreenTask";
+import { salesAccountReturn } from "@/lib/threadflo/sales-account-navigation";
+import { goodsAdjustmentDocument } from "@/lib/threadflo/goods-adjustment-document";
+import { serviceCreditAdjustment } from "@/lib/threadflo/sales-service-correction";
+import { SalesReturnDocumentView } from "./SalesReturnDocumentView";
 import { SalesPermissionRequired } from "./SalesPermissionRequired";
 import "./sales-v2.css";
 import "./amount-correction.css";
@@ -53,6 +66,17 @@ const variantLabel = (line: VoucherLine) => {
     .filter(Boolean)
     .join(" / ");
 };
+function originalAccount(record: VisitRecord | null, requested: string | null) {
+  return (
+    record &&
+    salesAccountReturn(
+      requested,
+      record.customer_id || "",
+      String(record.document.document.h.company_entity_id),
+      record.id,
+    )
+  );
+}
 export function SalesAmountCorrection() {
   const auth = useAuth(),
     params = useSearchParams();
@@ -63,6 +87,8 @@ export function SalesAmountCorrection() {
         auth.user?.id,
         params.get("visit"),
         params.get("adjustment"),
+        params.get("service"),
+        params.get("accountReturn"),
       ].join(":")}
     />
   );
@@ -72,7 +98,10 @@ function SalesAmountCorrectionWorkspace() {
     router = useRouter(),
     auth = useAuth();
   const visit = params.get("visit") || "",
-    adjustment = params.get("adjustment") || "";
+    adjustment = params.get("adjustment") || "",
+    requestedService = params.get("service") || "",
+    requestedAccount = params.get("accountReturn");
+  const [fullForm, setFullForm] = useState(false);
   const business = auth.user?.businessId || "",
     actor = auth.user?.id || "";
   // Keep the original scoped v1 key so an earlier uncertain operation is not lost.
@@ -86,6 +115,7 @@ function SalesAmountCorrectionWorkspace() {
     [priceText, setPriceText] = useState(""),
     [reason, setReason] = useState("Price entered incorrectly");
   const [settlement, setSettlement] = useState("Refund later"),
+    [settlementChoice, setSettlementChoice] = useState("Refund later"),
     [method, setMethod] = useState("Cash"),
     [reference, setReference] = useState(""),
     [legalReview, setLegalReview] = useState(false),
@@ -267,10 +297,20 @@ function SalesAmountCorrectionWorkspace() {
         for (const entry of state.adjustments)
           for (const changed of entry.snapshot.lines)
             prices[changed.lineId] = changed.newPrice;
+        const accountService =
+          originalAccount(source, requestedAccount) &&
+          source.document.document.lines.find(
+            (row) =>
+              row.id === requestedService &&
+              row.serviceOnly &&
+              Number(row.qty) === 1,
+          );
         const chosen =
           source.document.document.lines.find(
             (line) => line.id === draft?.lineId,
-          ) || original;
+          ) ||
+          accountService ||
+          original;
         setLineId(chosen?.id || "");
         const restoredPrice = correctionPriceInput(
           typeof draft?.price === "string"
@@ -290,7 +330,9 @@ function SalesAmountCorrectionWorkspace() {
               draft?.settlement,
             )
             ? draft.settlement
-            : "Refund later",
+            : accountService && !state.balanceDue
+              ? "Store credit"
+              : "Refund later",
         );
         setMethod(
           typeof draft?.method === "string" &&
@@ -312,7 +354,15 @@ function SalesAmountCorrectionWorkspace() {
         }
       });
     return () => controller.abort();
-  }, [business, actor, key, visit, attempt]);
+  }, [
+    business,
+    actor,
+    key,
+    visit,
+    attempt,
+    requestedService,
+    requestedAccount,
+  ]);
   const draft = {
     lineId,
     price,
@@ -374,6 +424,7 @@ function SalesAmountCorrectionWorkspace() {
   const line = record?.document.document.lines.find(
       (value) => value.id === lineId,
     ),
+    billedAmount = record?.lines?.find(row => row.id === lineId)?.total,
     retainedLine = finance?.lineBasis?.find((value) => value.lineId === lineId);
   let estimate: AmountCorrectionPreview | null = null,
     estimateIssue = "";
@@ -453,6 +504,33 @@ function SalesAmountCorrectionWorkspace() {
       setBusy(false);
     }
   }
+  const account = originalAccount(record, requestedAccount);
+  const backToInvoice = () =>
+    router.push(
+      "/sales?" +
+        new URLSearchParams({
+          visit,
+          ...(account ? { accountReturn: account } : { context: "correction" }),
+        }),
+    );
+  function openCommitted(intent: CorrectionIntent) {
+    if (
+      account &&
+      intent.request.settlement === "Store credit" &&
+      intent.request.lines.length === 1 &&
+      intent.request.lines[0].lineId === requestedService
+    ) {
+      router.push(
+        "/sales/corrections?" +
+          new URLSearchParams({
+            visit,
+            adjustment: intent.operation,
+            accountReturn: account,
+            service: requestedService,
+          }),
+      );
+    } else backToInvoice();
+  }
   async function send(intent: CorrectionIntent, firstAttempt = false) {
     const response = await fetch("/api/sales/amount-corrections", {
         method: "POST",
@@ -482,7 +560,7 @@ function SalesAmountCorrectionWorkspace() {
       );
     localStorage.removeItem(key);
     setPending(null);
-    router.push("/sales?visit=" + visit + "&context=correction");
+    openCommitted(intent);
   }
   async function confirm() {
     if (
@@ -574,7 +652,7 @@ function SalesAmountCorrectionWorkspace() {
           );
         localStorage.removeItem(key);
         setPending(null);
-        router.push("/sales?visit=" + visit + "&context=correction");
+        openCommitted(pending);
       } else if (retry && body.confirmedAbsent === true)
         await send(pending, false);
       else
@@ -648,6 +726,209 @@ function SalesAmountCorrectionWorkspace() {
         onInvoices={() => router.push("/sales/history")}
       />
     );
+  const serviceDocument =
+    record && serviceCreditAdjustment(record.document.document.lines, readOnly);
+  if (
+    ready &&
+    account &&
+    record &&
+    serviceDocument &&
+    serviceDocument.line.id === requestedService &&
+    !pending &&
+    !recoveryIssue
+  )
+    return (
+      <SalesReturnDocumentView
+        visit={visit}
+        event={serviceDocument.entry.id}
+        adjustment
+      />
+    );
+  if (ready && record && readOnly && !pending && !recoveryIssue &&
+      goodsAdjustmentDocument(record.document.document, readOnly)) {
+    return <SalesReturnDocumentView visit={visit} event={readOnly.id} adjustment
+      goodsDetails={<details className="tf-adjustment-history">
+        <summary>Adjustment details and payment history</summary>
+        <RecordedCorrection record={record} entry={readOnly} refunds={refundState} />
+        {refundIssue && <p role="status">{refundIssue}</p>}
+        {refundState?.next != null && <Button variant="navigation"
+          onClick={() => setRefundOffset(refundState.next!)}>Load older refund events</Button>}
+      </details>} />;
+  }
+  const originalTax = record?.document.document.taxSnapshot?.lines.find(
+    (row) => row.id === lineId,
+  );
+  const originalCharge = originalTax && originalTax.amount / 100;
+  if (
+    ready &&
+    account &&
+    record &&
+    !fullForm &&
+    !adjustment &&
+    !pending &&
+    !recoveryIssue &&
+    !permissionDenied &&
+    canCorrect &&
+    due === 0 &&
+    line?.id === requestedService &&
+    line.serviceOnly &&
+    Number(line.qty) === 1 &&
+    !retainedLine?.returned &&
+    settlement === "Store credit" &&
+    originalCharge !== undefined &&
+    originalCharge === Number(line.rate) &&
+    (!sheet || sheet === "review")
+  ) {
+    const reviewing = sheet === "review" && preview !== null;
+    const back = () => (reviewing ? setSheet(null) : backToInvoice());
+    const previous = finance!.adjustments.filter((a) =>
+      a.snapshot.lines.some((change) => change.lineId === lineId),
+    );
+    const previousAmount =
+      previous.reduce((n, a) => {
+        const allocation = a.snapshot.allocations?.find(
+          (row) => row.lineId === lineId,
+        );
+        const old = a.snapshot.original.lines.find((row) => row.id === lineId);
+        const revised = a.snapshot.revised.lines.find(
+          (row) => row.id === lineId,
+        );
+        return (
+          n +
+          (allocation
+            ? allocation.delta.amount
+            : old && revised
+              ? old.amount - revised.amount
+              : 0)
+        );
+      }, 0) / 100;
+    return (
+      <FullScreenTask
+        title={reviewing ? "Review correction" : "Correct amount"}
+        context={invoiceReference + " · " + customer}
+        node={reviewing ? "2967:39720" : "2967:39677"}
+        className="checkout-native-task"
+        onBack={back}
+        locked={busy}
+        footer={
+          <>
+            <Button
+              variant="primary"
+              loading={busy}
+              disabled={
+                locked ||
+                (reviewing
+                  ? !legalReview
+                  : !estimate || reason.trim().length < 3)
+              }
+              onClick={() => void (reviewing ? confirm() : review())}
+            >
+              {reviewing ? "Confirm correction" : "Review correction"}
+            </Button>
+            <Button disabled={busy} onClick={back}>
+              Back
+            </Button>
+          </>
+        }
+      >
+        <div className="tf-directory-row">
+          <RecordIdentity
+            name={line.name}
+            detail={
+              reviewing
+                ? "1 service"
+                : "Original charge · " + money(originalCharge)
+            }
+          />
+        </div>
+        {reviewing ? (
+          <>
+            <div className="tf-review-value">
+              <span>Original charge</span>
+              <span>{money(before)}</span>
+            </div>
+            <div className="tf-review-value">
+              <span>Corrected charge</span>
+              <span>{money(after)}</span>
+            </div>
+            <div className="tf-review-value">
+              <span>Customer credit</span>
+              <span>{money(preview.refundAmount)}</span>
+            </div>
+            <div className="tf-review-value">
+              <span>Reason</span>
+              <span>{reason}</span>
+            </div>
+            <small className="checkout-note">
+              A linked credit adjustment is generated after validation. No stock
+              changes.
+            </small>
+            <details className="checkout-note">
+              <summary>Credit-note eligibility review</summary>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={legalReview}
+                  disabled={locked}
+                  onChange={(e) => setLegalReview(e.target.checked)}
+                />
+                I reviewed the original GST snapshot, statutory deadline,
+                annual-return status and recipient tax treatment. This credit
+                note is eligible.
+              </label>
+            </details>
+          </>
+        ) : (
+          <>
+            <div className="tf-review-value">
+              <span>Previous corrections</span>
+              <span>{money(previousAmount)}</span>
+            </div>
+            <EditableField label="Corrected amount">
+              <input
+                type="text"
+                inputMode="decimal"
+                aria-invalid={Boolean(estimateIssue)}
+                value={priceText ? "₹" + priceText : ""}
+                disabled={locked}
+                onBlur={() => setPriceText(correctionPriceDisplay(price))}
+                onChange={(e) => {
+                  const next = e.target.value.replace(/^₹/, "");
+                  setPriceText(next);
+                  setPrice(correctionPriceInput(next));
+                  setPreview(null);
+                }}
+              />
+            </EditableField>
+            <EditableField label="Reason">
+              <input
+                value={reason}
+                disabled={locked}
+                maxLength={2000}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </EditableField>
+            <div className="tf-review-value">
+              <span>Reduction</span>
+              <span>{money(amount)}</span>
+            </div>
+            <small className="checkout-note">
+              No stock movement. Original invoice stays issued.
+            </small>
+            <details className="checkout-note">
+              <summary>Other correction options</summary>
+              <Button disabled={locked} onClick={() => setFullForm(true)}>
+                Choose another item or settlement
+              </Button>
+            </details>
+          </>
+        )}
+        {(error || estimateIssue) && (
+          <p role="alert">{error || estimateIssue}</p>
+        )}
+      </FullScreenTask>
+    );
+  }
   return (
     <section className="tf-amount-correction" data-figma-node={adjustmentNode}>
       <TaskHeader
@@ -757,23 +1038,10 @@ function SalesAmountCorrectionWorkspace() {
                 </select>
               ) : null}
             </div>
-            <div className="tf-amount-original">
-              <strong>{line.name}</strong>
-              <small>
-                {variantLabel(line)}
-                {variantLabel(line) ? " · " : ""}
-                {Number(line.qty)}{" "}
-                {line.unit === "pcs" ? "pieces" : line.unit || "units"}
-              </small>
-              <p>
-                Billed{" "}
-                {record.lines?.find((value) => value.id === line.id)?.total !==
-                undefined
-                  ? money(
-                      record.lines.find((value) => value.id === line.id)!.total,
-                    )
-                  : "amount not recorded"}
-              </p>
+            <div className="tf-amount-original tf-directory-row">
+              <RecordIdentity name={line.name}
+                detail={[variantLabel(line), Number(line.qty) + " " + (line.unit || "units"), money(currentPrices[line.id] ?? Number(line.rate)) + " each"].filter(Boolean).join(" · ")} />
+              <span className="tf-directory-value">{billedAmount !== undefined ? money(billedAmount) : "Amount not recorded"}</span>
             </div>
             {retainedLine?.returned ? (
               <p className="tf-amount-retained" role="status">
@@ -781,66 +1049,28 @@ function SalesAmountCorrectionWorkspace() {
                 Only kept units can be corrected.
               </p>
             ) : null}
-            <label className="tf-amount-price">
-              <span>Corrected unit price</span>
-              <div>
-                <small>
-                  Originally{" "}
-                  {money(currentPrices[line.id] ?? Number(line.rate))}
-                </small>
-                <div>
-                  <span aria-hidden="true">₹</span>
-                  <input
-                    aria-label="Corrected unit price"
-                    type="text"
-                    inputMode="decimal"
-                    disabled={locked}
-                    value={priceText}
-                    onBlur={() => setPriceText(correctionPriceDisplay(price))}
-                    aria-invalid={Boolean(estimateIssue)}
-                    onChange={(e) => {
-                      setPriceText(e.target.value);
-                      setPrice(correctionPriceInput(e.target.value));
-                      setPreview(null);
-                    }}
-                  />
-                </div>
-              </div>
-            </label>
-            <label className="tf-amount-reason">
-              <span>Reason</span>
-              <input
-                aria-label="Correction reason"
-                value={reason}
-                disabled={locked}
-                onChange={(e) => setReason(e.target.value)}
-                maxLength={2000}
-              />
-            </label>
+            <EditableField label="Corrected unit price">
+              <div className="correction-currency"><span aria-hidden="true">₹</span><input aria-label="Corrected unit price" type="text" inputMode="decimal" disabled={locked}
+                value={priceText} aria-invalid={Boolean(estimateIssue)}
+                onBlur={() => setPriceText(correctionPriceDisplay(price))}
+                onChange={event => {
+                  const text = event.target.value.replace(/^₹/, "");
+                  setPriceText(text); setPrice(correctionPriceInput(text)); setPreview(null);
+                }} /></div>
+            </EditableField>
+            <EditableField label="Reason"><input value={reason} aria-label="Correction reason" disabled={locked}
+              onChange={event => setReason(event.target.value)} maxLength={2000} /></EditableField>
             <div className="tf-amount-delta">
-              <span>{due && due > 0 ? "Amount reduced" : "Overcharge"}</span>
+              <span>Amount reduced</span>
               <strong>{money(amount)}</strong>
             </div>
             {refund !== undefined && (refund > 0 || due === 0) ? (
-              <button
-                type="button"
-                className="tf-amount-settlement"
-                aria-label="Change correction settlement"
-                disabled={locked || !estimate}
-                onClick={() =>
-                  setSheet(
-                    settlement === "Refund paid" ? "method" : "settlement",
-                  )
-                }
-              >
-                <span>Settlement</span>
-                <strong>
-                  {settlement === "Refund paid"
-                    ? "Refund paid · " + methodName
-                    : settlement}{" "}
-                  <span aria-hidden="true">›</span>
-                </strong>
-              </button>
+              <DirectoryRecord name="Settlement" label="Change correction settlement"
+                detail={settlement === "Refund paid" ? "Refund paid · " + methodName : settlement}
+                disabled={locked || !estimate} onClick={() => {
+                  setSettlementChoice(settlement);
+                  setSheet(settlement === "Refund paid" ? "method" : "settlement");
+                }} />
             ) : (
               <div className="tf-amount-settlement tf-amount-outstanding">
                 <span>Outstanding after correction</span>
@@ -851,6 +1081,7 @@ function SalesAmountCorrectionWorkspace() {
                 </strong>
               </div>
             )}
+            <p className="checkout-note">No stock moves. Original invoice stays issued.</p>
             {settlement === "Refund paid" && Boolean(refund && refund > 0) ? (
               <label className="tf-amount-reference">
                 <span>{payoutLabel}</span>
@@ -890,11 +1121,7 @@ function SalesAmountCorrectionWorkspace() {
                 " reduction"
               : amount === 0
                 ? "No amount change"
-                : due && due > 0
-                  ? money(amount) +
-                    " less · due " +
-                    money(Math.max(0, due - amount))
-                  : money(amount) + " correction"}
+                : money(amount) + " reduction"}
           </strong>
           <Button
             variant="primary"
@@ -913,63 +1140,28 @@ function SalesAmountCorrectionWorkspace() {
           </Button>
         </footer>
       ) : null}
-      {sheet === "settlement" ? (
-        <div
-          className="tf-amount-sheet tf-amount-settlement-sheet"
-          data-figma-node={
-            settlement === "Store credit" ? "2541:13151" : "2536:12670"
-          }
-        >
-          <Sheet
-            title={"Settle " + money(refund ?? amount) + " correction"}
-            closeIconSrc={closeIcon}
-            onClose={() => setSheet(null)}
-          >
-            <div className="tf-amount-options">
-              {[
-                [
-                  "Refund later",
-                  "Record " + money(refund ?? amount) + " owed, pay separately",
-                ],
-                ["Refund paid", "Cash, UPI or Bank already sent"],
-                [
-                  "Store credit",
-                  "Add " +
-                    money(refund ?? amount) +
-                    " to " +
-                    customer +
-                    "’s account",
-                ],
-              ].map(([value, caption]) => (
-                <button
-                  type="button"
-                  key={value}
-                  disabled={
-                    locked || (value === "Store credit" && !record?.customer_id)
-                  }
-                  onClick={() => {
-                    if (value === "Refund paid") {
-                      setSheet("method");
-                      return;
-                    }
-                    setSettlement(value);
-                    setPaymentSent(false);
-                    setSheet(null);
-                  }}
-                >
-                  <strong>
-                    {value === "Refund paid" ? "Refund now" : value}
-                  </strong>
-                  <small>{caption}</small>
-                </button>
-              ))}
-            </div>
-            <p className="tf-amount-sheet-note">
-              The original invoice remains issued.
-            </p>
-          </Sheet>
-        </div>
-      ) : null}
+      {sheet === "settlement" && (
+        <FullScreenTask title="Settle correction" context={invoiceReference + " · " + money(refund ?? amount)}
+          className="checkout-native-task" node="2960:33215" onBack={() => setSheet(null)} locked={locked}
+          footer={<>
+            <Button variant="primary" disabled={locked || (settlementChoice === "Store credit" && !record?.customer_id)}
+              onClick={() => {
+                if (settlementChoice === "Refund paid") setSheet("method");
+                else { setSettlement(settlementChoice); setPaymentSent(false); setSheet(null); }
+              }}>Use settlement</Button>
+            <Button variant="secondary" disabled={locked} onClick={() => setSheet(null)}>Cancel</Button>
+          </>}>
+          {[
+            ["Refund later", "Refund later", "Record " + money(refund ?? amount) + " owed"],
+            ["Refund paid", "Refund now", "Money already sent"],
+            ["Store credit", "Store credit", "Add " + money(refund ?? amount) + " to " + customer + "’s account"],
+          ].map(([value, name, detail]) => <button key={value} type="button" className="tf-directory-row"
+            disabled={locked || (value === "Store credit" && !record?.customer_id)}
+            aria-pressed={settlementChoice === value} onClick={() => setSettlementChoice(value)}>
+            <span className="checkout-choice-dot" aria-hidden="true" /><RecordIdentity name={name} detail={detail} />
+          </button>)}
+        </FullScreenTask>
+      )}
       {sheet === "method" ? (
         <div
           className="tf-amount-sheet tf-amount-method-sheet"
@@ -1005,6 +1197,10 @@ function SalesAmountCorrectionWorkspace() {
             <p className="tf-amount-sheet-note">
               Only record a refund after payment has been sent.
             </p>
+            {settlement === "Refund paid" && <Button disabled={locked} onClick={() => {
+              setSettlementChoice(settlement);
+              setSheet("settlement");
+            }}>Change settlement type</Button>}
           </Sheet>
         </div>
       ) : null}
@@ -1030,72 +1226,25 @@ function SalesAmountCorrectionWorkspace() {
           </Sheet>
         </div>
       ) : null}
-      {sheet === "review" && preview ? (
-        <div
-          className="tf-amount-sheet tf-amount-review-sheet"
-          data-figma-node={
-            preview.refundAmount
-              ? settlement === "Store credit"
-                ? "2536:12817"
-                : settlement === "Refund paid"
-                  ? "2536:12860"
-                  : "2536:12774"
-              : "2536:12990"
-          }
-        >
-          <Sheet
-            title="Review correction"
-            closeIconSrc={closeIcon}
-            paused={busy || Boolean(pending)}
-            onClose={() => setSheet(null)}
-          >
-            <div className="tf-amount-review-card">
-              <strong>
-                {line?.name} · {retainedLine?.kept ?? Number(line?.qty)}{" "}
-                {retainedLine?.returned
-                  ? "kept pieces"
-                  : line?.unit === "pcs"
-                    ? "pieces"
-                    : line?.unit || "units"}
-              </strong>
-              <div>
-                <span>Original line amount</span>
-                <b>
-                  {Number.isFinite(before) ? money(before) : "Not recorded"}
-                </b>
-              </div>
-              <div>
-                <span>Corrected line amount</span>
-                <b>{Number.isFinite(after) ? money(after) : "Not recorded"}</b>
-              </div>
-              <div className="tf-amount-review-reduction">
-                <span>Reduction</span>
-                <b>−{money(preview.preview.amount)}</b>
-              </div>
-              <div className="tf-amount-review-settlement">
-                <span>
-                  {preview.refundAmount ? "Settlement" : "New outstanding"}
-                </span>
-                <b>{settlementDetail}</b>
-              </div>
-            </div>
-            <p className="tf-amount-review-reason">Reason · {reason}</p>
-            <Button
-              variant="primary"
-              loading={busy}
-              disabled={
-                locked ||
-                !canCorrect ||
-                !legalReview ||
-                (preview.refundAmount > 0 &&
-                  settlement === "Refund paid" &&
-                  !paymentSent)
-              }
-              onClick={() => void confirm()}
-            >
-              Confirm correction
-            </Button>
-            <details className="tf-amount-eligibility">
+      {sheet === "review" && preview && line && (
+        <FullScreenTask title="Review correction" context={invoiceReference + " · " + customer}
+          node={!preview.refundAmount ? "2959:32563" : settlement === "Store credit" ? "2959:32615" : "2959:32511"}
+          className="checkout-native-task" locked={busy || Boolean(pending)} onBack={() => setSheet(null)}
+          footer={<>
+            <Button variant="primary" loading={busy}
+              disabled={locked || !canCorrect || !legalReview || (preview.refundAmount > 0 && settlement === "Refund paid" && !paymentSent)}
+              onClick={() => void confirm()}>Confirm correction</Button>
+            <Button variant="secondary" disabled={busy || Boolean(pending)} onClick={() => setSheet(null)}>Back</Button>
+          </>}>
+          <div className="tf-directory-row"><RecordIdentity name={line.name}
+            detail={(retainedLine?.kept ?? Number(line.qty)) + " " + (retainedLine?.returned ? "kept pieces" : line.unit || "units")} /></div>
+          <div className="tf-review-value"><span>Original amount</span><span>{Number.isFinite(before) ? money(before) : "Not recorded"}</span></div>
+          <div className="tf-review-value"><span>Corrected amount</span><span>{Number.isFinite(after) ? money(after) : "Not recorded"}</span></div>
+          <div className="tf-review-value"><span>Reduction</span><span>{money(preview.preview.amount)}</span></div>
+          <div className="tf-review-value"><span>{preview.refundAmount ? "Settlement" : "New outstanding"}</span><span>{settlementDetail}</span></div>
+          <div className="tf-review-value"><span>Reason</span><span>{reason}</span></div>
+          <p className="checkout-note">Creates a linked amount adjustment without stock movement.</p>
+            <details className="checkout-note tf-amount-eligibility">
               <summary>Credit-note eligibility review</summary>
               <p>
                 {preview.refundAmount
@@ -1132,9 +1281,8 @@ function SalesAmountCorrectionWorkspace() {
                 </label>
               ) : null}
             </details>
-          </Sheet>
-        </div>
-      ) : null}
+        </FullScreenTask>
+      )}
     </section>
   );
 }

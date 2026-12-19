@@ -50,4 +50,36 @@ test("only the fixed Zoho settings URL can open in the system browser", () => {
     url.replace("app.threadflo.in", "app.threadflo.in.evil.test"),
   ])
     assert.equal(allowedExternalLink(unsafe), false);
+  const staging = "https://staging.threadflo.in/more/settings/bridge/zoho";
+  assert.equal(allowedExternalLink(staging, "https://staging.threadflo.in"), true);
+  assert.equal(allowedExternalLink(staging, "https://app.threadflo.in"), false);
+  assert.equal(allowedExternalLink(url, "https://staging.threadflo.in"), false);
+  assert.equal(allowedExternalLink("http://127.0.0.1:3000/more/settings/bridge/zoho", "http://127.0.0.1:3000"), true);
+  assert.equal(allowedExternalLink("http://localhost.evil.com/more/settings/bridge/zoho", "http://localhost.evil.com"), false);
+});
+
+test("desktop queue reads and reviews cannot supply scope or replacement labels", () => {
+  assert.deepEqual(validateRequest("printQueue", { view: "history", cursor: "first" }), { view: "history", cursor: "first" });
+  assert.throws(() => validateRequest("printQueue", { view: "history", cursor: "first", businessId: "foreign" }));
+  assert.throws(() => validateRequest("printQueue", { view: "documents", cursor: "first" }));
+  assert.throws(() => validateRequest("printReview", { id: "one", token: "x", operation: "retryAll", labelIds: ["replacement"] }));
+  assert.throws(() => validateRequest("printReview", { id: "one", token: "x", operation: "print" }));
+  assert.throws(() => validateRequest("printerEdit", { id: "one", field: "device_id", value: "other" }));
+  assert.throws(() => validateRequest("printerEdit", { id: "one", field: "purpose", value: "driver" }));
+});
+
+test("selected reprints accept bounded original-label positions", () => {
+  const original = { id: "original", token: "revision" };
+  for (const selection of ["", "0", "gg", "01".repeat(2501)]) {
+    assert.throws(() =>
+      validateRequest("reprintLabels", { ...original, selection }),
+    );
+  }
+  assert.deepEqual(
+    validateRequest("reprintLabels", { ...original, selection: "05" }),
+    { ...original, selection: "05" },
+  );
+  assert.throws(() =>
+    validateRequest("printLabelPage", { ...original, offset: "-1" }),
+  );
 });

@@ -4,7 +4,7 @@ const { saleTax } = require("tsx/cjs/api").require(
   "../../lib/tax/sales.ts",
   __filename,
 );
-function issuedOrder(mode = "combined") {
+function issuedOrder(mode = "combined", { originalReceipt = false } = {}) {
   const record = invoice(),
     n = mode === "combined" ? 28500 : mode === "first" ? 28600 : 28700,
     orderId = id(28400),
@@ -115,7 +115,29 @@ function issuedOrder(mode = "combined") {
       created_at: record.created_at,
     },
   ];
-  record.collections = [];
+  if (originalReceipt) {
+    const payment = record.receipts[0];
+    const collection = record.collections[0];
+    record.collections = [{
+      ...collection,
+      event_id: payment.event_id,
+      created_at: payment.created_at,
+      accounting_date: payment.created_at.slice(0, 10),
+      amount: payment.amount,
+      due_before: payment.amount,
+      due_after: 0,
+      actual_received_total: payment.amount,
+      snapshot: {
+        ...collection.snapshot,
+        invoice: number,
+        customer: record.document.document.h.customer_name,
+        methods: [{ mode: payment.mode, amount: payment.amount, reference: "" }],
+        origin: "invoice_issue",
+      },
+    }];
+  } else {
+    record.collections = [];
+  }
   const order = {
     id: orderId,
     entity,

@@ -48,7 +48,7 @@ async function snapshot(db) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
-    extraHTTPHeaders: { "x-sales-test-token": token, "x-production-test-token": token },
+    extraHTTPHeaders: { "x-sales-test-token": token, "x-production-test-token": process.env.EDIT_PRODUCTION_TOKEN || token },
   });
   const locations = [
     { id: id(5), company_entity_id: entity, name: "Main Godown", location_type: "store", is_default: true },
@@ -190,10 +190,10 @@ async function snapshot(db) {
       const pick = (el) => { if (!el) return null; const s = getComputedStyle(el), r = el.getBoundingClientRect();
         return { text: el.textContent.trim().slice(0, 40), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
           font: `${s.fontWeight} ${s.fontSize}/${s.lineHeight}`, color: s.color, justify: s.justifyContent }; };
-      const edit = [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === "Edit ›");
+      const edit = [...root.querySelectorAll("button")].find((b) => b.getAttribute("aria-label")?.startsWith("Edit planned item "));
       const range = document.createRange(); range.selectNodeContents(edit); const ink = range.getBoundingClientRect();
-      return { edit: pick(edit), editText: { x: Math.round(ink.x), w: Math.round(ink.width) }, quantity: pick(edit.parentElement.querySelector("span")),
-        prdReference: pick(root.querySelector(".demand-source-card small")) };
+      return { edit: pick(edit), editText: { x: Math.round(ink.x), w: Math.round(ink.width) }, quantity: pick(edit.querySelector("small")),
+        prdReference: pick(document.querySelector('[role="dialog"] header small')) };
     });
     if (stage === "o43") {
       const origin = log.orders.o43;
@@ -205,7 +205,7 @@ async function snapshot(db) {
         await chooseWorkType();
         await shot("O43-before-create");
         await page.getByRole("button", { name: "Create production order", exact: true }).click();
-        await expect(page.getByRole("heading", { name: "Production Order created", exact: true })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Production Order", exact: true })).toBeVisible();
       } else throw Error("O43 plan already exists; rerun from a fresh database");
       await page.waitForTimeout(500);
       await shot("O43-created");
@@ -215,7 +215,7 @@ async function snapshot(db) {
       const before = await snapshot(db);
       log.o43.before = before;
       save();
-      const edit = page.getByRole("button", { name: "Edit ›", exact: true });
+      const edit = page.getByRole("button", { name: /^Edit planned item / });
       await expect(edit).toHaveCount(1);
       log.o43.editFocus = await keyboardActivate(edit, "O43-edit");
       await page.waitForURL((u) => u.searchParams.has("order"));
@@ -270,7 +270,7 @@ async function snapshot(db) {
       await batch.getByRole("textbox", { name: "Work type", exact: true }).fill("Stitching");
       await shot("O28-before-create");
       await batch.getByRole("button", { name: "Create Production Order", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "Production Order created", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Production Order", exact: true })).toBeVisible();
       await page.waitForTimeout(500);
       await shot("O28-created");
       log.o28.metrics = await editMetrics(".demand-planning-content");
@@ -279,7 +279,7 @@ async function snapshot(db) {
       const before = await snapshot(db);
       log.o28.before = before;
       save();
-      const edit = page.getByRole("button", { name: "Edit ›", exact: true });
+      const edit = page.getByRole("button", { name: /^Edit planned item / });
       await expect(edit).toHaveCount(1);
       log.o28.editFocus = await keyboardActivate(edit, "O28-edit");
       await page.waitForURL((u) => u.searchParams.has("order"));
@@ -295,12 +295,12 @@ async function snapshot(db) {
       async function editQuantity(value, name) {
         await openC02AndCheckLabels(name);
         await page.getByRole("button", { name: "Edit unissued items ›", exact: true }).click();
-        const box = page.locator("fieldset").nth(otherIndex).getByRole("spinbutton", { name: "Unissued quantity (pcs)", exact: true });
+        const box = page.locator("fieldset").nth(otherIndex).getByRole("spinbutton", { name: "Planned quantity", exact: true });
         await expect(box).toHaveValue("2");
         await box.fill(String(value));
         await shot(`${name}-C02-quantity-${value}`);
         const response = amendment();
-        await page.getByRole("button", { name: "Save changes", exact: true }).click();
+        await page.getByRole("button", { name: "Save unissued items", exact: true }).click();
         const result = await response;
         return { status: result.status(), body: await result.json().catch(() => null) };
       }
@@ -324,12 +324,14 @@ async function snapshot(db) {
       await shot("O28-C01-after-reload");
       await openC02AndCheckLabels("O28-reload");
       await page.getByRole("button", { name: "Edit unissued items ›", exact: true }).click();
-      await expect(page.locator("fieldset").nth(otherIndex).getByRole("spinbutton", { name: "Unissued quantity (pcs)", exact: true })).toHaveValue("1");
+      await expect(page.locator("fieldset").nth(otherIndex).getByRole("spinbutton", { name: "Planned quantity", exact: true })).toHaveValue("1");
       await shot("O28-C02-after-reload");
       const after = await snapshot(db);
       log.o28.after = after;
       save();
       await page.getByRole("button", { name: "Back", exact: true }).first().click();
+      await expect(page.getByRole("heading", { name: "Edit order", exact: true })).toBeVisible();
+      await page.getByRole("dialog", { name: "Edit order", exact: true }).getByRole("button", { name: "Back", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Production Order", exact: true })).toBeVisible();
       await page.getByRole("banner").getByRole("link", { name: "Back" }).or(page.getByRole("banner").getByRole("button", { name: "Back" })).first().click();
       await page.waitForURL(/\/sales\/orders\?id=/);
@@ -436,11 +438,11 @@ async function snapshot(db) {
       await page.goto(`${list}&order=${batch.id}`);
       const setQuantity = async (value) => {
         await page.getByRole("button", { name: "Edit order", exact: true }).click();
-        const box = page.locator("fieldset").nth(otherIndex).getByRole("spinbutton", { name: "Unissued quantity (pcs)", exact: true });
+        const box = page.locator("fieldset").nth(otherIndex).getByRole("spinbutton", { name: "Planned quantity", exact: true });
         if (!(await box.isVisible())) await page.getByRole("button", { name: "Edit unissued items ›", exact: true }).click();
         await box.fill(String(value));
         const response = amendment();
-        await page.getByRole("button", { name: "Save changes", exact: true }).click();
+        await page.getByRole("button", { name: "Save unissued items", exact: true }).click();
         const r = await response;
         return { status: r.status(), body: await r.json().catch(() => null) };
       };

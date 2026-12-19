@@ -51,14 +51,14 @@ export function ActionLink({
     />
   );
 }
-/** Compact creation is the approved 90 × 44 header instance, not an icon button. */
+/** Compact creation: V3 90 × 44 secondary header action (2965:34550, 2967:40806), not an icon button. */
 export function NewAction(
   props: Omit<ComponentProps<typeof Button>, "variant" | "children">,
 ) {
   return (
     <Button
       {...props}
-      variant="primary"
+      variant="secondary"
       className={`tf-new-action ${props.className || ""}`}
       data-figma-node="2188:12375"
     >
@@ -217,15 +217,19 @@ export function NavigationRow({
   title,
   detail,
   href,
+  download,
 }: {
   title: string;
   detail?: string;
   href: string;
+  download?: boolean;
 }) {
+  const Anchor = download ? "a" : Link;
   return (
-    <Link
+    <Anchor
       className="tf-navigation-row"
       href={href}
+      download={download}
       data-figma-component="370:245"
     >
       <span>
@@ -238,13 +242,14 @@ export function NavigationRow({
         height="16"
         alt=""
       />
-    </Link>
+    </Anchor>
   );
 }
 
 export function Screen({
   title,
   back,
+  onBack,
   action,
   children,
   footer,
@@ -255,6 +260,7 @@ export function Screen({
 }: {
   title?: string;
   back?: string;
+  onBack?: () => void;
   action?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
@@ -270,6 +276,7 @@ export function Screen({
         <TaskHeader
           title={title}
           back={back}
+          onBack={onBack}
           action={action}
           directory={directory}
         />
@@ -299,23 +306,32 @@ export function SearchInput({
   onChange,
   placeholder = "Search",
   autoFocus = false,
+  label,
+  maxLength,
   density = "standard",
+  icon,
   iconSrc,
   onScan,
+  scanLabel = "Scan invoice item",
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  label?: string;
+  maxLength?: number;
   autoFocus?: boolean;
   density?: "standard" | "directory" | "item";
+  icon?: ReactNode;
   iconSrc?: string;
   onScan?: () => void;
+  scanLabel?: string;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
-      {iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <img src="/approved/icons/search.svg" width="19" height="19" alt="" />}
+      {icon ?? (iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <img src="/approved/icons/search.svg" width="19" height="19" alt="" />)}
       <input
-        aria-label={placeholder}
+        aria-label={label || placeholder}
+        maxLength={maxLength}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -325,7 +341,7 @@ export function SearchInput({
         <button
           type="button"
           className="tf-search-scan"
-          aria-label="Scan invoice item"
+          aria-label={scanLabel}
           onClick={onScan}
         >
           <img src="/approved/icons/scan.svg" width="22" height="22" alt="" />
@@ -334,52 +350,67 @@ export function SearchInput({
     </label>
   );
 }
-export function directoryInitials(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return (
-    words.length === 1
-      ? words[0].slice(0, 2)
-      : words
-          .slice(0, 2)
-          .map((word) => word[0])
-          .join("")
-  ).toUpperCase();
+/** Identity on customer and employee records and their full-screen forms. */
+export function PeopleIdentity({name,detail,heading=false}: {name:string;detail:string;heading?:boolean}) {
+  const title = name.trim() || "Name not added";
+  return <div className="wf-people-identity">
+    <span aria-hidden="true">{title.split(/\s+/).slice(0,2).map(part => part[0]).join("")}</span>
+    <div>{heading ? <h2>{title}</h2> : <strong>{title}</strong>}<small>{detail}</small></div>
+  </div>;
 }
-/** People directory instance from 2188:12347/12359/12371/12383. */
+
+export function RecordIdentity({ name, detail }: { name: string; detail: string }) {
+  return (
+    <span className="tf-directory-identity">
+      <strong>{name}</strong>
+      <small>{detail}</small>
+    </span>
+  );
+}
+
+/** V3 people row: operational record row 2939:358 (2965:34548, 2965:34797), no avatar. */
 export function DirectoryRecord({
   name,
   detail,
   href,
+  newTab = false,
   onClick,
+  value,
+  disabled,
+  expanded,
+  label,
+  className,
 }: {
   name: string;
   detail: string;
   href?: string;
+  newTab?: boolean;
   onClick?: () => void;
+  value?: string;
+  disabled?: boolean;
+  expanded?: boolean;
+  label?: string;
+  className?: string;
 }) {
+  const rowClass = ["tf-directory-row", className].filter(Boolean).join(" ");
   const content = (
     <>
-      <span className="tf-directory-initials" aria-hidden="true">
-        {directoryInitials(name)}
-      </span>
-      <span className="tf-directory-identity">
-        <strong>{name}</strong>
-        <small>{detail}</small>
-      </span>
+      <RecordIdentity name={name} detail={detail} />
+      {value && <span className="tf-directory-value">{value}</span>}
       <img
         src="/approved/icons/people-chevron.svg"
-        width="20"
-        height="20"
+        width="16"
+        height="16"
         alt=""
       />
     </>
   );
   return href ? (
-    <Link href={href} prefetch={false} className="tf-directory-row">
+    <Link href={href} prefetch={false} target={newTab ? "_blank" : undefined} rel={newTab ? "noreferrer" : undefined} className={rowClass} aria-label={label}>
       {content}
     </Link>
   ) : (
-    <button type="button" className="tf-directory-row" onClick={onClick}>
+    <button type="button" className={rowClass} aria-label={label} aria-expanded={expanded} disabled={disabled} onClick={onClick}>
       {content}
     </button>
   );

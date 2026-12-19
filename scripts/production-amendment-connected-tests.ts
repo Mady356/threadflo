@@ -5,16 +5,11 @@ import { writeFile } from "node:fs/promises";
 import { blankJob, type Stock } from "../lib/production/workspace";
 import type { ProductionOrder } from "../lib/production/orders";
 
+import {base,output,assertAmendmentDatabase} from "./fixtures/production-amendment-env.cjs";
 const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(configured);
-assert.equal(url.hostname, "127.0.0.1");
-assert.equal(url.port, "55498");
-assert.match(
-  url.pathname,
-  /^\/threadflo_production_isolated_amendments_20261125[a-z]$/,
-);
-const base = "http://127.0.0.1:3211",
-  token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
+assertAmendmentDatabase(url);
+const token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
 assert(token);
 const id = (n: number) =>
   `77000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -361,7 +356,7 @@ async function main() {
     trace.context = await http(contextPath);
     trace.protectedState = before;
     await writeFile(
-      "/private/tmp/threadflo-production-amendment-qa/actual-amendments.json",
+      `${output}/actual-amendments.json`,
       JSON.stringify(trace, null, 2),
     );
     console.log(

@@ -2,6 +2,7 @@
  * service calls. Browser plugin absent; installed Playwright/Chrome fallback. */
 const { chromium, expect: pwExpect } = require("@playwright/test");
 const assert = require("node:assert/strict");
+const path = require("node:path");
 const { mkdirSync, writeFileSync } = require("node:fs");
 const {
   id,
@@ -16,7 +17,7 @@ const {
 } = require("./fixtures/sales-return-source.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/minimal-returns/source";
+const out = process.env.THREADFLO_RETURN_SOURCE_OUTPUT || "/private/tmp/threadflo-sales-v2-qa/minimal-returns/source";
 mkdirSync(out, { recursive: true });
 const expect = pwExpect.configure({ timeout: 30000 });
 const nodes = {
@@ -205,7 +206,9 @@ const nodes = {
           (el) => ({
             rect: el.getBoundingClientRect().toJSON(),
             font: getComputedStyle(el).fontFamily,
-            clicks: el.querySelectorAll("a,button").length,
+            links: [...el.querySelectorAll("a")].map(a => a.getAttribute("href")),
+            actions: el.querySelectorAll("button,input,select,textarea,form").length,
+            expectedDocument: "/sales/return-documents/" + new URLSearchParams(location.search).get("visit") + "/" + el.dataset.returnEvent,
           }),
         ),
         entry: document
@@ -215,11 +218,8 @@ const nodes = {
       }));
       assert(!measurements[state].overflow, state + " horizontal overflow");
       for (const card of measurements[state].cards) {
-        assert.equal(
-          card.clicks,
-          0,
-          "Saved SR is a history record, not a mutable form action",
-        );
+        assert.equal(card.actions, 0, "Issued returns remain read-only history");
+        assert.deepEqual(card.links, [card.expectedDocument], "The only action opens this original return on this invoice");
         assert.match(card.font, /Manrope/);
       }
       console.log("Captured", state);
@@ -437,10 +437,10 @@ const nodes = {
       })
         .composite([
           {
-            input:
-              "/private/tmp/threadflo-sales-v2-qa/minimal-returns/figma/" +
-              code +
-              ".png",
+            // The checked-in historical pair is unscaled, with Figma on the left.
+            input: await sharp(path.join(
+              __dirname, "../docs/sales-v2/evidence/comparisons", code + "-native-app.png",
+            )).extract({ left: 0, top: 0, width: 390, height: 844 }).png().toBuffer(),
             left: 0,
             top: 0,
           },

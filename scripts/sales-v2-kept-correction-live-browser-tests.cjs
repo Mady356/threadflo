@@ -353,7 +353,8 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page
       .getByRole("button", { name: "Check saved result", exact: true })
       .click();
-    await expect(page).toHaveURL(new RegExp(`/sales\\?visit=${visit}$`));
+    await expect(page).toHaveURL(url => url.pathname === "/sales" &&
+      url.searchParams.get("visit") === visit && url.searchParams.get("context") === "correction");
     const after = await read();
     assert.equal(Number(after.adjusted), 100);
     assert.equal(after.remainingLineBasis[0].kept, 2);
@@ -404,7 +405,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     ).rows[0];
     await page.goto(`${base}/sales/sales-returns?visit=${visit}`);
     await page
-      .getByRole("button", { name: "Add to return", exact: true })
+      .getByRole("button", { name: "+ Add to return", exact: true })
       .click();
     await page
       .getByLabel("Return quantity · Fictional retained-unit kurta", {

@@ -272,13 +272,15 @@ export function SalesCatalogue({
                   {item.line.code || "Code not set"}
                 </small>
                 {item.line.priceKnown === false ? (
-                  <Button
-                    variant="contextual"
-                    className="wf-review-price"
-                    onClick={() => details(item)}
-                  >
-                    Review item
-                  </Button>
+                  <div className="wf-card-quantity wf-review-price">
+                    <IconButton
+                      icon="plus"
+                      surface="inset"
+                      label={`Review price for ${item.product.title}`}
+                      title="Review item before adding to cart"
+                      onClick={() => details(item)}
+                    />
+                  </div>
                 ) : (
                   <div className="wf-card-quantity">
                     {quantity > 0 ? (
@@ -297,6 +299,16 @@ export function SalesCatalogue({
                         {quantity}
                       </output>
                     ) : null}
+                    {item.line.colourways ? (
+                      <IconButton
+                        icon="plus"
+                        surface="inset"
+                        label={`Choose colourway for ${item.product.title}`}
+                        title="Each colourway is sold from its own stock"
+                        disabled={!item.stock.here || !ready}
+                        onClick={() => details(item)}
+                      />
+                    ) : (
                     <IconButton
                       icon="plus"
                       surface="inset"
@@ -308,6 +320,7 @@ export function SalesCatalogue({
                       }
                       onClick={() => add(item)}
                     />
+                    )}
                   </div>
                 )}
               </article>

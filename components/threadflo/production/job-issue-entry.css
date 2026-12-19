@@ -2,11 +2,7 @@
 .production-task.production-issue-entry {
   background: #f9f8fa;
 }
-.production-issue-entry > .tf-task-header {
-  height: 76px;
-  min-height: 76px;
-  padding: 16px 18px 14px;
-}
+
 .production-issue-content {
   flex: 1;
   min-height: 0;

@@ -1,13 +1,15 @@
 import type { TaxProfile } from "./classification";
 import { calculateGst } from "./gst";
 
+export const unreviewedItemTax = "Item Master tax classification needs review.";
+
 export function purchaseTaxWarning(input: {
   profile?: TaxProfile; date: string; supplierGstin: string; placeOfSupply: string; supplierHsn: string;
   supplierRate?: number; quantity: number; unit: string; unitPrice: number; discountPercent?: number;
   reverseCharge?: boolean; adjusted?: boolean;
 }) {
   const p = input.profile;
-  if (!p || p.status !== "approved") return "Item Master tax classification needs review.";
+  if (!p || p.status !== "approved") return unreviewedItemTax;
   const hsn = input.supplierHsn.replace(/\s/g, "");
   if (!hsn) return "Supplier HSN is missing. Check the original invoice.";
   if (!p.hsn.startsWith(hsn) && !hsn.startsWith(p.hsn))

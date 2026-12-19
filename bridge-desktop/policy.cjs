@@ -4,11 +4,17 @@ const methods = new Set([
   "unpair",
   "discover",
   "workspace",
+  "printLabelPage",
+  "reprintLabels",
+  "printQueue",
+  "printReview",
+  "printerEdit",
   "addPrinter",
   "printerAction",
   "disconnectErp",
   "tallyDiscover",
   "tallyConnect",
+  "zohoReview",
   "tallyReview",
 ]);
 function validateRequest(method, input = {}) {
@@ -25,9 +31,15 @@ function validateRequest(method, input = {}) {
     {
       pair: ["code", "name"],
       addPrinter: ["systemName", "purpose"],
+      printLabelPage: ["id","token","offset"],
+      reprintLabels: ["id","token","selection"],
+      printQueue: ["view", "cursor"],
+      printReview: ["id", "token", "operation"],
+      printerEdit: ["id", "field", "value"],
       printerAction: ["id", "operation"],
       disconnectErp: ["id"],
       tallyConnect: ["company", "companyGuid"],
+      zohoReview: ["operation", "payload"],
       tallyReview: ["id", "operation", "payload"],
     }[method] || [];
   if (Object.keys(input).some((key) => !fields.includes(key)))
@@ -37,7 +49,7 @@ function validateRequest(method, input = {}) {
       typeof input[field] !== "string" ||
       !input[field].trim() ||
       input[field].length >
-        (method === "tallyReview" && field === "payload" ? 6000 : 200)
+        (method === "reprintLabels" && field === "selection" ? 5000 : ["zohoReview", "tallyReview"].includes(method) && field === "payload" ? 6000 : 200)
     )
       throw Error(`Invalid ${field}`);
   if (
@@ -50,10 +62,32 @@ function validateRequest(method, input = {}) {
     !["test", "remove"].includes(input.operation)
   )
     throw Error("Invalid printer action");
+  if (method === "reprintLabels" && !/^(?:[a-f0-9]{2})+$/.test(input.selection)) throw Error("Invalid label selection");
+  if (method === "printLabelPage" && !/^(0|[1-9]\d{0,4})$/.test(input.offset)) throw Error("Invalid label offset");
+  if (method === "printQueue" && !["pending", "history", "test"].includes(input.view))
+    throw Error("Invalid print view");
+  if (method === "printReview" && !["printed", "missing", "closed", "retryAll", "retryRemaining"].includes(input.operation))
+    throw Error("Invalid print review");
+  if (method === "printerEdit" && (!["name", "purpose"].includes(input.field) ||
+    (input.field === "purpose" && !["labels", "documents"].includes(input.value))))
+    throw Error("Invalid printer edit");
   return input;
 }
-// Only this fixed account-settings page can leave the sandbox, in the system browser.
-function allowedExternalLink(url) {
-  return url === "https://app.threadflo.in/more/settings/bridge/zoho";
+function loopbackHost(host) {
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "print.localhost";
+}
+// Only the paired origin's Zoho settings page can leave the sandbox.
+function allowedExternalLink(url, server) {
+  let target, origin;
+  try {
+    target = new URL(url);
+    origin = new URL(server || "https://app.threadflo.in");
+  } catch {
+    return false;
+  }
+  const loopback = loopbackHost(origin.hostname);
+  if (origin.username || origin.password || target.username || target.password) return false;
+  if (origin.protocol !== "https:" && !(origin.protocol === "http:" && loopback)) return false;
+  return target.origin === origin.origin && target.pathname === "/more/settings/bridge/zoho" && !target.search && !target.hash;
 }
 module.exports = { validateRequest, allowedExternalLink };

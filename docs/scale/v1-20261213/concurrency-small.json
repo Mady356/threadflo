@@ -1,0 +1,38 @@
+[
+  {
+    "list": "item master",
+    "paging": "offset",
+    "pages": 25,
+    "expected": 973,
+    "missing": 16,
+    "duplicated": 0,
+    "archivedDuringWalk": 27
+  },
+  {
+    "list": "item master",
+    "paging": "keyset",
+    "pages": 25,
+    "expected": 973,
+    "missing": 0,
+    "duplicated": 0,
+    "archivedDuringWalk": 27
+  },
+  {
+    "list": "godown stock",
+    "paging": "offset",
+    "pages": 25,
+    "expected": 973,
+    "missing": 16,
+    "duplicated": 0,
+    "archivedDuringWalk": 27
+  },
+  {
+    "list": "godown stock",
+    "paging": "keyset",
+    "pages": 25,
+    "expected": 973,
+    "missing": 0,
+    "duplicated": 0,
+    "archivedDuringWalk": 27
+  }
+]

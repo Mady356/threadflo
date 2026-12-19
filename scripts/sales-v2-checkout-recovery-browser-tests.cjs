@@ -23,12 +23,12 @@ const { saleTax } = require("tsx/cjs/api").require(
 const expect = baseExpect.configure({ timeout: 30000 }),
   base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
   retentionOnly = process.env.KEEP_DRAFT_RETENTION_ONLY === "1",
-  out = `/private/tmp/threadflo-sales-v2-qa/${retentionOnly ? "checkout-draft-retention" : "checkout-recovery"}`;
+  out = process.env.DESIGN_TEST_OUT || `/private/tmp/threadflo-sales-v2-qa/${retentionOnly ? "checkout-draft-retention" : "checkout-recovery"}`;
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
 const nodes = {
-  C32: "2455:8246",
-  C33: "2455:8280",
+  C32: "2956:29088",
+  C33: "2956:29118",
   T22: "2548:13796",
   T23: "2548:13822",
   T24: "2548:13848",
@@ -378,8 +378,8 @@ function active(n = 39000, missingTax = false) {
             ".wf-review-card:nth-of-type(3) .wf-review-row:nth-child(2) > span",
             ".wf-review-card:nth-of-type(3)",
             ".wf-tax-callout",
-            ".sales-v2-checkout-exception > footer > button:first-child",
-            ".sales-v2-checkout-exception > footer > button:last-child",
+            ".checkout-exception-task > footer > button:first-child",
+            ".checkout-exception-task > footer > button:last-child",
           ].map((s) => {
             const e = document.querySelector(s),
               r = e?.getBoundingClientRect();
@@ -402,8 +402,8 @@ function active(n = 39000, missingTax = false) {
       );
       if (["C32", "C33"].includes(name)) {
         for (const selector of [
-          ".sales-v2-checkout-exception > footer > button:first-child",
-          ".sales-v2-checkout-exception > footer > button:last-child",
+          ".checkout-exception-task > footer > button:first-child",
+          ".checkout-exception-task > footer > button:last-child",
         ]) {
           assert.equal(measurements[name][selector].fontWeight, "500");
           assert.equal(measurements[name][selector].fontSize, "13px");
@@ -411,24 +411,17 @@ function active(n = 39000, missingTax = false) {
         }
       }
       if (["T25", "T32"].includes(name)) {
-        assert.equal(
-          measurements[name][
-            ".wf-review-card:nth-of-type(3) .wf-review-row > strong:first-child"
-          ].fontWeight,
-          "600",
-        );
-        assert.equal(
-          measurements[name][
-            ".wf-review-card:nth-of-type(3) .wf-review-row > strong:last-child"
-          ].fontWeight,
-          "600",
-        );
-        assert.equal(
-          measurements[name][
-            ".wf-review-card:nth-of-type(3) .wf-review-row:nth-child(2) > span"
-          ].fontWeight,
-          "500",
-        );
+        const review = page.getByRole("dialog",{name:"Review invoice",exact:true});
+        const amount = name === "T32" ? "₹1,050" : "₹2,100";
+        for (const name of ["Items","Totals","Payment"])
+          await expect(review.getByRole("heading",{name,exact:true})).toBeVisible();
+        const row = text => review.locator(".tf-review-value").filter({has:page.getByText(text,{exact:true})});
+        await expect(row("Total · GST inclusive")).toContainText(amount);
+        await expect(row("Received · UPI")).toContainText(amount);
+        await expect(row("Outstanding")).toContainText("₹0");
+        const finalize = review.getByRole("button",{name:"Finalize invoice",exact:true});
+        await expect(finalize).toBeInViewport();
+        assert.equal((await finalize.boundingBox()).height,48);
       }
       await page.screenshot({ path: `${out}/${name}.png` });
       captures.push({
@@ -451,14 +444,15 @@ function active(n = 39000, missingTax = false) {
       await page
         .getByRole("button", { name: "Finalize invoice", exact: true })
         .click();
-      await expect(page.locator('[data-figma-node="2455:8246"]')).toBeVisible();
+      await expect(page.locator('[data-figma-node="2956:29088"]')).toBeVisible();
       if (captureInitial) {
         await expect(
-          page.locator(".sales-v2-exception-row").nth(1),
-        ).toContainText("1 piece · Main Godown");
+          page.locator(".checkout-stock-affected"),
+        ).toContainText("1 of 2 available at Main Godown");
         await shot("C32");
       }
       if (!expand) return;
+      await page.getByText("Stock and draft options",{exact:true}).click();
       await page
         .getByRole("button", { name: "Change quantity / godown", exact: true })
         .click();
@@ -474,6 +468,7 @@ function active(n = 39000, missingTax = false) {
       await page
         .getByRole("button", { name: "Review invoice", exact: true })
         .click();
+      await page.getByText("Tax and draft options",{exact:true}).click();
       await page
         .getByRole("button", { name: "Keep as draft", exact: true })
         .evaluate(button => { button.click(); button.click(); });
@@ -516,7 +511,7 @@ function active(n = 39000, missingTax = false) {
       assert([undefined,"active"].includes(record.document.document.h.draft_state), "Failed parked save is not called cloud-acknowledged; an original active draft may omit its optional state marker");
       await page.goto(base + "/sales/drafts");
       await expect(page.locator(".sales-v2-draft-row")).toHaveCount(1);
-      await expect(page.locator(".sales-v2-draft-row time")).toContainText(
+      await expect(page.locator(".sales-v2-draft-row .tf-directory-identity small")).toContainText(
         "On this device",
       );
       await shot("cloud-unavailable-draft-locally-recoverable");
@@ -551,11 +546,12 @@ function active(n = 39000, missingTax = false) {
         };
       });
       const count = posts.length;
+      await page.getByText("Tax and draft options",{exact:true}).click();
       await page
         .getByRole("button", { name: "Keep as draft", exact: true })
         .click();
       await expect(
-        page.locator('[data-figma-node="2455:8280"] [role="alert"]'),
+        page.locator('[data-figma-node="2956:29118"] [role="alert"]'),
       ).toHaveText(
         "This draft could not be retained. Keep this screen open and retry.",
       );
@@ -647,13 +643,13 @@ function active(n = 39000, missingTax = false) {
     ).toBeDisabled();
     await shot("overpayment-retained-requires-explicit-money-review");
     await page
-      .getByRole("button", { name: "Split / credit ›", exact: true })
+      .getByRole("button", { name: "Split / credit", exact: true })
       .click();
     await page
       .getByRole("spinbutton", { name: "Amount received 1", exact: true })
       .fill("1050");
     await page
-      .getByRole("button", { name: "Split / credit ›", exact: true })
+      .getByRole("button", { name: "Split / credit", exact: true })
       .click();
     await shot("T31");
     await page
@@ -677,11 +673,12 @@ function active(n = 39000, missingTax = false) {
     await page
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
-    await expect(page.locator('[data-figma-node="2455:8280"]')).toBeVisible();
+    await expect(page.locator('[data-figma-node="2956:29118"]')).toBeVisible();
     await expect(
       page.getByText("HSN or SAC not verified", { exact: true }),
     ).toBeVisible();
     await shot("C33");
+    await page.getByText("Tax and draft options",{exact:true}).click();
     await page
       .getByRole("button", { name: "Review item tax details", exact: true })
       .click();
@@ -701,6 +698,7 @@ function active(n = 39000, missingTax = false) {
     await expect(
       page.getByText("HSN or SAC not verified", { exact: true }),
     ).toHaveCount(0);
+    await page.getByText("Tax and draft options",{exact:true}).click();
     await page
       .getByRole("button", { name: "Review item tax details", exact: true })
       .click();
@@ -746,6 +744,7 @@ function active(n = 39000, missingTax = false) {
     await page
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
+    await page.getByText("Tax and draft options",{exact:true}).click();
     await page
       .getByRole("button", { name: "Keep as draft", exact: true })
       .click();
@@ -756,7 +755,7 @@ function active(n = 39000, missingTax = false) {
         Boolean(url.searchParams.get("visit")) &&
         url.searchParams.get("visit") !== record.id,
     );
-    await expect(page.locator('[data-figma-node="2455:8280"]')).toHaveCount(0);
+    await expect(page.locator('[data-figma-node="2956:29118"]')).toHaveCount(0);
     assert.equal(record.status, "active");
     assert.equal(record.document.document.h.draft_state, "parked");
     assert.equal(record.document.document.lines.length, 2);
@@ -774,8 +773,9 @@ function active(n = 39000, missingTax = false) {
     await page
       .getByRole("button", { name: "Finalize invoice", exact: true })
       .click();
-    await expect(page.locator('[data-figma-node="2455:8246"]')).toBeVisible();
+    await expect(page.locator('[data-figma-node="2956:29088"]')).toBeVisible();
     const beforeStockPark = posts.filter((p) => p.action === "confirm").length;
+    await page.getByText("Stock and draft options",{exact:true}).click();
     await page.getByRole("button", { name: "Keep draft", exact: true }).click();
     await expect(page).toHaveURL(
       (url) =>
@@ -784,7 +784,7 @@ function active(n = 39000, missingTax = false) {
         Boolean(url.searchParams.get("visit")) &&
         url.searchParams.get("visit") !== record.id,
     );
-    await expect(page.locator('[data-figma-node="2455:8246"]')).toHaveCount(0);
+    await expect(page.locator('[data-figma-node="2956:29088"]')).toHaveCount(0);
     assert.equal(record.status, "active");
     assert.equal(record.document.document.h.draft_state, "parked");
     assert.equal(record.document.document.lines.length, 2);
@@ -796,20 +796,20 @@ function active(n = 39000, missingTax = false) {
     await shot("initial-stock-keep-draft-no-reissue");
     readDelay = 2000;
     await conflict(active(39180), false, false);
-    await expect(page.locator(".sales-v2-exception-row").nth(1)).toContainText(
+    await expect(page.locator(".checkout-stock-affected")).toContainText(
       "Checking current stock",
     );
     await shot("initial-stock-loading-not-zero");
     readDelay = 0;
-    await expect(page.locator(".sales-v2-exception-row").nth(1)).toContainText(
-      "1 piece · Main Godown",
+    await expect(page.locator(".checkout-stock-affected")).toContainText(
+      "1 of 2 available at Main Godown",
     );
     stockMode = "unavailable";
     await conflict(active(39190), false, false);
     await expect(
       page.locator('.sales-v2-exception-scroll [role="alert"]'),
     ).toBeVisible();
-    await expect(page.locator(".sales-v2-exception-row").nth(1)).toContainText(
+    await expect(page.locator(".checkout-stock-affected")).toContainText(
       "Availability not confirmed",
     );
     await shot("initial-stock-unavailable-not-empty");
@@ -817,11 +817,12 @@ function active(n = 39000, missingTax = false) {
     await page
       .getByRole("button", { name: "Retry availability", exact: true })
       .click();
-    await expect(page.locator(".sales-v2-exception-row").nth(1)).toContainText(
-      "1 piece · Main Godown",
+    await expect(page.locator(".checkout-stock-affected")).toContainText(
+      "1 of 2 available at Main Godown",
     );
     assert.equal(record.document.document.lines.length, 2);
     assert.equal(record.document.payments[0].amount, 2100);
+    await page.getByText("Stock and draft options",{exact:true}).click();
     await page.getByRole("button", { name: /Other godown/ }).click();
     await expect(
       page.getByRole("combobox", { name: "Selling location", exact: true }),
@@ -835,10 +836,11 @@ function active(n = 39000, missingTax = false) {
     await shot("initial-stock-other-godown-explicit-picker");
     stockMode = "empty";
     await conflict(active(39195), false, false);
-    await expect(page.locator(".sales-v2-exception-row").nth(1)).toContainText(
-      "0 pieces · Main Godown",
+    await expect(page.locator(".checkout-stock-affected")).toContainText(
+      "0 of 2 available at Main Godown",
     );
-    await expect(page.locator(".sales-v2-exception-row").nth(1)).toContainText(
+    await page.getByText("Stock and draft options",{exact:true}).click();
+    await expect(page.locator(".checkout-exception-task details")).toContainText(
       "2 short",
     );
     await shot("initial-stock-confirmed-empty");

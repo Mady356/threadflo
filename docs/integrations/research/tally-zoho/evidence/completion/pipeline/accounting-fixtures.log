@@ -1,0 +1,5 @@
+PASS accounting composes the original exact-host registry with no network fallback
+PASS synthetic consent rejects unbounded state and untrusted callback destinations
+PASS all eight DC callback hints, authenticated two-organization grants and account fences survive restart
+PASS source revisions persist without overwriting foundation state or reverting after cleared faults
+Accounting fixtures: 4/4 PASS; eight data centres; live provider requests=0

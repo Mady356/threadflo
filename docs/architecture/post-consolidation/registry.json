@@ -1,0 +1,735 @@
+{
+ "schema": "threadflo.post-consolidation-audit/1",
+ "baseline": {
+  "branch": "integration/threadflo-unified-v3",
+  "commit": "b38dd7b25c2feb1cca88357579468a9069381047",
+  "app_source": "98f365fee353d6b6270b079133a3b0453fbc053c",
+  "pr": 53,
+  "pr_state": "OPEN",
+  "main": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc"
+ },
+ "findings": [
+  {
+   "id": "F-001",
+   "title": "PR #53 open; audit baseline b38dd7b2 (app code = 98f365fe)",
+   "severity": "info",
+   "priority": "P0",
+   "area": "baseline",
+   "evidence": [
+    "docs/integration/unified-v3/README.md"
+   ],
+   "recommendation": "Restore hosted CI, then founder merge decision (D-17)",
+   "doc": "00"
+  },
+  {
+   "id": "F-002",
+   "title": "Serialization chosen implicitly at receipt by document version and piece unit",
+   "severity": "high",
+   "priority": "P2",
+   "area": "inventory",
+   "evidence": [
+    "supabase/migrations/076_retail_purchase_identity.sql",
+    "lib/production/workspace.ts:827",
+    "lib/inventory/stock-identity.ts"
+   ],
+   "recommendation": "Per-variant tracking_mode; Palki backfilled as serialized",
+   "doc": "05"
+  },
+  {
+   "id": "F-003",
+   "title": "Variants are colour/size in stock metadata or sibling products; anticipated variant_id column does not exist",
+   "severity": "high",
+   "priority": "P2",
+   "area": "product",
+   "evidence": [
+    "supabase/migrations/056_item_master_catalogue.sql",
+    "lib/threadflo/receipt-partitions.ts",
+    "lib/inventory/stock-identity.ts"
+   ],
+   "recommendation": "First-class product_variants",
+   "doc": "05"
+  },
+  {
+   "id": "F-004",
+   "title": "Tenant-specific product columns palki_sku, advayam_design_ref",
+   "severity": "low",
+   "priority": "P2",
+   "area": "product",
+   "evidence": [
+    "supabase/migrations/004_backend_data_backbone.sql"
+   ],
+   "recommendation": "Move to external_identities",
+   "doc": "05"
+  },
+  {
+   "id": "F-005",
+   "title": "Saree views/regions enforced by DB CHECK constraints",
+   "severity": "medium",
+   "priority": "P2",
+   "area": "vision",
+   "evidence": [
+    "supabase/migrations/105_vision_capture_sessions.sql",
+    "supabase/migrations/107_vision_region_specialist_evidence.sql",
+    "lib/vision/capture-session.ts"
+   ],
+   "recommendation": "vision_protocols reference table, saree-v1 seeded identically",
+   "doc": "06"
+  },
+  {
+   "id": "F-006",
+   "title": "Garment component vocabulary in product_components CHECK",
+   "severity": "low",
+   "priority": "P2",
+   "area": "product",
+   "evidence": [
+    "supabase/migrations/001_initial_schema.sql"
+   ],
+   "recommendation": "Relax to data-driven vocabulary when components are needed",
+   "doc": "05"
+  },
+  {
+   "id": "F-007",
+   "title": "business_types and feature_flags unused; Production always shown",
+   "severity": "medium",
+   "priority": "P2",
+   "area": "configuration",
+   "evidence": [
+    "lib/onboarding/policy.ts",
+    "lib/server/onboarding.ts",
+    "components/threadflo/ModuleNavigation.tsx"
+   ],
+   "recommendation": "capability_profile in business_settings",
+   "doc": "05"
+  },
+  {
+   "id": "F-008",
+   "title": "No operational shipment, channel, gateway payment, settlement, fee or ad-spend entities",
+   "severity": "high",
+   "priority": "P1",
+   "area": "canonical",
+   "evidence": [
+    "supabase/migrations/068_wholesale_payment_modes.sql",
+    "supabase/migrations/027_sales_workspace.sql"
+   ],
+   "recommendation": "Observed entities layer",
+   "doc": "04"
+  },
+  {
+   "id": "F-009",
+   "title": "Four separate operational integration stores",
+   "severity": "medium",
+   "priority": "P1",
+   "area": "integration",
+   "evidence": [
+    "supabase/migrations/008_accounting_integrations.sql",
+    "supabase/migrations/053_threadflo_bridge.sql",
+    "supabase/migrations/20261130020000_meta_ads_connections.sql",
+    "supabase/migrations/055_communications.sql"
+   ],
+   "recommendation": "Read paths into Connect; push paths unchanged",
+   "doc": "03"
+  },
+  {
+   "id": "F-010",
+   "title": "Operational credential crypto: passphrase SHA-256 derivation, no key id, decrypted in web runtime",
+   "severity": "medium",
+   "priority": "P0",
+   "area": "security",
+   "evidence": [
+    "lib/integrations/accounting/crypto.ts",
+    "lib/integrations/meta-ads/meta.ts",
+    "lib/bridge/security.ts"
+   ],
+   "recommendation": "v2 ciphertext with key id; 32-byte keys; move read creds to Connect",
+   "doc": "07"
+  },
+  {
+   "id": "F-011",
+   "title": "External identity mapping fragmented across seven tables",
+   "severity": "medium",
+   "priority": "P1",
+   "area": "canonical",
+   "evidence": [
+    "supabase/migrations/004_backend_data_backbone.sql",
+    "supabase/migrations/008_accounting_integrations.sql",
+    "supabase/migrations/053_threadflo_bridge.sql",
+    "supabase/migrations/058_bridge_identity_baseline.sql",
+    "supabase/migrations/075_bridge_shop_import.sql",
+    "supabase/migrations/037_purchase_share_post.sql",
+    "supabase/migrations/063_resolve_item_colours.sql"
+   ],
+   "recommendation": "external_identities with compatibility views",
+   "doc": "04"
+  },
+  {
+   "id": "F-012",
+   "title": "Research engine is reusable as the commercial integration foundation",
+   "severity": "info",
+   "priority": "P1",
+   "area": "integration",
+   "evidence": [
+    "lib/research/contract.ts",
+    "lib/research/engine.ts",
+    "lib/research/migrations"
+   ],
+   "recommendation": "Deploy as Connect (D-01)",
+   "doc": "03"
+  },
+  {
+   "id": "F-013",
+   "title": "Shopify adapter keeps image URLs only (documents:false)",
+   "severity": "medium",
+   "priority": "P2",
+   "area": "integration",
+   "evidence": [
+    "lib/research/adapters/shopify.ts"
+   ],
+   "recommendation": "Implement fetchDocument for MediaImage",
+   "doc": "06"
+  },
+  {
+   "id": "F-014",
+   "title": "Shiprocket/Delhivery/Meta credentials not provably read-only; Shiprocket remittance needs exports",
+   "severity": "medium",
+   "priority": "P1",
+   "area": "integration",
+   "evidence": [
+    "lib/research/adapters/shiprocket.ts",
+    "lib/research/adapters/delhivery.ts",
+    "lib/research/adapters/meta-ads.ts"
+   ],
+   "recommendation": "Allowlist + per-provider G2 validation; file import for remittance",
+   "doc": "07"
+  },
+  {
+   "id": "F-015",
+   "title": "Meta business field requires business_management",
+   "severity": "medium",
+   "priority": "P1",
+   "area": "integration",
+   "evidence": [
+    "docs/integrations/research/provider-trials/first-trial-findings.md"
+   ],
+   "recommendation": "Verify on a real portfolio-owned account",
+   "doc": "07"
+  },
+  {
+   "id": "F-016",
+   "title": "Service-role server architecture: tenant boundary is application code and SECURITY DEFINER RPCs",
+   "severity": "info",
+   "priority": "P0",
+   "area": "auth",
+   "evidence": [
+    "lib/server/operational/authz.ts"
+   ],
+   "recommendation": "Route-auth inventory",
+   "doc": "07"
+  },
+  {
+   "id": "F-017",
+   "title": "64 migrations patch installed function bodies by string replacement",
+   "severity": "medium",
+   "priority": "P2",
+   "area": "database",
+   "evidence": [
+    "supabase/migrations/076_retail_purchase_identity.sql",
+    "supabase/migrations/20261124044756_sales_v2_held_delivery_choice.sql"
+   ],
+   "recommendation": "Snapshot effective bodies before generalization",
+   "doc": "12"
+  },
+  {
+   "id": "F-018",
+   "title": "Two tenant keys (businesses.id, business_groups.id)",
+   "severity": "low",
+   "priority": "P2",
+   "area": "tenancy",
+   "evidence": [
+    "lib/server/operational/authz.ts"
+   ],
+   "recommendation": "Document; use actor resolution everywhere",
+   "doc": "01"
+  },
+  {
+   "id": "F-019",
+   "title": "Cloud accounting drain has no configured scheduler",
+   "severity": "low",
+   "priority": "P1",
+   "area": "infra",
+   "evidence": [
+    "app/api/bridge/cloud/worker/route.ts",
+    "vercel.json"
+   ],
+   "recommendation": "Call from worker host scheduler",
+   "doc": "09"
+  },
+  {
+   "id": "F-020",
+   "title": "Vision pilot NO-GO; real-garment evaluation not run",
+   "severity": "info",
+   "priority": "P3",
+   "area": "vision",
+   "evidence": [
+    "docs/vision/PHASE7_REAL_GARMENT_VALIDATION.md"
+   ],
+   "recommendation": "Evaluate before any training",
+   "doc": "06"
+  },
+  {
+   "id": "F-021",
+   "title": "OCR/vision send merchant documents/images to OpenAI and Google",
+   "severity": "medium",
+   "priority": "P0",
+   "area": "privacy",
+   "evidence": [
+    "lib/server/ocr-service.ts",
+    "lib/server/vision-provider.ts"
+   ],
+   "recommendation": "Disclose; per-merchant opt-in (D-09)",
+   "doc": "07"
+  },
+  {
+   "id": "F-022",
+   "title": "Intelligence is deterministic and operational-only",
+   "severity": "info",
+   "priority": "P1",
+   "area": "intelligence",
+   "evidence": [
+    "lib/intelligence/reports.ts",
+    "lib/intelligence/insights.ts"
+   ],
+   "recommendation": "Extend with observed entities and result labels",
+   "doc": "11"
+  },
+  {
+   "id": "F-023",
+   "title": "Source-faithful branch reusable after authority policy; conflicts with V3 functions and hot-path triggers",
+   "severity": "medium",
+   "priority": "P2",
+   "area": "adoption",
+   "evidence": [
+    "recovery/unified-v3-wip-20261129@e3223bed"
+   ],
+   "recommendation": "Separate PR after D-05/D-06",
+   "doc": "04"
+  },
+  {
+   "id": "F-024",
+   "title": "Zoho test secret: no value in Git; exposed via terminal and AI session; clean-up open",
+   "severity": "high",
+   "priority": "P0",
+   "area": "security",
+   "evidence": [
+    "docs/integrations/research/provider-trials/first-trial-findings.md"
+   ],
+   "recommendation": "Owner clean-up (D-19)",
+   "doc": "07"
+  },
+  {
+   "id": "F-025",
+   "title": "Research doc 13 says operational_business_id unused; it is now required for Tally",
+   "severity": "low",
+   "priority": "P1",
+   "area": "docs",
+   "evidence": [
+    "lib/research/local-connectors.ts",
+    "docs/integrations/research/13-limitations-and-decisions.md"
+   ],
+   "recommendation": "Update doc; require binding for all Connect tenants",
+   "doc": "03"
+  },
+  {
+   "id": "F-026",
+   "title": "No machine-checked route-auth inventory (183/270 routes delegate auth to wrappers)",
+   "severity": "medium",
+   "priority": "P0",
+   "area": "auth",
+   "evidence": [
+    "app/api"
+   ],
+   "recommendation": "Static inventory in CI",
+   "doc": "07"
+  },
+  {
+   "id": "F-027",
+   "title": "Hosted CI blocked by billing",
+   "severity": "medium",
+   "priority": "P0",
+   "area": "process",
+   "evidence": [
+    "docs/integration/unified-v3/README.md"
+   ],
+   "recommendation": "Founder resolves billing",
+   "doc": "00"
+  },
+  {
+   "id": "F-028",
+   "title": "No distinction of physical/accounting/available/reported stock",
+   "severity": "medium",
+   "priority": "P1",
+   "area": "inventory",
+   "evidence": [
+    "supabase/migrations/004_backend_data_backbone.sql",
+    "lib/research/adapters/shopify.ts"
+   ],
+   "recommendation": "observed_inventory_levels by quantity name",
+   "doc": "04"
+  },
+  {
+   "id": "F-029",
+   "title": "Meta research adapter declares daily insights datasets (sync reads only)",
+   "severity": "info",
+   "priority": "P1",
+   "area": "integration",
+   "evidence": [
+    "lib/research/adapters/meta-ads.ts"
+   ],
+   "recommendation": "Validate live",
+   "doc": "11"
+  },
+  {
+   "id": "F-030",
+   "title": "Three independent lease implementations (research, Bridge sync_jobs, garment)",
+   "severity": "low",
+   "priority": "P3",
+   "area": "workers",
+   "evidence": [
+    "lib/research/engine.ts",
+    "supabase/migrations/053_threadflo_bridge.sql",
+    "scripts/garment-worker.ts"
+   ],
+   "recommendation": "Keep; do not unify prematurely",
+   "doc": "09"
+  },
+  {
+   "id": "F-031",
+   "title": "Worker README labels a specific hosted Supabase ref as staging; confirm environment classification",
+   "severity": "medium",
+   "priority": "P0",
+   "area": "infra",
+   "evidence": [
+    "workers/ai/README.md"
+   ],
+   "recommendation": "Confirm before pointing any worker at it",
+   "doc": "07"
+  }
+ ],
+ "security_findings": [
+  {
+   "id": "S-01",
+   "doc": "07"
+  },
+  {
+   "id": "S-02",
+   "doc": "07"
+  },
+  {
+   "id": "S-03",
+   "doc": "07"
+  },
+  {
+   "id": "S-04",
+   "doc": "07"
+  },
+  {
+   "id": "S-05",
+   "doc": "07"
+  },
+  {
+   "id": "S-06",
+   "doc": "07"
+  },
+  {
+   "id": "S-07",
+   "doc": "07"
+  },
+  {
+   "id": "S-08",
+   "doc": "07"
+  },
+  {
+   "id": "S-09",
+   "doc": "07"
+  },
+  {
+   "id": "S-10",
+   "doc": "07"
+  },
+  {
+   "id": "S-11",
+   "doc": "07"
+  },
+  {
+   "id": "S-12",
+   "doc": "07"
+  },
+  {
+   "id": "S-13",
+   "doc": "07"
+  },
+  {
+   "id": "S-14",
+   "doc": "07"
+  },
+  {
+   "id": "S-15",
+   "doc": "07"
+  },
+  {
+   "id": "S-16",
+   "doc": "07"
+  },
+  {
+   "id": "S-17",
+   "doc": "07"
+  },
+  {
+   "id": "S-18",
+   "doc": "07"
+  },
+  {
+   "id": "S-19",
+   "doc": "07"
+  },
+  {
+   "id": "S-20",
+   "doc": "07"
+  },
+  {
+   "id": "S-21",
+   "doc": "07"
+  }
+ ],
+ "requirements": [
+  {
+   "id": "R-01",
+   "priority": "P0",
+   "text": "Merchant consent record with purpose, capabilities, history window, retention, sub-processors and cross-tenant=false; checked by worker",
+   "refs": [
+    "F-024",
+    "S-13"
+   ]
+  },
+  {
+   "id": "R-02",
+   "priority": "P0",
+   "text": "Retention defaults and purge per connection",
+   "refs": [
+    "S-14"
+   ]
+  },
+  {
+   "id": "R-03",
+   "priority": "P0",
+   "text": "Route-auth inventory in CI",
+   "refs": [
+    "F-026"
+   ]
+  },
+  {
+   "id": "R-04",
+   "priority": "P0",
+   "text": "Credential ciphertext v2 with key id and rotation",
+   "refs": [
+    "F-010"
+   ]
+  },
+  {
+   "id": "R-05",
+   "priority": "P0",
+   "text": "Hosted ingress redaction canary before any real callback",
+   "refs": [
+    "S-06"
+   ]
+  },
+  {
+   "id": "R-06",
+   "priority": "P0",
+   "text": "Dedicated worker host, secret store, egress allowlist per tenant/provider",
+   "refs": [
+    "S-07",
+    "S-09"
+   ]
+  },
+  {
+   "id": "R-07",
+   "priority": "P1",
+   "text": "Contract v1.1 capability tags and normalizer ids",
+   "refs": [
+    "F-012"
+   ]
+  },
+  {
+   "id": "R-08",
+   "priority": "P1",
+   "text": "sync_schedules scheduler and per-account token buckets",
+   "refs": [
+    "F-019"
+   ]
+  },
+  {
+   "id": "R-09",
+   "priority": "P1",
+   "text": "Normalized records (Layer 2) idempotent on source version",
+   "refs": [
+    "F-012"
+   ]
+  },
+  {
+   "id": "R-10",
+   "priority": "P1",
+   "text": "external_identities, entity_links with verified/candidate/conflict, review queue",
+   "refs": [
+    "F-011"
+   ]
+  },
+  {
+   "id": "R-11",
+   "priority": "P1",
+   "text": "Observed entities: orders, payments, settlements, shipments, tracking, returns, inventory levels, ad daily, vouchers, expenses",
+   "refs": [
+    "F-008",
+    "F-028"
+   ]
+  },
+  {
+   "id": "R-12",
+   "priority": "P1",
+   "text": "authority_policies with unknown default; no adoption when unknown/competing",
+   "refs": [
+    "F-023"
+   ]
+  },
+  {
+   "id": "R-13",
+   "priority": "P1",
+   "text": "Four pilot reports with fact/derived/estimate labels and freshness",
+   "refs": [
+    "F-022"
+   ]
+  },
+  {
+   "id": "R-14",
+   "priority": "P2",
+   "text": "product_variants and per-variant tracking_mode preserving serialized guarantees",
+   "refs": [
+    "F-002",
+    "F-003"
+   ]
+  },
+  {
+   "id": "R-15",
+   "priority": "P2",
+   "text": "capability_profile controls modules and insight rules",
+   "refs": [
+    "F-007"
+   ]
+  },
+  {
+   "id": "R-16",
+   "priority": "P2",
+   "text": "vision_protocols reference table; saree-v1 unchanged",
+   "refs": [
+    "F-005"
+   ]
+  },
+  {
+   "id": "R-17",
+   "priority": "P2",
+   "text": "Shopify image bytes ingestion and coverage report",
+   "refs": [
+    "F-013"
+   ]
+  },
+  {
+   "id": "R-18",
+   "priority": "P2",
+   "text": "Effective-body snapshots of core RPCs before modification",
+   "refs": [
+    "F-017"
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D-01",
+   "doc": "13"
+  },
+  {
+   "id": "D-02",
+   "doc": "13"
+  },
+  {
+   "id": "D-03",
+   "doc": "13"
+  },
+  {
+   "id": "D-04",
+   "doc": "13"
+  },
+  {
+   "id": "D-05",
+   "doc": "13"
+  },
+  {
+   "id": "D-06",
+   "doc": "13"
+  },
+  {
+   "id": "D-07",
+   "doc": "13"
+  },
+  {
+   "id": "D-08",
+   "doc": "13"
+  },
+  {
+   "id": "D-09",
+   "doc": "13"
+  },
+  {
+   "id": "D-10",
+   "doc": "13"
+  },
+  {
+   "id": "D-11",
+   "doc": "13"
+  },
+  {
+   "id": "D-12",
+   "doc": "13"
+  },
+  {
+   "id": "D-13",
+   "doc": "13"
+  },
+  {
+   "id": "D-14",
+   "doc": "13"
+  },
+  {
+   "id": "D-15",
+   "doc": "13"
+  },
+  {
+   "id": "D-16",
+   "doc": "13"
+  },
+  {
+   "id": "D-17",
+   "doc": "13"
+  },
+  {
+   "id": "D-18",
+   "doc": "13"
+  },
+  {
+   "id": "D-19",
+   "doc": "13"
+  },
+  {
+   "id": "D-20",
+   "doc": "13"
+  }
+ ]
+}

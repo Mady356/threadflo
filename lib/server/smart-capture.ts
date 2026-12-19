@@ -85,13 +85,26 @@ export async function finishCapture(a:OperationalActor,id:string){
  return {...row,status:'stored',metadata,orientation};
 }
 export async function deriveCapture(a:OperationalActor,id:string){
- const row=await captureAsset(a,id);if(row.status!=='stored')throw new AuthError('Save the source before processing.',409);
- const meta=row.metadata as CaptureAsset;if(meta.original.mime_type==='application/pdf'||meta.derivatives.length)return row;
+ return deriveStoredCapture(a,await captureAsset(a,id));
+}
+
+/** The caller must authorize the exact immutable asset before deriving from its original. */
+export async function deriveStoredCapture(a:OperationalActor,row:Awaited<ReturnType<typeof captureAsset>>){
+ const id=row.id;
+ if(row.business_id!==a.businessId||row.removal_requested_at)throw new AuthError('Source unavailable.',404);
+ if(row.status!=='stored')throw new AuthError('Save the source before processing.',409);
+ const meta=row.metadata as CaptureAsset;
+ if(meta.original.mime_type==='application/pdf'||meta.derivatives.some(d=>d.purpose==='oriented_source'))return row;
  const bytes=await sourceBytes(a,row),sourceMeta=await sharp(bytes,{limitInputPixels:60_000_000}).metadata();const uprightMime=sourceMeta.hasAlpha?'image/png':'image/jpeg';const frame=sharp(bytes,{limitInputPixels:60_000_000}).rotate();const upright=await (sourceMeta.hasAlpha?frame.png():frame.jpeg({quality:98,chromaSubsampling:'4:4:4'})).toBuffer();
  const outputs=[{purpose:'oriented_source' as const,bytes:upright,operations:['orientation'] as const},{purpose:'analysis' as const,bytes:await sharp(upright).resize({width:2400,height:2400,fit:'inside',withoutEnlargement:true}).jpeg({quality:94}).toBuffer(),operations:['resize'] as const},{purpose:'thumbnail' as const,bytes:await sharp(upright).resize({width:480,height:480,fit:'inside',withoutEnlargement:true}).jpeg({quality:90}).toBuffer(),operations:['resize'] as const}];
- const derivatives:CaptureAsset['derivatives']=[];
- for(const o of outputs){const m=await sharp(o.bytes).metadata(),hash=createHash('sha256').update(o.bytes).digest('hex'),path=`business/${a.businessId}/capture/${id}/${o.purpose}-${hash.slice(0,16)}`;const {error}=await captureDB().storage.from(EVIDENCE_BUCKET).upload(path,o.bytes,{contentType:o.purpose==='oriented_source'?uprightMime:'image/jpeg',upsert:false});if(error&&!/already exists|duplicate/i.test(error.message))throw new AuthError('Original saved; derivative processing needs retry.',503);derivatives.push({derivative_id:`${id}-${o.purpose}`,purpose:o.purpose,file:{storage_key:path,sha256:hash,byte_size:o.bytes.length,mime_type:o.purpose==='oriented_source'?uprightMime:'image/jpeg',width_px:m.width!,height_px:m.height!},operations:[...o.operations],pipeline_version:'capture-v2.1',map_to_oriented_source:{kind:'identity',matrix3x3:null,map_storage_key:null,source_page_number:null,note:'Normalised coordinates refer to the full upright frame. No crop, paper enhancement or colour calibration.'}});}
- const next=validateCapture({...meta,derivatives});const saved=captureCheck(await captureDB().from('capture_assets').update({metadata:next}).eq('id',id).eq('metadata',JSON.stringify(meta)).select('id').maybeSingle());if(!saved)return captureAsset(a,id);return {...row,metadata:next};
+ const derivatives:CaptureAsset['derivatives']=[...meta.derivatives];
+ for(const o of outputs){if(derivatives.some(d=>d.purpose===o.purpose))continue;const m=await sharp(o.bytes).metadata(),hash=createHash('sha256').update(o.bytes).digest('hex'),path=`business/${a.businessId}/capture/${id}/${o.purpose}-${hash.slice(0,16)}`;const {error}=await captureDB().storage.from(EVIDENCE_BUCKET).upload(path,o.bytes,{contentType:o.purpose==='oriented_source'?uprightMime:'image/jpeg',upsert:false});if(error&&!/already exists|duplicate/i.test(error.message))throw new AuthError('Original saved; derivative processing needs retry.',503);derivatives.push({derivative_id:`${id}-${o.purpose}`,purpose:o.purpose,file:{storage_key:path,sha256:hash,byte_size:o.bytes.length,mime_type:o.purpose==='oriented_source'?uprightMime:'image/jpeg',width_px:m.width!,height_px:m.height!},operations:[...o.operations],pipeline_version:'capture-v2.1',map_to_oriented_source:{kind:'identity',matrix3x3:null,map_storage_key:null,source_page_number:null,note:'Normalised coordinates refer to the full upright frame. No crop, paper enhancement or colour calibration.'}});}
+ const next=validateCapture({...meta,derivatives});const saved=captureCheck(await captureDB().from('capture_assets').update({metadata:next}).eq('id',id).eq('metadata',JSON.stringify(meta)).select('id').maybeSingle());if(!saved){
+  const current=captureCheck(await captureDB().from('capture_assets').select('*').eq('id',id).eq('business_id',a.businessId).is('removal_requested_at',null).maybeSingle());
+  if(!current)throw new AuthError('Source unavailable.',404);
+  return current;
+ }
+ return {...row,metadata:next};
 }
 export async function clothingProfile(a:OperationalActor,id:string){
  const row=captureCheck(await captureDB().from('clothing_profiles').select('*').eq('id',id).eq('business_id',a.businessId).maybeSingle());if(!row)throw new AuthError('Profile not found.',404);await captureTarget(a,{entity:row.entity_id,mode:'product',targetType:row.target_type,targetId:row.target_id,lineId:row.line_id});if(row.target_type==='draft'&&row.user_id!==a.userId)throw new AuthError('Private draft profile.',403);return {...row,document:validateProfile(row.document)};

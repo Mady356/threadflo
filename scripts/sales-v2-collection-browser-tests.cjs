@@ -18,7 +18,7 @@ const {
 } = require("./fixtures/design-fidelity.cjs");
 const accountOnly = process.env.COLLECTION_ACCOUNT_CONTEXT_ONLY === "1";
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = `/private/tmp/threadflo-sales-v2-qa/${accountOnly ? "account-collections" : "collections"}`;
+  out = process.env.THREADFLO_COLLECTION_OUTPUT || `/private/tmp/threadflo-sales-v2-qa/${accountOnly ? "account-collections" : "collections"}`;
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 (async () => {
@@ -660,42 +660,35 @@ mkdirSync(out, { recursive: true });
     ).toHaveValue("");
     assert.equal(writes.length, 0);
     await expect(
-      page.getByRole("button", { name: "Review ₹0 payment", exact: true }),
+      page.getByRole("button", { name: "Review payment", exact: true }),
     ).toBeDisabled();
     await page.getByLabel("Amount received", { exact: true }).fill("20000");
     await expect(
-      page.getByText("Payment exceeds ₹19,900 due", {
-        exact: true,
-      }),
+      page.getByRole("alert").filter({hasText:"Amount exceeds outstanding balance"}),
     ).toBeVisible();
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
-    await page.locator(".sales-v2-collection-heading").scrollIntoViewIfNeeded();
+    await page.getByRole("heading", {name:"Record payment"}).scrollIntoViewIfNeeded();
     await page
       .getByRole("button", { name: "Change received date", exact: true })
       .click();
     await page.getByLabel("Customer payment date").fill("2026-11-21");
     await page.getByLabel("Customer payment date").blur();
     await expect(
-      page.getByText("Projected outstanding · ₹11,900", { exact: true }),
+      page.locator(".invoice-payment-projection").getByText("₹11,900", {exact:true}),
     ).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     geometry.amount = await page
-      .locator(".sales-v2-collection-amount > span")
+      .locator(".sales-v2-collection-amount")
       .boundingBox();
     geometry.header = await page.locator(".tf-task-header").boundingBox();
     geometry.footer = await page.locator("footer").boundingBox();
-    assert.equal(geometry.amount.x, 18);
-    assert.equal(geometry.amount.width, 354);
-    assert.equal(geometry.amount.height, 52);
-    assert.equal(geometry.amount.y, 299);
-    assert.equal(geometry.header.height, 74);
-    assert.equal(geometry.footer.height, 123);
-    assert.equal(
-      await page
-        .locator(".tf-task-header h1")
-        .evaluate((el) => getComputedStyle(el).fontSize),
-      "18px",
-    );
+    assert.equal(geometry.amount.x, 20);
+    assert.equal(geometry.amount.width, 350);
+    assert.equal(geometry.amount.height, 59);
+    assert.equal(geometry.header.height, 81); // Context header, excluding the device status bar in 2959:31335.
+    const amountOffset = geometry.amount.y - geometry.header.y;
+    assert(amountOffset > geometry.header.height && amountOffset < 220, JSON.stringify(geometry));
+    assert(geometry.footer.y > geometry.amount.y && geometry.footer.y + geometry.footer.height <= 845);
     assert(
       await page.evaluate(() =>
         [...document.fonts].some(
@@ -717,11 +710,11 @@ mkdirSync(out, { recursive: true });
     );
     assert.equal(writes.length, 0);
     await page
-      .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(
-      page.getByText("Cash + UPI · FICTIONAL-UPI-123", { exact: true }),
+      page.getByText("FICTIONAL-UPI-123", { exact: true }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
     assert.equal(writes.length, 0);
@@ -733,53 +726,45 @@ mkdirSync(out, { recursive: true });
       .click();
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
     await page
-      .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
-    geometry.review = await page.getByRole("dialog").boundingBox();
-    assert.equal(
-      await page
-        .locator(".sales-v2-collection-scroll")
-        .evaluate((el) => el.scrollTop),
-      0,
-      "Review retains original invoice heading behind the sheet after date/input focus",
-    );
-    assert.equal(geometry.review.y, 414);
-    assert.equal(geometry.review.height, 430);
-    const close = page.getByRole("dialog").locator("img");
-    await expect(close).toHaveAttribute(
-      "src",
-      "/approved/icons/collection-close.svg",
-    );
-    const closeBox = await close.boundingBox();
-    assert.equal(closeBox.width, 20);
-    assert.equal(closeBox.height, 20);
+    const review = page.getByRole("dialog", {name: "Review payment"});
+    geometry.review = await review.boundingBox();
+    assert.equal(geometry.review.y, 0);
+    assert.equal(geometry.review.height, 844);
+    for (const [label, value] of [["Received", "₹8,000"], ["Method", "Cash"], ["Before", "₹19,900"], ["After", "₹11,900"]]) {
+      await expect(review.locator("dl > div").filter({has: page.getByText(label, {exact:true})}).locator("dd")).toHaveText(value);
+    }
+    await expect(review.getByRole("button", {name:"Confirm payment", exact:true})).toBeEnabled();
     await shot("review-390");
     await shot("T36");
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .dblclick();
     await expect(
       page.getByRole("button", {
-        name: "Check recorded payments",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     await shot("I25");
-    geometry.uncertain = await page
-      .locator(".tf-payment-safeguard-reason")
-      .boundingBox();
-    assert.equal(geometry.uncertain.y, 296);
-    assert.equal(geometry.uncertain.height, 108);
+    const unknown = page.getByRole("dialog",{name:"Check payment status",exact:true});
+    const explanation = unknown.locator(".tf-review-value");
+    await expect(explanation).toContainText("Original payment");
+    await expect(explanation).toContainText("₹8,000");
+    geometry.uncertain = await unknown.boundingBox();
+    assert.equal(geometry.uncertain.y,0);
+    assert.equal(geometry.uncertain.height,page.viewportSize().height);
     assert.equal(writes.length, 1, "Double tap creates one original command");
     assert.equal(
       await page
-        .getByRole("heading", { name: "Payment recorded", exact: true })
+        .getByRole("heading", { name: "Payment receipt", exact: true })
         .count(),
       0,
     );
@@ -788,7 +773,7 @@ mkdirSync(out, { recursive: true });
     await page.reload();
     await expect(
       page
-        .getByRole("heading", { name: "Payment recorded", exact: true })
+        .getByRole("heading", { name: "Payment receipt", exact: true })
         .first(),
     ).toBeVisible();
     assert.equal(record.collections.length, 1);
@@ -797,7 +782,7 @@ mkdirSync(out, { recursive: true });
     const adjustedAfterFirst = structuredClone(record);
     await page
       .getByRole("button", {
-        name: "View payment receipt · RC/2627/000001",
+        name: "View payment receipt details · RC/2627/000001",
         exact: true,
       })
       .click();
@@ -867,7 +852,6 @@ mkdirSync(out, { recursive: true });
     await shot("I17", "2475:9704");
     assert.equal(writes.length, 1);
     await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page.getByRole("button", { name: "Back", exact: true }).click();
     await page
       .getByRole("button", {
         name: "View all payments on SI-2056",
@@ -902,10 +886,10 @@ mkdirSync(out, { recursive: true });
     );
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
     await page
-      .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -943,20 +927,20 @@ mkdirSync(out, { recursive: true });
     );
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
     await page
-      .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     const originalPending = JSON.stringify(writes[2]);
     await page
-      .getByRole("button", { name: "Check recorded payments", exact: true })
+      .getByRole("button", { name: "Check payment status", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Retry same operation", exact: true }),
@@ -967,7 +951,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(
       page.getByRole("button", {
-        name: "Check recorded payments",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
@@ -984,7 +968,7 @@ mkdirSync(out, { recursive: true });
     await shot("I25-unavailable-recheck");
     readBlocked = false;
     await page
-      .getByRole("button", { name: "Check recorded payments", exact: true })
+      .getByRole("button", { name: "Check payment status", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Retry same operation", exact: true }),
@@ -995,7 +979,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
@@ -1015,19 +999,19 @@ mkdirSync(out, { recursive: true });
     await page.reload();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Check recorded payments", exact: true })
+      .getByRole("button", { name: "Check payment status", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Retry same operation", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment recorded",
+        name: "Payment receipt",
         exact: true,
         level: 1,
       }),
@@ -1050,7 +1034,7 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").fill("2026-11-21");
     await page.getByLabel("Customer payment date").blur();
     await expect(
-      page.getByText("Payment exceeds ₹20,000 due", { exact: true }),
+      page.getByRole("alert").filter({hasText:"Amount exceeds outstanding balance"}),
     ).toBeVisible();
     await shot("I24");
     await page
@@ -1080,7 +1064,7 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").fill("2026-11-22");
     await page.getByLabel("Customer payment date").blur();
     await expect(
-      page.getByText("Projected outstanding · ₹20,000", { exact: true }),
+      page.locator(".invoice-payment-projection").getByText("₹20,000", {exact:true}),
     ).toBeVisible();
     await shot("I22");
     await page
@@ -1088,24 +1072,24 @@ mkdirSync(out, { recursive: true });
       .click();
     await shot("I33");
     await page
-      .getByRole("button", { name: "Confirm ₹12,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment recorded",
+        name: "Payment receipt",
         exact: true,
         level: 1,
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("Original full-credit invoice remains unchanged.", {
+      page.getByText("Issued sales invoice remains unchanged.", {
         exact: true,
       }),
     ).toBeVisible();
     await shot("I36");
     assert.equal(record.collections[0].snapshot.invoice, "SI-2057");
     await page
-      .getByRole("button", { name: /View payment receipt · RC/ })
+      .getByRole("button", { name: /View payment receipt details · RC/ })
       .click();
     await expect(
       page.getByText("UTR 7342 · Main Godown", { exact: true }),
@@ -1165,6 +1149,16 @@ mkdirSync(out, { recursive: true });
     await expect(
       page.getByRole("heading", { name: "Payment receipt", exact: true }),
     ).toBeVisible();
+    const receipt = page.locator(".invoice-original-split");
+    for (const [label, amount] of [
+      ["UPI", "₹10,000"], ["Bank", "₹2,000"],
+      ["Total received", "₹12,000"], ["Outstanding after receipt", "₹20,000"],
+    ]) {
+      await expect(receipt.locator("dl div").filter({
+        has: page.getByText(label, { exact: true }),
+      }).locator("dd")).toHaveText(amount);
+    }
+    await receipt.getByRole("button", { name: /View payment receipt details/ }).click();
     await expect(
       page.getByText("Split methods", { exact: true }),
     ).toBeVisible();
@@ -1203,22 +1197,24 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").blur();
     await shot("I07");
     await page
-      .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await shot("I08");
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment recorded",
+        name: "Payment receipt",
         exact: true,
         level: 1,
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("Outstanding now · ₹12,000", { exact: true }),
+      page.locator(".invoice-receipt-body dl > div").filter({hasText:"Outstanding after receipt"}).getByText("₹12,000",{exact:true}),
     ).toBeVisible();
+    await expect(page.getByRole("button",{name:"Share receipt",exact:true})).toBeEnabled();
+    await expect(page.getByRole("button",{name:"Done",exact:true})).toBeEnabled();
     await shot("I09");
     assert.equal(writes.length, 7);
     await page.goto("about:blank");
@@ -1235,25 +1231,25 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").blur();
     await shot("I11");
     await page
-      .getByRole("button", { name: "Review final payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await shot("I12");
     await page
-      .getByRole("button", { name: "Confirm final payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment recorded",
+        name: "Payment receipt",
         exact: true,
         level: 1,
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("Outstanding now · ₹0", { exact: true }),
+      page.locator(".invoice-receipt-body dl > div").filter({hasText:"Outstanding after receipt"}).getByText("₹0",{exact:true}),
     ).toBeVisible();
     await shot("I13");
     await page
-      .getByRole("button", { name: /View payment receipt · RC/ })
+      .getByRole("button", { name: /View payment receipt details · RC/ })
       .click();
     await expect(
       page.getByRole("button", { name: "View linked invoice", exact: true }),
@@ -1280,31 +1276,26 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").fill("2026-11-23");
     await page.getByLabel("Customer payment date").blur();
     await expect(
-      page.getByText("Projected outstanding · ₹0", { exact: true }),
+      page.locator(".invoice-payment-projection").getByText("₹0", {exact:true}),
     ).toBeVisible();
     await shot("T41");
     await page
-      .getByRole("button", { name: "Review final payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await shot("T42");
-    assert.equal(
-      await page
-        .locator(".sales-v2-collection-scroll")
-        .evaluate((el) => el.scrollTop),
-      0,
-    );
+    await expect(page.getByRole("dialog", {name:"Review payment"}).getByText("₹0", {exact:true})).toBeVisible();
     await page
-      .getByRole("button", { name: "Confirm final payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment recorded",
+        name: "Payment receipt",
         exact: true,
         level: 1,
       }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: /View payment receipt · RC/ })
+      .getByRole("button", { name: /View payment receipt details · RC/ })
       .click();
     await expect(
       page.getByRole("button", { name: "Share payment receipt", exact: true }),

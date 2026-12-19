@@ -168,6 +168,10 @@ export function validateSalesOrderLine(line: SalesOrderLine) {
   )
     throw Error("Choose Make, Source or Later for custom work.");
 }
+export function remainingSalesOrderLineQuantity(line: Pick<SalesOrderLine, "quantity" | "invoiced" | "cancelled">) {
+  return Math.max(0, line.quantity - line.invoiced - line.cancelled);
+}
+
 export function orderQuantities(order: SalesOrder) {
   return order.lines.reduce(
     (totals, line) => ({
@@ -175,8 +179,39 @@ export function orderQuantities(order: SalesOrder) {
       invoiced: totals.invoiced + line.invoiced,
       remaining:
         totals.remaining +
-        Math.max(0, line.quantity - line.invoiced - line.cancelled),
+        remainingSalesOrderLineQuantity(line),
     }),
     { ordered: 0, invoiced: 0, remaining: 0 },
   );
+}
+
+export function isMixedCustomOrder(order: SalesOrder, line: SalesOrderLine) {
+  return (
+    line.kind === "custom" &&
+    (line.fulfilment === "Source" || line.fulfilment === "Make") &&
+    line.quantity === 1 &&
+    ["pc", "pcs"].includes(line.unit) &&
+    order.lines.length > 1 &&
+    order.lines.every(
+      (row) =>
+        row.id === line.id ||
+        (row.kind === "ready" && ["pc", "pcs"].includes(row.unit)),
+    )
+  );
+}
+
+export function readyOrderGroupLabel(
+  lines: SalesOrderLine[],
+  abbreviated = false,
+) {
+  const designs = new Set(lines.map((line) => line.productId)).size;
+  const pieces = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const unit = abbreviated
+    ? pieces === 1
+      ? "pc"
+      : "pcs"
+    : pieces === 1
+      ? "piece"
+      : "pieces";
+  return `${designs} ${designs === 1 ? "design" : "designs"} · ${pieces} ${unit}`;
 }

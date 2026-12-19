@@ -1,0 +1,388 @@
+{
+  "comparison": "Read-only hosted catalog versus restored synthetic 104-ledger baseline with the exact pre-017-drift constraints.",
+  "captureDate": "2026-12-02",
+  "method": "Per-kind object names and definition digests; compared complete groups and enumerated only digest differences. Function definitions and privileges were evaluated separately.",
+  "unchangedClasses": [
+    "public table/view identities and RLS flags",
+    "public constraints",
+    "public views",
+    "Storage bucket identities, visibility, size limits and accepted MIME types"
+  ],
+  "differences": [
+    {
+      "object": "columns public.intelligence_training_examples.data_use",
+      "hosted": "b2e133a0637ab1f53c59d058781a20ed",
+      "rehearsal": "ccf5299be5d05b42810949011a5fd465"
+    },
+    {
+      "object": "indexes intelligence_training_examples.intelligence_training_example_version_idx",
+      "hosted": null,
+      "rehearsal": "28556234c67de140033219e28e5f6787"
+    },
+    {
+      "object": "policies public.businesses.businesses_select_member",
+      "hosted": "9e95870c791988624c1dfca4e2ba852c",
+      "rehearsal": "038aebb0f7a9fee633eb9e685fb408fe"
+    },
+    {
+      "object": "policies public.document_extractions.own_draft_extraction",
+      "hosted": "7ad5c505587183ecbbba3e937d3852ff",
+      "rehearsal": "04251b85e1941b04b273ad74569fd4d8"
+    },
+    {
+      "object": "policies public.draft_purchases.draft_purchases_read",
+      "hosted": "dff5182b784555ea72e890c88c0e059f",
+      "rehearsal": "8c93c04e4625f26e686e4cfacba30e53"
+    },
+    {
+      "object": "policies public.item_image_analyses.own_draft_image_analysis",
+      "hosted": "42e4568f7540d30344aec5a80a9d593a",
+      "rehearsal": "26ef88bcec0eaeaf6d1c2c5e0ce9c2b6"
+    },
+    {
+      "object": "policies public.production_jobs.own_production_working_copy",
+      "hosted": "559eaebd6b5fe587776cea55eb8f18ba",
+      "rehearsal": "cfe7507c0ee3a8efcb6a28f3bf996666"
+    },
+    {
+      "object": "policies public.purchase_entries.own_purchase_working_copy",
+      "hosted": "90845f69ce654625e94b7d1ba0821895",
+      "rehearsal": "6d971ff8a7860375c17fa7bbd2ff18f8"
+    },
+    {
+      "object": "policies public.sale_entries.own_sale_working_copy",
+      "hosted": "c2745fcc1e3d9af09b173559be422ef1",
+      "rehearsal": "c046a087c3aeaaca521b2029c57a44b8"
+    },
+    {
+      "object": "policies public.user_profiles.user_profiles_select_self",
+      "hosted": "ea2cbac9457d7b8eda70427cd0d17750",
+      "rehearsal": "0143f527d955aafaf8fe9eb66a082a6b"
+    },
+    {
+      "object": "policies public.vision_document_assets.own_vision_document_asset",
+      "hosted": "5db2cdeb4b161378b04fec6c9fcb84ad",
+      "rehearsal": "7f929d76bc0aa733b7d135b9b315357d"
+    },
+    {
+      "object": "policies public.vision_documents.own_vision_document",
+      "hosted": "e305cede8d7b77e69cc41ae82da5b540",
+      "rehearsal": "e4ef71902aea136e72e1d203ab2b6a0c"
+    },
+    {
+      "object": "policies public.vision_events.own_draft_vision_event",
+      "hosted": "7f5e0cf39e58f3f5d572850325e82c50",
+      "rehearsal": "5ffc724ee695d428846c84dfcefc6452"
+    },
+    {
+      "object": "routine_grants rls_auto_enable().anon",
+      "hosted": "b326b5062b2f0e69046810717534cb09",
+      "rehearsal": null
+    },
+    {
+      "object": "routine_grants rls_auto_enable().authenticated",
+      "hosted": "b326b5062b2f0e69046810717534cb09",
+      "rehearsal": null
+    },
+    {
+      "object": "routine_grants rls_auto_enable().service_role",
+      "hosted": "b326b5062b2f0e69046810717534cb09",
+      "rehearsal": null
+    },
+    {
+      "object": "routines rls_auto_enable()",
+      "hosted": "6998ea6b4c2480f5d2e34b5dcf3f8d36",
+      "rehearsal": null
+    },
+    {
+      "object": "triggers \"storage.buckets\".enforce_versioning_status_transition",
+      "hosted": "74e4f01cf9fa7ac8ac74279e389f15d8",
+      "rehearsal": null
+    },
+    {
+      "object": "triggers \"storage.buckets\".protect_active_lifecycle_states",
+      "hosted": "df9477fdc5c6afe1fb2218fc901e62cb",
+      "rehearsal": null
+    },
+    {
+      "object": "triggers \"storage.buckets\".protect_bucket_control_insert",
+      "hosted": "7d2b7c24777d638f4959bbb34b789ce0",
+      "rehearsal": null
+    },
+    {
+      "object": "triggers \"storage.buckets\".protect_bucket_control_update",
+      "hosted": "85fb3cdef7e55d3d581cf7cec7b401ac",
+      "rehearsal": null
+    },
+    {
+      "object": "triggers \"storage.buckets\".protect_bucket_control_update_role",
+      "hosted": "f46e80f8faac847b128fab33f0c265d3",
+      "rehearsal": null
+    },
+    {
+      "object": "triggers \"storage.buckets\".wake_lifecycle_on_policy_write",
+      "hosted": "e21dc83a97386817cc17e793097822da",
+      "rehearsal": null
+    },
+    {
+      "object": "triggers \"storage.buckets\".wake_lifecycle_on_versioning_enable",
+      "hosted": "01337643add3b25bd73e9a9fe022565c",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.bucket_lifecycle_states.service_role.DELETE",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.bucket_lifecycle_states.service_role.INSERT",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.bucket_lifecycle_states.service_role.REFERENCES",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.bucket_lifecycle_states.service_role.UPDATE",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.buckets.authenticated.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets_analytics.anon.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets_analytics.authenticated.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.anon.SELECT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.authenticated.SELECT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.service_role.DELETE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.service_role.INSERT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.service_role.SELECT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.service_role.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.service_role.UPDATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.authenticated.SELECT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.service_role.INSERT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.service_role.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.service_role.UPDATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.lifecycle_abandoned_artifacts.service_role.DELETE",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.lifecycle_abandoned_artifacts.service_role.SELECT",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.lifecycle_abandoned_artifacts.service_role.UPDATE",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.objects.anon.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.objects.anon.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.objects.authenticated.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.objects.authenticated.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.bucket_lifecycle_states.service_role.SELECT",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.bucket_lifecycle_states.service_role.TRIGGER",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.bucket_lifecycle_states.service_role.TRUNCATE",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.buckets.anon.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets.anon.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets.anon.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets.authenticated.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets.authenticated.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets_analytics.anon.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets_analytics.anon.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets_analytics.authenticated.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.buckets_analytics.authenticated.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.service_role.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_namespaces.service_role.TRIGGER",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.anon.SELECT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.service_role.DELETE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.service_role.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.service_role.SELECT",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.iceberg_tables.service_role.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.lifecycle_abandoned_artifacts.service_role.INSERT",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.lifecycle_abandoned_artifacts.service_role.REFERENCES",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.lifecycle_abandoned_artifacts.service_role.TRIGGER",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.lifecycle_abandoned_artifacts.service_role.TRUNCATE",
+      "hosted": "c2f3f489a00553e7a01d369c103c7251",
+      "rehearsal": null
+    },
+    {
+      "object": "relation_grants storage.objects.anon.TRUNCATE",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    },
+    {
+      "object": "relation_grants storage.objects.authenticated.REFERENCES",
+      "hosted": null,
+      "rehearsal": "c2f3f489a00553e7a01d369c103c7251"
+    }
+  ],
+  "review": {
+    "policies": "All eleven expressions, roles, commands and permissiveness match after normalizing auth.uid display qualification.",
+    "training": "The hosted intelligence_training_examples default is business_improvement and its version index is absent. This is outside operational acceptance and no production training feature is being installed.",
+    "supabase": "Hosted rls_auto_enable(), seven Storage lifecycle triggers and 50 managed Storage ACL differences are platform differences. The compared operational public grant set has no differences at baseline."
+  }
+}

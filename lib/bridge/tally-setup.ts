@@ -115,3 +115,5 @@ export function resolvePairedStore(input: {
     );
   return entity;
 }
+
+export const tallyPaymentMethods = ["Cash", "UPI", "Card", "Bank transfer"] as const;

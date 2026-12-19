@@ -8,7 +8,8 @@ import type { Bootstrap } from "@/lib/workspace-bootstrap";
 import type { SalesVisit, VisitRecord } from "@/lib/threadflo/sales-visit";
 import { visitTotals } from "@/lib/threadflo/sales-visit";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
-import { stagePiece, type RetailPiece } from "@/lib/threadflo/retail-workflow";
+import { stagePiece } from "@/lib/threadflo/retail-workflow";
+import { lookupLabel } from "@/lib/scanner/identity";
 import { loadSalePieces } from "@/lib/threadflo/sales-piece-source";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import { saleTax } from "@/lib/tax/sales";
@@ -19,7 +20,8 @@ import {
   newExchangeVisit,
   type ExchangeReturnLine,
 } from "@/lib/threadflo/sales-exchange-draft";
-import { Button, Photo, Sheet, TaskHeader, money } from "../ui";
+import { Button, DirectoryRecord, EditableField, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { PiecePicker } from "../retail/PiecePicker";
 import { useSalesVisit } from "./useSalesVisit";
@@ -39,6 +41,8 @@ const ProductCodeScannerDialog = dynamic(() =>
   ),
 );
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const originalIdentity = (line: VoucherLine) =>
+  (typeof line.stockBarcode === "string" && line.stockBarcode) || line.code || line.name;
 const methodLabel = (method: string) =>
   method === "Bank transfer" ? "Bank" : method;
 
@@ -271,9 +275,8 @@ function ExchangeTask({
   const [picking, setPicking] = useState(false),
     [review, setReview] = useState(false),
     [payment, setPayment] = useState(false),
+    [editingPieces, setEditingPieces] = useState(false),
     [rate, setRate] = useState(false),
-    [candidate, setCandidate] = useState<VoucherLine | null>(null),
-    [scannedPiece, setScannedPiece] = useState<RetailPiece>(),
     [message, setMessage] = useState("");
   const x = visit.exchange,
     selected = x?.lines || [],
@@ -299,7 +302,7 @@ function ExchangeTask({
     ),
     locationName = originalLocation?.name || "Original location unavailable",
     locked = state.busy || !state.ready || !canReturn || mismatch;
-  const unavailable = (source.lines || []).filter(
+  const eligibleOriginals = (source.lines || []).filter(
     (line) =>
       line.snapshot.pid &&
       !line.snapshot.serviceOnly &&
@@ -395,7 +398,6 @@ function ExchangeTask({
       draft.payments = [];
     });
     state.acknowledgeKnownFailure();
-    setCandidate(null);
     setPicking(false);
     setMessage("");
   }
@@ -436,21 +438,10 @@ function ExchangeTask({
     });
     setPayment(false);
   }
-  const footer = picking
-    ? "Select a replacement to continue"
-    : !selected.length
-      ? "Choose an item to exchange"
-      : !chosen
-        ? `${quantity} ${quantity === 1 ? "piece" : "pieces"} · choose condition`
-        : !replacement
-          ? `${quantity} ${quantity === 1 ? "piece" : "pieces"} · choose replacement`
-          : difference > 0
-            ? selectedMethod
-              ? `${money(difference)} received · ${methodLabel(selectedMethod)}`
-              : `${money(difference)} difference · choose payment`
-            : quantity === 1 && replacement.qty === 1
-              ? "1 for 1 · no price difference"
-              : `${quantity} returned · ${replacement.qty} replacement`;
+  const footer = !quantity ? "Choose an item to exchange" : difference > 0 && selectedMethod
+    ? money(received) + " received · " + methodLabel(selectedMethod)
+    : replacement ? "Difference · " + money(Math.max(0, difference))
+    : quantity + (quantity === 1 ? " returned piece" : " returned pieces");
   return (
     <section
       className={`tf-exchange${picking ? " tf-exchange-picking" : ""}${difference > 0 ? " tf-exchange-topup" : ""}`}
@@ -465,7 +456,7 @@ function ExchangeTask({
     >
       <TaskHeader
         title={picking ? "Choose replacement" : "Exchange item"}
-        context={`${sourceLabel} · ${customer}`}
+        context={picking ? `Exchange · ${sourceLabel}` : `${sourceLabel} · ${customer}`}
         disabled={state.busy}
         onBack={() =>
           picking
@@ -475,6 +466,7 @@ function ExchangeTask({
       />
       {picking ? (
         <ExchangeReplacementPicker
+          key={`${scope}:${entity}:${location}:${visit.id}`}
           visit={visit}
           scope={scope}
           entity={entity}
@@ -483,14 +475,12 @@ function ExchangeTask({
           locked={locked}
           update={update}
           choose={applyPiece}
-          pickExact={(line) => {
-            setCandidate(line);
-            setScannedPiece(undefined);
-          }}
+          onCancel={() => setPicking(false)}
+          locationName={workspace.locations.find(row => row.id === location)?.name}
           report={setMessage}
         />
       ) : (
-        <div className="tf-exchange-scroll">
+        <div className={"tf-exchange-scroll" + (selected.length ? " tf-exchange-form" : "")}>
           {!state.ready ? <p role="status">Opening saved exchange…</p> : null}
           {state.error || message || issue ? (
             <p className="tf-exchange-notice" role="alert">
@@ -519,16 +509,13 @@ function ExchangeTask({
               Reload original invoice
             </Button>
           ) : null}
-          <h2>
-            {selected.length
-              ? selected.length === 1
-                ? "Item being exchanged"
-                : "Items being exchanged"
-              : "Items on invoice"}
-          </h2>
+          {selected.length ? <header className="exchange-return-heading">
+            <h2>{selected.length === 1 ? "Returned piece" : "Returned pieces"}</h2>
+            <button type="button" disabled={locked} onClick={() => setEditingPieces(true)}>Add items</button>
+          </header> : <h2>Items on invoice</h2>}
           {!selected.length ? (
-            unavailable.length ? (
-              unavailable.map((line) => (
+            eligibleOriginals.length ? (
+              eligibleOriginals.map((line) => (
                 <div className="tf-exchange-source" key={line.id}>
                   <article className="tf-exchange-source-card">
                     <strong>{line.snapshot.name}</strong>
@@ -566,80 +553,22 @@ function ExchangeTask({
                 No delivered goods remain eligible for exchange on this invoice.
               </p>
             )
-          ) : (
-            selected.map((selection) => {
-              const line = source.lines?.find(
-                (line) => line.id === selection.id,
-              );
-              if (!line)
-                return (
-                  <p role="alert" key={selection.id}>
-                    The selected original item is no longer available. Reload
-                    the original invoice.
-                  </p>
-                );
-              return (
-                <article
-                  className="tf-exchange-source-card tf-exchange-selected"
-                  key={line.id}
-                >
-                  <strong>{line.snapshot.name}</strong>
-                  <small>
-                    {[
-                      exchangeVariant(line.snapshot),
-                      `${line.quantity} sold`,
-                      `${money(line.total / line.quantity)} each`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </small>
-                  <label>
-                    Return
-                    <input
-                      aria-label={`Exchange return quantity ${line.snapshot.name}`}
-                      type="number"
-                      min="1"
-                      step="1"
-                      max={Math.min(
-                        line.quantity - line.returned,
-                        line.handed - line.returned,
-                      )}
-                      value={selection.quantity}
-                      disabled={locked}
-                      onChange={(event) =>
-                        chooseLines(
-                          selected.map((current) =>
-                            current.id === selection.id
-                              ? {
-                                  ...current,
-                                  quantity: Number(event.target.value),
-                                }
-                              : current,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <button
-                    className="tf-exchange-remove"
-                    disabled={locked}
-                    onClick={() => {
-                      chooseLines(
-                        selected.filter(
-                          (current) => current.id !== selection.id,
-                        ),
-                      );
-                      update((draft) => {
-                        draft.document.lines = [];
-                      });
-                    }}
-                  >
-                    Remove
-                  </button>
-                </article>
-              );
-            })
-          )}
+
+          ) : selected.map(selection => {
+            const line = source.lines?.find(row => row.id === selection.id);
+            if (!line) return <p role="alert" key={selection.id}>The original item is unavailable. Reload the original invoice.</p>;
+            return <article className="tf-exchange-selected" key={line.id}>
+              <DirectoryRecord name={originalIdentity(line.snapshot)}
+                detail={[line.snapshot.name, exchangeVariant(line.snapshot), "sold at " + money(line.total / line.quantity)].filter(Boolean).join(" · ")}
+                value={selection.quantity + (selection.quantity === 1 ? " pc" : " pcs")}
+                label={"Edit returned quantity for " + line.snapshot.name}
+                disabled={locked} onClick={() => setEditingPieces(true)} />
+              <button type="button" className="exchange-remove-piece" disabled={locked} onClick={() => {
+                chooseLines(selected.filter(row => row.id !== selection.id));
+                update(draft => { draft.document.lines = []; });
+              }}>Remove piece</button>
+            </article>;
+          })}
           {selected.length ? (
             <>
               <h3>Condition</h3>
@@ -663,71 +592,31 @@ function ExchangeTask({
                   Not saleable
                 </button>
               </div>
-              <div
-                className={`tf-exchange-location${chosen ? "" : " tf-exchange-location-empty"}`}
-              >
-                {chosen ? (
-                  <>
-                    <span>Location</span>
-                    <strong>
-                      {held ? `QC hold · ${locationName}` : locationName}
-                    </strong>
-                  </>
-                ) : null}
-              </div>
+              {chosen && <>
+                <h3>Receive at</h3>
+                <details className="exchange-receiving-location">
+                  <summary>{held ? "QC hold · " + locationName : locationName}</summary>
+                  <p>Returns are received at the original selling location.</p>
+                </details>
+                <h3>Replacement</h3>
+              </>}
               {chosen ? (
                 replacement ? (
                   <>
-                    <div className="tf-exchange-replacement">
-                      <span>Replacement</span>
-                      <div>
-                        <strong>
-                          {replacement.name}
-                          {exchangeVariant(replacement)
-                            ? ` · ${exchangeVariant(replacement)}`
-                            : ""}
-                        </strong>
-                        <strong>
-                          {replacement.priceKnown === false
-                            ? "Price pending"
-                            : money(total)}
-                        </strong>
-                      </div>
-                      <button
-                        disabled={locked}
-                        onClick={() => setPicking(true)}
-                      >
-                        Change replacement <span aria-hidden="true">›</span>
-                      </button>
-                    </div>
+                    <DirectoryRecord name={[replacement.name, exchangeVariant(replacement)].filter(Boolean).join(" · ")}
+                      detail={"Verified replacement piece · " + replacement.qty + (replacement.qty === 1 ? " pc" : " pcs")}
+                      value={replacement.priceKnown === false ? "Price pending" : money(total)}
+                      label="Change replacement" disabled={locked} onClick={() => setPicking(true)} />
                     <div className="tf-exchange-difference">
                       <span>Difference to collect</span>
                       <strong>{money(Math.max(0, difference))}</strong>
                     </div>
                     {difference > 0 ? (
                       <>
-                        <button
-                          className="tf-exchange-payment-row"
-                          disabled={locked}
-                          onClick={() => setPayment(true)}
-                        >
-                          <span>Payment</span>
-                          <span>
-                            {selectedMethod
-                              ? methodLabel(selectedMethod)
-                              : "Choose method"}{" "}
-                            <span aria-hidden="true">›</span>
-                          </span>
-                        </button>
+                        <DirectoryRecord name="Payment" detail={selectedMethod ? methodLabel(selectedMethod) : "Choose method"}
+                          label="Choose payment" disabled={locked} onClick={() => setPayment(true)} />
                         {selectedMethod ? (
-                          <label className="tf-exchange-reference">
-                            <span>
-                              {selectedMethod === "Cash"
-                                ? "Cash receipt"
-                                : selectedMethod === "UPI"
-                                  ? "UPI reference"
-                                  : "Bank reference"}
-                            </span>
+                          <EditableField label={selectedMethod === "Cash" ? "Cash receipt" : selectedMethod === "UPI" ? "UPI reference" : "Bank reference"}>
                             <input
                               aria-label="Exchange payment reference"
                               maxLength={200}
@@ -742,7 +631,7 @@ function ExchangeTask({
                                 })
                               }
                             />
-                          </label>
+                          </EditableField>
                         ) : null}
                       </>
                     ) : null}
@@ -763,71 +652,51 @@ function ExchangeTask({
                     ) : null}
                   </>
                 ) : (
-                  <button
-                    className="tf-exchange-choose"
-                    disabled={locked || Boolean(issue)}
+                  <DirectoryRecord name="Choose replacement" detail="Select available item and barcode"
+                    label="Choose replacement" disabled={locked || Boolean(issue)}
                     onClick={() => {
-                      if (held)
-                        update((draft) => {
-                          draft.filters.query =
-                            source.lines?.find(
-                              (line) => line.id === selected[0]?.id,
-                            )?.snapshot.name || "";
-                        });
+                      if (held) update(draft => {
+                        draft.filters.query = source.lines?.find(row => row.id === selected[0]?.id)?.snapshot.name || "";
+                      });
                       setPicking(true);
-                    }}
-                  >
-                    <span>Replacement</span>
-                    <strong>
-                      Choose item <span aria-hidden="true">›</span>
-                    </strong>
-                  </button>
+                    }} />
                 )
               ) : null}
             </>
           ) : null}
         </div>
       )}
-      <footer className="tf-exchange-footer">
+      {!picking && <footer className="tf-exchange-footer">
         <strong>{footer}</strong>
         <Button
           variant="primary"
           loading={state.busy && !state.uncertain}
-          disabled={
-            locked ||
-            picking ||
-            !chosen ||
-            Boolean(issue) ||
-            Boolean(
-              replacement && !valid && (difference <= 0 || selectedMethod),
-            )
-          }
-          onClick={() =>
-            !replacement
-              ? setPicking(true)
-              : difference > 0 && !selectedMethod
-                ? setPayment(true)
-                : setReview(true)
-          }
+          disabled={locked || !valid}
+          onClick={() => setReview(true)}
         >
-          {replacement
-            ? difference > 0 && !selectedMethod
-              ? "Choose payment"
-              : "Review exchange"
-            : "Choose replacement"}
+          Review exchange
         </Button>
-      </footer>
-      {candidate ? (
-        <PiecePicker
-          line={candidate}
-          entity={entity}
-          location={location}
-          existing={[]}
-          initialPiece={scannedPiece}
-          onClose={() => setCandidate(null)}
-          onSelect={applyPiece}
-        />
-      ) : null}
+      </footer>}
+      {editingPieces && (
+        <Sheet title="Returned pieces" onClose={() => setEditingPieces(false)} paused={locked}>
+          {eligibleOriginals.map(line => {
+            const current = selected.find(row => row.id === line.id);
+            return current ? <label className="tf-editable-field" key={line.id}>
+              <span>{line.snapshot.name} · Returned quantity</span>
+              <input type="number" min={1} step={1}
+                max={Math.min(line.quantity, line.handed) - line.returned}
+                aria-label={"Exchange return quantity " + line.snapshot.name}
+                value={current.quantity} disabled={locked}
+                onChange={event => chooseLines(selected.map(row => row.id === line.id
+                  ? {...row, quantity:Number(event.target.value)} : row))} />
+            </label> : <DirectoryRecord key={line.id} name={line.snapshot.name} detail={exchangeVariant(line.snapshot)}
+              value="Add" disabled={locked} onClick={() => chooseLines([...selected, {
+                id:line.id, quantity:1, condition:"", disposition:"Hold for check", checked:false,
+              }])} />;
+          })}
+          <Button variant="primary" disabled={locked} onClick={() => setEditingPieces(false)}>Done</Button>
+        </Sheet>
+      )}
       {rate && replacement ? (
         <CheckoutRateEditor
           visit={visit}
@@ -878,80 +747,44 @@ function ExchangeTask({
           </Sheet>
         </div>
       ) : null}
-      {review ? (
-        <div
-          className="tf-exchange-review"
-          data-figma-node={
-            held
-              ? "2523:11737"
-              : selectedMethod === "UPI"
-                ? "2523:11628"
-                : selectedMethod === "Cash"
-                  ? "2523:11854"
-                  : selectedMethod === "Bank transfer"
-                    ? "2523:11900"
-                    : "2523:11585"
-          }
+      {review && replacement && (
+        <FullScreenTask
+          title="Review exchange"
+          context={[sourceLabel, customer].join(" · ")}
+          node={held ? "2959:30613" : difference > 0 ? "2959:30556" : "2959:30499"}
+          className="checkout-native-task"
+          onBack={() => setReview(false)}
+          locked={locked}
+          footer={<>
+            <Button variant="primary" loading={state.busy} disabled={locked || !valid}
+              onClick={() => void state.command("exchange")}>Confirm exchange</Button>
+            <Button variant="secondary" disabled={locked} onClick={() => setReview(false)}>Back to exchange</Button>
+          </>}
         >
-          <Sheet
-            title="Review exchange"
-            onClose={() => setReview(false)}
-            initialFocus="container"
-            paused={locked}
-            closeIcon="return-close"
-          >
-            <div className="tf-exchange-summary">
-              <div>
-                <strong>
-                  Return ·{" "}
-                  {selected
-                    .map((line) => {
-                      const original = source.lines?.find(
-                        (source) => source.id === line.id,
-                      )?.snapshot;
-                      return original
-                        ? `${original.name} ${exchangeVariant(original)}`.trim()
-                        : "Original item";
-                    })
-                    .join(" / ")}
-                </strong>
-                <b>−{money(value.amount)}</b>
-              </div>
-              <div>
-                <strong>
-                  New · {replacement?.name}{" "}
-                  {replacement ? exchangeVariant(replacement) : ""}
-                </strong>
-                <b>{money(total)}</b>
-              </div>
-              <dl>
-                <dt>Returned piece</dt>
-                <dd>{held ? "QC hold" : "Saleable"}</dd>
-                <dt>
-                  {difference > 0 ? "Extra received" : "Price difference"}
-                </dt>
-                <dd>{money(Math.max(0, difference))}</dd>
-              </dl>
-              <small>
-                {difference > 0
-                  ? [methodLabel(selectedMethod), reference]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : "No additional payment"}
-              </small>
-            </div>
-            <Button
-              variant="primary"
-              loading={state.busy}
-              disabled={locked || !valid}
-              onClick={() => void state.command("exchange")}
-            >
-              Confirm exchange
-            </Button>
-            <small>The original invoice remains unchanged.</small>
-          </Sheet>
-        </div>
-      ) : null}
+          <h2>{quantity === 1 ? "Original piece returned" : "Original pieces returned"}</h2>
+          {selected.map(selection => {
+            const line = source.lines?.find(row => row.id === selection.id);
+            if (!line) return null;
+            const item = line.snapshot;
+            return <div key={line.id} className="tf-directory-row">
+              <RecordIdentity name={originalIdentity(item)}
+                detail={[item.name, exchangeVariant(item), selection.quantity > 1 ? selection.quantity + " pcs" : null].filter(Boolean).join(" · ")} />
+              <span className="tf-directory-value">−{money(exchangeSelectionValue(source, [selection]).amount)}</span>
+            </div>;
+          })}
+          <div className="tf-review-value"><span>Condition</span><span>{held ? "Not saleable · QC hold" : "Saleable"}</span></div>
+          <h2>Replacement</h2>
+          <div className="tf-directory-row">
+            <RecordIdentity name={[replacement.name, exchangeVariant(replacement)].filter(Boolean).join(" · ")}
+              detail={[replacement.qty + (replacement.qty === 1 ? " verified piece" : " verified pieces"), replacement.stockBarcode].filter(Boolean).join(" · ")} />
+            <span className="tf-directory-value">{money(total)}</span>
+          </div>
+          <div className="tf-review-value"><span>Difference</span><span>{money(Math.max(0, difference))}</span></div>
+          <div className="tf-review-value"><span>Additional payment</span><span>{difference > 0 ? methodLabel(selectedMethod) + " · " + money(received) + " received" : "None"}</span></div>
+          {difference > 0 && reference && <details className="sold-piece-search"><summary>Payment reference</summary>{reference}</details>}
+          <p className="checkout-note">Posts a linked return and new sale. Original invoice remains unchanged.</p>
+        </FullScreenTask>
+      )}
     </section>
   );
 }
@@ -965,7 +798,8 @@ function ExchangeReplacementPicker({
   locked,
   update,
   choose,
-  pickExact,
+  onCancel,
+  locationName,
   report,
 }: {
   visit: SalesVisit;
@@ -976,10 +810,13 @@ function ExchangeReplacementPicker({
   locked: boolean;
   update: (fn: (visit: SalesVisit) => void) => void;
   choose: (line: VoucherLine) => void;
-  pickExact: (line: VoucherLine) => void;
+  onCancel: () => void;
+  locationName?: string;
   report: (message: string) => void;
 }) {
   const catalogue = useSalesCatalogue(scope, entity, location, visit),
+    [pending, setPending] = useState<{item: CatalogueItem; line: VoucherLine} | null>(null),
+    [exact, setExact] = useState<{item: CatalogueItem; line: VoucherLine} | null>(null),
     [blocked, setBlocked] = useState<string[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -991,14 +828,15 @@ function ExchangeReplacementPicker({
       alive.current = false;
     };
   }, []);
-  async function select(item: CatalogueItem, barcode?: string) {
+  async function select(item: CatalogueItem, barcode?: string, signal?: AbortSignal) {
     if (locked || busy || item.stock.here <= 0) return false;
     setBusy(true);
+    setPending(null);
     setError("");
     try {
       const line = catalogueLine(item),
-        result = await loadSalePieces(line, entity, location, { barcode });
-      if (!alive.current) return false;
+        result = await loadSalePieces(line, entity, location, { barcode,signal });
+      if (!alive.current || signal?.aborted) return false;
       if (!result.pieces.length) {
         setBlocked((old) => [...new Set([...old, item.product.id])]);
         setError(
@@ -1012,7 +850,7 @@ function ExchangeReplacementPicker({
           throw Error(
             "That exact label is not available in this selling location.",
           );
-        choose(stagePiece(line, exact, []));
+        setPending({ item, line: stagePiece(line, exact, []) });
         setScan(false);
         return true;
       }
@@ -1024,8 +862,8 @@ function ExchangeReplacementPicker({
         !result.pieces[0].serialized &&
         !result.hasMore
       )
-        choose(stagePiece(line, result.pieces[0], []));
-      else pickExact(line);
+        setPending({ item, line: stagePiece(line, result.pieces[0], []) });
+      else setExact({ item, line });
       return true;
     } catch (reason) {
       if (alive.current) {
@@ -1037,17 +875,20 @@ function ExchangeReplacementPicker({
       if (alive.current) setBusy(false);
     }
   }
-  async function scanValue(code: string) {
-    const items = await catalogue.lookup({ code });
-    if (items.length !== 1)
-      throw Error(
-        items.length
-          ? "That code matches more than one design. Choose its exact variant."
-          : "That label is not available in this selling location.",
-      );
-    return select(items[0], code);
+  async function scanValue(code: string,signal:AbortSignal) {
+    const result=await lookupLabel("sales",entity,code,signal,location);
+    if(result.kind==="ambiguous")throw Error("Several records match. Choose the exact replacement stock.");
+    if(result.kind!=="match")throw Error("This label is unavailable for this exchange.");
+    const {record}=result;
+    if(record.reason)throw Error(record.reason);
+    const matches=await catalogue.lookup({ids:[record.productId]});
+    signal.throwIfAborted();
+    if(matches.length!==1)throw Error("Choose a saleable replacement variant.");
+    return select(matches[0],record.kind==="piece" || record.kind==="lot"?record.code:undefined,signal);
   }
-  return (
+  const items = pending && !catalogue.items.some(item => item.product.id === pending.item.product.id)
+    ? [pending.item, ...catalogue.items] : catalogue.items;
+  return (<>
     <div
       className="tf-exchange-scroll tf-exchange-catalogue"
       data-figma-node={
@@ -1062,14 +903,13 @@ function ExchangeReplacementPicker({
         <ApprovedIcon name="search" />
         <input
           aria-label="Search replacement products"
-          placeholder="Search products"
+          placeholder="Search or scan available piece"
           value={visit.filters.query}
           disabled={locked || busy}
-          onChange={(event) =>
-            update((draft) => {
-              draft.filters.query = event.target.value;
-            })
-          }
+          onChange={(event) => {
+            setPending(null);
+            update(draft => { draft.filters.query = event.target.value; });
+          }}
         />
         <button
           aria-label="Scan replacement label"
@@ -1089,50 +929,28 @@ function ExchangeReplacementPicker({
           <Button onClick={catalogue.retry}>Reload replacements</Button>
         </p>
       ) : null}
-      {!catalogue.loading && !catalogue.error && !catalogue.items.length ? (
+      {!catalogue.loading && !catalogue.error && !items.length ? (
         <p role="status">
           No matching replacement products. Try another search.
         </p>
       ) : null}
-      <div className="tf-exchange-grid" data-count={catalogue.items.length}>
-        {catalogue.items.map((item) => (
-          <div className="tf-exchange-tile-group" key={item.product.id}>
-            <article className="tf-exchange-tile">
-              <Photo src={item.line.photo} icon={<span>No photo</span>} />
-              <strong title={item.line.name}>{item.line.name}</strong>
-              <small>
-                {item.line.priceKnown === false
-                  ? "Price pending"
-                  : money(item.line.rate)}
-              </small>
-              <small>
-                {[
-                  item.variants?.length === 1
-                    ? [item.variants[0].colour, item.variants[0].size]
-                        .filter(Boolean)
-                        .join(" / ")
-                    : item.line.variant,
-                  item.stock.here > 0 ? "available" : "unavailable here",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </small>
-            </article>
-            <Button
-              variant="navigation"
-              disabled={
-                locked ||
-                busy ||
-                item.stock.here <= 0 ||
-                blocked.includes(item.product.id)
-              }
-              onClick={() => void select(item)}
-            >
-              + Select<span className="sr-only"> {item.line.name}</span>
-            </Button>
-          </div>
-        ))}
+      <div className="tf-exchange-replacements">
+        {items.map(item => {
+          const selected = pending && pending.item.product.id === item.product.id ? pending.line : null;
+          const variant = item.variants?.length === 1
+            ? [item.variants[0].colour, item.variants[0].size].filter(Boolean).join(" / ") : item.line.variant;
+          const unavailable = item.stock.here <= 0 || blocked.includes(item.product.id);
+          const price = selected || item.line;
+          return <button type="button" className="tf-directory-row tf-exchange-piece-row" key={item.product.id}
+            aria-pressed={Boolean(selected)} disabled={locked || busy || unavailable} onClick={() => void select(item)}>
+            <span className="tf-selection-circle" aria-hidden="true" data-selected={Boolean(selected)} />
+            <RecordIdentity name={[item.line.name, variant].filter(Boolean).join(" · ")}
+              detail={[unavailable ? "Unavailable here" : selected?.stockBarcode || "Available here", locationName].filter(Boolean).join(" · ")} />
+            <span>{price.priceKnown === false ? "Price pending" : money(Number(price.rate))}</span>
+          </button>;
+        })}
       </div>
+      <p className="tf-exchange-picker-caption">Select a verified physical barcode before confirming.</p>
       {catalogue.hasMore ? (
         <Button
           disabled={locked || busy || catalogue.loadingMore}
@@ -1151,6 +969,7 @@ function ExchangeReplacementPicker({
           disabled={locked || busy}
           onClick={() => {
             setBlocked([]);
+            setPending(null);
             setError("");
             catalogue.retry();
           }}
@@ -1160,6 +979,10 @@ function ExchangeReplacementPicker({
             : "Check availability ›"}
         </button>
       )}
+      {exact && <PiecePicker line={exact.line} entity={entity} location={location} existing={[]}
+        onClose={() => setExact(null)} onSelect={line => {
+          setPending({ item: exact.item, line }); setExact(null);
+        }} />}
       {scan ? (
         <ProductCodeScannerDialog
           open
@@ -1169,5 +992,9 @@ function ExchangeReplacementPicker({
         />
       ) : null}
     </div>
-  );
+    <footer className="tf-exchange-footer tf-exchange-picker-footer">
+      <Button variant="primary" disabled={locked || busy || !pending} onClick={() => pending && choose(pending.line)}>Use replacement</Button>
+      <Button onClick={onCancel}>Cancel</Button>
+    </footer>
+  </>);
 }

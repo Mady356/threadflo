@@ -1,0 +1,3888 @@
+{
+  "summary": {
+    "routes": 270,
+    "noActorCheck": [],
+    "byAuthentication": {
+      "retired": 2,
+      "session": 110,
+      "documented_exception": 3,
+      "device_credential": 38,
+      "bearer_secret": 7,
+      "operational_actor": 96,
+      "operator_allowlist": 9,
+      "research_broker": 4,
+      "webhook_signature": 1
+    }
+  },
+  "routes": [
+    {
+      "route": "/api/auth/activate",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "retired",
+      "actor": "retired",
+      "tenantScope": "see handler",
+      "permission": "retired",
+      "database": "delegated_or_none",
+      "exception": "handler returns 410 and does not touch tenant data",
+      "evidence": "app/api/auth/activate/route.ts"
+    },
+    {
+      "route": "/api/auth/me",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/auth/me/route.ts"
+    },
+    {
+      "route": "/api/auth/provision",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/auth/provision/route.ts"
+    },
+    {
+      "route": "/api/auth/register",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "documented_exception",
+      "actor": "documented_exception",
+      "tenantScope": "see handler",
+      "permission": "documented_exception",
+      "database": "delegated_or_none",
+      "exception": "closed signup stub; does not create an organization",
+      "evidence": "app/api/auth/register/route.ts"
+    },
+    {
+      "route": "/api/auth/resend",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/auth/resend/route.ts"
+    },
+    {
+      "route": "/api/auth/signout",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/auth/signout/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/heartbeat",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/heartbeat/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/logs",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/logs/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/pair",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/pair/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/poll",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/poll/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/print-jobs/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/print-jobs/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/research-tally",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "bearer_secret",
+      "actor": "bearer_secret",
+      "tenantScope": "see handler",
+      "permission": "bearer_secret",
+      "database": "delegated_or_none",
+      "exception": "worker or cron bearer; not a browser actor",
+      "evidence": "app/api/bridge/agent/research-tally/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/sync-jobs/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/sync-jobs/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/token",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/token/route.ts"
+    },
+    {
+      "route": "/api/bridge/agent/workspace",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/agent/workspace/route.ts"
+    },
+    {
+      "route": "/api/bridge/cloud/worker",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "bearer_secret",
+      "actor": "bearer_secret",
+      "tenantScope": "see handler",
+      "permission": "bearer_secret",
+      "database": "supabase_table",
+      "exception": "worker or cron bearer; not a browser actor",
+      "evidence": "app/api/bridge/cloud/worker/route.ts"
+    },
+    {
+      "route": "/api/bridge/devices/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/devices/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/devices/pairing-codes",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/devices/pairing-codes/route.ts"
+    },
+    {
+      "route": "/api/bridge/diagnostics",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/diagnostics/route.ts"
+    },
+    {
+      "route": "/api/bridge/documents",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "service_role_or_rpc",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/documents/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/[id]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/[id]/identities",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/[id]/identities/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/[id]/receipts",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/[id]/receipts/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/[id]/shop",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/[id]/shop/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/financial-status",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/financial-status/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/post",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/post/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/purchases",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/purchases/route.ts"
+    },
+    {
+      "route": "/api/bridge/erp/supplier-payments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/erp/supplier-payments/route.ts"
+    },
+    {
+      "route": "/api/bridge/identities/search",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/identities/search/route.ts"
+    },
+    {
+      "route": "/api/bridge/jobs/[source]/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/jobs/[source]/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/onboarding",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/onboarding/route.ts"
+    },
+    {
+      "route": "/api/bridge/preview",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/preview/route.ts"
+    },
+    {
+      "route": "/api/bridge/print-jobs",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/print-jobs/route.ts"
+    },
+    {
+      "route": "/api/bridge/print-jobs/[id]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/print-jobs/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/printers",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/printers/route.ts"
+    },
+    {
+      "route": "/api/bridge/printers/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/printers/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/receipt-evidence/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/receipt-evidence/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/research/tally",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "bearer_secret",
+      "actor": "bearer_secret",
+      "tenantScope": "see handler",
+      "permission": "bearer_secret",
+      "database": "delegated_or_none",
+      "exception": "worker or cron bearer; not a browser actor",
+      "evidence": "app/api/bridge/research/tally/route.ts"
+    },
+    {
+      "route": "/api/bridge/settings",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/settings/route.ts"
+    },
+    {
+      "route": "/api/bridge/status",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/status/route.ts"
+    },
+    {
+      "route": "/api/bridge/sync",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/sync/route.ts"
+    },
+    {
+      "route": "/api/bridge/sync-jobs/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/sync-jobs/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/templates",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/templates/route.ts"
+    },
+    {
+      "route": "/api/bridge/templates/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/templates/[id]/route.ts"
+    },
+    {
+      "route": "/api/bridge/zoho",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "delegated_or_none",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/zoho/route.ts"
+    },
+    {
+      "route": "/api/bridge/zoho/desktop-access",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "device_credential",
+      "actor": "device_credential",
+      "tenantScope": "see handler",
+      "permission": "device_credential",
+      "database": "service_role_or_rpc",
+      "exception": "paired Bridge device credential, not a browser actor",
+      "evidence": "app/api/bridge/zoho/desktop-access/route.ts"
+    },
+    {
+      "route": "/api/capture/assets",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/capture/assets/route.ts"
+    },
+    {
+      "route": "/api/capture/assets/[id]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/capture/assets/[id]/route.ts"
+    },
+    {
+      "route": "/api/capture/assets/[id]/finalize",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/capture/assets/[id]/finalize/route.ts"
+    },
+    {
+      "route": "/api/capture/assets/[id]/perspective",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/capture/assets/[id]/perspective/route.ts"
+    },
+    {
+      "route": "/api/capture/invoices/start",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/capture/invoices/start/route.ts"
+    },
+    {
+      "route": "/api/capture/profiles",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/capture/profiles/route.ts"
+    },
+    {
+      "route": "/api/capture/profiles/[id]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/capture/profiles/[id]/route.ts"
+    },
+    {
+      "route": "/api/capture/profiles/[id]/category",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/capture/profiles/[id]/category/route.ts"
+    },
+    {
+      "route": "/api/capture/profiles/[id]/visual-labels",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/capture/profiles/[id]/visual-labels/route.ts"
+    },
+    {
+      "route": "/api/capture/runs",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/capture/runs/route.ts"
+    },
+    {
+      "route": "/api/capture/runs/[id]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/capture/runs/[id]/route.ts"
+    },
+    {
+      "route": "/api/capture/runs/[id]/breakdown",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/capture/runs/[id]/breakdown/route.ts"
+    },
+    {
+      "route": "/api/capture/selection",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/capture/selection/route.ts"
+    },
+    {
+      "route": "/api/colour-inventory",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/colour-inventory/route.ts"
+    },
+    {
+      "route": "/api/colour-inventory/[id]/colour",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/colour-inventory/[id]/colour/route.ts"
+    },
+    {
+      "route": "/api/communications/automations",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/automations/route.ts"
+    },
+    {
+      "route": "/api/communications/connection",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/connection/route.ts"
+    },
+    {
+      "route": "/api/communications/contacts",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/contacts/route.ts"
+    },
+    {
+      "route": "/api/communications/contacts/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/contacts/[id]/route.ts"
+    },
+    {
+      "route": "/api/communications/contacts/connect",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/contacts/connect/route.ts"
+    },
+    {
+      "route": "/api/communications/contacts/link",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/contacts/link/route.ts"
+    },
+    {
+      "route": "/api/communications/conversations/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/conversations/[id]/route.ts"
+    },
+    {
+      "route": "/api/communications/conversations/[id]/reply",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/conversations/[id]/reply/route.ts"
+    },
+    {
+      "route": "/api/communications/conversations/[id]/seen",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/conversations/[id]/seen/route.ts"
+    },
+    {
+      "route": "/api/communications/dev/simulate",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/dev/simulate/route.ts"
+    },
+    {
+      "route": "/api/communications/inbox",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/inbox/route.ts"
+    },
+    {
+      "route": "/api/communications/outbox/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/outbox/[id]/route.ts"
+    },
+    {
+      "route": "/api/communications/production/jobs/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/production/jobs/[id]/route.ts"
+    },
+    {
+      "route": "/api/communications/production/summary",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/production/summary/route.ts"
+    },
+    {
+      "route": "/api/communications/status",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/communications/status/route.ts"
+    },
+    {
+      "route": "/api/communications/webhooks/whatsapp",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "bearer_secret",
+      "actor": "bearer_secret",
+      "tenantScope": "see handler",
+      "permission": "bearer_secret",
+      "database": "delegated_or_none",
+      "exception": "worker or cron bearer; not a browser actor",
+      "evidence": "app/api/communications/webhooks/whatsapp/route.ts"
+    },
+    {
+      "route": "/api/demo/seed",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/demo/seed/route.ts"
+    },
+    {
+      "route": "/api/dev/local-session",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/dev/local-session/route.ts"
+    },
+    {
+      "route": "/api/integrations/accounting/enqueue",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/integrations/accounting/enqueue/route.ts"
+    },
+    {
+      "route": "/api/integrations/meta-ads/callback",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/meta-ads/callback/route.ts"
+    },
+    {
+      "route": "/api/integrations/meta-ads/connect",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/meta-ads/connect/route.ts"
+    },
+    {
+      "route": "/api/integrations/meta-ads/disconnect",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "bearer_secret",
+      "actor": "bearer_secret",
+      "tenantScope": "see handler",
+      "permission": "bearer_secret",
+      "database": "delegated_or_none",
+      "exception": "worker or cron bearer; not a browser actor",
+      "evidence": "app/api/integrations/meta-ads/disconnect/route.ts"
+    },
+    {
+      "route": "/api/integrations/meta-ads/select-account",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "bearer_secret",
+      "actor": "bearer_secret",
+      "tenantScope": "see handler",
+      "permission": "bearer_secret",
+      "database": "delegated_or_none",
+      "exception": "worker or cron bearer; not a browser actor",
+      "evidence": "app/api/integrations/meta-ads/select-account/route.ts"
+    },
+    {
+      "route": "/api/integrations/meta-ads/status",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "bearer_secret",
+      "actor": "bearer_secret",
+      "tenantScope": "see handler",
+      "permission": "bearer_secret",
+      "database": "delegated_or_none",
+      "exception": "worker or cron bearer; not a browser actor",
+      "evidence": "app/api/integrations/meta-ads/status/route.ts"
+    },
+    {
+      "route": "/api/integrations/zoho/callback",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/zoho/callback/route.ts"
+    },
+    {
+      "route": "/api/integrations/zoho/connect",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/zoho/connect/route.ts"
+    },
+    {
+      "route": "/api/integrations/zoho/disconnect",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/zoho/disconnect/route.ts"
+    },
+    {
+      "route": "/api/integrations/zoho/organizations",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/zoho/organizations/route.ts"
+    },
+    {
+      "route": "/api/integrations/zoho/select-organization",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/zoho/select-organization/route.ts"
+    },
+    {
+      "route": "/api/integrations/zoho/status",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/zoho/status/route.ts"
+    },
+    {
+      "route": "/api/integrations/zoho/test",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/integrations/zoho/test/route.ts"
+    },
+    {
+      "route": "/api/intelligence/ask",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "retired",
+      "actor": "retired",
+      "tenantScope": "see handler",
+      "permission": "retired",
+      "database": "delegated_or_none",
+      "exception": "handler returns 410 and does not touch tenant data",
+      "evidence": "app/api/intelligence/ask/route.ts"
+    },
+    {
+      "route": "/api/intelligence/evaluate",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/intelligence/evaluate/route.ts"
+    },
+    {
+      "route": "/api/intelligence/explore",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/intelligence/explore/route.ts"
+    },
+    {
+      "route": "/api/intelligence/improvement",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/intelligence/improvement/route.ts"
+    },
+    {
+      "route": "/api/intelligence/invoice",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/intelligence/invoice/route.ts"
+    },
+    {
+      "route": "/api/intelligence/knowledge",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/intelligence/knowledge/route.ts"
+    },
+    {
+      "route": "/api/intelligence/predictions",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/intelligence/predictions/route.ts"
+    },
+    {
+      "route": "/api/intelligence/workspace",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/intelligence/workspace/route.ts"
+    },
+    {
+      "route": "/api/internal/living-map/assessments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/living-map/assessments/route.ts"
+    },
+    {
+      "route": "/api/internal/living-map/graph",
+      "methods": [],
+      "mutates": false,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/living-map/graph/route.ts"
+    },
+    {
+      "route": "/api/internal/living-map/nodes/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/living-map/nodes/[id]/route.ts"
+    },
+    {
+      "route": "/api/internal/living-map/nodes/[id]/agent-context",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/living-map/nodes/[id]/agent-context/route.ts"
+    },
+    {
+      "route": "/api/internal/living-map/nodes/[id]/metrics",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/living-map/nodes/[id]/metrics/route.ts"
+    },
+    {
+      "route": "/api/internal/living-map/overview",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/living-map/overview/route.ts"
+    },
+    {
+      "route": "/api/internal/ops/issues/[id]",
+      "methods": [
+        "PATCH"
+      ],
+      "mutates": true,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/ops/issues/[id]/route.ts"
+    },
+    {
+      "route": "/api/internal/ops/prune",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/ops/prune/route.ts"
+    },
+    {
+      "route": "/api/internal/ops/signals",
+      "methods": [
+        "PATCH"
+      ],
+      "mutates": true,
+      "authentication": "operator_allowlist",
+      "actor": "operator_allowlist",
+      "tenantScope": "see handler",
+      "permission": "operator_allowlist",
+      "database": "delegated_or_none",
+      "exception": "listed operators only; missing operators get 404",
+      "evidence": "app/api/internal/ops/signals/route.ts"
+    },
+    {
+      "route": "/api/internal/product-analysis",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/internal/product-analysis/route.ts"
+    },
+    {
+      "route": "/api/internal/product-capture-readiness",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/internal/product-capture-readiness/route.ts"
+    },
+    {
+      "route": "/api/internal/research",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "research_broker",
+      "actor": "research_broker",
+      "tenantScope": "research grant",
+      "permission": "research_broker",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/internal/research/route.ts"
+    },
+    {
+      "route": "/api/internal/research/documents/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "research_broker",
+      "actor": "research_broker",
+      "tenantScope": "research grant",
+      "permission": "research_broker",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/internal/research/documents/[id]/route.ts"
+    },
+    {
+      "route": "/api/internal/research/logistics-reports",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "research_broker",
+      "actor": "research_broker",
+      "tenantScope": "research grant",
+      "permission": "research_broker",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/internal/research/logistics-reports/route.ts"
+    },
+    {
+      "route": "/api/internal/research/oauth/callback",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "research_broker",
+      "actor": "research_broker",
+      "tenantScope": "research grant",
+      "permission": "research_broker",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/internal/research/oauth/callback/route.ts"
+    },
+    {
+      "route": "/api/invoices/confirm",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/invoices/confirm/route.ts"
+    },
+    {
+      "route": "/api/invoices/drafts",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/invoices/drafts/route.ts"
+    },
+    {
+      "route": "/api/invoices/read",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/invoices/read/route.ts"
+    },
+    {
+      "route": "/api/item-code-lookup",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/item-code-lookup/route.ts"
+    },
+    {
+      "route": "/api/item-master",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/item-master/route.ts"
+    },
+    {
+      "route": "/api/item-naming",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/item-naming/route.ts"
+    },
+    {
+      "route": "/api/observability/client-error",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/observability/client-error/route.ts"
+    },
+    {
+      "route": "/api/ocr",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/ocr/route.ts"
+    },
+    {
+      "route": "/api/ocr/document",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/ocr/document/route.ts"
+    },
+    {
+      "route": "/api/ocr/invoice",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/ocr/invoice/route.ts"
+    },
+    {
+      "route": "/api/ocr/product-photo",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/ocr/product-photo/route.ts"
+    },
+    {
+      "route": "/api/ocr/status",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/ocr/status/route.ts"
+    },
+    {
+      "route": "/api/onboarding/business",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/onboarding/business/route.ts"
+    },
+    {
+      "route": "/api/onboarding/invitations",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/onboarding/invitations/route.ts"
+    },
+    {
+      "route": "/api/onboarding/invitations/[token]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/onboarding/invitations/[token]/route.ts"
+    },
+    {
+      "route": "/api/onboarding/invitations/[token]/accept",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/onboarding/invitations/[token]/accept/route.ts"
+    },
+    {
+      "route": "/api/onboarding/otp/send",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/onboarding/otp/send/route.ts"
+    },
+    {
+      "route": "/api/operational/migrate-local",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/operational/migrate-local/route.ts"
+    },
+    {
+      "route": "/api/operational/mutate",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/operational/mutate/route.ts"
+    },
+    {
+      "route": "/api/operational/query",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/operational/query/route.ts"
+    },
+    {
+      "route": "/api/production/home",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/home/route.ts"
+    },
+    {
+      "route": "/api/production/jobs/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/jobs/[id]/route.ts"
+    },
+    {
+      "route": "/api/production/media",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/production/media/route.ts"
+    },
+    {
+      "route": "/api/production/orders",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/orders/route.ts"
+    },
+    {
+      "route": "/api/production/orders/amendments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/orders/amendments/route.ts"
+    },
+    {
+      "route": "/api/production/orders/history",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/production/orders/history/route.ts"
+    },
+    {
+      "route": "/api/production/orders/media",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/production/orders/media/route.ts"
+    },
+    {
+      "route": "/api/production/products/search",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/products/search/route.ts"
+    },
+    {
+      "route": "/api/production/receive-batch",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/receive-batch/route.ts"
+    },
+    {
+      "route": "/api/production/receive-batch/prepare",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/receive-batch/prepare/route.ts"
+    },
+    {
+      "route": "/api/production/slip",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/slip/route.ts"
+    },
+    {
+      "route": "/api/production/stock/search",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/stock/search/route.ts"
+    },
+    {
+      "route": "/api/production/transfers",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/transfers/route.ts"
+    },
+    {
+      "route": "/api/production/transfers/media",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/production/transfers/media/route.ts"
+    },
+    {
+      "route": "/api/production/workers/search",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/workers/search/route.ts"
+    },
+    {
+      "route": "/api/production/workspace",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/production/workspace/route.ts"
+    },
+    {
+      "route": "/api/products/[id]/catalog-lifecycle",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/products/[id]/catalog-lifecycle/route.ts"
+    },
+    {
+      "route": "/api/products/[id]/passport",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/products/[id]/passport/route.ts"
+    },
+    {
+      "route": "/api/products/[id]/passport/legacy-photo/[media]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/products/[id]/passport/legacy-photo/[media]/route.ts"
+    },
+    {
+      "route": "/api/products/[id]/passport/photo/[asset]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/products/[id]/passport/photo/[asset]/route.ts"
+    },
+    {
+      "route": "/api/products/[id]/tax-profile",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/products/[id]/tax-profile/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/adjustments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/adjustments/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/credit-file",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/credit-file/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/discard",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/discard/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/identity",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/identity/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/items",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/items/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/lifecycle",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/lifecycle/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/linked-records",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/linked-records/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/masters",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/masters/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/match",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/match/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/receiving",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/receiving/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/return-batch",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/return-batch/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/return-origins",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/return-origins/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/reversal",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/reversal/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/share-post",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/share-post/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/source",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/source/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/supplier-credit",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/supplier-credit/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/tax-review",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/tax-review/route.ts"
+    },
+    {
+      "route": "/api/purchase-invoices/worklist",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/purchase-invoices/worklist/route.ts"
+    },
+    {
+      "route": "/api/retail/colours",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/retail/colours/route.ts"
+    },
+    {
+      "route": "/api/retail/purchase-labels",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/retail/purchase-labels/route.ts"
+    },
+    {
+      "route": "/api/sales/advance-aftercare",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/advance-aftercare/route.ts"
+    },
+    {
+      "route": "/api/sales/amount-corrections",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/amount-corrections/route.ts"
+    },
+    {
+      "route": "/api/sales/catalogue",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/catalogue/route.ts"
+    },
+    {
+      "route": "/api/sales/credit-history",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/credit-history/route.ts"
+    },
+    {
+      "route": "/api/sales/credits",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/credits/route.ts"
+    },
+    {
+      "route": "/api/sales/custody",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/custody/route.ts"
+    },
+    {
+      "route": "/api/sales/custody/[id]/worker-receipt",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/custody/[id]/worker-receipt/route.ts"
+    },
+    {
+      "route": "/api/sales/customer-balance",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/customer-balance/route.ts"
+    },
+    {
+      "route": "/api/sales/customer-permission",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/sales/customer-permission/route.ts"
+    },
+    {
+      "route": "/api/sales/customer-profile",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/customer-profile/route.ts"
+    },
+    {
+      "route": "/api/sales/customer-verification",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/customer-verification/route.ts"
+    },
+    {
+      "route": "/api/sales/customers",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/customers/route.ts"
+    },
+    {
+      "route": "/api/sales/drafts",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/drafts/route.ts"
+    },
+    {
+      "route": "/api/sales/exchange-links",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/exchange-links/route.ts"
+    },
+    {
+      "route": "/api/sales/fulfilment",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/fulfilment/route.ts"
+    },
+    {
+      "route": "/api/sales/home",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/home/route.ts"
+    },
+    {
+      "route": "/api/sales/invoices",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/invoices/route.ts"
+    },
+    {
+      "route": "/api/sales/media",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/media/route.ts"
+    },
+    {
+      "route": "/api/sales/order-attachments",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/order-attachments/route.ts"
+    },
+    {
+      "route": "/api/sales/order-media",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/sales/order-media/route.ts"
+    },
+    {
+      "route": "/api/sales/orders",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/orders/route.ts"
+    },
+    {
+      "route": "/api/sales/pieces",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/pieces/route.ts"
+    },
+    {
+      "route": "/api/sales/refunds",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/refunds/route.ts"
+    },
+    {
+      "route": "/api/sales/return-disposition",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/sales/return-disposition/route.ts"
+    },
+    {
+      "route": "/api/sales/return-documents",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/return-documents/route.ts"
+    },
+    {
+      "route": "/api/sales/visits",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/sales/visits/route.ts"
+    },
+    {
+      "route": "/api/sales/visits/[id]/eway",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/sales/visits/[id]/eway/route.ts"
+    },
+    {
+      "route": "/api/sales/visits/[id]/invoice",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/sales/visits/[id]/invoice/route.ts"
+    },
+    {
+      "route": "/api/sales/visits/[id]/invoice/pages",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/sales/visits/[id]/invoice/pages/route.ts"
+    },
+    {
+      "route": "/api/sales/visits/[id]/receipts/[event]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/visits/[id]/receipts/[event]/route.ts"
+    },
+    {
+      "route": "/api/sales/visits/[id]/returns/[event]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/sales/visits/[id]/returns/[event]/route.ts"
+    },
+    {
+      "route": "/api/share/authorize",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/share/authorize/route.ts"
+    },
+    {
+      "route": "/api/share/production/jobs/[id]/receipt",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/share/production/jobs/[id]/receipt/route.ts"
+    },
+    {
+      "route": "/api/share/production/jobs/[id]/slip",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/share/production/jobs/[id]/slip/route.ts"
+    },
+    {
+      "route": "/api/share/products",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/share/products/route.ts"
+    },
+    {
+      "route": "/api/support/issues",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/support/issues/route.ts"
+    },
+    {
+      "route": "/api/team",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/team/route.ts"
+    },
+    {
+      "route": "/api/team/active",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/team/active/route.ts"
+    },
+    {
+      "route": "/api/team/invitations/[id]",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/team/invitations/[id]/route.ts"
+    },
+    {
+      "route": "/api/team/members/[userId]",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/team/members/[userId]/route.ts"
+    },
+    {
+      "route": "/api/uploads",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/uploads/route.ts"
+    },
+    {
+      "route": "/api/uploads/file/[businessId]/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/uploads/file/[businessId]/[id]/route.ts"
+    },
+    {
+      "route": "/api/vision/documents",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/vision/documents/route.ts"
+    },
+    {
+      "route": "/api/vision/documents/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/vision/documents/[id]/route.ts"
+    },
+    {
+      "route": "/api/vision/documents/cleanup",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/vision/documents/cleanup/route.ts"
+    },
+    {
+      "route": "/api/vision/documents/extract",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/documents/extract/route.ts"
+    },
+    {
+      "route": "/api/vision/documents/reserve",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/documents/reserve/route.ts"
+    },
+    {
+      "route": "/api/vision/evaluation/dataset",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/evaluation/dataset/route.ts"
+    },
+    {
+      "route": "/api/vision/extractions/[id]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/vision/extractions/[id]/route.ts"
+    },
+    {
+      "route": "/api/vision/guided-capture",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/guided-capture/route.ts"
+    },
+    {
+      "route": "/api/vision/ingestions/[id]",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/ingestions/[id]/route.ts"
+    },
+    {
+      "route": "/api/vision/motif-commerce",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/motif-commerce/route.ts"
+    },
+    {
+      "route": "/api/vision/motif-gallery",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/motif-gallery/route.ts"
+    },
+    {
+      "route": "/api/vision/motif-identities",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/motif-identities/route.ts"
+    },
+    {
+      "route": "/api/vision/motif-identities/reviews",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/motif-identities/reviews/route.ts"
+    },
+    {
+      "route": "/api/vision/motif-promotions",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/motif-promotions/route.ts"
+    },
+    {
+      "route": "/api/vision/products/analyze",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/vision/products/analyze/route.ts"
+    },
+    {
+      "route": "/api/vision/products/confirm",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/vision/products/confirm/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/abandon",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/abandon/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/assets",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/assets/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/corrections",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/corrections/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/exceptions",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/exceptions/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/regions",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/regions/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/review",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/review/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/specialists",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/specialists/route.ts"
+    },
+    {
+      "route": "/api/vision/sessions/[id]/submit",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/vision/sessions/[id]/submit/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/catalog",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/catalog/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/corrections",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/corrections/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/draft",
+      "methods": [
+        "GET",
+        "PUT",
+        "DELETE"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/draft/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/fixtures/[id]/annotations",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "documented_exception",
+      "actor": "documented_exception",
+      "tenantScope": "see handler",
+      "permission": "documented_exception",
+      "database": "delegated_or_none",
+      "exception": "local visual fixture files only; no tenant data",
+      "evidence": "app/api/visual-decomposition/fixtures/[id]/annotations/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/jobs",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/jobs/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/jobs/[id]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/jobs/[id]/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/photos",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/photos/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/photos/[businessId]/[imageId]",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/photos/[businessId]/[imageId]/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/photos/associate",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/photos/associate/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/photos/reconcile",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/photos/reconcile/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/refine",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/refine/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/session",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "delegated_or_none",
+      "exception": "",
+      "evidence": "app/api/visual-decomposition/session/route.ts"
+    },
+    {
+      "route": "/api/visual-decomposition/similarity",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "documented_exception",
+      "actor": "documented_exception",
+      "tenantScope": "see handler",
+      "permission": "documented_exception",
+      "database": "delegated_or_none",
+      "exception": "local visual fixture files only; no tenant data",
+      "evidence": "app/api/visual-decomposition/similarity/route.ts"
+    },
+    {
+      "route": "/api/webhooks/zoho",
+      "methods": [
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "webhook_signature",
+      "actor": "webhook_signature",
+      "tenantScope": "see handler",
+      "permission": "webhook_signature",
+      "database": "delegated_or_none",
+      "exception": "provider webhook; signature, not an actor session",
+      "evidence": "app/api/webhooks/zoho/route.ts"
+    },
+    {
+      "route": "/api/workspace/bootstrap",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/workspace/bootstrap/route.ts"
+    },
+    {
+      "route": "/api/workspace/business-details",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/business-details/route.ts"
+    },
+    {
+      "route": "/api/workspace/contacts",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/contacts/route.ts"
+    },
+    {
+      "route": "/api/workspace/customers",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/customers/route.ts"
+    },
+    {
+      "route": "/api/workspace/employees",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/workspace/employees/route.ts"
+    },
+    {
+      "route": "/api/workspace/employees/history",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/employees/history/route.ts"
+    },
+    {
+      "route": "/api/workspace/locations",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "mutates": true,
+      "authentication": "session",
+      "actor": "Supabase session via call path",
+      "tenantScope": "see handler",
+      "permission": "session",
+      "database": "supabase_table",
+      "exception": "",
+      "evidence": "app/api/workspace/locations/route.ts"
+    },
+    {
+      "route": "/api/workspace/party-account",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/party-account/route.ts"
+    },
+    {
+      "route": "/api/workspace/production-records",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/production-records/route.ts"
+    },
+    {
+      "route": "/api/workspace/stock",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/stock/route.ts"
+    },
+    {
+      "route": "/api/workspace/worker-records",
+      "methods": [
+        "GET"
+      ],
+      "mutates": false,
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
+      "database": "service_role_or_rpc",
+      "exception": "",
+      "evidence": "app/api/workspace/worker-records/route.ts"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ const { chromium, expect } = require("@playwright/test");
 const { Pool } = require("pg");
 const { randomUUID } = require("node:crypto");
 const assert = require("node:assert/strict");
-const { mkdirSync, writeFileSync } = require("node:fs");
+const { mkdirSync, readFileSync, writeFileSync } = require("node:fs");
 const { initialStore } = require("./fixtures/design-fidelity.cjs");
 const { accountingToday } = require("../lib/threadflo/accounting-date.ts");
 const database = process.env.THREADFLO_SALES_TEST_DATABASE_URL || "",
@@ -238,7 +238,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page
       .getByRole("button", { name: "Manage advance", exact: true })
       .click();
-    await page.getByRole("button", { name: /Refund unused advance/ }).click();
+    await page.getByRole("button", { name: /Refund advance/ }).click();
     await page.getByLabel("Amount to refund", { exact: true }).fill("50");
     await page
       .getByRole("button", { name: "Review refund", exact: true })
@@ -275,7 +275,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByRole("button", { name: /Refund due · pending payout/ })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Record refund payout", exact: true }),
+      page.getByRole("heading", { name: "Record payout", exact: true }),
     ).toBeVisible();
     await page
       .getByLabel("Payout reference", { exact: true })
@@ -284,16 +284,28 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByRole("button", { name: "Review payout", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Record ₹50 payout", exact: true })
+      .getByRole("button", { name: "Confirm payout", exact: true })
       .click();
     await expect.poll(async () => (await read()).refunded).toBe(50);
     assert.equal((await read()).refundDue, 0);
     assert.equal((await read()).remaining, 50);
+    await expect(page.getByRole("heading",{name:"Advance refund receipt",exact:true})).toBeVisible();
+    await expect(page.locator(".invoice-receipt-body article")).toContainText("Cash");
+    await page.getByRole("button", { name: "Share receipt", exact: true }).click();
+    const share = page.getByRole("dialog", { name: "Share receipt", exact: true });
+    const downloadReady = page.waitForEvent("download");
+    await share.getByRole("button", { name: "Download PDF", exact: true }).click();
+    const download = await downloadReady;
+    const receiptPath = out + "/advance-payout-original.pdf";
+    await download.saveAs(receiptPath);
+    assert.equal(readFileSync(receiptPath).subarray(0, 5).toString(), "%PDF-");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button",{name:"Done",exact:true}).click();
     await page
       .getByRole("button", { name: "Manage advance", exact: true })
       .click();
     await page
-      .getByRole("button", { name: /Transfer to another order/ })
+      .getByRole("button", { name: /Transfer advance/ })
       .click();
     await page.getByRole("button", { name: /To Sales Order/ }).click();
     await page.getByRole("button", { name: /Search eligible orders/ }).click();

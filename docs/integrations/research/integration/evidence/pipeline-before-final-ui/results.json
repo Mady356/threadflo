@@ -1,0 +1,200 @@
+{
+  "synthetic": true,
+  "liveVerified": 0,
+  "checks": true,
+  "ranAt": "2026-11-27T21:31:38.352Z",
+  "results": [
+    {
+      "id": "registry-coverage",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 168,
+      "log": "registry-coverage.log"
+    },
+    {
+      "id": "tally-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 5516,
+      "log": "tally-zoho.log"
+    },
+    {
+      "id": "meta-ads",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2343,
+      "log": "meta-ads.log"
+    },
+    {
+      "id": "shopify-razorpay",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1601,
+      "log": "shopify-razorpay.log"
+    },
+    {
+      "id": "shiprocket",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 164,
+      "log": "shiprocket.log"
+    },
+    {
+      "id": "delhivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 196,
+      "log": "delhivery.log"
+    },
+    {
+      "id": "logistics-reports",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 202,
+      "log": "logistics-reports.log"
+    },
+    {
+      "id": "logistics-source-faults",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 159,
+      "log": "logistics-source-faults.log"
+    },
+    {
+      "id": "logistics-cohort-races",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1047,
+      "log": "logistics-cohort-races.log"
+    },
+    {
+      "id": "logistics-worker-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1465,
+      "log": "logistics-worker-integration.log"
+    },
+    {
+      "id": "logistics-experiments",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 139,
+      "log": "logistics-experiments.log"
+    },
+    {
+      "id": "foundation-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2826,
+      "log": "foundation-security.log"
+    },
+    {
+      "id": "connector-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 850,
+      "log": "connector-registration.log"
+    },
+    {
+      "id": "fixture-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 367,
+      "log": "fixture-registration.log"
+    },
+    {
+      "id": "collection-hardening",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1176,
+      "log": "collection-hardening.log"
+    },
+    {
+      "id": "oauth-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1011,
+      "log": "oauth-security.log"
+    },
+    {
+      "id": "observation-provenance",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 926,
+      "log": "observation-provenance.log"
+    },
+    {
+      "id": "explorer-standard-worker",
+      "status": "FAIL",
+      "exitCode": 1,
+      "signal": null,
+      "durationMs": 165366,
+      "log": "explorer-standard-worker.log"
+    },
+    {
+      "id": "typescript",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 23598,
+      "log": "typescript.log"
+    },
+    {
+      "id": "lint",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 11327,
+      "log": "lint.log"
+    },
+    {
+      "id": "operational-accounting",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 266,
+      "log": "operational-accounting.log"
+    },
+    {
+      "id": "operational-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 452,
+      "log": "operational-zoho.log"
+    },
+    {
+      "id": "operational-bridge",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 4493,
+      "log": "operational-bridge.log"
+    },
+    {
+      "id": "operational-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 4226,
+      "log": "operational-integration.log"
+    }
+  ]
+}

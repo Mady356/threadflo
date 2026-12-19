@@ -1,0 +1,662 @@
+{
+  "/production@320": {
+    "h1": {
+      "text": "Production",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 117,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 16
+    },
+    "search": {
+      "text": "",
+      "font": "15px/500 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Production",
+      "font": "15px/500 Manrope",
+      "h": 74,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": {
+      "text": "Opening workspace…",
+      "font": "15px/500 Manrope",
+      "h": 23,
+      "w": 280,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 20
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 7
+    },
+    "sizes": {
+      "22px/600": 1,
+      "15px/500": 2,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/sales@320": {
+    "h1": {
+      "text": "Sales",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 57,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 16
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "SalesNew sale",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": {
+      "text": "Sell",
+      "font": "11px/600 Manrope",
+      "h": 44,
+      "w": 142,
+      "radius": "9px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 14
+    },
+    "groupLabel": null,
+    "status": {
+      "text": "Operational backend is not configured.Re",
+      "font": "13px/400 Manrope",
+      "h": 83,
+      "w": 288,
+      "radius": "10px",
+      "bg": "rgb(255, 241, 220)",
+      "color": "rgb(128, 80, 15)",
+      "x": 16
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 24
+    },
+    "sizes": {
+      "22px/600": 1,
+      "13px/500": 7,
+      "11px/600": 1,
+      "11px/400": 1,
+      "13px/400": 1,
+      "12px/400": 12,
+      "10px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more@320": {
+    "h1": {
+      "text": "More",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 54,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 16
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "More···",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": {
+      "text": "Records",
+      "font": "15px/600 Manrope",
+      "h": 22,
+      "w": 288,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(104, 95, 109)",
+      "x": 16
+    },
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 22
+    },
+    "sizes": {
+      "22px/600": 1,
+      "20px/400": 1,
+      "15px/600": 4,
+      "14px/500": 12,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/production@390": {
+    "h1": {
+      "text": "Production",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 117,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 16
+    },
+    "search": {
+      "text": "",
+      "font": "15px/500 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Production",
+      "font": "15px/500 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": {
+      "text": "Opening workspace…",
+      "font": "15px/500 Manrope",
+      "h": 23,
+      "w": 350,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 20
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 7
+    },
+    "sizes": {
+      "22px/600": 1,
+      "15px/500": 2,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/sales@390": {
+    "h1": {
+      "text": "Sales",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 57,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 16
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "SalesNew sale",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": {
+      "text": "Sell",
+      "font": "11px/600 Manrope",
+      "h": 44,
+      "w": 171,
+      "radius": "9px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 20
+    },
+    "groupLabel": null,
+    "status": {
+      "text": "Operational backend is not configured.Re",
+      "font": "13px/400 Manrope",
+      "h": 83,
+      "w": 358,
+      "radius": "10px",
+      "bg": "rgb(255, 241, 220)",
+      "color": "rgb(128, 80, 15)",
+      "x": 16
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 24
+    },
+    "sizes": {
+      "22px/600": 1,
+      "13px/500": 7,
+      "11px/600": 1,
+      "11px/400": 1,
+      "13px/400": 1,
+      "12px/400": 12,
+      "10px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more@390": {
+    "h1": {
+      "text": "More",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 54,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 16
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "More···",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": {
+      "text": "Records",
+      "font": "15px/600 Manrope",
+      "h": 22,
+      "w": 350,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 22
+    },
+    "sizes": {
+      "22px/600": 1,
+      "20px/400": 1,
+      "15px/600": 4,
+      "14px/500": 12,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/production@430": {
+    "h1": {
+      "text": "Production",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 117,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 36
+    },
+    "search": {
+      "text": "",
+      "font": "15px/500 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 40
+    },
+    "primary": null,
+    "header": {
+      "text": "Production",
+      "font": "15px/500 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 20
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": {
+      "text": "Opening workspace…",
+      "font": "15px/500 Manrope",
+      "h": 23,
+      "w": 350,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 40
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 7
+    },
+    "sizes": {
+      "22px/600": 1,
+      "15px/500": 2,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/sales@430": {
+    "h1": {
+      "text": "Sales",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 57,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 36
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "SalesNew sale",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 20
+    },
+    "tab": {
+      "text": "Sell",
+      "font": "11px/600 Manrope",
+      "h": 44,
+      "w": 171,
+      "radius": "9px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 40
+    },
+    "groupLabel": null,
+    "status": {
+      "text": "Operational backend is not configured.Re",
+      "font": "13px/400 Manrope",
+      "h": 83,
+      "w": 358,
+      "radius": "10px",
+      "bg": "rgb(255, 241, 220)",
+      "color": "rgb(128, 80, 15)",
+      "x": 36
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 24
+    },
+    "sizes": {
+      "22px/600": 1,
+      "13px/500": 7,
+      "11px/600": 1,
+      "11px/400": 1,
+      "13px/400": 1,
+      "12px/400": 12,
+      "10px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more@430": {
+    "h1": {
+      "text": "More",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 54,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 36
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "More···",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 20
+    },
+    "tab": null,
+    "groupLabel": {
+      "text": "Records",
+      "font": "15px/600 Manrope",
+      "h": 22,
+      "w": 350,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(104, 95, 109)",
+      "x": 40
+    },
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 22
+    },
+    "sizes": {
+      "22px/600": 1,
+      "20px/400": 1,
+      "15px/600": 4,
+      "14px/500": 12,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/production@1280": {
+    "h1": {
+      "text": "Production",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 117,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 461
+    },
+    "search": {
+      "text": "",
+      "font": "15px/500 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 465
+    },
+    "primary": null,
+    "header": {
+      "text": "Production",
+      "font": "15px/500 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 445
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": {
+      "text": "Opening workspace…",
+      "font": "15px/500 Manrope",
+      "h": 23,
+      "w": 350,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 465
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 7
+    },
+    "sizes": {
+      "22px/600": 1,
+      "15px/500": 2,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/sales@1280": {
+    "h1": {
+      "text": "Sales",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 57,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 461
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "SalesNew sale",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 445
+    },
+    "tab": {
+      "text": "Sell",
+      "font": "11px/600 Manrope",
+      "h": 44,
+      "w": 171,
+      "radius": "9px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 465
+    },
+    "groupLabel": null,
+    "status": {
+      "text": "Operational backend is not configured.Re",
+      "font": "13px/400 Manrope",
+      "h": 83,
+      "w": 358,
+      "radius": "10px",
+      "bg": "rgb(255, 241, 220)",
+      "color": "rgb(128, 80, 15)",
+      "x": 461
+    },
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 24
+    },
+    "sizes": {
+      "22px/600": 1,
+      "13px/500": 7,
+      "11px/600": 1,
+      "11px/400": 1,
+      "13px/400": 1,
+      "12px/400": 12,
+      "10px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more@1280": {
+    "h1": {
+      "text": "More",
+      "font": "22px/600 Manrope",
+      "h": 44,
+      "w": 54,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 461
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "More···",
+      "font": "13px/400 Manrope",
+      "h": 74,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 445
+    },
+    "tab": null,
+    "groupLabel": {
+      "text": "Records",
+      "font": "15px/600 Manrope",
+      "h": 22,
+      "w": 350,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(104, 95, 109)",
+      "x": 465
+    },
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 22
+    },
+    "sizes": {
+      "22px/600": 1,
+      "20px/400": 1,
+      "15px/600": 4,
+      "14px/500": 12,
+      "12px/400": 4
+    },
+    "offColours": {},
+    "smallTargets": []
+  }
+}

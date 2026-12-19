@@ -19,7 +19,7 @@ export type RecordContext = {
 };
 const domains = {
   purchase: "purchase",
-  product: "inventory",
+  product: "business",
   sale: "sales",
   job: "production",
   file: "purchase",
@@ -49,16 +49,16 @@ export async function intelligenceRecord(
     };
   }
   if (kind === "product") {
-    const { sharedPassport } = await import("./shared-passport");
-    const r = await sharedPassport(actor, id);
-    if (r.product.entity !== entity)
+    const { passportAccess } = await import("./shared-passport");
+    const { product } = await passportAccess(actor, id);
+    if (product.current_entity_id !== entity)
       throw new AuthError("Product is not in this branch", 404);
     return {
       id,
       kind,
-      label: r.product.title,
+      label: product.title,
       href: `/more/products/${id}`,
-      detail: r.product.code || "Code pending",
+      detail: product.metadata?.business_product_code || product.internal_code || product.barcode || "Code pending",
     };
   }
   const r = checked(

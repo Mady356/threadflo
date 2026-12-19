@@ -13,27 +13,6 @@
 .tf-app:has(.tf-minimal-return) > :is(.tf-nav, .tf-tabbar) {
   display: none;
 }
-.tf-app .tf-minimal-return > .tf-task-header {
-  height: 81px;
-  min-height: 81px;
-  padding: 16px 16px 14px;
-}
-.tf-app .tf-minimal-return .tf-task-context-title {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.tf-app .tf-minimal-return .tf-task-context-title h1 {
-  font: 600 18px/28px var(--tf-font);
-  margin: 0;
-}
-.tf-app .tf-minimal-return .tf-task-context-title p {
-  font: 400 12px/17px var(--tf-font);
-  color: var(--tf-muted);
-  margin: 0;
-}
 .tf-app .tf-minimal-return-scroll {
   flex: 1;
   min-height: 0;
@@ -555,3 +534,14 @@
     overflow-y: auto;
   }
 }
+
+.sold-return-heading { display: flex; align-items: center; justify-content: space-between; }
+.sold-return-heading button, .sold-return-remove {
+  border: 0; background: transparent; color: var(--tf-muted); font: var(--tf-type-support); cursor: pointer;
+}
+.sold-return-remove { align-self: flex-start; padding: 4px 0; color: var(--tf-primary); }
+.sold-return-condition { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.sold-return-total { align-self: flex-start; font: 500 13px/20px var(--tf-font); }
+.sold-return-task select.tf-directory-row { width: 100%; font: inherit; color: inherit; background: transparent; }
+.sold-return-qc { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
+.tf-app .sold-return-task .checkout-choice-dot, .tf-app .sold-piece-picker .checkout-choice-dot { border-color: var(--tf-primary); }

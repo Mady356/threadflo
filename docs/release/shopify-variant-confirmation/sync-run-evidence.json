@@ -1,0 +1,109 @@
+{
+  "before": [
+    {
+      "count": 100,
+      "active": 100,
+      "deleted": 0
+    },
+    {
+      "count": 501,
+      "active": 1,
+      "deleted": 500
+    },
+    {
+      "count": 1000,
+      "active": 500,
+      "deleted": 500
+    }
+  ],
+  "after": [
+    {
+      "count": 0,
+      "active": 0,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 1,
+      "active": 1,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 499,
+      "active": 499,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 500,
+      "active": 500,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 501,
+      "active": 501,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 999,
+      "active": 999,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 1000,
+      "active": 1000,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 1001,
+      "active": 1001,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 10000,
+      "active": 10000,
+      "deleted": 0,
+      "status": "finalized"
+    },
+    {
+      "count": 10001,
+      "active": 10001,
+      "deleted": 0,
+      "status": "finalized"
+    }
+  ],
+  "apparel": {
+    "active": 8,
+    "deleted": 0,
+    "sections": {
+      "ready": 0,
+      "check": 0,
+      "ambiguous": 0,
+      "mismatch": 8,
+      "changed": 0,
+      "deleted": 0,
+      "confirmed": 0,
+      "rejected": 0
+    }
+  },
+  "browserChecks": [
+    "confirm persists",
+    "reject persists",
+    "undo persists",
+    "change reopens review",
+    "removed variant is not authoritative",
+    "staff forbidden",
+    "other business forbidden",
+    "failed save stays failed",
+    "duplicate operation does not double the decision",
+    "mobile 390x844",
+    "desktop 1280x800"
+  ],
+  "browser": "PASS"
+}

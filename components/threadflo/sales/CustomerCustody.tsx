@@ -19,12 +19,13 @@ import {
 } from "@/lib/threadflo/sales-custody-display";
 import type { TaxProfile } from "@/lib/tax/classification";
 import { custodyWorkerReceiptUrl } from "@/lib/threadflo/sales-custody-worker-receipt";
-import { TaskHeader, Button, Sheet, NewAction, Photo, money } from "../ui";
+import { TaskHeader, Button, Sheet, NewAction, Photo, RecordIdentity, money } from "../ui";
 import { SalesCustomer } from "./SalesCustomer";
 import {
   OrderReferencePhotos,
   orderReferenceUrl,
 } from "./OrderReferencePhotos";
+import { FullScreenTask } from "../FullScreenTask";
 import "./sales-v2.css";
 import "./custody.css";
 type Custody = CustomerCustodyRecord["custody"];
@@ -260,7 +261,7 @@ function CustomerCustodyWorkspace() {
     setPending(null);
     setState(accepted);
     setSheet(null);
-    router.replace(`/sales/services?id=${intent.id}`);
+    router.replace(`/sales/services?id=${intent.id}`, {scroll:false});
   }
   async function commit(request: Record<string, unknown>) {
     if (lock.current || pending) return;
@@ -307,7 +308,7 @@ function CustomerCustodyWorkspace() {
         localStorage.removeItem(key);
         setPending(null);
         setState(accepted);
-        router.replace(`/sales/services?id=${pending.id}`);
+        router.replace(`/sales/services?id=${pending.id}`, {scroll:false});
       } else if (retry && body.confirmedAbsent === true) await send(pending);
       else
         setError(
@@ -395,7 +396,7 @@ function CustomerCustodyWorkspace() {
         `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:${entity}:${visitId}`,
         JSON.stringify(visit),
       );
-      router.push(`/sales?visit=${visitId}&checkout=1`);
+      router.push(`/sales?visit=${visitId}&checkout=1`, {scroll:false});
     } catch {
       setError("Could not retain the service checkout. Nothing invoiced.");
     }
@@ -435,6 +436,46 @@ function CustomerCustodyWorkspace() {
     try {
       invoiceSummary = custodyInvoiceSummary(invoiceRecord, state);
     } catch {}
+  const handover = state?.events.find(event => event.action === "handover");
+  if (c?.stage === "ready" && state && !state.invoice && !history && !sheet && !locked && !error) {
+    const done = () => router.push("/sales/services");
+    const eventLabels: Record<string,string> = { intake: "Received", issue: "Issued", receive: "Received back" };
+    return <FullScreenTask title="Order details" context={state.reference + " · " + state.customer.name}
+      node="2959:32824" className="checkout-native-task closed-garment-record" onBack={done}
+      footer={<><Button variant="primary" onClick={() => setSheet("invoice")}>Service checkout</Button><Button onClick={done}>Done</Button></>}>
+      <small className="invoice-register-status">Work received back from karigar</small>
+      <div className="tf-directory-row"><RecordIdentity name={c.garment} detail="Customer-owned · 1 piece" /></div>
+      <h2>Custody history</h2>
+      {state.events.filter(event => eventLabels[event.action]).map(event => {
+        const detail = event.action === "intake" ? "From " + state.customer.name : event.action === "issue"
+          ? issueReference || "Issued to karigar" : "At " + location;
+        return <Link key={event.id} className="tf-directory-row" href={`/sales/services?id=${c.id}&history=1`}>
+          <RecordIdentity name={custodyDate(event.at) + " · " + eventLabels[event.action]} detail={detail} />
+          <span aria-hidden="true">›</span></Link>;
+      })}
+      <div className="tf-review-value"><span>Service quote</span><span>{money(c.quote)}</span></div>
+    </FullScreenTask>;
+  }
+  if (c?.stage === "handed_over" && state?.invoice && invoiceSummary && handover && !history && !locked && !error && !invoiceError) {
+    const done = () => router.push("/sales/services");
+    const completeHistory = ["intake", "issue", "receive", "handover"].every(action =>
+      state.events.some(event => event.action === action));
+    return <FullScreenTask title="Order details" context={state.reference + " · " + state.customer.name}
+      className="checkout-native-task closed-garment-record" node="2959:33067" onBack={done}
+      footer={<Button variant="primary" onClick={done}>Done</Button>}>
+      <small className="invoice-register-status">Handed over · complete</small>
+      <div className="tf-directory-row"><RecordIdentity name={c.garment} detail="Customer-owned · 1 garment" /></div>
+      <div className="tf-review-value"><span>Handover</span><span>{custodyDate(handover.at)} · {state.customer.name}</span></div>
+      <Link className="tf-directory-row" href={`/sales?visit=${state.invoice.visitId}`}>
+        <RecordIdentity name="Service invoice" detail={state.invoice.reference + " · " + money(invoiceSummary.total) + " " + invoiceSummary.status} />
+        <span aria-hidden="true">›</span>
+      </Link>
+      <Link className="tf-directory-row" href={`/sales/services?id=${c.id}&history=1`}>
+        <RecordIdentity name="Custody history" detail={completeHistory ? "Received, issued, returned and handed over" : "View recorded custody events"} />
+        <span aria-hidden="true">›</span>
+      </Link>
+    </FullScreenTask>;
+  }
   return (
     <section
       className={`sales-v2-custody tf-custody ${isNew ? "tf-custody-intake" : "tf-custody-record"}`}
@@ -444,7 +485,7 @@ function CustomerCustodyWorkspace() {
           : c?.stage === "handed_over"
             ? "2548:13685"
             : isNew
-              ? "2548:13510"
+              ? "2959:32769"
               : c?.stage === "with_karigar"
                 ? "2548:13562"
                 : c?.stage === "ready"
@@ -504,23 +545,12 @@ function CustomerCustodyWorkspace() {
         ) : null}
         {loaded && isNew ? (
           <>
-            <h2>Customer alteration</h2>
-            <p className="sales-v2-custody-subtitle">Customer-owned garment</p>
-            <button
-              className="sales-v2-custody-field"
-              disabled={locked}
-              onClick={() => setSheet("customer")}
-            >
-              <small>Customer</small>
-              <strong>
-                {draft.customer.name || "Choose customer"}
-                {draft.customer.phone
-                  ? ` · •••• ${draft.customer.phone.slice(-4)}`
-                  : ""}
-              </strong>
+            <button className="tf-directory-row custody-intake-customer" disabled={locked} onClick={() => setSheet("customer")}>
+              <RecordIdentity name={draft.customer.name || "Choose customer"} detail={draft.customer.phone ? "Phone · •••• " + draft.customer.phone.slice(-4) : "Customer"} />
+              <span aria-hidden="true">›</span>
             </button>
             <label className="sales-v2-custody-field">
-              <small>Garment</small>
+              <small>Customer garment</small>
               <span className="tf-custody-garment-description">
                 <span className="tf-custody-garment-editor">
                   <span aria-hidden="true">{draft.garment || " "}</span>
@@ -571,8 +601,8 @@ function CustomerCustodyWorkspace() {
                 }
               />
             </label>
-            <label className="sales-v2-custody-field">
-              <small>Receive at</small>
+            <label className="custody-intake-location">
+              <span>Receive at</span>
               <select
                 value={draft.location}
                 disabled={locked}
@@ -595,7 +625,8 @@ function CustomerCustodyWorkspace() {
               line={draft.serviceLineId}
               assets={draft.referenceAssets}
               compact
-              label="Add garment photo ›"
+              label="Garment photo"
+              detail="Add photo"
               disabled={busy || Boolean(pending)}
               onBusyChange={setPhotoBusy}
               onChange={(referenceAssets) =>
@@ -731,7 +762,7 @@ function CustomerCustodyWorkspace() {
             {history
               ? `${state?.reference} · history recorded`
               : isNew
-                ? `1 customer garment · ${money(Number(draft.quote) || 0)} quote`
+                ? `1 garment · ${money(Number(draft.quote) || 0)} quote`
                 : c?.stage === "with_karigar"
                   ? "1 piece with karigar"
                   : c?.stage === "ready"

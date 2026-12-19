@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { HomeHeader } from "./foundation";
 import { Row, Sheet } from "./ui";
+import { useAuth } from "@/lib/auth";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
 import { HelpReport } from "@/components/observability/HelpReport";
@@ -10,13 +11,14 @@ import "./more.css";
 
 /** Masters and task pickers use the same operational records. */
 export function More() {
+  const { signOut } = useAuth();
   const access = useOSAccess(),
     [account, setAccount] = useState(false);
   const groups = [
     {
       title: "Records",
       rows: [
-        ["Sales invoices", "/sales/history?issued=1"],
+        ["Sales invoices", "/sales/history?issued=1&from=more"],
         ["Purchase records", "/more/purchases"],
         ["Production records", "/more/production"],
       ],
@@ -86,10 +88,10 @@ export function More() {
             {access.functionAccess.includes("manage_permissions") ? (
               <>
                 <Row title="Users and permissions" href="/more/users" />
-                <Row title="Team invitations" href="/more/team" />
                 <Row title="Audit log" href="/more/audit" />
               </>
             ) : null}
+            <Row title="Team & businesses" href="/more/team" />
             {access.role === "owner" ? (
               <Row title="Return approvals" href="/more/return-approvals" />
             ) : null}
@@ -99,11 +101,14 @@ export function More() {
                 href="/more/settings/documents"
               />
             ) : null}
+            {access.functionAccess.includes("view_analytics") ? (
+              <Row title="Intelligence" href="/intelligence" />
+            ) : null}
             {["owner", "admin"].includes(access.role) ? (
               <Row title="Threadflo Bridge" href="/more/settings/bridge" />
             ) : null}
             <HelpReport presentation="row" />
-            <Row title="Log out" href="/logout" />
+            <Row title="Log out" onClick={() => void signOut().finally(() => window.location.replace("/login"))} />
           </div>
         </Sheet>
       ) : null}

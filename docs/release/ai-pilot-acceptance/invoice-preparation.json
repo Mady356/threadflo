@@ -1,0 +1,396 @@
+{
+  "documents": [
+    {
+      "id": "AI-PILOT-01",
+      "profile": "plain",
+      "format": "digital",
+      "date": "2026-11-01",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-01.pdf",
+          "sha256": "d99d277125b6cfeb5da2613873d91e2e7b9cc914937a28c0d19d8a13f1627230"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 2407.3
+    },
+    {
+      "id": "AI-PILOT-02",
+      "profile": "plain",
+      "format": "printed",
+      "date": "2026-11-02",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-02-page-1.jpg",
+          "sha256": "2b24660b9642cfe76269ddea26a541833c126ed27444213d0b924995cf91239b"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-03",
+      "profile": "split-gst",
+      "format": "digital",
+      "date": "2026-11-03",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-03.pdf",
+          "sha256": "cb92e587fee31ea738ac8aa992afd37228efac0c81dc6d695696aceab4ec798c"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 260.77
+    },
+    {
+      "id": "AI-PILOT-04",
+      "profile": "split-gst",
+      "format": "scanned",
+      "date": "2026-11-04",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-04.pdf",
+          "sha256": "763ce5630bdc0fc5d51566d0dc9868785669f267a5896dcb3d3d921ce66a4a4b"
+        }
+      ],
+      "observedPath": "pdf_visual",
+      "preparationMs": 358.82
+    },
+    {
+      "id": "AI-PILOT-05",
+      "profile": "interstate-freight",
+      "format": "digital",
+      "date": "2026-11-05",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-05.pdf",
+          "sha256": "86b3a87d087b977121df0b14a586dc97b1293e4ddb083ce001bf3ac5a9cc67fe"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 268.17
+    },
+    {
+      "id": "AI-PILOT-06",
+      "profile": "interstate-freight",
+      "format": "printed",
+      "date": "2026-11-06",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-06-page-1.jpg",
+          "sha256": "b35c215d24a2b6e325ef90e5fc0ba903f06d2f89b232644866392d371419f802"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-07",
+      "profile": "line-discount",
+      "format": "digital",
+      "date": "2026-11-07",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-07.pdf",
+          "sha256": "5bd139e231b24f8bf2fc6af8eb45c165765715895cfdf2e149f43ec94ebc844b"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 250.57
+    },
+    {
+      "id": "AI-PILOT-08",
+      "profile": "line-discount",
+      "format": "handwritten-simulation",
+      "date": "2026-11-08",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-08-page-1.jpg",
+          "sha256": "3f82d18a18b8e4aff4fa17935464a5abcecd2c260d0e322ff96759e779f456f7"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-09",
+      "profile": "invoice-discount",
+      "format": "digital",
+      "date": "2026-11-09",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-09.pdf",
+          "sha256": "7563b5c0818a5a794ccb52aa7e7a79453b29a4dc2a9b2aa63d66b5531a88e086"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 226.04
+    },
+    {
+      "id": "AI-PILOT-10",
+      "profile": "invoice-discount",
+      "format": "scanned",
+      "date": "2026-11-10",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-10.pdf",
+          "sha256": "255d952483774cce0f41649f2f000d2da22c74235cfd34b85b05f3c969af2182"
+        }
+      ],
+      "observedPath": "pdf_visual",
+      "preparationMs": 265.21
+    },
+    {
+      "id": "AI-PILOT-11",
+      "profile": "freight-packing",
+      "format": "digital",
+      "date": "2026-11-11",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-11.pdf",
+          "sha256": "59cdce7163fcc83be6a35a0686ad8febb46d2ff4837d99c220b8144be7f87d4d"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 235.9
+    },
+    {
+      "id": "AI-PILOT-12",
+      "profile": "freight-packing",
+      "format": "poor-photo",
+      "date": "2026-11-12",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-12-page-1.jpg",
+          "sha256": "a1a44377bdbaba129e4a12c1a1e1a36d72dea50fcaab783b68006c8590a82abc"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-13",
+      "profile": "three-line",
+      "format": "digital",
+      "date": "2026-11-13",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-13.pdf",
+          "sha256": "a2620f598c5a437549dc1cc9005c77eff47b784080e543aadc980a93a220833c"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 225.65
+    },
+    {
+      "id": "AI-PILOT-14",
+      "profile": "three-line",
+      "format": "printed",
+      "date": "2026-11-14",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-14-page-1.jpg",
+          "sha256": "3ee4c3860770d67cff07e0abce18154cb1ad086d46e3158cac17b66b40d489c2"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-15",
+      "profile": "continued",
+      "format": "digital",
+      "date": "2026-11-15",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-15.pdf",
+          "sha256": "38f198c8339548c4be8f4f2d645183682c1690ef546b618b604c843e13af4893"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 247.04
+    },
+    {
+      "id": "AI-PILOT-16",
+      "profile": "continued",
+      "format": "scanned",
+      "date": "2026-11-16",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-16.pdf",
+          "sha256": "35a6a1b04b5943a3333e3a6b33be2e83d2e8d2c83fe244542eeff87129c1ce50"
+        }
+      ],
+      "observedPath": "pdf_visual",
+      "preparationMs": 355.39
+    },
+    {
+      "id": "AI-PILOT-17",
+      "profile": "mixed-continuation",
+      "format": "mixed-pdf",
+      "date": "2026-11-17",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-17.pdf",
+          "sha256": "8c29dca521a5a86c049152aea015e0404a29cd866a2ab4c402478086ebc33be9"
+        }
+      ],
+      "observedPath": "pdf_visual",
+      "preparationMs": 310.38
+    },
+    {
+      "id": "AI-PILOT-18",
+      "profile": "mixed-continuation",
+      "format": "photo-pages",
+      "date": "2026-11-18",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-18-page-1.jpg",
+          "sha256": "4fb82ea6de06257d5d3000c04492fdf5f2d02b1c80b91cabe1e406fef9ba2135"
+        },
+        {
+          "name": "AI-PILOT-18-page-2.jpg",
+          "sha256": "b476f59a29c27216aa8ff2d683d0be9d3ada847dc89b5ef967a9f0cbc9e3d632"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-19",
+      "profile": "missing-rate",
+      "format": "digital",
+      "date": "2026-11-19",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-19.pdf",
+          "sha256": "c2275f25820d8bd3f83eb8c0a8c299fad627ad16e822a61f429b4c9fd94bdc23"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 260.57
+    },
+    {
+      "id": "AI-PILOT-20",
+      "profile": "missing-rate",
+      "format": "handwritten-simulation",
+      "date": "2026-11-20",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-20-page-1.jpg",
+          "sha256": "12ce625e7f4320365f6af4d5519ad68cbc2f89b38de594a915811fdd24e8ab4d"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-21",
+      "profile": "ambiguous",
+      "format": "digital",
+      "date": "2026-11-21",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-21.pdf",
+          "sha256": "686d936b172747b29a82ef7b632f5b4729748ab9669712f5429e74ca35a965cd"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 418.35
+    },
+    {
+      "id": "AI-PILOT-22",
+      "profile": "ambiguous",
+      "format": "poor-photo",
+      "date": "2026-11-22",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-22-page-1.jpg",
+          "sha256": "19647701155a2277f8dedb12b04a73ea39002e798a8e1ea9a7d8f851dfa6b950"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    },
+    {
+      "id": "AI-PILOT-23",
+      "profile": "printed-mismatch",
+      "format": "digital",
+      "date": "2026-11-23",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-23.pdf",
+          "sha256": "c23f22e590fd7e9b6d1aaf4bbf7b90021c265ace9b47b695865f6af8f9f3ede2"
+        }
+      ],
+      "observedPath": "pdf_text",
+      "preparationMs": 279.3
+    },
+    {
+      "id": "AI-PILOT-24",
+      "profile": "printed-mismatch",
+      "format": "handwritten-simulation",
+      "date": "2026-11-24",
+      "supplier": "Northstar Sample Supplies",
+      "currency": "INR",
+      "sources": [
+        {
+          "name": "AI-PILOT-24-page-1.jpg",
+          "sha256": "18f659024ab206bc836a7b2a12f5ca7ed063dba172cd736b5da9a10c9209f432"
+        }
+      ],
+      "observedPath": "images",
+      "preparationMs": null
+    }
+  ],
+  "providerCalls": 0,
+  "inputTokens": null,
+  "outputTokens": null,
+  "externalAccuracy": null
+}

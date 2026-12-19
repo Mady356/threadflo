@@ -1,0 +1,62 @@
+{
+  "synthetic": true,
+  "hostedDatabase": false,
+  "results": [
+    {
+      "id": "zoho-full-schema",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 993,
+      "log": "/private/tmp/threadflo-provider2-operational-evidence/zoho-full-schema.log"
+    },
+    {
+      "id": "zoho-db",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 355,
+      "log": "/private/tmp/threadflo-provider2-operational-evidence/zoho-db.log"
+    },
+    {
+      "id": "zoho-browser",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 8292,
+      "log": "/private/tmp/threadflo-provider2-operational-evidence/zoho-browser.log"
+    },
+    {
+      "id": "desktop-ui",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 19447,
+      "log": "/private/tmp/threadflo-provider2-operational-evidence/desktop-ui.log"
+    },
+    {
+      "id": "desktop-policy",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 608,
+      "log": "/private/tmp/threadflo-provider2-operational-evidence/desktop-policy.log"
+    }
+  ],
+  "liveProviderVerification": false,
+  "browserNetworkCounterInstrumented": false,
+  "browser": "installed Chrome through temporary Playwright config/preload; Browser plugin unavailable",
+  "platformScaffolding": "Local auth/storage scaffolding and pgvector real[] stand-in, matching the existing Zoho workflow loader; no hosted Supabase verification.",
+  "counts": {
+    "fullSchemaMigrationsApplied": 192,
+    "zohoDbIntegratedRegressionGroups": 1,
+    "zohoBrowserPassed": 3,
+    "desktopUiFixturesPassed": 5,
+    "desktopPolicyVersionPassed": 4
+  },
+  "cleanup": {
+    "ownedPostgresPort": 56212,
+    "clusterStoppedAndRemoved": true,
+    "ownedNextServerStopped": true,
+    "ownedNextDistRemoved": true,
+    "generatedNextConfigRestored": true,
+    "desktopGeneratedBuildRestoredToPriorAbsentState": true,
+    "desktopTemporaryBundlesRemoved": true
+  },
+  "desktopScreenshotRelocations": "screenshot-relocations.json"
+}

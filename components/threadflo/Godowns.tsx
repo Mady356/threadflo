@@ -1,14 +1,21 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import type { LocationStockRow } from "@/lib/threadflo/more-stock";
+import {
+  GodownMaster,
+  type GodownLocation,
+  type GodownSave,
+} from "./GodownMaster";
 import { GodownEditor } from "./GodownEditor";
-import { Button, Empty, NewAction, Photo, SearchInput } from "./ui";
+import { Button, Empty, NewAction, Photo } from "./ui";
+import { StockSearch } from "./StockSearch";
 import { MoreSelect, MoreSurface } from "./MoreSurface";
+type GodownView = "stock" | "directory" | "details";
 export function Godowns({ initialLocationId }: { initialLocationId?: string }) {
   const boot = useWorkspaceBootstrap(),
     auth = useAuth(),
@@ -32,16 +39,21 @@ function ScopedGodowns({
     auth = useAuth(),
     params = useSearchParams(),
     canWrite = ["owner", "admin", "manager"].includes(auth.user?.role || "");
-  const [locations, setLocations] = useState<{ id: string; name: string }[]>(
-      [],
-    ),
+  const [locations, setLocations] = useState<GodownLocation[]>([]),
     [location, setLocation] = useState(
       initialLocationId || params.get("location") || "",
     ),
     [query, setQuery] = useState(params.get("q") || ""),
     [rows, setRows] = useState<LocationStockRow[]>([]),
     [next, setNext] = useState<number | null>(null),
+    pageAfter = useRef(new Map<number, string>()),
     [offset, setOffset] = useState(0),
+    [mode, setMode] = useState<GodownView>(() => {
+      const view = params.get("view");
+      return view === "directory" || view === "details" ? view : "stock";
+    }),
+    [saved, setSaved] = useState<GodownSave | null>(null),
+    [verifiedLocation, setVerifiedLocation] = useState(""),
     [adding, setAdding] = useState(false),
     [editing, setEditing] = useState(false),
     [loadingLocations, setLoadingLocations] = useState(true),
@@ -63,7 +75,7 @@ function ScopedGodowns({
     setLoadingLocations(true);
     setLocationError("");
     async function load() {
-      const all: { id: string; name: string }[] = [];
+      const all: GodownLocation[] = [];
       let page: number | null = 0;
       while (page !== null && !controller.signal.aborted) {
         const response: Response = await fetch(
@@ -71,7 +83,7 @@ function ScopedGodowns({
             { cache: "no-store", signal: controller.signal },
           ),
           body: {
-            locations: { id: string; name: string; location_type?: string }[];
+            locations: (GodownLocation & { location_type?: string })[];
             next?: number | null;
             error?: string;
           } = await response.json();
@@ -87,6 +99,7 @@ function ScopedGodowns({
       if (!controller.signal.aborted) {
         setLocations(all);
         setLocation((current) =>
+          (current && mode === "details") ||
           all.some((row) => row.id === current)
             ? current
             : all.find(
@@ -108,20 +121,34 @@ function ScopedGodowns({
         if (!controller.signal.aborted) setLoadingLocations(false);
       });
     return () => controller.abort();
-  }, [entity, attempt, boot.data?.entities]);
+  }, [entity, attempt, boot.data?.entities, mode]);
   useEffect(() => {
     if (!entity || !location) return;
     const controller = new AbortController();
     setLoading(true);
+    setVerifiedLocation("");
     setError("");
     const timer = setTimeout(() => {
       void fetch(
-        `/api/workspace/stock?${new URLSearchParams({ entity, location, q: query, offset: String(offset) })}`,
+        `/api/workspace/stock?${new URLSearchParams({ entity, location, q: query, offset: String(offset), keyset: "1", ...(offset && pageAfter.current.get(offset) ? { after: pageAfter.current.get(offset)! } : {}) })}`,
         { cache: "no-store", signal: controller.signal },
       )
         .then(async (response) => {
           const body = await response.json();
-          if (!response.ok) throw Error(body.error || "Stock unavailable.");
+          if (!response.ok) throw Error(body?.error || "Stock unavailable.");
+          if (
+            !Array.isArray(body?.rows) ||
+            body.rows.some(
+              (row: LocationStockRow | null) =>
+                !row ||
+                typeof row.id !== "string" ||
+                typeof row.family !== "string" ||
+                !Number.isFinite(row.available),
+            )
+          )
+            throw Error(
+              "The stock list could not be verified. Retry to refresh it.",
+            );
           if (!controller.signal.aborted) {
             setRows((old) =>
               offset
@@ -134,6 +161,11 @@ function ScopedGodowns({
                   ]
                 : body.rows,
             );
+            setVerifiedLocation(!query && offset === 0 ? location : "");
+            // Remember the row each next page starts after, so stock that sells
+            // out or is archived above the cursor cannot hide a later item.
+            if (!offset) pageAfter.current.clear();
+            if (body.next != null && body.after) pageAfter.current.set(body.next, body.after);
             setNext(body.next ?? null);
           }
         })
@@ -164,6 +196,20 @@ function ScopedGodowns({
       url.pathname + url.search,
     );
   }
+  function navigate(view: GodownView, id = location, clearQuery = false) {
+    setMode(view);
+    setLocation(id);
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("location", id);
+    if (view === "stock") url.searchParams.delete("view");
+    else url.searchParams.set("view", view);
+    if (clearQuery) url.searchParams.delete("q");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      url.pathname + url.search,
+    );
+  }
   const groups = Array.from(new Set(rows.map((row) => row.family))).map(
       (family) => ({
         family,
@@ -171,10 +217,70 @@ function ScopedGodowns({
       }),
     ),
     returnPath = `/more/locations?${new URLSearchParams({ location, ...(query ? { q: query } : {}) })}`;
+  const editor = (adding || editing) && (
+    <GodownEditor
+      key={`${entity}:${editing ? location : "new"}`}
+      entity={entity}
+      id={editing ? location : undefined}
+      onClose={() => {
+        setAdding(false);
+        setEditing(false);
+      }}
+      onSaved={(row) => {
+        setSaved({ location: row, created: adding });
+        setLocations((old) => [row, ...old.filter((l) => l.id !== row.id)]);
+        navigate(adding ? "directory" : "details", row.id, true);
+        setVerifiedLocation("");
+        setQuery("");
+        setOffset(0);
+        setRows([]);
+        setNext(null);
+        setAttempt((n) => n + 1);
+        boot.refresh();
+      }}
+    />
+  );
+  if (mode !== "stock")
+    return (
+      <>
+        <GodownMaster
+          entity={entity}
+          mode={mode}
+          saved={saved}
+          locations={locations}
+          current={locations.find((row) => row.id === location)}
+          emptyStock={
+            verifiedLocation === saved?.location.id &&
+            !rows.length &&
+            next === null &&
+            !error
+          }
+          loading={loadingLocations}
+          error={locationError}
+          retry={() => setAttempt((n) => n + 1)}
+          select={(id) => {
+            setOffset(0);
+            setRows([]);
+            setNext(null);
+            navigate("details", id);
+          }}
+          directory={() => {
+            setSaved(null);
+            navigate("directory");
+          }}
+          stock={() => navigate("stock")}
+          create={canWrite ? () => setAdding(true) : undefined}
+          edit={canWrite ? () => setEditing(true) : undefined}
+        />
+        {editor}
+      </>
+    );
   return (
     <MoreSurface
       title="Godowns"
-      node="2673:7473"
+      node="2965:38419"
+      className="more-stock-register"
+      operationalHeader
       action={
         canWrite && entity ? (
           <NewAction onClick={() => setAdding(true)} />
@@ -208,17 +314,19 @@ function ScopedGodowns({
               }))}
               onChange={(value) => change(value, "location")}
             >
-              {canWrite ? (
-                <button
-                  className="more-text-action"
-                  onClick={() => setEditing(true)}
-                >
-                  Edit godown details
-                </button>
-              ) : null}
+              <button
+                type="button"
+                className="more-text-action"
+                onClick={() => {
+                  setSaved(null);
+                  navigate("details");
+                }}
+              >
+                View godown details
+              </button>
             </MoreSelect>
           </div>
-          <SearchInput
+          <StockSearch
             value={query}
             onChange={(value) => change(value, "q")}
             placeholder="Search items or code"
@@ -276,11 +384,7 @@ function ScopedGodowns({
               ))
             : null}
           {!loading && !error && !rows.length ? (
-            <Empty
-              title={
-                query ? "No matching items" : "No stock records at this godown"
-              }
-            />
+            <p className="more-stock-empty">{query ? "No matching items" : "No stock records at this godown"}</p>
           ) : null}
           {next !== null && !error ? (
             <Button disabled={loading} onClick={() => setOffset(next)}>
@@ -291,23 +395,7 @@ function ScopedGodowns({
       ) : (
         <Empty title="No godowns yet" />
       )}
-      {adding || editing ? (
-        <GodownEditor
-          key={`${entity}:${editing ? location : "new"}`}
-          entity={entity}
-          id={editing ? location : undefined}
-          onClose={() => {
-            setAdding(false);
-            setEditing(false);
-          }}
-          onSaved={() => {
-            setOffset(0);
-            setRows([]);
-            setAttempt((n) => n + 1);
-            boot.retry();
-          }}
-        />
-      ) : null}
+      {editor}
     </MoreSurface>
   );
 }

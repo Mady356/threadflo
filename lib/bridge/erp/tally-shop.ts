@@ -64,6 +64,7 @@ export type ShopQuery = {
   from: number;
   to: number;
   asOf: string;
+  fromDate?: string;
   parent?: string;
   parentId?: string;
 };
@@ -87,6 +88,14 @@ const x = (s: unknown) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+export function isShopDate(date: string) {
+  return (
+    date >= "0001-01-01" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date
+  );
+}
 export function shopRequest(
   q: ShopQuery,
   company: string,
@@ -95,7 +104,11 @@ export function shopRequest(
   const d = shopDatasets[q.dataset];
   if (
     !d ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(q.asOf) ||
+    !isShopDate(q.asOf) ||
+    (q.fromDate !== undefined &&
+      (q.dataset !== "vouchers" ||
+        !isShopDate(q.fromDate) ||
+        q.fromDate > q.asOf)) ||
     !Number.isSafeInteger(q.from) ||
     !Number.isSafeInteger(q.to) ||
     q.from < 0 ||
@@ -112,13 +125,17 @@ export function shopRequest(
       ? "<FILTERS>BridgeShopCompany</FILTERS>"
       : "";
   const range = q.to > 0 ? `<FILTERS>BridgeShopRange</FILTERS>` : "";
+  const period = q.fromDate ? "<FILTERS>BridgeShopPeriod</FILTERS>" : "";
   const methods: Partial<Record<ShopDataset, string>> = {
     company:
       "NAME,GUID,MASTERID,ALTERID,MAILINGNAME,ADDRESS.*,STATENAME,COUNTRYNAME,PINCODE,PHONENUMBER,EMAIL,GSTREGISTRATIONNUMBER,INCOMETAXNUMBER,STARTINGFROM,BOOKSFROM,GSTREGISTRATIONDETAILS.*",
-    ledgers: "*,NAME,PARENT,OPENINGBALANCE,CLOSINGBALANCE,ADDRESS.*,GSTREGDETAILS.*,BILLALLOCATIONS.*",
-    items: "*,NAME,PARENT,BASEUNITS,ADDITIONALUNITS,CONVERSION,OPENINGBALANCE,CLOSINGBALANCE,OPENINGVALUE,CLOSINGVALUE,OPENINGRATE,CLOSINGRATE,GSTDETAILS.*,HSNDETAILS.*,STANDARDPRICELIST.*,STANDARDCOSTLIST.*",
+    ledgers:
+      "*,NAME,PARENT,OPENINGBALANCE,CLOSINGBALANCE,ADDRESS.*,GSTREGDETAILS.*,BILLALLOCATIONS.*",
+    items:
+      "*,NAME,PARENT,BASEUNITS,ADDITIONALUNITS,CONVERSION,OPENINGBALANCE,CLOSINGBALANCE,OPENINGVALUE,CLOSINGVALUE,OPENINGRATE,CLOSINGRATE,GSTDETAILS.*,HSNDETAILS.*,STANDARDPRICELIST.*,STANDARDCOSTLIST.*",
     bills: "*,NAME,PARENT,BILLDATE,OPENINGBALANCE,CLOSINGBALANCE,FINALDUEDATE",
-    batches: "*,NAME,PARENT,STOCKITEMNAME,GODOWNNAME,BATCHNAME,OPENINGBALANCE,CLOSINGBALANCE,OPENINGVALUE,CLOSINGVALUE",
+    batches:
+      "*,NAME,PARENT,STOCKITEMNAME,GODOWNNAME,BATCHNAME,OPENINGBALANCE,CLOSINGBALANCE,OPENINGVALUE,CLOSINGVALUE",
     vouchers:
       "*,DATE,VOUCHERTYPENAME,PARTYLEDGERNAME,ISCANCELLED,ISOPTIONAL,AMOUNT,REMOTEGUID,ALLLEDGERENTRIES.*,ALLINVENTORYENTRIES.*,LEDGERENTRIES.*,INVENTORYENTRIES.*",
   };
@@ -127,14 +144,14 @@ export function shopRequest(
   const parentLookup = q.parentId
     ? `<COLLECTION NAME="BridgeShopParent"><TYPE>${q.dataset === "bills" ? "Ledger" : "StockItem"}</TYPE><FETCH>NAME,GUID</FETCH><SEARCHKEY>$GUID</SEARCHKEY><FILTERS>BridgeShopParentGUID</FILTERS></COLLECTION><SYSTEM TYPE="Formulae" NAME="BridgeShopParentGUID">$GUID = &quot;${x(q.parentId)}&quot;</SYSTEM>`
     : "";
-  const base = `<COLLECTION NAME="BridgeShopSource"><TYPE>${d.type}</TYPE>${q.parentId ? `<CHILDOF>$$CollectionFieldByKey:$Name:&quot;${x(q.parentId)}&quot;:BridgeShopParent</CHILDOF>` : ""}<FETCH>${q.mode === "summary" ? "GUID,MASTERID,ALTERID" : `GUID,MASTERID,ALTERID,${methods[q.dataset] || "*"}`}</FETCH>${range}${companyFilter}</COLLECTION>`;
+  const base = `<COLLECTION NAME="BridgeShopSource"><TYPE>${d.type}</TYPE>${q.parentId ? `<CHILDOF>$$CollectionFieldByKey:$Name:&quot;${x(q.parentId)}&quot;:BridgeShopParent</CHILDOF>` : ""}<FETCH>${q.mode === "summary" ? (q.fromDate ? "GUID,MASTERID,ALTERID,DATE" : "GUID,MASTERID,ALTERID") : `GUID,MASTERID,ALTERID,${methods[q.dataset] || "*"}`}</FETCH>${range}${companyFilter}${period}</COLLECTION>`;
   const summary =
     q.mode === "summary"
       ? `<COLLECTION NAME="BridgeShopSummary"><SOURCECOLLECTION>BridgeShopSource</SOURCECOLLECTION><BY>Bucket : "shop"</BY><AGGRCOMPUTE>RowCount : Sum : 1</AGGRCOMPUTE><AGGRCOMPUTE>LastID : Max : $MasterID</AGGRCOMPUTE><AGGRCOMPUTE>VersionTotal : Sum : $AlterID</AGGRCOMPUTE></COLLECTION>`
       : "";
-  return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>${q.mode === "summary" ? "BridgeShopSummary" : "BridgeShopSource"}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVCURRENTCOMPANY>${x(company)}</SVCURRENTCOMPANY><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE TYPE="Date">19000101</SVFROMDATE><SVTODATE TYPE="Date">${q.asOf.replace(/-/g, "")}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE>${parentLookup}${base}${summary}${companyFilter ? `<SYSTEM TYPE="Formulae" NAME="BridgeShopCompany">$GUID = &quot;${x(companyGuid)}&quot;</SYSTEM>` : ""}${range ? `<SYSTEM TYPE="Formulae" NAME="BridgeShopRange">${q.from > 0 ? `$MasterID &gt; ${q.from} AND ` : ""}$MasterID &lt;= ${q.to}</SYSTEM>` : ""}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+  return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>${q.mode === "summary" ? "BridgeShopSummary" : "BridgeShopSource"}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVCURRENTCOMPANY>${x(company)}</SVCURRENTCOMPANY><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE TYPE="Date">${q.fromDate?.replace(/-/g, "") || "19000101"}</SVFROMDATE><SVTODATE TYPE="Date">${q.asOf.replace(/-/g, "")}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE>${parentLookup}${base}${summary}${period ? '<SYSTEM TYPE="Formulae" NAME="BridgeShopPeriod">$Date &gt;= ##SVFromDate AND $Date &lt;= ##SVToDate</SYSTEM>' : ""}${companyFilter ? `<SYSTEM TYPE="Formulae" NAME="BridgeShopCompany">$GUID = &quot;${x(companyGuid)}&quot;</SYSTEM>` : ""}${range ? `<SYSTEM TYPE="Formulae" NAME="BridgeShopRange">${q.from > 0 ? `$MasterID &gt; ${q.from} AND ` : ""}$MasterID &lt;= ${q.to}</SYSTEM>` : ""}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
 }
-export function shopPlan(c: ErpConnectionRow, q: ShopQuery): ConnectorPlan {
+export function shopPlan(c: Pick<ErpConnectionRow, "provider" | "config">, q: ShopQuery): ConnectorPlan {
   const company = String(c.config.company || ""),
     guid = String(c.config.companyGuid || "");
   if (
@@ -191,7 +208,9 @@ export function parseShopReply(xml: string): ShopReply {
   if (rows.length > 10000) throw Error("Shop page exceeds limit");
   if (
     tag === "BRIDGESHOPSUMMARY" ||
-    (tag === "OBJECT" && rows.length === 1 && scalarText(rows[0]?.BUCKET) === "shop")
+    (tag === "OBJECT" &&
+      rows.length === 1 &&
+      scalarText(rows[0]?.BUCKET) === "shop")
   ) {
     if (rows.length !== 1) throw Error("Ambiguous shop summary");
     const n = (k: string) => {
@@ -249,6 +268,12 @@ export function validateShopPage(q: ShopQuery, reply: ShopReply) {
   if (reply.summary || (reply.tag && reply.tag !== shopDatasets[q.dataset].tag))
     throw Error("Unexpected shop source type");
   for (const r of reply.records) {
+    if (q.fromDate) {
+      const raw = scalarText(r.data.DATE) || "";
+      const date = raw.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+      if (!isShopDate(date) || date < q.fromDate || date > q.asOf)
+        throw Error("Voucher escaped the requested historical date range");
+    }
     if (q.to > 0 && ((q.from > 0 && r.masterId <= q.from) || r.masterId > q.to))
       throw Error("Source escaped page range");
   }

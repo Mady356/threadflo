@@ -41,6 +41,7 @@ export function ProductionSearchScan({
   onChange,
   onOpen,
   onScan,
+  scanLabel,
   disabled = false,
 }: {
   label: string;
@@ -49,6 +50,7 @@ export function ProductionSearchScan({
   onChange?: (value: string) => void;
   onOpen?: () => void;
   onScan: () => void;
+  scanLabel?: string;
   disabled?: boolean;
 }) {
   return (
@@ -67,7 +69,7 @@ export function ProductionSearchScan({
       <span className="production-search-divider" />
       <button
         type="button"
-        aria-label={`Scan ${label.toLowerCase()}`}
+        aria-label={scanLabel || `Scan ${label.toLowerCase()}`}
         disabled={disabled}
         onClick={onScan}
       >

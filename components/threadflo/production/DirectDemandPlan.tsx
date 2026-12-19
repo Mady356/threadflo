@@ -1,7 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button, Sheet, SearchInput } from "../ui";
+import {
+  Button,
+  DirectoryRecord,
+  RecordIdentity,
+  Sheet,
+  SearchInput,
+} from "../ui";
 import {
   workerPartyTypes,
   workerUnavailable,
@@ -35,9 +41,16 @@ export function DirectDemandPlan({
   onWorkType,
   onDue,
   onWorker,
+  details,
 }: {
   entity: string;
   row: PlannedDemandRow;
+  details?: {
+    remaining: boolean;
+    name: string;
+    onName: (value: string) => void;
+    onQuantity: (value: number) => void;
+  };
   workType: string;
   due: string;
   worker: { id: string; name: string } | null;
@@ -79,18 +92,18 @@ export function DirectDemandPlan({
           (value): value is ProductionWorker =>
             Boolean(
               value &&
-                typeof value === "object" &&
-                !Array.isArray(value) &&
-                typeof value.id === "string" &&
-                /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-                  value.id,
-                ) &&
-                typeof value.name === "string" &&
-                value.name.trim() &&
-                workerPartyTypes.includes(value.party_type) &&
-                (value.metadata == null ||
-                  (typeof value.metadata === "object" &&
-                    !Array.isArray(value.metadata))),
+              typeof value === "object" &&
+              !Array.isArray(value) &&
+              typeof value.id === "string" &&
+              /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+                value.id,
+              ) &&
+              typeof value.name === "string" &&
+              value.name.trim() &&
+              workerPartyTypes.includes(value.party_type) &&
+              (value.metadata == null ||
+                (typeof value.metadata === "object" &&
+                  !Array.isArray(value.metadata))),
             ),
         );
         if (!validWorkers)
@@ -130,72 +143,182 @@ export function DirectDemandPlan({
   }, [entity, sheet, query, offset, refresh]);
   return (
     <>
-      <section className="demand-direct-source">
-        <small>FROM SALES ORDER</small>
-        <strong>
-          {row.order.reference} · {row.order.customer}
-        </strong>
-        <p>
-          {row.order.neededBy
-            ? `Due ${planningDate(row.order.neededBy, true)}`
-            : "Due date not set"}
-        </p>
-        <Link href={`/sales/orders?id=${row.order.id}`}>View order ›</Link>
-      </section>
-      <section className="demand-direct-item">
-        <small>WORK ITEM · 1 OF 1</small>
-        <span className="demand-reference-preview" aria-label="Reference item">
-          REF
-        </span>
-        <strong>{row.line.name}</strong>
-        <p>
-          {row.quantity} {row.line.unit} ·{" "}
-          {[row.line.colour, row.line.size].filter(Boolean).join(" · ")}
-        </p>
-        <Button
-          variant="navigation"
-          disabled={locked}
-          onClick={() => setSheet("evidence")}
-        >
-          {row.line.code ? `${row.line.code} · ` : ""}Photo + instructions ›
-        </Button>
-      </section>
-      <div className="demand-direct-row">
-        <span>Work type</span>
-        <Button
-          variant="navigation"
-          disabled={locked}
-          onClick={() => setSheet("work")}
-        >
-          {workType || "Choose"} ›
-        </Button>
-      </div>
-      <div className="demand-direct-row">
-        <span>Assign to</span>
-        <Button
-          variant="navigation"
-          disabled={locked}
-          onClick={() => {
-            setOffset(0);
-            setSheet("worker");
-          }}
-        >
-          {worker?.name || "Choose later"} ›
-        </Button>
-      </div>
-      <div className="demand-direct-row">
-        <span>Target date</span>
-        <Button
-          variant="navigation"
-          disabled={locked}
-          onClick={() => setSheet("date")}
-        >
-          {planningDate(due)} ›
-        </Button>
-      </div>
-      <p className="demand-direct-note">
-        Ready-made items stay out of Production.
-      </p>
+      {details ? (
+        <>
+          <DirectoryRecord
+            name={details.remaining ? row.line.name : row.order.reference + " · Custom line"}
+            detail={[
+              details.remaining ? row.order.reference : row.line.code,
+              (details.remaining && row.line.quantity === 2 ? "two" : row.line.quantity) +
+                (row.line.quantity === 1
+                  ? " unplanned piece"
+                  : " unplanned pieces"),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            href={`/sales/orders?id=${row.order.id}&entity=${entity}`}
+          />
+          <label className="demand-order-field">
+            <span>Order name</span>
+            <input
+              value={details.name}
+              maxLength={200}
+              disabled={locked}
+              onChange={(event) => details.onName(event.target.value)}
+            />
+          </label>
+          <label className="demand-order-field">
+            <span>Work type</span>
+            <input
+              value={workType}
+              placeholder="Choose work type"
+              maxLength={120}
+              disabled={locked}
+              onChange={(event) => onWorkType(event.target.value)}
+            />
+          </label>
+          {!details.remaining && <>
+          <h2>Items</h2>
+          <div className="tf-directory-row">
+            <RecordIdentity
+              name={row.line.name}
+              detail={[row.line.colour, "customer specification"]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            <span className="tf-directory-value">
+              {row.line.quantity}{" "}
+              {row.line.quantity === 1 && row.line.unit === "pcs"
+                ? "pc"
+                : row.line.unit}
+            </span>
+          </div>
+          </>}
+          <label className="demand-order-field">
+            <span>Planned quantity</span>
+            <input
+              type="number"
+              min={1}
+              max={row.line.quantity}
+              step={1}
+              value={row.quantity || ""}
+              disabled={locked}
+              onChange={(event) =>
+                details.onQuantity(Number(event.target.value))
+              }
+            />
+          </label>
+          {!details.remaining && <DirectoryRecord
+            name="Instructions"
+            detail={
+              [row.line.colour, row.line.instructions]
+                .filter(Boolean)
+                .join(" · ") || "None recorded"
+            }
+            disabled={locked}
+            onClick={() => setSheet("evidence")}
+          />}
+          <DirectoryRecord
+            name={details.remaining ? "Instructions and reference files" : "Reference files"}
+            detail={row.line.code || "View original evidence"}
+            disabled={locked}
+            onClick={() => setSheet("evidence")}
+          />
+          <p className="source-mixed-note">
+            {details.remaining ? "Only custom pieces are planned; ready-made lines are excluded." : "Ready-made lines remain excluded. Planning does not move stock."}
+          </p>
+          <details className="demand-order-options">
+            <summary>Planning options</summary>
+            <DirectoryRecord
+              name="Assign to"
+              detail={worker?.name || "Choose later"}
+              disabled={locked}
+              onClick={() => {
+                setOffset(0);
+                setSheet("worker");
+              }}
+            />
+            <DirectoryRecord
+              name="Target date"
+              detail={planningDate(due, true)}
+              disabled={locked}
+              onClick={() => setSheet("date")}
+            />
+          </details>
+        </>
+      ) : (
+        <>
+          <section className="demand-direct-source">
+            <small>FROM SALES ORDER</small>
+            <strong>
+              {row.order.reference} · {row.order.customer}
+            </strong>
+            <p>
+              {row.order.neededBy
+                ? `Due ${planningDate(row.order.neededBy, true)}`
+                : "Due date not set"}
+            </p>
+            <Link href={`/sales/orders?id=${row.order.id}`}>View order ›</Link>
+          </section>
+          <section className="demand-direct-item">
+            <small>WORK ITEM · 1 OF 1</small>
+            <span
+              className="demand-reference-preview"
+              aria-label="Reference item"
+            >
+              REF
+            </span>
+            <strong>{row.line.name}</strong>
+            <p>
+              {row.quantity} {row.line.unit} ·{" "}
+              {[row.line.colour, row.line.size].filter(Boolean).join(" · ")}
+            </p>
+            <Button
+              variant="navigation"
+              disabled={locked}
+              onClick={() => setSheet("evidence")}
+            >
+              {row.line.code ? `${row.line.code} · ` : ""}Photo + instructions ›
+            </Button>
+          </section>
+          <div className="demand-direct-row">
+            <span>Work type</span>
+            <Button
+              variant="navigation"
+              disabled={locked}
+              onClick={() => setSheet("work")}
+            >
+              {workType || "Choose"} ›
+            </Button>
+          </div>
+          <div className="demand-direct-row">
+            <span>Assign to</span>
+            <Button
+              variant="navigation"
+              disabled={locked}
+              onClick={() => {
+                setOffset(0);
+                setSheet("worker");
+              }}
+            >
+              {worker?.name || "Choose later"} ›
+            </Button>
+          </div>
+          <div className="demand-direct-row">
+            <span>Target date</span>
+            <Button
+              variant="navigation"
+              disabled={locked}
+              onClick={() => setSheet("date")}
+            >
+              {planningDate(due)} ›
+            </Button>
+          </div>
+          <p className="demand-direct-note">
+            Ready-made items stay out of Production.
+          </p>
+        </>
+      )}
       {sheet ? (
         <Sheet
           title={

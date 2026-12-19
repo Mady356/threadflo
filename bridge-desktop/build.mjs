@@ -34,6 +34,10 @@ for (const font of [
     path.join(root, "dist/fonts", font),
   );
 await copyFile(
+  path.join(root, "../public/fonts/threadflo/Manrope-VariableFont.ttf"),
+  path.join(root, "dist/fonts/Manrope-VariableFont.ttf"),
+);
+await copyFile(
   path.join(root, "../bridge-agent/src-tauri/icons/32x32.png"),
   path.join(root, "dist/icon.png"),
 );

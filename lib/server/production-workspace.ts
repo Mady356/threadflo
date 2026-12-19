@@ -1,19 +1,22 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
+import { branchTimezone } from "@/lib/threadflo/business-calendar";
 import { assertDraftVisible, visibleProductionJob } from "./store-record-visibility";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Pool } from "pg";
 import { AuthError } from "./auth";
+import { loadBranchFacts, uuidPattern as UUID, type BranchGrantFact } from "./operational/branch-facts";
 import {
   requireOperationalActor,
   hashPayload,
   type OperationalActor,
 } from "./operational/authz";
 import { workerPartyTypes } from "@/lib/production/workers";
-import { UUID } from "./sales-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { reviewedOutputIdentities, verifyOutputIdentityReview } from "./production-output-identities";
 import { canAccessFunction, type FunctionKey } from "@/lib/function-access";
 import {
   applyProduction,
+  validWorkerAmount,
   blankJob,
   type Job,
   type Command,
@@ -67,7 +70,7 @@ type ProductionAccessContext = {
   currentEntity: string;
   groupEntities: string[];
   permittedEntities: string[];
-  grants: any[];
+  grants: BranchGrantFact[];
 };
 
 const permissionFor = (action: string): FunctionKey =>
@@ -79,7 +82,7 @@ const permissionFor = (action: string): FunctionKey =>
         ? "job_receive"
         : ["accept", "rework", "loss", "reconcile"].includes(action)
           ? "qc_check"
-          : action === "payment"
+          : ["payment", "worker_advance", "allocate_worker_advance"].includes(action)
             ? "record_external_worker_payment_later"
             : "job_issue";
 
@@ -108,24 +111,28 @@ export async function productionAccess(
   action = "read",
 ): Promise<ProductionAccessContext> {
   assertProductionRole(a, action);
-  const [entityRows, grants] = await Promise.all([
-    productionRows("company_entities", { business_group_id: a.businessGroupId }),
-    productionRows("entity_access", { user_id: a.userId }),
-  ]);
-  const groupEntities = entityRows.map((row) => row.id as string);
+  const { groupEntities, grants } = await loadBranchFacts(a, {
+    includeGrants: true,
+    local: productionLocalDB(),
+    unavailableMessage: "Production storage is unavailable. Verify the Production workspace migration.",
+  });
   const permittedEntities = ["owner", "admin", "manager"].includes(a.role)
     ? groupEntities
     : grants.filter((grant) =>
-        grant.permissions?.view === true && groupEntities.includes(grant.company_entity_id)
-      ).map((grant) => grant.company_entity_id as string);
+        grant.permissions?.view === true
+      ).map((grant) => grant.company_entity_id);
   const context = { actor: a, currentEntity: entity, groupEntities, permittedEntities, grants };
   assertProductionEntity(context, entity, action);
+  if (["worker_advance", "allocate_worker_advance", "payment"].includes(action) &&
+      (!canAccessFunction(a.role, "view_external_worker_ledger") ||
+       grants.some(g => g.company_entity_id === entity && g.permissions?.view_external_worker_ledger === false)))
+    throw new AuthError("Worker history is not permitted for your role", 403);
   return context;
 }
 
 function productionPermissions(a: OperationalActor, entity: string, access: ProductionAccessContext) {
  const permitted=(key: FunctionKey)=>canAccessFunction(a.role,key) && !access.grants.some(g=>g.company_entity_id===entity && g.permissions?.[key]===false);
- return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger"),move:permitted("godown_transfer")};
+ return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger"),recordPayment:permitted("record_external_worker_payment_later"),move:permitted("godown_transfer")};
 }
 
 export async function productionLimitedRows(
@@ -402,7 +409,7 @@ export async function productionWorkerPage(a: OperationalActor, entity: string,
   throw new AuthError("Worker history is not permitted for your role", 403);
  if (input.worker && !UUID.test(input.worker)) throw new AuthError("Invalid worker", 400);
  const [branch] = await productionLimitedRows("company_entities", { id: entity, business_group_id: a.businessGroupId }, { columns: "id,reporting_timezone", limit: 1 });
- const timezone = branch?.reporting_timezone || "UTC";
+ const timezone = branchTimezone(branch);
  const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
  const args = { p_actor: a.userId, p_group: a.businessGroupId, p_business: a.businessId, p_entity: entity, p_worker: input.worker || null, p_type: input.workType,
   p_filter: input.filter, p_query: input.query, p_offset: input.offset, p_limit: input.limit, p_today: today };
@@ -570,14 +577,19 @@ export async function productionOperation(
   id: string,
   access?: ProductionAccessContext,
 ) {
+  const ledger = access || await productionAccess(a, entity);
   if (access) assertProductionEntity(access, entity);
-  else await productionAccess(a, entity);
   if (!UUID.test(id)) throw new AuthError("Invalid operation", 400);
   const [row] = await productionLimitedRows("operational_idempotency_keys", {
     business_id: a.businessId,
     operation: "production_workspace",
     idempotency_key: id,
   }, { limit: 1 });
+  if (row && ["worker_advance", "allocate_worker_advance", "payment"].includes(row.response_snapshot?.action)) {
+    if (!canAccessFunction(a.role, "view_external_worker_ledger") ||
+        ledger.grants.some(g => g.company_entity_id === entity && g.permissions?.view_external_worker_ledger === false))
+      throw new AuthError("Worker history is not permitted for your role", 403);
+  }
   const savedJob = row?.response_snapshot?.job;
   if (savedJob && ["draft", "discarded"].includes(savedJob.status)) {
     const [job] = await productionLimitedRows("production_jobs", {
@@ -690,6 +702,25 @@ export async function productionCommand(
       );
     return existing.result;
   }
+  if (c.action === "worker_advance") {
+    const { amount, method, date, reference = "" } = c.payload;
+    if (!["owner", "admin"].includes(a.role)) throw new AuthError("Worker advances require payment permission", 403);
+    if (c.revision !== 0 || !validWorkerAmount(amount) || !["Cash","UPI","Bank transfer","Cheque"].includes(method) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || typeof reference !== "string" || reference.length > 160)
+      throw new AuthError("Review the advance amount, payment date, method and reference", 400);
+    const args = { p_business: a.businessId, p_group: a.businessGroupId, p_actor: a.userId, p_entity: entity,
+      p_worker: c.id, p_operation: c.operationId, p_hash: hash, p_amount: Number(amount), p_date: date, p_method: method, p_reference: reference.trim() };
+    const local = productionLocalDB();
+    try {
+      if (local) return (await local.query("select production_record_worker_advance($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result", Object.values(args))).rows[0].result;
+      const { data, error } = await createSupabaseAdminClient().rpc("production_record_worker_advance", args);
+      if (error) throw error;
+      return data;
+    } catch (reason) {
+      const error = reason as {code?: string; message?: string};
+      throw new AuthError(error.message || "Worker advance could not be confirmed", ["P0001","40001", "PT409","22008","22007"].includes(error.code || "") ? 409 : 503);
+    }
+  }
   if (c.action === "update_worker") {
     const { name, phone, workTypes, expectedUpdatedAt, archived } = c.payload;
     if (typeof name !== "string" || name.trim().length < 2 || name.length > 120 || typeof phone !== "string" || !/^[+\d ()-]{7,24}$/.test(phone) || phone.replace(/\D/g, "").length < 7 || !Array.isArray(workTypes) || workTypes.length < 1 || workTypes.length > 12 || workTypes.some(v => typeof v !== "string" || v.trim().length < 2 || v.length > 120) || !expectedUpdatedAt)
@@ -702,7 +733,7 @@ export async function productionCommand(
       const { data, error } = await createSupabaseAdminClient().rpc("production_update_worker", args);
       if (error) throw error;
       return data;
-    } catch (e) { const error=e as {code?:string;message?:string}; throw new AuthError(error.message || "Worker update could not be confirmed", ["P0001","40001"].includes(error.code || "") ? 409 : 503); }
+    } catch (e) { const error=e as {code?:string;message?:string}; throw new AuthError(error.message || "Worker update could not be confirmed", ["P0001","40001", "PT409"].includes(error.code || "") ? 409 : 503); }
   }
   if (c.action === "assign") {
     const line = String(c.payload.line || ""), worker = String(c.payload.worker || "");
@@ -715,7 +746,7 @@ export async function productionCommand(
       const { data, error } = await createSupabaseAdminClient().rpc("production_assign_sales", args);
       if (error) throw error;
       return data;
-    } catch (e) { const error = e as { code?: string; message?: string }; throw new AuthError(error.message || "Assignment could not be confirmed", ["P0001", "40001", "23503"].includes(error.code || "") ? 409 : 503); }
+    } catch (e) { const error = e as { code?: string; message?: string }; throw new AuthError(error.message || "Assignment could not be confirmed", ["P0001", "40001", "PT409", "23503"].includes(error.code || "") ? 409 : 503); }
   }
   const commandContext = await getProductionCommandContext(a, entity, c, access),
     current = commandContext.current;
@@ -883,10 +914,12 @@ export async function productionCommand(
         : await createSupabaseAdminClient().rpc("production_finalization_version").then(({ data, error }) => error ? null : data);
       if (version !== 1) throw new Error("Finalization requires database migration 066. Received stock remains unavailable.");
     }
+    const workerAccount = c.action === "allocate_worker_advance" || (c.action === "payment" && Boolean(current?.advanceApplied));
+    const commit = workerAccount ? "commit_production_worker_account" : "commit_production_workspace";
     if (local) {
       committed = (
         await local.query(
-          "select commit_production_workspace($1,$2,$3,$4,$5,$6,$7,$8,$9) result",
+          `select ${commit}($1,$2,$3,$4,$5,$6,$7,$8,$9) result`,
           Object.values(args).map((v) =>
             v && typeof v === "object" ? JSON.stringify(v) : v,
           ),
@@ -896,7 +929,7 @@ export async function productionCommand(
       // the database's committed snapshot is authoritative for either caller.
     } else {
       const { data: result, error } = await createSupabaseAdminClient().rpc(
-        "commit_production_workspace",
+        commit,
         args,
       );
       if (error) throw error;
@@ -906,10 +939,10 @@ export async function productionCommand(
     const err = e as { code?: string; message?: string };
     if (err.message === "private_draft") throw new AuthError("Record not found in this account.", 404);
     throw new AuthError(
-      err.code === "40001"
+      isConflictCode(err.code)
         ? "Job or stock changed. Your entries are retained; reload and check quantities."
         : err.message || "Could not commit Production event",
-      err.code === "40001" ? 409 : 503,
+      isConflictCode(err.code) || (err.code === "P0001" && c.action === "allocate_worker_advance") ? 409 : 503,
     );
   }
   await notifyCommunications(a, c, committed);
@@ -1031,16 +1064,16 @@ export async function productionReceiveBatch(
   } catch (e) {
     const error = e as { code?: string; message?: string };
     const rejected = new AuthError(
-      error.code === "40001"
+      isConflictCode(error.code)
         ? "An issue or its stock changed. Reload and review each source."
         : error.code === "42883" || error.code === "PGRST202"
           ? "Multiple-issue receiving requires database update 104. Your draft is retained."
           : error.message ||
             "Receipt outcome unconfirmed. Retry the original request.",
-      error.code === "40001" ? 409 : 503,
+      isConflictCode(error.code) ? 409 : 503,
     );
     if (
-      error.code === "40001" &&
+      isConflictCode(error.code) &&
       [
         "job_revision_conflict",
         "stock_revision_conflict",

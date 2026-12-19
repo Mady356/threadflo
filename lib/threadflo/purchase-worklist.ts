@@ -2,9 +2,13 @@ import type { VoucherDocument } from "./voucher-config";
 export type PurchaseRecordSummary = {
   reference: string | null;
   invoice: string | null;
+  invoiceDate?: string | null;
   quantities: Array<{ unit: string | null; quantity: number }>;
   total: number | null;
 };
+export function purchaseQuantityText(rows: PurchaseRecordSummary["quantities"]) {
+  return rows.map(row => `${Math.round(row.quantity * 1000) / 1000} ${row.unit || 'units'}`).join(' / ');
+}
 export type PurchaseRecord = {
   id: string;
   key?: string;

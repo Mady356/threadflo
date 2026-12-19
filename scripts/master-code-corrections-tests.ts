@@ -23,7 +23,7 @@ async function main(){const db=new PGlite();try{
  insert into user_profiles values('${id(4)}','${id(1)}','owner'),('${id(5)}','${id(1)}','sales');`);
  const rule:ItemNamingRule={version:2,fields:['design','colour'],separator:'-',supplierLabels:{},productLabels:{},colourLabels:{}};
  await db.query('insert into item_naming_defaults values(true,$1)',[rule]);
- for(const file of ['056_item_master_catalogue','098_master_business_code_creation','099_group_code_rules'])await db.exec(await readFile(`supabase/migrations/${file}.sql`,'utf8'));
+ for(const file of ['056_item_master_catalogue','098_master_business_code_creation','099_group_code_rules','20261129055000_catalogue_edit_details','20261129055500_item_format_history'])await db.exec(await readFile(`supabase/migrations/${file}.sql`,'utf8'));
  const create=async(request:any,operation=randomUUID(),actor=id(4))=>(await db.query<any>('select item_master_command($1,$2,$3,$4,$5,$6) r',[id(1),id(2),actor,id(3),operation,request])).rows[0].r;
  const request={action:'create',title:'Fixture cotton kurta',code:'CK18',category:'finished_garment',unit:'pcs',parent:null},operation=randomUUID(),created=await create(request,operation);
  assert.equal(created.code,'CK18');assert.deepEqual(await create(request,operation),created);
@@ -39,6 +39,20 @@ async function main(){const db=new PGlite();try{
  await assert.rejects(save(updated,1,randomUUID(),id(5)),/permission_denied/);
  const variant=await create({...request,title:'Fixture cotton · Navy / M',parent:created.id,code:'',colour:'NV',size:'M'});
  assert.equal(variant.code,'CK18/NV/M','Only newly-created variant uses the new group rule');
+ const edit = {action:'edit_variant',product:variant.id,revision:0,colour:'Blue',size:'M'};
+ const editOp=randomUUID(), result=await create(edit,editOp);
+ assert.deepEqual(result.after,{colour:'Blue',size:'M'});
+ assert.deepEqual(await create(edit,editOp),result);
+ await assert.rejects(create({...edit,size:'L'},editOp),/catalogue_operation_changed/);
+ await assert.rejects(create(edit),/catalogue_conflict/);
+ await assert.rejects(create({...edit,revision:1},randomUUID(),id(5)),/catalogue_permission_denied/);
+ await db.query("insert into user_profiles values($1,$2,'purchase')",[id(9),id(1)]);
+ await assert.rejects(create({...edit,revision:1},randomUUID(),id(9)),/catalogue_permission_denied/);
+ await db.query("insert into entity_access values($1,$2,$3)",[id(9),id(3),{view:true}]);
+ await assert.rejects(create({...edit,revision:1,amount:100},randomUUID(),id(9)),/catalogue_permission_denied/);
+ await assert.rejects(db.query("select item_master_command($1,$2,$3,$4,$5,$6)",[id(1),id(2),id(4),id(8),randomUUID(),{...edit,revision:1}]),/catalogue_not_found/);
+ assert.equal((await db.query<any>("select metadata->>'catalogue_revision' revision from products where id=$1",[variant.id])).rows[0].revision,'1');
+ assert.equal((await db.query<any>("select has_function_privilege('authenticated','item_master_command_before_code(uuid,uuid,uuid,uuid,uuid,jsonb)','EXECUTE') allowed")).rows[0].allowed,false);
  const existing=(await db.query<any>('select metadata,barcode from products where id=$1',[created.id])).rows[0];assert.equal(existing.metadata.business_product_code,'CK18');assert.equal(existing.barcode,null,'Master creation does not mint a physical barcode');
  assert.equal((await db.query<any>('select count(*) n from inventory_units')).rows[0].n,0,'New masters and rule changes create no stock');
  await db.query('insert into item_colour_code_aliases values($1,$2,$3),($1,$4,$3)',[id(1),created.id,'OLD-CK',variant.id]);
@@ -48,6 +62,14 @@ async function main(){const db=new PGlite();try{
  const sqlCode=(await db.query<any>('select purchase_colour_code($1,null,$2,$3) code',[id(1),'Supplier',{category:'finished_garment',supplierCode:'NEXT',colour:'NV',size:'L'}])).rows[0].code;
  const format=codeRuleForGroup(updated,'finished');assert.equal(sqlCode,itemBusinessCode(format,businessNamingParts(format,{design:'NEXT',colour:'NV',size:'L'})),'Future Purchase proposals use the same group format as browser preview');
  assert.equal((await db.query<any>(`select has_function_privilege('authenticated','save_item_code_rule(uuid,uuid,jsonb,integer,uuid)','execute') ok`)).rows[0].ok,false);
+ const newer={...updated,groups:{...updated.groups,finished:{fields:['design','colour','size'] as const,separator:'.'}}};
+ {
+  await db.query('select save_item_code_rule($1,$2,$3,1,$4)',[id(1),id(4),newer,randomUUID()]);
+  const histories=(await db.query<any>('select item_format_history($1,2) h',[id(1)])).rows[0].h;
+  assert.equal(histories.finished.revision,2);assert.equal(histories.finished.previous.separator,'/');
+  assert.equal(histories.material.revision,1);assert.equal(histories.material.sequence,1);
+  assert.deepEqual((await db.query<any>('select item_format_history($1,2) h',[id(8)])).rows[0].h,{});
+ }
  console.log('PASS real SQL: editable code at zero-stock master creation; duplicate/current/alias namespace; creation replay; future grouped rules including size; immutable versions/CAS/retry/roles; existing codes/barcodes unchanged; exact ambiguous alias lookup and branch fences.');
 }finally{await db.close();}}
 void main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -10,7 +10,7 @@ const {
   locations,
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/order-cancellation";
+  out = process.env.SALES_CANCELLATION_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/order-cancellation";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
 (async () => {
@@ -193,14 +193,23 @@ fs.mkdirSync(out, { recursive: true });
       return route.fulfill({ json: {} });
     });
     const url = `${base}/sales/orders?id=${order.id}&cancel=1`;
-    async function shot(name, geometry = true) {
+    async function shot(name) {
       await page.evaluate(() => document.fonts.ready);
       const screen = page.locator(".sales-v2-order-cancellation");
-      if (geometry) {
+      const mixedReview = page.getByRole("dialog", { name: "Cancel order items" });
+      if (await mixedReview.isVisible()) {
+        const header = await mixedReview.locator("> header").boundingBox();
+        const dock = await mixedReview.locator(".production-task-dock").boundingBox();
+        assert.equal(header.y, 0);
+        assert.equal(dock.y + dock.height, page.viewportSize().height);
+        for (const action of await mixedReview.locator(".production-task-dock button").all())
+          assert.equal((await action.boundingBox()).height, 48);
+      } else {
         const h = await screen.locator("> header").boundingBox(),
           dock = await screen.locator("> footer").boundingBox();
-        assert.equal(h.y, 0);
-        assert.equal(h.height, 74);
+        const banner = page.locator(".tf-environment");
+        assert.equal(h.y, await banner.isVisible() ? (await banner.boundingBox()).height : 0);
+        assert.equal(h.height, 76); // V3 shared task header 554:164, no context line
         assert.equal(dock.height, 123);
         assert.equal(dock.y, page.viewportSize().height - 123);
         for (const button of await screen.locator("footer > .tf-button").all())
@@ -234,18 +243,21 @@ fs.mkdirSync(out, { recursive: true });
     await expect(
       page.getByRole("heading", { name: "Cancel order items", exact: true }),
     ).toBeVisible();
+    const custom = page.getByRole("button", { name: /^Custom item 1 piece/ });
+    await expect(custom).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: /^Ready-made item 1 piece/ })).toHaveAttribute("aria-pressed", "true");
+    await custom.click();
+    await expect(page.getByRole("button", { name: "Record cancellation" })).toBeDisabled();
+    await custom.click();
     await expect(
-      page.getByText("1 custom + 1 ready-made", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText("₹1,000 available", { exact: true }),
+      page.getByRole("link", { name: /Unapplied advance ₹1,000/ }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Record cancellation", exact: true }),
     ).toBeEnabled();
-    await shot("2464-14591-review-390");
+    await shot("2957-28847-mixed-review-390");
     assert.equal(posts, 0);
-    const advance = page.getByRole("link", { name: /Unapplied order advance/ });
+    const advance = page.getByRole("link", { name: /Unapplied advance/ });
     assert((await advance.boundingBox()).height >= 44);
     await expect(advance).toHaveAttribute(
       "href",
@@ -277,8 +289,8 @@ fs.mkdirSync(out, { recursive: true });
     await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeDisabled();
     custodyReview = false; advanceRemaining = 0;
     await page.reload();
-    await expect(page.getByText("₹0 available", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Unapplied order advance/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Custom item 1 piece/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Unapplied advance/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeEnabled();
     await shot("review-no-advance-390");
     assert.equal(posts, 0); advanceRemaining = 1000;

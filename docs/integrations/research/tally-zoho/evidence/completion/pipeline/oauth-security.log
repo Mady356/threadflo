@@ -1,0 +1,20 @@
+PASS O01 provider-authenticated multiple accounts remain pending without creating a connection
+PASS O02 web and collector cannot read pending credential envelopes directly
+PASS O03 choices are requester-bound and arbitrary account identifiers are refused
+PASS O04 explicit authorized choice establishes a permanently scoped connection
+PASS O05 reauthorization cannot exchange an existing connection for another account
+PASS O06 changed reauthorization epoch is refused before authorization-code exchange
+PASS O07 duplicate OAuth parameters and untrusted standard callback metadata fail closed
+PASS O08 account authorization is independently rechecked when a saved choice is selected
+PASS O09 expired account choices destroy their sealed credentials
+PASS O10 copied selection ciphertext fails authenticated row binding
+PASS O11 refreshed credentials are validated against the permanent account
+PASS O12 hours-long provider waits release the operation lease durably
+PASS O13 stale operation leases cannot make follow-up calls or store refreshed tokens
+PASS O14 disconnect blocks every subsequent provider call during an in-flight operation
+PASS O15 revocation remains provider-backed after the requester's grant is removed
+PASS O16 pending account selections survive reviewed worker key rotation
+PASS O17 retry-after beyond the supported horizon does not retry earlier
+PASS O18 OAuth operation results and audit contain no fixture token or encrypted envelope
+18/18 OAuth security acceptance groups PASS
+[research] operation failed 1a1470c4-55ae-4edc-a165-03d2680bf0e5 refresh Error

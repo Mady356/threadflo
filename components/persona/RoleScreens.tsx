@@ -1,5 +1,6 @@
 "use client";
 
+import { businessDaysFromToday } from "@/lib/threadflo/business-calendar";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Banknote, Camera, CheckCircle2, Download, Factory, FileCheck2, PackageCheck, Printer, Search, ShoppingCart, ThumbsDown, ThumbsUp, Truck } from "lucide-react";
@@ -174,7 +175,7 @@ export function IssueScreen() {
     const product = s.products.find((item) => item.status !== "sold") || s.products[0];
     const party = s.parties.find((item) => ["karigar", "tailor", "dyer", "finisher"].includes(item.party_type));
     if (!product || !party) return;
-    const output = await s.createJobIssueEntry({ party_id: party.id, stage: party.party_type === "dyer" ? "dyer" : party.party_type === "tailor" ? "tailor" : "karigar", expected_return_date: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), instructions: "Work as discussed. Return with product photo and slip.", lines: [{ item_code: getProductDisplayCode(product), quantity: 1, unit: "pcs", rate: 0 }] });
+    const output = await s.createJobIssueEntry({ party_id: party.id, stage: party.party_type === "dyer" ? "dyer" : party.party_type === "tailor" ? "tailor" : "karigar", expected_return_date: businessDaysFromToday(5), instructions: "Work as discussed. Return with product photo and slip.", lines: [{ item_code: getProductDisplayCode(product), quantity: 1, unit: "pcs", rate: 0 }] });
     if (output) setResult(output);
   };
   return (

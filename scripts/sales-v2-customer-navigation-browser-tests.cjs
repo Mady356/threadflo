@@ -237,12 +237,12 @@ const record = () => ({
       page.getByRole("heading", { name: "More", exact: true }),
     ).toBeVisible();
     const header = await page.locator(".tf-more-home header").boundingBox();
-    assert.equal(header.height, 93);
+    assert.equal(header.height, 74); // V3 module-home header 554:156
     assert.equal(
       await page
         .locator(".tf-more-home header h1")
         .evaluate((el) => getComputedStyle(el).fontSize),
-      "24px",
+      "22px", // V3 module title role 2974:424 (22/600)
     );
     assert.deepEqual(
       await page

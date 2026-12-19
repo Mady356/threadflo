@@ -22,12 +22,16 @@ export async function financialStatus(
     .single();
   if (v.error || v.data.status !== "confirmed")
     throw new BridgeError("Confirmed sale not found.", 404);
+  const sale = await db.from("sale_entries").select("invoice_number")
+    .eq("company_entity_id", v.data.company_entity_id).eq("sales_visit_id", id).maybeSingle();
+  if (sale.error) throw new BridgeError("Could not read the original invoice.", 503);
+  const reference = sale.data?.invoice_number || "";
   const s = getBridgeStore(),
     cs = await s.select<ErpConnectionRow>("erp_connections", {
       business_id: ctx.businessId,
       provider: "tally",
       disconnected_at: null,
-    }),
+    }, { columns: "id,provider,connection_mode,device_id,config,display_name" }),
     bindings = await s.select<{
       connection_id: string;
       connection_scope: string;
@@ -36,7 +40,7 @@ export async function financialStatus(
     }>("bridge_automation", {
       business_id: ctx.businessId,
       company_entity_id: v.data.company_entity_id,
-    });
+    }, { columns: "connection_id,connection_scope,company_entity_id,enabled" });
   const candidates = cs.filter((c) =>
     bindings.some(
       (b) =>
@@ -87,6 +91,7 @@ export async function financialStatus(
     return {
       configured: true,
       provider: "Zoho Books",
+      invoice: { reference, company: cloud.name, status: saved.find(row => row.record_id === id)?.status || "not_queued", error: saved.find(row => row.record_id === id)?.error || null },
       items: records.map((r) => ({
         id: r.id,
         title: r.title,
@@ -139,7 +144,7 @@ export async function financialStatus(
             connection_scope: connectionScope(c),
             record_id: ids,
           },
-          { limit: 200 },
+          { columns: "record_id,status,error,sync_job_id", limit: 200 },
         )
       : [];
   const jobIds = outbox.flatMap((o) => (o.sync_job_id ? [o.sync_job_id] : [])),
@@ -148,10 +153,22 @@ export async function financialStatus(
           business_id: ctx.businessId,
           connection_id: c.id,
           id: jobIds,
-        })
+        }, { columns: "id,status,error_message" })
       : [];
+  const scope = { business_id: ctx.businessId, connection_id: c.id, connection_scope: connectionScope(c) };
+  const [invoice] = await s.select<{ status: string; sync_job_id: string | null; error: string | null }>(
+    "bridge_sale_outbox", { ...scope, visit_id: id }, { columns: "status,sync_job_id,error", limit: 1 });
+  const [write] = invoice?.sync_job_id ? await s.select<SyncJobRow>("sync_jobs", {
+    ...scope, id: invoice.sync_job_id, entity_id: id, entity_type: "automatic_sale", operation: "create_sale",
+  }, { columns: "id,status,error_message", limit: 1 }) : [];
+  const [checking] = write?.status === "failed" ? await s.select<SyncJobRow>("sync_jobs", {
+    ...scope, entity_type: "tally_reconciliation", entity_id: write.id, status: ["queued", "running"],
+  }, { columns: "id,status,error_message", limit: 1 }) : [];
+  const invoiceStatus = checking ? "checking" : write?.status || (invoice?.sync_job_id ? "unknown" : invoice?.status) || "not_queued";
   return {
     configured: true,
+    provider: "TallyPrime",
+    invoice: { reference, company: typeof c.config.company === "string" ? c.config.company : "", status: invoiceStatus, error: write?.error_message || invoice?.error || null },
     items: records.map((r) => {
       const o = outbox.find((o) => o.record_id === r.id),
         j = jobs.find((j) => j.id === o?.sync_job_id);

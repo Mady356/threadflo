@@ -37,6 +37,10 @@ export function buildAgentNodeContext(input: {
     if (metric.state !== "ok") limitations.push(`${metric.id}: ${metric.state}${metric.reason ? ` (${metric.reason})` : ""}.`);
   }
   if (!input.incidents.available) limitations.push("Incident and release context could not be loaded.");
+  if (input.incidents.available && (input.incidents.openIssues === null || input.incidents.appVersions === null)) {
+    limitations.push("Issue or release counts were suppressed because their read could not establish coverage.");
+  }
+  limitations.push("Incident signals list up to 20 entries. Incident and release reads do not share a database snapshot.");
   limitations.push("Release context is the app_version stored on recent events. Commit and deploy history are not linked.");
   limitations.push("Human corrections are linked only for garment attributes. Invoice review corrections are not recorded as corrections.");
 

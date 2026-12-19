@@ -1,0 +1,5 @@
+PASS LF01 Unedited repeat observations have stable source hashes
+PASS LF02 Source corrections change payloads without changing identity, order links, scans or cohort
+PASS LF03 Edited content stays stable across repeats and worker recreation; clearing restores originals
+PASS LF04 Rate-limit precedence and recovery preserve the persisted edit state
+{"passed":4,"realNetworkRequests":0,"sourceFields":{"delhivery":"Shipment.ExpectedDeliveryDate","shiprocket":"freight_charges"},"synthetic":true}

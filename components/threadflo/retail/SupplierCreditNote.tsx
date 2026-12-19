@@ -19,7 +19,7 @@ export function SupplierCreditNoteView({ purchaseId, note, invoice, supplier, ex
         <EditableField label="Date"><input aria-label="Linked credit note date" readOnly value={date} /></EditableField>
         <EditableField label="Credit amount (₹)"><input aria-label="Linked credit note amount" readOnly value={taxMoney(note.amount)} /></EditableField>
         <small>Expected from return: {taxMoney(expected)} · verify supplier document</small>
-        {note.attachment_id ? <a className="tf-navigation-row" href={`/api/purchase-invoices/credit-file?purchase=${encodeURIComponent(purchaseId)}&id=${encodeURIComponent(note.attachment_id)}`} target="_blank" rel="noopener noreferrer">View attached supplier document</a> : <small>No document attached.</small>}
+        {note.attachment_id ? <a className="purchase-credit-file" aria-label="View attached supplier document" href={`/api/purchase-invoices/credit-file?purchase=${encodeURIComponent(purchaseId)}&id=${encodeURIComponent(note.attachment_id)}`} target="_blank" rel="noopener noreferrer">Attached supplier document</a> : <small>No document attached.</small>}
       </div>
       <Button variant="primary" onClick={onClose}>Done</Button>
     </Sheet>
@@ -228,11 +228,12 @@ export function SupplierCreditNote({
         />
         <NavigationAction
           className="purchase-credit-attachment"
+          aria-label={file || fileId ? "Document attached · replace" : undefined}
           disabled={Boolean(pending) || busy}
           onClick={() => input.current?.click()}
         >
           {file || fileId
-            ? "Document attached · replace"
+            ? file ? `${file.name} · attached` : "Supplier document attached"
             : "+ Attach photo or PDF"}
         </NavigationAction>
         {error ? <p role="alert">{error}</p> : null}

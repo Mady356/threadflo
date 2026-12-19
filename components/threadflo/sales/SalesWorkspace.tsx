@@ -2,19 +2,16 @@
 import {safeMoreReturn} from "@/lib/threadflo/more-stock";
 import { SalesTransportEvidence } from "./SalesTransportEvidence";
 import {SalesCartSheet} from './SalesCartSheet';
-import {SalesCheckout} from './SalesCheckout';
 import './sales-v2.css';
 import {invoiceBalance} from '@/lib/threadflo/sales-finance';
 import {checkoutStockDisplayKey} from '@/lib/threadflo/sales-checkout-stock-recovery';
 import { gstStates } from "@/lib/tax/states";
 import { saleTax } from "@/lib/tax/sales";
 import { HomeHeader } from "../foundation";
-import {InvoiceReview} from './InvoiceReview';
 import {accountingToday} from "@/lib/threadflo/accounting-date";
 import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import {PiecePicker} from '../retail/PiecePicker';
 import {type RetailCustomer} from '../retail/CustomerSignIn';
-import {SalesCustomer} from './SalesCustomer';
 import {CustomerAccountPeek} from './CustomerAccountPeek';
 import {salesAccountReturn} from '@/lib/threadflo/sales-account-navigation';
 import {ContactPermission} from '../retail/ContactPermission';
@@ -51,26 +48,52 @@ import {
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
 import { Button, Sheet, Photo, Empty, TaskHeader, money } from "../ui";
+import { SalesPieceScanner } from "./SalesPieceScanner";
 import { SalesCatalogue } from "./SalesCatalogue";
 import {SalesNavigator} from './SalesNavigator';
 import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
 import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
-import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
+import { LinkedSalesInvoiceDocument } from "./LinkedSalesInvoiceDocument";
+import { useStoreCreditSource } from "./StoreCreditSource";
+import { verifiedStoreCreditSettlement } from "@/lib/threadflo/sales-store-credit";
+import { replacementExchangeFor } from "@/lib/threadflo/sales-exchange-display";
+import { CheckoutInvoiceDocument, isStandardIssuedInvoice } from "./CheckoutInvoiceDocument";
+import { OrderInvoiceDocument } from "./OrderInvoiceDocument";
+import { orderInvoiceDocumentValues } from "@/lib/threadflo/sales-issued-display";
+import { isMixedPieceInvoice } from "@/lib/threadflo/sales-issued-display";
 import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
 import { InvoicePreview, InvoicePreviewFooter, retailInvoicePreview } from "./InvoicePreview";
 import { issuedOrderId, useIssuedOrderInvoice, IssuedOrderInvoiceFooter } from "./IssuedOrderInvoice";
-import { RecordInvoicePayment } from "./RecordInvoicePayment";
-import { PaymentReceipt } from "./PaymentReceipt";
 import { InvoiceShare } from "./InvoiceShare";
-import { ServiceInvoiceRecord } from "./ServiceInvoiceRecord";
-import { CustomerProfile } from "./CustomerProfile";
+import { IssuedServiceDocument, ServiceInvoiceRecord, serviceIssueDocument } from "./ServiceInvoiceRecord";
 import { VisitContextEditor } from "./VisitContextEditor";
 import { SalesCollection } from "./SalesCollection";
 import { useSalesVisit } from "./useSalesVisit";
 import "./sales.css";
 import "../workflows.css";
 
+// Screens after the catalogue load when they are first needed, so the first
+// Sales open does not download them (docs/performance/v4-20261213/slow-4g-plan.md).
+const SalesCheckout = dynamic(() => import("./SalesCheckout").then((m) => m.SalesCheckout));
+const InvoiceReview = dynamic(() => import("./InvoiceReview").then((m) => m.InvoiceReview));
+const InvoiceRegisterRecord = dynamic(() => import("./InvoiceRegisterRecord").then((m) => m.InvoiceRegisterRecord));
+const IssuedInvoiceRecord = dynamic(() => import("./IssuedInvoiceRecord").then((m) => m.IssuedInvoiceRecord));
+const InvoiceCollectionFooter = dynamic(() => import("./IssuedInvoiceRecord").then((m) => m.InvoiceCollectionFooter));
+const RecordInvoicePayment = dynamic(() => import("./RecordInvoicePayment").then((m) => m.RecordInvoicePayment));
+const PaymentReceipt = dynamic(() => import("./PaymentReceipt").then((m) => m.PaymentReceipt));
+const SalesCustomer = dynamic(() => import("./SalesCustomer").then((m) => m.SalesCustomer));
+const CustomerProfile = dynamic(() => import("./CustomerProfile").then((m) => m.CustomerProfile));
+/** Choosing a customer is often the first tap: fetch its code as soon as the catalogue is idle. */
+const preloadCustomer = () => {
+  void import("./SalesCustomer");
+  void import("./CustomerProfile");
+};
+/** Fetch the checkout code once the cart has an item, so opening it does not wait. */
+const preloadCheckout = () => {
+  void import("./SalesCheckout");
+  void import("./InvoiceReview");
+};
 // Both depend on the operational store; Record Sale itself does not.
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
@@ -212,6 +235,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   }
   function closeSaleGuard(){if(!guardBusy){setSaleGuard(null);setGuardError('');if(resumeTarget||startNew)router.replace(`/sales?visit=${visit.id}`);}}
   const [cartOpen,setCartOpen]=useState(false),[checkoutOpen,setCheckoutOpen]=useState(false),[addedMessage,setAddedMessage]=useState('');
+  const hasCartLines=visit.document.lines.length>0;
+  useEffect(()=>{if(hasCartLines)preloadCheckout();},[hasCartLines]);
+  useEffect(()=>{
+    const idle=typeof window.requestIdleCallback==='function';
+    const id=idle?window.requestIdleCallback(preloadCustomer,{timeout:4000}):window.setTimeout(preloadCustomer,1500);
+    return()=>{if(idle)window.cancelIdleCallback(id);else window.clearTimeout(id);};
+  },[]);
   const [quantityUpdated,setQuantityUpdated]=useState(false);
   const restoredCheckout=useRef(false);
   useEffect(()=>{if(!state.ready||visit.status!=='active'||restoredCheckout.current)return;restoredCheckout.current=true;if(params.get('checkout')==='1')setCheckoutOpen(true);else if(visit.view==='bill')setCartOpen(true);if(visit.view==='bill')update(v=>{v.view='items';});},[state.ready,visit.status,visit.view,params,update]);
@@ -251,6 +281,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const issuedService = issued && Boolean(record) && visit.document.lines.length === 1 && Boolean(visit.document.lines[0].serviceOnly);
   const [invoicePanel, setInvoicePanel] = useState<{id: string; view: "invoice" | "history" | "details" | "preview"}>({id: "", view: "invoice"}),
     [sharedInvoiceId, setSharedInvoiceId] = useState<string | null>(null);
+  const storeCredit = useStoreCreditSource(issued ? record : null, issued && !visit.exchange &&
+    !visit.document.h.apply_return_credit && Boolean(visit.credits?.some(c => c.amount > 0)));
   const issuedOrderSource = useIssuedOrderInvoice(issued ? record : null);
   const invoiceHistory = invoicePanel.id === visit.id && invoicePanel.view === "history",
     invoiceDetails = invoicePanel.id === visit.id && invoicePanel.view === "details",
@@ -269,14 +301,16 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     : null;
   // Variants share an Item Master; load them only when a sheet needs them.
   const lookupVariants = catalogueData.lookup;
+  // A design and its colourways are one family; colourways are sold as themselves.
+  const familyId = sheet === "product" ? (product?.line.colourways ? product.product.id : product?.line.designId) : undefined;
   const variantMaster = String(
-    (sheet === "product" ? product?.line.itemMasterId : editLine?.itemMasterId) || "",
+    (sheet === "product" ? product?.line.itemMasterId : editLine?.itemMasterId) || (familyId ? `family:${familyId}` : ""),
   );
   useEffect(() => {
     if (!variantMaster) return;
     let live = true;
     setVariantLoading(true);setVariantError('');
-    void lookupVariants({ master: variantMaster })
+    void lookupVariants(variantMaster.startsWith("family:") ? { family: variantMaster.slice(7) } : { master: variantMaster })
       .then((items) => { if (live) setVariants({ master: variantMaster, items }); })
       .catch(() => {if(live)setVariantError('Could not check other variants. The current selection is retained.');})
       .finally(()=>{if(live)setVariantLoading(false);});
@@ -588,6 +622,30 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     update(v=>{const index=v.document.lines.findIndex(l=>l.id===original.id);if(index<0)return;v.document.lines[index]=resolved;if(resolved.pieceSerialized&&number(original.qty)>1){const rest:VoucherLine={...original,id:crypto.randomUUID(),qty:number(original.qty)-1};delete rest.stockId;delete rest.stockBarcode;delete rest.stockRevision;delete rest.pieceColour;delete rest.pieceSerialized;v.document.lines.splice(index+1,0,rest);}});
     setPieceLineId(null);setScannedPiece(undefined);
   }
+  async function addScannedStock(productId:string,piece:RetailPiece,colour:string,signal:AbortSignal) {
+    if(readOnly || !state.ready || state.uncertain)throw Error("Check the active draft before adding stock.");
+    const [found]=await catalogueData.lookup({ids:[productId]});
+    signal.throwIfAborted();
+    if(!found)throw Error("This item is unavailable in the current catalogue.");
+    const item=channelItem(found,visit.document.h.sale_type);
+    if(item.line.priceKnown===false && !canOverride || visit.document.h.sale_type==="Wholesale" && item.line.wholesaleRate==null && !canOverride)
+      throw Error("A manager must review the selling price.");
+    await state.saveScannerChange(draft=>{
+      const targetId=pieceScanIntent.current;
+      const pending=targetId ? draft.document.lines.find(l=>l.id===targetId) :
+        draft.document.lines.find(l=>l.pid===productId && !l.stockId && !l.sourceSalesOrderId && !l.reference && !l.service);
+      if(targetId && (!pending || pending.pid!==productId))throw Error("The selected cart line changed.");
+      const original=pending || catalogueLine(item);
+      const resolved=stagePiece(original,piece,draft.document.lines.filter(l=>l.id!==original.id),colour);
+      if(pending) {
+        const index=draft.document.lines.indexOf(pending);
+        draft.document.lines.splice(index,1,resolved);
+        if(piece.serialized && number(original.qty)>1)draft.document.lines.splice(index+1,0,{...original,id:crypto.randomUUID(),qty:number(original.qty)-1,stockId:undefined,stockRevision:undefined,stockBarcode:undefined,pieceSerialized:undefined,pieceColour:undefined});
+      } else addSaleLine(draft,resolved);
+      retailVisitEvent(draft,"cart_added",productId);
+    });
+    pieceScanIntent.current=null;
+  }
   async function action(kind: string, payload: Record<string, unknown> = {}) {
     if (await state.command(kind, payload)) {
       if(kind==='confirm'||kind==='exchange'){setCheckoutOpen(false);setCartOpen(false);router.replace(`/sales?visit=${visit.id}&issued=1`);}
@@ -687,7 +745,14 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const accountReturn=salesAccountReturn(params.get('accountReturn'),String(record?.customer_id||visit.document.h.party||''),String(visit.document.h.company_entity_id),visit.id);
   // More record navigation (PR #33) opens invoices with ?return=; only More or invoice-index targets are honoured.
   const sourceReturn=params.get('return')||'', recordReturn=/^\/sales\/history(?:\?[^#]*)?$/.test(sourceReturn)?sourceReturn:safeMoreReturn(sourceReturn,'');
-  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} source={record} onBack={()=>setReceiptId(null)} onInvoice={()=>{setReceiptId(null);setInvoicePanel({id:visit.id,view:'invoice'});}}/>;
+  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} source={record} onBack={()=>{
+    if(accountReturn && params.get("receipt") === receiptId) router.push(accountReturn);
+    else setReceiptId(null);
+  }} onInvoice={()=>{
+    setReceiptId(null);
+    if(params.get("view") === "record") router.push("/sales/record-sale?visit=" + visit.id);
+    else setInvoicePanel({id:visit.id,view:"invoice"});
+  }}/>;
   if(issued&&record&&sheet==='collect-payment')return <RecordInvoicePayment
     key={`${scope}:${visit.id}`} record={record} scope={scope}
     location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}
@@ -699,9 +764,68 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     onInvoice={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'invoice'});}}
     onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
     onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
-  const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><img src="/approved/icons/sales-customer.svg" width="17" height="17" alt=""/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><img src="/approved/icons/sales-customer-chevron.svg" width="16" height="16" alt=""/></button>{!issued&&draftCount!==null&&draftCount>0?<Button variant="contextual" className="sales-v2-drafts-button" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales/drafts?fromVisit=${visit.id}`);}}>Drafts{draftCount!==null?` (${draftCount})`:''}</Button>:null}</div>;
+  if (issued && record && issuedOrderSource.data && params.get("fromOrder") === issuedOrderSource.orderId &&
+      !sheet && !state.uncertain && !state.error && !params.get("context")) {
+    const values = orderInvoiceDocumentValues(record, issuedOrderSource.data);
+    if (values) return <OrderInvoiceDocument key={record.id} record={record} values={values}
+      onBack={() => router.push(`/sales/orders/fulfilment?id=${issuedOrderSource.orderId}&entity=${issuedOrderSource.entity}&view=progress`)} />;
+  }
+  if (issued && record && !accountReturn && !sheet && !params.get("view") && !invoiceDetails && !invoiceHistory && !invoicePreview &&
+      !state.error && !state.uncertain && !record.returned && !record.adjusted && !record.amountCorrections?.length && !issuedOrderId(record)) {
+    const exchange = params.get("context") === "exchange" ? replacementExchangeFor(record) : undefined;
+    const credit = newlyIssued && !params.get("context") ? verifiedStoreCreditSettlement(record, storeCredit.history) : null;
+    const exchangeBalances = exchange?.returnDocument && recordedDue === 0 &&
+      Math.round(exchange.returnDocument.amount * 100) + exchange.payments.reduce((sum, payment) => sum + Math.round(payment.amount * 100), 0) === Math.round(record.total * 100);
+    if ((exchangeBalances && record.exchangeLinksNext == null && record.exchangeLinks?.length === 1) || credit) {
+      return <LinkedSalesInvoiceDocument record={record} exchange={exchange} credit={credit} source={storeCredit}
+        issuer={workspace.data?.entities.find(entity => entity.id === visit.document.h.company_entity_id)?.name || "Issuer not recorded"}
+        onPreview={() => setInvoicePanel({id:visit.id,view:"preview"})}
+        onBack={() => router.push(exchange ? "/sales?visit=" + exchange.originalVisitId + "&context=exchange" : recordReturn || "/sales/history")}/>;
+    }
+  }
+  if (newlyIssued && issuedService && record && !accountReturn && !sheet && !params.get("context") && !params.get("view") &&
+      !invoiceDetails && !invoiceHistory && !invoicePreview && !state.error && !state.uncertain) {
+    const values = serviceIssueDocument(record);
+    if (values) return <IssuedServiceDocument record={record} values={values}
+      issuer={workspace.data?.entities.find(entity => entity.id === visit.document.h.company_entity_id)?.name || "Issuer not recorded"}
+      onPreview={() => setInvoicePanel({id:visit.id,view:"preview"})}
+      onDone={() => router.replace("/sales?visit=" + visit.id + "&view=service-record")} />;
+  }
+  if (newlyIssued && record && !accountReturn && !sheet && !params.get("context") && !params.get("view") &&
+      !invoiceDetails && !invoiceHistory && !invoicePreview && !state.error && !state.uncertain &&
+      !stockRecoveryDisplay && !issuedOrderId(record) && isStandardIssuedInvoice(record)) {
+    return <CheckoutInvoiceDocument key={record.id} record={record}
+      issuer={workspace.data?.entities.find(entity => entity.id === visit.document.h.company_entity_id)?.name || ""}
+      location={workspace.data?.locations.find(place => place.id === loc)?.name || ""}
+      onPreview={() => setInvoicePanel({id:visit.id,view:"preview"})}
+      onBack={() => router.push(recordReturn || "/sales/history")} />;
+  }
+  if (issued && record && params.get("context") === "correction" && !accountReturn &&
+      !params.get("view") && !sheet && !invoiceHistory && !invoiceDetails && !invoicePreview &&
+      !state.error && !state.uncertain && !stockRecoveryDisplay && !issuedOrderId(record) &&
+      !record.amountCorrections?.length && visit.document.h.sale_type === "Retail" &&
+      recordedDue === 0 && isStandardIssuedInvoice(record)) {
+    return <InvoiceRegisterRecord record={record} correctionEntry
+      onBack={() => router.push(recordReturn || "/sales/history")} onCollect={showPayment}
+      onReceipt={setReceiptId} onInvoice={() => setInvoicePanel({id:visit.id,view:"details"})}/>;
+  }
+  const mixedAccountRecord = accountReturn && issued && record && isMixedPieceInvoice(record) &&
+    !params.get("context") && !params.get("view") && !params.get("receipt") && !sheet && !invoiceDetails && !invoiceHistory &&
+    !state.uncertain && !state.error;
+  if (mixedAccountRecord && record && accountReturn) {
+    return <InvoiceRegisterRecord record={record} accountReturn={accountReturn} originalDocument={invoicePreview}
+      onBack={() => invoicePreview ? setInvoicePanel({id:visit.id,view:"invoice"}) : router.push(accountReturn)}
+      onReceipt={setReceiptId} onCollect={showPayment} onInvoice={() => setInvoicePanel({id:visit.id,view:"preview"})}
+      onActions={() => router.push("/sales?" + new URLSearchParams({visit:visit.id,accountReturn,view:"actions"}))}/>;
+  }
+  if (issued && record && params.get("view") === "record" && !sheet && !invoiceHistory && !state.uncertain && !state.error) {
+    const register = "/sales/history?issued=1&from=more";
+    return <InvoiceRegisterRecord record={record} onBack={() => router.push(register)} onReceipt={setReceiptId}
+      onCollect={showPayment} onInvoice={() => router.push("/sales/record-sale?visit=" + visit.id + "&return=" + encodeURIComponent(register))}/>;
+  }
+  const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><img src="/approved/icons/sales-customer.svg" width="17" height="17" alt=""/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><img src="/approved/icons/sales-customer-chevron.svg" width="16" height="16" alt=""/></button>{!issued&&draftCount!==null&&draftCount>0?<Button variant="contextual" className="sales-v2-drafts-button" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales/drafts?fromVisit=${visit.id}`);}}>Draft Sales ({draftCount})</Button>:null}</div>;
   return (
-    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}${invoicePreview ? " sales-v2-invoice-preview-view" : ""}${retailPreview ? " sales-v2-retail-preview-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
+    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}${invoicePreview ? " sales-v2-invoice-preview-view" : ""}${retailPreview ? " sales-v2-retail-preview-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined}>
       {issued ? <TaskHeader title={invoicePreview && !retailPreview ? "Invoice preview" : invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back={accountReturn || recordReturn || "/sales/history"} onBack={invoiceHistory || invoiceDetails || invoicePreview ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails || invoicePreview ? "Back to invoice" : "Back"} backIcon={invoicePreview && !retailPreview || invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<SalesNewAction busy={state.busy||guardBusy} onClick={()=>void leaveForSale()}/>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
@@ -758,7 +882,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               }}
               customerControl={<>{customerControl}{!issued&&state.ready&&visit.document.h.party?<CustomerAccountPeek key={`${scope}:${visit.document.h.party}`} entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} disabled={state.busy||state.uncertain||guardBusy} onOpen={()=>void (async()=>{if(await state.resumeLater())router.push(`/more/customers/${visit.document.h.party}/account?${new URLSearchParams({entity:String(visit.document.h.company_entity_id),sale:visit.id,entry:visit.document.lines.length?'sale':'empty-sale'})}`);})()}/>:null}</>}
               filters={() => setSheet("filters")}
-              scan={()=>setScan(true)}
+              scan={()=>{pieceScanIntent.current=null;setScan(true);}}
               request={() => {
                 setRequest(
                   [
@@ -779,6 +903,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         )}
         <div className="sv-bill-scroll">
           {invoicePreview && record ? <InvoicePreview record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}/> : invoiceDetails && record ? <InvoiceDetails record={record} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} onPreview={()=>setInvoicePanel({id:visit.id,view:'preview'})}/> : issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
+            storeCredit={storeCredit}
             orderSource={issuedOrderSource}
             postIssue={newlyIssued}
             stockRecoveryContext={Boolean(stockRecoveryDisplay)&&stockRecoveryDisplay===checkoutStockDisplayKey(record.document)}
@@ -797,9 +922,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={params.get('context')==='return'?`/sales/sales-returns?visit=${visit.id}`:`/sales?visit=${visit.id}&context=return`}>Return goods ›</Link>
               <Link className="wf-text-action" href={params.get('context')==='exchange'?`/sales/sales-returns?visit=${visit.id}&mode=exchange`:`/sales?visit=${visit.id}&context=exchange`}>Exchange item ›</Link></>}
               <Link className="wf-text-action" href={params.get('context')==='correction'?`/sales/corrections?visit=${visit.id}`:`/sales?visit=${visit.id}&context=correction`}>Correct amount ›</Link>
+              {record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
               <details className="wf-invoice-other"><summary>Other: Record payment · Collection · Details ›</summary>
               <Button onClick={()=>setInvoicePanel({id:visit.id,view:"details"})}>Details</Button>
-              {record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
               {recordedDue > 0 && (
                 <Button
                   disabled={
@@ -1787,52 +1912,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       )}
       {sheet==='product'&&product?<SalesProductDetails key={product.product.id} item={product} variants={variantItems} location={loc} locationName={workspace.data?.locations.find(l=>l.id===loc)?.name||''} visit={visit} busy={state.busy} canReviewPrice={canOverride} loading={variantLoading} error={variantError} retry={()=>setVariantAttempt(n=>n+1)} photo={productProfiles[0]?.photoUrl} close={close} use={candidate=>{const choice=catalogueLine(candidate),selected=visit.document.lines.some(l=>!l.service&&!l.reference&&sameSaleVariant(l,choice));return selected||Boolean(add(candidate));}}/>:null}
       {pieceLineId&&visit.document.lines.find(l=>l.id===pieceLineId)?<PiecePicker key={pieceLineId} line={visit.document.lines.find(l=>l.id===pieceLineId)!} entity={String(visit.document.h.company_entity_id)} location={loc} existing={visit.document.lines} initialPiece={scannedPiece} onSelect={resolvePiece} onScan={()=>{pieceScanIntent.current=pieceLineId;setPieceLineId(null);setScannedPiece(undefined);setScan(true);}} onClose={()=>{setPieceLineId(null);setScannedPiece(undefined);}}/>:null}
-      {scan ? (
-        <ProductCodeScannerDialog
-          open
-          keepScanning
-          onClose={() => {pieceScanIntent.current=null;setScan(false);}}
-          title="Scan item or enter code"
-          onScanValue={async (value) => {
-            const original=visit.document.lines.find(l=>l.id===pieceScanIntent.current);
-            if(original?.sourceSalesOrderId){
-              const source=await loadSalePieces(original,String(visit.document.h.company_entity_id),loc,{barcode:value});
-              if(source.pieces.length!==1)throw Error('This barcode is not a verified eligible piece for the original Sales Order line.');
-              const resolved=stagePiece(original,source.pieces[0],visit.document.lines.filter(l=>l.id!==original.id));
-              resolvePiece(resolved,original.id);pieceScanIntent.current=null;setScan(false);return true;
-            }
-            const q=new URLSearchParams({entity:String(visit.document.h.company_entity_id),location:loc,barcode:value});
-            const result=await fetch(`/api/sales/pieces?${q}`,{cache:'no-store'}),body=await result.json();
-            if(!result.ok)throw Error(body.error||'Could not verify scanned piece.');
-            if(body.pieces?.length===1&&body.pieces[0].serialized){
-              const piece=body.pieces[0] as RetailPiece&{productId:string};
-              if(visit.document.lines.some(l=>l.stockBarcode===piece.barcode))throw Error('This piece is already in the cart.');
-              const [item]=await catalogueData.lookup({ids:[piece.productId]});if(!item)return false;
-              const intent=visit.document.lines.find(l=>l.pid===piece.productId&&!l.stockId),line=intent||catalogueLine(item);
-              if(piece.colour){const resolved=stagePiece(line,piece,visit.document.lines.filter(l=>l.id!==line.id));if(intent)resolvePiece(resolved,intent.id);else update(v=>{addSaleLine(v,resolved);retailVisitEvent(v,'cart_added',piece.productId);});}
-              else{if(!intent)update(v=>{v.document.lines.push(line);retailVisitEvent(v,'cart_added',piece.productId);});setScannedPiece(piece);setPieceLineId(line.id);setScan(false);}
-              return true;
-            }
-            const matches=await catalogueData.lookup({code:value});
-            if(matches.length>1)throw Error('This label is ambiguous. Choose the exact design and piece.');
-            if(!matches.length)return false;
-            const added=add(matches[0]);if(added)setScan(false);return Boolean(added);
-          }}
-          onResolved={(result) => {
-            void catalogueData.lookup({ ids: [result.id] })
-              .then(([match]) => {
-                if (match) add(match);
-                else {
-                  update((v) => {
-                    v.filters.query = result.title || result.id;
-                  });
-                  setMessage("Choose the matching variant before adding.");
-                }
-              })
-              .catch(() => setMessage("Could not look up that item. Try again."));
-          }}
-        />
-      ) : null}
+      {scan ? <SalesPieceScanner key={visit.id+":"+loc} entity={String(visit.document.h.company_entity_id)} location={loc}
+        lines={visit.document.lines} target={visit.document.lines.find(l=>l.id===pieceScanIntent.current)}
+        savedLines={state.record?.document.document.lines || []} checkSaved={state.checkScannerSave} add={addScannedStock} close={()=>{const target=pieceScanIntent.current;pieceScanIntent.current=null;setScan(false);if(target)setPieceLineId(target);}}/> : null}
     </section>
   );
 }

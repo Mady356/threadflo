@@ -24,7 +24,12 @@ async function handleGET(request:Request){
   let page:ReturnType<typeof listPage>;try{page=listPage(pagingParams);}catch{throw new AuthError('Invalid page',400);}
   let query=createSupabaseAdminClient().from('external_parties').select('id,name,gstin,phone,location').eq('business_group_id',actor.businessGroupId).order('name').order('id');
   query=kind==='supplier'?query.in('party_type',['supplier','manufacturer']):query.contains('metadata',{invoice_master_kind:kind});
-  if(page.search){const search=page.search.replace(/\s+/g,'%');query=query.or(`name.ilike.%${search}%,gstin.ilike.%${search}%`);}
+  if(page.search){
+   const search=page.search.replace(/\s+/g,'%');
+   const terms=[`name.ilike.%${search}%`,`gstin.ilike.%${search}%`];
+   if(kind==='supplier')terms.push(`supplier_code.ilike.%${search}%`);
+   query=query.or(terms.join(','));
+  }
   const {data,error}=await query.range(page.offset,page.offset+page.size);if(error)throw new AuthError('Could not load master records',503);return NextResponse.json({records:(data||[]).slice(0,page.size),hasMore:(data||[]).length>page.size},{headers:{'Cache-Control':'no-store'}});
  }catch(e){return e instanceof AuthError?authErrorResponse(e):NextResponse.json({error:'Lookup unavailable'},{status:503});}
 }
@@ -38,7 +43,8 @@ export async function POST(request:Request){
   const db=createSupabaseAdminClient();const row={id:body.id,business_group_id:actor.businessGroupId,name:body.name.trim(),party_type:body.kind==='supplier'?'supplier':'other',...details,metadata:{invoice_master_kind:body.kind},notes:'Created explicitly from purchase invoice review'};
   if(body.kind==='supplier'){
    if(!UUID.test(body.id))throw new AuthError('Enter a valid supplier request identity.',400);
-   const {data,error}=await db.rpc('purchase_create_supplier',{p_business:actor.businessId,p_group:actor.businessGroupId,p_actor:actor.userId,p_id:body.id,p_name:row.name,p_phone:details.phone,p_address:details.location,p_gstin:details.gstin});
+   if(body.unregistered !== undefined && (typeof body.unregistered !== 'boolean' || (body.unregistered && details.gstin)))throw new AuthError('Verify the supplier registration and GSTIN.',400);
+   const {data,error}=await db.rpc('purchase_create_supplier',{p_business:actor.businessId,p_group:actor.businessGroupId,p_actor:actor.userId,p_id:body.id,p_name:row.name,p_phone:details.phone,p_address:details.location,p_gstin:details.gstin,p_unregistered:body.unregistered === true});
    if(error){
     if(error.message?.includes('supplier_duplicate'))throw new AuthError('A supplier with this name or GSTIN already exists. Search and select the saved supplier before continuing.',409,'supplier_duplicate');
     if(error.message?.includes('supplier_request_conflict'))throw new AuthError('This master identity belongs to a different saved request. Reload the saved supplier.',409);

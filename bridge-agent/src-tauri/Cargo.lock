@@ -4629,10 +4629,11 @@ dependencies = [
 
 [[package]]
 name = "threadflo-bridge"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "aes-gcm",
  "anyhow",
+ "base64 0.22.1",
  "hostname",
  "keyring",
  "os_info",

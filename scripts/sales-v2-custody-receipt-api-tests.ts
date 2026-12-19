@@ -176,7 +176,7 @@ async function main() {
       [job, id(4), id(3)],
     );
     await db.query(
-      "insert into job_issue_slips(id,job_id,slip_number) values($1,$2,$3)",
+      "insert into job_issue_slips(id,job_id,slip_number,instructions) values($1,$2,$3,'Fictional tailoring instructions')",
       [slip, job, collisionRef],
     );
     assert.equal(

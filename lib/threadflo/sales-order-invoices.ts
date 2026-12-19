@@ -129,6 +129,19 @@ export function readOrderInvoicePage(
   }
 }
 
+export async function loadOrderInvoicePage(
+  entity: string,
+  order: string,
+  offset: number,
+  signal: AbortSignal,
+) {
+  const query = new URLSearchParams({entity, order, view: "progress", offset: String(offset)});
+  const response = await fetch(`/api/sales/fulfilment?${query}`, {signal, cache: "no-store"});
+  const body = await response.json();
+  if (!response.ok) throw Error(body.error || "Could not load original linked invoices.");
+  return readOrderInvoicePage(body, order, entity, offset);
+}
+
 /** Offset pages must describe the same immutable-source snapshot. Concurrent
  * receipts, returns or allocations require a fresh read, never mixed history. */
 export function appendOrderInvoicePage(

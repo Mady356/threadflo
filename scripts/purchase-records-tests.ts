@@ -6,7 +6,7 @@ const actor = { businessId:'business', businessGroupId:'group', userId:'actor', 
 type Row = Record<string, unknown>;
 const tables: Record<string, Row[]> = {
   purchase_entries: [
-    {id:'actual',business_group_id:'group',company_entity_id:'branch',invoice_number:'INVOICE-REAL',total:'525.00',purchase_line_items:[{quantity:'3',unit:'pcs'},{quantity:'2',unit:'pcs'}]},
+    {id:'actual',business_group_id:'group',company_entity_id:'branch',invoice_number:'INVOICE-REAL',invoice_date:'2026-05-27',total:'525.00',purchase_line_items:[{quantity:'3',unit:'pcs'},{quantity:'2',unit:'pcs'}]},
     {id:'mixed',business_group_id:'group',company_entity_id:'branch',invoice_number:'MANUAL-REAL',total:0,purchase_line_items:[{quantity:'1.25',unit:'m'},{quantity:'2',unit:'pcs'},{quantity:1,unit:null}]},
     {id:'missing',business_group_id:'group',company_entity_id:'branch',invoice_number:null,total:null,purchase_line_items:[{quantity:null,unit:'pcs'}]},
     {id:'foreign',business_group_id:'other-group',company_entity_id:'branch',invoice_number:'PRIVATE',total:999,purchase_line_items:[{quantity:50,unit:'pcs'}]},
@@ -41,9 +41,9 @@ async function main() {
     before=structuredClone(input),
     enriched=await enrichPurchaseRecords(client(),actor,'branch',input);
   assert.deepEqual(input,before,'Recorded-page enrichment does not mutate the retained source documents');
-  assert.deepEqual(enriched[0].summary,{reference:'PUR-ACTUAL',invoice:'INVOICE-REAL',quantities:[{unit:'pcs',quantity:5}],total:525},'Original invoice quantity/full liability are read from canonical records, independent of received pieces or OCR source total');
-  assert.deepEqual(enriched[1].summary,{reference:null,invoice:'MANUAL-REAL',quantities:[{unit:'m',quantity:1.25},{unit:'pcs',quantity:2},{unit:null,quantity:1}],total:0},'Mixed and unknown units remain distinct; manual purchase without a source total keeps the actual zero total and no invented reference');
-  assert.deepEqual(enriched[2].summary,{reference:null,invoice:null,quantities:[],total:null},'Absent values remain unavailable rather than fabricated zero/pieces');
+  assert.deepEqual(enriched[0].summary,{reference:'PUR-ACTUAL',invoice:'INVOICE-REAL',invoiceDate:'2026-05-27',quantities:[{unit:'pcs',quantity:5}],total:525},'Original invoice quantity/full liability are read from canonical records, independent of received pieces or OCR source total');
+  assert.deepEqual(enriched[1].summary,{reference:null,invoice:'MANUAL-REAL',invoiceDate:null,quantities:[{unit:'m',quantity:1.25},{unit:'pcs',quantity:2},{unit:null,quantity:1}],total:0},'Mixed and unknown units remain distinct; manual purchase without a source total keeps the actual zero total and no invented reference');
+  assert.deepEqual(enriched[2].summary,{reference:null,invoice:null,invoiceDate:null,quantities:[],total:null},'Absent values remain unavailable rather than fabricated zero/pieces');
   assert.equal(enriched[3].summary,undefined,'Foreign business-group purchase is not adopted');
   assert.equal(enriched[4].summary,undefined,'Other-branch purchase is not adopted');
   assert(calls[0].filters.some(([key,value])=>key==='business_group_id'&&value===actor.businessGroupId));

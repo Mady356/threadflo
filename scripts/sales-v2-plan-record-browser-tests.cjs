@@ -5,7 +5,7 @@ const { chromium, expect } = require("@playwright/test"),
   fs = require("node:fs");
 const f = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/plan-record";
+  out = process.env.DESIGN_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/plan-record";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
 const plan = {
@@ -263,7 +263,7 @@ const plan = {
     await record
       .getByRole("button", { name: "Edit order", exact: true })
       .click();
-    await expect(record.locator('[data-figma-node="2774:6116"]')).toBeVisible();
+    await expect(record.locator('[data-figma-node="2941:25185"]')).toBeVisible();
     await expect(
       record.getByLabel("Customer contact", { exact: true }),
     ).toBeVisible();
@@ -302,6 +302,9 @@ const plan = {
           record.getByRole("button", { name: "Edit order", exact: true }),
         ).toBeEnabled();
       } else {
+        await expect(record.locator('[data-figma-node="2941:26054"]')).toBeVisible();
+        await expect(record.getByRole("heading", {name:"Issued work", exact:true})).toBeVisible();
+        await record.getByText("Change requests",{exact:true}).click();
         await expect(
           record.getByRole("button", {
             name: "Request change",
@@ -314,7 +317,7 @@ const plan = {
           .getByRole("button", { name: "Request change", exact: true })
           .click();
         await expect(
-          record.locator('[data-figma-node="2774:6150"]'),
+          record.locator('[data-figma-node="2941:25240"]'),
         ).toBeVisible();
         await expect(
           record.getByRole("button", {
@@ -413,27 +416,28 @@ const plan = {
     );
     await shot("O41-incomplete-draft-restored");
     await issue
-      .getByLabel("Issue due date", { exact: true })
+      .getByLabel("Due date", { exact: true })
       .fill("2026-11-30");
     await expect(
-      issue.getByLabel("Issue due date", { exact: true }),
+      issue.getByLabel("Due date", { exact: true }),
     ).toHaveValue("2026-11-30");
     await shot("O41-due-date");
     await issue.getByLabel("Find Production Order", { exact: true }).click();
     await expect(
       page.getByRole("dialog", {
-        name: "Select Production Order",
+        name: "Select Production Orders",
         exact: true,
       }),
     ).toBeVisible();
     await page
-      .getByRole("dialog", { name: "Select Production Order", exact: true })
+      .getByRole("dialog", { name: "Select Production Orders", exact: true })
       .getByRole("button", { name: /Aditi.*PRD-310/ })
       .click();
+    await page.getByRole("button", { name: "Add selected orders", exact: true }).click();
     await expect(issue).toContainText("Aditi · custom lehenga");
     await expect(
       page.getByRole("dialog", {
-        name: "Select Production Order",
+        name: "Select Production Orders",
         exact: true,
       }),
     ).toHaveCount(0);
@@ -471,7 +475,7 @@ const plan = {
         .click();
       await issue.getByLabel("Find Production Order", { exact: true }).click();
       const dialog = page.getByRole("dialog", {
-        name: "Select Production Order",
+        name: "Select Production Orders",
         exact: true,
       });
       if (mode === "loading") {
@@ -486,11 +490,11 @@ const plan = {
           dialog.getByRole("button", { name: /Aditi.*PRD-310/ }),
         ).toBeVisible();
       } else if (mode === "error") {
-        await expect(issue.locator('[role="alert"]')).toContainText(
+        await expect(dialog.getByRole("alert")).toContainText(
           "Fictional PRD read interrupted",
         );
         await dialog
-          .getByRole("button", { name: "Close", exact: true })
+          .getByRole("button", { name: "Cancel", exact: true })
           .click();
         await expect(issue.getByRole("alert")).toBeVisible();
         await shot("O41-plans-error");
@@ -510,7 +514,7 @@ const plan = {
         );
         await shot("O41-plans-empty");
       }
-      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     }
     assert.deepEqual(errors, []);
     const unexpected = consoleErrors.filter(

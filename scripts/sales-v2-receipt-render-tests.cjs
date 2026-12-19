@@ -2,7 +2,7 @@
  * this is independent of the source/unit tests and never contacts an API. */
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
-const path = "/private/tmp/threadflo-sales-v2-qa/collection-unit";
+const path = process.env.THREADFLO_RECEIPT_OUTPUT || "/private/tmp/threadflo-sales-v2-qa/collection-unit";
 let pages = 0;
 for (const name of [
   "hindi-receipt",

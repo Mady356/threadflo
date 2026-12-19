@@ -1,0 +1,1312 @@
+{
+  "notice": "Public-photo engineering example. Merchant/product/variant identities are synthetic; observations are live Jev outputs. No merchant row was created. No suggestion is human-confirmed.",
+  "profile": {
+    "schema_version": "1.0.0",
+    "vocabulary_version": "1.0.0",
+    "profile_id": "public-fixture-P007",
+    "revision": 3,
+    "subject": {
+      "organisation_id": "synthetic-demo-only",
+      "item_id": "synthetic-item-P007",
+      "scope": "variant",
+      "variant_id": "synthetic-variant-P007",
+      "lot_id": null,
+      "piece_id": null
+    },
+    "catalogue_kind": "cap",
+    "components": [
+      {
+        "component_id": "cap",
+        "role": "primary",
+        "category": "cap",
+        "label": "Cap",
+        "region_slots": []
+      }
+    ],
+    "assets": [
+      {
+        "asset_id": "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+        "asset_version": "1",
+        "kind": "image",
+        "origin": "store_upload",
+        "roles": [
+          "front"
+        ],
+        "component_ids": [
+          "cap"
+        ]
+      },
+      {
+        "asset_id": "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+        "asset_version": "1",
+        "kind": "image",
+        "origin": "store_upload",
+        "roles": [
+          "detail"
+        ],
+        "component_ids": [
+          "cap"
+        ]
+      },
+      {
+        "asset_id": "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1",
+        "asset_version": "1",
+        "kind": "image",
+        "origin": "store_upload",
+        "roles": [
+          "detail"
+        ],
+        "component_ids": [
+          "cap"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "public-evidence-P007-single-0:image:0",
+        "kind": "image_region",
+        "asset_id": "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+        "page_number": null,
+        "bbox": null,
+        "description": "Original full-frame photographic evidence; hidden surfaces remain unknown."
+      },
+      {
+        "evidence_id": "public-evidence-P007-multi-0:image:0",
+        "kind": "image_region",
+        "asset_id": "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+        "page_number": null,
+        "bbox": null,
+        "description": "Original full-frame photographic evidence; hidden surfaces remain unknown."
+      },
+      {
+        "evidence_id": "public-evidence-P007-multi-0:image:1",
+        "kind": "image_region",
+        "asset_id": "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+        "page_number": null,
+        "bbox": null,
+        "description": "Original full-frame photographic evidence; hidden surfaces remain unknown."
+      },
+      {
+        "evidence_id": "public-evidence-P007-multi-0:image:2",
+        "kind": "image_region",
+        "asset_id": "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1",
+        "page_number": null,
+        "bbox": null,
+        "description": "Original full-frame photographic evidence; hidden surfaces remain unknown."
+      }
+    ],
+    "analysis_runs": [
+      {
+        "run_id": "public-evidence-P007-single-0",
+        "asset_ids": [
+          "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+        ],
+        "model_version": "jev-1.14.0",
+        "prompt_version": "cap-classification-1.0.0",
+        "pipeline_version": "product-classification-v1",
+        "status": "completed",
+        "created_at": "2026-12-12T07:08:29.638Z"
+      },
+      {
+        "run_id": "public-evidence-P007-multi-0",
+        "asset_ids": [
+          "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+          "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+          "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+        ],
+        "model_version": "jev-1.14.0",
+        "prompt_version": "cap-classification-1.0.0",
+        "pipeline_version": "product-classification-v1",
+        "status": "completed",
+        "created_at": "2026-12-12T07:08:30.954Z"
+      }
+    ],
+    "observations": [
+      {
+        "observation_id": "public-evidence-P007-single-0:o0",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.headwear_type",
+        "availability": "value",
+        "value": "baseball_cap",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 1,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o1",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.crown.structure",
+        "availability": "value",
+        "value": "structured",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 0.73,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o2",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.crown.profile",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "insufficient_evidence",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "insufficient_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o3",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.panel_count",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "insufficient_image_evidence",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "insufficient_image_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o4",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.visor.shape",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "insufficient_image_evidence",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "insufficient_image_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o5",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.back.construction",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "insufficient_evidence",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "insufficient_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o6",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.colour.primary",
+        "availability": "value",
+        "value": "navy",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "photograph",
+          "confidence": 0.57,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o7",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.decoration.presence",
+        "availability": "value",
+        "value": "present",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "photograph",
+          "confidence": 0.97,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o8",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.aesthetic.density",
+        "availability": "value",
+        "value": "sparse",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "inferred",
+          "ownership": "photograph",
+          "confidence": 0.87,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o9",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.closure",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "insufficient_evidence",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "insufficient_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o10",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.decoration.technique",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "insufficient_image_evidence",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "insufficient_image_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o11",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.finish",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "no_supported_value_in_tested_subset",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "no_supported_value_in_tested_subset"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-single-0:o12",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.style",
+        "availability": "value",
+        "value": [
+          "dad"
+        ],
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-single-0:image:0"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-single-0",
+        "created_at": "2026-12-12T07:08:29.638Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": null,
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 0.49,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914ef367c64b20eeca5403c71d6",
+            "req_01a26914efb17d0799c88e15a8899b02",
+            "req_01a26914f0137d4084359ff3915462df"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o0",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.headwear_type",
+        "availability": "value",
+        "value": "baseball_cap",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o0",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 1,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o1",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.crown.structure",
+        "availability": "value",
+        "value": "structured",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o1",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 0.39,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o2",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.crown.profile",
+        "availability": "value",
+        "value": "mid",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o2",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 0.54,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o3",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.panel_count",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "insufficient_image_evidence",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o3",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "insufficient_image_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o4",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.visor.shape",
+        "availability": "value",
+        "value": "curved",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o4",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 0.91,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o5",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.back.construction",
+        "availability": "value",
+        "value": "closed_fabric",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o5",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 0.49,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o6",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.colour.primary",
+        "availability": "value",
+        "value": "navy",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o6",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "photograph",
+          "confidence": 0.63,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o7",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.decoration.presence",
+        "availability": "value",
+        "value": "present",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o7",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "photograph",
+          "confidence": 0.71,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o8",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.aesthetic.density",
+        "availability": "value",
+        "value": "sparse",
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o8",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "inferred",
+          "ownership": "photograph",
+          "confidence": 0.71,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o9",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.closure",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "insufficient_evidence",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o9",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "insufficient_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o10",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.decoration.technique",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "insufficient_image_evidence",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o10",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "insufficient_image_evidence"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o11",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.finish",
+        "availability": "not_visible",
+        "value": null,
+        "basis": "unestablished",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "no_supported_value_in_tested_subset",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o11",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": null,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "no_supported_value_in_tested_subset"
+        }
+      },
+      {
+        "observation_id": "public-evidence-P007-multi-0:o12",
+        "target": {
+          "component_id": "cap",
+          "region_id": null
+        },
+        "attribute_key": "cap.style",
+        "availability": "value",
+        "value": [
+          "dad"
+        ],
+        "basis": "visual_inference",
+        "evidence_ids": [
+          "public-evidence-P007-multi-0:image:0",
+          "public-evidence-P007-multi-0:image:1",
+          "public-evidence-P007-multi-0:image:2"
+        ],
+        "confidence_band": null,
+        "producer": {
+          "kind": "model",
+          "actor_id": "jev-1.14.0"
+        },
+        "run_id": "public-evidence-P007-multi-0",
+        "created_at": "2026-12-12T07:08:30.954Z",
+        "raw_text": "view_classification_unverified",
+        "supersedes_observation_id": "public-evidence-P007-single-0:o12",
+        "classification": {
+          "taxonomy_id": "headwear.cap",
+          "taxonomy_version": "1.0.0",
+          "question_version": "cap-classification-1.0.0",
+          "knowledge_kind": "observable",
+          "ownership": "product",
+          "confidence": 0.67,
+          "confidence_calibrated": false,
+          "source_sha256s": [
+            "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+            "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+            "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+          ],
+          "view_labels_verified": false,
+          "provider_request_ids": [
+            "req_01a26914f3ed794cab77b73cc5788470",
+            "req_01a26914f46c7decbed9fcb5a914363b",
+            "req_01a26914f5307b4abc8ab41b7e681cd6"
+          ],
+          "status_reason": "view_classification_unverified"
+        }
+      }
+    ],
+    "review_events": [],
+    "photo_selection": {
+      "active_ids": [
+        "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+        "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+        "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1"
+      ],
+      "main_id": "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf"
+    }
+  },
+  "catalogueSource": "https://nmaahc.si.edu/object/nmaahc_2019.43.2",
+  "catalogueInputFacts": {
+    "cap.headwear_type": {
+      "value": "baseball_cap",
+      "authority": "catalogue_specification",
+      "support": "Navy baseball cap from the 2018 Stacey Abrams Georgia gubernatorial campaign A navy blue baseball cap with [STACEY / ABRAMS] in white text and [GOVERNOR] in smaller bl",
+      "photo_visibility": "not_independently_labelled"
+    },
+    "cap.closure": {
+      "value": [
+        "metal_buckle"
+      ],
+      "authority": "catalogue_specification",
+      "support": "Navy baseball cap from the 2018 Stacey Abrams Georgia gubernatorial campaign A navy blue baseball cap with [STACEY / ABRAMS] in white text and [GOVERNOR] in smaller blue text printed across the front. There is a metal buckle at the back center and a union printing label on the back right side.",
+      "photo_visibility": "not_independently_labelled"
+    },
+    "cap.material.name": {
+      "value": "cotton (textile) and metal",
+      "authority": "catalogue_specification",
+      "support": [
+        {
+          "label": "Medium",
+          "content": "cotton (textile) and metal"
+        }
+      ],
+      "photo_visibility": "metadata_only"
+    }
+  }
+}

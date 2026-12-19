@@ -135,12 +135,15 @@ export function InvoiceCaptureLayout({
               ? "Saving original…"
               : "Read invoice"}
         </Button>
-        <small>
+        {reading && hint && !unsaved ? <details className="purchase-reading-guidance">
+          <summary aria-label="Invoice reading details">{pages.length} {pages.length === 1 ? "page" : "pages"} captured</summary>
+          <p role="status">{hint}</p>
+        </details> : <small>
           {unsaved ? "Page not saved · retry before reading" : <>{pages.length} {pages.length === 1 ? "page" : "pages"} captured{pages.length > 2 ? " · swipe for more" : ""}</>}
-        </small>
+        </small>}
         {error ? <p role="alert">{error}</p> : null}
-        {hint && !unsaved ? (
-          <small className={!unsaved && !reading && pages.length && !pendingPhoto ? 'sr-only' : undefined} role={unsaved ? "alert" : "status"}>{hint}</small>
+        {hint && !reading && !unsaved && (pages.length > 0 || pendingPhoto) ? (
+          <small className={pages.length && !pendingPhoto ? "sr-only" : undefined} role="status">{hint}</small>
         ) : null}
         {unsaved ? (
           <article className="purchase-captured-page purchase-unsaved-page">
@@ -167,7 +170,7 @@ export function InvoiceCaptureLayout({
         ) : !unsaved && !pendingPhoto ? (
           <div className="purchase-capture-help">
             <span>Capture every invoice page</span>
-            <small>Your pages appear here with Retake and Remove.</small>
+            <small role="status">{hint || "Your pages appear here with Retake and Remove."}</small>
           </div>
         ) : null}
       </div>

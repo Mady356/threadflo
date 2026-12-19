@@ -1,0 +1,16 @@
+.queue, .detail { overflow-wrap: anywhere; margin: 18px 0; border-block-start: 1px solid var(--border, #dce2ef); padding-top: 15px; }
+.heading, .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.heading h2 { font-size: 17px; font-weight: 700; }
+.queue small, .detail small { font-size: 12px; color: var(--muted, #656f83); line-height: 1.55; display: block; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 8px; }
+.queue button { padding: 7px 10px; border-radius: 9px; font-size: 12px; cursor: pointer; min-height: 34px; }
+.filters button span { margin-left: 3px; opacity: .85; }
+.filters button[aria-pressed=true] { background: #3556a1; border-color: #3556a1; color: white; }
+.queue > small { padding-bottom: 10px; }
+.queue .row { text-decoration: none; border-top: 1px solid var(--border, #dce2ef); padding: 10px 2px; }
+.row strong { color: var(--ink, #18203a); font-weight: 650; }
+.row:hover strong { text-decoration: underline; }
+.row > span:last-child { font-size: 20px; }
+.detail h3 { font-size: 14px; margin-bottom: 4px; }
+.detail a { display: block; font-size: 13px; margin: 5px 0; padding-block: 4px; color: var(--nav-accent, #3556a1); }
+.detail a:last-child { font-weight: 670; }

@@ -1,0 +1,68 @@
+{
+  "fresh": {
+    "ledgerRows": 208,
+    "migratedFiles": 208,
+    "identity": {
+      "current_user": "postgres",
+      "version": "17.6",
+      "preload": "supautils",
+      "rolsuper": false,
+      "rolcreaterole": true
+    },
+    "authorization": {
+      "migrator_member": false,
+      "memberships": 0,
+      "installer": null,
+      "migrator_can_set": false,
+      "migrator_inherits": false,
+      "api_usage": false,
+      "runtime_queue": true,
+      "runtime_prune": false,
+      "cleanup_queue": false,
+      "cleanup_prune": true,
+      "client_attempts": false,
+      "service_attempts": true,
+      "canon": null,
+      "research": null
+    }
+  },
+  "upgrade": {
+    "ledgerRows": 121,
+    "migratedFiles": 17,
+    "identity": {
+      "current_user": "postgres",
+      "version": "17.6",
+      "preload": "supautils",
+      "rolsuper": false,
+      "rolcreaterole": true
+    },
+    "authorization": {
+      "migrator_member": false,
+      "memberships": 0,
+      "installer": null,
+      "migrator_can_set": false,
+      "migrator_inherits": false,
+      "api_usage": false,
+      "runtime_queue": true,
+      "runtime_prune": false,
+      "cleanup_queue": false,
+      "cleanup_prune": true,
+      "client_attempts": false,
+      "service_attempts": true,
+      "canon": null,
+      "research": null
+    }
+  },
+  "orderedManifestSha256": "61e64a965c2b6ff430e6753567876348d08c0709d89772664afd68b32c964913",
+  "supabaseImage": "public.ecr.aws/supabase/postgres:17.6.1.095",
+  "preservation": {
+    "predecessorLedgerRows": 104,
+    "upgradedLedgerRows": 121,
+    "unchangedOriginalPublicTables": 306,
+    "faultAfterFile": 8,
+    "originalRowsAndRolesRestored": true,
+    "heldVersions": 0
+  },
+  "recordedOnPacific": "2026-12-03",
+  "testedCandidate": "5b21577e3bfffb8b09be6617404118fc124f0548"
+}

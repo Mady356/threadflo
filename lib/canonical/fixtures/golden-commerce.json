@@ -1,0 +1,12 @@
+{
+  "label": "synthetic",
+  "order": {
+    "totalInclusive": "1180.00",
+    "taxMinor": "18000",
+    "discountAlreadyInTotalMinor": "20000",
+    "shippingMinor": "0"
+  },
+  "payment": { "capturedMinor": "118000", "feeMinor": "2360", "feeTaxMinor": "425" },
+  "settlement": { "minor": "115215", "bankReceipt": "missing" },
+  "notes": "Hand checked: 118000 - 18000 = 100000 tax-exclusive. Discount is already inside 118000. Gateway net 118000 - 2360 - 425 = 115215 is not a bank receipt. Refund 11800 inclusive carries tax 1800, so exclusive refund is 10000. Partial margin 90000 - 40000 - 2360 - 425 = 47215 with freight missing and ads unallocated."
+}

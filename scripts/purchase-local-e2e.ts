@@ -1,7 +1,7 @@
+import { purchaseLocalOrigin, purchaseLocalStatus } from "./purchase-local-target.mjs";
 /** Full-stack acceptance: actual browser → authenticated APIs → local Supabase
  * Auth/Postgres/private Storage → response UI. No request interception/mocks. */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -16,18 +16,8 @@ import { productLabelV1 } from "../lib/bridge/labels";
 const expect=baseExpect.configure({timeout:30000});
 let acceptanceStage = "local setup";
 async function main() {
-  const cli = process.env.SUPABASE_LOCAL_CLI;
-  assert(cli, "Set the installed local CLI entry point");
-  const status = JSON.parse(
-    execFileSync(process.execPath, [cli, "status", "-o", "json"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }),
-  );
-  assert.equal(new URL(status.DB_URL).hostname, "127.0.0.1");
-  assert.equal(new URL(status.DB_URL).port, "55422");
-  assert.equal(status.API_URL, "http://127.0.0.1:55421");
-  const base = "http://127.0.0.1:3195",
+  const status = purchaseLocalStatus();
+  const base = purchaseLocalOrigin(),
     output = process.env.PURCHASE_LOCAL_E2E_OUTPUT || "docs/implementation/evidence/purchase/runtime";
   await mkdir(output, { recursive: true });
   const admin = createClient(status.API_URL, status.SERVICE_ROLE_KEY, {
@@ -47,6 +37,8 @@ async function main() {
       errors: string[] = [],
       consoleErrors: string[] = [],
       failedResponses: { method: string; path: string; status: number; stage: string }[] = [];
+    // Browser API requests also include cold local compilation and GoTrue checks.
+    ctx.setDefaultTimeout(120000);
     const provenanceOutput = output;
     await mkdir(provenanceOutput, { recursive: true });
     const { installPurchaseEvidence } = createRequire(import.meta.url)("./purchase-browser-evidence.cjs") as {
@@ -103,7 +95,7 @@ async function main() {
     };
     const get = (path: string) => ctx.request.get(base + path).then(json),
       post = (path: string, data: any) =>
-        ctx.request.post(base + path, { data }).then(json);
+        ctx.request.post(base + path, { data, timeout: 120000 }).then(json);
     const me = await get("/api/auth/me"),
       boot = await get("/api/workspace/bootstrap"),
       entity = boot.activeEntityId || boot.entities[0].id,
@@ -349,22 +341,39 @@ async function main() {
     await page.getByRole("button", { name: "+ Add new supplier", exact: true }).click();
     const supplierForm = page.getByRole("dialog", { name: "New supplier", exact: true });
     await expect(supplierForm).toBeVisible();
-    await expect(supplierForm.getByRole("button", { name: "Add to master & continue", exact: true })).toBeDisabled();
+    await expect(supplierForm.getByRole("button", { name: "Save supplier", exact: true })).toBeDisabled();
     await supplierForm.getByRole("textbox", { name: "Supplier name", exact: true }).fill(manualSupplier.name);
     await supplierForm.getByRole("textbox", { name: "Phone", exact: true }).fill(manualSupplier.phone);
     await supplierForm.getByRole("textbox", { name: "Address", exact: true }).fill(manualSupplier.address);
     await expect(supplierForm.getByRole("textbox", { name: "GSTIN · if available", exact: true })).toHaveValue("");
+    const registration = supplierForm.getByRole("checkbox", {name: /Supplier is unregistered/});
+    await expect(registration).not.toBeChecked();
+    await registration.check();
+    await expect(supplierForm.getByLabel("GSTIN · if available", {exact: true})).toBeDisabled();
     await page.screenshot({ path: `${output}/local-manual-new-supplier-390.png` });
+    await registration.uncheck();
     const supplierSaved = page.waitForResponse((response) => response.url().endsWith("/api/purchase-invoices/masters") && response.request().method() === "POST");
-    await supplierForm.getByRole("button", { name: "Add to master & continue", exact: true }).click();
+    await supplierForm.getByRole("button", { name: "Save supplier", exact: true }).click();
     const supplierResponse = await supplierSaved;
     const manualSupplierRequest = supplierResponse.request().postDataJSON();
     const manualSupplierRecord = await json(supplierResponse);
+    const manualTax = (await db.query("select metadata->>'gstRegistration' as registration from external_parties where id=$1", [manualSupplierRecord.id])).rows[0];
+    assert.equal(manualTax.registration, null, "A blank GSTIN does not infer registration");
     assert.equal(manualSupplierRecord.id, manualSupplierRequest.id);
     assert.equal(manualSupplierRecord.name, manualSupplier.name);
     assert.equal(manualSupplierRecord.gstin || "", "", "Missing GSTIN remains unknown");
     await expect(supplierForm).toHaveCount(0);
     const selectedSupplier = page.getByRole("button", { name: "Choose supplier", exact: true });
+    await selectedSupplier.click();
+    const supplierPicker = page.getByRole("dialog", { name: "Supplier", exact: true });
+    await supplierPicker.getByLabel("Supplier name search").fill(manualSupplier.name);
+    const savedSupplierRow = supplierPicker.getByRole("button", { name: new RegExp(manualSupplier.name) });
+    await expect(savedSupplierRow).toBeVisible();
+    await expect(supplierPicker.getByRole("button", { name: "Use selected supplier" })).toBeDisabled();
+    await savedSupplierRow.click();
+    await expect(savedSupplierRow).toHaveAttribute("aria-pressed", "true");
+    await page.screenshot({path: output + "/manual-supplier-selected-row-390.png"});
+    await supplierPicker.getByRole("button", { name: "Use selected supplier" }).click();
     await expect(selectedSupplier).toContainText(manualSupplier.name);
     await expect(page.getByRole("textbox", { name: "Invoice number", exact: true })).toHaveValue("");
     await expect(page.getByLabel("Invoice date", { exact: true })).toHaveValue("");
@@ -419,7 +428,7 @@ async function main() {
       page.getByRole("heading", { name: "Received items", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${output}/local-received-partial-390.png` });
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
     await page
       .getByRole("button", { name: "Review purchase entry", exact: true })
       .click();
@@ -429,6 +438,7 @@ async function main() {
       (r) =>
         r.url().endsWith("/api/purchase-invoices/share-post") &&
         r.request().method() === "POST",
+      { timeout: 120000 },
     );
     await page
       .getByRole("button", { name: "Confirm purchase", exact: true })
@@ -1174,8 +1184,26 @@ async function main() {
       return { id: linked.id, attachmentId: uploaded.id, reference };
     }
     acceptanceStage = "reloaded original supplier document UI";
+    const creditResponses: { samePurchase: boolean; status: number; containsOriginal: boolean }[] = [];
+    page.on("response", async response => {
+      const url = new URL(response.url());
+      if (url.pathname === "/api/purchase-invoices/supplier-credit" && response.request().method() === "GET") {
+        const result = await response.json().catch(() => ({}));
+        creditResponses.push({samePurchase: url.searchParams.get("purchase") === purchase, status: response.status(), containsOriginal: result.notes?.some((note: {id: string}) => note.id === originalEvidence.request.id) || false});
+      }
+    });
     await page.goto(base + originalEvidenceHref);
-    await expect(page.getByText(originalEvidence.request.reference, { exact: true })).toBeVisible();
+    // The generic record route first hydrates the operational snapshot, then the
+    // private purchase history. Both requests use the real local database.
+    await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor({ timeout: 120000 });
+    await expect(page.getByText(originalEvidence.request.reference, { exact: true })).toBeVisible({timeout: 90000}).catch(async error => {
+      const url = new URL(page.url());
+      const state = {samePurchase: url.pathname === `/r/${purchase}`, requestedNote: url.searchParams.get("creditNote") === originalEvidence.request.id,
+        headings: await page.getByRole("heading").allTextContents(), dialogs: await page.getByRole("dialog").count(),
+        alerts: await page.getByRole("alert").allTextContents(), creditResponses};
+      await writeFile(output + "/credit-document-diagnostic.json", JSON.stringify(state, null, 2));
+      throw error;
+    });
     await expect(page.getByRole("link", { name: "View attached supplier document" })).toHaveAttribute("href", `/api/purchase-invoices/credit-file?purchase=${purchase}&id=${originalEvidence.attachmentId}`);
     await page.reload();
     await expect(page.getByText(originalEvidence.request.reference, { exact: true })).toBeVisible();
@@ -1213,7 +1241,7 @@ async function main() {
       assert(!values.some(value=>value.includes("NaN")));
       await expect(page.getByRole("textbox")).toHaveCount(0);
       await page.screenshot({ path: `${output}/node-2387-${node}-390.png` });
-      await page.getByRole("link", { name: "Back to purchase", exact: true }).click();
+      await page.getByRole("link", { name: kind === "return" ? "Back to purchase" : "Done", exact: true }).click();
       await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
     }
     await page.getByRole("link", { name: /^Open purchase record/ }).click();
@@ -1268,14 +1296,18 @@ async function main() {
     await photoSupplier.getByLabel("Supplier name", { exact: true }).fill(photoName);
     await photoSupplier.getByLabel("Phone", { exact: true }).fill("9000000000");
     await expect(photoSupplier.getByLabel("GSTIN · if available", { exact: true })).toHaveValue("");
+    await photoSupplier.getByRole("checkbox", {name: /Supplier is unregistered/}).check();
     await page.screenshot({ path: `${output}/node-2387-2153-390.png` });
     const photoCreating = page.waitForResponse(response=>response.request().method()==="POST"&&new URL(response.url()).pathname==="/api/purchase-invoices/masters");
-    await photoSupplier.getByRole("button", { name: "Add to master & continue", exact: true }).click();
+    await photoSupplier.getByRole("button", { name: "Save supplier", exact: true }).click();
     const photoCreatedResponse = await photoCreating, photoCreated = await json(photoCreatedResponse), photoCreateIntent = photoCreatedResponse.request().postDataJSON();
+    assert.equal(photoCreateIntent.unregistered, true);
+    assert.equal((await db.query("select metadata->>'gstRegistration' as registration from external_parties where id=$1", [photoCreated.id])).rows[0].registration, "Unregistered");
     assert.equal((await post("/api/purchase-invoices/masters",photoCreateIntent)).id,photoCreated.id);
+    assert.equal((await ctx.request.post(base + "/api/purchase-invoices/masters", { data: {...photoCreateIntent, unregistered: false} })).status(), 409);
     await expect(page.getByRole("button", { name: "Edit supplier", exact: true })).toContainText(photoName);
     await page.getByRole("button", { name: "Add item", exact: true }).click();
-    await page.getByRole("button", { name: "+ Add new item", exact: true }).click();
+    await page.getByRole("button", { name: "Create new item", exact: true }).click();
     const photoItem = page.getByRole("dialog", { name: "New item", exact: true }), photoArticle = `PHOTO-${randomUUID().slice(0,8)}`;
     for(const [label,value] of [["Item name · suggested","Kids shirt"],["Product type *","shirt"],["Supplier article *",photoArticle],["HSN *","6205"],["Quantity (pcs) *","8"],["Colour","White"],["Size","6Y"]]) await photoItem.getByLabel(label,{exact:true}).fill(value);
     await expect(photoItem.getByRole("button", { name: "Add item to purchase", exact: true })).toBeEnabled();
@@ -1291,8 +1323,13 @@ async function main() {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${base}/purchase/purchase-returns?purchase=${original.purchaseId}&mode=return`);
       await page.getByRole("heading", { name: "Return goods", exact: true }).waitFor();
+      const addItems = page.getByRole("button",{name:"+ Add items",exact:true});
+      await addItems.click();
       await expect(page.getByRole("button", { name: "+ Add", exact: true })).toHaveCount(1);
+      await addItems.click();
       await expect(page.locator(".purchase-return-workspace")).toContainText(String(original.document.h.bill_no));
+      await page.getByPlaceholder("Search or scan pieces",{exact:true}).focus();
+      await expect(page.getByText("Choose an eligible item before reviewing.",{exact:true})).toBeVisible();
       await page.screenshot({ path: `${output}/node-2387-${chooseNode}-390.png` });
       await page.getByRole("button", { name: "Scan invoice item", exact: true }).click();
       const scan = page.getByRole("dialog", { name: "Scan return item", exact: true });

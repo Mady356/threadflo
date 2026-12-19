@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { TaskHeader, Button, money } from "../ui";
+import { TaskHeader, Button, SearchInput, money } from "../ui";
 import { ExactPieceSelectionRow } from "./ExactPieceSelectionRow";
 import { readFulfilmentSource } from "@/lib/threadflo/sales-fulfilment-source";
 import {
@@ -10,6 +10,11 @@ import {
 } from "@/lib/threadflo/sales-fulfilment-conflict";
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import type { FulfilmentSelection } from "@/lib/threadflo/sales-fulfilment-selection";
+export type ConflictRecoveryView = {
+  query?: string;
+  scan?: boolean;
+  review?: boolean;
+};
 /** F28/F29 are mounted only after the original first attempt is known not
  * applied. Ambiguous commits stay in their original operation recovery UI. */
 export function FulfilmentStockConflict({
@@ -18,6 +23,7 @@ export function FulfilmentStockConflict({
   expectedRevision,
   original,
   mode,
+  orderReference,
   back,
   resume,
 }: {
@@ -26,10 +32,12 @@ export function FulfilmentStockConflict({
   expectedRevision: number;
   original: FulfilmentConflictPiece[];
   mode: "reserve" | "invoice";
+  orderReference?: string;
   back: () => void;
   resume: (
     state: SalesOrderFulfilmentState,
     selection: FulfilmentSelection,
+    view?: ConflictRecoveryView,
   ) => void;
 }) {
   const [state, setState] = useState<SalesOrderFulfilmentState | null>(null),
@@ -85,10 +93,10 @@ export function FulfilmentStockConflict({
       : {},
     verified = Boolean(
       state &&
-        (!state.hasMore || originalStockVerified) &&
-        !state.reservationReviewRequired &&
-        state.order.revision === expectedRevision &&
-        state.order.status === "open",
+      (!state.hasMore || originalStockVerified) &&
+      !state.reservationReviewRequired &&
+      state.order.revision === expectedRevision &&
+      state.order.status === "open",
     ),
     valid = Object.values(selection).reduce((n, p) => n + p.quantity, 0),
     quantity = original.reduce((n, p) => n + p.quantity, 0),
@@ -111,15 +119,118 @@ export function FulfilmentStockConflict({
           l.quantity > l.invoiced + l.cancelled &&
           !original.some((p) => p.lineId === l.id),
       ) || [];
+  if (hold) {
+    const openSelection = (view: ConflictRecoveryView) => {
+      if (state && verified && !loading) resume(state, selection, view);
+    };
+    return (
+      <section
+        className="sales-v2-fulfilment sales-v2-piece-task sales-v2-stock-conflict sales-v3-reserve sales-v3-reservation-conflict"
+        data-figma-node="2957:29760"
+      >
+        <TaskHeader
+          title="Select pieces to hold"
+          context={state?.order.reference || orderReference}
+          onBack={back}
+          backIcon="invoice-wholesale"
+        />
+        <div className="sales-v2-piece-scroll">
+          {error && (
+            <div role="alert" className="sales-v2-warning">
+              {error}
+              <Button onClick={() => setAttempt((n) => n + 1)}>
+                Retry stock recheck
+              </Button>
+            </div>
+          )}
+          {loading ? (
+            <p role="status">
+              Checking the current eligible stock. No new operation is
+              submitted.
+            </p>
+          ) : !verified ? (
+            <h2>Current availability unverified</h2>
+          ) : (
+            <p className="sales-v3-conflict-status" role="status">
+              {unavailable.length === 1
+                ? "One piece is no longer available"
+                : unavailable.length
+                  ? `${unavailable.length} selected stock records changed`
+                  : "Original selection rechecked"}
+            </p>
+          )}
+          <div className="sales-v2-piece-list">
+            {original.map((piece) => {
+              const eligible =
+                !loading && verified && Boolean(selection[piece.id]);
+              return (
+                <ExactPieceSelectionRow
+                  key={piece.id}
+                  disabled
+                  selected={eligible}
+                  conflict={verified && !eligible}
+                  title={piece.barcode || piece.name}
+                  amount={
+                    eligible && piece.rate !== null
+                      ? money(piece.quantity * piece.rate)
+                      : ""
+                  }
+                  description={
+                    eligible
+                      ? [
+                          piece.name,
+                          [piece.colour, piece.size].filter(Boolean).join(" "),
+                          piece.location,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : verified
+                        ? "Unavailable · select an alternative"
+                        : "Availability unverified"
+                  }
+                  status=""
+                  onClick={() => {}}
+                />
+              );
+            })}
+          </div>
+          {verified && (
+            <SearchInput
+              value=""
+              onChange={(query) => openSelection({ query })}
+              placeholder="Search available pieces"
+              scanLabel="Scan piece label"
+              onScan={() => openSelection({ scan: true })}
+            />
+          )}
+          <p className="sales-v2-piece-safety">
+            {verified && unavailable.length === 1
+              ? "No reservation was recorded for the unavailable piece."
+              : "No reservation was recorded by this operation."}
+          </p>
+        </div>
+        <footer className="sales-v2-fulfilment-footer sales-v2-piece-footer">
+          <Button
+            variant="primary"
+            disabled={loading || !verified || valid <= 0}
+            onClick={() => openSelection({ review: true })}
+          >
+            Review updated selection
+          </Button>
+          <Button variant="secondary" onClick={back}>
+            Back
+          </Button>
+        </footer>
+      </section>
+    );
+  }
   return (
     <section
       className="sales-v2-fulfilment sales-v2-piece-task sales-v2-stock-conflict"
-      data-figma-node={hold ? "2470:9553" : "2470:9591"}
+      data-figma-node="2470:9591"
     >
       <TaskHeader
-        title={
-          hold ? "Piece no longer available" : "Stock changed before issue"
-        }
+        title="Stock changed before issue"
         onBack={back}
         backIcon="invoice-wholesale"
       />
@@ -130,25 +241,14 @@ export function FulfilmentStockConflict({
               ? `${state.order.reference} · ${state.order.customer.name}`
               : "Rechecking original Sales Order…"}
           </strong>
-          <small>
-            {hold
-              ? "Reservation conflict · no stock moved"
-              : "Invoice blocked · no SI created"}
-          </small>
+          <small>Invoice blocked · no SI created</small>
         </div>
         <h2>
-          {hold
-            ? loading
-              ? "Rechecking selected pieces…"
-              : verified
-                ? `${label(valid)} of ${label(quantity)} eligible ${pcs ? "pieces " : ""}remain`
-                : "Current availability unverified"
-            : `${label(quantity)} ${pcs ? "pieces were" : "units were"} requested for invoice`}
+          {label(quantity)} {pcs ? "pieces were" : "units were"} requested for
+          invoice
         </h2>
         <p className="sales-v2-piece-caption">
-          {hold
-            ? "Another operation changed a selected piece."
-            : "Final inventory validation changed."}
+          Final inventory validation changed.
         </p>
         {error ? (
           <p className="sales-v2-warning" role="alert">
@@ -177,67 +277,47 @@ export function FulfilmentStockConflict({
                 selected={!loading && verified && !bad}
                 conflict={!loading && verified && bad}
                 disabled
-                title={
-                  hold
-                    ? `${first.name} · ${first.barcode || "Original lot"}`
-                    : `${first.name} · ${q} ${first.unit}`
-                }
+                title={`${first.name} · ${q} ${first.unit}`}
                 amount={price === null ? "Price retained" : money(price)}
-                description={
-                  hold
-                    ? [
-                        [first.colour, first.size].filter(Boolean).join(" "),
-                        first.location,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : group.map((p) => p.barcode || "Original lot").join(" / ")
-                }
+                description={group
+                  .map((p) => p.barcode || "Original lot")
+                  .join(" / ")}
                 status={
                   loading
                     ? "Rechecking eligible stock"
                     : !verified
                       ? "Availability not verified"
                       : bad
-                        ? hold
-                          ? "Unavailable · choose replacement"
-                          : `${group.filter((p) => !selection[p.id]).length} piece${group.filter((p) => !selection[p.id]).length === 1 ? "" : "s"} failed final check`
+                        ? `${group.filter((p) => !selection[p.id]).length} piece${group.filter((p) => !selection[p.id]).length === 1 ? "" : "s"} failed final check`
                         : "Available"
                 }
                 onClick={() => undefined}
               />
             );
           })}
-          {!hold
-            ? unreceived.map((l) => (
-                <ExactPieceSelectionRow
-                  key={l.id}
-                  selected={false}
-                  unavailable
-                  disabled
-                  title={`${l.name} · ${l.quantity - l.invoiced - l.cancelled} ${l.unit}`}
-                  amount={money(
-                    l.estimatedRate * (l.quantity - l.invoiced - l.cancelled),
-                  )}
-                  description={
-                    l.fulfilment === "Make"
-                      ? "Production not received"
-                      : "Purchase not received"
-                  }
-                  status="Still ineligible"
-                  onClick={() => undefined}
-                />
-              ))
-            : null}
+          {unreceived.map((l) => (
+            <ExactPieceSelectionRow
+              key={l.id}
+              selected={false}
+              unavailable
+              disabled
+              title={`${l.name} · ${l.quantity - l.invoiced - l.cancelled} ${l.unit}`}
+              amount={money(
+                l.estimatedRate * (l.quantity - l.invoiced - l.cancelled),
+              )}
+              description={
+                l.fulfilment === "Make"
+                  ? "Production not received"
+                  : "Purchase not received"
+              }
+              status="Still ineligible"
+              onClick={() => undefined}
+            />
+          ))}
         </div>
         <aside className="sales-v2-piece-safety">
-          {hold
-            ? !verified
-              ? "No reservation was committed by the failed request. Recheck the original pieces before choosing a replacement."
-              : unavailable.length
-                ? `${unavailable.map((p) => p.barcode || "Original lot").join(" / ")} cannot be held. No reservation was committed; select an eligible replacement.`
-                : "No reservation was committed. Review the current eligible selection before trying again."
-            : "The invoice has not been issued. Preserve item selection, advance allocation and pricing while the user resolves stock."}
+          The invoice has not been issued. Preserve item selection, advance
+          allocation and pricing while the user resolves stock.
         </aside>
         {state?.hasMore && !originalStockVerified ? (
           <p role="status">
@@ -247,27 +327,15 @@ export function FulfilmentStockConflict({
         ) : null}
       </div>
       <footer className="sales-v2-fulfilment-footer sales-v2-piece-footer">
-        <strong>
-          {hold
-            ? loading
-              ? "Checking original selection…"
-              : verified
-                ? `${label(valid)} valid · ${label(quantity - valid)} needs replacement`
-                : "Availability not verified"
-            : "Invoice not issued · no stock deducted"}
-        </strong>
+        <strong>Invoice not issued · no stock deducted</strong>
         <Button
           variant="primary"
           disabled={loading || !state || !verified}
           onClick={() => state && resume(state, selection)}
         >
-          {hold ? "Choose replacement piece" : "Recheck eligible pieces"}
+          Recheck eligible pieces
         </Button>
-        <small>
-          {hold
-            ? `${state?.order.reference || "Original Sales Order"} remains intact; do not double-reserve.`
-            : "Never retry by issuing a duplicate invoice."}
-        </small>
+        <small>Never retry by issuing a duplicate invoice.</small>
       </footer>
     </section>
   );

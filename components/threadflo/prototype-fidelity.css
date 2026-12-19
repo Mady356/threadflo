@@ -30,7 +30,7 @@ body:has(.tf-prototype){background:#E8EBE7}
 .tf-app.tf-prototype-production .tf-tab{font-weight:690;gap:4px}
 .tf-app.tf-prototype-production .tf-tab svg{width:21px;height:21px}
 .tf-app.tf-prototype .tf-button{gap:7px}
-.tf-app.tf-prototype .tf-primary-action-bar:not(.production-home-dock):not(.production-task-dock){border-top:1px solid var(--tf-border);padding:10px 15px;background:var(--tf-card);gap:8px;box-shadow:none}
+.tf-app.tf-prototype .tf-primary-action-bar:not(.production-home-dock):not(.production-task-dock){box-shadow:none}
 .tf-app.tf-prototype .tf-search{height:45px;min-height:45px;padding:0 12px;gap:9px;border-radius:10px;box-shadow:none;background:var(--tf-card);border:1px solid var(--tf-border)}
 .tf-app.tf-prototype .tf-search input{font:500 13px/1.45 var(--tf-font);height:100%;padding:0;color:var(--tf-ink)}
 .tf-app.tf-prototype input::placeholder,.tf-app.tf-prototype textarea::placeholder{color:var(--tf-muted);font-weight:450;opacity:1}
@@ -58,7 +58,7 @@ body:has(.tf-prototype){background:#E8EBE7}
 .tf-app.tf-prototype-purchase .ph-empty small{display:none}
 
 /* Production home — exact segmented navigation, utility row, compact list. */
-.tf-app.tf-prototype.tf-prototype-production section.pr-workspace{height:100%;min-height:0;margin:0;padding:0!important;display:flex;flex-direction:column;width:100%;max-width:none;overflow:hidden;gap:0;background:var(--tf-background)}
+.tf-app.tf-prototype.tf-prototype-production section.pr-workspace{height:100%;min-height:0;margin:0;padding:0!important;display:flex;flex-direction:column;width:100%;max-width:none;overflow:hidden;gap:0;background:var(--tf-screen)}
 .tf-app.tf-prototype-production .pr-workspace>.pr-header:has(.sr-only){display:none}
 .tf-app.tf-prototype-production .pr-sections{flex:none;display:flex;gap:5px;padding:4px;border:0;border-radius:10px;background:var(--tf-primary-soft);margin:34px 16px 0}
 .tf-app.tf-prototype-production .pr-sections button{flex:1;min-width:0;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--tf-muted);padding:1px 6px;font:710 11px/1.45 var(--tf-font);white-space:normal}

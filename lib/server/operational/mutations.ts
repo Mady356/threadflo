@@ -1,3 +1,4 @@
+import { businessToday } from "@/lib/threadflo/business-calendar";
 /**
  * Server-side operational mutations.
  * Client submits authorized requests. Each posted workflow runs as one Postgres function.
@@ -318,7 +319,7 @@ async function mutatePurchaseInward(
     p_company_entity_id: companyEntityId,
     p_supplier_id: supplierId || null,
     p_invoice_number: invoiceNumber || null,
-    p_invoice_date: String(payload.invoice_date || new Date().toISOString().slice(0, 10)),
+    p_invoice_date: String(payload.invoice_date || businessToday()),
     p_subtotal: Number(payload.subtotal || computedTotal),
     p_tax_total: Number(payload.tax_total || 0),
     p_total: Number(payload.total || computedTotal),
@@ -402,7 +403,7 @@ async function mutateJobReceive(
     p_company_entity_id: companyEntityId,
     p_quantity: quantity,
     p_job_id: jobId,
-    p_received_date: String(payload.received_date || new Date().toISOString().slice(0, 10)),
+    p_received_date: String(payload.received_date || businessToday()),
     p_quantity_rejected: Number(payload.quantity_rejected || 0),
     p_quality_status: String(payload.quality_status || "needs_review"),
     p_karigar_quoted_rate: Number(payload.karigar_quoted_rate || 0),
@@ -433,7 +434,7 @@ async function mutatePurchaseReturn(
     p_business: actor.businessId,
     p_event:eventId,
     p_request_hash:requestHash,
-    p_accounting_date: String(payload.accounting_date || new Date().toISOString().slice(0,10)),
+    p_accounting_date: String(payload.accounting_date || businessToday()),
     p_business_group_id: actor.businessGroupId,
     p_actor: actor.userId,
     p_product_id: productId,

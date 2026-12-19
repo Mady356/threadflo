@@ -1,5 +1,7 @@
 import { validateVisit, type SalesVisit } from "./sales-visit";
 
+export class ScannerDraftSaveUnconfirmed extends Error {}
+
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const object = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);

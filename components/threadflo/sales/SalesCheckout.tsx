@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { TaskHeader, Button, Sheet, money } from "../ui";
+import "./checkout-standard.css";
 import { InvoiceReview } from "./InvoiceReview";
 import {
   paymentAllocation,
@@ -165,25 +166,44 @@ export function SalesCheckout({
   // a compact native sheet never hides part of the financial reconciliation.
   const nativeCredit = Boolean(
     !wholesale &&
-      !visit.exchange &&
-      !visit.document.h.apply_return_credit &&
-      !visit.advanceAllocations?.length &&
-      groups.length === 1 &&
-      visit.payments.length <= 1 &&
-      visit.document.h.tax_inclusive &&
-      !visit.document.lines.some(
-        (line) => line.serviceOnly || number(line.disc),
-      ) &&
-      !["discount_ch", "freight", "packing", "other_ch"].some((key) =>
-        number(visit.document.h[key]),
-      ) &&
-      creditState &&
-      creditState.entity === String(visit.document.h.company_entity_id) &&
-      creditState.customer === String(visit.document.h.party || "") &&
-      ((creditState.available ?? 0) > 0 ||
-        creditState.applied > 0 ||
-        creditState.unavailable),
+    !visit.exchange &&
+    !visit.document.h.apply_return_credit &&
+    !visit.advanceAllocations?.length &&
+    groups.length === 1 &&
+    visit.payments.length <= 1 &&
+    visit.document.h.tax_inclusive &&
+    !visit.document.lines.some(
+      (line) => line.serviceOnly || number(line.disc),
+    ) &&
+    !["discount_ch", "freight", "packing", "other_ch"].some((key) =>
+      number(visit.document.h[key]),
+    ) &&
+    creditState &&
+    creditState.entity === String(visit.document.h.company_entity_id) &&
+    creditState.customer === String(visit.document.h.party || "") &&
+    ((creditState.available ?? 0) > 0 ||
+      creditState.applied > 0 ||
+      creditState.unavailable),
   );
+  const standardCheckout =
+    !nativeCredit &&
+    !verifiedOriginal &&
+    !visit.exchange &&
+    !credit &&
+    !visit.document.h.apply_return_credit &&
+    !visit.advanceAllocations?.length &&
+    !orderCheckoutSourceId(visit) &&
+    !visit.document.lines.some((line) => line.serviceOnly);
+  const customerContact = visit.document.h.mobile
+    ? `Phone · •••• ${String(visit.document.h.mobile).slice(-4)}`
+    : visit.document.h.party
+      ? "Customer selected"
+      : "Guest sale · no customer selected";
+  const billingSaved =
+    wholesale &&
+    Boolean(
+      visit.document.h.recipient_gstin || visit.document.h.recipient_address,
+    );
   function method(mode: SalesVisit["payments"][number]["mode"]) {
     update((v) => {
       v.payments = [
@@ -365,63 +385,127 @@ export function SalesCheckout({
   return createPortal(
     <section
       className={`sales-v2-task sales-v2-checkout${wholesale ? " sales-v2-wholesale-checkout" : ""}${nativeCredit ? " tf-store-credit-checkout" : ""}`}
+      data-standard={standardCheckout || nativeCredit || undefined}
       aria-label="Invoice checkout"
       data-figma-node={
-        verifiedOriginal ? "2548:13739" : wholesale ? "2455:7611" : "2455:7457"
+        nativeCredit
+          ? credit > 0
+            ? "2959:30954"
+            : "2959:30892"
+          : verifiedOriginal
+            ? "2548:13739"
+            : wholesale
+              ? "2455:7611"
+              : "2455:7457"
       }
     >
       <TaskHeader
         title="Checkout"
+        context={nativeCredit ? customer + " · Retail" : undefined}
+        action={
+          nativeCredit ? (
+            <details className="credit-checkout-options">
+              <summary aria-label="Checkout options">•••</summary>
+              <div>
+                <Button disabled={busy} onClick={onCustomer}>
+                  Change customer
+                </Button>
+                <Button disabled={busy} onClick={onCart}>
+                  Edit cart
+                </Button>
+                <Button disabled={busy} onClick={() => onChannel("Wholesale")}>
+                  Switch to wholesale
+                </Button>
+                <Button disabled={busy} onClick={() => setSplit(true)}>
+                  Edit payment
+                </Button>
+              </div>
+            </details>
+          ) : undefined
+        }
         onBack={onBack}
         backIcon="invoice"
         disabled={busy}
       />
       <div className="sales-v2-checkout-scroll">
-        <div
-          className="sales-v2-channel"
-          role="group"
-          aria-label="Sale channel"
-        >
-          {["Retail", "Wholesale"].map((channel) => (
-            <button
-              key={channel}
-              aria-pressed={
-                String(visit.document.h.sale_type || "Retail") === channel
-              }
-              disabled={busy}
-              onClick={() => onChannel(channel)}
+        {!nativeCredit && (
+          <>
+            <div
+              className="sales-v2-channel"
+              role="group"
+              aria-label="Sale channel"
             >
-              {channel}
-            </button>
-          ))}
-        </div>
-        <div className="sales-v2-section-title">
-          <h2>Customer</h2>
-          <button onClick={onCustomer} disabled={busy}>
-            Change
-          </button>
-        </div>
-        <div className="sales-v2-customer-record">
-          <strong>{customer}</strong>
-          <small>
-            {visit.document.h.mobile
-              ? `Phone · •••• ${String(visit.document.h.mobile).slice(-4)}`
-              : visit.document.h.party
-                ? "Customer selected"
-                : "Guest sale · no customer selected"}
-          </small>
-          {wholesale ? (
-            <small>GSTIN / billing details saved in Customer Master</small>
-          ) : null}
-        </div>
-        <div className="sales-v2-section-title">
-          <h2>
-            Items · {quantity} {quantity === 1 ? "piece" : "pieces"}
-          </h2>
-          <button onClick={onCart} disabled={busy}>
-            Edit cart
-          </button>
-        </div>
+              {["Retail", "Wholesale"].map((channel) => (
+                <button
+                  key={channel}
+                  aria-pressed={
+                    String(visit.document.h.sale_type || "Retail") === channel
+                  }
+                  disabled={busy}
+                  onClick={() => onChannel(channel)}
+                >
+                  {channel}
+                </button>
+              ))}
+            </div>
+            {standardCheckout ? (
+              <button
+                className="checkout-customer-row"
+                aria-label={`Change customer · ${customer}`}
+                onClick={onCustomer}
+                disabled={busy}
+              >
+                <span>
+                  <strong>{customer}</strong>
+                  <small>
+                    {customerContact}
+                    {billingSaved && " · Billing saved"}
+                  </small>
+                </span>
+                <img
+                  src="/approved/icons/people-chevron.svg"
+                  width="16"
+                  height="16"
+                  alt=""
+                />
+              </button>
+            ) : (
+              <>
+                <div className="sales-v2-section-title">
+                  <h2>Customer</h2>
+                  <button onClick={onCustomer} disabled={busy}>
+                    Change
+                  </button>
+                </div>
+                <div className="sales-v2-customer-record">
+                  <strong>{customer}</strong>
+                  <small>
+                    {visit.document.h.mobile
+                      ? `Phone · •••• ${String(visit.document.h.mobile).slice(-4)}`
+                      : visit.document.h.party
+                        ? "Customer selected"
+                        : "Guest sale · no customer selected"}
+                  </small>
+                  {wholesale ? (
+                    <small>
+                      GSTIN / billing details saved in Customer Master
+                    </small>
+                  ) : null}
+                </div>
+              </>
+            )}
+            <div className="sales-v2-section-title">
+              <h2>
+                {standardCheckout
+                  ? "Items"
+                  : `Items · ${quantity} ${quantity === 1 ? "piece" : "pieces"}`}
+              </h2>
+              <button onClick={onCart} disabled={busy}>
+                Edit cart
+              </button>
+            </div>
+          </>
+        )}
         <div className="sales-v2-checkout-items">
           {groups.map((lines) => {
             const line = lines[0],
@@ -470,10 +554,52 @@ export function SalesCheckout({
           onClick={onLocation}
           disabled={busy}
         >
-          <span>Selling from {location || "Choose godown"}</span>
-          <span>Change</span>
+          {nativeCredit ? (
+            <>
+              <strong>{location || "Choose godown"}</strong>
+              <span aria-hidden="true">⌄</span>
+            </>
+          ) : standardCheckout ? (
+            <>
+              <small>Selling from</small>
+              <strong>{location || "Choose godown"}</strong>
+              <span aria-hidden="true">⌄</span>
+            </>
+          ) : (
+            <>
+              <span>Selling from {location || "Choose godown"}</span>
+              <span>Change</span>
+            </>
+          )}
         </button>
-        {wholesale ? (
+        {nativeCredit ? (
+          <button
+            className="checkout-bill-row"
+            onClick={() => setEditor("charges")}
+            disabled={busy}
+          >
+            <span>Total · GST inclusive</span>
+            <span>{money(totals.net)}</span>
+          </button>
+        ) : standardCheckout ? (
+          <button
+            className="checkout-bill-row"
+            disabled={busy}
+            onClick={() => setEditor("charges")}
+            aria-label={`Bill · GST ${visit.document.h.tax_inclusive ? "inclusive" : "exclusive"} · ${money(totals.net)} · Bill discount, charges and tax breakdown`}
+          >
+            <span>
+              <strong>
+                Bill · GST{" "}
+                {visit.document.h.tax_inclusive ? "inclusive" : "exclusive"}
+              </strong>
+              <small>Discounts / charges · tax breakdown</small>
+            </span>
+            <span>
+              {money(totals.net)} <span aria-hidden="true">›</span>
+            </span>
+          </button>
+        ) : wholesale ? (
           <div className="sales-v2-wholesale-total" data-figma-node="2455:7650">
             <div>
               <span>
@@ -515,167 +641,233 @@ export function SalesCheckout({
             <span>Edit</span>
           </button>
         )}
-        <h2 className="sales-v2-payment-title">Payment</h2>
-        {wholesale ? (
-          <button
-            className="sales-v2-wholesale-payment"
-            data-credit-only={
-              allocation && allocation.paid === 0 && allocation.remaining > 0
-                ? "true"
-                : undefined
-            }
-            onClick={() => setSplit(true)}
-            disabled={busy}
-            data-figma-node="2455:7663"
-          >
-            <span>
-              <strong>
-                {allocation?.paid ? (
-                  <>
-                    Received {money(allocation.paid)} · Credit{" "}
-                    {money(allocation.remaining)}
-                  </>
-                ) : (
-                  <>
-                    On credit · {money(allocation?.remaining || 0)} outstanding
-                  </>
-                )}
-              </strong>
-              {allocation?.paid ? <span>Edit ›</span> : null}
-            </span>
-            <small>
-              {visit.payments
-                .map(
-                  (p) =>
-                    `${p.mode === "Bank transfer" ? "Bank" : p.mode} ${money(p.amount)}`,
-                )
-                .join(" + ") ||
-                (visit.document.h.due_date
-                  ? `Due ${invoiceDate(visit.document.h.due_date)}`
-                  : "No money received")}
-              {visit.payments.length && visit.document.h.due_date
-                ? ` · Due ${invoiceDate(visit.document.h.due_date)}`
-                : ""}
-            </small>
-          </button>
+        {nativeCredit ? (
+          <h2 className="sales-v2-payment-title">Payment</h2>
+        ) : standardCheckout && wholesale ? (
+          <>
+            <div className="sales-v2-section-title">
+              <h2>Payment</h2>
+              <button
+                disabled={busy}
+                aria-label="Edit payment"
+                onClick={() => setSplit(true)}
+              >
+                Edit
+              </button>
+            </div>
+            <div className="checkout-payment-lines">
+              {visit.payments.length ? (
+                visit.payments.map((payment) => (
+                  <div key={payment.id}>
+                    <span>
+                      {payment.mode === "Bank transfer" ? "Bank" : payment.mode}
+                    </span>
+                    <span>{money(payment.amount)}</span>
+                  </div>
+                ))
+              ) : (
+                <div>
+                  <span>Received</span>
+                  <span>{money(0)}</span>
+                </div>
+              )}
+              {allocation && allocation.remaining > 0 && (
+                <div>
+                  <span>
+                    Outstanding
+                    {visit.document.h.due_date
+                      ? " · " + invoiceDate(visit.document.h.due_date)
+                      : ""}
+                  </span>
+                  <span>{money(allocation.remaining)}</span>
+                </div>
+              )}
+            </div>
+          </>
         ) : (
-          <div className="sales-v2-payment">
-            <div
-              className="sales-v2-payment-methods"
-              role="group"
-              aria-label="Payment method"
-            >
-              {(["UPI", "Cash", "Bank transfer"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  disabled={busy}
-                  aria-pressed={
-                    (visit.payments.length === 1 &&
-                      visit.payments[0].mode === mode) ||
-                    (nativeCredit && !visit.payments.length && mode === "UPI")
-                  }
-                  onClick={() => method(mode)}
+          <>
+            <h2 className="sales-v2-payment-title">Payment</h2>
+            {wholesale ? (
+              <button
+                className="sales-v2-wholesale-payment"
+                data-credit-only={
+                  allocation &&
+                  allocation.paid === 0 &&
+                  allocation.remaining > 0
+                    ? "true"
+                    : undefined
+                }
+                onClick={() => setSplit(true)}
+                disabled={busy}
+                data-figma-node="2455:7663"
+              >
+                <span>
+                  <strong>
+                    {allocation?.paid ? (
+                      <>
+                        Received {money(allocation.paid)} · Credit{" "}
+                        {money(allocation.remaining)}
+                      </>
+                    ) : (
+                      <>
+                        On credit · {money(allocation?.remaining || 0)}{" "}
+                        outstanding
+                      </>
+                    )}
+                  </strong>
+                  {allocation?.paid ? <span>Edit ›</span> : null}
+                </span>
+                <small>
+                  {visit.payments
+                    .map(
+                      (p) =>
+                        `${p.mode === "Bank transfer" ? "Bank" : p.mode} ${money(p.amount)}`,
+                    )
+                    .join(" + ") ||
+                    (visit.document.h.due_date
+                      ? `Due ${invoiceDate(visit.document.h.due_date)}`
+                      : "No money received")}
+                  {visit.payments.length && visit.document.h.due_date
+                    ? ` · Due ${invoiceDate(visit.document.h.due_date)}`
+                    : ""}
+                </small>
+              </button>
+            ) : (
+              <div className="sales-v2-payment">
+                <div
+                  className="sales-v2-payment-methods"
+                  role="group"
+                  aria-label="Payment method"
                 >
-                  {mode === "Bank transfer" ? "Bank" : mode}
-                </button>
-              ))}
-            </div>
-            <div className="sales-v2-inline-row">
-              <strong>
-                {nativeCredit && !visit.payments.length
-                  ? `To collect · ${money(Math.max(0, totals.net - credit))}`
-                  : `Received · ${money(allocation?.paid || 0)}`}
-              </strong>
-              {!nativeCredit ? (
-                <button disabled={busy} onClick={() => setSplit(!split)}>
-                  Split / credit ›
-                </button>
-              ) : null}
-            </div>
-            {split ? (
-              <div className="sales-v2-split">
-                {visit.payments.map((payment, i) => (
-                  <div className="sales-v2-payment-input" key={payment.id}>
-                    <select
-                      aria-label={`Payment method ${i + 1}`}
-                      disabled={busy}
-                      value={payment.mode}
-                      onChange={(e) =>
-                        update((v) => {
-                          v.payments[i].mode = e.target
-                            .value as typeof payment.mode;
-                        })
-                      }
-                    >
-                      {["Cash", "UPI", "Bank transfer", "Card"].map((m) => (
-                        <option key={m}>{m}</option>
-                      ))}
-                    </select>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      inputMode="decimal"
-                      aria-label={`Amount received ${i + 1}`}
-                      disabled={busy}
-                      value={payment.amount}
-                      onChange={(e) =>
-                        update((v) => {
-                          v.payments[i].amount = Number(e.target.value);
-                        })
-                      }
-                    />
+                  {(["UPI", "Cash", "Bank transfer"] as const).map((mode) => (
                     <button
-                      className="sales-v2-text"
-                      aria-label={`Remove payment ${i + 1}`}
+                      key={mode}
+                      disabled={busy}
+                      aria-pressed={
+                        (visit.payments.length === 1 &&
+                          visit.payments[0].mode === mode) ||
+                        (nativeCredit &&
+                          !visit.payments.length &&
+                          mode === "UPI")
+                      }
+                      onClick={() => method(mode)}
+                    >
+                      {mode === "Bank transfer" ? "Bank" : mode}
+                    </button>
+                  ))}
+                </div>
+                <div className="sales-v2-inline-row">
+                  <strong>
+                    {nativeCredit && !visit.payments.length
+                      ? `To collect · ${money(Math.max(0, totals.net - credit))}`
+                      : standardCheckout && visit.payments.length === 1
+                        ? `Received · ${visit.payments[0].mode === "Bank transfer" ? "Bank" : visit.payments[0].mode}`
+                        : `Received · ${money(allocation?.paid || 0)}`}
+                  </strong>
+                  {standardCheckout && visit.payments.length === 1 && (
+                    <span>{money(allocation?.paid || 0)}</span>
+                  )}
+                  {!nativeCredit && !standardCheckout ? (
+                    <button disabled={busy} onClick={() => setSplit(!split)}>
+                      Split / credit ›
+                    </button>
+                  ) : null}
+                </div>
+                {standardCheckout && (
+                  <button
+                    className="checkout-split-action"
+                    disabled={busy}
+                    onClick={() => setSplit(!split)}
+                  >
+                    Split / credit
+                  </button>
+                )}
+                {split ? (
+                  <div className="sales-v2-split">
+                    {visit.payments.map((payment, i) => (
+                      <div className="sales-v2-payment-input" key={payment.id}>
+                        <select
+                          aria-label={`Payment method ${i + 1}`}
+                          disabled={busy}
+                          value={payment.mode}
+                          onChange={(e) =>
+                            update((v) => {
+                              v.payments[i].mode = e.target
+                                .value as typeof payment.mode;
+                            })
+                          }
+                        >
+                          {["Cash", "UPI", "Bank transfer", "Card"].map((m) => (
+                            <option key={m}>{m}</option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          inputMode="decimal"
+                          aria-label={`Amount received ${i + 1}`}
+                          disabled={busy}
+                          value={payment.amount}
+                          onChange={(e) =>
+                            update((v) => {
+                              v.payments[i].amount = Number(e.target.value);
+                            })
+                          }
+                        />
+                        <button
+                          className="sales-v2-text"
+                          aria-label={`Remove payment ${i + 1}`}
+                          onClick={() =>
+                            update((v) => {
+                              v.payments.splice(i, 1);
+                            })
+                          }
+                          disabled={busy}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    <Button
+                      variant="navigation"
+                      disabled={busy || visit.payments.length >= 4}
                       onClick={() =>
                         update((v) => {
-                          v.payments.splice(i, 1);
+                          v.payments.push({
+                            id: crypto.randomUUID(),
+                            mode: "Cash",
+                            amount: allocation?.remaining || 0,
+                          });
                         })
                       }
-                      disabled={busy}
                     >
-                      Remove
-                    </button>
+                      Add receipt
+                    </Button>
+                    <Button
+                      variant="navigation"
+                      disabled={busy}
+                      onClick={() =>
+                        update((v) => {
+                          v.payments = [];
+                        })
+                      }
+                    >
+                      Fully on credit
+                    </Button>
+                    <small>Only enter money actually received.</small>
                   </div>
-                ))}
-                <Button
-                  variant="navigation"
-                  disabled={busy || visit.payments.length >= 4}
-                  onClick={() =>
-                    update((v) => {
-                      v.payments.push({
-                        id: crypto.randomUUID(),
-                        mode: "Cash",
-                        amount: allocation?.remaining || 0,
-                      });
-                    })
-                  }
-                >
-                  Add receipt
-                </Button>
-                <Button
-                  variant="navigation"
-                  disabled={busy}
-                  onClick={() =>
-                    update((v) => {
-                      v.payments = [];
-                    })
-                  }
-                >
-                  Fully on credit
-                </Button>
-                <small>Only enter money actually received.</small>
+                ) : null}
+              </div>
+            )}
+            {credit > 0 && !nativeCredit ? (
+              <div className="sales-v2-inline-row">
+                <span>Customer credit applied</span>
+                <strong>{money(credit)}</strong>
               </div>
             ) : null}
-          </div>
+          </>
         )}
-        {credit > 0 && !nativeCredit ? (
-          <div className="sales-v2-inline-row">
-            <span>Customer credit applied</span>
-            <strong>{money(credit)}</strong>
-          </div>
-        ) : null}
         <CheckoutCredit
           visit={visit}
           total={
@@ -684,8 +876,54 @@ export function SalesCheckout({
           }
           busy={busy}
           update={update}
+          compact={nativeCredit}
           onState={setCreditState}
         />
+        {nativeCredit && (
+          <>
+            {(!credit || !visit.payments.length) && (
+              <div
+                className="sales-v2-payment-methods"
+                role="group"
+                aria-label="Payment method"
+              >
+                {(["UPI", "Cash", "Bank transfer"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    disabled={busy}
+                    aria-pressed={(visit.payments[0]?.mode || "UPI") === mode}
+                    onClick={() => method(mode)}
+                  >
+                    {mode === "Bank transfer" ? "Bank" : mode}
+                  </button>
+                ))}
+              </div>
+            )}
+            {visit.payments.length > 0 && (
+              <button
+                className="checkout-bill-row"
+                onClick={() => setSplit(true)}
+                disabled={busy}
+              >
+                <span>
+                  {visit.payments[0].mode === "Bank transfer"
+                    ? "Bank"
+                    : visit.payments[0].mode}{" "}
+                  received
+                </span>
+                <span>{money(visit.payments[0].amount)}</span>
+              </button>
+            )}
+            {allocation && (
+              <div className="tf-review-value">
+                <span>
+                  {visit.payments.length ? "Outstanding" : "To collect"}
+                </span>
+                <span>{money(allocation.remaining)}</span>
+              </div>
+            )}
+          </>
+        )}
         <CheckoutAdvance
           visit={visit}
           total={totals.net}
@@ -769,37 +1007,40 @@ export function SalesCheckout({
         >
           Review invoice
         </Button>
-        <small>
-          {verifiedOriginal
-            ? "Original request verified · retry with same ID"
-            : nativeCredit && creditState
-              ? creditState.applied > 0
-                ? `${money(creditState.applied)} credit${allocation?.paid ? " + " + money(allocation.paid) + " " + visit.payments.map((p) => (p.mode === "Bank transfer" ? "Bank" : p.mode)).join(" + ") : ""}`
-                : `${money(creditState.available || 0)} credit can be applied`
-              : wholesale
-                ? allocation?.paid
-                  ? `${money(allocation.paid)} received · ${money(allocation.remaining)} outstanding`
-                  : `No payment received · ${money(allocation?.remaining || 0)} due`
-                : visit.payments.length
-                  ? visit.payments
-                      .map((p) => `${p.mode} · ${money(p.amount)}`)
-                      .join(" + ")
-                  : "No money received"}
-          {!verifiedOriginal &&
-          !nativeCredit &&
-          !wholesale &&
-          allocation?.remaining
-            ? ` · ${money(allocation.remaining)} outstanding`
-            : !verifiedOriginal && !nativeCredit && !wholesale && credit > 0
-              ? " · balance settled with credit"
-              : verifiedOriginal || wholesale || nativeCredit
-                ? ""
-                : stockReviewedVisit === visit.id
-                  ? " · actual receipt"
-                  : " · full receipt"}
-        </small>
+        {!nativeCredit &&
+          (!standardCheckout || stockReviewedVisit === visit.id) && (
+            <small>
+              {verifiedOriginal
+                ? "Original request verified · retry with same ID"
+                : nativeCredit && creditState
+                  ? creditState.applied > 0
+                    ? `${money(creditState.applied)} credit${allocation?.paid ? " + " + money(allocation.paid) + " " + visit.payments.map((p) => (p.mode === "Bank transfer" ? "Bank" : p.mode)).join(" + ") : ""}`
+                    : `${money(creditState.available || 0)} credit can be applied`
+                  : wholesale
+                    ? allocation?.paid
+                      ? `${money(allocation.paid)} received · ${money(allocation.remaining)} outstanding`
+                      : `No payment received · ${money(allocation?.remaining || 0)} due`
+                    : visit.payments.length
+                      ? visit.payments
+                          .map((p) => `${p.mode} · ${money(p.amount)}`)
+                          .join(" + ")
+                      : "No money received"}
+              {!verifiedOriginal &&
+              !nativeCredit &&
+              !wholesale &&
+              allocation?.remaining
+                ? ` · ${money(allocation.remaining)} outstanding`
+                : !verifiedOriginal && !nativeCredit && !wholesale && credit > 0
+                  ? " · balance settled with credit"
+                  : verifiedOriginal || wholesale || nativeCredit
+                    ? ""
+                    : stockReviewedVisit === visit.id
+                      ? " · actual receipt"
+                      : " · full receipt"}
+            </small>
+          )}
       </footer>
-      {wholesale && split ? (
+      {(wholesale || nativeCredit) && split ? (
         <CheckoutPaymentBreakdown
           visit={visit}
           credit={credit}
@@ -823,6 +1064,14 @@ export function SalesCheckout({
           visit={visit}
           busy={busy}
           canOverride={canOverride}
+          openTax={
+            standardCheckout
+              ? () => {
+                  setEditor(null);
+                  onTax();
+                }
+              : undefined
+          }
           update={update}
           close={() => setEditor(null)}
         />
@@ -838,27 +1087,17 @@ export function SalesCheckout({
           onConfirm={() => void confirmReviewed()}
         />
       ) : review ? (
-        <div
-          className={`sales-v2-review${stockReviewedVisit === visit.id || taxReviewedBasis === JSON.stringify(visit.document) ? " tf-checkout-recovered-review" : ""}`}
-        >
-          <Sheet
-            title={`Review ${wholesale ? "sales" : "retail"} invoice`}
-            paused={reviewBusy}
-            onClose={() => setReview(false)}
-          >
-            <InvoiceReview
-              compact
-              visit={visit}
-              location={location}
-              credit={credit}
-              busy={reviewBusy}
-              needsTaxReview={needsTaxReview}
-              taxVerified={taxReviewedBasis === JSON.stringify(visit.document)}
-              back={() => setReview(false)}
-              confirm={() => void confirmReviewed()}
-            />
-          </Sheet>
-        </div>
+        <InvoiceReview
+          checkout
+          visit={visit}
+          location={location}
+          credit={credit}
+          busy={reviewBusy}
+          needsTaxReview={needsTaxReview}
+          taxVerified={taxReviewedBasis === JSON.stringify(visit.document)}
+          back={() => setReview(false)}
+          confirm={() => void confirmReviewed()}
+        />
       ) : null}
     </section>,
     host,

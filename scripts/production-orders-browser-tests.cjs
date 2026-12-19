@@ -149,6 +149,7 @@ async function main() {
       writes.push(body);
       let ack = acks.get(body.operationId);
       if (!ack) {
+        const itemIds = new Map((body.planLines || []).map(line => [line.lineId, randomUUID()]));
         const order = body.order
           ? { ...body.order, revision: body.order.revision + 1 }
           : {
@@ -166,7 +167,7 @@ async function main() {
                 lineId: selected.lineId,
                 revision: selected.revision,
                 quantity: selected.quantity,
-                itemId: randomUUID(),
+                itemId: itemIds.get(selected.lineId),
                 reference: demand.find((row) => row.id === selected.orderId)
                   .reference,
                 customer: {
@@ -183,7 +184,7 @@ async function main() {
                     (line) => line.id === selected.lineId,
                   );
                 return {
-                  id: randomUUID(),
+                  id: itemIds.get(selected.lineId),
                   description: line.name,
                   quantity: selected.quantity,
                   unit: line.unit,
@@ -251,7 +252,7 @@ async function main() {
       .getByRole("button", { name: "New Production Order", exact: true })
       .click();
     await expect(page.getByRole('dialog',{name:'New Production Order',exact:true})).toBeVisible();
-    await capture("P24", "2435:5079");
+    await capture("P24", "2940:24003");
     await page.getByRole("button", { name: /From Sales Orders/ }).click();
     let task = page.getByRole("dialog", {
       name: "Select Sales Orders",
@@ -261,21 +262,27 @@ async function main() {
     await expect(
       task.getByRole("button", { name: "Continue with 0 lines", exact: true }),
     ).toBeDisabled();
-    await capture("P27", "2435:5150");
+    await capture("P27", "2941:26607");
+    await task.getByRole("button", {name: "View source details for SO-213 Blue kurta"}).click();
+    const preview = page.getByRole("dialog", {name: "SO-213", exact: true});
+    await expect(preview.getByText("Original embroidery specification")).toBeVisible();
+    await expect(preview.getByRole("link", {name: "View original Sales Order"})).toHaveAttribute("href", `/sales/orders?id=${demand[0].id}&entity=${fixture.entity}`);
+    await preview.getByRole("button", {name: "Close", exact: true}).click();
+    await expect(task.getByRole("checkbox").first()).not.toBeChecked();
     await task.getByRole("checkbox").first().click();
-    await capture("P58", "2435:7183");
+    await capture("P58", "2941:26655");
     await task.getByRole("checkbox").last().click();
-    await capture("P28", "2435:5173");
+    await capture("P28", "2940:24042");
     await task.getByRole("checkbox").first().click();
     await expect(
-      task.getByRole("button", { name: "Continue with 1 lines", exact: true }),
+      task.getByRole("button", { name: "Continue with 1 line", exact: true }),
     ).toBeEnabled();
     await task.getByRole("checkbox").first().click();
     await task
       .getByRole("button", { name: "Continue with 2 lines", exact: true })
       .click();
     task = page.getByRole("dialog", {
-      name: "Batch Production Order",
+      name: "Production Order",
       exact: true,
     });
     await task
@@ -284,28 +291,31 @@ async function main() {
     await task
       .getByRole("textbox", { name: "Production work type", exact: true })
       .fill("Embroidery");
-    await task
-      .locator('.production-plan-item').filter({hasText:'SO-214'}).getByRole('spinbutton')
-      .fill("2");
+    const allocations = page.getByRole("dialog", {name:"Original Sales Order sources",exact:true});
+    await task.getByRole("button",{name:"Edit source quantities"}).click();
+    await allocations.getByLabel("Planned quantity for SO-214").fill("2");
+    await allocations.getByRole("button",{name:"Close",exact:true}).click();
     await capture("P29", "2435:5196");
     await task.getByRole("button", { name: "Add item", exact: true }).click();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(
       page.getByRole("textbox", { name: "Production work type", exact: true }),
     ).toHaveValue("Embroidery");
-    await expect(
-      page.locator('.production-plan-item').filter({hasText:'SO-214'}).getByRole('spinbutton'),
-    ).toHaveValue("2");
+    await task.getByRole("button",{name:"Edit source quantities"}).click();
+    await expect(allocations.getByLabel("Planned quantity for SO-214")).toHaveValue("2");
+    await allocations.getByRole("button",{name:"Close",exact:true}).click();
     assert.equal(writes.length, 0);
     await page
       .getByRole("button", { name: "Create Production Order", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toBeVisible();
+    await expect(page.getByText("No Job Issue yet. No stock has moved.", {exact:true})).toBeVisible();
+    await expect(page.getByRole("button", {name:"Create Job Issue",exact:true})).toBeEnabled();
     await capture("P62", "2435:7324");
     assert.equal(writes.length, 1);
     assert.deepEqual(
@@ -314,12 +324,12 @@ async function main() {
     );
     assert.equal(rows.at(-1).sourceAllocations.length, 2);
     await page
-      .getByRole("button", { name: "Back to Production Orders", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page
       .getByRole("button", { name: "New Production Order", exact: true })
       .click();
-    await page.getByRole("button", { name: /For stock Choose/ }).click();
+    await page.getByRole("button", { name: /^For stock/ }).click();
     task = page.getByRole("dialog", { name: "Production Order", exact: true });
     await task
       .getByRole("textbox", { name: "Production Order name", exact: true })
@@ -334,7 +344,7 @@ async function main() {
       .getByRole("spinbutton", { name: "Planned quantity 1", exact: true })
       .fill("4");
     await task
-      .getByRole("button", { name: "Instructions Add", exact: false })
+      .getByRole("button", { name: /^Instructions Add instructions/ })
       .click();
     let sheet = task.getByRole("dialog", {
       name: "Photos & instructions",
@@ -375,7 +385,7 @@ async function main() {
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toBeVisible();
@@ -385,7 +395,26 @@ async function main() {
       count,
       "Unknown-response retry creates no duplicate plan",
     );
+    await expect(page.getByText("No Job Issue yet. No stock has moved.", {exact:true})).toBeVisible();
+    await expect(page.getByRole("button", {name:"Create Job Issue",exact:true})).toBeEnabled();
     await capture("P63", "2435:7348");
+    await page.getByRole("button", {name:"Done",exact:true}).click();
+    await page.getByRole("button", {name:"New Production Order",exact:true}).click();
+    await page.getByRole("button", {name:/From Sales Orders/}).click();
+    const selecting = page.getByRole("dialog", {name:"Select Sales Orders",exact:true});
+    await selecting.getByRole("checkbox").first().click();
+    await selecting.getByRole("button", {name:"Continue with 1 line",exact:true}).click();
+    const single = page.getByRole("dialog", {name:"Production Order",exact:true});
+    await single.getByLabel("Production Order name").fill("Neha · blue kurta");
+    await single.getByLabel("Production work type").fill("Embroidery");
+    await expect(single.getByText("From SO-213", {exact:true})).toBeVisible();
+    await capture("single-source-form","2941:25054");
+    await single.getByRole("button",{name:"Create Production Order",exact:true}).click();
+    await expect(single.getByRole("button",{name:"Create Job Issue",exact:true})).toBeEnabled();
+    await expect(single.getByText("Planned items",{exact:true})).toBeVisible();
+    assert.equal(rows.at(-1).sourceAllocations.length,1);
+    assert.equal(rows.at(-1).sourceAllocations[0].reference,"SO-213");
+    await capture("single-source-record","2941:25994");
     assert.deepEqual(errors, []);
     fs.writeFileSync(
       `${out}/results.json`,

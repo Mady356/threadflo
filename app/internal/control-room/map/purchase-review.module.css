@@ -1,0 +1,54 @@
+.audit {
+  margin-top: 13px;
+  border: 1px solid #dce5f6;
+  border-radius: 12px;
+  background: #f5f8fe;
+  overflow-wrap: anywhere;
+}
+.audit summary {
+  position: relative;
+  padding: 11px 34px 12px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.audit summary::-webkit-details-marker { display: none; }
+.audit summary::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--nav-accent);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.audit[open] summary::after { transform: rotate(225deg); top: 21px; }
+.audit summary span {
+  display: block;
+  color: var(--nav-accent);
+  font-weight: 740;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.audit strong { font-weight: 740; font-size: 14px; line-height: 1.4; }
+.audit > div { padding: 12px 14px 14px; border-top: 1px solid #dce5f6; }
+.audit p { margin: 3px 0 0; line-height: 1.6; }
+.audit .meta, .audit [role="status"] { color: var(--nav-muted); font-size: 12px; }
+.audit button {
+  margin: 10px 9px 0 0;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nav-accent);
+  background: white;
+  border: 1px solid #ccd9ef;
+  border-radius: 8px;
+}
+.audit button:hover { background: #e9effb; }
+.audit textarea { display: block; width: 100%; padding: 8px; margin-top: 8px; font: inherit; }
+.sources { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 6px; font-size: 12px; }
+.audit > div > h3 { margin: 14px 0 4px; font-size: 13px; line-height: 1.45; font-weight: 720; }
+.audit > div > p { font-size: 14px; }
+.audit > div > .meta { font-size: 12px; }
+.audit .sources a { color: var(--nav-accent); }

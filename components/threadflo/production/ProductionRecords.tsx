@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -91,7 +92,9 @@ export function ProductionRecords({
   return (
     <ProductionTask
       title={title}
-      node={type === "transfers" ? "2435:5698" : "2435:5690"}
+      context={type === "transfers" ? "More · Production records" : undefined}
+      footer={type === "transfers" ? <Button variant="primary" onClick={() => router.push(base)}>Done</Button> : undefined}
+      node={type === "transfers" ? "2941:25596" : "2435:5690"}
       className="production-records-task"
       onBack={() => router.push(type ? base : "/more")}
     >
@@ -175,8 +178,8 @@ export function ProductionRecords({
                   </strong>
                   <small>
                     {job.process} ·{" "}
-                    {job.completedAt?.slice(0, 10) ||
-                      job.createdAt.slice(0, 10)}
+                    {businessDateOf(job.completedAt) ||
+                      businessDateOf(job.createdAt)}
                   </small>
                 </span>
                 <Image
@@ -207,18 +210,9 @@ export function ProductionRecords({
       ) : (
         <p role="alert">Choose a Production record category.</p>
       )}
-      {scan ? (
-        <Scanner
-          open
-          onClose={() => setScan(false)}
-          title="Find recorded issue"
-          onScanValue={async (value) => {
-            setQuery(value);
-            setOffset(0);
-            setScan(false);
-            return true;
-          }}
-        />
+      {scan || params.has("scanLabel") ? (
+        <Scanner open workflow="production" entity={entity} initialCode={params.get("scanLabel") || ""}
+          onClose={() => {setScan(false);if(params.has("scanLabel")){const url=new URL(window.location.href);url.searchParams.delete("scanLabel");router.replace(url.pathname+url.search);}}}/>
       ) : null}
     </ProductionTask>
   );

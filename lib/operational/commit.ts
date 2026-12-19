@@ -45,5 +45,5 @@ export async function commitOperationalMutation(input: {
 }
 
 export async function refreshOperationalCache(scope?:string) {
-  return hydrateOperationalFromServer(scope);
+  return hydrateOperationalFromServer(scope,{fresh:true});
 }

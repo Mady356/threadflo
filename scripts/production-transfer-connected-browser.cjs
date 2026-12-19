@@ -181,7 +181,7 @@ async function main() {
     );
     await expect(
       page.getByText("No active transfers.", { exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 60_000 });
     await page
       .getByRole("button", { name: "New Transfer", exact: true })
       .click();
@@ -211,10 +211,10 @@ async function main() {
       "Review is not a physical handover",
     );
     await page
-      .getByRole("button", { name: "Confirm dispatch", exact: true })
+      .getByRole("button", { name: "Dispatch transfer", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer dispatched", exact: true }),
+      page.getByRole("heading", { name: "Transfer record", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${out}/dispatched.png` });
     const original = commands[0];
@@ -264,13 +264,14 @@ async function main() {
       "Exact immutable status read",
     );
     await page
-      .getByRole("button", { name: "Back to transfers", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page.locator(".production-transfer-list-card").click();
     await page
       .getByRole("button", { name: "Receive transfer", exact: true })
       .click();
     task = page.getByRole("dialog", { name: "Receive transfer", exact: true });
+    await task.getByText("Receipt options",{exact:true}).click();
     await task.getByRole("spinbutton").first().fill("1");
     await expect(
       task.getByRole("button", { name: "Record partial receipt", exact: true }),
@@ -302,7 +303,7 @@ async function main() {
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Partial receipt recorded",
+        name: "Transfer record",
         exact: true,
       }),
     ).toBeVisible();
@@ -327,7 +328,7 @@ async function main() {
       "in_transit",
     );
     await page
-      .getByRole("button", { name: "Back to transfers", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page.locator(".production-transfer-list-card").click();
     await page
@@ -337,7 +338,7 @@ async function main() {
       name: "Report discrepancy",
       exact: true,
     });
-    await task.getByRole("spinbutton").fill("1");
+    await expect(task.getByRole("checkbox", { name: "Not received " + seed.barcodes[1], exact: true })).toBeChecked();
     await task
       .getByRole("textbox", { name: "Discrepancy reason", exact: true })
       .fill("Fictional second piece not delivered yet");
@@ -346,7 +347,7 @@ async function main() {
       .getByRole("button", { name: "Record discrepancy", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Discrepancy recorded", exact: true }),
+      page.getByRole("heading", { name: "Transfer record", exact: true }),
     ).toBeVisible();
     assert.deepEqual(
       await stock(),
@@ -354,22 +355,22 @@ async function main() {
       "Actual discrepancy transaction does not write off or release stock",
     );
     await page
-      .getByRole("button", { name: "Back to transfers", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page.locator(".production-transfer-list-card").click();
     await page
-      .getByRole("button", { name: "Receive transfer", exact: true })
+      .getByRole("button", { name: "Receive remaining piece", exact: true })
       .click();
     task = page.getByRole("dialog", {
-      name: "Receive remaining piece",
+      name: "Receive transfer",
       exact: true,
     });
     await scanBarcode(seed.barcodes[1]);
     await task
-      .getByRole("button", { name: "Confirm remaining arrival", exact: true })
+      .getByRole("button", { name: "Confirm arrival", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer received", exact: true }),
+      page.getByRole("heading", { name: "Transfer record", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${out}/final-arrival.png` });
     stored = (

@@ -1,0 +1,509 @@
+{
+  "ran_at": "2026-12-02T09:57:49.709Z",
+  "synthetic": true,
+  "live_verified_experiments": 0,
+  "experiments": [
+    {
+      "id": "E01",
+      "title": "Account structure and connected assets",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "identities": [
+          {
+            "account": "act_90071992547409931",
+            "metadata": {
+              "business_id": "810000000000001",
+              "business_name": "SYN Merchant A",
+              "currency": "INR",
+              "timezone_name": "Asia/Kolkata",
+              "account_status": "1",
+              "api_version": "v27.0"
+            }
+          },
+          {
+            "account": "act_90071992547409932",
+            "metadata": {
+              "business_id": "810000000000001",
+              "business_name": "SYN Merchant A",
+              "currency": "USD",
+              "timezone_name": "America/Los_Angeles",
+              "account_status": "1",
+              "api_version": "v27.0"
+            }
+          },
+          {
+            "account": "act_90071992547409933",
+            "metadata": {
+              "business_id": "810000000000002",
+              "business_name": "SYN Merchant B",
+              "currency": "GBP",
+              "timezone_name": "Europe/London",
+              "account_status": "1",
+              "api_version": "v27.0"
+            }
+          }
+        ],
+        "pages": 1,
+        "pixels_configuration_only": 1,
+        "advertiser_not_billing_or_merchant_identity": true
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E02",
+      "title": "Campaign/ad-set/ad hierarchy",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "campaigns": 4,
+        "adsets": 8,
+        "ads": 16,
+        "native_links_and_budget_strings_preserved": true
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E03",
+      "title": "Creative assets and copy",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "definitions": 16,
+        "videos": 4,
+        "dynamic_product_set_creatives": 4,
+        "carousel_creatives": 3,
+        "delivered_variants": "not collected; definitions are not delivery evidence"
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E04",
+      "title": "Catalogue and Shopify linkage",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "links": [
+          {
+            "creative_id": "900719925474099310400",
+            "url": "https://synthetic-saree.test/products/silk-saree-red?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310100",
+            "handle": "silk-saree-red",
+            "candidate_ids": [
+              "5900719925474099311",
+              "SYN-DUPLICATE-HANDLE"
+            ],
+            "classification": "ambiguous"
+          },
+          {
+            "creative_id": "900719925474099310401",
+            "url": "https://synthetic-saree.test/products/cotton-kurta-blue?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310100",
+            "handle": "cotton-kurta-blue",
+            "candidate_ids": [
+              "5900719925474099312"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310401",
+            "url": "https://synthetic-saree.test/products/silk-saree-red",
+            "handle": "silk-saree-red",
+            "candidate_ids": [
+              "5900719925474099311",
+              "SYN-DUPLICATE-HANDLE"
+            ],
+            "classification": "ambiguous"
+          },
+          {
+            "creative_id": "900719925474099310401",
+            "url": "https://synthetic-saree.test/products/cotton-kurta-blue",
+            "handle": "cotton-kurta-blue",
+            "candidate_ids": [
+              "5900719925474099312"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310401",
+            "url": "https://synthetic-saree.test/products/linen-dupatta",
+            "handle": "linen-dupatta",
+            "candidate_ids": [
+              "5900719925474099313"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310402",
+            "url": "https://synthetic-saree.test/products/linen-dupatta?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310100",
+            "handle": "linen-dupatta",
+            "candidate_ids": [
+              "5900719925474099313"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310403",
+            "url": "https://synthetic-saree.test/products/banarasi-saree-gold?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310100",
+            "handle": "banarasi-saree-gold",
+            "candidate_ids": [
+              "5900719925474099314"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310408",
+            "url": "https://synthetic-saree.test/products/silk-saree-red?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310102",
+            "handle": "silk-saree-red",
+            "candidate_ids": [
+              "5900719925474099311",
+              "SYN-DUPLICATE-HANDLE"
+            ],
+            "classification": "ambiguous"
+          },
+          {
+            "creative_id": "900719925474099310409",
+            "url": "https://synthetic-saree.test/products/cotton-kurta-blue?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310102",
+            "handle": "cotton-kurta-blue",
+            "candidate_ids": [
+              "5900719925474099312"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310409",
+            "url": "https://synthetic-saree.test/products/silk-saree-red",
+            "handle": "silk-saree-red",
+            "candidate_ids": [
+              "5900719925474099311",
+              "SYN-DUPLICATE-HANDLE"
+            ],
+            "classification": "ambiguous"
+          },
+          {
+            "creative_id": "900719925474099310409",
+            "url": "https://synthetic-saree.test/products/cotton-kurta-blue",
+            "handle": "cotton-kurta-blue",
+            "candidate_ids": [
+              "5900719925474099312"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310409",
+            "url": "https://synthetic-saree.test/products/linen-dupatta",
+            "handle": "linen-dupatta",
+            "candidate_ids": [
+              "5900719925474099313"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310410",
+            "url": "https://synthetic-saree.test/products/linen-dupatta?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310102",
+            "handle": "linen-dupatta",
+            "candidate_ids": [
+              "5900719925474099313"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310411",
+            "url": "https://synthetic-saree.test/products/banarasi-saree-gold?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310102",
+            "handle": "banarasi-saree-gold",
+            "candidate_ids": [
+              "5900719925474099314"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310412",
+            "url": "https://synthetic-saree.test/products/silk-saree-red?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310103",
+            "handle": "silk-saree-red",
+            "candidate_ids": [
+              "5900719925474099311",
+              "SYN-DUPLICATE-HANDLE"
+            ],
+            "classification": "ambiguous"
+          },
+          {
+            "creative_id": "900719925474099310413",
+            "url": "https://synthetic-saree.test/products/cotton-kurta-blue?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310103",
+            "handle": "cotton-kurta-blue",
+            "candidate_ids": [
+              "5900719925474099312"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310413",
+            "url": "https://synthetic-saree.test/products/silk-saree-red",
+            "handle": "silk-saree-red",
+            "candidate_ids": [
+              "5900719925474099311",
+              "SYN-DUPLICATE-HANDLE"
+            ],
+            "classification": "ambiguous"
+          },
+          {
+            "creative_id": "900719925474099310413",
+            "url": "https://synthetic-saree.test/products/cotton-kurta-blue",
+            "handle": "cotton-kurta-blue",
+            "candidate_ids": [
+              "5900719925474099312"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310413",
+            "url": "https://synthetic-saree.test/products/linen-dupatta",
+            "handle": "linen-dupatta",
+            "candidate_ids": [
+              "5900719925474099313"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310414",
+            "url": "https://synthetic-saree.test/products/linen-dupatta?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310103",
+            "handle": "linen-dupatta",
+            "candidate_ids": [
+              "5900719925474099313"
+            ],
+            "classification": "unique_candidate"
+          },
+          {
+            "creative_id": "900719925474099310415",
+            "url": "https://synthetic-saree.test/products/banarasi-saree-gold?utm_source=facebook&utm_medium=paid&utm_campaign=900719925474099310103",
+            "handle": "banarasi-saree-gold",
+            "candidate_ids": [
+              "5900719925474099314"
+            ],
+            "classification": "unique_candidate"
+          }
+        ],
+        "dynamic_product_set_creatives": 4,
+        "multi_product_creatives": 3,
+        "automatic_merges": 0,
+        "spend_allocated_to_creative_products": false,
+        "catalogue_source": "synthetic comparator only; catalog_management excluded",
+        "product_report_rows": 16,
+        "offsite_conversions_missing_product_dimension": true
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E05",
+      "title": "Historical performance retrieval",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "two_day_rows": 24,
+        "configured_max_history_months": 37,
+        "max_run_days": 93,
+        "full_mode": "bounded recent window, not full lifetime history"
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E06",
+      "title": "Conversion funnel metrics",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "action_types": [
+          "link_click",
+          "landing_page_view",
+          "post_engagement",
+          "video_view",
+          "offsite_conversion.fb_pixel_view_content",
+          "offsite_conversion.fb_pixel_add_to_cart",
+          "offsite_conversion.fb_pixel_initiate_checkout",
+          "offsite_conversion.fb_pixel_purchase",
+          "omni_purchase",
+          "onsite_conversion.messaging_conversation_started_7d",
+          "onsite_conversion.messaging_first_reply"
+        ],
+        "rows_with_purchase": 14,
+        "rows_without_purchase_type": 10,
+        "absence": "not reported, not verified zero",
+        "currency": "INR"
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E07",
+      "title": "Aggregate audience breakdown coverage",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "age_gender_cells": 271,
+        "potential_fixture_cells": 576,
+        "suppression": "simulated omitted cells; not a verified Meta threshold",
+        "unsupported_combinations_refused": 4,
+        "region_offsite_actions_unavailable": true
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E08",
+      "title": "Placement and platform performance",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "placement_rows": 168,
+        "platforms": [
+          "facebook",
+          "instagram",
+          "audience_network"
+        ],
+        "hourly_rows": 459,
+        "hourly_reach_frequency": "unavailable, not zero",
+        "device_rows": 72
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E09",
+      "title": "Attribution discrepancy research",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "rows_per_configuration": 24,
+        "one_day_click_identity_distinct": true,
+        "requested_windows": [
+          "1d_click",
+          "7d_click",
+          "28d_click",
+          "1d_view"
+        ],
+        "overlapping_windows_additive": false,
+        "attributed_purchases_are_verified_shopify_sales": false
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E10",
+      "title": "Revisions to previously reported metrics",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "id": "M19",
+        "title": "Shared metric version history retains revisions and retrieval observations",
+        "status": "PASS",
+        "evidence": {
+          "original_records": 24,
+          "unchanged_versions_created": 0,
+          "revised_versions_created": 24,
+          "preserved_versions": 2,
+          "old_purchase": 1,
+          "revised_purchase": 3,
+          "source_interval_and_retrieval_distinct": true
+        }
+      },
+      "live_status": "access blocked",
+      "limitation": "Delayed-conversion fixture only. Actual account revision depth and provider correction behaviour remain access blocked."
+    },
+    {
+      "id": "E11",
+      "title": "Shopify campaign/reference and sales comparison",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "counts": {
+          "one_to_one": 0,
+          "one_to_many": 0,
+          "many_to_one": 2,
+          "many_to_many": 0,
+          "left_only": 2,
+          "right_only": 1,
+          "left_missing_key": 0,
+          "right_missing_key": 0
+        },
+        "basis": "synthetic campaign-reference export through shared file adapter",
+        "independently_verified_sales": false,
+        "auto_merged": false
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E12",
+      "title": "Advertising finances and duplicate-cost risk",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "synthetic_overlap": {
+          "overlapping": true,
+          "same_currency": true,
+          "duplicate_cost_risk": true,
+          "spend_evidence": 1250,
+          "billed_evidence": 1475,
+          "tax": 225,
+          "credit": null,
+          "independent_addition_permitted": false,
+          "reconciliation_required": true
+        },
+        "activity_rows": 5,
+        "activity_billing_payloads": "simulated, not verified invoice API",
+        "invoice_api": "access blocked; finance arrangement/permission",
+        "file_import": "shared file-upload adapter"
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E13",
+      "title": "Messaging advertisement performance",
+      "status": "synthetic verified",
+      "synthetic": true,
+      "evidence": {
+        "rows": 6,
+        "action_types": [
+          "onsite_conversion.messaging_conversation_started_7d",
+          "onsite_conversion.messaging_first_reply"
+        ],
+        "conversations_or_recipients_requested": false
+      },
+      "live_status": "access blocked",
+      "limitation": "Live experiment access blocked: fixture-only phase; no authorized advertiser or merchant datasets."
+    },
+    {
+      "id": "E14",
+      "title": "Organic Instagram/Facebook discovery",
+      "status": "documented only",
+      "synthetic": true,
+      "evidence": {
+        "organic_adapter_created": false,
+        "potential_value": "account growth, organic reach/engagement, asset overlap",
+        "fixture_endpoints": 0
+      },
+      "live_status": "access blocked",
+      "limitation": "Discovery only; permissions, professional-account/Page ownership and current metric availability require review. No scraping, follower or private-message collection."
+    },
+    {
+      "id": "E15",
+      "title": "Permissions, history, rate limits, app review and costs",
+      "status": "documented only",
+      "synthetic": true,
+      "evidence": {
+        "API_version_pin": "v27.0",
+        "minimum_scope": "ads_read",
+        "write_scopes_refused": true,
+        "async_post": "blocked",
+        "OAuth": "not wired",
+        "review": "advanced ads_read access/business verification/access review depend on distribution; not live verified",
+        "fees": "no paid campaigns, billing or API calls made; infrastructure and engineering costs not measured"
+      },
+      "live_status": "access blocked",
+      "limitation": "Official documentation research is recorded separately; fixture tests cannot prove actual app approval, account entitlement, API pricing or production rate quotas."
+    }
+  ]
+}

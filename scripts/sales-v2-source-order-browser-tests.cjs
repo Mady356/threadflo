@@ -5,7 +5,7 @@ const { chromium, expect } = require("@playwright/test"),
   fs = require("node:fs");
 const f = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/source-orders";
+  out = process.env.SOURCE_ORDER_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/source-orders";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
 const nativeFrames = JSON.parse(

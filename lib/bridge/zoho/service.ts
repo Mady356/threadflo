@@ -161,7 +161,7 @@ export async function cloudRead(ctx: BridgeContext, input: URLSearchParams) {
     nextPage: body.page_context?.has_more_page === true ? page + 1 : null,
   };
 }
-export async function cloudLocal(ctx: BridgeContext, input: URLSearchParams) {
+export async function cloudLocal(ctx: BridgeContext, input: URLSearchParams, discovery = false) {
   cloudOwner(ctx);
   const type = input.get("kind"),
     table =
@@ -188,7 +188,7 @@ export async function cloudLocal(ctx: BridgeContext, input: URLSearchParams) {
         ? "id,title,internal_code"
         : ["sales_invoice", "purchase_entry"].includes(type || "")
           ? "id,invoice_number,total"
-          : "id,name,phone",
+          : discovery ? (type === "supplier" ? "id,name,gstin,metadata" : "id,name,metadata") : "id,name,phone",
     )
     .eq("business_group_id", group)
     .order("id");
@@ -217,11 +217,15 @@ export async function cloudLocal(ctx: BridgeContext, input: URLSearchParams) {
 export async function cloudAction(
   ctx: BridgeContext,
   body: Record<string, unknown>,
+  device?: { connectionId: string; organizationId: string; commit: (name: string, args: Record<string, unknown>) => Promise<{data: any; error: any}> },
 ) {
   cloudOwner(ctx);
   assertAccountingAllowed({ reason: "Zoho Bridge setup" });
   const action = String(body.action || ""),
     db = createSupabaseAdminClient();
+  if (device && !["configure", "mapping", "link", "retry"].includes(action))
+    throw new CloudReview("Unsupported device review");
+  const commit = device?.commit ?? ((name: string, args: Record<string, unknown>) => db.rpc(name, args));
   if (action === "disconnect") {
     const existing = await getAccountingConnection(ctx.businessId);
     if (existing) {
@@ -238,6 +242,8 @@ export async function cloudAction(
   await groupId(ctx);
   const c = await cloudConnection(ctx),
     api = zohoApi(c);
+  if (device && (c.id !== device.connectionId || c.provider_organization_id !== device.organizationId))
+    throw new CloudReview("The accounting connection changed. Reopen the review.");
   if (action === "test")
     return AccountingService.testConnection(ctx.businessId);
   if (action === "configure") {
@@ -281,10 +287,10 @@ export async function cloudAction(
           (m.mapping_kind === "tax" &&
             /^gst_[0-9.]+_(intra|inter)$/.test(m.local_key)),
       ))
-        await validateMapping(api, m.mapping_kind, m.local_key, m.remote_id);
+        await validateMapping(api, m.mapping_kind, m.local_key, m.remote_id, Boolean(device));
     }
     return unwrap(
-      await db.rpc("bridge_cloud_configure", {
+      await commit("bridge_cloud_configure", {
         p_business: ctx.businessId,
         p_actor: ctx.userId,
         p_connection: c.id,
@@ -298,9 +304,9 @@ export async function cloudAction(
     const kind = String(body.kind || ""),
       key = String(body.key || ""),
       id = String(body.remoteId || "");
-    const validated = await validateMapping(api, kind, key, id);
+    const validated = await validateMapping(api, kind, key, id, Boolean(device));
     unwrap(
-      await db.rpc("bridge_cloud_save_mapping", {
+      await commit("bridge_cloud_save_mapping", {
         p_business: ctx.businessId,
         p_actor: ctx.userId,
         p_connection: c.id,
@@ -396,7 +402,7 @@ export async function cloudAction(
         target,
       );
       unwrap(
-        await db.rpc("bridge_cloud_save_link", {
+        await commit("bridge_cloud_save_link", {
           p_business: ctx.businessId,
           p_actor: ctx.userId,
           p_connection: c.id,
@@ -431,6 +437,7 @@ export async function cloudAction(
       record = data[kind === "item" ? "item" : "contact"];
     if (
       !record ||
+      (device && String(kind==="item" ? record.item_id : record.contact_id) !== remote) ||
       record.status === "inactive" ||
       (kind !== "item" &&
         record.contact_type !== (kind === "supplier" ? "vendor" : "customer"))
@@ -474,7 +481,7 @@ export async function cloudAction(
         "This Zoho identity is already linked to another local record",
       );
     unwrap(
-      await db.rpc("bridge_cloud_save_link", {
+      await commit("bridge_cloud_save_link", {
         p_business: ctx.businessId,
         p_actor: ctx.userId,
         p_connection: c.id,
@@ -489,7 +496,7 @@ export async function cloudAction(
     if (!UUID.test(String(body.jobId)))
       throw new CloudReview("Choose the original queued record");
     unwrap(
-      await db.rpc("bridge_cloud_retry", {
+      await commit("bridge_cloud_retry", {
         p_business: ctx.businessId,
         p_actor: ctx.userId,
         p_job: body.jobId,

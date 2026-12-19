@@ -8,6 +8,7 @@ import {returnVoucher,purchaseAmountVoucher} from "@/lib/bridge/financial-vouche
  * duplicate-label protection, ERP connector flow and friendly errors.
  */
 import assert from "node:assert/strict";
+import { assertRecovery } from "./recovery-conformance";
 import { MemoryBridgeStore, setBridgeStore, TenantScopeError } from "@/lib/bridge/store";
 import * as svc from "@/lib/bridge/service";
 import { buildAdjustmentXml, buildSettlementXml, buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
@@ -200,6 +201,43 @@ test("permission guidance distinguishes HTTP targets, folders and unknown transp
   assert.doesNotMatch(friendlyError("not_permitted").body, /folder/i);
   assert.match(friendlyError("tally_company_mismatch").body, /GUID/);
   assert.match(friendlyError("tally_company_unpinned").body, /company/);
+});
+
+test("desktop Tally setup waits for the assigned device to verify the exact target", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const { device: otherDevice } = await pair(ctxA);
+  const company = "Threadflo Bridge QA";
+  const companyGuid = "fixture-guid";
+  const connection = await svc.createErpConnection(ctxA, {
+    provider: "tally", deviceId: device.id, config: { company, companyGuid },
+  }, { waitForTallyTarget: true });
+
+  const job = await svc.testErpConnection(ctxA, connection.id);
+  assert.equal(job.status, "paused");
+  assert.equal(job.error_code, "tally_target_pending");
+  assert.equal(job.attempt_count, 0);
+  assert.equal((await svc.listJobs(ctxA)).find((entry) => entry.id === job.id)?.canResume, false);
+  await assert.rejects(svc.syncJobAction(ctxA, job.id, "resume"), /Wait for Bridge/);
+  assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, connection_id: connection.id }), 1);
+  assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
+
+  const beforeConfig = await svc.heartbeat(device, {}, null);
+  assert.equal(beforeConfig.config.erpTargets[0].companyGuid, companyGuid);
+  const verified = { connections: { [connection.id]: { reachable: true, company, companyGuid, code: null } } };
+  await svc.heartbeat(otherDevice, verified, null);
+  await svc.heartbeat(device, { connections: { [connection.id]: { reachable: true, company, companyGuid: "wrong-guid", code: null } } }, null);
+  await svc.heartbeat(device, { connections: { [connection.id]: { reachable: true, company, companyGuid, code: "tally_company_mismatch" } } }, null);
+  assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
+
+  await Promise.all([svc.heartbeat(device, verified, null), svc.heartbeat(device, verified, null)]);
+  const work = await svc.poll(device, { waitSeconds: 0 });
+  assert.deepEqual(work.syncJobs.map((entry) => [entry.id, entry.attempt]), [[job.id, 1]]);
+  const result = { ok: true, body: `<COMPANY NAME="${company}"><GUID>${companyGuid}</GUID></COMPANY>` };
+  await svc.reportSyncJob(device, job.id, { attempt: 1, result });
+  const [completed] = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: job.id });
+  assert.equal(completed.status, "completed");
+  assert.equal(await store.count("sync_attempts", { business_id: ctxA.businessId, job_id: job.id }), 1);
 });
 
 test("HTTP permission failure retains diagnostics and reaches connection and job views", async () => {
@@ -500,6 +538,137 @@ test("agent claims, fencing tokens and completion", async () => {
   assert.equal(overview.activity[0].title, "10 product labels sent to OS print queue");
 });
 
+test("a Bridge claim failure still delivers the other queue's committed claim", async () => {
+  for (const failedLane of ["print", "sync"] as const) {
+    fresh();
+    const { device } = await pair(ctxA);
+    await withPrinter(ctxA, device);
+    const { job: print } = await svc.createPrintJob(ctxA, { labels: label(2) });
+    const connection = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture" } });
+    const [sync] = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, connection_id: connection.id });
+    assert(sync, "fixture has a real queued Bridge read");
+
+    const claimPrint = store.claimPrintJobs.bind(store);
+    const claimSync = store.claimSyncJobs.bind(store);
+    let signalClaim!: () => void;
+    const committed = new Promise<void>(resolve => { signalClaim = resolve; });
+    const throwAfterOtherClaim = async () => {
+      await committed;
+      throw new Error(`${failedLane} claim failed after the other claim committed`);
+    };
+    store.claimPrintJobs = failedLane === "print" ? throwAfterOtherClaim
+      : (...args) => claimPrint(...args).finally(signalClaim);
+    store.claimSyncJobs = failedLane === "sync" ? throwAfterOtherClaim
+      : (...args) => claimSync(...args).finally(signalClaim);
+
+    try {
+      const partial = await svc.poll(device, { waitSeconds: 0 });
+      assert.deepEqual(partial.printJobs.map(job => [job.id, job.attempt]), failedLane === "sync" ? [[print.id, 1]] : []);
+      assert.deepEqual(partial.syncJobs.map(job => [job.id, job.attempt]), failedLane === "print" ? [[sync.id, 1]] : []);
+    } finally {
+      store.claimPrintJobs = claimPrint;
+      store.claimSyncJobs = claimSync;
+    }
+
+    const recovered = await svc.poll(device, { waitSeconds: 0 });
+    assert.deepEqual(recovered.printJobs.map(job => [job.id, job.attempt]), failedLane === "print" ? [[print.id, 1]] : []);
+    assert.deepEqual(recovered.syncJobs.map(job => [job.id, job.attempt]), failedLane === "sync" ? [[sync.id, 1]] : []);
+    const subsequent = await svc.poll(device, { waitSeconds: 0 });
+    assert.deepEqual(subsequent, { printJobs: [], syncJobs: [], discoverPrinters: false });
+    assertRecovery("partial_execution", recovered.printJobs.length + recovered.syncJobs.length === 1 ? "recovered" : null,
+      subsequent.printJobs.length + subsequent.syncJobs.length);
+  }
+});
+
+test("a Bridge poll lost after claiming recovers safe jobs and holds an uncertain ERP write", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  const connection = await svc.createErpConnection(ctxA, {
+    provider: "tally", deviceId: device.id, config: { company: "Fixture", companyGuid: "fixture-guid", expectedCompanyGuid: "fixture-guid" },
+  });
+  // Finish the setup probe so the second poll contains only the intended fixture work.
+  const probe = await svc.poll(device, { waitSeconds: 0 });
+  for (const job of probe.syncJobs) {
+    await svc.reportSyncJob(device, job.id, {
+      attempt: job.attempt, result: { ok: true, body: '<COMPANY NAME="Fixture"><NAME>Fixture</NAME><GUID>fixture-guid</GUID></COMPANY>' },
+    });
+  }
+  const { job: print } = await svc.createPrintJob(ctxA, { labels: label(2) });
+  const read = await svc.readTallyReceipts(ctxA, connection.id);
+  const write = await svc.postVoucher(ctxA, "sale", {
+    localId: "fixture-lost", number: "SI/10", date: "2026-10-06", party: { name: "Fixture" },
+    lines: [{ itemName: "K", quantity: 1, unit: "pcs", rate: 1, taxable: 1, gstPercent: 0 }],
+    cgst: 0, sgst: 0, igst: 0, roundOff: 0, total: 1,
+  });
+
+  // Both queue claims commit, then a later read aborts the response to the agent.
+  const select = store.select.bind(store);
+  store.select = (...args) => {
+    if (args[0] === "bridge_devices") return Promise.reject(new Error("Fixture interrupted the response after both claims"));
+    return select(...args);
+  };
+  try {
+    await assert.rejects(svc.poll(device, { waitSeconds: 0 }), /response after both claims/);
+  } finally {
+    store.select = select;
+  }
+
+  const scope = { business_id: ctxA.businessId };
+  const printState = () => store.select<PrintJobRow>("print_jobs", { ...scope, id: print.id }).then(([row]) => row);
+  const syncState = (id: string) => store.select<SyncJobRow>("sync_jobs", { ...scope, id }).then(([row]) => row);
+  assert.equal((await printState()).status, "claimed");
+  assert.equal((await printState()).attempt_count, 1);
+  assert.equal((await syncState(read.id)).status, "running");
+  assert.equal((await syncState(read.id)).attempt_count, 1);
+  assert.equal((await syncState(write.id)).status, "running");
+  assert.equal((await syncState(write.id)).attempt_count, 1);
+
+  const expired = { lease_expires_at: new Date(Date.now() - 1000).toISOString() };
+  await store.update("print_jobs", { ...scope, id: print.id }, expired);
+  await store.update("sync_jobs", { ...scope, id: read.id }, expired);
+  await store.update("sync_jobs", { ...scope, id: write.id }, expired);
+  const recovered = await svc.poll(device, { waitSeconds: 0 });
+  assert.deepEqual(recovered.printJobs.map(job => [job.id, job.attempt, job.startAt]), [[print.id, 2, 0]]);
+  assert.deepEqual(recovered.syncJobs.map(job => [job.id, job.attempt]), [[read.id, 2]]);
+  const unsafe = await syncState(write.id);
+  assert.equal(unsafe.status, "failed");
+  assert.equal(unsafe.error_code, "interrupted");
+  assert.equal(unsafe.attempt_count, 1);
+  assertRecovery("lost_acknowledgement", recovered.printJobs[0]?.attempt === 2 && recovered.syncJobs[0]?.attempt === 2 ? "recovered" : null,
+    recovered.syncJobs.filter(job => job.id === write.id).length);
+
+  const stalePrint = await svc.reportPrintJob(device, print.id, { attempt: 1, status: "completed", labelsPrinted: 2 });
+  const staleRead = await svc.reportSyncJob(device, read.id, { attempt: 1, result: { ok: true, body: "<DATA/>" } });
+  assert.equal(stalePrint.accepted, false);
+  assert.equal(staleRead.accepted, false);
+  assertRecovery("replaced_claim", !stalePrint.accepted && !staleRead.accepted ? "fenced" : null, (await printState()).labels_printed);
+  await assert.rejects(svc.syncJobAction(ctxA, write.id, "retry"), /blind resend is blocked/);
+  assert.deepEqual(await syncState(write.id), unsafe);
+
+  const reconciliation = await svc.syncJobAction(ctxA, write.id, "reconcile");
+  assert.equal(reconciliation.is_idempotent, true);
+  assert.equal(reconciliation.entity_id, write.id);
+  assert.equal((await svc.syncJobAction(ctxA, write.id, "reconcile")).id, reconciliation.id);
+  const subsequent = await svc.poll(device, { waitSeconds: 0 });
+  assert.deepEqual(subsequent.printJobs, []);
+  assert.deepEqual(subsequent.syncJobs.map(job => job.id), [reconciliation.id]);
+  assert.deepEqual(await syncState(write.id), unsafe);
+  assertRecovery("human_review", unsafe.error_code === "interrupted" ? "held" : null,
+    subsequent.syncJobs.filter(job => job.id === write.id).length);
+  assertRecovery("duplicate_delivery", subsequent.syncJobs[0]?.id === reconciliation.id ? "fenced" : null,
+    subsequent.syncJobs.length - 1);
+});
+
+test("Bridge poll still fails when neither queue can provide a claim", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  store.claimSyncJobs = async () => { throw new Error("sync claim unavailable"); };
+  await assert.rejects(svc.poll(device, { waitSeconds: 0 }), /sync claim unavailable/);
+  store.claimPrintJobs = async () => { throw new Error("print claim unavailable"); };
+  await assert.rejects(svc.poll(device, { waitSeconds: 0 }), /print claim unavailable/);
+});
+
 test("cancel during printing tells the agent to stop", async () => {
   fresh();
   const { device } = await pair(ctxA);
@@ -521,10 +690,11 @@ test("interrupted print: explicit choice between remaining and all", async () =>
   await svc.reportPrintJob(device, job.id, { attempt: 1, status: "printing", labelsPrinted: 6 });
   // Lease lapses (agent crashed mid-print) and another poll releases it.
   await store.update("print_jobs", { business_id: "biz-a", id: job.id }, { lease_expires_at: new Date(Date.now() - 1000).toISOString() });
-  await svc.poll(device, { waitSeconds: 0 });
+  const afterExpiry = await svc.poll(device, { waitSeconds: 0 });
   let row = (await store.select<PrintJobRow>("print_jobs", { business_id: "biz-a", id: job.id }))[0];
   assert.equal(row.status, "failed");
   assert.equal(row.error_code, "interrupted");
+  assertRecovery("human_review", row.error_code === "interrupted" ? "held" : null, afterExpiry.printJobs.length);
   const view = (await svc.listJobs(ctxA, "printing")).find((j) => j.id === job.id)!;
   assert.equal(view.remaining, 4);
   assert.equal(view.error?.action, "Print remaining");
@@ -628,7 +798,9 @@ test("ERP: unreachable Tally retries with backoff, then fails", async () => {
   assert.equal(row.status, "queued");
   assert.ok(new Date(row.next_attempt_at).getTime() > Date.now() + 20_000, "backoff applied");
   // Not claimable until the backoff passes.
-  assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
+  const duringBackoff = await svc.poll(device, { waitSeconds: 0 });
+  assert.equal(duringBackoff.syncJobs.length, 0);
+  assertRecovery("retryable_failure", row.status === "queued" ? "deferred" : null, duringBackoff.syncJobs.length);
   await store.update("sync_jobs", { business_id: "biz-a", id: job.id }, { next_attempt_at: new Date().toISOString() });
   w = await svc.poll(device, { waitSeconds: 0 });
   await svc.reportSyncJob(device, job.id, { attempt: w.syncJobs[0].attempt, result: { ok: false, code: "connect_refused", retryable: true } });
@@ -639,6 +811,48 @@ test("ERP: unreachable Tally retries with backoff, then fails", async () => {
   assert.equal(e.title, "Could not reach TallyPrime.");
   assert.ok(!/ECONNREFUSED/.test(e.body));
   assert.ok(conn);
+});
+
+test("Tally downtime pauses reads, keeps the printer queue, and does not revive a failed write", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const conn = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Shop", companyGuid: "guid", expectedCompanyGuid: "guid" } });
+  const printer = await withPrinter(ctxA, device);
+  const printed = (await svc.createPrintJob(ctxA, { labels: label(1), printerId: printer.id, idempotencyKey: "during-tally-down" })).job;
+  const read = await svc.readTallyReceipts(ctxA, conn.id);
+  assert.equal((await svc.readTallyReceipts(ctxA, conn.id)).id, read.id, "equivalent pending receipt reads collapse");
+  await svc.heartbeat(device, {
+    printers: [{ systemName: "ZDesigner ZD421-203dpi ZPL", driver: "ZDesigner", status: "online" }],
+    printerStatuses: { "ZDesigner ZD421-203dpi ZPL": "online" },
+    connections: { [conn.id]: { reachable: false, code: "connect_refused" } },
+  }, null);
+  const held = (await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0];
+  assert.equal(held.status, "needs_attention");
+  assert.equal(held.last_error_code, "tally_not_running");
+  assert.equal(svc.tallyAutomaticHold(held), true);
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: read.id }))[0].status, "paused");
+  const purchase = await svc.postVoucher(ctxA, "purchase", { localId: "p-down", number: "PE/9", date: "2026-10-06", party: { name: "Mill" }, lines: [{ itemName: "Fabric", quantity: 1, unit: "m", rate: 10, taxable: 10, gstPercent: 0 }], cgst: 0, sgst: 0, igst: 0, roundOff: 0, total: 10 });
+  const polled = await svc.poll(device, { waitSeconds: 0 });
+  assert.ok(polled.printJobs.some((job) => job.id === printed.id));
+  assert.ok(polled.syncJobs.some((job) => job.id === purchase.id));
+  assert.ok(!polled.syncJobs.some((job) => job.operation === "get_payments"));
+  assertRecovery("provider_unavailable", held.last_error_code === "tally_not_running" ? "deferred" : null,
+    polled.syncJobs.filter(job => job.operation === "get_payments").length);
+  const claimed = polled.syncJobs.find((job) => job.id === purchase.id)!;
+  await svc.reportSyncJob(device, purchase.id, { attempt: claimed.attempt, result: { ok: false, code: "timeout", retryable: true } });
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: purchase.id }))[0].status, "failed");
+  await svc.heartbeat(device, {
+    printers: [{ systemName: "ZDesigner ZD421-203dpi ZPL", status: "online" }],
+    printerStatuses: { "ZDesigner ZD421-203dpi ZPL": "online" },
+    connections: { [conn.id]: { reachable: true, code: null } },
+  }, null);
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: read.id }))[0].status, "queued");
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: purchase.id }))[0].status, "failed");
+  const [livePrinter] = await store.select<{ status: string }>("printers", { business_id: "biz-a", id: printer.id });
+  assert.equal(livePrinter.status, "online");
+  await svc.heartbeat(device, { connections: { [conn.id]: { reachable: true, code: "tally_company_mismatch" } } }, null);
+  assert.equal((await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0].last_error_code, "tally_company_mismatch");
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: purchase.id }))[0].status, "failed");
 });
 
 test("ERP: a job held offline and never run is released, not marked interrupted", async () => {
@@ -753,6 +967,8 @@ test("Tally read-back reconciles ambiguous writes without blind resend", async (
   const linked = await scenario(1);
   assert.equal(linked.original.status, "completed");
   assert.equal(linked.original.result?.reconciliation, "linked");
+  const linkedWrites = await store.count("sync_jobs", { business_id: ctxA.businessId, operation: "create_sale" });
+  assertRecovery("reconciliation", linked.original.result?.reconciliation === "linked" ? "reconciled" : null, linkedWrites - 1);
 
   const missing = await scenario(0);
   assert.equal(missing.original.error_code, "reconciliation_not_found");
@@ -1108,6 +1324,72 @@ test("uncertain receipt write reconciles by its stable identity without another 
  const read=await svc.syncJobAction(ctxA,j.id,'reconcile');assert.equal(read.operation,'get_voucher');const rp=(await svc.poll(device,{waitSeconds:0})).syncJobs.find(x=>x.id===read.id)!;
  const body='<ENVELOPE><BODY><DATA><COLLECTION><VOUCHER><REMOTEGUID>threadflo-reconcile-money</REMOTEGUID><GUID>local-guid</GUID><VOUCHERTYPENAME>Receipt</VOUCHERTYPENAME><MASTERID>10</MASTERID><DATE>20261001</DATE><AMOUNT>50.00</AMOUNT></VOUCHER></COLLECTION></DATA></BODY></ENVELOPE>';
  await svc.reportSyncJob(device,read.id,{attempt:rp.attempt,result:{ok:true,body}});assert.equal((await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,id:j.id}))[0].status,'completed');assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),1);
+});
+
+test("deferred refund payouts follow refund_payment → payable → original return credit notes",async()=>{
+ const {createHash}=await import("node:crypto");
+ // Mirrors Postgres md5(text)::uuid used by sales_refund_payment_command.
+ const sqlUuid=(t:string)=>createHash('md5').update(t).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+ fresh();const{device}=await pair(ctxA);const c=await svc.createErpConnection(ctxA,{provider:'tally',deviceId:device.id,config:{company:'Fixture',companyGuid:'refund-guid'}}),scope=connectionScope(c);
+ await store.insert('bridge_automation',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,company_entity_id:'store',enabled:true,approved_by:ctxA.userId});
+ for(const r of [{kind:'customer',canonical_id:'customer',evidence:{name:'Customer'}},{kind:'product',canonical_id:'product',evidence:{name:'Item',unit:'pcs'}}])await store.insert('bridge_current_source_records',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,decision:'linked',...r});
+ await svc.saveMappings(ctxA,c.id,[{kind:'payment_ledger',localKey:'Cash',remoteValue:'Cash'},{kind:'payment_ledger',localKey:'UPI',remoteValue:'Bank UPI'}]);
+ const visit={id:'visit',business_id:ctxA.businessId,company_entity_id:'store',sale_id:'sale',customer_id:'customer',status:'confirmed',total:420,document:{document:{id:'visit',form:'si',h:{date:'2026-10-01',tax_inclusive:true},conf:{},lines:[{id:'line',pid:'product',name:'Item',qty:2,unit:'pcs',rate:210,gst:5}]}}};
+ const legacyEvent='legacy-return-event',returnEvent='deferred-return-event',op='refund-operation';
+ const payoutEvent=(n:number,method:string)=>({id:sqlUuid(`${op}:refund:${n}`),visit_id:'visit',business_id:ctxA.businessId,kind:'refund_payment',payload:{parentOperation:op,refundPayable:returnEvent,refundMethod:method,refundReference:'',accountingDate:'2026-10-05'}});
+ const events:Record<string,any>[]=[{id:legacyEvent,visit_id:'visit',business_id:ctxA.businessId,kind:'return',payload:{outcome:'Refund',refundMethod:'Cash'}},{id:returnEvent,visit_id:'visit',business_id:ctxA.businessId,kind:'return',payload:{outcome:'Refund',refundPayableVersion:'1',refundMethod:'Cash'}},payoutEvent(1,'Cash'),payoutEvent(2,'UPI')];
+ const receipts=[{id:'legacy-refund',visit_id:'visit',event_id:legacyEvent,amount:210,mode:'Refund',status:'staff_recorded'},{id:'payout-cash',visit_id:'visit',event_id:events[2].id,amount:120,mode:'Refund',status:'staff_recorded'},{id:'payout-upi',visit_id:'visit',event_id:events[3].id,amount:90,mode:'Refund',status:'staff_recorded'}];
+ const payable={id:returnEvent,business_id:ctxA.businessId,business_group_id:'group',company_entity_id:'store',visit_id:'visit',amount:210,paid:210,planned_method:'Cash'};
+ const tables:Record<string,Record<string,any>[]>={business_groups:[{id:'group',auth_business_id:ctxA.businessId}],sales_visits:[visit],sales_receipts:receipts,sale_entries:[{id:'sale',business_group_id:'group',invoice_number:'SAL-1'}],sales_visit_events:events,sales_refund_payables:[payable],
+  sales_return_resolutions:[{return_id:'legacy-return',visit_id:'visit',event_id:legacyEvent,line_id:'line',quantity:1,amount:210,outcome:'Refund'},{return_id:'deferred-return',visit_id:'visit',event_id:returnEvent,line_id:'line',quantity:1,amount:210,outcome:'Refund'}]};
+ const db={from(table:string){const filters:[string,unknown][]=[];const result=()=>({data:(tables[table]||[]).filter(r=>filters.every(([k,v])=>r[k]===v)),error:null});const q={select(){return q},eq(k:string,v:unknown){filters.push([k,v]);return q},single:async()=>{const r=result();return{data:r.data.length===1?r.data[0]:null,error:r.data.length===1?null:{message:'not found'}}},then(a:any,b:any){return Promise.resolve(result()).then(a,b)}};return q;}} as never;
+ await store.insert('sync_jobs',{business_id:ctxA.businessId,connection_id:c.id,device_id:device.id,connection_scope:scope,idempotency_key:`auto-sale:${c.id}:visit`,operation:'create_sale',status:'completed'});
+ // Credit-note export state for each original return, as pumpFinancial records it.
+ const creditNote=async(returnId:string,status:string)=>{const [job]=await store.insert<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,connection_id:c.id,device_id:device.id,connection_scope:scope,idempotency_key:`sales_return:${returnId}:${c.id}`,operation:'create_return',status});const [out]=await store.insert<any>('bridge_financial_outbox',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,kind:'sales_return',record_id:returnId,status:'queued',sync_job_id:job.id,snapshot:{date:'2026-10-02'}});return {job,out};};
+ const legacyNote=await creditNote('legacy-return','completed');
+ // Outbox rows exactly as bridge_capture_financial (074) captures each Refund receipt.
+ const outbox=async(r:typeof receipts[number],ev:Record<string,any>)=>(await store.insert<any>('bridge_financial_outbox',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,kind:'refund',record_id:r.id,snapshot:{record:{...r},mode:ev.payload.refundMethod,date:ev.payload.accountingDate||'2026-10-02'},status:'pending',check_job_id:null}))[0];
+ const legacyRow=await outbox(receipts[0],events[0]),cashRow=await outbox(receipts[1],events[2]),upiRow=await outbox(receipts[2],events[3]);
+
+ // 1. Legacy same-event refund keeps resolving via its own return event.
+ const legacy=await financialPlan(ctxA,c,legacyRow,db);assert.equal(legacy.type,'Payment');assert.equal((legacy.voucher as any).amount,210);
+ // 4. Missing/pending/failed/blocked credit-note evidence keeps the payout waiting or in review.
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/credit note needs review/,'credit note never captured');
+ const deferredNote=await creditNote('deferred-return','queued');
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/Waiting for the original/,'pending credit note waits');
+ await store.update('sync_jobs',{business_id:ctxA.businessId,id:deferredNote.job.id},{status:'failed'});
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/Reconcile the refund’s credit note/);
+ await store.update('sync_jobs',{business_id:ctxA.businessId,id:deferredNote.job.id},{status:'completed'});
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:deferredNote.out.id},{status:'blocked'});
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/credit note needs review/);
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:deferredNote.out.id},{status:'queued'});
+ const saved=tables.sales_return_resolutions.splice(1,1);
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/Verify the refund’s posted credit notes first/,'no original return resolution');
+ tables.sales_return_resolutions.push(...saved);
+ // 2/3. Verified original credit note: each split payout is its own Payment with the correct ledger.
+ const cash=await financialPlan(ctxA,c,cashRow,db),upi=await financialPlan(ctxA,c,upiRow,db);
+ assert.equal(cash.type,'Payment');assert.equal((cash.voucher as any).amount,120);assert.equal((cash.voucher as any).paymentLedger,'Cash');assert.equal((cash.voucher as any).billReference,'SAL-1');
+ assert.equal((upi.voucher as any).amount,90);assert.equal((upi.voucher as any).paymentLedger,'Bank UPI');assert.notEqual((cash.voucher as any).localId,(upi.voucher as any).localId);
+ // Ambiguous: the payable's source is not a return (amount correction) or the payout lost its payable.
+ events[1].kind='amount_correction';await assert.rejects(financialPlan(ctxA,c,cashRow,db),/source needs review/);events[1].kind='return';
+ events[2].payload.refundPayable=null;await assert.rejects(financialPlan(ctxA,c,cashRow,db),/payout needs review/);events[2].payload.refundPayable=returnEvent;
+ events[2].payload.refundMethod='UPI';await assert.rejects(financialPlan(ctxA,c,cashRow,db),/payout needs review/,'snapshot method must match payout');events[2].payload.refundMethod='Cash';
+ // 5. Mismatched business, visit or company relationships are rejected rather than borrowed.
+ for(const [k,v] of [['company_entity_id','other-store'],['visit_id','other-visit'],['business_id',ctxB.businessId],['business_group_id','other-group']] as const){const was=(payable as any)[k];(payable as any)[k]=v;await assert.rejects(financialPlan(ctxA,c,cashRow,db),/could not be verified/,k);(payable as any)[k]=was;}
+ events[2].business_id=ctxB.businessId;await assert.rejects(financialPlan(ctxA,c,cashRow,db),/could not be verified/);events[2].business_id=ctxA.businessId;
+ events[1].visit_id='other-visit';await assert.rejects(financialPlan(ctxA,c,cashRow,db),/could not be verified/);events[1].visit_id='visit';
+ // 6. Overlapping/repeated pumps: one read and one write per actual payout, no resend after an uncertain write.
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:legacyRow.id},{status:'queued'});
+ await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);
+ const checks=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,operation:'get_voucher'});assert.equal(checks.length,2);assert.deepEqual(new Set(checks.map(j=>j.entity_id)),new Set([cashRow.id,upiRow.id]));
+ for(const j of checks)await store.update('sync_jobs',{business_id:ctxA.businessId,id:j.id},{status:'completed',completed_at:new Date().toISOString(),result:{data:{matchCount:0,matches:[]}}});
+ await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);await pumpFinancial(ctxA,c,db);
+ const writes=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'});assert.equal(writes.length,2);
+ assert.deepEqual(new Set(writes.map(w=>w.idempotency_key)),new Set([`financial:refund:payout-cash:${c.id}`,`financial:refund:payout-upi:${c.id}`]));
+ for(const w of writes){assert.equal(w.max_attempts,1);await store.update('sync_jobs',{business_id:ctxA.businessId,id:w.id},{status:'failed',error_code:'write_uncertain',attempt_count:1});}
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:cashRow.id},{status:'pending'});await pumpFinancial(ctxA,c,db);
+ assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),2,'uncertain payout is never re-sent');
+ assert.equal(receipts[1].amount,120);assert.equal(payable.paid,210);assert.equal(legacyNote.job.status,'completed');
 });
 
 (async () => {

@@ -15,7 +15,8 @@
     "jacket",
     "fabric",
     "outfit_set",
-    "unknown"
+    "unknown",
+    "cap"
   ],
   "component_categories": [
     "saree",
@@ -27,7 +28,8 @@
     "bottom",
     "jacket",
     "fabric",
-    "unknown"
+    "unknown",
+    "cap"
   ],
   "category_regions": {
     "saree": [
@@ -110,7 +112,18 @@
       "surface",
       "selvedge"
     ],
-    "unknown": []
+    "unknown": [],
+    "cap": [
+      "front",
+      "rear",
+      "side",
+      "top",
+      "crown",
+      "visor",
+      "closure",
+      "decoration",
+      "interior"
+    ]
   },
   "attributes": [
     {
@@ -1431,6 +1444,1627 @@
       ],
       "priority": "optional",
       "notes": ""
+    },
+    {
+      "key": "cap.headwear_type",
+      "label": "Headwear type",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Distinguish a brimmed cap from a bucket, visor, beanie or other headwear.",
+      "ownership": "product",
+      "values": [
+        "baseball_cap",
+        "bucket_hat",
+        "visor",
+        "beanie",
+        "flat_cap",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.style",
+      "label": "Style associations",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visual style associations may coexist. Dad describes a soft low silhouette; trucker requires visible mesh. Snapback and fitted are not styles here.",
+      "ownership": "product",
+      "values": [
+        "classic_baseball",
+        "dad",
+        "trucker",
+        "camper",
+        "cycling",
+        "military",
+        "sport",
+        "fashion",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.crown.structure",
+      "label": "Crown structure",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Apparent support of the crown; do not claim a particular internal stiffener.",
+      "ownership": "product",
+      "values": [
+        "structured",
+        "unstructured",
+        "partly_structured"
+      ]
+    },
+    {
+      "key": "cap.crown.profile",
+      "label": "Crown height",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Relative apparent low, medium or high crown in a usable side view; not a centimetre measurement.",
+      "ownership": "product",
+      "values": [
+        "low",
+        "mid",
+        "high"
+      ]
+    },
+    {
+      "key": "cap.crown.shape",
+      "label": "Crown shape",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Describe the visible crown profile independently of closure.",
+      "ownership": "product",
+      "values": [
+        "rounded",
+        "boxy",
+        "pinched_front",
+        "dome",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.panel_count",
+      "label": "Panel count",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Count the complete construction seams only when the crown is sufficiently exposed; do not infer six from a front seam.",
+      "ownership": "product",
+      "values": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.visor.shape",
+      "label": "Brim shape",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible curvature of the brim; manufacturing pre-curving cannot be established from appearance.",
+      "ownership": "product",
+      "values": [
+        "flat",
+        "curved",
+        "none",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.visor.length",
+      "label": "Relative brim length",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Apparent short, regular or long brim relative to the crown; physical length requires measurement.",
+      "ownership": "product",
+      "values": [
+        "short",
+        "regular",
+        "long"
+      ]
+    },
+    {
+      "key": "cap.back.construction",
+      "label": "Back construction",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Describe the photographed rear independently of the closure hardware.",
+      "ownership": "product",
+      "values": [
+        "closed_fabric",
+        "open_fabric",
+        "mesh",
+        "mixed",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.closure",
+      "label": "Closure mechanism",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately.",
+      "ownership": "product",
+      "values": [
+        "plastic_snap",
+        "fabric_strap",
+        "metal_buckle",
+        "hook_and_loop",
+        "elastic",
+        "drawcord",
+        "zip",
+        "closed_no_adjuster",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.eyelets",
+      "label": "Eyelets",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible ventilation construction; unseen panels do not establish absence.",
+      "ownership": "product",
+      "values": [
+        "embroidered",
+        "metal",
+        "perforations",
+        "none_visible",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.top_button",
+      "label": "Top button",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "A top button is visibly present or the complete exposed top visibly lacks it.",
+      "ownership": "product",
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    {
+      "key": "cap.construction.details",
+      "label": "Construction details",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible additional physical construction features; none on one side says nothing about hidden sides.",
+      "ownership": "product",
+      "values": [
+        "piping",
+        "contrast_stitching",
+        "quilted",
+        "rope_trim",
+        "ear_flaps",
+        "pocket",
+        "reflective_trim",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.sweatband",
+      "label": "Sweatband appearance",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible internal sweatband appearance only; technical absorbency needs supplied evidence.",
+      "ownership": "product",
+      "values": [
+        "fabric",
+        "mesh",
+        "padded",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.colour.primary",
+      "label": "Primary photographic colour",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Apparent primary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "ownership": "photograph",
+      "values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.colour.secondary",
+      "label": "Secondary photographic colour",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Apparent secondary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "ownership": "photograph",
+      "values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.colour.crown",
+      "label": "Crown photographic colour",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Apparent crown colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "ownership": "photograph",
+      "values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.colour.visor",
+      "label": "Visor photographic colour",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Apparent visor colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "ownership": "photograph",
+      "values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.colour.artwork",
+      "label": "Artwork photographic colour",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Apparent artwork colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "ownership": "photograph",
+      "values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.colour.distribution",
+      "label": "Colour distribution",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible spatial distribution of colours; do not infer hidden panels.",
+      "ownership": "photograph",
+      "values": [
+        "solid_field",
+        "two_tone",
+        "colour_blocked",
+        "gradient",
+        "multicolour_pattern",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.colour.contrast",
+      "label": "Colour contrast",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Relative observed contrast between visible components and decoration.",
+      "ownership": "photograph",
+      "values": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "key": "cap.colour.saturation",
+      "label": "Colour saturation",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Photographic saturation, not permanent product dye saturation.",
+      "ownership": "photograph",
+      "values": [
+        "muted",
+        "medium",
+        "vivid"
+      ]
+    },
+    {
+      "key": "cap.colour.palette",
+      "label": "Measured palette",
+      "value_type": "structured",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Measured photographic sRGB/CIELAB palette with method, image/region and proportions; never physical calibration.",
+      "ownership": "photograph"
+    },
+    {
+      "key": "cap.pattern",
+      "label": "Surface patterns",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Patterns can coexist on independent panels or decorations; a solid field can have a patterned brim.",
+      "ownership": "product",
+      "values": [
+        "solid",
+        "camouflage",
+        "stripes",
+        "checks",
+        "floral",
+        "animal",
+        "geometric",
+        "all_over_graphic",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.texture",
+      "label": "Surface texture appearance",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Describe what the surface resembles, without inferring fibre composition.",
+      "ownership": "product",
+      "values": [
+        "smooth",
+        "twill_like",
+        "ribbed",
+        "corduroy_like",
+        "denim_like",
+        "mesh",
+        "knit_like",
+        "suede_like",
+        "fleece_like",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.finish",
+      "label": "Visible finish",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible appearance only; washed/faded/distressed effects are not proof of a manufacturing process or damage history.",
+      "ownership": "product",
+      "values": [
+        "washed_look",
+        "faded_look",
+        "distressed",
+        "frayed",
+        "acid_wash_look",
+        "coated_look",
+        "plain",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.presence",
+      "label": "Decoration visible",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Presence or absence only on a photographed, exposed region. Plain front never means plain back.",
+      "ownership": "photograph",
+      "values": [
+        "present",
+        "absent_on_visible_region"
+      ]
+    },
+    {
+      "key": "cap.decoration.type",
+      "label": "Decoration forms",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Independent decorations can combine text, emblems and graphics. Repeat per logical decoration region.",
+      "ownership": "product",
+      "values": [
+        "wordmark",
+        "letter",
+        "emblem",
+        "illustration",
+        "photograph_print",
+        "abstract",
+        "character",
+        "number",
+        "badge",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.technique",
+      "label": "Decoration technique appearance",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible evidence of technique on one decoration; small listing images cannot reliably distinguish flat from raised stitching.",
+      "ownership": "product",
+      "values": [
+        "embroidery_unspecified",
+        "flat_embroidery",
+        "raised_embroidery",
+        "print",
+        "woven_patch",
+        "embroidered_patch",
+        "leather_like_patch",
+        "rubber_like_patch",
+        "metal_badge",
+        "applique",
+        "rhinestones",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.placement",
+      "label": "Decoration placement",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Record each independent visible placement, using wearer left/right only when orientation is established.",
+      "ownership": "product",
+      "values": [
+        "front",
+        "rear",
+        "side_unspecified",
+        "left_side",
+        "right_side",
+        "visor_top",
+        "visor_under",
+        "top",
+        "all_over",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.coverage",
+      "label": "Relative decoration coverage",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Fraction of the visible target region occupied by the decoration, not an unseen full-product area.",
+      "ownership": "photograph",
+      "values": [
+        "small",
+        "medium",
+        "large",
+        "all_over"
+      ]
+    },
+    {
+      "key": "cap.decoration.typography",
+      "label": "Typography appearance",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Compatible type treatments may coexist within one visible decoration.",
+      "ownership": "product",
+      "values": [
+        "serif",
+        "sans_serif",
+        "script",
+        "blackletter",
+        "handwritten",
+        "block",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.visible_text",
+      "label": "Visible text transcription",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Verbatim visible text with obscured characters marked unresolved; never infer from title or brand. Jev Choice cannot supply free-text OCR.",
+      "ownership": "photograph"
+    },
+    {
+      "key": "cap.decoration.text_treatment",
+      "label": "Text treatment",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible orientation, layering and finishing of text.",
+      "ownership": "product",
+      "values": [
+        "arched",
+        "straight",
+        "stacked",
+        "outline",
+        "filled",
+        "shadow",
+        "gradient",
+        "distressed",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.composition",
+      "label": "Composition",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Arrangement of elements within the photographed region.",
+      "ownership": "product",
+      "values": [
+        "centered",
+        "offset",
+        "symmetrical",
+        "asymmetrical",
+        "scattered",
+        "layered",
+        "all_over",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.complexity",
+      "label": "Visual complexity",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Descriptive complexity of one decoration; subjective, requires review.",
+      "ownership": "product",
+      "values": [
+        "minimal",
+        "moderate",
+        "complex"
+      ]
+    },
+    {
+      "key": "cap.decoration.theme",
+      "label": "Artwork subjects and themes",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visible subject matter, not proof of brand licence, wearer preference or demographic identity.",
+      "ownership": "product",
+      "values": [
+        "sports",
+        "music",
+        "nature",
+        "animals",
+        "travel",
+        "automotive",
+        "political",
+        "slogan",
+        "abstract",
+        "pop_culture",
+        "heritage",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.decoration.branding_prominence",
+      "label": "Apparent branding prominence",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visual prominence of brand-like text or symbols, without authenticating a brand.",
+      "ownership": "photograph",
+      "values": [
+        "none_visible",
+        "subtle",
+        "moderate",
+        "prominent"
+      ]
+    },
+    {
+      "key": "cap.decoration.instances",
+      "label": "Independent decoration regions",
+      "value_type": "structured",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "List each visible decoration with its own region ID, evidence and attributes; never collapse distinct artworks into one winner.",
+      "ownership": "photograph"
+    },
+    {
+      "key": "cap.aesthetic.styles",
+      "label": "Aesthetic styles",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Subjective associations; compatible styles can coexist and merchant terminology may differ.",
+      "ownership": "product",
+      "values": [
+        "minimal",
+        "streetwear",
+        "vintage",
+        "sport",
+        "outdoor",
+        "workwear",
+        "preppy",
+        "playful",
+        "statement",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.aesthetic.mood",
+      "label": "Visual mood",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Subjective appearance, not wearer emotion or purchase intent.",
+      "ownership": "product",
+      "values": [
+        "quiet",
+        "bold",
+        "playful",
+        "rugged",
+        "technical",
+        "nostalgic",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.aesthetic.design_language",
+      "label": "Design language",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Visual design associations, never an identity or authenticity assertion.",
+      "ownership": "product",
+      "values": [
+        "typographic",
+        "graphic",
+        "heritage",
+        "technical",
+        "organic",
+        "geometric",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.aesthetic.density",
+      "label": "Visual density",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Descriptive visible ornament density; hidden surfaces remain unknown.",
+      "ownership": "photograph",
+      "values": [
+        "sparse",
+        "medium",
+        "dense"
+      ]
+    },
+    {
+      "key": "cap.aesthetic.styling",
+      "label": "Styling associations",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Optional merchandising suggestions, not gender, age, ethnicity or demographic inference.",
+      "ownership": "product",
+      "values": [
+        "casual",
+        "athletic",
+        "outdoor",
+        "occasion",
+        "workwear",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.material.composition",
+      "label": "Material composition",
+      "value_type": "composition",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Exact fibre percentages require a label, supplier, integration or physical test.",
+      "ownership": "product"
+    },
+    {
+      "key": "cap.material.name",
+      "label": "Material name",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Authoritative commercial fabric name; texture appearance is a different attribute.",
+      "ownership": "product"
+    },
+    {
+      "key": "cap.size.label",
+      "label": "Size label",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Supplied sellable size label, not a visual estimate.",
+      "ownership": "variant"
+    },
+    {
+      "key": "cap.fit",
+      "label": "Fit specification",
+      "value_type": "enum",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Supplied adjustable/stretch/fitted specification. Closure appearance does not establish fit.",
+      "ownership": "variant",
+      "values": [
+        "adjustable",
+        "stretch_fit",
+        "fitted",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.head_circumference_cm",
+      "label": "Head circumference",
+      "value_type": "structured",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Supplied or physically measured compatible head circumference/range, in cm.",
+      "ownership": "variant"
+    },
+    {
+      "key": "cap.brand",
+      "label": "Brand",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Verified commercial brand record; visible logo text does not establish authenticity.",
+      "ownership": "product"
+    },
+    {
+      "key": "cap.collection",
+      "label": "Collection",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Supplier or brand collection, including proprietary New Era silhouette names.",
+      "ownership": "product"
+    },
+    {
+      "key": "cap.manufacturer",
+      "label": "Manufacturer",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Verified manufacturing party from commercial source records.",
+      "ownership": "product"
+    },
+    {
+      "key": "cap.country_of_origin",
+      "label": "Country of origin",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Declared manufacturing origin, never inferred from artwork or language.",
+      "ownership": "product"
+    },
+    {
+      "key": "cap.official_colourway",
+      "label": "Official colourway",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Supplier-defined colourway, separate from photographic colour.",
+      "ownership": "variant"
+    },
+    {
+      "key": "cap.performance",
+      "label": "Performance claims",
+      "value_type": "enum_list",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Documented claims such as UV protection, water resistance or wicking. Visible mesh alone proves none.",
+      "ownership": "product",
+      "values": [
+        "uv_protection",
+        "water_resistant",
+        "waterproof",
+        "moisture_wicking",
+        "breathable_claim",
+        "reflective_certified",
+        "other"
+      ]
+    },
+    {
+      "key": "cap.care",
+      "label": "Care instructions",
+      "value_type": "text",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Label or supplier care instructions, never inferred from visible fabric.",
+      "ownership": "product"
+    },
+    {
+      "key": "cap.dimensions_cm",
+      "label": "Product dimensions",
+      "value_type": "structured",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Actual brim/crown measurements with units and measurement provenance.",
+      "ownership": "variant"
+    },
+    {
+      "key": "cap.certifications",
+      "label": "Certifications",
+      "value_type": "structured",
+      "categories": [
+        "cap"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "merchandiser_tagged",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Documented certifications, not inferred from a symbol.",
+      "ownership": "product"
     }
   ],
   "rules": {

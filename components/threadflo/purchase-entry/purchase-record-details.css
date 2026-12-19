@@ -31,24 +31,18 @@
 .purchase-details-content article p {
   margin-top: 4px;
 }
-.purchase-details-party {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
-}
-.purchase-details-party > span {
+.purchase-details-content:has(> .wf-people-identity) { padding-top: 18px; gap: 8px; }
+.purchase-details-content > .wf-people-identity { padding: 8px 0 16px; }
+.purchase-details-content > .wf-people-identity ~ article,
+.purchase-details-content > .wf-people-identity ~ div:not(.purchase-details-total) {
+  padding-block: 8px;
   display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  flex: none;
-  border-radius: 16px;
-  background: var(--tf-primary-soft);
+  gap: 4px;
 }
-.purchase-details-party small {
-  margin-top: 4px;
-}
+.purchase-details-content > .wf-people-identity ~ article p { margin: 0; }
+.purchase-details-content > .wf-people-identity ~ strong { font: 500 14px/20px var(--tf-font); }
+.purchase-details-content > .wf-people-identity ~ .tf-action-navigation { min-height: 64px; }
+.purchase-details-content > .wf-people-identity ~ .tf-action-navigation small { margin-top: 4px; }
 .purchase-details-row {
   display: flex;
   justify-content: space-between;
@@ -59,14 +53,14 @@
 }
 .purchase-details-total {
   padding: 16px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--tf-primary-soft);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 .purchase-details-total > strong {
-  font-size: 28px;
+  font: 600 26px/33px var(--tf-font);
 }
 .purchase-linked-card {
   padding: 20px 16px;
@@ -90,3 +84,12 @@
 }
 
 .purchase-details-content > .tf-action-navigation { justify-content: space-between; text-align: left; padding: 8px 0; border-radius: 0; border-bottom: 1px solid var(--tf-border); }
+
+.purchase-archive-document { height: 100dvh; }
+.purchase-archive-pages { flex: 1; min-height: 0; overflow: auto; padding: 14px var(--tf-gutter); }
+.purchase-archive-pages canvas { display: block; width: 100%; height: auto; border: 1px solid var(--tf-border); }
+.purchase-archive-pages .pe-pdf-original { font: var(--tf-type-support); color: var(--tf-muted); }
+.tf-app.tf-approved .purchase-archive-document .purchase-archive-done {
+  min-height: 44px; height: 44px; padding: 0 12px; background: transparent; border: 0;
+  color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font);
+}

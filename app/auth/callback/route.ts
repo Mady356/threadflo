@@ -1,9 +1,12 @@
+import { isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
 import { NextResponse } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { AuthError, provisionVerifiedOwnerFromSession } from "@/lib/server/auth";
 import { ORGANIZATION_RECOVERY_PATH, safeAuthNextPath } from "@/lib/auth/onboarding";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+import { getHostedFounder } from "@/lib/observability/engineering-access";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +40,15 @@ export async function GET(request: Request) {
   if (!user?.email_confirmed_at) {
     await supabase.auth.signOut().catch(() => undefined);
     return NextResponse.redirect(new URL("/signup?pending=1", url.origin));
+  }
+
+  if (isHostedHqDeployment()) {
+    if (!await getHostedFounder()) {
+      await supabase.auth.signOut().catch(() => undefined);
+      return loginError("verification_failed");
+    }
+    return NextResponse.redirect(new URL(next === "/auth/reset-password" || typeParam === "recovery"
+      ? "/auth/reset-password" : "/internal/control-room/map", url.origin));
   }
 
   try {

@@ -24,6 +24,43 @@ type Props = {
   onChange: (rows: ReceiptPartition[]) => void;
   onPhoto: (id: string) => void;
 };
+/** Size-only entry is available before any colour or location split exists. */
+export function PurchaseInlineSizes({line, original, location, initialOpen, onChange}: {
+  line: VoucherLine; original?: ReceiptPartition; location: string; initialOpen: boolean; onChange: Props["onChange"];
+}) {
+  const [open, setOpen] = useState(initialOpen);
+  const received = number(line.receivedQty ?? line.qty);
+  const makeRow = (quantity: number): ReceiptPartition => ({
+    id: crypto.randomUUID(), colour: String(line.colour || ""), size: "", location, quantity,
+  });
+  const [rows, setRows] = useState(() => [original || makeRow(received)]);
+  const allocated = rows.reduce((sum, row) => sum + row.quantity, 0);
+  const sized = rows.reduce((sum, row) => sum + (row.size?.trim() ? row.quantity : 0), 0);
+  const valid = allocated === received && rows.every(row => Boolean(row.size?.trim()) && row.quantity > 0)
+    && !partitionErrors({...line, receiptPartitions: JSON.stringify(rows)}).length;
+  const patch = (id: string, change: Partial<ReceiptPartition>) =>
+    setRows(current => current.map(row => row.id === id ? {...row, ...change} : row));
+  if (!open) return <Button className="purchase-add-sizes" variant="navigation" onClick={() => setOpen(true)}>Add sizes<img src="/approved/icons/filter-chevron.svg" width="17" height="17" alt="" /></Button>;
+  return <section className="purchase-inline-sizes" aria-label={line.name + " sizes"}>
+    {rows.map((row, index) => <div key={row.id}>
+      <EditableField label="Size"><input aria-label={line.name + " size " + (index+1)}
+        maxLength={80} value={row.size || ""} placeholder="Choose size"
+        onChange={e => patch(row.id, {size:e.target.value})} /></EditableField>
+      <EditableField label="Qty"><input aria-label={line.name + " size quantity " + (index+1)} type="number" step="any" min="0"
+        value={row.quantity} onChange={e => patch(row.id, {quantity:Number(e.target.value)})}/></EditableField>
+      <Button aria-label={"Remove size " + (index+1)} onClick={() => {
+        if (rows.length === 1) {setOpen(false); setRows([original || makeRow(received)]);}
+        else setRows(current => current.filter(part => part.id !== row.id));
+      }}>−</Button>
+    </div>)}
+    {(rows.length > 1 || rows[0].size || allocated !== received) && <small aria-live="polite">{allocated > received
+      ? `${allocated - received} ${line.unit || "pcs"} over the received quantity`
+      : `${received - sized} of ${received} ${line.unit || "pcs"} remaining`}</small>}
+    <div><TertiaryAction disabled={rows.length >= 50} onClick={() => setRows(current => [...current, makeRow(Math.max(0, received-allocated))])}>Add size</TertiaryAction>
+    <Button variant="navigation" disabled={!valid} onClick={() => onChange(rows.map(row => ({...row, size:row.size?.trim(), location})))}>Done</Button></div>
+  </section>;
+}
+
 /** The same receipt partitions own colour/size and location; no variant quantities are inferred. */
 export function PurchaseVariants({
   line,
@@ -80,6 +117,7 @@ export function PurchaseVariants({
     onChange(all);
     onClose();
   }
+  const allocatedSummary = `${assigned}/${line.receivedQty ?? line.qty} ${line.unit || "pcs"} allocated · adjust quantities before confirming.`;
   const fields = (
     <div className="purchase-variant-fields">
       {adding ? (
@@ -215,14 +253,23 @@ export function PurchaseVariants({
           Add another size
         </TertiaryAction>
       ) : null}
-      {adding&&existing.length>0?<details open={Boolean(issue)} className="purchase-variant-reconcile"><summary>Existing quantities · {existing.reduce((sum,row)=>sum+number(row.quantity),0)} {line.unit||'pcs'}</summary>{existing.map((row,index)=><EditableField key={row.id} label={[row.colour||'Unspecified colour',row.size].filter(Boolean).join(' · ')}><input aria-label={`Existing variant ${index+1} quantity`} type="number" min="0" step="any" value={row.quantity} onChange={event=>setExisting(value=>value.map(part=>part.id===row.id?{...part,quantity:Number(event.target.value)}:part))}/></EditableField>)}</details>:null}
+
       {adding?<div className="purchase-variant-code"><small>Business code preview</small><strong>{line.code||'Available after matching'}</strong><small>Same supplier article · one item across colours and sizes</small></div>:null}
-      {adding&&rows[0]?.colour?<small>{choices.some(colour=>colour.trim().toLowerCase()===rows[0].colour.trim().toLowerCase())?'Existing colour · quantities remain assigned to this purchase':'New colour · saved with this item when received'}</small>:null}
-      {adding&&choiceState?<small role="status">{choiceState}</small>:null}
-      <small>
-        {assigned}/{line.receivedQty ?? line.qty} {line.unit || "pcs"} allocated
-        · adjust quantities before confirming.
-      </small>
+      {adding && rows[0]?.colour && <small className="purchase-colour-status">
+        {choices.some(colour => colour.trim().toLowerCase() === rows[0].colour.trim().toLowerCase())
+          ? "Existing colour · quantities remain assigned to this purchase" : "New colour · saved with this item when received"}
+      </small>}
+      {adding && choiceState && <small role="status">{choiceState}</small>}
+      {adding && existing.length ? (
+        <details open={Boolean(issue)} className="purchase-variant-reconcile">
+          <summary>{allocatedSummary}</summary>
+          {existing.map((row, index) => <EditableField key={row.id}
+            label={[row.colour || "Unspecified colour", row.size].filter(Boolean).join(" · ")}>
+            <input aria-label={`Existing variant ${index + 1} quantity`} type="number" min="0" step="any" value={row.quantity}
+              onChange={event => setExisting(value => value.map(part => part.id === row.id ? {...part, quantity: Number(event.target.value)} : part))} />
+          </EditableField>)}
+        </details>
+      ) : <small>{allocatedSummary}</small>}
       {issue || error ? <p role="alert">{issue || error}</p> : null}
     </div>
   );
@@ -232,7 +279,7 @@ export function PurchaseVariants({
       <Sheet title="Add colour" onClose={onClose}>
         <div className="purchase-add-colour-content">
         <small>
-          {line.name} · Supplier article {line.supplierCode}
+          {line.name}{line.supplierCode && !line.name.toLowerCase().endsWith(String(line.supplierCode).toLowerCase()) ? ` · Supplier article ${line.supplierCode}` : ""}
         </small>
         {fields}
         </div>

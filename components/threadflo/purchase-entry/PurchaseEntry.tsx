@@ -1,6 +1,10 @@
 "use client";
+
+import { beginRefreshActivity } from "@/lib/pwa-refresh";
+import { hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
 import { gstStates } from "@/lib/tax/states";
 import {RetailPurchaseReview} from '../retail/PurchaseReview';
+import { PurchaseCharges } from "../retail/PurchaseCharges";
 import {PurchaseShareFiles} from '../retail/PurchaseShareFiles';
 import {PurchaseSupplier,PurchaseItemChooser,PurchaseItemPreparation} from '../retail/PurchasePreparation';
 import {receiptPartitions} from '@/lib/threadflo/receipt-partitions';
@@ -113,6 +117,7 @@ export function PurchaseEntry(p: Props) {
   const [showSource,setShowSource]=useState(false),[showPostedDetails,setShowPostedDetails]=useState(false);
   const [photoFeedback,setPhotoFeedback]=useState('');
   const [reviewContext,setReviewContext]=useState('');
+  const [receivingDraft, setReceivingDraft] = useState<string | null>(null);
   const [specialistOn,setSpecialistOn]=useState(false),[saree,setSaree]=useState(false);
   const [offline,setOffline]=useState(false);
   const uploads=useRef(new Set<string>());
@@ -163,6 +168,11 @@ export function PurchaseEntry(p: Props) {
   const [invoiceUpload, setInvoiceUpload] = useState<PurchasePhoto | null>(
     null,
   );
+  const originalTypes = invoiceUpload?.invoiceFiles?.length
+    ? invoiceUpload.invoiceFiles.map(file => file.type)
+    : (invoiceUpload?.invoicePages || []).map(file => file.mime);
+  const photoPageCount = originalTypes.length && originalTypes.every(type => type?.startsWith("image/"))
+    ? originalTypes.length : undefined;
   const [ingestionId,setIngestionId]=useState(String(doc.h.invoice_ingestion||''));
   useEffect(()=>{
     if(!ingestionId||doc.h.capture_run===ingestionId)return;
@@ -327,8 +337,8 @@ export function PurchaseEntry(p: Props) {
   if(offline&&!posted)errors.push('Reconnect before posting. Your draft stays on this device.');
   if (
     !posted &&
-    ((invoiceUpload && !invoiceUpload.invoiceRun) ||
-      (doc.h.purchase_invoice_upload && !run))
+    ((invoiceUpload && !invoiceUpload.invoiceRun && !(invoiceUpload.invoiceSourceOnly && invoiceUpload.status === "stored")) ||
+      (doc.h.purchase_invoice_upload && !run && !(doc.h.manual_invoice_attachment === doc.h.purchase_invoice_upload && hasPurchaseSource(doc))))
   )
     errors.push(
       "Finish uploading the saved invoice before posting. You can save this draft and leave.",
@@ -485,7 +495,7 @@ export function PurchaseEntry(p: Props) {
         const newest=new Map<string,PurchasePhoto>();
         rows.filter(row=>!isInvoiceScanDraft(row)).sort((a,b)=>a.createdAt-b.createdAt).forEach(row=>newest.set(`${row.lineId}:${row.receiptPartitionId||'main'}`,row));
         newest.forEach(row=>{
-          if(row.target.mode==='invoice'&&!row.invoiceRun)void sendInvoice(row);
+          if(row.target.mode==='invoice'&&!row.invoiceRun&&!(row.invoiceSourceOnly&&row.status==='stored'))void sendInvoice(row);
           else if(row.target.mode==='product'&&!row.productPhoto?.attached&&latest.current.doc.lines.some(line=>line.id===row.lineId&&(row.receiptPartitionId?receiptPartitions(line).some(partition=>partition.id===row.receiptPartitionId&&partition.photoUploadId===row.id):line.photoUploadId===row.id)))void uploadItem(row);
         });
       }).catch(()=>setNotice('Could not reopen device photos. Keep browser data and retry.'));
@@ -612,7 +622,7 @@ export function PurchaseEntry(p: Props) {
     const photos=localSharePhotos(document,await purchasePhotos(photoScope));
     return preparePurchaseShare(document,originals,photos,originals);
   }
-  async function saveInvoice(files: File[]) {
+  async function saveInvoice(files: File[], sourceOnly = false) {
     if (lock.current) return;
     try {
       files = invoiceFiles(files);
@@ -640,11 +650,16 @@ export function PurchaseEntry(p: Props) {
         createdAt: Date.now(),
         target,
         invoiceFiles: files,
+        ...(sourceOnly ? {invoiceSourceOnly: true} : {}),
         status: "pending",
       };
       await storePurchasePhoto(row);
       pending.current = null;
-      startInvoice(row);
+      if (sourceOnly) {
+        activeInvoiceUpload.current = row.id;
+        p.update(d => { d.h.purchase_invoice_upload = row.id; d.h.manual_invoice_attachment = row.id; });
+        await sendInvoice(row);
+      } else startInvoice(row);
     } catch (e) {
       setNotice(
         e instanceof Error
@@ -696,7 +711,7 @@ export function PurchaseEntry(p: Props) {
     setInvoiceUpload(row);
     if(row.invoiceIngestion)setIngestionId(row.invoiceIngestion);
     if (!latest.current.doc.lines.length) setCamera(null);
-    if (row.invoiceRun) {
+    if (row.invoiceRun || (row.invoiceSourceOnly && row.status === "stored" && row.invoicePages?.length)) {
       latest.current.update((d) => {
         const pages = row.invoicePages || [];
         if(d.h.capture_pages&&d.h.capture_pages!==JSON.stringify(pages)){
@@ -704,20 +719,20 @@ export function PurchaseEntry(p: Props) {
           d.h.invoice_source_history=JSON.stringify([...history,{pages:d.h.capture_pages,run:d.h.capture_run,at:new Date().toISOString()}]);
         }
         d.h.capture_pages = JSON.stringify(pages);
-        d.h.capture_run = row.invoiceRun!.id;
-        d.h.purchase_capture_flow = true;
+        if (row.invoiceRun) { d.h.capture_run = row.invoiceRun.id; d.h.purchase_capture_flow = true; }
         if (pages[0]) {
           d.sourceUrl = pages[0].url;
           d.source = pages[0].mime === "application/pdf" ? "pdf" : "photo";
         }
       });
-      setStage(row.invoiceRun.stage);
+      if (row.invoiceRun) setStage(row.invoiceRun.stage);
     }
   }
   async function sendInvoice(row: PurchasePhoto) {
     if (!src.isSyntheticDemo && !validPurchaseBranch(row.target.entity)) return;
     if(uploads.current.has(row.id))return;
     uploads.current.add(row.id);
+    const endActivity = beginRefreshActivity();
     if (alive.current && (!activeInvoiceUpload.current||activeInvoiceUpload.current===row.id))
       setInvoiceUpload({ ...row, status: "pending", error: undefined });
     try {
@@ -736,7 +751,10 @@ export function PurchaseEntry(p: Props) {
             error: "Upload paused. The original is saved on this device.",
           },
         );
-    } finally {uploads.current.delete(row.id);}
+    } finally {
+      uploads.current.delete(row.id);
+      endActivity();
+    }
   }
   function advancePhoto(index:number){
     if(camera?.returnIndex!==undefined){setCamera({index:camera.returnIndex,guided:true});return;}
@@ -797,6 +815,7 @@ export function PurchaseEntry(p: Props) {
     if (row.productPhoto?.attached) return;
     if(uploads.current.has(row.id))return;
     uploads.current.add(row.id);
+    const endActivity = beginRefreshActivity();
     try {
       await latest.current.ensureDraftSaved();
       if (alive.current)
@@ -817,7 +836,10 @@ export function PurchaseEntry(p: Props) {
           const l = d.lines.find((x) => x.id === row.lineId);
           if (l?.photoUploadId === row.id) l.visualUploadStatus = "failed";
         });
-    } finally {uploads.current.delete(row.id);}
+    } finally {
+      uploads.current.delete(row.id);
+      endActivity();
+    }
   }
   async function share(kind: "all" | "invoice" | "photos") {
     if (!bundle || shareBusy) return;
@@ -844,6 +866,7 @@ export function PurchaseEntry(p: Props) {
   async function postPurchase() {
     if (lock.current || p.busy || errors.length) return;
     lock.current = true;
+    const endActivity = beginRefreshActivity();
     setNotice("");
     try {
       const result = posted ? doc : await p.onPost();
@@ -851,6 +874,7 @@ export function PurchaseEntry(p: Props) {
       setShowPostedDetails(false);
     } finally {
       lock.current = false;
+      endActivity();
     }
   }
   const setH = (key: string, value: string) =>
@@ -1104,7 +1128,13 @@ export function PurchaseEntry(p: Props) {
   return (
     <section className={`pe-screen pe-design ${retailFlow?'wf-purchase-task':''}`}>
       {offline?<p className="pe-offline" role="status">Offline. Edits and photos stay on this device. Uploads retry on reconnect; posting needs a connection.</p>:null}
-      {retailFlow?<TaskHeader title={locked?'Purchase recorded':doc.h.purchase_manual_entry&&!doc.lines.length?'Purchase details':'Review purchase'} context={locked?`${String(doc.h.vchr||doc.h.bill_no||'')} · ${String(doc.h.supplier_name||'Supplier')}`:doc.h.purchase_manual_entry?(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length||doc.sourceUrl?'Original invoice saved':doc.lines.length?'Manual entry · check the details':'Manual entry'):(reviewContext||'Invoice read · check the details')} onBack={p.onClose} backLabel="Save draft and leave" backDisabled={p.busy}/>:<header className="pe-top">
+      {retailFlow ? <TaskHeader
+        title={locked ? 'Purchase recorded' : doc.h.purchase_manual_entry && !doc.lines.length ? 'Purchase details' : 'Review purchase'}
+        context={locked ? [doc.h.vchr || doc.h.bill_no, doc.h.supplier_name || 'Supplier'].filter(Boolean).join(' · ')
+          : doc.lines.length ? reviewContext || undefined
+          : undefined}
+        onBack={p.onClose} backLabel="Save draft and leave" backDisabled={p.busy}
+      />:<header className="pe-top">
         <button
           aria-label="Save draft and leave"
           disabled={p.busy}
@@ -1123,6 +1153,10 @@ export function PurchaseEntry(p: Props) {
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>}
       {!retailFlow&&doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
+      {doc.lines.length > 0 && invoiceUpload?.invoiceSourceOnly && invoiceUpload.status === "failed" && <div role="alert">
+        {invoiceUpload.error || "The invoice attachment is saved on this device."}
+        <button type="button" className="pe-link" onClick={() => void sendInvoice(invoiceUpload)}>Retry saving supplier invoice</button>
+      </div>}
       {p.error || notice ? (
         <div className="pe-notice" role="alert">
           {p.error || notice}
@@ -1163,7 +1197,7 @@ export function PurchaseEntry(p: Props) {
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
       {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
-      {retailFlow?<RetailPurchaseReview onContextChange={setReviewContext} onLocationCreated={src.retry} hasOriginal={Boolean(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length)} onReceiptSaved={p.onReceiptSaved} manage={()=>setActions(true)} taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>setSharing(true)}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+      {retailFlow?<RetailPurchaseReview invoice={bundle?.invoice} receiving={receivingDraft === doc.id} setReceiving={open => setReceivingDraft(open ? doc.id : null)} manualAttachment={{attach: files => void saveInvoice(files, true), pending: working || Boolean(invoiceUpload?.invoiceSourceOnly && invoiceUpload.status === "pending"), retry: invoiceUpload?.invoiceSourceOnly && invoiceUpload.status === "failed" ? () => void sendInvoice(invoiceUpload) : pending.current && notice ? () => void saveInvoice(pending.current!, true) : undefined}} onContextChange={setReviewContext} onLocationCreated={src.retry} sourcePages={photoPageCount} hasOriginal={Boolean(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length)} onReceiptSaved={p.onReceiptSaved} manage={()=>setActions(true)} taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} postNotice={p.error} leave={p.onClose} share={()=>setSharing(true)}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
         onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{
@@ -1174,9 +1208,10 @@ export function PurchaseEntry(p: Props) {
       {confirmPost?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="post-title" className="pe-confirm"><h2 id="post-title">Are you sure you want to post?</h2><p>{String(doc.h.supplier_name||'Supplier')} · {String(doc.h.bill_no||'')}</p><strong>{money(t.net)}</strong><p>{doc.lines.length} item lines will be recorded with the quantities shown in review.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setConfirmPost(false)}>Go back</button><button className="pe-primary" disabled={p.busy||errors.length>0} onClick={()=>{setConfirmPost(false);void postPurchase();}}>Yes, post purchase</button></div></section></div>:null}
       {showSource ? <ProductionFlow label="Original supplier invoice" onClose={()=>setShowSource(false)}><header className="wf-task-header"><button aria-label="Back to purchase" onClick={()=>setShowSource(false)}><img src="/approved/icons/back.svg" width="20" height="20" alt=""/></button><div><h1>Original invoice</h1><small>{String(doc.h.bill_no||'')} · {String(doc.h.supplier_name||'')}</small></div></header><div className="wf-original-viewer"><InvoiceSource doc={doc} localFiles={invoiceUpload?.invoiceFiles} readOnly/></div><footer className="wf-action-bar"><button className="tf-button tf-primary" onClick={()=>setShowSource(false)}>Back to purchase</button></footer></ProductionFlow> : null}
       {retailFlow&&editor==='supplier'?<PurchaseSupplier doc={doc} update={p.update} onClose={()=>setEditor(null)} onCreated={src.retry}/>:null}
-      {retailFlow&&editor==='add-item'?<PurchaseItemChooser doc={doc} source={src} update={p.update} onClose={()=>setEditor(null)} onNew={id=>setEditor(`new-item:${id}`)}/>:null}
+      {retailFlow&&(editor==='add-item'||editor?.startsWith('match-item:'))?<PurchaseItemChooser invoiceLineId={editor==='add-item'?undefined:editor.slice('match-item:'.length)} doc={doc} source={src} update={p.update} onClose={()=>setEditor(null)} onNew={id=>setEditor(`new-item:${id}`)}/>:null}
       {retailFlow&&editor?.startsWith('new-item:')?<PurchaseItemPreparation doc={doc} id={editor.slice(9)} update={p.update} onClose={()=>setEditor(null)} photoFor={photoFor} photo={()=>{const index=doc.lines.findIndex(line=>line.id===editor.slice(9));if(index>=0)setCamera({index,retake:true});}}/>:null}
-      {editor && !(retailFlow&&(['supplier','add-item'].includes(editor)||editor.startsWith('new-item:'))) ? (
+      {retailFlow && editor === "totals" && <PurchaseCharges doc={doc} update={p.update} onClose={() => setEditor(null)} />}
+      {editor && !(retailFlow&&(['supplier','add-item','totals'].includes(editor)||editor.startsWith('new-item:'))) ? (
         <Sheet
           title={
             editor.startsWith("line:")

@@ -1,0 +1,21 @@
+PASS purchase: double tap Confirm purchase
+PASS purchase: connection drops before the server commits, then retry
+PASS purchase: response lost after commit, then retry
+PASS purchase: refresh after submit, then reopen and confirm again
+PASS purchase: same draft posted from two tabs at once
+PASS sale: double tap Finalize invoice
+PASS sale: connection drops before the server commits, then retry
+PASS sale: response lost after commit, then check status
+PASS sale: refresh after submit
+PASS sale: same sale finalized from two tabs at once
+PASS sale: one piece sold in two different sales at once
+PASS sales list: a returned invoice says so
+PASS production: double tap Record receipt
+PASS production: response lost after commit
+PASS production: connection drops before the server saves
+PASS production: refresh after submit
+PASS production: second employee records a job already received on another screen
+PASS production scan: camera blocked, label of a piece back from the karigar opens that exact piece
+PASS production scan: no camera API, typed job slip opens that job
+PASS diagnostics: every posting attempt is traceable by operation ID
+FAIL fresh session: stock, payments and jobs match the hand count: database stock equals the hand count

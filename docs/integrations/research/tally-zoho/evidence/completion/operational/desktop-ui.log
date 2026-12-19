@@ -1,0 +1,14 @@
+
+> threadflo-bridge-desktop@0.5.0 test:ui
+> npm run build && node tests/renderer-fixtures.cjs && node tests/identity-review-fixture.cjs && node tests/purchase-export-fixture.cjs && node tests/financial-fixture.cjs && node tests/shop-import-fixture.cjs
+
+
+> threadflo-bridge-desktop@0.5.0 build
+> node build.mjs
+
+Guided renderer fixtures passed: code-only pairing, gated navigation, companies, customer recovery, supplier creation, product exclusion, required mappings, connected state, responsive layout and printer regression. Simulated adapters; no hardware or accounting writes.
+Desktop identity reason/link/exclusion/cancel/failed-save regression passed (simulated adapter).
+Purchase export UI passed: automatic status without clicks or writes, explicit recovery, lost-response recovery, one write, existing-voucher refusal, mapping errors and mobile layout.
+Financial UI passed: automatic read-only status, canonical payment entry, response-loss/reload recovery without duplicates, definite rejection, desktop/mobile, no runtime errors.
+Shop browser fixture passed: read, lost-response replay, reviewed baseline, existing-master link, desktop/mobile and runtime checks
+Screenshots: /private/tmp/threadflo-provider2-operational-evidence/desktop-temp/threadflo-shop-ui-mC2C4F

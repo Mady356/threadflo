@@ -1,0 +1,161 @@
+{
+  "baselineFiles": 209,
+  "integratedFiles": 210,
+  "migration": "20261206040000_scanner_label_lookup.sql",
+  "purchaseId": "0ab3889a-c032-4d1a-b2f4-3c82f0c76022",
+  "preservedRows": 7,
+  "grants": [
+    {
+      "proname": "scanner_label_candidates",
+      "prosecdef": false,
+      "anon": false,
+      "authenticated": false,
+      "service_role": true
+    },
+    {
+      "proname": "scanner_optional_masters",
+      "prosecdef": false,
+      "anon": false,
+      "authenticated": false,
+      "service_role": true
+    },
+    {
+      "proname": "scanner_related_jobs",
+      "prosecdef": false,
+      "anon": false,
+      "authenticated": false,
+      "service_role": true
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "inventory_units",
+      "indexname": "inventory_purchase_line_identity",
+      "indexdef": "CREATE INDEX inventory_purchase_line_identity ON public.inventory_units USING btree (((metadata ->> 'purchaseLineId'::text))) WHERE (metadata ? 'purchaseLineId'::text)"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "inventory_units_location_idx",
+      "indexdef": "CREATE INDEX inventory_units_location_idx ON public.inventory_units USING btree (location_id, status)"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "inventory_units_pkey",
+      "indexdef": "CREATE UNIQUE INDEX inventory_units_pkey ON public.inventory_units USING btree (id)"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "inventory_units_product_status_idx",
+      "indexdef": "CREATE INDEX inventory_units_product_status_idx ON public.inventory_units USING btree (product_id, status)"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "production_workspace_custody_idx",
+      "indexdef": "CREATE INDEX production_workspace_custody_idx ON public.inventory_units USING btree (((metadata ->> 'productionJob'::text))) WHERE (metadata ? 'productionJob'::text)"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "purchase_return_source_stock",
+      "indexdef": "CREATE INDEX purchase_return_source_stock ON public.inventory_units USING btree (((metadata ->> 'purchaseId'::text)), ((metadata ->> 'purchaseLineId'::text)), location_id) WHERE ((status = 'in_stock'::text) AND (quantity > (0)::numeric))"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "retail_live_piece_barcode",
+      "indexdef": "CREATE UNIQUE INDEX retail_live_piece_barcode ON public.inventory_units USING btree (barcode) WHERE ((quantity > (0)::numeric) AND ((metadata ->> 'physicalIdentityVersion'::text) = '1'::text))"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "sales_v2_available_piece_page",
+      "indexdef": "CREATE INDEX sales_v2_available_piece_page ON public.inventory_units USING btree (company_entity_id, id) WHERE ((status = 'in_stock'::text) AND (quantity > (0)::numeric))"
+    },
+    {
+      "tablename": "inventory_units",
+      "indexname": "sales_v2_received_zero_stock_page",
+      "indexdef": "CREATE INDEX sales_v2_received_zero_stock_page ON public.inventory_units USING btree (company_entity_id, id) WHERE ((quantity = (0)::numeric) AND (status = ANY (ARRAY['in_stock'::text, 'sold'::text])))"
+    },
+    {
+      "tablename": "job_issue_slips",
+      "indexname": "job_issue_slips_job_idx",
+      "indexdef": "CREATE INDEX job_issue_slips_job_idx ON public.job_issue_slips USING btree (job_id)"
+    },
+    {
+      "tablename": "job_issue_slips",
+      "indexname": "job_issue_slips_pkey",
+      "indexdef": "CREATE UNIQUE INDEX job_issue_slips_pkey ON public.job_issue_slips USING btree (id)"
+    },
+    {
+      "tablename": "job_issue_slips",
+      "indexname": "job_issue_slips_slip_number_key",
+      "indexdef": "CREATE UNIQUE INDEX job_issue_slips_slip_number_key ON public.job_issue_slips USING btree (slip_number)"
+    },
+    {
+      "tablename": "products",
+      "indexname": "products_group_status_idx",
+      "indexdef": "CREATE INDEX products_group_status_idx ON public.products USING btree (business_group_id, status)"
+    },
+    {
+      "tablename": "products",
+      "indexname": "products_pkey",
+      "indexdef": "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (id)"
+    },
+    {
+      "tablename": "products",
+      "indexname": "products_sku_key",
+      "indexdef": "CREATE UNIQUE INDEX products_sku_key ON public.products USING btree (sku)"
+    },
+    {
+      "tablename": "products",
+      "indexname": "products_status_idx",
+      "indexdef": "CREATE INDEX products_status_idx ON public.products USING btree (status)"
+    },
+    {
+      "tablename": "products",
+      "indexname": "products_title_trgm",
+      "indexdef": "CREATE INDEX products_title_trgm ON public.products USING gin (title gin_trgm_ops)"
+    }
+  ],
+  "performance": {
+    "extraStockRows": 10000,
+    "extraProducts": 1000,
+    "exactLookupMilliseconds": [
+      48.2,
+      40.9,
+      38,
+      37.8,
+      37.7,
+      38.9,
+      38.7,
+      37.8
+    ],
+    "executionPlanMs": 37.743,
+    "scans": [
+      {
+        "node": "Index Scan",
+        "relation": "company_entities",
+        "index": "company_entities_pkey",
+        "rows": 1,
+        "loops": 1
+      },
+      {
+        "node": "Index Scan",
+        "relation": "inventory_locations",
+        "index": "inventory_locations_pkey",
+        "rows": 1,
+        "loops": 1
+      },
+      {
+        "node": "Seq Scan",
+        "relation": "inventory_units",
+        "rows": 10007,
+        "loops": 1
+      },
+      {
+        "node": "Seq Scan",
+        "relation": "products",
+        "rows": 1009,
+        "loops": 1
+      }
+    ],
+    "postgresVersion": "17.12"
+  }
+}

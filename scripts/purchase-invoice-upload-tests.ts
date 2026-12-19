@@ -68,6 +68,27 @@ async function main() {
   assert.equal(saved.invoiceFiles, undefined);
   await uploadPurchaseInvoice(row, io);
   assert.equal(jobs, 1);
+  let attached: PurchasePhoto = {...row, id: "manual-attachment", invoiceSourceOnly: true};
+  const verified: string[] = [];
+  const attachmentIO = {
+    ...io,
+    read: async () => [attached],
+    store: async (value: PurchasePhoto) => { attached = value; },
+    reserve: async () => { throw Error("A manual attachment must not reserve extraction"); },
+    request: async () => { throw Error("A manual attachment must not start OCR"); },
+    upload: async (file: File, _target: PurchasePhoto["target"], options?: Parameters<typeof saveAcquiredSource>[3]) => {
+      assert.equal(options?.deferVerification, false);
+      verified.push(file.name);
+      return {id: file.name, url: "/asset/" + file.name, pageId: file.name, version: 1};
+    },
+  };
+  await uploadPurchaseInvoice(attached, attachmentIO);
+  await uploadPurchaseInvoice(attached, attachmentIO);
+  assert.deepEqual(verified, ["1.png", "2.png"]);
+  assert.deepEqual(attached.invoicePages?.map(page => page.name), verified);
+  assert.equal(attached.status, "stored");
+  assert.equal(attached.invoiceRun, undefined);
+  assert.equal(attached.invoiceFiles, undefined);
   // Page 2 finishes after page 1 fails: preserve its exact position across retry.
   const gapRow={...row,id:'gap-invoice'};
   let gapSaved:PurchasePhoto=gapRow,firstFails=true,active=0,peak=0;

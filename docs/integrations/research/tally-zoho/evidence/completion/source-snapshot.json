@@ -1,0 +1,2177 @@
+{
+  "formatVersion": 1,
+  "sourceCommit": "5d51d40ec659d896113124902f9c3369795a2b46",
+  "generatedAt": "2026-11-28T01:12:15.882635+00:00",
+  "scope": "Reviewed research/provider seam, bridge/accounting dependencies and fixtures, workflows, selected app surfaces and all full-schema loader migrations; tracked source only, no runtime state.",
+  "workingTreeBytesMatchPinnedCommit": true,
+  "fileCount": 433,
+  "historicalNativeSourcesUnchangedFrom": "8b0fbc7c97b3620b005021ec2c137e19d2bbe454",
+  "historicalNativeTestsRerun": false,
+  "files": {
+    ".github/workflows/bridge-windows.yml": {
+      "sha256": "b6bf4446f9291e448f0c992c6902bf761227e535898e15abfc4c1f1ccef7ec32",
+      "bytes": 5202,
+      "gitBlob": "6ad280d055890dc07e6f8e3a6066eb2d1236efab"
+    },
+    ".github/workflows/research-integration.yml": {
+      "sha256": "4795b51a85ecb105c3091a258c918251b61f24340aa23e97e33e97525c65bdbf",
+      "bytes": 5306,
+      "gitBlob": "ca283f973c691fded348e916ab8c9fbc58511bfa"
+    },
+    ".github/workflows/zoho-books.yml": {
+      "sha256": "5485540ab1b09a98d369a522f9f640b0ac61410460a8ff418810995f48a42c48",
+      "bytes": 4744,
+      "gitBlob": "669b4603c0d082e57a3b1be4cc53342841702a91"
+    },
+    "app/api/bridge/agent/research-tally/route.ts": {
+      "sha256": "788b50eae38d2494b7c4ac4167403c9cd4e744251d988f1ffb7e7c1743fdadc1",
+      "bytes": 385,
+      "gitBlob": "a5cea62b693da7b53b2e1913b74b9c63675846a6"
+    },
+    "app/api/bridge/research/tally/route.ts": {
+      "sha256": "485b03cb55fba145fedd304f4cd7c72401dfb4c8e27fd76ad3c1df5f7ea587a0",
+      "bytes": 383,
+      "gitBlob": "42fd09d9b0136efb57de91d6133d498ffb194baf"
+    },
+    "app/api/internal/research/documents/[id]/route.ts": {
+      "sha256": "098d5e6638a65cf7692f891ec4692a5a81b34e9751b9d3da391c85d6449f0b57",
+      "bytes": 1267,
+      "gitBlob": "4a814e8fe7bf806692d25fb93ec499c98555e713"
+    },
+    "app/api/internal/research/oauth/callback/route.ts": {
+      "sha256": "7b949c6cb09c6f4528c00d6edab6c0bd4b8342df5439067b43406e02e2d722e1",
+      "bytes": 1385,
+      "gitBlob": "07a091af5dccab6da23927d5f2e6d43667c91558"
+    },
+    "app/api/internal/research/route.ts": {
+      "sha256": "f245452ce4f4666becade1f310dc6561e476d4a5425e197cd410754139dd3d87",
+      "bytes": 10078,
+      "gitBlob": "cb6dcacfb9b28e6a5974da3b34da49cfb833f4c8"
+    },
+    "app/internal/research/page.tsx": {
+      "sha256": "f925e758fd361d2bb68a26a0fdb07e0243f0b3fe0dfe6078b1e96c4584c2abeb",
+      "bytes": 415,
+      "gitBlob": "12b6a32bee6340d7e2372c0cff96b744412ab547"
+    },
+    "app/more/settings/bridge/zoho/page.tsx": {
+      "sha256": "db97e783bd53d4d440e44f5fb9bf1266abe40d83dbddba4cffbda25afb5dfd59",
+      "bytes": 684,
+      "gitBlob": "1e251ea4ea9fa4893b789c2145e59f288952a196"
+    },
+    "bridge-agent/src-tauri/Cargo.lock": {
+      "sha256": "ac1cd60158c23e24f9b56aeaf12a4106b570410a45f782a323a5ed23d9c87c2f",
+      "bytes": 147482,
+      "gitBlob": "9b1484376b4423cbcee9ff29f9b9de9191c00d44"
+    },
+    "bridge-agent/src-tauri/Cargo.toml": {
+      "sha256": "c76a491b144575e15211b5ea16463954a672efe10e4a3021ca721c6beb48ef16",
+      "bytes": 1189,
+      "gitBlob": "565c829c8b54c15605cf4ab4ba375b099f89f04e"
+    },
+    "bridge-agent/src-tauri/src/cloud.rs": {
+      "sha256": "a100f93ee5c48e149b4c89347574b086fa03940e033687b2f07ed6f83ebcff71",
+      "bytes": 8531,
+      "gitBlob": "f97b1bef5e26f1947ffb261360dc5b55cfb7a629"
+    },
+    "bridge-agent/src-tauri/src/config.rs": {
+      "sha256": "be2db006f99b77089b1264625f15a366970c7537b65ebb927285038ed710dd89",
+      "bytes": 2604,
+      "gitBlob": "b8f8a472fca32d7320b925e24f0b27c2648177c7"
+    },
+    "bridge-agent/src-tauri/src/desktop.rs": {
+      "sha256": "789db41944363cfb5102ff151247121d26dad4dc0969290fbbbd8429d5243a0d",
+      "bytes": 6147,
+      "gitBlob": "7c1843be773d09eda42f53de507afe18e58eb930"
+    },
+    "bridge-agent/src-tauri/src/engine/backoff.rs": {
+      "sha256": "4c0bd6a7e35eea2451d590f2b58f3ae599e649fd4b069f8b422e0617b0a85231",
+      "bytes": 1480,
+      "gitBlob": "4887413c74da3e6772bf1fa3d5c125232d365981"
+    },
+    "bridge-agent/src-tauri/src/engine/document.rs": {
+      "sha256": "2ce9981832ffe2b2619c387b3fee1e549f9342213e383706a85673af1849fe34",
+      "bytes": 2555,
+      "gitBlob": "a2e86615008d20e086aedb8fee6998928d0126d8"
+    },
+    "bridge-agent/src-tauri/src/engine/journal.rs": {
+      "sha256": "8ee1762eddb1c434d4be0a652431a03c59460e4dc2f34bf2a73f588ea84a7699",
+      "bytes": 11905,
+      "gitBlob": "fe67cf1ba8f2f0a5d35c1ce78e8d51669af2cf2b"
+    },
+    "bridge-agent/src-tauri/src/engine/label.rs": {
+      "sha256": "61759fe24fabb2410a03d7085cbe6a37f44d4c560774d52c59967e745952cf99",
+      "bytes": 17393,
+      "gitBlob": "6ce6c128ab82281b8d44e5bae76fae307c17b975"
+    },
+    "bridge-agent/src-tauri/src/engine/mod.rs": {
+      "sha256": "9c8bfe8230a88253f992290569442d496aa30fe566d266d34e5093d86528ff3b",
+      "bytes": 526,
+      "gitBlob": "4f339159a51257296c821d797b75ba9c32030870"
+    },
+    "bridge-agent/src-tauri/src/engine/netguard.rs": {
+      "sha256": "b70dd0f120d61cb25d128b94a571fe8e0acca24d0937a0ceef968b48f8ab7d7a",
+      "bytes": 2564,
+      "gitBlob": "554fdb3ec8cf9abaa4789033fb449d7a3f9c58d8"
+    },
+    "bridge-agent/src-tauri/src/erp.rs": {
+      "sha256": "e45cfa34adbe46c230f77f5e1dd09ce243db37b00d2400864269bbe1d70ff145",
+      "bytes": 16502,
+      "gitBlob": "4ed56ebc51723a802df6c7137e2d86f707a56573"
+    },
+    "bridge-agent/src-tauri/src/logs.rs": {
+      "sha256": "56b94b81b18cab61f0d4907c66ff7b8f4847445e4ec25da17ca83786fe5f9a9e",
+      "bytes": 2724,
+      "gitBlob": "2e2aa6786ce05bd1a4f74c7bba5ee1edddaef123"
+    },
+    "bridge-agent/src-tauri/src/main.rs": {
+      "sha256": "24c7460bcabe3c95c663f413603eda516bd3d0efeb10a5ab21d71248476cea68",
+      "bytes": 8495,
+      "gitBlob": "6f3f233b71f772f18596594cd08f1c75f42d7cd5"
+    },
+    "bridge-agent/src-tauri/src/model.rs": {
+      "sha256": "f327a7868a3c1c510cfe83d3320730ea4d59da81cb58897037779486cae61fa3",
+      "bytes": 10752,
+      "gitBlob": "2fac54f0cef0f04822bcf2939ab4d37833f1ef4e"
+    },
+    "bridge-agent/src-tauri/src/printers/document.ps1": {
+      "sha256": "028b47fb99a3fe9fe249e897cb38c4ec18c91309788b052345f0737cb3b8c701",
+      "bytes": 2769,
+      "gitBlob": "a3323c6b38a6f1fbc7edc12aa873ed6d3a82f247"
+    },
+    "bridge-agent/src-tauri/src/printers/mod.rs": {
+      "sha256": "af64c2a86c0f94754b5afa3db97f1c574dad1906cabfc465e4e08333fd6a6b8d",
+      "bytes": 1886,
+      "gitBlob": "4c41bb33982824fc095c76979d2304f237910d5c"
+    },
+    "bridge-agent/src-tauri/src/printers/unix.rs": {
+      "sha256": "4102f7e5c2e69835344ec48c38d74d519691427261231923ad33cfed01c43024",
+      "bytes": 2220,
+      "gitBlob": "9162ece2361b4bd4f745dcc7a33344bd70a0cf59"
+    },
+    "bridge-agent/src-tauri/src/printers/windows.rs": {
+      "sha256": "58063ddac996bd3403cd6b27817bb316adbc7ef89f4c24e79acb5c7840d7892f",
+      "bytes": 5830,
+      "gitBlob": "428334030d3ab8e35fd0d6c3e0271490ddb2da81"
+    },
+    "bridge-agent/src-tauri/src/secrets.rs": {
+      "sha256": "6046954905409fbea2e35ec06912b87b7eafde6e32f6e5e1db8ce04c28323527",
+      "bytes": 1958,
+      "gitBlob": "ee4fed248fcd5cbd44e4cf008f22f1e2f6f2cdd6"
+    },
+    "bridge-agent/src-tauri/src/store.rs": {
+      "sha256": "d702419f2ba208878395942be16bf6881ee8ce7acf04bbbf067ecb3a880c8be2",
+      "bytes": 4692,
+      "gitBlob": "e58372a85c459d4e052b4c13438efb09c9fb8348"
+    },
+    "bridge-agent/src-tauri/src/worker.rs": {
+      "sha256": "224adfd833df4a0f2d83113cea90cd0cfd7416e604f9632378c0cb1e65cda7b9",
+      "bytes": 36026,
+      "gitBlob": "bb6db99a427a0e2c5e21130933a140c87814978e"
+    },
+    "bridge-desktop/.gitignore": {
+      "sha256": "ed99db6d815dfa228feb26a54c027240116e0806315d24a650add9492d44df0a",
+      "bytes": 43,
+      "gitBlob": "4409f9777282b5ce6fbde95e2431e3f1dcfe9963"
+    },
+    "bridge-desktop/build-windows.ps1": {
+      "sha256": "6a20ead10556e35b4fd342c3fbac9adf89cf7fa0da42f13b008db4c0a5ef387b",
+      "bytes": 1808,
+      "gitBlob": "8e71afdc07ad392ec152040342291d400241b00f"
+    },
+    "bridge-desktop/build.mjs": {
+      "sha256": "cc245aac61696fea7a24585a6619de8964c147839e9e1e2e187583b8bbb6358d",
+      "bytes": 1882,
+      "gitBlob": "159c181a816076e11c690c1d5587dcf4ebcbeebb"
+    },
+    "bridge-desktop/electron-builder.signed.cjs": {
+      "sha256": "8d878d01cf5688fae9040530b1d0dc8d1c83266af0816d53bd3ff6fc53985a6c",
+      "bytes": 515,
+      "gitBlob": "f7147524f39b5a8248faae13f998f573cd618f5b"
+    },
+    "bridge-desktop/main.cjs": {
+      "sha256": "df56692429b483c65c317ce494503c3bb093bf61c13b590796ef7466c75fd45b",
+      "bytes": 6310,
+      "gitBlob": "2954b33f4c0506b17da6576cac5bf9640410954e"
+    },
+    "bridge-desktop/package-lock.json": {
+      "sha256": "f69449fbabab6aba180ba2a7ea8819fb37082a4786eaf214701e03b768d89775",
+      "bytes": 133593,
+      "gitBlob": "ce138b7cfd686ed21319e9d4ecd777508a3f94b1"
+    },
+    "bridge-desktop/package.json": {
+      "sha256": "b0c1206f3ca9d9a929496798d5fff69624f510382f49f2e5f3b87dbcfe137ba5",
+      "bytes": 1480,
+      "gitBlob": "be0ff93279029bb7d1805a5a8e22be5ee5919168"
+    },
+    "bridge-desktop/policy.cjs": {
+      "sha256": "89cc7a338e2137fa0b58464f8973a1d3743b89ee329535401acc03c9ca457620",
+      "bytes": 1699,
+      "gitBlob": "929bceb1dc43049c67c7a479ebc3f6454b7fdda1"
+    },
+    "bridge-desktop/preload.cjs": {
+      "sha256": "1211aa12ae3a9ae74f8499806569fbc849a2e7615d9020007fc713ebf98e2b6b",
+      "bytes": 1014,
+      "gitBlob": "9c6a38ed2a72742b9e27ce99a804a54441ea2582"
+    },
+    "bridge-desktop/renderer.css": {
+      "sha256": "6ec0bffd2c9f361b51e777218fb09339ade1e1283a76ddec2f31010110e2b5bd",
+      "bytes": 391,
+      "gitBlob": "986105ae806b5d4cb1748f2226f90b3725788275"
+    },
+    "bridge-desktop/renderer.tsx": {
+      "sha256": "06de400ef5ffc0d305e1466c70e3e41052619ab5c00e8ad1aa7b67ba290c9c32",
+      "bytes": 553,
+      "gitBlob": "59ac5776cbd6baf7d02c5fd8fb38c45eb1922dd8"
+    },
+    "bridge-desktop/tests/financial-fixture.cjs": {
+      "sha256": "48e8b9dd1bcaf552f916f2b7a1e8903798be980957d6299fdd26d52d96bdac1c",
+      "bytes": 8428,
+      "gitBlob": "46f0d7831e96ff62889c4debec2f8d45ae44cec0"
+    },
+    "bridge-desktop/tests/identity-review-fixture.cjs": {
+      "sha256": "4f81b127d5ea944d5f18184b020915ea19ffc8d496600326f69aad8586724dd8",
+      "bytes": 5183,
+      "gitBlob": "b79a5694d180773f9f610d5b1290b613b7857663"
+    },
+    "bridge-desktop/tests/native-smoke.cjs": {
+      "sha256": "ac5b6bcc7d725d2e3a1e214940a60da352abc11e0715652b85616cfcaeae5090",
+      "bytes": 2972,
+      "gitBlob": "8b2137d3463f782f39df8b993c00682b895211f8"
+    },
+    "bridge-desktop/tests/policy.test.cjs": {
+      "sha256": "cbaf1a482bcec70049f672caa405c32ed7b73f95d6f16a9d87ec0b50c2c0e26f",
+      "bytes": 1953,
+      "gitBlob": "f921ed500a6f60639380a7b22c70e2388fd42ac5"
+    },
+    "bridge-desktop/tests/purchase-export-fixture.cjs": {
+      "sha256": "7943cd94449378af913cedf92c6a5f1c0bbba64be5a64eb4537f975d092f8c12",
+      "bytes": 7340,
+      "gitBlob": "83fdd049f2826d273dd36d3640be7787807c830d"
+    },
+    "bridge-desktop/tests/renderer-fixtures.cjs": {
+      "sha256": "07c1aa09caaf0279fb6acd0bcce77b177f3c0f170b720c631d31e1dde1382d0a",
+      "bytes": 14105,
+      "gitBlob": "e01d2ccd3a0bf28da4934226e7620b608ade4b5a"
+    },
+    "bridge-desktop/tests/shop-import-fixture.cjs": {
+      "sha256": "01fc2bca47ea6c8eb4d408619b95e6403b3a1861edb9233ebfe57d02266fc906",
+      "bytes": 5770,
+      "gitBlob": "256954a1f6b0632475003e70376bb24ae2a803f7"
+    },
+    "bridge-desktop/tests/version.test.cjs": {
+      "sha256": "0a7277e02e2f3907367b1d9f5326ada68dbf8bec4b211e3debf04ddf46fb0b1f",
+      "bytes": 740,
+      "gitBlob": "f4a5e96e42218e465613141afd0e16d9c7602aad"
+    },
+    "bridge-desktop/updates.cjs": {
+      "sha256": "7408218ea961d3921cbc1e4fab658a1439c947505a868e8ffadf3b047cda4528",
+      "bytes": 2663,
+      "gitBlob": "243e25f566c51cae9b9042ad85e8c0007addbacf"
+    },
+    "bridge-desktop/verify-windows-engine.cjs": {
+      "sha256": "452f011ad2e12122adcdeaeb105483a633577f45719730fb4d0c523213c53f67",
+      "bytes": 663,
+      "gitBlob": "3e8750a6aa60ccfdccb1cd3509adc33b7c6b1b25"
+    },
+    "components/bridge/BridgeSurface.tsx": {
+      "sha256": "2f7463b31e3d6b24a83b5d11e1167e8b6771fa9fee545b6b0e621fde38f00bef",
+      "bytes": 503,
+      "gitBlob": "70ba5435d76d9f9b77e143320a6e1fb50b593662"
+    },
+    "components/bridge/LabelPreview.tsx": {
+      "sha256": "75985763f790c237b802c4d1771e47a2f887fe4017bf9329f34f7a1b737e1fc2",
+      "bytes": 5160,
+      "gitBlob": "6b1e83f1e10cfd7776935b85b8a118d875853cf6"
+    },
+    "components/bridge/MobileBridgeSettings.tsx": {
+      "sha256": "27594ad58d200027f84d9cdc285bd350edd96284348ee46cfddccd3285f4d221",
+      "bytes": 3123,
+      "gitBlob": "0895e0280f123b968d104906f6707a33ae8c8037"
+    },
+    "components/bridge/PrintDocumentButton.tsx": {
+      "sha256": "cd2d1a794f08aeb1d5740a054f07760c0775f39c36ff7650d7035413c977af02",
+      "bytes": 1279,
+      "gitBlob": "4c64515e5c199403ac7b309bdcbffc25ad052a6b"
+    },
+    "components/bridge/PrintLabelsButton.tsx": {
+      "sha256": "6f839d4e3efb98b0da77bfbd08795f81b148ef9061d6d6b522fe8e91380fc7f9",
+      "bytes": 2405,
+      "gitBlob": "9428f87a2ad9b1e6c0d759a184560ee864b2f1d7"
+    },
+    "components/bridge/RegisterComputer.tsx": {
+      "sha256": "9cd133fb6bfb01db4d0e4a348c41bee911cb89c20d0457325a84814638c50e3c",
+      "bytes": 2630,
+      "gitBlob": "236aeb308b05fe2fbab9298b3939256dff6b7e1a"
+    },
+    "components/bridge/Shell.tsx": {
+      "sha256": "18843fe457c28e949adef1b6dbaa00ea08941b1f9564014b1e2fe96f7fa6f905",
+      "bytes": 4130,
+      "gitBlob": "85c2c46ea8de0a75eed9442a167824c87a699f27"
+    },
+    "components/bridge/ShopImport.tsx": {
+      "sha256": "1cfcb81c6ed9b287b6d532eaaa4169524c86af4027e0df9397c8e249cf94c498",
+      "bytes": 22481,
+      "gitBlob": "93266f75dd62570fd5a48b1b357d4765e9ceb1cf"
+    },
+    "components/bridge/ZohoBooksSettings.tsx": {
+      "sha256": "0a39662b23a2fbf722b5fea8a4ee6b6889cfd6b5fd82e666e86a08ca130cb178",
+      "bytes": 31325,
+      "gitBlob": "90db95f643c9d0fab6d5b109ff42fc68a02fb762"
+    },
+    "components/bridge/bridge.css": {
+      "sha256": "fda4f7fef1c8468850e8ddb8cf20d36b2fc387f1dc67d828d0055516db1e17e0",
+      "bytes": 36092,
+      "gitBlob": "388802f2878c24d8c2bf067dd00263bfc6755280"
+    },
+    "components/bridge/desktop/DesktopWorkspace.tsx": {
+      "sha256": "09e008b246724d9e7fbc239b6e2a18098d0ef5b80bf53787cbfb54dcaa0e10dc",
+      "bytes": 35690,
+      "gitBlob": "bab04bf29b24bccf872811bd81344221c1770fa7"
+    },
+    "components/bridge/desktop/PreviewWorkspace.tsx": {
+      "sha256": "05901b8ce9b3629c8cfa6fd52314c0f7cf29c3e870e16f4ba4f7c861a8d2fd64",
+      "bytes": 1048,
+      "gitBlob": "337d7fbddfb656718665fa4d588853016c92c194"
+    },
+    "components/bridge/desktop/TallyReview.tsx": {
+      "sha256": "451f0e329b8fbc7b02afe1c1e00f8e2d08035604ba8c2892d45bca6c279644c0",
+      "bytes": 11359,
+      "gitBlob": "e4bf57dc448aec74cbfe8196176a966e362515f5"
+    },
+    "components/bridge/desktop/TallySetup.tsx": {
+      "sha256": "e1c06d2fd63de358f029f975829406ec3d0ffae4f87f8c693543915a18ea67d1",
+      "bytes": 17039,
+      "gitBlob": "dd6b41668494f16c12503a9e6c7d4dba7215468c"
+    },
+    "components/bridge/desktop/adapter.ts": {
+      "sha256": "f4b6c3ba9f62f7747b918eef537a513c5b00b2374d81156dff75566309e4e632",
+      "bytes": 2410,
+      "gitBlob": "17eeddee75bd068fe1831aeab87085691f8002fa"
+    },
+    "components/bridge/desktop/desktop.css": {
+      "sha256": "798d15aec8dc7b6f026abaccbf309b215d18c936b200e3238edc0dbd79104e2e",
+      "bytes": 17166,
+      "gitBlob": "b309b157ac8cc623ef1f156e02edd593cf325ff7"
+    },
+    "components/bridge/jobs.tsx": {
+      "sha256": "007fd057b7e936fa394b2694bf1e3a31ab120b80ace80f54cf4cb04895872583",
+      "bytes": 9357,
+      "gitBlob": "c9dca6f4ce57bae711358306a2db63ac4c7eac80"
+    },
+    "components/bridge/ui.tsx": {
+      "sha256": "56fba5c6712719f719213cef2ebaf2553119cde68bfef86578574c4cc71af767",
+      "bytes": 13140,
+      "gitBlob": "6dd5baad44d9b0917f66587b906427eac4cc4849"
+    },
+    "components/bridge/views/ActivityView.tsx": {
+      "sha256": "dd505caef89c8cc4e6d8dc72e371126a67e1aabc4983b443fba7d71678465f56",
+      "bytes": 4565,
+      "gitBlob": "94039f90b88eb38e2417c0c53280f34c98834aaf"
+    },
+    "components/bridge/views/AddPrinterView.tsx": {
+      "sha256": "34af3b0fc363d02ce297b55cd2a586f661f04ba9b487f943721805e38bda9181",
+      "bytes": 6969,
+      "gitBlob": "74955e5c4734cddfbb469999f1d45807b8f027df"
+    },
+    "components/bridge/views/DevicesView.tsx": {
+      "sha256": "b3c027d9bb013766dd4ba397acb750efa9f1104bb7d09752760ceab32ce6ef2d",
+      "bytes": 10072,
+      "gitBlob": "f8f7580bc4308ddea7fa31af04b1224385ee74bd"
+    },
+    "components/bridge/views/ErpAddView.tsx": {
+      "sha256": "3147d4278da4264d7509f3c314bd051112a0b90b5219726935382eee067165ce",
+      "bytes": 11767,
+      "gitBlob": "9e8a81db8326049c7c559ef094689d0b6f4feb03"
+    },
+    "components/bridge/views/ErpDetailView.tsx": {
+      "sha256": "e4ec19febf0d5aae21f743c50095e047911358b76457dcf6249b609b81230979",
+      "bytes": 14269,
+      "gitBlob": "6f34122206418b6cd20e417090b8fbe0d3462319"
+    },
+    "components/bridge/views/ErpView.tsx": {
+      "sha256": "09e823cfd84857bab7724bee28fa1daa514b2144a7412557f2e7b07b5943b3ba",
+      "bytes": 6033,
+      "gitBlob": "70ac51502ad801679588041872b437da003f137a"
+    },
+    "components/bridge/views/HomeView.tsx": {
+      "sha256": "b47de4d49846f0f3f0e11a68d3bb4f345ca5dffba1b6d39aea66d61fa55b010f",
+      "bytes": 5727,
+      "gitBlob": "c5c7cb9e53472d9e45492e22e4c942116605a045"
+    },
+    "components/bridge/views/IdentityReviewView.tsx": {
+      "sha256": "3caa2b1021a7df6d4b16dc317ad8c13316b2c56fba6144e327104f99eff10379",
+      "bytes": 8282,
+      "gitBlob": "6ebda1b29b7cb095ca85d3c711e410823bc7d2fd"
+    },
+    "components/bridge/views/PrintersView.tsx": {
+      "sha256": "a52b34a871975f43f539e48043d4ff66f99a64622309efc6af4fc54fd4d21af6",
+      "bytes": 12504,
+      "gitBlob": "ebee9b2409e28e514411e59984237f64e505e9ed"
+    },
+    "components/bridge/views/ReceiptReviewView.tsx": {
+      "sha256": "64890d1e4a2a330d36968e3b4b003f6c4680c7d9ac3e838b41e0c1cb01c06b0c",
+      "bytes": 4179,
+      "gitBlob": "2c9b0c2b3bbc1f413d5d9a23da7a38262c3a5fb1"
+    },
+    "components/bridge/views/SettingsView.tsx": {
+      "sha256": "e51d5290d3e7fa2b08c07f39f263631c3fb13712a80f434bc2cc03e8152ae39e",
+      "bytes": 8843,
+      "gitBlob": "7b0242cb3bd38d001de17eaab99f9bf7e3153075"
+    },
+    "components/bridge/views/SetupView.tsx": {
+      "sha256": "0925a32ed6c68be28f78b50c057275d2ae00354ff3086b0de2f4319450658e60",
+      "bytes": 10059,
+      "gitBlob": "25a8683f4a4507ff3189ab302cdc049006207d30"
+    },
+    "components/bridge/views/TemplateEditorView.tsx": {
+      "sha256": "a766e08299c712ac4045b6858c64721286c21af928cc25388abae4eb47c611c1",
+      "bytes": 15844,
+      "gitBlob": "7889e1a2ae54d2bcd92829a0ae3abde50d75ab37"
+    },
+    "components/bridge/zoho.css": {
+      "sha256": "34161f91ffa0ef4b5b3ca00049824c5f00681bc0f0e730717ff478ade9ea0cb7",
+      "bytes": 1078,
+      "gitBlob": "5f60d49200169236fc675bebedc6d68defd79e21"
+    },
+    "components/research/ResearchExplorer.tsx": {
+      "sha256": "e6885037891db00f6fec5b00a0df67bac7e3b049fd02a2a608fd9fd4fddcca7b",
+      "bytes": 56662,
+      "gitBlob": "871fefeba6bda50496723094d12b03715cbdca7f"
+    },
+    "e2e/zoho-books.spec.ts": {
+      "sha256": "80c7393ed74bac0f18a50dd2e7a4b771dd0446dae076097ab61fa5b101b186ff",
+      "bytes": 8301,
+      "gitBlob": "d6407b0439d99e480efc67c8f8a7358b9fabc55d"
+    },
+    "lib/bridge/automation.ts": {
+      "sha256": "0e5727a0128b89d2b10227005f792edbd580bea5e7eb669d827ff8f0de2e0e7a",
+      "bytes": 5352,
+      "gitBlob": "01447090c0e63c47a020cf9e1bb1009247f079fa"
+    },
+    "lib/bridge/client.ts": {
+      "sha256": "c8f95f6d2135681dc0b0f7135d6671a3581b45f0fbf9a35ecf07fae8bc50d123",
+      "bytes": 2190,
+      "gitBlob": "e819d265b31ec0efbe50f628fd3d451d6486d6bd"
+    },
+    "lib/bridge/connection-scope.ts": {
+      "sha256": "789d97f171de86106fa67f7ef94ad3ebe16bb2a0ba69cf7d2211cea03fbe69b9",
+      "bytes": 527,
+      "gitBlob": "725676ed0e8b1dc08bbbad2bcf90f4b4bbbc7a66"
+    },
+    "lib/bridge/context.ts": {
+      "sha256": "d1f63d5d9df92a2b6c2bdcd61a007d14a9ccfe635674e523e5eca53006cbe30e",
+      "bytes": 4313,
+      "gitBlob": "5c10ac531b65fc941053414b75cf37d72fb68d2f"
+    },
+    "lib/bridge/demo.ts": {
+      "sha256": "938bcb34c2603ab9038a713975f5f824f840d8430e8aaa93257678d4da84c31e",
+      "bytes": 13378,
+      "gitBlob": "983ad651e88d575775453f0cacebda44246ec84b"
+    },
+    "lib/bridge/desktop-workspace.ts": {
+      "sha256": "16c0ae0df66358e2d493f7fed764fd765aca8c5fa49cb7558377106d11aa4ef5",
+      "bytes": 20419,
+      "gitBlob": "b3059b96a9ab5dbf90f6eecdf3479c3a0696d807"
+    },
+    "lib/bridge/document-layout.ts": {
+      "sha256": "86226c520a3227cfdd49859989077362ec54655a927eda63c3b673fef89510c0",
+      "bytes": 1105,
+      "gitBlob": "722a0099f3b95b52bf2137da0be65be62d1421c6"
+    },
+    "lib/bridge/erp/catalog.ts": {
+      "sha256": "760b43bd336e723c633efb05e713501d7de40bfa3cd58712ea0b1370fbdabd8e",
+      "bytes": 3692,
+      "gitBlob": "25f904ca5f078e2328f58f602c8ada7dd66fc92d"
+    },
+    "lib/bridge/erp/connector.ts": {
+      "sha256": "5739a90fcc64b0d79fe105e10ea4fbc1a43f79fb83586f79c24b4a7e8d2fad6b",
+      "bytes": 10031,
+      "gitBlob": "59838209a302e0ba3d06120a5597af56f5be8531"
+    },
+    "lib/bridge/erp/files.ts": {
+      "sha256": "97bd84d0bcac37008b96b70c62f1921aa3db8a74b00c9cb961085a669dd22bd8",
+      "bytes": 2732,
+      "gitBlob": "c9aeba4fdf141c5c4efe49b6c32e66d478daf942"
+    },
+    "lib/bridge/erp/registry.ts": {
+      "sha256": "265e6581d33307556ccbffea68d2c5ff5ff1d1b0dda2f072483306f4db9e2c32",
+      "bytes": 1430,
+      "gitBlob": "b47bc32e9807d2b1a10b25e4e9d978901368c7b3"
+    },
+    "lib/bridge/erp/success.ts": {
+      "sha256": "15a385a48208ea6f1f1b850ff76df1054fc70d0080c6f79f98dba67eba44b6aa",
+      "bytes": 3202,
+      "gitBlob": "5397e83ea0308dc4c62120861228eafc7e26d1e0"
+    },
+    "lib/bridge/erp/tally-receipts.ts": {
+      "sha256": "668331cb86ea1e576d30e3780b7090761cdb0021aaaa9205e1218877d7e1f29a",
+      "bytes": 3571,
+      "gitBlob": "66c1c9ae895e4a13656190f66ab951140c70760a"
+    },
+    "lib/bridge/erp/tally-research-task.ts": {
+      "sha256": "ed74a7ee2acc5690a38737719cf59cb7ca3b61cf0d554c13b402cede28f7dd0a",
+      "bytes": 4030,
+      "gitBlob": "408aca0d694a83b784de9f217bc0f38e7c8f9d53"
+    },
+    "lib/bridge/erp/tally-shop.ts": {
+      "sha256": "35099738beeefaf0eaaf21476fcae94067f968263bd89314ce56c9c0a84de51c",
+      "bytes": 10696,
+      "gitBlob": "e91faaf8b6cb81c41618f0dd4d241df6c321b6a9"
+    },
+    "lib/bridge/erp/tally.ts": {
+      "sha256": "323c30db310d670946080fb5f52e37c7b910abdfd2dd4468b53bbccfb3ec8e49",
+      "bytes": 33597,
+      "gitBlob": "c83a9b06ca9b3a58c0497b9613f4646b6b63b6c0"
+    },
+    "lib/bridge/erp/xml.ts": {
+      "sha256": "e601aae8656fdae916b4b64e179e26fcfa7500533505fa4dd4d19df4d6c97b8b",
+      "bytes": 2967,
+      "gitBlob": "582870ab556f323146819fb0e4f0aa601722ec3f"
+    },
+    "lib/bridge/financial-automation.ts": {
+      "sha256": "a6a0c8c75bd91a435d5604f45a6989d1cec3663a36179de32fda4e3e9193c923",
+      "bytes": 17874,
+      "gitBlob": "82332d480023493333d063fbdbcc4ab885209810"
+    },
+    "lib/bridge/financial-status.ts": {
+      "sha256": "004d8d1d7f07440ede4b8fb9cc1b534668f7bd7703720e2dc05bafcef30dbb86",
+      "bytes": 5269,
+      "gitBlob": "abf875b97c2e15ecf0c82f28a660a98d7f86f2f0"
+    },
+    "lib/bridge/financial-vouchers.ts": {
+      "sha256": "fb298bdeee25dde8a6dc648b0a852756be56517d9d7b462c357b2e4821426353",
+      "bytes": 3000,
+      "gitBlob": "d378a0cc65e6b058ba4547ce5203f5278a74fb71"
+    },
+    "lib/bridge/format.ts": {
+      "sha256": "57d144552f4eab17510dc45758e3d65f6a6f6f47989a682046193d69d7f32d6c",
+      "bytes": 1838,
+      "gitBlob": "951964cfdc2f89c28ff96905cb75558705b2c087"
+    },
+    "lib/bridge/host.ts": {
+      "sha256": "f1041078ab1c4a4018ecca43c5008b37f7aadd80c344443d7ce3cb823ca7d90b",
+      "bytes": 2182,
+      "gitBlob": "0c63a2a7e394abc8eccc3ad98fae42c7729772d8"
+    },
+    "lib/bridge/identity-review.ts": {
+      "sha256": "6970813ba71d6e6b26ce888c4e7983a785d3badf19ad2103bbc5a6c5b4e8d9dd",
+      "bytes": 9850,
+      "gitBlob": "d88e0265729ecf7d3bbce402a4fa4d4afa199363"
+    },
+    "lib/bridge/labels.ts": {
+      "sha256": "8c786dd3efa1b22cd20f711d4390478ae140e62142248dc244856f29dffec450",
+      "bytes": 13082,
+      "gitBlob": "9a86d20ba7541462f636818cfe0957d605a9114b"
+    },
+    "lib/bridge/messages.ts": {
+      "sha256": "5d599cbe2c6944540347bad92753a6892282c4405d197ad1e64b06ccceef77c2",
+      "bytes": 7986,
+      "gitBlob": "1707bfed4c4862a41f5e05dbbb17a3419bbef478"
+    },
+    "lib/bridge/preview.ts": {
+      "sha256": "7ad727bc85d0eb21214622aa1ecf409780d236d97f5d1de8ce039cb5cb3bf4b7",
+      "bytes": 368,
+      "gitBlob": "e87e5044574c66ae4e1071ee0a4e05d25a51dc82"
+    },
+    "lib/bridge/purchase-automation.ts": {
+      "sha256": "a0a439620cd4cf6a49ae44872fa3d7ed6450e2fbd2360570b4e24d21d4b98158",
+      "bytes": 3109,
+      "gitBlob": "f5078ca28b08089a7ced7e473ad636f2c463c793"
+    },
+    "lib/bridge/purchase-export.ts": {
+      "sha256": "b3ce2dd31f31c1406aeab33e64a77dbc61cdd900555cd46e2288e083d4c4c8e2",
+      "bytes": 13001,
+      "gitBlob": "57fde87089734d1c0c8d6325f01d9bf562deed61"
+    },
+    "lib/bridge/purchase-status.ts": {
+      "sha256": "eee00be5dd7066166c421fe5d2628c3d536a48b49c8345a6b6a6fdf2737a45bb",
+      "bytes": 4005,
+      "gitBlob": "d5308ea2efcc1c769ca2d0de0e0ad4cd0fa9c6f3"
+    },
+    "lib/bridge/receipt-review.ts": {
+      "sha256": "d645e55fdc10bb063f4f847b9ec4266ce0e4ab971962f2b4fbcfb9350bbffaf5",
+      "bytes": 5047,
+      "gitBlob": "11ac91deb4afe495e41403d205f10685379c7f4c"
+    },
+    "lib/bridge/routes.ts": {
+      "sha256": "b81352e1f74b4f4758c05ec4d8c4264cabb2e2b2134867136fb0b827b26e3313",
+      "bytes": 2686,
+      "gitBlob": "5aa42c597d7198460a1f48c32de0bb9d97c0b8ed"
+    },
+    "lib/bridge/sale-voucher.ts": {
+      "sha256": "afe25998f36617a3edba9db10262bbd65614d3358e5a13c413e1e1bf3000c865",
+      "bytes": 2438,
+      "gitBlob": "2436ff99efb8be6461b538d2c83a3296d6851382"
+    },
+    "lib/bridge/security.ts": {
+      "sha256": "c6ceab2d7d4bd1f51a3c52c75f54d0576d7565326250a76688fdd1837c57f978",
+      "bytes": 5917,
+      "gitBlob": "732148de202558ceaf4693774f21c3d60771ea7d"
+    },
+    "lib/bridge/service.ts": {
+      "sha256": "56355fbb847f22b0bb5aaa317a34493bdd02b57bc2ad0fef1a8c1ae55516068c",
+      "bytes": 120749,
+      "gitBlob": "ffb055182210a9c024ea8670426e9c85f475e06c"
+    },
+    "lib/bridge/settings.ts": {
+      "sha256": "f7c5ca1589e86dae2e473d243a61ffa44f0bc02aeb8c9e8454d7db7152c2c2ae",
+      "bytes": 3023,
+      "gitBlob": "babce38753e175aa58b34f3c248cc86a7ec1322e"
+    },
+    "lib/bridge/shop-import.ts": {
+      "sha256": "b8c0b699106d109a58a8e4fa740f9b8fe7d21569e49eb4e229c26d4a52da1d4d",
+      "bytes": 28878,
+      "gitBlob": "5465a4c558bce31e55048bd13a42d92c1ad78cd9"
+    },
+    "lib/bridge/shop-reconciliation.ts": {
+      "sha256": "8b215eb88fa6e5ba5dde2b6524200f5229f66e072d89a03e1a057c289946439f",
+      "bytes": 11224,
+      "gitBlob": "c78336e175c43edd329acc4535fd30612851654d"
+    },
+    "lib/bridge/store.ts": {
+      "sha256": "7bf1052a2d1fa11a683e8de01197082d6442635a791478265d591132d3dce45e",
+      "bytes": 22381,
+      "gitBlob": "8c6c04d390159aaf2317ca449de86ef1c3be0d49"
+    },
+    "lib/bridge/supplier-payments.ts": {
+      "sha256": "9b77b873ede183b0970545fe61e046ada7543823e31547c5e9447c8c61837726",
+      "bytes": 7579,
+      "gitBlob": "51058cbaea98dcd9aa2404d705a149f1a570d81f"
+    },
+    "lib/bridge/tally-research-service.ts": {
+      "sha256": "9e1ceadb91af4e5d99ea3b4190f71fa9b8d5ee288cd30634c4f24ee29262a706",
+      "bytes": 9746,
+      "gitBlob": "fc1555e848fb150d26aebd995853bd5b5beac60c"
+    },
+    "lib/bridge/tally-setup.ts": {
+      "sha256": "02f2c437d8c91cc30bab5eb21fa869050f69f5343564360e1fd802c77b088a75",
+      "bytes": 3178,
+      "gitBlob": "a6900c3d720295b55ca6691582465bbf4720e78d"
+    },
+    "lib/bridge/types.ts": {
+      "sha256": "70b5b811267616a49c2d9812e43eaa259b33814024d108ae20537c4fe047d3c7",
+      "bytes": 15113,
+      "gitBlob": "a42aa1d0dfac0e2a75da83fd68d8f54e0fa739a3"
+    },
+    "lib/bridge/zoho/catalog.ts": {
+      "sha256": "22d00e30b2a9c8b94abd5500097246b931fb15545838951f8abc1d10406543c9",
+      "bytes": 3339,
+      "gitBlob": "d09f4f0e0f293fb43c6d28bace6543df86759952"
+    },
+    "lib/bridge/zoho/plans.ts": {
+      "sha256": "48babce7cbc1403d5d3a26bd7497f851d13f9da453392238df2201c02b1d64dc",
+      "bytes": 5856,
+      "gitBlob": "bec06f0c402034f7ff426089c14383f135fb71f4"
+    },
+    "lib/bridge/zoho/receipts.ts": {
+      "sha256": "93167406d61654d1b58195eb324f17932cccb5dcdc49c0ac40af266fba2715f8",
+      "bytes": 4999,
+      "gitBlob": "3a69a06c0f936af300ffb9a30d745b186a58c212"
+    },
+    "lib/bridge/zoho/service.ts": {
+      "sha256": "db1863a9c1e2c7171ba589fa598f2d96053c634a062bbbe1572a41290d01bf22",
+      "bytes": 17791,
+      "gitBlob": "d01c5d0d1ee15ecec154bfcd91ec8391a21b2b4d"
+    },
+    "lib/bridge/zoho/source.ts": {
+      "sha256": "468196ffb11bd36ce2f2bcd007eaa4ad79bead4d12c94533fb83e865e2dcd0da",
+      "bytes": 15853,
+      "gitBlob": "d7affcbaf240c5aef58ec237486968db0a003ae9"
+    },
+    "lib/bridge/zoho/status.ts": {
+      "sha256": "bbe13858e7761270f68fd101e6274cd6d11456c0153a9456dd19c4b8a792cfd3",
+      "bytes": 2180,
+      "gitBlob": "6cd9e6a7c88f8344cd67e75aa038ac4e838adaa3"
+    },
+    "lib/bridge/zoho/transport.ts": {
+      "sha256": "57bce80a08bf6de4665cddcc4bc405a7e6b8b13347217b8955b288dd387fdfe6",
+      "bytes": 8830,
+      "gitBlob": "54e2e896e2262c39908670b0adeceaa52b3520c0"
+    },
+    "lib/bridge/zoho/types.ts": {
+      "sha256": "a516e504b559fca3ed23ce0bce9dc4731ce53abd3a0852be3bae63eeb5939384",
+      "bytes": 1941,
+      "gitBlob": "d60943aac30c5dcb0883bd05e93eb16c34e74423"
+    },
+    "lib/bridge/zoho/worker.ts": {
+      "sha256": "90e3e174d97b06a1f64addc9ab2c55be5930fabdfcf3e711818d5ec85ed427c9",
+      "bytes": 7832,
+      "gitBlob": "7361e081b479b74807987811046f18fa7b0c60cc"
+    },
+    "lib/integrations/accounting/client-enqueue.ts": {
+      "sha256": "0585b410c7c2aba957bfd2891f5d7e88d70df59f6587335eeee847df96194730",
+      "bytes": 994,
+      "gitBlob": "08cb54b6710acdd8de6af68e5b37a49cfbc37cdd"
+    },
+    "lib/integrations/accounting/connector.ts": {
+      "sha256": "3f9558c40e43803e0e2025c663e70a8028ac06be6b4e28aa5f3288591650e6bf",
+      "bytes": 1271,
+      "gitBlob": "d79d3a011affb6042fa05a99df80e70a03721417"
+    },
+    "lib/integrations/accounting/crypto.ts": {
+      "sha256": "e4734a190cb4630e362b41d9512e67ec570c1b909fd69733fbf978bcbd3facbb",
+      "bytes": 2129,
+      "gitBlob": "6bfeb063b46e4306b0a9f191dc8343b32146e46d"
+    },
+    "lib/integrations/accounting/errors.ts": {
+      "sha256": "f14ba8cd1de455e908c02a717807b311f687ea2a01adab7d8b4a5d1c84f42638",
+      "bytes": 1061,
+      "gitBlob": "06e57e22697681e09cb74d23b9921b40de72d072"
+    },
+    "lib/integrations/accounting/idempotency.ts": {
+      "sha256": "390045ba0bb0e9bdeec9c6a34d985600a6f0c800b587d7e1c55ad922fd944164",
+      "bytes": 944,
+      "gitBlob": "067fd4be253e6a7f1f883f7a4040f9483f4c6462"
+    },
+    "lib/integrations/accounting/index.ts": {
+      "sha256": "8423e53cd8b9624f7994c79fbebf1786635f177bdacb391fcd9e58c47a7db80f",
+      "bytes": 678,
+      "gitBlob": "fe9684af1d0af2b121ecdf2064f0a675dee614a6"
+    },
+    "lib/integrations/accounting/mappings.ts": {
+      "sha256": "527b0bcdc2fa21074ff884ff8f46ca865d76929265518f22447451752ae86038",
+      "bytes": 1693,
+      "gitBlob": "26428fbcb936889ce9804d53dd27945f845a7e7a"
+    },
+    "lib/integrations/accounting/providers/tally-prime/connector.ts": {
+      "sha256": "72ad99c9c2637d6335b933192cc2d80ec937ecfaf3291c164648e4ad19ce862c",
+      "bytes": 2724,
+      "gitBlob": "14d2bb116625454ccc3a663deffddf50654af0d5"
+    },
+    "lib/integrations/accounting/providers/zoho-books/client.ts": {
+      "sha256": "bc2e779fb4406cf74a0e6ceb0aa9843d9c71183487113eff68e85c7e3b010d48",
+      "bytes": 9008,
+      "gitBlob": "67e162266478bfe852279221acead63c9f782320"
+    },
+    "lib/integrations/accounting/providers/zoho-books/config.ts": {
+      "sha256": "b49d8b0c69aeeb53bf442758fbcfa943b127978530cdcf70431a40e65f77c21b",
+      "bytes": 3378,
+      "gitBlob": "01cef91393e790244329ac1b2f4c03480a7da7a2"
+    },
+    "lib/integrations/accounting/providers/zoho-books/connector.ts": {
+      "sha256": "2ef119f9392a9261e45f41c67d06d450035caa314707e88bfe1d0e2d2c41e15e",
+      "bytes": 24416,
+      "gitBlob": "8afac113092811fd9d7695910bb168daebade2e6"
+    },
+    "lib/integrations/accounting/providers/zoho-books/mapper.ts": {
+      "sha256": "7f673807d2535ec6aad6c9bd1dbdde52fb6ab8a943066f3a7a30bf662446a762",
+      "bytes": 6884,
+      "gitBlob": "04631828541199782e446bc74c7fb658faf096a1"
+    },
+    "lib/integrations/accounting/providers/zoho-books/oauth-state.ts": {
+      "sha256": "1597603ad8d289a303fee7c3a50a32f9162916115b93fc884b8824ce5537dde4",
+      "bytes": 949,
+      "gitBlob": "a880efd732dd09c84e4caa703d1eb9063b079b5d"
+    },
+    "lib/integrations/accounting/providers/zoho-books/oauth.ts": {
+      "sha256": "41159343dde2dec0aef8c8da7f1b210fffcb63db7d2eba8a70918144f9f662bd",
+      "bytes": 5323,
+      "gitBlob": "2132a9a6b765259f05e6fe39549cefd6e4c8192c"
+    },
+    "lib/integrations/accounting/providers/zoho-books/session.ts": {
+      "sha256": "534100f1b798eee1a9d833fd98ecc0b73c18ee8b2f7381e17e5902e11e0bb0fd",
+      "bytes": 4203,
+      "gitBlob": "6d6ea6fa23441d1e0bc4dd806a33e10e6e10422f"
+    },
+    "lib/integrations/accounting/providers/zoho-books/types.ts": {
+      "sha256": "e425f64e82ffbb24df4c6c735ee3b2001cc1eb293e151e5cf752e4501913e2e4",
+      "bytes": 890,
+      "gitBlob": "89d6ab46eefee8a04610e68da9a1950464a3bc64"
+    },
+    "lib/integrations/accounting/providers/zoho-books/webhooks.ts": {
+      "sha256": "b77cc9592ea0bce7c7a4ea25a9cb56d400190c358c7164992065262043eb1d08",
+      "bytes": 1475,
+      "gitBlob": "24b483d260b5038b84e5289f15c658cb9901ed53"
+    },
+    "lib/integrations/accounting/reports.ts": {
+      "sha256": "4eb33e4456bc6766701d5d4228754f8be9881baa87434f7a45b55de7344814a1",
+      "bytes": 4167,
+      "gitBlob": "fc8aa4dfa3f062fd451ce19441f2913a89ad859c"
+    },
+    "lib/integrations/accounting/repository.ts": {
+      "sha256": "907393fc0068b0fa6a71a609ba369d7a4e2e14341ea40ceba650a9f1ef331133",
+      "bytes": 22324,
+      "gitBlob": "477999417e98176b707c5d6c75e1530307942481"
+    },
+    "lib/integrations/accounting/service.ts": {
+      "sha256": "20a7c351b75320bb260d8320291d8409425c896179176a4246fbb73194ab98e0",
+      "bytes": 12828,
+      "gitBlob": "1405e7c4c83010d01547a50a23e135a7690a25a4"
+    },
+    "lib/integrations/accounting/sync-engine.ts": {
+      "sha256": "79252a83ec4dd98f334c49ce0466651b8d40a085920744d5ef228ea3520edde9",
+      "bytes": 9702,
+      "gitBlob": "b6485809705d830e7809677f36687365c717e99c"
+    },
+    "lib/integrations/accounting/types.ts": {
+      "sha256": "a8cefb55a72733f8b9260dce0367863bb9739860a573ee1237e31a18e0e5dbc7",
+      "bytes": 5790,
+      "gitBlob": "e1abfcaebb4326201c276e8175544bf0910fa86c"
+    },
+    "lib/research/access.ts": {
+      "sha256": "4765dcaecf6aac31153459678f1b7240983ab68708ac0a262cfa46ba38c1d912",
+      "bytes": 2026,
+      "gitBlob": "ae31ec09c64ea3804fdfd12cef4ed48629c1c21c"
+    },
+    "lib/research/adapters/examples/razorpay-partner.ts": {
+      "sha256": "56a8fdc296fcc3f1865f455961b6c133415b5a773fbe3ad72ef749e191bbe63e",
+      "bytes": 4634,
+      "gitBlob": "810a23555d5e6a82b7006519586b13883af6370b"
+    },
+    "lib/research/adapters/examples/shopify-graphql.ts": {
+      "sha256": "3b682f911f7d79c1f172f7cadea4ffe72b6e7e8d29c1857dfde51ee4681f54b4",
+      "bytes": 5605,
+      "gitBlob": "97a75adf38301a0c4d8618f00f549add5f94941c"
+    },
+    "lib/research/adapters/examples/tally-bridge.ts": {
+      "sha256": "b6f3f678547ac16df8a56d5c861f7ade803c07058b62ece635f5d8dc1386b574",
+      "bytes": 5686,
+      "gitBlob": "29bf1399c15e32d506fe1f9b1bb5f24a272ce678"
+    },
+    "lib/research/adapters/file-upload.ts": {
+      "sha256": "0b62536e40b584a4e16cd8133db16fff8c08a2128de7b19283c33253a71aaa71",
+      "bytes": 1228,
+      "gitBlob": "7e6a215602afaf3b97a07f1434f326cfbdacea3d"
+    },
+    "lib/research/adapters/index.ts": {
+      "sha256": "3bd896a148697af39c54b81067325c20708abc81d8c9f33b369da8b91ff95b83",
+      "bytes": 805,
+      "gitBlob": "43d002b556c113731f671373d9a2aff8ede335db"
+    },
+    "lib/research/adapters/synthetic-ledger.ts": {
+      "sha256": "5a6991dcd6f679f9928a622b5f848ff5b6e09192ab42ed4102e184c11510c008",
+      "bytes": 5463,
+      "gitBlob": "99110d08142270b815a977b00eba87e585a6ea04"
+    },
+    "lib/research/adapters/synthetic-storefront.ts": {
+      "sha256": "0407404fd6f79a0a064afe52af22a933eec3cf0410af6942ca751e67940b43d2",
+      "bytes": 9450,
+      "gitBlob": "3d1bc83f702948ff85af9c26db65d30a7073163e"
+    },
+    "lib/research/adapters/tally.ts": {
+      "sha256": "5fdbac2923eac25e855b3b7ea169f61ef800da6302145bd873f7080a2a9ec5d2",
+      "bytes": 19145,
+      "gitBlob": "3e3632399bb8e4502a101cd065a2b3fce4761ac3"
+    },
+    "lib/research/adapters/zoho.ts": {
+      "sha256": "1b9f665bd5580792c6b746bd0967f23c0436fe66d5a5fa11d6e8f7f087fe4a2c",
+      "bytes": 28162,
+      "gitBlob": "a238db770ee97264c68eccf6d26d9b062f87c40b"
+    },
+    "lib/research/audit.ts": {
+      "sha256": "01c8af4386634538fa5187602e8c2babb31d81826a60e1ff8fd63ae51799e3d3",
+      "bytes": 464,
+      "gitBlob": "76a650b75e9734275fc06484933fb61756bd473a"
+    },
+    "lib/research/compare.ts": {
+      "sha256": "fe9ade715d03ef9f75549e3b5b72f43ce6661450d5b1b5cecdf4fdd73a933347",
+      "bytes": 15350,
+      "gitBlob": "5fb9df70e571b3117d092dcdc74045543e567c46"
+    },
+    "lib/research/connections.ts": {
+      "sha256": "a6ef47c38fc3d9411cd1a15a70a447fe714dd930cd451862257d42cdc57b2fb7",
+      "bytes": 13069,
+      "gitBlob": "d2042eb427c4877b36ae0a362dc63cfd162e5649"
+    },
+    "lib/research/contract-kit.ts": {
+      "sha256": "dbc5212bfd6a96aa2b67dae98b9ce86d035a425fd138902ee16472ea62ac3151",
+      "bytes": 5266,
+      "gitBlob": "af03cceecce062eb24721dffe47a7711d23a61ce"
+    },
+    "lib/research/contract.ts": {
+      "sha256": "1541394b2e4bb8c88245359192f01dda7da801a24d1a9cf1b8d2f72735285300",
+      "bytes": 16265,
+      "gitBlob": "9df4242939341be50788b6b39dcdcd045cf4765d"
+    },
+    "lib/research/db.ts": {
+      "sha256": "92dc13478952766ba8377e0ae6ad2f713c7a959ec24ba9cf04ff079fb7a31d7a",
+      "bytes": 8084,
+      "gitBlob": "c1e581e002e3ef6aa1697fceced1d5fd2802cde8"
+    },
+    "lib/research/engine.ts": {
+      "sha256": "d8cdcce73996a0ee12f2ec4a27a366638242d4b15177deb4a33b89f96c8882a0",
+      "bytes": 34684,
+      "gitBlob": "ee5b6dbd6d84747d3896363b26b881a274ed2e12"
+    },
+    "lib/research/experiments/tally-zoho.ts": {
+      "sha256": "61557eec8f870fafdb38bf95669354587e54cb8b45babffbe10582de2d8b71b4",
+      "bytes": 37610,
+      "gitBlob": "cc3e7b22c5bcb4a577ba78a5d0b6c91b89bf89f6"
+    },
+    "lib/research/files/ingest.ts": {
+      "sha256": "45abaddf0a049dcc6717c8ec762c02749bf91733d82bde73c7514153e91be57b",
+      "bytes": 9507,
+      "gitBlob": "d7d82dc54cd2f0e24e34e6e3792463f38afcf599"
+    },
+    "lib/research/files/tabular.ts": {
+      "sha256": "5fdb9cf4b40ae26537ede842c2f6241c4f94e5b2b8164c88564bb8237dd1e6ad",
+      "bytes": 9800,
+      "gitBlob": "7a64039fb936a3a0cd9f112c49d2a528af9ff8e6"
+    },
+    "lib/research/files/zip.ts": {
+      "sha256": "52b75be33fbe5aaf62fde4b4d497e6da53ff1413217eb97625583399d2ce173a",
+      "bytes": 3102,
+      "gitBlob": "bbd6ce02b34489d3b05032132cc0bcc3d274879c"
+    },
+    "lib/research/gate.ts": {
+      "sha256": "4dfbf26dd477f87802724247dd9695827de48302590922f654b21d95678ead3f",
+      "bytes": 4413,
+      "gitBlob": "c1fa1257bfd6c2041d71a291dc6c10366aa16804"
+    },
+    "lib/research/graphql.ts": {
+      "sha256": "fab9d92ea0c0235b96bae4163042400b0ec674a83e4bb3d7615d559957f12932",
+      "bytes": 2097,
+      "gitBlob": "3a23e0929280083455480d4599944e10e85c9552"
+    },
+    "lib/research/hosts/tally-bridge-client.ts": {
+      "sha256": "188826968c497ed0b2330982393e0d38a77154dfd4172fb62bf016dacd926284",
+      "bytes": 6197,
+      "gitBlob": "ef7d4720e4c27bde0739c40cd56e00669de63a95"
+    },
+    "lib/research/hosts/tally-bridge-http.ts": {
+      "sha256": "4a1dd6bce02877e4b801b76c0ac20c12de4c662578cea422fa10d7d3e9ee84ef",
+      "bytes": 3620,
+      "gitBlob": "766ea6341e1bc0794e1ddfbfd51047baa88c826d"
+    },
+    "lib/research/http.ts": {
+      "sha256": "7c87c608aca82d90a9343e825d6ec7ed9523a2a54d81525883e5d47b977ad4fb",
+      "bytes": 10021,
+      "gitBlob": "130f14a455bfcaf9288a82a29dab1b55f9f188e8"
+    },
+    "lib/research/json.ts": {
+      "sha256": "ddd6e8129beccfe1cfa287f900c767e4e16f86fa7aa9a56ad5ce42d6ede29fca",
+      "bytes": 5096,
+      "gitBlob": "bdb640c6f5625396f70f6b88b8ba6a606f9bdbae"
+    },
+    "lib/research/local-connectors.ts": {
+      "sha256": "860f3124ab199af68bee446015d272604022470e11b01907153beab29b577be1",
+      "bytes": 3317,
+      "gitBlob": "6f5ba51ffba39307b5cc186627c17bc84a97d96f"
+    },
+    "lib/research/migrations/001_research_foundation.sql": {
+      "sha256": "d9568ab3e741bda256e5e5264210372028feb066778f7de9449e4a48a2e5276a",
+      "bytes": 24411,
+      "gitBlob": "92cc37059c871165ec8e52f72f0e28badc5975ac"
+    },
+    "lib/research/migrations/002_hosts_pending_versions.sql": {
+      "sha256": "a04b0bf38848bb67312c19f6f0db2ed29debce132161a175c5d7e8013c508eeb",
+      "bytes": 1135,
+      "gitBlob": "46c654cc203f4ff0a0134c79d095ad3a73ca622b"
+    },
+    "lib/research/migrations/003_credential_isolation.sql": {
+      "sha256": "7733673415a1b3dc3ee3a63a982cee87e9553cb16280b5c2354844a037114d47",
+      "bytes": 18301,
+      "gitBlob": "887705d98f9067829178406b6a6cf36280a7062b"
+    },
+    "lib/research/migrations/005_oauth_account_selection.sql": {
+      "sha256": "a858fa0526b4578c346278aaec7efce3c5fed2f63ad82f1ac0f20aafe0b01ea5",
+      "bytes": 6260,
+      "gitBlob": "7924e4dfeb19a2038abf60a9a043412645b11278"
+    },
+    "lib/research/migrations/006_observation_provenance.sql": {
+      "sha256": "37e2d19dd13efc0144a26486ac23bc1632d630730ed81764a4ebfd9ca17f06c5",
+      "bytes": 1486,
+      "gitBlob": "bed95b4e10c069d35924322f51081361093d1600"
+    },
+    "lib/research/oauth-callback.ts": {
+      "sha256": "98e1074cfa19db7e4dcd41301232c78df5de226f355a253bcbe532300f947d14",
+      "bytes": 2239,
+      "gitBlob": "ffe0f3e5d228f91b107a2f1e5c5818c09ca7ce7b"
+    },
+    "lib/research/operations.ts": {
+      "sha256": "ac96a650d85102679f784bbed04cfbbf1ff9bbf44eefc6cf994491a9fffaa6e9",
+      "bytes": 33371,
+      "gitBlob": "8b8b7e92e2c465a6397d0a11d88cdee0c899a05e"
+    },
+    "lib/research/profile.ts": {
+      "sha256": "cdc81af0f1670dd24b1f795a8576dfc2736dbe1545487db38d9a8e79efa607b2",
+      "bytes": 15345,
+      "gitBlob": "d9b547d0be50e2411ab7fad5eae07d076e228a4c"
+    },
+    "lib/research/records.ts": {
+      "sha256": "fd8a6f705ccb09f708cfa57d354d510f24e55c2117e70a70c7ac114eada90c5d",
+      "bytes": 12425,
+      "gitBlob": "e972f5afbea198e398fcb90ef3e4d7cf29b3dcc7"
+    },
+    "lib/research/registry.ts": {
+      "sha256": "512eaec264a460e488c1f1f28e1609f2f7661a97e355dc46e891350eeeb26091",
+      "bytes": 924,
+      "gitBlob": "60685a86670984e16aedc24331b7aff08b6cc5e0"
+    },
+    "lib/research/sealing.ts": {
+      "sha256": "aea8ee7f10a0bda67df036504c9a3d030383cd3cc88cc4cc2f57367724a6a473",
+      "bytes": 7195,
+      "gitBlob": "3e245757d31ea11c14107d03af043fe2950bc1e6"
+    },
+    "lib/research/sensitive.ts": {
+      "sha256": "91755978dd7f3fd267aea4c017d655575e66f84299ed52c29f4c4985b624d712",
+      "bytes": 5347,
+      "gitBlob": "f5f3a3e91cdec5e86b8923e5f1612055439f9cad"
+    },
+    "lib/research/service.ts": {
+      "sha256": "f9191210751d1d9c23828beace7c9539b0a7c588f7dfd31d5ae5dd0c5db6a090",
+      "bytes": 18382,
+      "gitBlob": "29575d2c2f4d5da68849911fb323efd87e9537b4"
+    },
+    "lib/research/simulators/accounting.ts": {
+      "sha256": "7f4ea1c50ef5184b46c27eb1e7a058a21cf9ce3931c0724f5bd4ee4477b37d60",
+      "bytes": 6747,
+      "gitBlob": "1a0f63262f58a9ec3a25e493954dbf0abf03f570"
+    },
+    "lib/research/simulators/examples.ts": {
+      "sha256": "e97cacba77fcc8a7673d1f1440b1247de4c472c5fb56198fe212375ab0a858b2",
+      "bytes": 8157,
+      "gitBlob": "57619427549f4ec97aaecbd64d69dd338520e04a"
+    },
+    "lib/research/simulators/foundation.ts": {
+      "sha256": "ca5953ac5c11fe80686ca0709171a5bb15bfe843c9ef3d453ab069670188abea",
+      "bytes": 4180,
+      "gitBlob": "5622c52ca7af9399e9ce436ba5ba5b3e630deb25"
+    },
+    "lib/research/simulators/index.ts": {
+      "sha256": "33ca19c31bf8d243d0834124d816a103ad302bdcd2bd2394faed8af5d5b68c7f",
+      "bytes": 15487,
+      "gitBlob": "cc6137286e1a148af493424895a7a1fdbd21cef1"
+    },
+    "lib/research/simulators/registration.ts": {
+      "sha256": "ad480a611b98dc46d42fe4625dfc0f4770473cd8c44cfa0e8aed46c1f5df4e42",
+      "bytes": 1560,
+      "gitBlob": "c5c9c13f50f6051c8c040ea8beaba10ce9ab09a3"
+    },
+    "lib/research/simulators/tally.ts": {
+      "sha256": "13dee4323e62d4d1f563dd466b01fc1b91db4acd3ba707aa77a27047cc53118b",
+      "bytes": 26223,
+      "gitBlob": "2edb0a5c494009a017fd9989829188ecb157fa3b"
+    },
+    "lib/research/simulators/worker-lock.ts": {
+      "sha256": "e0e3fe6d242c78314f915f1927f24c931069246d0f3009361df513298e654f5b",
+      "bytes": 1921,
+      "gitBlob": "d37707c739911804c387a2601b38bc9344a21756"
+    },
+    "lib/research/simulators/zoho.ts": {
+      "sha256": "e8fd466aa7db275ce83378f82a3ff7b8153bd5ee00eda7f40959fa0ff8ebe4f4",
+      "bytes": 21893,
+      "gitBlob": "c744d7933a1940b2df91d0766a0b1dbfa0b3ca0d"
+    },
+    "lib/research/testing.ts": {
+      "sha256": "e9f4260a944e02729bb784fbb7a1d048f8dd928a9e039edefe176ba000badb16",
+      "bytes": 3422,
+      "gitBlob": "e710c9218da192036c886bafa18cb84362e4c4e5"
+    },
+    "lib/server/intelligence-database.ts": {
+      "sha256": "4cea31e3fff871a5f542780158293771107de9203f43de27d0dd440b044ba738",
+      "bytes": 6675,
+      "gitBlob": "955bff0f1a1b87d20465e5ceb6db408b9a8d5e99"
+    },
+    "next.config.mjs": {
+      "sha256": "35e7319b19f37bb14bf7bfa0e260f7d8d6e0d6486303417c11d40aec747fc682",
+      "bytes": 1333,
+      "gitBlob": "8d47def8ba8569112b55bfa441d6a5af8c5c3463"
+    },
+    "package-lock.json": {
+      "sha256": "466fea191726940fd65665d40db3e0e2a0259e4a3179bd4f51c98b344c7f4cc4",
+      "bytes": 279876,
+      "gitBlob": "e767f6c3bcee3c00e6f67ff7fb14085d0a940b9f"
+    },
+    "package.json": {
+      "sha256": "852a3f0edabf0983772ee3e116cfb338cc931391b914a70bd1b869e8eb11afb2",
+      "bytes": 29968,
+      "gitBlob": "c89cf6d5ee3cae7a5545aa3de30d9451ff986b5b"
+    },
+    "scripts/ci/research-acceptance.mjs": {
+      "sha256": "2ccfa2959049953b9146d66fb15ce20be1d8db8b0e616349fc1735362def19fc",
+      "bytes": 5827,
+      "gitBlob": "5baf1507b475c337d852dd8b61d1b4dea8612a2f"
+    },
+    "scripts/ci/research-registry.mts": {
+      "sha256": "d62c2b351acecd6576f6aa97eb985c9e006ddb580d77460fe9905d00ef040c9d",
+      "bytes": 2335,
+      "gitBlob": "e2fd807d6051ae53215cc8abac06f33ba008bcbe"
+    },
+    "scripts/intelligence-local-db.ts": {
+      "sha256": "6c1a791787494b55cd7faf90b074b0202e6fced40e47596f047033a7783d9edb",
+      "bytes": 3132,
+      "gitBlob": "a8ea42931c556d0d08cdacb546ed61600cae1211"
+    },
+    "scripts/research/accounting-fixture-config.ts": {
+      "sha256": "f362da2b4e554b7dd9f13260e9aadf3cf4998f43193a0da6e614ab62562854b3",
+      "bytes": 1714,
+      "gitBlob": "ef5497836712d5a089df6a5bbf43d5b7bf62ce44"
+    },
+    "scripts/research/accounting-fixture-tests.mts": {
+      "sha256": "faadfb40cd1963b987f1da9e9ff8b3d085e9753f9a25e2b2998fb6e97217e4cc",
+      "bytes": 6415,
+      "gitBlob": "7eca5d0dbd9199901b5f7d8130ade7265f539094"
+    },
+    "scripts/research/collection-hardening-tests.mts": {
+      "sha256": "b8de2b4e682e7ae3bff89324b1f178fe08b62dd567fe410ccf3931f0df828747",
+      "bytes": 25728,
+      "gitBlob": "c6918612e88a7a098c98bf69dad35c37133ab3ed"
+    },
+    "scripts/research/connector-registration-tests.mts": {
+      "sha256": "ae45abb6763935861305aa2694aec1000aca519e64037a93640602c87414582e",
+      "bytes": 4391,
+      "gitBlob": "2cd105c94507f7ed207604fd87ddd49462ae6d97"
+    },
+    "scripts/research/fixture-registration-tests.mts": {
+      "sha256": "6bcfe540081b6454d93fe99ad9e9ded953810a8cf9ff412010a7a9c1cdb38b92",
+      "bytes": 3934,
+      "gitBlob": "06436a53bc6d561b5317824390f18a403b2b3f93"
+    },
+    "scripts/research/fixtures.ts": {
+      "sha256": "82dae621fde5687e0f4eadd1fea75459395cede7bea089f4e31797fa467453bb",
+      "bytes": 4682,
+      "gitBlob": "07b30851b89dab3bfa255361facd2250a12c0d3f"
+    },
+    "scripts/research/integrated-worker-tests.mts": {
+      "sha256": "ee78d9ed3a838cbe7b8ac001198af44fb10f97714a6019f2fc7a3ec349697b2a",
+      "bytes": 25130,
+      "gitBlob": "7cb1f16d367025960e6899ade11b805b883452e2"
+    },
+    "scripts/research/oauth-security-tests.mts": {
+      "sha256": "ea16d7eb62a4cbace06452277c956c165aa0b035ca11d761644411021a59858e",
+      "bytes": 18860,
+      "gitBlob": "6ebfdfccc861954452ee61ddcb16b0def7dae239"
+    },
+    "scripts/research/observation-provenance-tests.mts": {
+      "sha256": "af77af9cd36da9d5769ccdfdb5c42a16d2b68cf4cc777111185b2a6b9537b1a6",
+      "bytes": 10864,
+      "gitBlob": "c774bc5e56c69bb00ef9c2b8dd4e93b79d7245ac"
+    },
+    "scripts/research/research-admin.mts": {
+      "sha256": "a6568a3d3f7feb21b297ef59f418beba78ab2b900117353d1d888e8140bbcd0c",
+      "bytes": 5844,
+      "gitBlob": "4720cd7a05f20db8469ed5ca4d5f02bf9647e912"
+    },
+    "scripts/research/research-bench.mts": {
+      "sha256": "c13df6c46a495ee8a1500b158da1242768b4406689a1c058645529d64a0d7b77",
+      "bytes": 7258,
+      "gitBlob": "016b2b69af5d8b8aa6d02df937c871c3c22c18ca"
+    },
+    "scripts/research/research-dev.mts": {
+      "sha256": "659b18914dae10f56f3993c3f06a3d0c789b04d960fed2bdf3aa89435804a43c",
+      "bytes": 7069,
+      "gitBlob": "36e5884620ff161d122be3bf8e9e67a147b370df"
+    },
+    "scripts/research/research-tests.mts": {
+      "sha256": "e4da2e0da029f988c9c3656f64d2a0189db122fa2696be1fad1cc396bdea6fa8",
+      "bytes": 117768,
+      "gitBlob": "b98a1bc00dec0f3620e926f26e3c356072b762f4"
+    },
+    "scripts/research/research-worker.mts": {
+      "sha256": "dfbd94b283ad69ce2a5c1f4beeeaf5d0030ce1b9785a0b27e451ae27b18162ac",
+      "bytes": 5024,
+      "gitBlob": "2d5e117b6ac15fd7789d55b4114ebe57e38ae023"
+    },
+    "scripts/research/tally-consistency-tests.mts": {
+      "sha256": "40750d130760b17c4d8fa8ed0a15d9cc0317098048d985ee71770bb825672731",
+      "bytes": 8851,
+      "gitBlob": "98ffd9881427c2f3186f56ecbf8bacf5c8862526"
+    },
+    "scripts/research/tally-transport-quarantine-tests.mts": {
+      "sha256": "a66a7d60f1303ccab5f06a82f983acaa7b1ef343fd6f10d915edbb3a58cc87b7",
+      "bytes": 1613,
+      "gitBlob": "7df494b5f1b481a4d07243913c1b7be71a5d739c"
+    },
+    "scripts/research/tally-zoho-experiment-tests.mts": {
+      "sha256": "9664725f5c76d21079022bc7db615b795ece6a51a0deb061285110cd49d1e890",
+      "bytes": 18718,
+      "gitBlob": "7dd66c8854ab14cb4c0f11cfcd09903c50dedce7"
+    },
+    "scripts/research/tally-zoho-seed-dev.mts": {
+      "sha256": "13917fae7fa1dc99f44ce777bd927daa39d2a163ba7cb6314c0ae94181ec9dfe",
+      "bytes": 6171,
+      "gitBlob": "8fcacb8693b48937d35dbd40c6c48e17ce5fb68f"
+    },
+    "scripts/research/tally-zoho-tests.mts": {
+      "sha256": "394936d6037df6e87d2dd50330488b546e2e06c73662d261b557a3f641c1fa0c",
+      "bytes": 67425,
+      "gitBlob": "cf989981476f32f6e24af23420070fa7aa4cafb0"
+    },
+    "scripts/security-pg17-harness.ts": {
+      "sha256": "c9ba8d4914440b17e026d768e2c62c2a04eec024736f0eeb28230dbd086dcc86",
+      "bytes": 6672,
+      "gitBlob": "a5b3e802dfbe0baf0f8fbe375996f4e2b1bdb5cb"
+    },
+    "scripts/zoho-bridge-db-tests.ts": {
+      "sha256": "7b47967aee541b6fbfdf034344a1df4526b30b5c1214b786e50c1ecc2aed662d",
+      "bytes": 17133,
+      "gitBlob": "7cebf07a13e7c0547677f014f0bc808f9f7e6245"
+    },
+    "scripts/zoho-bridge-tests.ts": {
+      "sha256": "cbe7cce5a2e9bac26f9ce6840fbe56a3aa7cb6c9fa78f6a751e080422ed91be9",
+      "bytes": 25027,
+      "gitBlob": "1e804043425f85a1d9d1b8cbbe06ee521b5c2044"
+    },
+    "supabase/migrations/001_initial_schema.sql": {
+      "sha256": "28617be800150a9912d2520a0237a5881fe5a0f9728779619aa1d8d57d953fef",
+      "bytes": 6383,
+      "gitBlob": "4acb10865231c329044b9c9be4b6f244a11e0385"
+    },
+    "supabase/migrations/002_product_os_erp_modules.sql": {
+      "sha256": "843f3704a740946b6d47f1eba17f020ab50742848dd05be98b2329a4d2227c1b",
+      "bytes": 7467,
+      "gitBlob": "ec3214d80165f1f723eaa6d798a5a7eeaf39bb17"
+    },
+    "supabase/migrations/003_os_first_workflow.sql": {
+      "sha256": "cae90f411581d83f59752adf29dd18ba82680b20f9a453efc484afed5f5726cd",
+      "bytes": 3595,
+      "gitBlob": "e6f99ce95d61bdcc593561a87af5aa65c6ad3ee3"
+    },
+    "supabase/migrations/004_backend_data_backbone.sql": {
+      "sha256": "f457660bbddc5358c531163548cee01e12bf51cbd0d869126a0a96afdf486dbb",
+      "bytes": 32703,
+      "gitBlob": "ffbd35d0a87c0b5e5128b58d8865c516aa3ca522"
+    },
+    "supabase/migrations/005_business_native_documents.sql": {
+      "sha256": "319580cccdf50abc10bb287560b8c64fe6ee9e52e0f2681cbf05563fea1b9000",
+      "bytes": 3291,
+      "gitBlob": "53597af94d7dcac76c40794ac3572a6b71f2973b"
+    },
+    "supabase/migrations/006_person_passport.sql": {
+      "sha256": "6415018638f4a0fe765aa67684224ec023ddc8beb36f1e55430a7e10c91efbb9",
+      "bytes": 3671,
+      "gitBlob": "7ae17e3b81aa00963e1dfed664b56556a11ab699"
+    },
+    "supabase/migrations/007_auth_business_profiles.sql": {
+      "sha256": "9e2ea61a1d58cc948a50252e51383d750c26df061a90316d8f9d61c8afbdb782",
+      "bytes": 2593,
+      "gitBlob": "99fc8631f23bb94ea74f8821c5dff99ded109202"
+    },
+    "supabase/migrations/008_accounting_integrations.sql": {
+      "sha256": "a99b17ca194bf69c89a785f564977c3f335ca2cbeb22cd8eb0f2413a7fbf4677",
+      "bytes": 6461,
+      "gitBlob": "ebbadd947d38f8e7c5ca11da8d0dbeb7940e2bdd"
+    },
+    "supabase/migrations/009_vision_review.sql": {
+      "sha256": "34f1d96544a0f81ef5199c97196059c3ad898ba4a97affedfad3cb9840fc482a",
+      "bytes": 5976,
+      "gitBlob": "41cb545293190841397917f94c5eb921a4d28351"
+    },
+    "supabase/migrations/010_owner_decisions.sql": {
+      "sha256": "3853dfbda7e68244e4c486c33c152c9afc3ea656a21cf2d1d5bb14a00a6def73",
+      "bytes": 992,
+      "gitBlob": "eb25e412b08ac1ea5ef4987400a1501627c95d1c"
+    },
+    "supabase/migrations/011_ai_conversations.sql": {
+      "sha256": "f9b09e98d90cb926788154be3e9ee58ccd588e4394ccf640c051dcae35c9e07b",
+      "bytes": 1341,
+      "gitBlob": "2a428a0b7bdb661b7cfdc2d3936d348405f1cefd"
+    },
+    "supabase/migrations/012_operational_cutover.sql": {
+      "sha256": "66ce990d16cc85bc4bfd568b0696d1a0a414235f7c3a4b72168f034a1b5cf0fc",
+      "bytes": 15124,
+      "gitBlob": "f8a47b02a779bbadf81a0ae6d638b06a894c460a"
+    },
+    "supabase/migrations/013_demo_seed_snapshots.sql": {
+      "sha256": "605f91325e31da799cfc03500023c50ba331982dd824abc59514ad185fe593c0",
+      "bytes": 2315,
+      "gitBlob": "01fb21c6d7656e8674fbf590c5e8e4d5eff04b2b"
+    },
+    "supabase/migrations/014_operational_schema_compat.sql": {
+      "sha256": "dde1604a8ab4e562c069a0908627c724ae11ef81836ed38a3a94892790c4cee9",
+      "bytes": 12156,
+      "gitBlob": "c3c6d21b4f4e957121f12c33437fb5a11eb72197"
+    },
+    "supabase/migrations/015_fix_stock_delta_move.sql": {
+      "sha256": "cb402692f1065073ed299b8786f9ea12ce8887e3819ef11bf90590cf5ea04376",
+      "bytes": 3973,
+      "gitBlob": "b2019a5b8e073c67ac8483074d95d15c047e6e4f"
+    },
+    "supabase/migrations/016_visual_decomposition.sql": {
+      "sha256": "7fc873515046317a0e297ce800cd110490b80facce376136d48cccf57157c86a",
+      "bytes": 10557,
+      "gitBlob": "5b194c0f2495184c8cb75c6b367ef40434d348a0"
+    },
+    "supabase/migrations/017_accounting_outbox.sql": {
+      "sha256": "8e5315c8e70aa683d41e5df9223b2f69ca6354aac62add8f737c454ee868924a",
+      "bytes": 7330,
+      "gitBlob": "60a6afe81fdbbddf2378b086eb23ab6d244a5f4f"
+    },
+    "supabase/migrations/018_business_onboarding.sql": {
+      "sha256": "d212620927ac17ab318032c1fc7a10537ecf47c14635aea5dc8fd1a88a496850",
+      "bytes": 4906,
+      "gitBlob": "75bd0576e2091c3632e520c425f580d35cf1d033"
+    },
+    "supabase/migrations/019_operational_commit.sql": {
+      "sha256": "0e5458e57e12cadaa07ba0c3ee9d54b548188abcda7025cb91745339a4d5ffeb",
+      "bytes": 23800,
+      "gitBlob": "5d047ba8cf0185d9e55e5e27391bfcdf7a185a07"
+    },
+    "supabase/migrations/020_product_knowledge.sql": {
+      "sha256": "8f76486e51817e8466a57a2adde4ebb34dee6c5b46f68691d0aad0390e8b4865",
+      "bytes": 7162,
+      "gitBlob": "1c2f99e191adc33fb168a13099ce9f4b8623a31d"
+    },
+    "supabase/migrations/021_repair_product_knowledge.sql": {
+      "sha256": "572a78c92305b06f8574c225da58dc0790d16325ac903b25f45d0eeba69b4ab3",
+      "bytes": 4292,
+      "gitBlob": "e6e2b543415d6f4de16db514ffe3c636fad8b719"
+    },
+    "supabase/migrations/022_vision_document_assets.sql": {
+      "sha256": "2e4e4ed62c25b0bb0d41ea7933f061ed22d78707f48d399bde0ff8efab4acdf8",
+      "bytes": 1378,
+      "gitBlob": "be7076b53dc9221fa9e657896d771d0b21a69b76"
+    },
+    "supabase/migrations/023_draft_purchases.sql": {
+      "sha256": "a87303e09aa6a176a263abbbeb43c74640199d0c12361f0c6c036286f9e467e4",
+      "bytes": 1221,
+      "gitBlob": "6a1f3c4924c219fd852d1caed65a5d4f93fc3f14"
+    },
+    "supabase/migrations/024_vision_usage.sql": {
+      "sha256": "e9e80d352d96be1e67450f733d370a9830928739860aed5c5fbc746aebc11020",
+      "bytes": 1325,
+      "gitBlob": "e0ef6bc7295f7274e1132c925ff35972814267eb"
+    },
+    "supabase/migrations/025_invoice_draft_review.sql": {
+      "sha256": "894026706c33a54b9be440ed51a25ca8c2fd5a2db29bbd3a53ac43aae1e64dae",
+      "bytes": 362,
+      "gitBlob": "06f934e9a8be17a5a9515b18034d4613f700530c"
+    },
+    "supabase/migrations/026_purchase_invoice_lifecycle.sql": {
+      "sha256": "7afcb883e1e21ed71fbf1212f7f4c825823a852ad7e5a44fffa0d72465216808",
+      "bytes": 9733,
+      "gitBlob": "a595f120b344dc2cc8ea20b490cbe55e58c4fe85"
+    },
+    "supabase/migrations/027_sales_workspace.sql": {
+      "sha256": "1f38d2a16fd0a7ba69d580ea86e3cd632150ff3bf47a172e0687d24e17269a61",
+      "bytes": 19594,
+      "gitBlob": "0dce7d888d815712a5607b307191ba7a318ef146"
+    },
+    "supabase/migrations/028_voucher_drafts.sql": {
+      "sha256": "e8f77096e9b6aafe635abad2d6d5be125a242b9ed504dcca5f9300cf70d1e0c9",
+      "bytes": 1765,
+      "gitBlob": "01338ebf41b627b3f1e6a349192be9e92b70ec89"
+    },
+    "supabase/migrations/029_intelligence_workspace.sql": {
+      "sha256": "51d41e5bfc5a059e6a4481998826cb194a088fdf2882c38dbc207fb5765ade0e",
+      "bytes": 9653,
+      "gitBlob": "4cecc5849be3c40bb55aca72cba7b2e8171285a2"
+    },
+    "supabase/migrations/030_smart_capture_v2.sql": {
+      "sha256": "6f3a6a93c9a80eacb4ed01c899c0594f45f1bee97ea1f3ed9ed4edfd7e2dfc39",
+      "bytes": 7864,
+      "gitBlob": "9b699f1e5adaecd607c5c7c7a24db56558f7b8ec"
+    },
+    "supabase/migrations/031_garment_worker_leases.sql": {
+      "sha256": "a97b84a66124390a11ae037cfc0bbf0f168095de20b09ccb61c7801a7965fad9",
+      "bytes": 10887,
+      "gitBlob": "f5448a65e44237b8c7b80441876671218cfc2989"
+    },
+    "supabase/migrations/032_durable_invoice_scanning.sql": {
+      "sha256": "5dcbc4f64305bb0e15b41a7a13243fba519250aa822bc2cd2ea28249f1f2af05",
+      "bytes": 11673,
+      "gitBlob": "9eeec4186cf8caf9f59753b8104ff4a66109b10c"
+    },
+    "supabase/migrations/033_production_workspace.sql": {
+      "sha256": "22b7d4c588f7dd0897dd0c52a91d286ac0da78e8ed68175708e74c8c6fd62d89",
+      "bytes": 13308,
+      "gitBlob": "e6e41872963ce83593655b49f21ce1f9750ea04b"
+    },
+    "supabase/migrations/034_sales_connected_visit.sql": {
+      "sha256": "b5a25ea0dbb574c6345354d8110f14c73ff47609d1b0feb383ec9c797472075e",
+      "bytes": 22440,
+      "gitBlob": "20792ec6d41a75a7adda5bd429d262d6ac5f63e4"
+    },
+    "supabase/migrations/035_intelligence_ask_reports.sql": {
+      "sha256": "ce94d17484d70bcfb25aa3227f46dbff3ff235cdca970f0b5682c9f9a0fc989e",
+      "bytes": 12274,
+      "gitBlob": "e200bf2dd777af9639ad8d2fe6e85d7f7face6cc"
+    },
+    "supabase/migrations/036_screen_specific_performance.sql": {
+      "sha256": "5442212c9cf68f6eaf51ac7d0f3b96f3f08c1753cc6f81945f2fd6746e714bc4",
+      "bytes": 13775,
+      "gitBlob": "7dadc16dd2766d18215686eed807efe79294b033"
+    },
+    "supabase/migrations/037_purchase_share_post.sql": {
+      "sha256": "29fe48e3e8895c1783891d95d46634f5da5c108315c4719152977b8fd4db2db4",
+      "bytes": 10839,
+      "gitBlob": "fba1bc700aee2665109204dc33f177c1b9e04ea9"
+    },
+    "supabase/migrations/038_shared_product_passport.sql": {
+      "sha256": "cf554a9c627d88be02ee1f77960992480bcc190101e9aa5bac379a19dc34fda7",
+      "bytes": 3800,
+      "gitBlob": "8d7b36cc396b0241a957000c5b69a104843c98d9"
+    },
+    "supabase/migrations/039_passport_stock_summary.sql": {
+      "sha256": "a3f80851341b69d092a5d6960cd3b5021391258ae03731a7228ccf0873f705d3",
+      "bytes": 4058,
+      "gitBlob": "98564bc4a056bf1b9c13e985ffaec6a0784ae6db"
+    },
+    "supabase/migrations/040_product_photo_finalization.sql": {
+      "sha256": "c945ac5e3b4d0c501a3903133715e56c155b6adf750423787761e960a5ae3c0a",
+      "bytes": 14052,
+      "gitBlob": "7af6b00b6c75dbb656cda84658f61b103b9cf2b9"
+    },
+    "supabase/migrations/041_product_worker_readiness.sql": {
+      "sha256": "37cb1c722ec894a57a6a37568785686c606297ab85f8f4de53d4f25556fe56b7",
+      "bytes": 2385,
+      "gitBlob": "dd75defedecd9208180cce4b8e2143075f138faa"
+    },
+    "supabase/migrations/042_purchase_draft_discard.sql": {
+      "sha256": "b0977f4f4b1c310d0ff30e25f4476adf88b94cb648075ed46c7406c4e734deaa",
+      "bytes": 8311,
+      "gitBlob": "41e0057639966084cb06c0027acf3515e7cb9b50"
+    },
+    "supabase/migrations/043_product_catalog_lifecycle.sql": {
+      "sha256": "5973d53cf7463b35f06e2caadc7b1fb1cd29166138781fe57939be737a47c8c6",
+      "bytes": 4343,
+      "gitBlob": "c1a50dc23220e351d448ee46e213b6010ca430f0"
+    },
+    "supabase/migrations/044_removal_preview_performance.sql": {
+      "sha256": "66dca4a0ccec4220d9cb235ee1f5d2eef76a7b6413d1246b3ea639d0bea0b9d6",
+      "bytes": 2784,
+      "gitBlob": "761b20d80a1916ebd15fd602cad6dbdf289e236e"
+    },
+    "supabase/migrations/045_draft_photo_cleanup.sql": {
+      "sha256": "f6c1e72105ba950383d36aa011a6fae616322942440f25013a85d6459f2fdad7",
+      "bytes": 6262,
+      "gitBlob": "3ea24e242271743e013b84649cf648bad29607be"
+    },
+    "supabase/migrations/046_purchase_return_safeguards.sql": {
+      "sha256": "494db2e75f33896e4839b6a66ce25d5d7cc7a40848445b609cac65c1b948bc74",
+      "bytes": 5323,
+      "gitBlob": "8b671de67c3a6d527e1f56ace918e4aaa9291527"
+    },
+    "supabase/migrations/047_nonblocking_purchase_photos.sql": {
+      "sha256": "7dbebffbaa64bf55416f00c650cbee00f10fbf90b5e36b73ad907b0a612c3b22",
+      "bytes": 19479,
+      "gitBlob": "ba7221f9b2d84772633dfa611448ac14bbf75899"
+    },
+    "supabase/migrations/048_production_committed_response.sql": {
+      "sha256": "98801563a607c5bed6f666ae9b52db9462f59d33dc1518f7b780efedbbfb92a6",
+      "bytes": 8094,
+      "gitBlob": "fe22f99bfaa28641e775b78a36454fd25c231ce3"
+    },
+    "supabase/migrations/049_purchase_worklist_summaries.sql": {
+      "sha256": "cee3fd6986cc27a97ad8b713c67fbec91785958b2f66751c095dced1eaa84c2c",
+      "bytes": 4385,
+      "gitBlob": "28a0f21c2c00a63bf13ce12e6de0a85711f40912"
+    },
+    "supabase/migrations/050_invoice_ingestion.sql": {
+      "sha256": "a233d9b487a68b1fb96b2bd0d4eaf7a2baccd835c8dadaec7fc2c4ec22a0afb4",
+      "bytes": 5185,
+      "gitBlob": "7d89b17a84535ca2b202d9ee6f5c95e47bc4fdda"
+    },
+    "supabase/migrations/051_purchase_duplicate_resolution.sql": {
+      "sha256": "9523fe1dcf2f1d53633f8fe0454cffdb3df10e01acac9010ff0dbe38476aeee8",
+      "bytes": 3267,
+      "gitBlob": "f01069f1cef27276dea35f7b64483a7ae9aee87c"
+    },
+    "supabase/migrations/052_model_improvement_registry.sql": {
+      "sha256": "1fa4591b049ac5099eb9408d48ba80a73aa9da6e11fe60259ef6942adad4f302",
+      "bytes": 1976,
+      "gitBlob": "9269cb046ada721e1c466765a013f47f5657e93a"
+    },
+    "supabase/migrations/053_threadflo_bridge.sql": {
+      "sha256": "40d5bb368df050afc79a69f11432163182e36ff5abb51f0cbc70915ee0d1120a",
+      "bytes": 26989,
+      "gitBlob": "2a8e163dab95ebb27560a1344f7f55cdcc2117e1"
+    },
+    "supabase/migrations/054_surface_visual_evidence.sql": {
+      "sha256": "b783820ca79386a7839338f42950d3bb3a7e301f4079b4dd02bbc9324b338656",
+      "bytes": 1281,
+      "gitBlob": "29b7f18dabd1f0241e94a81ffdb9dfc70a5cafeb"
+    },
+    "supabase/migrations/055_communications.sql": {
+      "sha256": "6ec5aae4447fafae91064e602223d00fa0e30c79527563852b16d7122322ac66",
+      "bytes": 24317,
+      "gitBlob": "762dd1268980aa244a67e1876f252255537ac834"
+    },
+    "supabase/migrations/056_item_master_catalogue.sql": {
+      "sha256": "f5b02a361e60b0bca2b12159bc42af8b73a37f79fa88490a0bf6372a6d5b9806",
+      "bytes": 10873,
+      "gitBlob": "f88dab0c28693ba5913382d55b54d6c873ff14bc"
+    },
+    "supabase/migrations/057_bridge_receipt_review.sql": {
+      "sha256": "1bade26e483f5be22549ddf9d4e37418ea237b7afcdb6166d0ee518499e5f4d7",
+      "bytes": 4938,
+      "gitBlob": "902b5014d4a240046f7920a1fd0207f47ccecf82"
+    },
+    "supabase/migrations/058_bridge_identity_baseline.sql": {
+      "sha256": "09eb50ab199a33f37b8c0efdcdf7fc76abb054306f32dfd95dfc729414319747",
+      "bytes": 12766,
+      "gitBlob": "4f0ea62fa7612690f8c593af7c80910fb9188616"
+    },
+    "supabase/migrations/059_record_context_workflows.sql": {
+      "sha256": "2edcd26d2de095c2feb4f09e155e04636910cf25a05380d5cecdfbadae475d9e",
+      "bytes": 8238,
+      "gitBlob": "138e08c25a4f8be1da9e5b1056ad6b5b91cc07a9"
+    },
+    "supabase/migrations/060_intelligence_insights_actions.sql": {
+      "sha256": "4c48ee4c0bf57bac58f37426087d0ad15bafdb5787df79c90fb159d5f704a822",
+      "bytes": 12114,
+      "gitBlob": "c55e1192999ddc83367e001b0923136afcedfb72"
+    },
+    "supabase/migrations/061_colour_purchase_identity.sql": {
+      "sha256": "d1c7ef0f0d4e66b9eee216e3a4b28408546d58f12b05cb06cee8bf48b8c44aba",
+      "bytes": 19008,
+      "gitBlob": "50a5b72e5f97f2f5b5b5ed37fbf69a0700a81a48"
+    },
+    "supabase/migrations/062_colour_inventory.sql": {
+      "sha256": "20ac7ac4ba1e7cd673eac8eb8add6851d2f9ac3176b74ba8dcd1d8ed52a2f6fc",
+      "bytes": 10351,
+      "gitBlob": "78723b4135f9228d0b0a3e67cbb6702020c0cb7d"
+    },
+    "supabase/migrations/063_resolve_item_colours.sql": {
+      "sha256": "d9007eeb99c4cf3bcd056a9d1e14f7eed4001557548a5ddbb97184abe1fc944e",
+      "bytes": 15419,
+      "gitBlob": "2c681d7bc4022146615d5dd56cb6ba0de27abcb8"
+    },
+    "supabase/migrations/064_bridge_automation_documents.sql": {
+      "sha256": "fa04e756384cb2d223bb5f9eea7b5291e092e957eb4f2eac8b2432d8963185a5",
+      "bytes": 10922,
+      "gitBlob": "c845abde6967e27767fc3ad900447fcc5cfbdf08"
+    },
+    "supabase/migrations/065_sales_alterations_manual.sql": {
+      "sha256": "f16ea91722a9e8a5747ced7bee88e28ce12b67fdac3253185df446b176524e6f",
+      "bytes": 23297,
+      "gitBlob": "472e4962f6941500739efae2b6ccfe3388fa8b37"
+    },
+    "supabase/migrations/066_production_finalize_valuation.sql": {
+      "sha256": "887a07a99a05cb66a0cd2472e6467534aa55117400e5e27d7780c8e8948c045a",
+      "bytes": 8133,
+      "gitBlob": "63dc44ffa851e80a8e63263c068819571363d208"
+    },
+    "supabase/migrations/067_purchase_receipt_valuation.sql": {
+      "sha256": "79507fa1b96b964851d447d156d0f555a984e4d2ed1f4b4d24b0113346d779e5",
+      "bytes": 8043,
+      "gitBlob": "4a8ab122ab41848408ae13fe67b6dc5ece3d8204"
+    },
+    "supabase/migrations/068_wholesale_payment_modes.sql": {
+      "sha256": "11778240ec647df73088758142c60eb7a22476d8a563489c0444068aaa8114e1",
+      "bytes": 3442,
+      "gitBlob": "ef78844bd4d2382b659861ba2bc7d2a3e92d4f30"
+    },
+    "supabase/migrations/069_production_slip_extraction.sql": {
+      "sha256": "104f3fd0117c7196963aa1d4aad0df3da25f12bdd1b93d17c4b6fcd629d931e9",
+      "bytes": 2761,
+      "gitBlob": "b42f80e03096af438dafec85be69f633bcc58714"
+    },
+    "supabase/migrations/070_bridge_guided_setup.sql": {
+      "sha256": "052eb35bef900d68713115b0f40df0cc0dda7a3efba6825f29b8e9ffe9cf42b9",
+      "bytes": 5399,
+      "gitBlob": "a2c128ff69184d00d882fba51a16c2a92c4a58cd"
+    },
+    "supabase/migrations/071_bridge_purchase_automation.sql": {
+      "sha256": "a61324c8cb108c3c50972900d191ba945ef9e55a00e80d6a8e98c53df94a2e99",
+      "bytes": 3820,
+      "gitBlob": "95c4042ee97719387703331e109e9572b3bc1b2b"
+    },
+    "supabase/migrations/072_observability_foundation.sql": {
+      "sha256": "6f9d8a1db83984a29a59a77e0908c753a20a9bd11518bf5d3a7b81aae418019f",
+      "bytes": 11004,
+      "gitBlob": "5848d7f6ad8e4c711ee68c0610080f6e59c69f92"
+    },
+    "supabase/migrations/073_observability_retention.sql": {
+      "sha256": "54dac43419fae7b054b53dddf3976e7852b43e5c55bc3407d39d0487d59c62d4",
+      "bytes": 6378,
+      "gitBlob": "f07b9ab7346095d3db27ea6ec7d43b617bb82260"
+    },
+    "supabase/migrations/074_bridge_settlements_returns.sql": {
+      "sha256": "313b64d8b1b751484c1b7dc4910a645797586638b8fd968b112b807f7bda2670",
+      "bytes": 26141,
+      "gitBlob": "e1ebf96d7b579f8420a833c635c821d0c1c7a1c2"
+    },
+    "supabase/migrations/075_bridge_shop_import.sql": {
+      "sha256": "dba3fbdd390f22ae39ecde3e4fb54b1c2670c122170c25f66ee74d9abb98a1b0",
+      "bytes": 14725,
+      "gitBlob": "4baa731bd66ac088a693b26c72b1c2a4b6e570db"
+    },
+    "supabase/migrations/076_retail_purchase_identity.sql": {
+      "sha256": "beed1fb60d073d0fd2a1b730ec27ed4278b1197c7a8696ee6d77039470b62843",
+      "bytes": 29719,
+      "gitBlob": "a35d6e4ccfeff3fd0f75078d688d2eed16645f49"
+    },
+    "supabase/migrations/077_retail_sale_allocations.sql": {
+      "sha256": "0fc5d70b77326d4b1dd23794a0000d9977a7d5554c54719c28a06571690b918d",
+      "bytes": 11339,
+      "gitBlob": "5dfc679f8e5e2a4f02c94875b0db9c74a94f25de"
+    },
+    "supabase/migrations/078_retail_customer_verification.sql": {
+      "sha256": "533edeede26e384a3ca507534b9036b016daf84b9d3b991dbae4013a87af416f",
+      "bytes": 13400,
+      "gitBlob": "87f65f97cd95bd656d39ce51b1091161f44b03b7"
+    },
+    "supabase/migrations/079_business_naming_configuration.sql": {
+      "sha256": "c6e845f131d03da6c94dcc9f19c7d1f849b96ab9647e9fa8c1158720215203e7",
+      "bytes": 2785,
+      "gitBlob": "cafb229eb5914c50a900fdddf1571040c201a535"
+    },
+    "supabase/migrations/080_production_worker_directory.sql": {
+      "sha256": "8eccb6c51047314c7f46dd571b2bdccf39be9c96278abfa31b2b414ac9fa9f73",
+      "bytes": 16613,
+      "gitBlob": "c204070759e7a27056737ba357dbd4da53d727fb"
+    },
+    "supabase/migrations/081_bridge_zoho_books.sql": {
+      "sha256": "7709d7a305a705db5e56fe48735277825773db5c8f628ea29e335a7306ed4dc7",
+      "bytes": 22981,
+      "gitBlob": "98eb8d63e484bc23cbc55477f23c449a00047d3a"
+    },
+    "supabase/migrations/082_production_planning.sql": {
+      "sha256": "2cedfbf2bc3127edbfb8a9caf3e305d53e9be38e19809c1cba03cf9afa61ec81",
+      "bytes": 4948,
+      "gitBlob": "f26fb242bc250cbdafdf953e06696193deaf647d"
+    },
+    "supabase/migrations/083_production_issue_order_snapshots.sql": {
+      "sha256": "4e67fe35466ddb89e10d40466b52796be08c6a289c9f4125e62724e5554efe78",
+      "bytes": 2935,
+      "gitBlob": "4ba2c0a7e1180f350325400c6716fa033f6235a8"
+    },
+    "supabase/migrations/084_purchase_receipt_partitions.sql": {
+      "sha256": "ecca9c90c508762751929d29c0caac3ff3cb58a444528ba9bab20b8c7552e8ac",
+      "bytes": 6809,
+      "gitBlob": "a5d29a85baa6d288d9e911dab554514bcd13011f"
+    },
+    "supabase/migrations/085_purchase_return_physical_identity.sql": {
+      "sha256": "f50e4040134ae573de4d159d37a5c16a941a3f21ae1c2fe51c315b945c68b50d",
+      "bytes": 2364,
+      "gitBlob": "008ddff679be2e16f035bef51edb456418b64b54"
+    },
+    "supabase/migrations/086_production_received_outputs.sql": {
+      "sha256": "673f05b4d3358134927539a41c73094293bf3f57fd4b4637ea9cdd7377d21080",
+      "bytes": 2282,
+      "gitBlob": "4730562ce9c5cb58704165dedf91cf6b107e5597"
+    },
+    "supabase/migrations/087_reviewed_gst.sql": {
+      "sha256": "f9f453492a148d2b6c8ed4cf07c68307f5f810d2e36997cadcddb1f4f96791b2",
+      "bytes": 10766,
+      "gitBlob": "81c88e08e0bb509f8eaf633f72934a45d0bd6d20"
+    },
+    "supabase/migrations/088_store_record_visibility.sql": {
+      "sha256": "1eb0211547012eba62798fd1530d5f6623261d4c30821fdfed8b7b181b8a169e",
+      "bytes": 10600,
+      "gitBlob": "9082b76678a00d8065a38c699c0c03fcc1a4f192"
+    },
+    "supabase/migrations/089_living_map_outcome_assessments.sql": {
+      "sha256": "61e0ee112485eb9bb6e011d4dc1b4785fe4a0f2ed576b108c03989939f022471",
+      "bytes": 4374,
+      "gitBlob": "e3b042bfd9147346a74d6451bfc3466dbe554b67"
+    },
+    "supabase/migrations/090_sales_return_owner_disposition.sql": {
+      "sha256": "ead4f470f07e86d48c55af8322758f7167a7832c62d7397921032a07a3bdf8aa",
+      "bytes": 4341,
+      "gitBlob": "f8d840e714f3c89aa9148dc2ff199fbd576d4c3e"
+    },
+    "supabase/migrations/091_sales_wip_custody_eligibility.sql": {
+      "sha256": "5c2918f462c91c2b371d1dfb6fdbf4fb0d1a794bdaebd29463629e5e5e6808ac",
+      "bytes": 1839,
+      "gitBlob": "c383b61bb83e2ff385c3e4391dcb9816567ba43b"
+    },
+    "supabase/migrations/092_sales_order_demand.sql": {
+      "sha256": "14f41b2b7e56074ea1a0becdcd841a36bd7d2bfea20c9c431c1055eff4673a2b",
+      "bytes": 10408,
+      "gitBlob": "35aa0011f7c544370571d3fe217dd26a9d7a0adc"
+    },
+    "supabase/migrations/093_sales_order_production_planning.sql": {
+      "sha256": "dc58b30ff7ece85b6252bfa54d434192a216be01fdf13b8dd3d8dba2adcae086",
+      "bytes": 4930,
+      "gitBlob": "bd45e96da5bab75d1666bc965069a1d09e46d364"
+    },
+    "supabase/migrations/094_independent_employees_location_details.sql": {
+      "sha256": "2cfca2fe8750bcf0d7fee105718af09f259a6a7b2f296a1a31b3b1f8cd85f3c3",
+      "bytes": 1384,
+      "gitBlob": "e19832ad9bd4939691edc87ec5187f20302d1462"
+    },
+    "supabase/migrations/095_sales_draft_management.sql": {
+      "sha256": "c344df61ab14dcdf27a353af27841ddce8882c89b9aa7ab8e65c39ca03270ea9",
+      "bytes": 4793,
+      "gitBlob": "69f95696afcf4a49e0690502ca45da95efb50972"
+    },
+    "supabase/migrations/096_customer_profiles_notes.sql": {
+      "sha256": "ac79d49bbaeb894d80b6b8f3a10972b115baacd6f1ee90b3788de1cac45481bf",
+      "bytes": 6609,
+      "gitBlob": "d9f2e37e4dc7f474dd1a68997460885bef0aca49"
+    },
+    "supabase/migrations/097_godown_transfer_lifecycle.sql": {
+      "sha256": "e677c240708dbcd21d6a50b39b83b73fa40b859d3fa554e29e68be2a046d7884",
+      "bytes": 5434,
+      "gitBlob": "3c3cc8e71248a8aa07317cc8c9a965654fc5310b"
+    },
+    "supabase/migrations/098_master_business_code_creation.sql": {
+      "sha256": "7601d53a20734410c9889f580c30e0abbe2ff431d7112001f2062f26b3c1181e",
+      "bytes": 4975,
+      "gitBlob": "872b9b6922ac6dc7bd2e04d1fc2abb8a8f4f27b2"
+    },
+    "supabase/migrations/099_group_code_rules.sql": {
+      "sha256": "bbeb7a1a4155bb1c662f1adefce138add418761afb4b5f74b4c6e435e2795e88",
+      "bytes": 7947,
+      "gitBlob": "2020b81763c553231bec449f98aad767daf40499"
+    },
+    "supabase/migrations/100_receipt_size_allocations.sql": {
+      "sha256": "57b915370fc73caf8c8c78e4c6ca68e33792a00344a59d3bab4bbf694739ae11",
+      "bytes": 999,
+      "gitBlob": "29c0b617f6eab98577425ffd5ea3c3dadf6f0823"
+    },
+    "supabase/migrations/101_shared_customer_master.sql": {
+      "sha256": "143099ec64e107d8f92f0ff2f3fe4242643188a4e6d16608efc4ce13139e1831",
+      "bytes": 11607,
+      "gitBlob": "324a9222970f717e786a4c6add0e1f68c32802f6"
+    },
+    "supabase/migrations/102_source_linked_party_accounts.sql": {
+      "sha256": "a6256c37cef5fd33f0c4fd8ce2c074442873bb1731a496a65c87ec19dcd7e68d",
+      "bytes": 9270,
+      "gitBlob": "13c113e02f03abd2c2aeea247e068ceafdd4b449"
+    },
+    "supabase/migrations/103_deferred_sales_refunds.sql": {
+      "sha256": "80903be84f19f9c2467c8f744f52d5b524bd43f1a8c66f0e8cd68b9be1ee150f",
+      "bytes": 16010,
+      "gitBlob": "1dcf362cd22f0527a325eb01b4dd14351e528017"
+    },
+    "supabase/migrations/104_production_receive_batch.sql": {
+      "sha256": "ce12f83d7b6da7695d0798711e90757a44baa5736a27141a6355a9144f424988",
+      "bytes": 3266,
+      "gitBlob": "75732105c6027be72b4780f5d5883c2881c53ec2"
+    },
+    "supabase/migrations/105_vision_capture_sessions.sql": {
+      "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608",
+      "bytes": 29631,
+      "gitBlob": "449fb05947e51d876261c825ea13cd78785a2664"
+    },
+    "supabase/migrations/106_vision_region_observations.sql": {
+      "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78",
+      "bytes": 13311,
+      "gitBlob": "782795b699b6ca322d72783497d7ebbe781ccc94"
+    },
+    "supabase/migrations/107_vision_region_specialist_evidence.sql": {
+      "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2",
+      "bytes": 7813,
+      "gitBlob": "8ba2b9c8a9338ee224a1157d68545ec7e8f640f5"
+    },
+    "supabase/migrations/108_vision_motif_reference_gallery.sql": {
+      "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42",
+      "bytes": 26811,
+      "gitBlob": "114b6bb5eb247df6266a84c6be73a3e60862dbc0"
+    },
+    "supabase/migrations/109_vision_motif_identities.sql": {
+      "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac",
+      "bytes": 41325,
+      "gitBlob": "898d2e9af5fecc61be5b1df069726044d6fcd357"
+    },
+    "supabase/migrations/110_vision_evaluation_learning.sql": {
+      "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86",
+      "bytes": 12118,
+      "gitBlob": "9a3ca35f10fe4a4d715c49dd4b7e2938aa3aed3c"
+    },
+    "supabase/migrations/111_vision_product_motif_links.sql": {
+      "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5",
+      "bytes": 14949,
+      "gitBlob": "565eb5d311941d95fac0d1efddb379fed1a4065b"
+    },
+    "supabase/migrations/112_vision_verified_evaluation.sql": {
+      "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621",
+      "bytes": 6320,
+      "gitBlob": "23a84384fb6a7e5110edcebf526b6c3e86f216de"
+    },
+    "supabase/migrations/113_vision_attribute_promotions.sql": {
+      "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1",
+      "bytes": 27423,
+      "gitBlob": "fb06962c84cc996a039db9d0544b9d515046cd04"
+    },
+    "supabase/migrations/114_vision_verified_evaluation_trust.sql": {
+      "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb",
+      "bytes": 19801,
+      "gitBlob": "f3a779baaa533f4c8f9bae3d7762b80b3fbc6a30"
+    },
+    "supabase/migrations/115_vision_function_grants.sql": {
+      "sha256": "1914620b6351935a32544939531668b7730fcd41100f582ef8c34904c04f6fd4",
+      "bytes": 2056,
+      "gitBlob": "f116d3f6a58c831801597041990fa418dd9fc346"
+    },
+    "supabase/migrations/116_vision_live_gallery_eligibility.sql": {
+      "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b",
+      "bytes": 10637,
+      "gitBlob": "3bfead5c82e559087e51a58195a775563a4f03a1"
+    },
+    "supabase/migrations/117_vision_promotion_search_path.sql": {
+      "sha256": "14c0fd3b4a04437272f6c25286ec13271babedbccee81a00a71523a24a043953",
+      "bytes": 622,
+      "gitBlob": "c1517fbb91eb7601763a359aecba32f88ba87483"
+    },
+    "supabase/migrations/118_vision_snapshot_review_join.sql": {
+      "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441",
+      "bytes": 4141,
+      "gitBlob": "8840d21cc339c7d449fba8fc24e777e7502bd9e3"
+    },
+    "supabase/migrations/20261120194245_purchase_receiving_completion.sql": {
+      "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05",
+      "bytes": 18116,
+      "gitBlob": "b4cc4917563dfdf5784b0844e0bbb1042036822f"
+    },
+    "supabase/migrations/20261120195352_purchase_return_batches.sql": {
+      "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb",
+      "bytes": 14018,
+      "gitBlob": "a6a1663f19be2952e8c8a6319710e04a29093ba8"
+    },
+    "supabase/migrations/20261120202305_purchase_financial_adjustments.sql": {
+      "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449",
+      "bytes": 17879,
+      "gitBlob": "dc775452197141c7062a8f6b8c92399c760a4530"
+    },
+    "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql": {
+      "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec",
+      "bytes": 3666,
+      "gitBlob": "660c67f704382c1abb55db0a26dd4cf489c53d92"
+    },
+    "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql": {
+      "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a",
+      "bytes": 6072,
+      "gitBlob": "1d1c6a41e11fb6f82c0d1b074f813b3eef265ba3"
+    },
+    "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql": {
+      "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b",
+      "bytes": 3496,
+      "gitBlob": "c633c7c8256b594ecc672782bfbda2dcf7657a20"
+    },
+    "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql": {
+      "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736",
+      "bytes": 3092,
+      "gitBlob": "2e9517983846938e445802fe34a894dd36cd1b65"
+    },
+    "supabase/migrations/20261122052428_production_incremental_receipts.sql": {
+      "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa",
+      "bytes": 7393,
+      "gitBlob": "acfdc616f4526097300a036afea6768037051a85"
+    },
+    "supabase/migrations/20261122052434_production_planning_allocations.sql": {
+      "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601",
+      "bytes": 11316,
+      "gitBlob": "c5beb06ebc54ea708284d0f7e8ef493cbb471d6d"
+    },
+    "supabase/migrations/20261122053021_production_transfer_completion.sql": {
+      "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088",
+      "bytes": 2538,
+      "gitBlob": "87f551697105c56b886d5566b6cbf1045096e942"
+    },
+    "supabase/migrations/20261123084953_sales_v2_production_junction.sql": {
+      "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245",
+      "bytes": 9301,
+      "gitBlob": "9afbad613e37e5940ae9fdd9d2dec802d1159d1f"
+    },
+    "supabase/migrations/20261123085926_sales_v2_financial_events.sql": {
+      "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68",
+      "bytes": 30536,
+      "gitBlob": "48812344647482da00a590247bb1a9f192023368"
+    },
+    "supabase/migrations/20261123085927_sales_v2_fulfilment_events.sql": {
+      "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906",
+      "bytes": 40045,
+      "gitBlob": "b1f32a76dfea875dfb90a79b0c123178325d2fbb"
+    },
+    "supabase/migrations/20261123085928_sales_v2_customer_custody.sql": {
+      "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5",
+      "bytes": 17643,
+      "gitBlob": "55d2d1ed1c17954b914073e7878b0d02dcae9e53"
+    },
+    "supabase/migrations/20261123085929_sales_v2_reference_versions.sql": {
+      "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee",
+      "bytes": 12969,
+      "gitBlob": "fe8a69a802a8a831835f57c904046b9d31700a77"
+    },
+    "supabase/migrations/20261123122428_sales_v2_purchase_candidate_paging.sql": {
+      "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54",
+      "bytes": 3738,
+      "gitBlob": "e23321d80fac6517a491856c92a578de678530e4"
+    },
+    "supabase/migrations/20261123195359_sales_v2_invoice_index.sql": {
+      "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726",
+      "bytes": 4194,
+      "gitBlob": "6310e82e6cd8a42764c6a6c23cae5702d2dadfce"
+    },
+    "supabase/migrations/20261123203427_sales_v2_collection_documents.sql": {
+      "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d",
+      "bytes": 8309,
+      "gitBlob": "149d8bd42ecfdc7ad1396ea3df4851d630b769bb"
+    },
+    "supabase/migrations/20261123215819_sales_v2_order_worklist.sql": {
+      "sha256": "26ba589f7e49db7c8f3d109c2e69943b24cdc8adbb4402ecf5ce5e34090a1b93",
+      "bytes": 12893,
+      "gitBlob": "9468b4e71ffab1e75d25d2b48b14f531488c4896"
+    },
+    "supabase/migrations/20261123223000_vision_independent_review_dataset.sql": {
+      "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563",
+      "bytes": 46064,
+      "gitBlob": "776e906aefc9bf678ad05bab75b3224f6e9328fb"
+    },
+    "supabase/migrations/20261123223154_sales_v2_exact_variant_checkout.sql": {
+      "sha256": "0274a79fb89f755489d9ee0d22c34eb8459e9b2cc371a826325f5ca237d8dd07",
+      "bytes": 4513,
+      "gitBlob": "8f3b7f386e5f889854f76d4416a0fbe26143e3c2"
+    },
+    "supabase/migrations/20261123224000_vision_worker_execution_evidence.sql": {
+      "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf",
+      "bytes": 7641,
+      "gitBlob": "e3cbd12a29636fdac177ebaefaf365a32e9e8734"
+    },
+    "supabase/migrations/20261123233955_sales_v2_initial_order_advance.sql": {
+      "sha256": "63ae06e7d0a4fce4600ff680993240fe897be4762e1799b88c6d2344810c4dd0",
+      "bytes": 3925,
+      "gitBlob": "a3818172ee8115a9694833ac669f23baa77961ed"
+    },
+    "supabase/migrations/20261123235900_security_client_role_baseline.sql": {
+      "sha256": "c32e99f3c8174851b2b944034c6de891aff01b2dc7160830c3797831dca2cfdd",
+      "bytes": 1843,
+      "gitBlob": "2f5a4b10e346c69a05f74f2a54a64fbdf63addf8"
+    },
+    "supabase/migrations/20261124002517_sales_v2_receipt_price_binding.sql": {
+      "sha256": "c877df1eb2df9d55e4f7e8820cc13b9b6fdaa40216c6d4a0d4951c41d079ad44",
+      "bytes": 4954,
+      "gitBlob": "cfa6589c8a768e61290ab4aa1a59c88ad39e1900"
+    },
+    "supabase/migrations/20261124004435_sales_v2_initial_receipt_date_boundary.sql": {
+      "sha256": "72c5bec988b05ccdfff0d584aa376de968025034d7edc5ce525f841bdf034527",
+      "bytes": 1965,
+      "gitBlob": "7c20f4b1b16ff52363b60b771608b56f5478e9cd"
+    },
+    "supabase/migrations/20261124010020_sales_v2_order_attachments.sql": {
+      "sha256": "6359d1b2513adcd57b9c5e37218e7913ea4094172e150098bb1cef218ab411c7",
+      "bytes": 10168,
+      "gitBlob": "0005874f4fb9f54db3c305ae88165febd8e3c25c"
+    },
+    "supabase/migrations/20261124010625_sales_v2_optional_receipt_reference.sql": {
+      "sha256": "784203667b10afa94cf8448ff6f5c706f6d4bad9310cae09251421904ad16552",
+      "bytes": 956,
+      "gitBlob": "6fa68d19c4d8b4a8d4c9eaac60f29cb9ce436f90"
+    },
+    "supabase/migrations/20261124011425_sales_v2_kept_unit_corrections.sql": {
+      "sha256": "b5e3f2f7847ae68e8afab89023ee9a7b116fd01a5c6d6c602443d3fb1269c02d",
+      "bytes": 14851,
+      "gitBlob": "e4c4122417114942c3f0d47ad689d1d44c8ef2d8"
+    },
+    "supabase/migrations/20261124012836_sales_v2_order_plan_overview.sql": {
+      "sha256": "1122a7fdc4addc49b71b38eccd5859d136b4a531c611af70ed676b75973c4c5b",
+      "bytes": 4842,
+      "gitBlob": "519f2a1ef1734ec9e6b8b4b30ad2a0629a3c35bf"
+    },
+    "supabase/migrations/20261124015755_sales_v2_planned_instruction_snapshot.sql": {
+      "sha256": "5f84fed197b0a54352855729e376dfb01e58131cb3f794827f31cd74254830aa",
+      "bytes": 1947,
+      "gitBlob": "c8a970a9d25ca5987b57d2be9c8c76440305890f"
+    },
+    "supabase/migrations/20261124023934_more_approved_business_details.sql": {
+      "sha256": "24d2ab1bd16168caacf163104338fcbcf6d56efbf235a85be74b58be8da74554",
+      "bytes": 6540,
+      "gitBlob": "9b417221d1d68e960aad9f60d77251926ae8b4e3"
+    },
+    "supabase/migrations/20261124024215_more_read_models.sql": {
+      "sha256": "e246abdd9baee225353d613c2900fea94b2bbede7a314c79a71a6aa51541aa13",
+      "bytes": 20500,
+      "gitBlob": "5f7b5844b8d9feecdf52d98d1a520a33388a7dcc"
+    },
+    "supabase/migrations/20261124025802_sales_v2_cancellation_review.sql": {
+      "sha256": "4f9178fd4d1077da07b060f45687a4d8fbb92e2d0c0b448daf20b939d2b3c500",
+      "bytes": 3050,
+      "gitBlob": "96483056db49c0c36698bd8424798ddfd12ea3e2"
+    },
+    "supabase/migrations/20261124030026_more_contact_audit.sql": {
+      "sha256": "13efc2cbe68fe90e73a80bdc6985bc2fa604d3dcc90bec905788f941f18d2634",
+      "bytes": 6433,
+      "gitBlob": "b801fd120f678a48f77c284c27b77ddf42bcd238"
+    },
+    "supabase/migrations/20261124032337_sales_v2_fulfilment_source_projection.sql": {
+      "sha256": "2556f50cabf2666697afad8506826b563260dab4f358f96d3ffa372a56b7e72b",
+      "bytes": 9405,
+      "gitBlob": "6b4db9fced1fd755fe0988b27a75a2a2971add03"
+    },
+    "supabase/migrations/20261124033122_more_future_price_guard.sql": {
+      "sha256": "35f81070b3d49b572931816027e391227d27b167399a0dc27e94e7c1811b7c8e",
+      "bytes": 2216,
+      "gitBlob": "5872bca58950dc203b063071c1d1743f63a1e914"
+    },
+    "supabase/migrations/20261124040914_sales_v2_handover_confirmation.sql": {
+      "sha256": "ceda82abd65d392e47126ea4244af770f66e1b6b7357ac712961979ab46e8002",
+      "bytes": 3111,
+      "gitBlob": "724a58d3750055ee340d50a9cd5fd4c30e02f906"
+    },
+    "supabase/migrations/20261124044756_sales_v2_held_delivery_choice.sql": {
+      "sha256": "bf0c3f2389dbc5bab18e33006d8465abafe2ade7c75d95a8851d38e4fe51854f",
+      "bytes": 2201,
+      "gitBlob": "3fe209c227db62c4d3f2765269bc5afa3db22ebd"
+    },
+    "supabase/migrations/20261124050104_sales_v2_reservation_balances.sql": {
+      "sha256": "075a5cb875134e20d08cfcab5b9e505121bbcae6d939202e8c49dcd43a628bb0",
+      "bytes": 12355,
+      "gitBlob": "ccb67dcb46f3a465ea7febb0a3e69d3c524b18e0"
+    },
+    "supabase/migrations/20261124051529_sales_v2_order_advance_ledger.sql": {
+      "sha256": "4b6a8f9938314a1322e3ee0ce2da0e64d4846b24fcb57d629166e9963522aecf",
+      "bytes": 5324,
+      "gitBlob": "afa7818221a1f7265bf2d27fb87dfaf6ad814973"
+    },
+    "supabase/migrations/20261124053318_sales_v2_reserved_checkout_guards.sql": {
+      "sha256": "d5227d3b9e4ac21a3c332d9d6e48bf49677aafce9a4fea2fa5b043aafc75a8a5",
+      "bytes": 2473,
+      "gitBlob": "e807cd1980c9c53631eecfcd33af44104513bdb8"
+    },
+    "supabase/migrations/20261124054558_sales_v2_quantity_unit_aliases.sql": {
+      "sha256": "0fa46309824347753f8f99b40056bf79c6ef06ed3dd94b0987874b0c6411d152",
+      "bytes": 6727,
+      "gitBlob": "27f493bad70e64c55d19d40fc102fc1c4df008f2"
+    },
+    "supabase/migrations/20261124061409_sales_v2_order_piece_paging.sql": {
+      "sha256": "64dbfbe59e7a38a67b0a3dcfb4648b23f5e78a73c37af9eca7d3382035bed60b",
+      "bytes": 8498,
+      "gitBlob": "e1cfcaca02f735c1f4171b400275d190b0e42390"
+    },
+    "supabase/migrations/20261124064044_sales_v2_optional_refund_reference.sql": {
+      "sha256": "2af485a397dd203536552e063dd5ee04f205f16cab728557537f2696e9392b68",
+      "bytes": 2089,
+      "gitBlob": "f248daff98d891dff6b80c20b6aeb7c1cbedb4a8"
+    },
+    "supabase/migrations/20261124064921_production_stock_security_remediation.sql": {
+      "sha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+      "bytes": 3979,
+      "gitBlob": "3c541ad5255809f9dee882b6d2f0c03503203df4"
+    },
+    "supabase/migrations/20261124064935_sales_v2_return_documents.sql": {
+      "sha256": "602d0987d31cbda91570321d304237ad4243ddf34821f95a52e4354019389206",
+      "bytes": 18130,
+      "gitBlob": "31232721d7deb97eb369c0f8b60540557dc06570"
+    },
+    "supabase/migrations/20261124072348_purchase_supplier_creation.sql": {
+      "sha256": "4ef6faead9de37c4940c25edc67e58629441c70101d689bcceab86500ac4e7cd",
+      "bytes": 3919,
+      "gitBlob": "c6a74bdcdf83f1eaf84f6d9cf2a8aa3ee24124eb"
+    },
+    "supabase/migrations/20261124072533_sales_v2_aftercare_source_identity.sql": {
+      "sha256": "f4533348283dd2476c1cacb1418c1ee470f271af67f06c45244bd925e9177c84",
+      "bytes": 19748,
+      "gitBlob": "f414edb1e830e6dd37998ed8a5c8ecd70ece142e"
+    },
+    "supabase/migrations/20261124073226_purchase_credit_evidence_targets.sql": {
+      "sha256": "f2e35535e3f895019520906fe14ca1e6e9669a366f5ff45f53736ceea3db8f3f",
+      "bytes": 5451,
+      "gitBlob": "3b07d82faa7aad3662e3b207ebf9d0c78fdc9579"
+    },
+    "supabase/migrations/20261124073300_production_preferred_worker_plan.sql": {
+      "sha256": "57bac942b77a286ba5fbe0c84608b4054b04ec81a280137f05631a7a9d8436cc",
+      "bytes": 3423,
+      "gitBlob": "9401fbc3daa8dd3cbbfc09f67092beea331b1f17"
+    },
+    "supabase/migrations/20261124075506_sales_v2_customer_custody_receipts.sql": {
+      "sha256": "db28dd56d328332893402aeda66e0f84a507391e51b75143b3f629aaa7f0d1e0",
+      "bytes": 7670,
+      "gitBlob": "7a1c76ef9c9146ae73125146d5e322cf59ad81ff"
+    },
+    "supabase/migrations/20261124080359_sales_v2_checkout_collection_documents.sql": {
+      "sha256": "2dd76f0e02ae1e08ea5dad88db256fbd2b0130c031efd2c670e3b571fc99bce6",
+      "bytes": 6496,
+      "gitBlob": "20df562586c44edd337060ab7f88153ef6ed2ff0"
+    },
+    "supabase/migrations/20261124081955_sales_v2_customer_account_projection.sql": {
+      "sha256": "d07f6aeb3d54bcc30016a8d9717a6655091107bfff1278cf7b90652dd3cb3ff3",
+      "bytes": 2411,
+      "gitBlob": "88e4d745d906a9e34a18370710e89f490c91db67"
+    },
+    "supabase/migrations/20261124082744_sales_v2_invoice_index_adjustment_source.sql": {
+      "sha256": "8b1c49158548884b5ac9a14b8c81943c90e02d85fbe1161f9d0eeba7c66f7d3d",
+      "bytes": 2431,
+      "gitBlob": "97db767d44500765dccb475345e74b6bfcc98a54"
+    },
+    "supabase/migrations/20261124093950_sales_v2_source_comparison_reads.sql": {
+      "sha256": "ecb7f138906fc3da6a906f1b05128c0300501418559866f0356f2018dda981fa",
+      "bytes": 3666,
+      "gitBlob": "c67cbf08504939c477b52395c9ee00fbbde536ba"
+    },
+    "supabase/migrations/20261124095034_production_reviewed_output_identities.sql": {
+      "sha256": "48340c5ee0994269d8db3a773ccacc0d5e1e060ef273ee5f69c6c4b5d651c3e8",
+      "bytes": 5465,
+      "gitBlob": "5934fcca8063d4c280528eedc1eab910d33cfe39"
+    },
+    "supabase/migrations/20261124100639_production_execution_attachments.sql": {
+      "sha256": "3d9e95ab68655c3b40ecccaf7dbf058ae1080f368c5834253a69880139754336",
+      "bytes": 14293,
+      "gitBlob": "5e4f524f8459aeefd4b6e58a2a14ba7c51e30727"
+    },
+    "supabase/migrations/20261124110444_sales_v2_worklist_reservation_projection.sql": {
+      "sha256": "d6c5c177f0f20cc09fb800b0adf41dc0b27bea8752dd7aa6c8bd6b81b21690a4",
+      "bytes": 1001,
+      "gitBlob": "0dee403eaca501b41397fe43de61513d513d3005"
+    },
+    "supabase/migrations/20261124125013_sales_customer_service_worklist.sql": {
+      "sha256": "1311d680f23600357a12b04cf7c33f9da6ecc31e7a470e9de65239c5ce5ff6d5",
+      "bytes": 4491,
+      "gitBlob": "4bca1a0aaf1969b9e0a8ad106cae5b5e4d3b19d2"
+    },
+    "supabase/migrations/20261124213808_sales_v2_order_link_guard_reconciliation.sql": {
+      "sha256": "9bc2509ffd246bc3e77571105add07bb490f4764e9c94c41d633717ba0e06348",
+      "bytes": 3056,
+      "gitBlob": "a9e3c685e2e67ef299439518d0f76b8f680806c9"
+    },
+    "supabase/migrations/20261124213943_sales_v2_advance_aftercare.sql": {
+      "sha256": "8af8d472290870c5e00ba651d3a009e9722e31ce9375360d51b19a0fb761ae2a",
+      "bytes": 36731,
+      "gitBlob": "4c93b0b0179b137a9485a31573b6aa9cd152f9a7"
+    },
+    "supabase/migrations/20261124214554_sales_v2_source_lot_reservations.sql": {
+      "sha256": "bc3e8cf37768bfa86fcdd8229d4d15c46e1957ac91dbad688bdda5f9640df809",
+      "bytes": 9386,
+      "gitBlob": "a889e403011591ac7e7d06413fb846a0fda83877"
+    },
+    "supabase/migrations/20261124215002_sales_v2_return_balance_first.sql": {
+      "sha256": "17266e0e22e1c97b446cf09007c585e29cdf3aacf36ab61f23ce7e1c8e2f001d",
+      "bytes": 13281,
+      "gitBlob": "2af6f91c774afe07f71e996caf7d39858d0767a4"
+    },
+    "supabase/migrations/20261124220511_sales_v2_advance_management_transfers.sql": {
+      "sha256": "d63a77114671ecc2e4d6b9c75579d7c5234a334c58df3ebe1391e59a392be6fe",
+      "bytes": 40912,
+      "gitBlob": "a15d529c7d8f576b8638136eb5f0f6507f084760"
+    },
+    "supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql": {
+      "sha256": "3e5dd0318f3906d20ebf6319c17ef64a5aff8184f51a02c5435519e408e74ccc",
+      "bytes": 1584,
+      "gitBlob": "ca92617bb665f94a3540030082ac43c7f6cf0824"
+    },
+    "supabase/migrations/20261125024447_production_transfer_search.sql": {
+      "sha256": "5eb1599c90e3a6db87c5a17c1929f60e9927fe4b2cbcfeba19b5f0775e13a39b",
+      "bytes": 1891,
+      "gitBlob": "9e7d0aef41c10493c1f01c49d28f07e62d8e95bd"
+    },
+    "supabase/migrations/20261125032830_production_order_progress_reads.sql": {
+      "sha256": "a1a4f9fce08c49400d1ffd7747c549605f7bd8aa7af394aa93d6e952f2381968",
+      "bytes": 4209,
+      "gitBlob": "eb039de4181bad57121ae78aad6ce2e6dafd775b"
+    },
+    "supabase/migrations/20261125035549_production_private_plan_media.sql": {
+      "sha256": "986b8c2bfafe7a48d8ae555f0aad4a85da07a9dc92e4221f27fb5cd2b594b962",
+      "bytes": 885,
+      "gitBlob": "8aeefb337179711a69c0fe6858114adf206782a1"
+    },
+    "supabase/migrations/20261125040344_production_transfer_private_evidence.sql": {
+      "sha256": "9b5eaba56cd0faae5dcb9edd6aeff96625b53a768b36592c8ded3dab4b4ee872",
+      "bytes": 287,
+      "gitBlob": "1fa5d71a6c30e96fc51cda5f2803567324d5dbfe"
+    },
+    "supabase/migrations/20261125041621_production_bounded_demand_reads.sql": {
+      "sha256": "32b12be65fa38b41fddb2792f5d1996c38f4859f4ed988fee3ffcd1f56c45be9",
+      "bytes": 1582,
+      "gitBlob": "af392c062ee6285a362dcad5bc1e65ec3966e479"
+    },
+    "supabase/migrations/20261125050958_production_order_amendments.sql": {
+      "sha256": "d31ade82f1893b575b66807de6ee9528ec0ced449786b9d46f0705bd08586ffe",
+      "bytes": 30617,
+      "gitBlob": "2d588ac94321f9c8aa82cd5aa174de512c2b0b0d"
+    },
+    "supabase/migrations/20261125061724_sales_v2_approved_production_edits.sql": {
+      "sha256": "e39a0d3a1777de1b126f919f154c3defb63ee53783008fd00ebc5ea70da7c423",
+      "bytes": 7374,
+      "gitBlob": "d0bd60cd110038d8da964ba5a02694212a186bea"
+    },
+    "supabase/migrations/20261127200000_bridge_tally_research_reads.sql": {
+      "sha256": "346158d1ce0449b68577982dd536869281864e1d1ff9fae4792f8272b90d5ff5",
+      "bytes": 11056,
+      "gitBlob": "839784c77f3ad2a58325377428893eceb8c9b622"
+    },
+    "tsconfig.json": {
+      "sha256": "334cb07f5404286e7b661d73f27244fcc121bac7762ac6a155bb711551389f28",
+      "bytes": 818,
+      "gitBlob": "9a7d047ce552c946641d99391c3dc3eb1c82828c"
+    },
+    "vercel.json": {
+      "sha256": "8b31dad7297bcf032076dd9e4d21994c999b214be8174196b217a7e263947e85",
+      "bytes": 571,
+      "gitBlob": "a97735b619542cbb14d874b04c8256da6aea3d2f"
+    }
+  }
+}

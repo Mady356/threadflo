@@ -18,7 +18,7 @@ assert.equal(url.hostname, "127.0.0.1");
 assert.equal(url.port, "55498");
 assert.match(
   url.pathname,
-  /^\/threadflo_production_fixture_sales_bridge_combined_ui_c0[123]$/,
+  /^\/threadflo_production_fixture_sales_bridge_combined_ui_c0[1-4]$/,
 );
 assert(out.startsWith("/private/tmp/threadflo-sales-v2-qa/production-bridge/"));
 fs.mkdirSync(out, { recursive: true });
@@ -300,16 +300,10 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       await page
         .getByRole("button", { name: "Create Production Order", exact: true })
         .click();
+      // The saved confirmation identifies the new source-linked plan.
       await expect(
         page.getByRole("heading", {
           name: "Production Order",
-          exact: true,
-        }),
-      ).toBeVisible();
-      // Owner approved C01 for every linked detail, including this saved result.
-      await expect(
-        page.getByRole("heading", {
-          name: "Production Order created",
           exact: true,
         }),
       ).toBeVisible();
@@ -354,7 +348,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       orders.map((row) => row.id).sort(),
     );
     assert.equal((await counts()).movements, 0);
-    if (/combined_ui_c0[23]$/.test(url.pathname)) {
+    if (/combined_ui_c0[2-4]$/.test(url.pathname)) {
       trace.planEdits ||= [];
       for (let index = 0; index < 2; index++) {
         let command = trace.planEdits[index]?.request;
@@ -449,16 +443,16 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
           name: /Karigar (Search name or phone|Fictional bridge Workshop)/,
         })
         .click();
-      let sheet = task.getByRole("dialog", {
+      let sheet = page.getByRole("dialog", {
         name: "Select karigar",
         exact: true,
       });
       await sheet
-        .getByRole("button", { name: /Fictional bridge Workshop · Stitching/ })
+        .getByRole("button", { name: /Fictional bridge Workshop/ })
         .click();
       await sheet
         .getByRole("button", {
-          name: "Use Fictional bridge Workshop",
+          name: "Use selected karigar",
           exact: true,
         })
         .click();
@@ -466,13 +460,14 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await task.getByLabel("Find Production Order", { exact: true }).count()
       ) {
         await task.getByLabel("Find Production Order", { exact: true }).click();
-        sheet = task.getByRole("dialog", {
-          name: "Select Production Order",
+        sheet = page.getByRole("dialog", {
+          name: "Select Production Orders",
           exact: true,
         });
         await sheet
           .getByRole("button", { name: new RegExp(plan.reference) })
           .click();
+        await sheet.getByRole("button", { name: "Add selected orders", exact: true }).click();
       } else
         await task
           .getByRole("button", { name: "Done editing", exact: true })
@@ -481,7 +476,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await task
           .getByRole("button", { name: "Add material", exact: true })
           .click();
-        sheet = task.getByRole("dialog", { name: "Add material", exact: true });
+        sheet = page.getByRole("dialog", { name: "Add material", exact: true });
         await sheet
           .getByRole("button")
           .filter({ hasText: "Fictional cotton production input" })
@@ -545,7 +540,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await task
           .getByRole("button", { name: "Add finished item", exact: true })
           .click();
-        const sheet = task.getByRole("dialog", {
+        const sheet = page.getByRole("dialog", {
           name: "Add finished item",
           exact: true,
         });
@@ -592,6 +587,13 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         before,
         "Review/identity preparation never posts stock",
       );
+      const linkedReview = page.locator('[data-figma-node="2957:29820"] .production-linked-receipt');
+      const reviewedCodes = receipt ? (await linkedReview.innerText()).match(/UF-[A-F0-9]{32}/g) || [] : [];
+      if (receipt) {
+        assert.equal(reviewedCodes.length, rows.reduce((n, row) => n + row.quantity, 0));
+        assert.equal(new Set(reviewedCodes).size, reviewedCodes.length);
+        await expect(linkedReview.getByText("0 outstanding", { exact: true })).toBeVisible();
+      }
       await shot(
         receipt
           ? "JR-final-exact-future-identities"
@@ -630,7 +632,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await retry.click();
       }
       await expect(
-        page.getByRole("heading", { name: "Receipt recorded", exact: true }),
+        page.getByRole("heading", { name: "Job receipt", exact: true }),
       ).toBeVisible();
       assert.equal(Number((await counts()).receipts), receipt + 1);
       job = (await db.query("select workspace from production_jobs")).rows[0]
@@ -641,13 +643,24 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         "Issued source snapshots remain byte-identical",
       );
       assert.equal(Number((await counts()).worker), receipt ? 0 : 4);
+      if (receipt) {
+        const linkedRecord = page.locator('[data-figma-node="2957:29871"] .production-linked-receipt');
+        const recordedCodes = await linkedRecord.locator(".production-linked-item strong").allTextContents();
+        assert.deepEqual(recordedCodes.sort(), [...reviewedCodes].sort());
+        const destinations = await linkedRecord.getByRole("link", { name: /Linked Sales Order/ }).evaluateAll(links =>
+          links.map(link => new URL(link.href).searchParams.get("id")).sort()
+        );
+        assert.deepEqual(destinations, orders.map(order => order.id).sort());
+        const posted = await db.query("select barcode from inventory_units where barcode = any($1::text[])", [recordedCodes]);
+        assert.deepEqual(posted.rows.map(row => row.barcode).sort(), recordedCodes);
+      }
       await shot(
         receipt
           ? "JR-final-recovered-original-ack"
           : "JR-partial-stock-with-custody-balance",
       );
       await page
-        .getByRole("button", { name: "Back to Jobs", exact: true })
+        .getByRole("button", { name: "Done", exact: true })
         .click();
       await context.storageState({ path: stateFile });
     }

@@ -1,0 +1,11 @@
+diff --git a/app/internal/control-room/control-room-model.ts b/app/internal/control-room/control-room-model.ts
+--- a/app/internal/control-room/control-room-model.ts
++++ b/app/internal/control-room/control-room-model.ts
+@@ -41,6 +41,7 @@
+ }
+ 
+ export function formatRate(value: number) {
++  if (!Number.isFinite(value) || value < 0 || value > 1) return "Rate unavailable";
+   if (value > 0 && value < 0.001) return "<0.1%";
+   return percentage.format(value);
+ }

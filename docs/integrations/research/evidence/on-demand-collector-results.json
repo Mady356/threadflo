@@ -1,0 +1,279 @@
+{
+  "synthetic": true,
+  "liveVerified": 0,
+  "checks": true,
+  "ranAt": "2026-11-28T07:05:57.769Z",
+  "results": [
+    {
+      "id": "registry-coverage",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 154
+    },
+    {
+      "id": "tally-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 10158
+    },
+    {
+      "id": "tally-consistency",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1511
+    },
+    {
+      "id": "accounting-evidence-pins",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1542
+    },
+    {
+      "id": "meta-ads",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2529
+    },
+    {
+      "id": "shopify-razorpay",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2719
+    },
+    {
+      "id": "shiprocket",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 186
+    },
+    {
+      "id": "delhivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 199
+    },
+    {
+      "id": "logistics-reports",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 223
+    },
+    {
+      "id": "logistics-source-faults",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 192
+    },
+    {
+      "id": "logistics-cohort-races",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1160
+    },
+    {
+      "id": "logistics-worker-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2488
+    },
+    {
+      "id": "logistics-experiments",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 149
+    },
+    {
+      "id": "final-security-boundaries",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1178
+    },
+    {
+      "id": "on-demand-collector",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 22014
+    },
+    {
+      "id": "first-trial-authority",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2117
+    },
+    {
+      "id": "tally-bridge-transport",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1828
+    },
+    {
+      "id": "foundation-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 10435
+    },
+    {
+      "id": "connector-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 910
+    },
+    {
+      "id": "fixture-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 341
+    },
+    {
+      "id": "collection-hardening",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1421
+    },
+    {
+      "id": "oauth-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1237
+    },
+    {
+      "id": "observation-provenance",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1105
+    },
+    {
+      "id": "explorer-standard-worker",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 139298
+    },
+    {
+      "id": "typescript",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 19092
+    },
+    {
+      "id": "lint",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 10008
+    },
+    {
+      "id": "operational-accounting",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 228
+    },
+    {
+      "id": "operational-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 337
+    },
+    {
+      "id": "operational-bridge",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 3821
+    },
+    {
+      "id": "operational-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 3743
+    }
+  ],
+  "implementationCommit": "705e0cc9908e17bd115068da4fe3089f4cffcad0",
+  "reviewedBaseCommit": "83a792864a17ed5a3968c50d819b47063fcf639c",
+  "onDemandChecks": [
+    {
+      "id": "OD01",
+      "status": "PASS",
+      "scope": "bounded session settles queued connections and parked Tally collection; saved evidence stays isolated and readable offline"
+    },
+    {
+      "id": "OD02",
+      "status": "PASS",
+      "scope": "restart continues an interrupted import from its durable checkpoint"
+    },
+    {
+      "id": "OD03",
+      "status": "PASS",
+      "scope": "provider-directed retry survives session exit, is not claimed early and executes after becoming eligible"
+    },
+    {
+      "id": "OD04",
+      "status": "PASS",
+      "scope": "graceful stop releases only its valid lease after the checkpoint and restarts without waiting for lease expiry"
+    },
+    {
+      "id": "OD05",
+      "status": "PASS",
+      "scope": "authorization withdrawn while stopped prevents collection after restart"
+    },
+    {
+      "id": "OD06",
+      "status": "PASS",
+      "scope": "availability is grant-scoped and cleared at budget or idle shutdown"
+    },
+    {
+      "id": "OD07",
+      "status": "PASS",
+      "scope": "expired evidence is immediately inaccessible and retention purges it under a separate login with the collector stopped"
+    }
+  ],
+  "explorer": {
+    "providerFamilies": [
+      "tally.bridge",
+      "zoho.books.in",
+      "shopify.research",
+      "razorpay.research",
+      "synthetic.shiprocket",
+      "synthetic.delhivery",
+      "meta.ads"
+    ],
+    "zohoRegionsCoveredByAdapterSuite": 8,
+    "onDemand": {
+      "savedEvidenceBrowsedOffline": true,
+      "queuedOffline": true,
+      "completedAfterRestart": true
+    },
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "failedResponses": 0,
+    "blockedExternal": 0,
+    "operationalShellRequests": 0
+  }
+}

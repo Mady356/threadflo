@@ -95,6 +95,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
     return () => controller.abort();
   }, [entity, id, offset, attempt]);
   const profiles = useCatalogueProfiles(entity, [id]);
+  const photo = profiles.find(profile => profile.productId === id)?.photoUrl;
   const rows = [...events].sort(
     (a, b) =>
       a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
@@ -106,15 +107,12 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
   const renderBranch = (row: Journey["branches"][number]) => (
     <div className="more-journey-branch">
       <small>Linked production outcome · separate article</small>
+      {row.consumed > 0 ? <strong>{row.consumed} input units used</strong> : null}
       {row.outputs.map((output) => (
         <Link key={output.id} href={`/more/products/${output.id}`}>
-          {row.consumed > 0 ? `${row.consumed} used → ` : ""}
           {output.quantity} {output.unit} · {output.name} ›
         </Link>
       ))}
-      {!row.outputs.length && row.consumed > 0 ? (
-        <strong>{row.consumed} input units consumed</strong>
-      ) : null}
       <Link href={sourceHref(`/production?job=${row.id}`)}>
         {row.reference} ·{" "}
         {row.status === "active" ? "Active job" : "Recorded job"} ›
@@ -135,11 +133,11 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
       {data && !error ? (
         <>
           <div className="more-identity more-journey-identity">
-            <Photo
-              src={
-                profiles.find((profile) => profile.productId === id)?.photoUrl
-              }
-            />
+            {photo ? <Photo src={photo} /> : (
+              <span className="wf-initials" aria-hidden="true">
+                {data.product.title.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase()}
+              </span>
+            )}
             <span>
               <h2>
                 {[
@@ -180,8 +178,11 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
                   · Recorded
                 </small>
                 <strong>
-                  {movementLabels[row.movement_type] ||
-                    row.movement_type.replaceAll("_", " ")}
+                  {row.movement_type === "job_issue" && row.worker
+                    ? `Sent to ${row.worker} for work`
+                    : row.movement_type === "job_receive" && row.worker
+                      ? `Received from ${row.worker}`
+                      : movementLabels[row.movement_type] || row.movement_type.replaceAll("_", " ")}
                 </strong>
                 <small>
                   {movementQuantity(row)} · {movementPlace(row)}

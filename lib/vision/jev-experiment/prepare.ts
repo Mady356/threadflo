@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 const MIN_SIDE = 280;
 const MAX_SIDE = 1568;
@@ -11,7 +11,7 @@ export type PreparedImage = { bytes: Buffer; format: "jpg" | "png"; width: numbe
 /** Rotate pixels upright and fit TypeSafe still-image limits. The API does not apply EXIF. */
 export async function prepareImage(input: Buffer): Promise<PreparedImage> {
   if (input.byteLength > MAX_BYTES) throw new ImageConstraintError("Image file exceeds 16 MiB.");
-  let meta: sharp.Metadata;
+  let meta: Metadata;
   try {
     meta = await sharp(input, { failOn: "error" }).metadata();
   } catch {

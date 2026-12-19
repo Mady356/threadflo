@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ActionLink, Button, TaskHeader, money } from "../ui";
+import { useAuth } from "@/lib/auth";
+import { canShare } from "@/lib/share/policy";
+import { PurchaseLinkedShare } from "../retail/PurchaseLinkedShare";
+import { HistoricalPurchaseInvoice } from "./HistoricalPurchaseInvoice";
+import { ActionLink, Button, PeopleIdentity, TaskHeader, money } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import {
   calculate,
@@ -24,6 +28,7 @@ type Linked = {
   reference: string;
   names: string;
   quantity: number;
+  unit?: string;
   base: number;
   cgst: number;
   sgst: number;
@@ -35,11 +40,16 @@ export function PurchaseRecordDetails({
   purchaseId,
   eventId,
   kind,
+  registerQuery,
 }: {
   purchaseId: string;
   eventId?: string;
   kind?: string;
+  registerQuery?: string;
 }) {
+  const { user } = useAuth();
+  const [viewInvoice, setViewInvoice] = useState(false);
+  const [shareAdjustment, setShareAdjustment] = useState(false);
   const [original, setOriginal] = useState<Original | null>(null),
     [events, setEvents] = useState<Event[]>([]),
     [linked, setLinked] = useState<Linked | null>(null),
@@ -72,7 +82,7 @@ export function PurchaseRecordDetails({
       const history = await get(
         `/api/purchase-invoices/linked-records?purchase=${encodeURIComponent(purchaseId)}`,
       );
-      if (!history.purchase?.document)
+      if (!history.purchase?.document || history.purchase.id !== purchaseId)
         throw Error("The original Purchase document is unavailable.");
       let detail: Linked | null = null;
       if (eventId) {
@@ -117,11 +127,14 @@ export function PurchaseRecordDetails({
             record = result.adjustments.find((row: any) => row.id === eventId);
           if (!record) throw Error("The recorded correction is unavailable.");
           const tax = record.tax_snapshot;
+          const originalLine = history.purchase.document.lines.find((line: {id: string}) => record.target === `line:${line.id}`);
+          const delta = tax.lineDeltas?.find((row: {documentLineId: string}) => row.documentLineId === originalLine?.id);
           detail = {
             title,
             reference: record.id,
-            names: "Rate or charge correction",
-            quantity: 0,
+            names: originalLine ? "Rate correction" : "Charge correction",
+            quantity: Number(delta?.quantity || 0),
+            unit: originalLine?.unit,
             base: Number(tax.base),
             cgst: Number(tax.cgst),
             sgst: Number(tax.sgst),
@@ -140,6 +153,8 @@ export function PurchaseRecordDetails({
     });
     return () => controller.abort();
   }, [purchaseId, eventId, returnView, adjustmentView, title, attempt]);
+  const query = registerQuery ? `?q=${encodeURIComponent(registerQuery)}` : "";
+  const recordHref = `/more/purchases/${purchaseId}${query}`;
   const doc = original?.document,
     totals = doc ? calculate(doc, invoiceInterstate(doc)) : null;
   return (
@@ -156,7 +171,7 @@ export function PurchaseRecordDetails({
             ? `${original?.invoice || "Original Purchase"} · linked record`
             : undefined
         }
-        back={eventId ? `/more/purchases/${purchaseId}` : "/more/purchases"}
+        back={eventId ? recordHref : `/more/purchases${query}`}
       />
       <div className="purchase-details-content">
         {error ? (
@@ -178,7 +193,7 @@ export function PurchaseRecordDetails({
             </p>
             <p className="purchase-details-row">
               <span>{linked.names}</span>
-              <span>{linked.quantity ? `${linked.quantity} pcs` : ""}</span>
+              <span>{linked.quantity ? `${linked.quantity} ${linked.unit || "pcs"}` : ""}</span>
             </p>
             <dl>
               {[
@@ -197,21 +212,10 @@ export function PurchaseRecordDetails({
           </section>
         ) : doc && totals ? (
           <>
-            <div className="purchase-details-party">
-              <span aria-hidden="true">
-                {String(doc.h.supplier_name || "Supplier")
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((word) => word[0])
-                  .join("")}
-              </span>
-              <div>
-                <strong>{String(doc.h.supplier_name || "Supplier")}</strong>
-                <small>
-                  {String(doc.h.vchr || original.id)} · {original.invoice}
-                </small>
-              </div>
-            </div>
+            <PeopleIdentity
+              name={String(doc.h.supplier_name || "Supplier")}
+              detail={`${String(doc.h.vchr || original.id)} · ${original.invoice}`}
+            />
             <div>
               <small>Invoice date & location</small>
               <p>
@@ -279,8 +283,10 @@ export function PurchaseRecordDetails({
               </small>
             </div>
             <ActionLink variant="navigation" href={`/r/${purchaseId}`}>
-              Open purchase record <span>›</span>
+              <span>Open purchase record<small>{String(doc.h.vchr || original.invoice)}</small></span>
+              <span aria-hidden="true">›</span>
             </ActionLink>
+            {canShare(user?.role ?? null, "purchase", "document") && <Button variant="navigation" onClick={() => setViewInvoice(true)}>View purchase invoice <span aria-hidden="true">›</span></Button>}
             {events
               .filter((event) =>
                 /return recorded|correction recorded/i.test(event.title),
@@ -289,7 +295,7 @@ export function PurchaseRecordDetails({
                 <ActionLink
                   key={event.id}
                   variant="navigation"
-                  href={`/more/purchases/${purchaseId}?event=${event.id}&kind=${/return/i.test(event.title) ? "return" : "adjustment"}`}
+                  href={`${recordHref}${query ? "&" : "?"}event=${event.id}&kind=${/return/i.test(event.title) ? "return" : "adjustment"}`}
                 >
                   {event.title}
                   <span>View</span>
@@ -298,9 +304,18 @@ export function PurchaseRecordDetails({
           </>
         ) : null}
       </div>
-      {eventId ? (
+      {viewInvoice && original?.id === purchaseId && doc && !eventId && <HistoricalPurchaseInvoice id={purchaseId} document={doc} onClose={() => setViewInvoice(false)} />}
+      {shareAdjustment && eventId && linked && adjustmentView && canShare(user?.role ?? null, "purchase", "document") && (
+        <PurchaseLinkedShare kind="adjustment" purchaseId={purchaseId} recordId={eventId} onClose={() => setShareAdjustment(false)} />
+      )}
+      {eventId && adjustmentView ? (
         <PrimaryActionBar flow>
-          <ActionLink variant="primary" href={`/more/purchases/${purchaseId}`}>
+          {linked && canShare(user?.role ?? null, "purchase", "document") && <Button variant="primary" onClick={() => setShareAdjustment(true)}>Share adjustment</Button>}
+          <ActionLink variant="secondary" href={recordHref}>Done</ActionLink>
+        </PrimaryActionBar>
+      ) : eventId ? (
+        <PrimaryActionBar flow>
+          <ActionLink variant="primary" href={recordHref}>
             Back to purchase
           </ActionLink>
         </PrimaryActionBar>

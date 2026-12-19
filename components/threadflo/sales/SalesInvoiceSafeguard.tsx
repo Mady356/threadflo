@@ -6,6 +6,7 @@ import { visitTotals } from "@/lib/threadflo/sales-visit";
 import { groupCartLines } from "@/lib/threadflo/sales-cart";
 import { number } from "@/lib/threadflo/voucher-config";
 import { Button, TaskHeader, money } from "../ui";
+import { PrimaryActionBar } from "../foundation";
 import "./invoice-safeguard.css";
 
 /** T19: a check of the retained original request, never a second checkout. */
@@ -23,10 +24,6 @@ export function SalesInvoiceSafeguard({
   onCheck: () => void | Promise<unknown>;
 }) {
   const [checking, setChecking] = useState(false);
-  const quantity = visit.document.lines.reduce(
-    (sum, line) => sum + number(line.qty),
-    0,
-  );
   const description = groupCartLines(visit.document.lines)
     .map((lines) => {
       const count = lines.reduce((sum, line) => sum + number(line.qty), 0);
@@ -44,53 +41,51 @@ export function SalesInvoiceSafeguard({
     }
   }
   return (
-    <section className="tf-invoice-safeguard" data-figma-node="2548:13711">
+    <section
+      className="tf-invoice-safeguard"
+      data-figma-node="2956:29151"
+      aria-label="Original invoice confirmation"
+    >
       <TaskHeader
         title="Check invoice status"
-        context={`${visit.document.h.customer_name || "Walk-in"} · ${quantity} ${quantity === 1 ? "piece" : "pieces"}`}
+        context={`Original checkout · ${money(visitTotals(visit).net)}`}
         onBack={onBack}
-        disabled={checking}
+        backDisabled={checking}
       />
       <div className="tf-invoice-safeguard-scroll">
-        <h2>Was the invoice issued?</h2>
-        <p className="tf-invoice-safeguard-subtitle">
-          Confirmation was interrupted.
+        <p className="tf-invoice-safeguard-status" role="status">
+          Confirmation interrupted
         </p>
-        <div className="tf-invoice-safeguard-field">
-          <small>Original checkout</small>
-          <strong>
-            {description} · {money(visitTotals(visit).net)}
-          </strong>
+        <div className="tf-review-value">
+          <span>Items</span>
+          <span>{description}</span>
         </div>
-        <div className="tf-invoice-safeguard-field">
-          <small>Request status</small>
-          <strong>
-            {checking ? "Checking saved invoice…" : "Not yet confirmed"}
-          </strong>
+        <div className="tf-review-value">
+          <span>Request status</span>
+          <span>{checking ? "Checking saved invoice…" : "Not confirmed"}</span>
         </div>
         <p className="tf-invoice-safeguard-note">
-          Do not create a second invoice.
+          Check the original submission before trying again. Do not issue a
+          second invoice.
         </p>
         {unavailable && error ? (
           <p role="alert" className="tf-invoice-safeguard-error">
             {error}
           </p>
         ) : null}
-        <p className="tf-invoice-safeguard-resume">
-          If no invoice is found, resume the same request{" "}
-          <span aria-hidden="true">›</span>
-        </p>
       </div>
-      <footer>
-        <strong>Original checkout · status uncertain</strong>
+      <PrimaryActionBar flow>
         <Button
           variant="primary"
           disabled={checking}
           onClick={() => void check()}
         >
-          Check saved invoice
+          Check invoice status
         </Button>
-      </footer>
+        <Button disabled={checking} onClick={onBack}>
+          Back
+        </Button>
+      </PrimaryActionBar>
     </section>
   );
 }

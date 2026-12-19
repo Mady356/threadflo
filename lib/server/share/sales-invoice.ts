@@ -132,7 +132,15 @@ export const INVOICE_PAGE_SCALE = 2;
 
 /** One PNG per PDF page, rasterised from that page. The pixels are the page. */
 export async function salesInvoicePageImages(pdfBytes: Uint8Array, invoiceNumber: string) {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  // The pre-minified build avoids the Next server bundler's PDF.js export collision
+  // ("Object.defineProperty called on non-object"), as in InvoicePdfPreview.
+  const pdfjs: typeof import("pdfjs-dist/legacy/build/pdf.mjs") =
+    // @ts-expect-error The equivalent minified entry has no separate declarations.
+    await import("pdfjs-dist/legacy/build/pdf.min.mjs");
+  // Bundled, PDF.js cannot locate its worker file; preload it so the in-process worker is used.
+  const scope = globalThis as { pdfjsWorker?: unknown };
+  // @ts-expect-error The minified worker entry has no separate declarations.
+  scope.pdfjsWorker ??= await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs");
   const doc = await pdfjs.getDocument({ data: pdfBytes.slice(), isOffscreenCanvasSupported: false, useSystemFonts: true }).promise;
   // PDF.js types the factory as Object and its native canvas return as void.
   // Its Node renderer supplies the same canvas/context pair used by page.render.

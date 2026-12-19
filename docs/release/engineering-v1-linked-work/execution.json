@@ -1,0 +1,741 @@
+{
+  "mode": "Live signed-in Codex app-server, synthetic loopback auth and metric fixture, offline candidate verifier",
+  "currentImplementation": "075bbc9dc8242c824923d306973f23a6c3e75440",
+  "cumulativeIntegration": {
+    "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+    "deliveredPatchParent": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+    "priorReviewedCommit": "2d3eaba5630471bb3d3b35d6b397a2a5a8b0eafa",
+    "independentCumulativeWitness": true,
+    "coordinationCasesPassed": 7
+  },
+  "origin": {
+    "kind": "finding",
+    "id": "TF-13",
+    "repository": "https://github.com/Mady356/threadflo.git",
+    "title": "Observability and Living Map",
+    "summary": "The global operator service uses five reads, excludes operational payloads, and withholds rates after incomplete coverage. Exact counts still scan some wide windows.",
+    "suggestedObjective": "Obtain founder design approval. Verify managed cardinalities, query cost and freshness before introducing periodic reads.",
+    "recordedStatus": "partial",
+    "severity": "P2",
+    "acceptance": [
+      "Scoped immutable evidence with available, stale and insufficient states."
+    ],
+    "evidence": [
+      {
+        "reference": "docs/architecture/living-map-phase1.md",
+        "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+        "method": "repository_reference"
+      },
+      {
+        "reference": "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
+        "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+        "method": "repository_reference"
+      },
+      {
+        "reference": "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-006",
+        "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+        "method": "repository_reference"
+      },
+      {
+        "reference": "docs/architecture/engineering-integration-readiness.md#control-room-query-review",
+        "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+        "method": "repository_reference"
+      }
+    ],
+    "relatedFindings": [
+      "TF-13"
+    ],
+    "capabilities": [
+      "observability"
+    ],
+    "nodes": [
+      "module:observability",
+      "infra:ops-events",
+      "infra:outcome-assessments"
+    ],
+    "limitations": [
+      "Repository evidence describes the recorded finding. It does not establish the current state of a deployment or runtime."
+    ],
+    "paths": [
+      "app/internal/control-room/evidence.tsx",
+      "app/internal/control-room/control-room-model.ts",
+      "app/internal/control-room/control-room.tsx"
+    ],
+    "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+    "digest": "4f337929413a71e5f0c1af98fb628a794b3816dcce7ede3c3df1d1025a5582e7",
+    "capturedAt": "2026-12-06T04:55:05.660Z",
+    "canObserve": true,
+    "observation": {
+      "source": "Living Map workflow metrics",
+      "environment": "local_operator_view",
+      "scope": "global_operator",
+      "window": {
+        "from": "2026-11-29T04:55:05.660Z",
+        "to": "2026-12-06T04:55:05.660Z",
+        "days": 7
+      },
+      "observedAt": "2026-12-06T04:55:05.660Z",
+      "state": "insufficient",
+      "reason": "one_or_more_rates_withheld",
+      "coverage": [
+        {
+          "source": "ops_events",
+          "recordsRead": 25,
+          "rowLimit": 500,
+          "truncated": false,
+          "reason": null,
+          "consistency": "single_statement"
+        }
+      ],
+      "results": []
+    }
+  },
+  "execution": {
+    "id": "cd4db028-8794-442d-9ab9-32c4e557222d",
+    "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+    "approvedContract": "e76b5cd55d9da7f7b626dc63eb8d31947a4903ddccc0490a7a09263d17ff529d",
+    "plan": {
+      "interpretation": "In the Control Room Workflow failure rates inspector, show a source-level note when the snapshot reports `read_committed_pages`. Use the existing coverage display to explain that each page uses a separate database snapshot and records can change between pages.",
+      "systems": [
+        "Control Room operator evidence inspector",
+        "Living Map workflow failure metrics and source coverage"
+      ],
+      "reads": [
+        "app/internal/control-room/control-room-model.ts",
+        "app/internal/control-room/control-room.tsx",
+        "app/internal/control-room/evidence.tsx",
+        "lib/living-map/metric-reads.ts",
+        "lib/living-map/metrics.ts",
+        "lib/living-map/sources.ts"
+      ],
+      "checks": [
+        "types",
+        "lint",
+        "control-room",
+        "living-map",
+        "engineering-context"
+      ],
+      "acceptance": [
+        "A source marked `read_committed_pages` shows the separate-snapshot explanation. A source marked `single_statement` or with no consistency marker omits it.",
+        "The inspector preserves source counts, Coverage clipped, coverage reasons, formatted rates, Rate withheld, and the empty-state message.",
+        "The inspector preserves the global operator scope, evidence window, provenance, and existing authorization boundary."
+      ],
+      "risks": [
+        "The current bounded Control Room reader requests a single statement. Exercise the paginated branch with a synthetic snapshot.",
+        "Matching counts across requests can coexist with changes to individual records. Keep the consistency note independent of clipping and rate eligibility.",
+        "Workspace policy declined the inspection batch that included the registry and coordination paths."
+      ],
+      "requirements": "Use local workspace dependencies and synthetic evidence. Confirm how `lib/living-map/control-room.ts` carries the consistency marker into the snapshot before wiring the display. Keep the production change in `app/internal/control-room/evidence.tsx` and preserve existing trusted tests, routes, authorization, merchant workflows, and deployment settings.",
+      "tasks": [
+        {
+          "id": "show-consistency-note",
+          "title": "Render the paginated snapshot limitation alongside existing workflow-rate coverage",
+          "depends": [],
+          "writes": [
+            "app/internal/control-room/evidence.tsx"
+          ]
+        },
+        {
+          "id": "verify-consistency-note",
+          "title": "Add an offline inspector fixture covering paginated, single-statement, and missing markers plus clipped and withheld output",
+          "depends": [
+            "show-consistency-note"
+          ],
+          "writes": [
+            "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+          ]
+        }
+      ],
+      "required": [
+        "types",
+        "lint",
+        "control-room",
+        "living-map",
+        "engineering-context"
+      ],
+      "reviewRequired": true
+    },
+    "artifactDigest": "3e1196e2da4d3ced2f98f427d954be63a3d41213f3626cc1a9ccc317d2403c23",
+    "files": [
+      "app/internal/control-room/evidence.tsx",
+      "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+    ],
+    "checks": [
+      {
+        "check": "types",
+        "lane": "trusted_regression",
+        "passed": false,
+        "elapsedMs": 38839,
+        "candidate": "3e1196e2da4d3ced2f98f427d954be63a3d41213f3626cc1a9ccc317d2403c23",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "22bbd64d5096d7697cb19e71fa2bcf98e55bcba48d88fdf65f87ba6b1241823e",
+        "summary": "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts(79,45): error TS2790: The operand of a 'delete' operator must be optional.\n\n"
+      },
+      {
+        "check": "lint",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 1798,
+        "candidate": "3e1196e2da4d3ced2f98f427d954be63a3d41213f3626cc1a9ccc317d2403c23",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "22bbd64d5096d7697cb19e71fa2bcf98e55bcba48d88fdf65f87ba6b1241823e"
+      },
+      {
+        "check": "control-room",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 1197,
+        "candidate": "3e1196e2da4d3ced2f98f427d954be63a3d41213f3626cc1a9ccc317d2403c23",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "22bbd64d5096d7697cb19e71fa2bcf98e55bcba48d88fdf65f87ba6b1241823e"
+      },
+      {
+        "check": "living-map",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 1066,
+        "candidate": "3e1196e2da4d3ced2f98f427d954be63a3d41213f3626cc1a9ccc317d2403c23",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "22bbd64d5096d7697cb19e71fa2bcf98e55bcba48d88fdf65f87ba6b1241823e"
+      },
+      {
+        "check": "engineering-context",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 6903,
+        "candidate": "3e1196e2da4d3ced2f98f427d954be63a3d41213f3626cc1a9ccc317d2403c23",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "22bbd64d5096d7697cb19e71fa2bcf98e55bcba48d88fdf65f87ba6b1241823e"
+      },
+      {
+        "check": "candidate-test",
+        "lane": "candidate_authored",
+        "passed": true,
+        "elapsedMs": 760,
+        "candidate": "3e1196e2da4d3ced2f98f427d954be63a3d41213f3626cc1a9ccc317d2403c23",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "22bbd64d5096d7697cb19e71fa2bcf98e55bcba48d88fdf65f87ba6b1241823e"
+      }
+    ],
+    "attempts": [
+      {
+        "status": "planned",
+        "tokens": 81708
+      },
+      {
+        "status": "edit_recorded",
+        "tokens": 154329
+      },
+      {
+        "status": "edit_recorded",
+        "tokens": 138634
+      },
+      {
+        "status": "failed",
+        "tokens": 157085
+      }
+    ],
+    "usage": {
+      "activeMs": 461074,
+      "queueMs": 2294,
+      "approvalMs": 19609,
+      "modelReviewMs": 0,
+      "humanReviewMs": 0,
+      "deliveryMs": 0,
+      "observed": {
+        "input": 516897,
+        "output": 14859
+      },
+      "reserved": 0,
+      "cost": null,
+      "discoveryRetries": 0
+    },
+    "handoffs": [
+      {
+        "id": "show-consistency-note",
+        "status": "complete",
+        "receipt": {
+          "paths": [
+            "app/internal/control-room/evidence.tsx"
+          ],
+          "digest": "56793394fa130cffd23a1a5b317d56a60f5a44c9cb666d822c966628368d7abc"
+        }
+      },
+      {
+        "id": "verify-consistency-note",
+        "status": "complete",
+        "receipt": {
+          "paths": [
+            "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+          ],
+          "digest": "b887545c85f52906a4d9450708997b7d63aa393779b15f7ca558dbe7d2e6045c"
+        }
+      }
+    ],
+    "milestones": [
+      {
+        "at": "2026-12-06T04:56:14.863Z",
+        "kind": "plan.approved",
+        "details": {
+          "digest": "e76b5cd55d9da7f7b626dc63eb8d31947a4903ddccc0490a7a09263d17ff529d"
+        }
+      },
+      {
+        "at": "2026-12-06T04:57:58.028Z",
+        "kind": "task.handoff",
+        "details": {
+          "task": "show-consistency-note",
+          "paths": [
+            "app/internal/control-room/evidence.tsx"
+          ],
+          "digest": "56793394fa130cffd23a1a5b317d56a60f5a44c9cb666d822c966628368d7abc"
+        }
+      },
+      {
+        "at": "2026-12-06T05:00:35.609Z",
+        "kind": "task.handoff",
+        "details": {
+          "task": "verify-consistency-note",
+          "paths": [
+            "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+          ],
+          "digest": "b887545c85f52906a4d9450708997b7d63aa393779b15f7ca558dbe7d2e6045c"
+        }
+      },
+      {
+        "at": "2026-12-06T05:00:46.507Z",
+        "kind": "control.requested",
+        "details": {
+          "action": "pause"
+        }
+      },
+      {
+        "at": "2026-12-06T05:00:46.781Z",
+        "kind": "goal.stopped",
+        "details": {
+          "status": "paused",
+          "reason": "pause"
+        }
+      },
+      {
+        "at": "2026-12-06T05:01:55.575Z",
+        "kind": "control.requested",
+        "details": {
+          "action": "resume"
+        }
+      },
+      {
+        "at": "2026-12-06T05:04:08.728Z",
+        "kind": "goal.stopped",
+        "details": {
+          "status": "failed",
+          "reason": "model_token_budget"
+        }
+      },
+      {
+        "at": "2026-12-06T05:06:25.562Z",
+        "kind": "verification.requested",
+        "details": {
+          "reason": "retry_check_repair",
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2"
+        }
+      },
+      {
+        "at": "2026-12-06T05:06:25.562Z",
+        "kind": "control.requested",
+        "details": {
+          "action": "resume"
+        }
+      },
+      {
+        "at": "2026-12-06T05:06:34.313Z",
+        "kind": "goal.stopped",
+        "details": {
+          "status": "failed",
+          "reason": "workspace_execution_unavailable"
+        }
+      }
+    ],
+    "supplementaryFixtureOnUnchangedSource": {
+      "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+      "passed": false,
+      "cases": [
+        "not ok 1 - paginated workflow rates show the consistency note in the source coverage",
+        "ok 2 - single-statement workflow rates omit the consistency note",
+        "ok 3 - missing consistency preserves clipped coverage and withheld rates",
+        "ok 4 - workflow rates retain the empty-state message"
+      ]
+    },
+    "status": "failed",
+    "reason": "workspace_execution_unavailable",
+    "review": null,
+    "delivery": null,
+    "ci": null,
+    "checkRepairRetry": true,
+    "observationsAfterIntegration": 0
+  },
+  "browser": {
+    "sourceRecord": "TF-13",
+    "replayReturnedSameGoal": true,
+    "ordinaryOperator": {
+      "observationVisible": true,
+      "dispatch": 404,
+      "approve": 404
+    },
+    "forgedRecordFields": 400,
+    "mismatchedRecordDigest": 409,
+    "unsupportedInvestigation": {
+      "sourceRecord": "ENG-005",
+      "goal": "2a8536b6-0529-4547-9fd7-0952b6dc2dc3",
+      "stage": "handoff",
+      "runnable": false
+    },
+    "retainedHandoffsAfterSupervisorRestart": true,
+    "failedRefreshFixture": "The existing linked status remained visible with an explicit stale label",
+    "mobileAt390Pixels": "no horizontal overflow",
+    "returnedToFinding": true,
+    "followUpLabel": "Awaiting a verified candidate"
+  },
+  "recovery": {
+    "implementation": "80012ca3faa061c6554de2446da86fcaacfbe5f6",
+    "mode": "Same founder-approved goal, offline verifier, real Codex correction and independent review, synthetic loopback observation",
+    "goal": "cd4db028-8794-442d-9ab9-32c4e557222d",
+    "approvedContract": "e76b5cd55d9da7f7b626dc63eb8d31947a4903ddccc0490a7a09263d17ff529d",
+    "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+    "originRevision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+    "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+    "artifactDiff": "diff --git a/app/internal/control-room/evidence.tsx b/app/internal/control-room/evidence.tsx\n--- a/app/internal/control-room/evidence.tsx\n+++ b/app/internal/control-room/evidence.tsx\n@@ -33,6 +33,9 @@\n       {input.source} · {input.recordsRead} of at most {input.rowLimit} records read\n       {input.truncated ? \" · Coverage clipped\" : \"\"}\n       {input.reason ? ` · ${describeReason(input.reason)}` : \"\"}\n+      {input.consistency === \"read_committed_pages\"\n+        ? \" · Paginated reads use a separate database snapshot for each page. Records can change between pages.\"\n+        : \"\"}\n     </p>)}\n     {value.results.length === 0 ? <p>No workflow rates are available for this window.</p> : (\n       <ul className={styles.detailRows}>\ndiff --git a/scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts b/scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts\nnew file mode 100644\n--- /dev/null\n+++ b/scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts\n@@ -0,0 +1,131 @@\n+import assert from \"node:assert/strict\";\n+import { createRequire } from \"node:module\";\n+import test from \"node:test\";\n+import * as React from \"react\";\n+import { renderToStaticMarkup } from \"react-dom/server\";\n+import type { Snapshot } from \"../../app/internal/control-room/control-room-model\";\n+\n+const requireFixture = createRequire(import.meta.url);\n+const previousCssLoader = requireFixture.extensions[\".css\"];\n+let Evidence: typeof import(\"../../app/internal/control-room/evidence\").Evidence;\n+\n+try {\n+  // The inspector only uses the stylesheet for class names.\n+  requireFixture.extensions[\".css\"] = module => { module.exports = {}; };\n+  ({ Evidence } = requireFixture(\"../../app/internal/control-room/evidence\"));\n+} finally {\n+  if (previousCssLoader) requireFixture.extensions[\".css\"] = previousCssLoader;\n+  else delete requireFixture.extensions[\".css\"];\n+}\n+\n+type Metrics = NonNullable<Snapshot[\"runtime\"][\"metrics\"][\"value\"]>;\n+type Input = Metrics[\"inputs\"][number];\n+type Coverage = Pick<Input, \"source\" | \"recordsRead\" | \"rowLimit\" | \"truncated\"> & Partial<Input>;\n+\n+const completeCoverage = {\n+  source: \"ops_events\",\n+  recordsRead: 120,\n+  rowLimit: 500,\n+  truncated: false,\n+} satisfies Coverage;\n+const measuredRate = {\n+  moduleId: \"module:product_capture\",\n+  nodeId: \"workflow:product_capture\",\n+  state: \"ok\",\n+  reason: null,\n+  value: 0.125,\n+  numerator: 15,\n+  denominator: 120,\n+  sampleSize: 120,\n+} satisfies Metrics[\"results\"][number];\n+const consistencyNote = \"Paginated reads use a separate database snapshot for each page. Records can change between pages.\";\n+const window = {\n+  days: 7,\n+  from: \"2026-11-28T00:00:00.000Z\",\n+  to: \"2026-12-05T00:00:00.000Z\",\n+};\n+\n+function renderRates(input: Coverage, results: Metrics[\"results\"] = [measuredRate]) {\n+  // The observation selection only uses the runtime portion of the snapshot.\n+  const snapshot = {\n+    schemaVersion: 1,\n+    readOnly: true,\n+    runtime: {\n+      scope: \"global_operator\",\n+      window,\n+      workers: {},\n+      integrations: {},\n+      metrics: {\n+        source: \"ops_events\",\n+        observedAt: window.to,\n+        state: \"available\",\n+        reason: null,\n+        value: { inputs: [input], results },\n+      },\n+    },\n+  } as unknown as Snapshot;\n+\n+  // Also support local TSX runners using the classic JSX transform.\n+  const jsxGlobal = globalThis as { React?: typeof React };\n+  const previousReact = jsxGlobal.React;\n+  jsxGlobal.React = React;\n+  try {\n+    return renderToStaticMarkup(React.createElement(Evidence, {\n+      snapshot,\n+      selection: { kind: \"observation\", id: \"rates\" },\n+      onNavigate: () => assert.fail(\"Rendering should not navigate\"),\n+    }));\n+  } finally {\n+    if (previousReact === undefined) delete jsxGlobal.React;\n+    else jsxGlobal.React = previousReact;\n+  }\n+}\n+\n+test(\"paginated workflow rates show the consistency note in the source coverage\", () => {\n+  const markup = renderRates({ ...completeCoverage, consistency: \"read_committed_pages\" });\n+\n+  assert.match(markup, /<h2>Workflow failure rates<\\/h2>/);\n+  assert.match(markup, /<dt>Source<\\/dt><dd><code>ops_events<\\/code><\\/dd>/);\n+  assert.match(markup, /Global operator view · 7-day window/);\n+  assert.match(markup, /<dt>Window starts<\\/dt><dd>[^<]+ UTC<\\/dd>/);\n+  assert.ok(markup.includes(`ops_events · 120 of at most 500 records read · ${consistencyNote}</p>`));\n+  assert.match(markup, />12\\.5%<\\/span>/);\n+  assert.match(markup, /15 failures \\/ 120 eligible outcomes · sample 120/);\n+  assert.doesNotMatch(markup, /Coverage clipped|Rate withheld/);\n+});\n+\n+test(\"single-statement workflow rates omit the consistency note\", () => {\n+  const markup = renderRates({ ...completeCoverage, consistency: \"single_statement\" });\n+\n+  assert.match(markup, /ops_events · 120 of at most 500 records read<\\/p>/);\n+  assert.match(markup, />12\\.5%<\\/span>/);\n+  assert.ok(!markup.includes(consistencyNote));\n+});\n+\n+test(\"missing consistency preserves clipped coverage and withheld rates\", () => {\n+  const markup = renderRates(\n+    { ...completeCoverage, recordsRead: 500, truncated: true, reason: \"row_limit_reached\" },\n+    [{\n+      ...measuredRate,\n+      state: \"unavailable\",\n+      reason: \"row_limit_reached\",\n+      value: null,\n+      numerator: null,\n+      denominator: null,\n+      sampleSize: 0,\n+    }],\n+  );\n+\n+  assert.match(markup, /ops_events · 500 of at most 500 records read · Coverage clipped · The snapshot reached its row limit\\./);\n+  assert.match(markup, />Rate withheld<\\/span>/);\n+  assert.match(markup, /<small>The snapshot reached its row limit\\.<\\/small>/);\n+  assert.ok(!markup.includes(consistencyNote));\n+  assert.doesNotMatch(markup, />12\\.5%<\\/span>/);\n+});\n+\n+test(\"workflow rates retain the empty-state message\", () => {\n+  const markup = renderRates(completeCoverage, []);\n+\n+  assert.match(markup, /No workflow rates are available for this window\\./);\n+  assert.ok(!markup.includes(consistencyNote));\n+});\n",
+    "checkResults": [
+      {
+        "check": "types",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 46458,
+        "candidate": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc"
+      },
+      {
+        "check": "lint",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 1429,
+        "candidate": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc"
+      },
+      {
+        "check": "control-room",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 808,
+        "candidate": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc"
+      },
+      {
+        "check": "living-map",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 1037,
+        "candidate": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc"
+      },
+      {
+        "check": "engineering-context",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 6410,
+        "candidate": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc"
+      },
+      {
+        "check": "candidate-test",
+        "lane": "candidate_authored",
+        "passed": true,
+        "elapsedMs": 1835,
+        "candidate": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc"
+      }
+    ],
+    "verifier": {
+      "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+      "repository": "https://github.com/Mady356/threadflo.git",
+      "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+      "inputs": {
+        "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+        "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+        "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+        "recipe": "1b5e3aba28a468e350331ec4fc761ffc842cb0bab350760dc5a5e3e3fe83a5e9",
+        "checks": [
+          "types",
+          "lint",
+          "control-room",
+          "living-map",
+          "engineering-context",
+          "candidate-test"
+        ]
+      },
+      "key": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc"
+    },
+    "review": {
+      "result": "ready",
+      "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+      "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+      "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc",
+      "finding": "The inspector explains that each page uses a separate database snapshot and records can change between pages. The note appears only for sources marked read_committed_pages and is independent of clipping and rate eligibility. Counts, coverage reasons, formatted and withheld rates, the empty state, and operator evidence metadata are preserved. The diff is confined to the approved inspector and offline fixture. All five required checks and the candidate fixture passed for the supplied artifact.",
+      "limitations": [
+        "The current bounded reader is described as using a single statement. The fixture verifies paginated rendering with a synthetic snapshot, and the packet omits the loader implementation needed to trace runtime propagation of the marker.",
+        "Authorization preservation was assessed from the diff scope. The fixture renders the inspector directly, and verifier results were taken from the supplied packet."
+      ],
+      "paths": []
+    },
+    "localDelivery": {
+      "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+      "destination": "local-review",
+      "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc",
+      "sha256": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+      "candidate": "8beddc488f0c0f660ae74e51e6b3b024336e376b",
+      "tree": "ac5fd1323628ead06361f06cf776277ff3244e15",
+      "branch": "codex/engineering-review/cd4db028-8794-442d-9ab9-32c4e557222d-6128753124a4",
+      "files": [
+        "app/internal/control-room/evidence.tsx",
+        "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+      ]
+    },
+    "outcome": "completed",
+    "followUp": {
+      "state": "awaiting_integration",
+      "outcome": "In the Control Room Workflow failure rates evidence inspector, show the existing read_committed_pages consistency limitation. Explain that paginated reads use separate snapshots, while preserving existing clipped and withheld rates. Limit production code changes to app/internal/control-room/evidence.tsx and retain the operator evidence boundary.",
+      "acceptance": [
+        "Scoped immutable evidence with available, stale and insufficient states."
+      ],
+      "capabilities": [
+        "observability"
+      ],
+      "nodes": [
+        "module:observability",
+        "infra:ops-events",
+        "infra:outcome-assessments"
+      ],
+      "candidateVerified": true,
+      "candidateSource": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+      "candidateRevision": "8beddc488f0c0f660ae74e51e6b3b024336e376b",
+      "method": "After approved integration, verify the acceptance on the integrated revision. For operational claims use the same authorized scope, representative window and sufficient coverage.",
+      "environment": "Approved integration checkout or separately approved non-production operator environment",
+      "scope": "module:observability, infra:ops-events, infra:outcome-assessments",
+      "subsequentEvidence": [],
+      "limitations": "This workspace has no integration, deployment or comparable outcome evidence for this goal. Candidate checks and review establish only candidate behavior."
+    },
+    "usage": {
+      "activeMs": 642985,
+      "queueMs": 3858,
+      "approvalMs": 19609,
+      "modelReviewMs": 22743,
+      "humanReviewMs": 0,
+      "deliveryMs": 4119,
+      "observed": {
+        "input": 579463,
+        "output": 16191
+      },
+      "reserved": 0,
+      "cost": null,
+      "discoveryRetries": 0
+    },
+    "stageReceipts": [
+      {
+        "kind": "verification.requested",
+        "at": "2026-12-06T05:06:25.562Z",
+        "details": {
+          "reason": "retry_check_repair",
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2"
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": "2026-12-06T05:06:26.176Z",
+        "details": {
+          "fence": 4
+        }
+      },
+      {
+        "kind": "goal.stopped",
+        "at": "2026-12-06T05:06:34.313Z",
+        "details": {
+          "status": "failed",
+          "reason": "workspace_execution_unavailable"
+        }
+      },
+      {
+        "kind": "verification.requested",
+        "at": "2026-12-06T22:02:59.029Z",
+        "details": {
+          "reason": "retry_check_repair",
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2"
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": "2026-12-06T22:02:59.216Z",
+        "details": {
+          "fence": 5
+        }
+      },
+      {
+        "kind": "goal.stopped",
+        "at": "2026-12-06T22:02:59.270Z",
+        "details": {
+          "status": "failed",
+          "reason": "budget_exhausted"
+        }
+      },
+      {
+        "kind": "verification.requested",
+        "at": "2026-12-06T22:05:07.595Z",
+        "details": {
+          "reason": "retry_check_repair",
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+          "remainingWallMs": 548119
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": "2026-12-06T22:05:08.385Z",
+        "details": {
+          "fence": 6
+        }
+      },
+      {
+        "kind": "workspace.isolated",
+        "at": "2026-12-06T22:05:08.948Z",
+        "details": {
+          "uid": 65534,
+          "hostReadDenied": true,
+          "mountsReadOnly": true,
+          "loopbackOnly": true,
+          "egressDenied": true,
+          "noCredentials": true,
+          "noDockerSocket": true,
+          "workspaceWritable": true
+        }
+      },
+      {
+        "kind": "task.handoff",
+        "at": "2026-12-06T22:06:24.567Z",
+        "details": {
+          "task": "verify-consistency-note",
+          "paths": [
+            "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+          ],
+          "digest": "ff0f03529af5df291509ed828623b54616d6be224afdf5ea49aa758d03c2e869"
+        }
+      },
+      {
+        "kind": "correction.recorded",
+        "at": "2026-12-06T22:06:24.568Z",
+        "details": {
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "paths": [
+            "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+          ],
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2"
+        }
+      },
+      {
+        "kind": "goal.stopped",
+        "at": "2026-12-06T22:07:11.074Z",
+        "details": {
+          "status": "failed",
+          "reason": "budget_exhausted"
+        }
+      },
+      {
+        "kind": "verification.requested",
+        "at": "2026-12-06T22:10:00.463Z",
+        "details": {
+          "reason": "retry_check_repair",
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+          "remainingWallMs": 425430,
+          "verifyOnly": true
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": "2026-12-06T22:10:01.050Z",
+        "details": {
+          "fence": 7
+        }
+      },
+      {
+        "kind": "workspace.isolated",
+        "at": "2026-12-06T22:10:01.768Z",
+        "details": {
+          "uid": 65534,
+          "hostReadDenied": true,
+          "mountsReadOnly": true,
+          "loopbackOnly": true,
+          "egressDenied": true,
+          "noCredentials": true,
+          "noDockerSocket": true,
+          "workspaceWritable": true
+        }
+      },
+      {
+        "kind": "review.recorded",
+        "at": "2026-12-06T22:11:22.961Z",
+        "details": {
+          "result": "ready",
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc",
+          "finding": "The inspector explains that each page uses a separate database snapshot and records can change between pages. The note appears only for sources marked read_committed_pages and is independent of clipping and rate eligibility. Counts, coverage reasons, formatted and withheld rates, the empty state, and operator evidence metadata are preserved. The diff is confined to the approved inspector and offline fixture. All five required checks and the candidate fixture passed for the supplied artifact.",
+          "limitations": [
+            "The current bounded reader is described as using a single statement. The fixture verifies paginated rendering with a synthetic snapshot, and the packet omits the loader implementation needed to trace runtime propagation of the marker.",
+            "Authorization preservation was assessed from the diff scope. The fixture renders the inspector directly, and verifier results were taken from the supplied packet."
+          ],
+          "paths": []
+        }
+      },
+      {
+        "kind": "goal.completed",
+        "at": "2026-12-06T22:11:22.961Z",
+        "details": {}
+      },
+      {
+        "kind": "publication.approved",
+        "at": "2026-12-06T22:11:52.679Z",
+        "details": {
+          "destination": "local-review",
+          "patch": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b"
+        }
+      },
+      {
+        "kind": "delivery.recorded",
+        "at": "2026-12-06T22:11:56.798Z",
+        "details": {
+          "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+          "destination": "local-review",
+          "verification": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc",
+          "sha256": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "candidate": "8beddc488f0c0f660ae74e51e6b3b024336e376b",
+          "tree": "ac5fd1323628ead06361f06cf776277ff3244e15",
+          "branch": "codex/engineering-review/cd4db028-8794-442d-9ab9-32c4e557222d-6128753124a4",
+          "files": [
+            "app/internal/control-room/evidence.tsx",
+            "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+          ]
+        }
+      }
+    ],
+    "browser": {
+      "receiptDisplayed": true,
+      "returnToFinding": "TF-13",
+      "candidateVerified": true,
+      "followUp": "Awaiting integration",
+      "screenshot": "finding-verified-after-docker.png"
+    }
+  }
+}

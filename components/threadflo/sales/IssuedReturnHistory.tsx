@@ -12,7 +12,10 @@ import {
   returnSourcePresentation,
   validReturnSourcePage,
 } from "@/lib/threadflo/sales-return-source-display";
-import { Button } from "../ui";
+import { Button, RecordIdentity, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth";
 import {
   matchingStoreCreditReturn,
   StoreCreditReturnCard,
@@ -27,10 +30,15 @@ const validRows = (record: VisitRecord) =>
   (record.returnDocumentsNext == null ||
     (Number.isSafeInteger(record.returnDocumentsNext) &&
       record.returnDocumentsNext > 0));
-export function IssuedReturnHistory({ record }: { record: VisitRecord }) {
-  return <ScopedIssuedReturnHistory key={record.id} record={record} />;
+type HistoryProps = { record: VisitRecord; accountReturn?: string };
+export function IssuedReturnHistory(props: HistoryProps) {
+  return <ScopedIssuedReturnHistory key={props.record.id} {...props} />;
 }
-function ScopedIssuedReturnHistory({ record }: { record: VisitRecord }) {
+function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
+  const router = useRouter();
+  const { user } = useAuth();
+  const canRecordRefund = ["owner", "admin", "manager"].includes(user?.role || "");
+  const [selected, setSelected] = useState<string | null>(null);
   const sourceRowsValid = validRows(record);
   const [documents, setDocuments] = useState<SalesReturnDocument[]>(() =>
     sourceRowsValid ? record.returnDocuments! : [],
@@ -167,6 +175,15 @@ function ScopedIssuedReturnHistory({ record }: { record: VisitRecord }) {
       if (!controller.signal.aborted) setSourceBusy(false);
     }
   }
+  const focus = accountReturn && documents.find((d) => d.event_id === selected);
+  const payable =
+    focus &&
+    refunds?.payables.find(
+      (p) => p.visit_id === record.id && p.id === focus.event_id,
+    );
+  const close = () => setSelected(null);
+  const paper = (event: string) =>
+    "/sales/return-documents/" + record.id + "/" + event;
   return (
     <>
       {documents.length ? (
@@ -187,13 +204,53 @@ function ScopedIssuedReturnHistory({ record }: { record: VisitRecord }) {
                   customer={credit.customer}
                 />
               );
+            if (accountReturn && document.outcome === "Refund") {
+              const linked = refunds?.payables.find(
+                (p) => p.visit_id === record.id && p.id === document.event_id,
+              );
+              const description = document.snapshot.lines
+                .map((l) => l.quantity + " " + (l.name || l.code || "item"))
+                .join(" + ");
+              const status = !linked
+                ? "Refund history unavailable"
+                : linked.remaining > 0
+                  ? "refund due"
+                  : linked.paid > 0
+                    ? "refund paid"
+                    : "No payment recorded";
+              return (
+                <button
+                  key={document.event_id}
+                  className="tf-directory-row"
+                  type="button"
+                  data-return-event={document.event_id}
+                  onClick={() => setSelected(document.event_id)}
+                >
+                  <RecordIdentity
+                    name={document.reference}
+                    detail={description + " · " + status}
+                  />
+                  <span className="tf-directory-value">
+                    {money(document.amount)}
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              );
+            }
             return (
               <div
                 key={document.event_id}
                 className={`tf-return-source-card${row.payments.length ? " tf-return-source-card-paid" : ""}`}
                 data-return-event={document.event_id}
               >
-                <strong>{row.title}</strong>
+                <strong>
+                  <Link
+                    prefetch={false}
+                    href={`/sales/return-documents/${record.id}/${document.event_id}`}
+                  >
+                    {row.title}
+                  </Link>
+                </strong>
                 <small>{row.summary}</small>
                 {row.lineDetails.map((detail) => (
                   <small key={detail}>{detail}</small>
@@ -215,6 +272,103 @@ function ScopedIssuedReturnHistory({ record }: { record: VisitRecord }) {
           <span aria-hidden="true">›</span>
         </Link>
       ) : null}
+      {accountReturn && focus && (
+        <FullScreenTask
+          title="Return record"
+          context={[focus.reference, focus.snapshot.customer]
+            .filter(Boolean)
+            .join(" · ")}
+          className="checkout-native-task more-account-task"
+          node="2967:39460"
+          onBack={close}
+          footer={
+            <>
+              {canRecordRefund && payable && payable.remaining > 0 && (
+                <Button
+                  variant="primary"
+                  onClick={() =>
+                    router.push(
+                      "/sales/refunds?" +
+                        new URLSearchParams({
+                          visit: record.id,
+                          payable: focus.event_id,
+                          record: "1",
+                          return: accountReturn,
+                        }),
+                    )
+                  }
+                >
+                  Record refund
+                </Button>
+              )}
+              <Button onClick={close}>Done</Button>
+            </>
+          }
+        >
+          <small className="invoice-register-status">
+            {!payable
+              ? "Refund history unavailable"
+              : payable.remaining > 0
+                ? "Refund due · " + money(payable.remaining)
+                : "Refund remaining · " + money(0)}
+          </small>
+          {focus.snapshot.lines.map((l) => (
+            <div key={l.lineId}>
+              <div className="tf-directory-row">
+                <RecordIdentity
+                  name={l.name || l.code || "Returned item"}
+                  detail={[
+                    [l.colour, l.size].filter(Boolean).join(" / "),
+                    l.quantity + " returned",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                />
+                <span className="tf-directory-value">{money(l.amount)}</span>
+              </div>
+              <div className="tf-review-value">
+                <span>
+                  {l.disposition === "Back to sale" ? "Restocked" : "QC hold"}
+                </span>
+                <span>
+                  {focus.snapshot.location} · {l.quantity} {l.unit || "pcs"}
+                </span>
+              </div>
+            </div>
+          ))}
+          {payable && (
+            <div className="tf-review-value">
+              <span>Refund remaining</span>
+              <span>{money(payable.remaining)}</span>
+            </div>
+          )}
+          <button className="tf-directory-row" type="button" onClick={close}>
+            <RecordIdentity
+              name="Original invoice"
+              detail={[record.invoice_number, money(record.total) + " paid"]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            <span aria-hidden="true">›</span>
+          </button>
+          <Link
+            className="tf-directory-row"
+            href={
+              paper(focus.event_id) +
+              "?" +
+              new URLSearchParams({ accountReturn })
+            }
+          >
+            <RecordIdentity name="View return" detail="Issued document" />
+            <span aria-hidden="true">›</span>
+          </Link>
+          {(!payable || refundIssue) && (
+            <Button disabled={refundBusy} onClick={() => void readRefunds()}>
+              Refresh refund history
+            </Button>
+          )}
+        </FullScreenTask>
+      )}
       {sourceIssue ? (
         <p className="tf-return-source-issue" role="alert">
           {sourceIssue}

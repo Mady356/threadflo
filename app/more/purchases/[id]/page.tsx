@@ -4,7 +4,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ event?: string; kind?: string }>;
+  searchParams: Promise<{ event?: string; kind?: string; q?: string }>;
 }) {
   const { id } = await params,
     query = await searchParams;
@@ -13,6 +13,7 @@ export default async function Page({
       purchaseId={id}
       eventId={query.event}
       kind={query.kind}
+      registerQuery={query.q}
     />
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { businessDaysFromToday, businessToday } from "@/lib/threadflo/business-calendar";
 import { useMemo, useRef, useState, ChangeEvent } from "react";
 import Link from "next/link";
 import { Camera, X } from "lucide-react";
@@ -94,8 +95,8 @@ export function CreateIssueSlipDrawer({
   const [form, setForm] = useState({
     partyId: defaultParty?.id || "",
     stage: defaultJobStage,
-    issuedDate: new Date().toISOString().slice(0, 10),
-    expectedReturn: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+    issuedDate: businessToday(),
+    expectedReturn: businessDaysFromToday(7),
     instructions: defaultInstructions,
   });
   const [media, setMedia] = useState<WorkflowMediaDraft | null>(null);

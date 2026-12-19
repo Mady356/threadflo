@@ -1,0 +1,23 @@
+.index { margin-top: 20px; border-top: 1px solid var(--border); padding: 18px 0 0; }
+.index header, .link, .count { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.index h2 { font-size: 17px; font-weight: 720; letter-spacing: -.35px; }
+.index header span, .index small, .count { font-size: 12px; color: var(--muted); }
+.index header span { white-space: nowrap; }
+.index p { margin: 6px 0 15px; }
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.filters input, .filters select {
+  box-sizing: border-box; min-width: 0; width: 100%; height: 40px; border: 1px solid var(--border);
+  border-radius: 9px; padding-inline: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px;
+}
+.count { margin: 8px 0 2px; font-weight: 600; }
+.count button { cursor: pointer; font-weight: 650; font-size: 13px; color: var(--nav-accent); min-height: 38px; }
+.index .link { text-decoration: none; padding: 10px 3px; border-top: 1px solid var(--border); }
+.link strong, .link small { display: block; }
+.link strong { color: var(--ink); font-weight: 640; font-size: 14px; margin-top: 2px; }
+.index .link:hover strong, .index .link:focus-visible strong { color: var(--nav-accent); }
+.link > span:last-child { font-size: 22px; color: var(--nav-accent); }
+@media (max-width: 650px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters input { grid-column: 1 / -1; font-size: 16px; }
+  .index header { flex-wrap: wrap; gap: 4px; }
+}

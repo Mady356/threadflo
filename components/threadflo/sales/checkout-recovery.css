@@ -10,17 +10,7 @@
   min-height: 0;
 }
 .tf-app .tf-checkout-recovery > .tf-task-header {
-  height: 82px;
-  min-height: 82px;
   flex: none;
-  padding: 16px;
-  gap: 10px;
-}
-.tf-app .tf-checkout-recovery .tf-task-context-title h1 {
-  font: 600 18px/28px var(--tf-font);
-}
-.tf-app .tf-checkout-recovery .tf-task-context-title p {
-  font: 400 12px/17px var(--tf-font);
 }
 .tf-app .tf-recovery-scroll {
   flex: 1;

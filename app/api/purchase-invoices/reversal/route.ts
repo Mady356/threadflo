@@ -6,6 +6,7 @@ import {
 } from "@/lib/server/operational/authz";
 import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { resolveCandidates } from "@/lib/scanner/identity";
 import { UUID } from "@/lib/server/sales-workspace";
 import { purchaseReversalLines } from "@/lib/threadflo/purchase-reversal";
 import {
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
     assertOperationRole(actor.role, "purchase_return");
     const params = new URL(request.url).searchParams,
       id = params.get("id") || "",
-      code = (params.get("code") || "").trim();
+      code = params.get("code") || "";
     if (!UUID.test(id) || code.length > 160)
       throw new AuthError("Invalid purchase or item code.", 400);
     const db = createSupabaseAdminClient();
@@ -36,6 +37,17 @@ export async function GET(request: Request) {
       throw new AuthError("Purchase unavailable.", 404);
     const p = purchase.data;
     await assertCaptureAccess(db, actor, p.company_entity_id, "invoice");
+    if (params.get("view") === "pieces") {
+      const offset = Number(params.get("offset") || 0);
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 2147483647)
+        throw new AuthError("Invalid return piece page.", 400);
+      const { data, error } = await db.rpc("purchase_return_piece_page", {
+        p_business: actor.businessId, p_group: actor.businessGroupId, p_actor: actor.userId,
+        p_purchase: id, p_query: code, p_offset: offset,
+      });
+      if (error) throw new AuthError("Could not load original pieces. Retry to refresh availability.", 503);
+      return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store" } });
+    }
     const [lines, state, locations, receipt] = await Promise.all([
       db
         .from("purchase_line_items")
@@ -86,12 +98,22 @@ export async function GET(request: Request) {
     ]);
     if (products.error || stock.error || supplier.error)
       throw new AuthError("Could not load return availability.", 503);
-    const stockRows = (Array.isArray(stock.data) ? stock.data : []) as {
+    const availableRows = (Array.isArray(stock.data) ? stock.data : []) as {
       product_id: string;
       location_id: string;
       quantity: number;
+      identified?: number;
       metadata: Record<string, string>;
     }[];
+    // Stock received on a colourway still belongs to the design's purchase line.
+    // Read each unknown product's design so the line can count its colourways' stock.
+    const colourwayIds = [...new Set(availableRows.map((u) => u.product_id).filter((pid) => !ids.includes(pid)))];
+    const colourways = colourwayIds.length
+      ? await db.from("products").select("id,parent_product_id").in("id", colourwayIds).eq("business_group_id", actor.businessGroupId)
+      : { data: [], error: null };
+    if (colourways.error) throw new AuthError("Could not load return availability.", 503);
+    const designOf = new Map((colourways.data || []).map((row) => [row.id as string, row.parent_product_id as string]));
+    const stockRows = availableRows.map((unit) => ({ ...unit, product_id: designOf.get(unit.product_id) || unit.product_id }));
     let rows;
     try {
       rows = purchaseReversalLines(
@@ -166,11 +188,13 @@ export async function GET(request: Request) {
                   group = map.get(key) || {
                     colour,
                     size,
+                    identified: 0,
                     availability: [] as {
                       locationId: string;
                       quantity: number;
                     }[],
                   };
+                group.identified += Number(unit.identified || 0);
                 const location = group.availability.find(
                   (row) => row.locationId === unit.location_id,
                 );
@@ -182,7 +206,7 @@ export async function GET(request: Request) {
                   });
                 map.set(key, group);
                 return map;
-              }, new Map<string, { colour: string; size: string; availability: { locationId: string; quantity: number }[] }>())
+              }, new Map<string, { colour: string; size: string; identified: number; availability: { locationId: string; quantity: number }[] }>())
               .values(),
           ];
           return variants.map((variant) => ({
@@ -190,12 +214,14 @@ export async function GET(request: Request) {
             sourceLine,
             productId: line.pid,
             name: line.name,
+            ...(line.photo && !line.photo.startsWith("blob:") ? {photo: line.photo} : {}),
             code: line.code,
             supplierCode: line.supplierCode,
             unit: line.unit || "pcs",
             colour: variant.colour,
             size: variant.size,
             availability: variant.availability,
+            identified: variant.identified,
             quantity: Math.min(
               Number(source.quantity) - returned,
               variant.availability.reduce((sum, row) => sum + row.quantity, 0),
@@ -208,21 +234,17 @@ export async function GET(request: Request) {
     }
     let scanItemIds: string[] = [];
     if (code) {
-      const scanned = await db
-        .from("inventory_units")
-        .select("product_id,status,quantity,metadata")
-        .eq("company_entity_id", p.company_entity_id)
-        .eq("barcode", code)
-        .limit(2);
-      if (scanned.error)
-        throw new AuthError(
-          "Barcode lookup unavailable. Search for the original item instead.",
-          503,
-        );
-      const units = scanned.data || [];
+      const resolution=await db.rpc("scanner_label_candidates",{p_group:actor.businessGroupId,p_entity:p.company_entity_id,p_location:null,p_code:code,p_production:false,p_user:actor.userId});
+      if(resolution.error)throw new AuthError("Barcode lookup unavailable. Search the original purchase or retry.",503);
+      const result=resolveCandidates(resolution.data);
+      if(result.kind==="ambiguous")throw new AuthError("Several records share this label. Select the exact item from the original purchase.",409);
+      const stock=result.kind==="match" && (result.record.kind==="lot" || result.record.kind==="piece") ? result.record : null;
+      const scanned=stock ? await db.from("inventory_units").select("product_id,status,quantity,metadata").eq("company_entity_id",p.company_entity_id).eq("id",stock.id) : {data:[],error:null};
+      if(scanned.error)throw new AuthError("Barcode lookup unavailable. Search the original purchase or retry.",503);
+      const units=(scanned.data || []).map(unit=>({...unit,product_id:designOf.get(unit.product_id)||unit.product_id}));
       scanItemIds = items
         .filter((item) =>
-          units.length
+          stock
             ? units.some(
                 (unit) =>
                   unit.metadata?.purchaseId === id &&

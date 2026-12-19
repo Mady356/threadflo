@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
@@ -8,23 +9,37 @@ import {
   orderHandoverGroups,
   validHandoverConfirmation,
 } from "@/lib/threadflo/sales-handover";
-import { fulfilmentQuantityText } from "@/lib/threadflo/sales-fulfilment-overview";
-import { ActionLink, Button, Sheet, TaskHeader, money } from "../ui";
+import {
+  ActionLink,
+  Button,
+  EditableField,
+  SearchInput,
+  Sheet,
+  TaskHeader,
+} from "../ui";
 import { useSalesVisit } from "./useSalesVisit";
 import { ExactPieceSelectionRow } from "./ExactPieceSelectionRow";
 import { fulfilmentQuantityStep } from "@/lib/threadflo/sales-fulfilment-selection";
 
+const ProductCodeScannerDialog = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then(
+    (module) => module.ProductCodeScannerDialog,
+  ),
+);
+type HandoverProps = {
+  entity: string;
+  id: string;
+  visitId: string;
+  locations: { id: string; name: string }[];
+};
 /** Native F12/F19/F26. Issuing, collecting money and physically handing over
  * remain different operations. A read-only confirmed placeholder cannot autosave. */
 export function OrderPhysicalHandover({
   entity,
   id,
   visitId,
-}: {
-  entity: string;
-  id: string;
-  visitId: string;
-}) {
+  locations,
+}: HandoverProps) {
   const [attempt, setAttempt] = useState(0);
   if (
     ![entity, id, visitId].every((value) =>
@@ -58,6 +73,7 @@ export function OrderPhysicalHandover({
       entity={entity}
       id={id}
       visitId={visitId}
+      locations={locations}
       reload={() => setAttempt((n) => n + 1)}
     />
   );
@@ -66,11 +82,9 @@ function HandoverWorkspace({
   entity,
   id,
   visitId,
+  locations,
   reload,
-}: {
-  entity: string;
-  id: string;
-  visitId: string;
+}: HandoverProps & {
   reload: () => void;
 }) {
   const auth = useAuth(),
@@ -81,6 +95,8 @@ function HandoverWorkspace({
     [method, setMethod] = useState("Collected at counter"),
     [recipient, setRecipient] = useState<string | null>(null),
     [sheet, setSheet] = useState(false),
+    [query, setQuery] = useState(""),
+    [scanning, setScanning] = useState(false),
     [draftMethod, setDraftMethod] = useState(""),
     [draftRecipient, setDraftRecipient] = useState("");
   const initial = useMemo(
@@ -181,9 +197,6 @@ function HandoverWorkspace({
       .map((l) => ({ id: l.id, quantity: chosen[l.id] })),
     quantity = Number(selected.reduce((n, l) => n + l.quantity, 0).toFixed(3)),
     allLines = groups.flatMap((g) => g.lines),
-    allSelected =
-      allLines.length > 0 &&
-      allLines.every((line) => chosen[line.id] === line.quantity),
     validQuantity =
       selected.length > 0 &&
       selected.every(
@@ -222,11 +235,6 @@ function HandoverWorkspace({
           .every((i) => i.handed === i.quantity),
       ),
     combined = allInvoiced && currentQuantity === ordered && !otherHanded,
-    stage = combined
-      ? "full order"
-      : final
-        ? "final delivery"
-        : "first delivery",
     units = [
       ...new Set(
         groups.map((g) =>
@@ -267,6 +275,54 @@ function HandoverWorkspace({
           allocations[0]?.reference ||
           "",
       );
+  const originalLines = new Map(record?.lines?.map((line) => [line.id, line]));
+  const locationName = locations.find(
+    (l) => l.id === record?.document.document.h.godown,
+  )?.name;
+  const term = query.trim().toLowerCase();
+  const rows = groups
+    .flatMap((group) =>
+      group.lines.map((line) => {
+        const original = originalLines.get(line.id)!;
+        const snapshot = original.snapshot;
+        const description = [
+          snapshot.name,
+          [snapshot.pieceColour, snapshot.size].filter(Boolean).join(" "),
+          locationName,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return {
+          line,
+          group,
+          title: String(snapshot.stockBarcode || "Original invoice line"),
+          description,
+        };
+      }),
+    )
+    .filter(
+      (row) =>
+        !term ||
+        (row.title + " " + row.description).toLowerCase().includes(term),
+    );
+  const methodButton = (
+    <button
+      type="button"
+      className="tf-directory-row"
+      disabled={locked}
+      onClick={() => {
+        setDraftMethod(method);
+        setDraftRecipient(actualRecipient);
+        setSheet(true);
+      }}
+    >
+      <span className="tf-directory-identity">
+        <strong>Handover method</strong>
+        <small>{method}</small>
+      </span>
+      <span aria-hidden="true">›</span>
+    </button>
+  );
   async function confirm() {
     if (
       !loaded ||
@@ -279,15 +335,18 @@ function HandoverWorkspace({
   }
   return (
     <section
-      className={`sales-v2-fulfilment sales-v2-physical-handover ${combined ? "sales-v2-handover-combined" : ""}`}
+      className={`sales-v2-fulfilment sales-v3-exact sales-v2-physical-handover ${combined ? "sales-v2-handover-combined" : ""}`}
       data-figma-node={
-        combined ? "2470:8945" : final ? "2470:9477" : "2470:9211"
+        combined ? "2957:29513" : final ? "2960:32722" : "2960:32460"
       }
     >
       <TaskHeader
         title="Record handover"
         backIcon="invoice-wholesale"
         disabled={locked}
+        context={
+          order && reference ? order.reference + " · " + reference : undefined
+        }
         onBack={() => router.replace(destination)}
       />
       <div className="sales-v2-physical-scroll">
@@ -317,131 +376,99 @@ function HandoverWorkspace({
         ) : null}
         {loaded && order && record ? (
           <>
-            <div className="sales-v2-handover-context">
-              <strong>
-                {order.reference} · {order.customer.name}
-              </strong>
-              <small>
-                {reference} ·{" "}
-                {combined
-                  ? "Combined"
-                  : state.handoverCount === 1
-                    ? "Second handover"
-                    : state.handoverCount === 0
-                      ? "First handover"
-                      : "Next handover"}{" "}
-                ·{" "}
-                {fulfilmentQuantityText(order.lines, (l) =>
-                  allocations
-                    .filter((i) => i.lineId === l.id)
-                    .reduce((n, i) => n + i.quantity, 0),
-                )}
-              </small>
-            </div>
-            <h2>Confirm physical handover</h2>
-            <p className="sales-v2-handover-caption">
-              Verify exact barcodes against the pieces being given.
-            </p>
+            <SearchInput
+              value={query}
+              onChange={setQuery}
+              placeholder="Scan or search piece"
+              scanLabel="Scan invoiced piece"
+              onScan={() => setScanning(true)}
+            />
+            <h2>
+              {pieceOnly
+                ? `${allLines.reduce((n, line) => n + line.quantity, 0)} invoiced pieces`
+                : "Invoiced items"}
+            </h2>
             <div className="sales-v2-handover-items">
-              {groups.map((g) => {
-                const checked = g.lines.every((l) => chosen[l.id] > 0);
-                return (
-                  <div key={g.key}>
-                    <ExactPieceSelectionRow
-                      selected={checked}
-                      disabled={locked || !g.ready}
-                      title={`${g.name} ×${g.quantity}${["pc", "pcs", "piece", "pieces"].includes(g.unit.toLowerCase()) ? "" : ` ${g.unit}`}`}
-                      amount={money(g.amount)}
-                      description={
-                        g.barcodes.length === g.lines.length
-                          ? g.barcodes.join(" + ")
-                          : "Original invoice quantity · individual barcode not recorded"
-                      }
-                      status={
-                        g.ready
-                          ? `Included in ${reference}`
-                          : "Awaiting readiness confirmation"
-                      }
-                      onClick={() =>
-                        setSelection({
-                          ...chosen,
-                          ...Object.fromEntries(
-                            g.lines.map((l) => [
-                              l.id,
-                              checked ? 0 : l.quantity,
-                            ]),
-                          ),
-                        })
-                      }
-                    />
-                    {g.lines.some((l) => l.quantity > 1) && checked ? (
-                      <div className="sales-v2-handover-lot-quantities">
-                        {g.lines
-                          .filter((l) => l.quantity > 1)
-                          .map((l) => (
-                            <label key={l.id}>
-                              Quantity from this original invoice line
-                              <input
-                                type="number"
-                                min="0"
-                                max={l.quantity}
-                                step={fulfilmentQuantityStep(g.unit)}
-                                value={chosen[l.id] ?? 0}
-                                disabled={locked}
-                                onChange={(e) =>
-                                  setSelection({
-                                    ...chosen,
-                                    [l.id]: Number(e.target.value),
-                                  })
-                                }
-                              />
-                            </label>
-                          ))}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
+              {rows.map(({ line, group, title, description }) => (
+                <div key={line.id}>
+                  <ExactPieceSelectionRow
+                    selected={chosen[line.id] > 0}
+                    disabled={locked || !group.ready}
+                    title={title}
+                    description={description}
+                    amount={
+                      line.quantity +
+                      " " +
+                      (pieceOnly && line.quantity === 1 ? "pc" : group.unit)
+                    }
+                    status={
+                      group.ready ? "" : "Awaiting readiness confirmation"
+                    }
+                    onClick={() =>
+                      setSelection({
+                        ...chosen,
+                        [line.id]: chosen[line.id] > 0 ? 0 : line.quantity,
+                      })
+                    }
+                  />
+                  {line.quantity > 1 && chosen[line.id] > 0 && (
+                    <label className="sales-v2-piece-lot">
+                      Quantity from this original invoice line
+                      <input
+                        type="number"
+                        min="0"
+                        max={line.quantity}
+                        step={fulfilmentQuantityStep(group.unit)}
+                        value={chosen[line.id]}
+                        disabled={locked}
+                        onChange={(e) =>
+                          setSelection({
+                            ...chosen,
+                            [line.id]: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+                </div>
+              ))}
             </div>
+            {term && !rows.length && (
+              <p role="status">No matching piece on this invoice.</p>
+            )}
             {!groups.length ? (
               <p role="status">
                 These original order items have already been handed over.
               </p>
             ) : null}
-            <div className="sales-v2-handover-custody">
-              <Button
-                variant="navigation"
-                disabled={locked}
-                onClick={() => {
-                  setDraftMethod(method);
-                  setDraftRecipient(actualRecipient);
-                  setSheet(true);
-                }}
-              >
-                <small>Handover method</small>
-                <strong>{method} · Change ›</strong>
-              </Button>
-              <p>Received by {actualRecipient}</p>
-            </div>
-            <aside className="sales-v2-handover-safety">
+            <div className="sales-v3-custody-fields">
+              {combined && methodButton}
+              <EditableField label="Received by">
+                <input
+                  maxLength={200}
+                  disabled={locked}
+                  value={actualRecipient}
+                  onChange={(e) => setRecipient(e.target.value)}
+                />
+              </EditableField>
               <p>
-                {combined
-                  ? "Record recipient, time and barcodes. Do not reissue the invoice."
-                  : "Record who handed over, when and which exact pieces."}
+                Records physical handover only. The invoice remains unchanged.
               </p>
-              {!combined ? (
-                <small>
-                  Do not issue another invoice or deduct stock twice.
-                </small>
-              ) : null}
-            </aside>
+              {!combined && (
+                <details>
+                  <summary>Handover details</summary>
+                  {methodButton}
+                </details>
+              )}
+            </div>
           </>
         ) : null}
       </div>
       {loaded ? (
         <footer className="sales-v2-fulfilment-footer">
           <strong>
-            {selectedText} selected · {stage}
+            {selectedText} verified{" "}
+            {pieceOnly ? (quantity === 1 ? "piece" : "pieces") : "items"}
           </strong>
           {groups.length ? (
             <Button
@@ -453,28 +480,27 @@ function HandoverWorkspace({
             >
               {visit.busy
                 ? "Checking handover…"
-                : final && allSelected
-                  ? "Confirm final handover"
-                  : `Confirm ${selectedText}${pieceOnly ? " pieces" : ""} handed over`}
+                : `Confirm ${selectedText}${pieceOnly ? (quantity === 1 ? " piece" : " pieces") : ""} handed over`}
             </Button>
           ) : (
             <ActionLink variant="primary" href={destination}>
               View order fulfillment
             </ActionLink>
           )}
-          <small>
-            {combined
-              ? `Invoice ${reference} already issued. Handover changes custody only.`
-              : final && allSelected
-                ? pieceOnly
-                  ? `Earlier invoices remain unchanged. Handover completes ${ordered} / ${ordered}.`
-                  : "Earlier invoices remain unchanged. Selected original item quantities are handed over."
-                : final
-                  ? "Only the selected quantities are handed over. Original invoices stay unchanged."
-                  : `${Math.max(0, ordered - currentQuantity)} remaining on ${order?.reference}; no new invoice is created.`}
-          </small>
         </footer>
       ) : null}
+      {scanning && (
+        <ProductCodeScannerDialog
+          open
+          title="Scan invoiced piece"
+          onClose={() => setScanning(false)}
+          onScanValue={async (value) => {
+            setQuery(value);
+            setScanning(false);
+            return true;
+          }}
+        />
+      )}
       {sheet ? (
         <Sheet
           title="Handover details"

@@ -14,7 +14,7 @@ const {
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 const expect = playwrightExpect.configure({ timeout: 30000 }); // Local Next routes may compile on first entry.
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/invoices";
+const out = process.env.SALES_INVOICE_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/invoices";
 mkdirSync(out, { recursive: true });
 const now = "2026-11-20T10:00:00Z";
 const { saleTax } = require("tsx/cjs/api").require(
@@ -574,7 +574,7 @@ function record(n, wholesale) {
       page.getByLabel("Amount received", { exact: true }),
     ).toHaveValue("");
     await expect(
-      page.getByRole("button", { name: "Review ₹0 payment", exact: true }),
+      page.getByRole("button", { name: "Review payment", exact: true }),
     ).toBeDisabled();
     await page
       .getByRole("button", { name: "Back to invoice", exact: true })
@@ -585,27 +585,47 @@ function record(n, wholesale) {
       "Opening a payment draft does not attest or post a receipt",
     );
     await page.goto(`${base}/sales/history`);
+    // V3 register 2965:33714: section heading, not a count; two record rows.
     await expect(
-      page.getByText("2 recent invoices", { exact: true }),
+      page.getByText("Recent invoices", { exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".sales-v2-index-row")).toHaveCount(2);
     await shot("invoice-index-all-390");
     const indexGeometry = await page
       .locator(".sales-v2-index-row")
       .first()
       .boundingBox();
-    assert.equal(indexGeometry.x, 18);
-    assert.equal(indexGeometry.width, 354);
-    assert.equal(indexGeometry.height, 88);
-    assert(Math.abs(indexGeometry.y - 312) <= 1);
+    // V3 2965:33714: 20px gutter, content-sized record row 2939:358, 52px search.
+    assert.equal(indexGeometry.x, 20);
+    assert.equal(indexGeometry.width, 350);
+    assert(indexGeometry.height >= 44);
     const searchGeometry = await page
       .locator(".sales-v2-index-scroll .tf-search")
       .boundingBox();
-    assert.equal(searchGeometry.height, 44);
+    assert.equal(searchGeometry.height, 52);
     assert.equal(
       await page
-        .locator(".sales-v2-index-scroll h2")
-        .evaluate((element) => getComputedStyle(element).fontSize),
-      "19px",
+        .locator(".sales-v2-index-count")
+        .evaluate((element) => getComputedStyle(element).font),
+      await page.evaluate(() => {
+        const probe = document.createElement("p");
+        probe.style.font = "var(--tf-type-section)";
+        document.querySelector(".tf-app").append(probe);
+        const font = getComputedStyle(probe).font;
+        probe.remove();
+        return font;
+      }),
+      "Register heading uses the V3 section role (2939:397)",
+    );
+    await expect(
+      page
+        .locator(".sales-v2-index-row")
+        .filter({ hasText: "SI-2056 · Meera Textiles" }),
+    ).toContainText("40 pcs · 20 Nov · ₹20,000 due 30 Nov");
+    assert.equal(
+      await page.getByRole("button", { name: "Show outstanding" }).count(),
+      0,
+      "Founder decision: redundant Show outstanding footer removed",
     );
     assert.equal(
       await page.getByText("Other actions", { exact: true }).count(),
@@ -626,29 +646,32 @@ function record(n, wholesale) {
     );
     assert.equal(await page.locator(".tf-tabbar:visible").count(), 0);
     await expect(
-      page.getByRole("heading", { name: "Invoices", level: 1, exact: true }),
+      page.getByRole("heading", {
+        name: "Sales invoices",
+        level: 1,
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /SI-2056 · Meera Textiles/ }),
     ).toHaveAttribute("href", `/sales/record-sale?visit=${wholesale.id}`);
     await page
-      .getByRole("button", { name: "Show outstanding", exact: true })
+      .getByRole("button", { name: "Outstanding", exact: true })
       .click();
     await expect(
-      page.getByText("1 invoice needs collection", { exact: true }),
+      page.getByText("Outstanding invoices", { exact: true }),
     ).toBeVisible();
     await shot("invoice-index-outstanding-390");
     assert.equal(await page.locator(".sales-v2-index-row").count(), 1);
     await page.getByRole("button", { name: "Paid", exact: true }).click();
     await expect(
-      page.getByText("1 paid invoice", { exact: true }).first(),
+      page.getByText("Paid invoices", { exact: true }),
     ).toBeVisible();
+    assert.equal(await page.locator(".sales-v2-index-row").count(), 1);
     await shot("invoice-index-paid-390");
-    await page
-      .getByRole("button", { name: "View all invoices", exact: true })
-      .click();
+    await page.getByRole("button", { name: "All", exact: true }).click();
     await expect(
-      page.getByText("2 recent invoices", { exact: true }),
+      page.getByText("Recent invoices", { exact: true }),
     ).toBeVisible();
     const search = page.getByRole("textbox", {
       name: "Search invoice, customer or reference",
@@ -657,6 +680,14 @@ function record(n, wholesale) {
     await search.fill("not-a-real-invoice");
     await expect(
       page.getByText("No matching invoices", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Try another invoice number, customer name or filter.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Clear search", exact: true }),
     ).toBeVisible();
     await shot("invoice-index-empty-390");
     homeDelay = 1500;

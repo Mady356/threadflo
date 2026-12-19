@@ -1,4 +1,5 @@
 "use client";
+import { beginRefreshActivity } from "@/lib/pwa-refresh";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   meaningfulVisit,
@@ -6,7 +7,7 @@ import {
   type VisitRecord,
 } from "@/lib/threadflo/sales-visit";
 import {salesVisitForDisplay} from '@/lib/threadflo/sales-visit-display';
-import {assertVisitSource,validVisitRecovery,retainedConfirmationVisit} from '@/lib/threadflo/sales-visit-recovery';
+import {ScannerDraftSaveUnconfirmed,assertVisitSource,validVisitRecovery,retainedConfirmationVisit} from '@/lib/threadflo/sales-visit-recovery';
 export function useSalesVisit(initial: SalesVisit, scope: string) {
   const key = `threadflo:sales:v3:${scope}:${initial.id}`;
   const [visit, setVisit] = useState(initial),
@@ -138,6 +139,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       current.current = next;
       setVisit(next);
       setStatus(cache(next) ? "Saved on this device" : "Could not save");
+      return next;
     },
     [cache],
   );
@@ -278,13 +280,17 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     payload: Record<string, unknown> = {},
   ) {
     if (lock.current||denied.current||corruptPending.current) return false;
-    const recovering=Boolean(pending.current);
     lock.current = true;
+    const endActivity = beginRefreshActivity();
     setBusy(true);
     setError("");
     setLastRejection(null);
     setLastAttemptRejected(false);
     reconciliationRead.current="unchecked";setReconciliation("unchecked");
+    // An autosave on the wire is not an operation to recover. Let it settle so
+    // this command is not replaced by a replay of that save.
+    if (autosaving.current) await queue.current.catch(() => undefined);
+    const recovering=Boolean(pending.current);
     try {
       if (!pending.current) {
         if (current.current.status === "active") await persist(current.current);
@@ -303,10 +309,11 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
           JSON.stringify(pending.current),
         );
       }
+      const sent = pending.current;
       const response = await fetch("/api/sales/visits", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pending.current),
+        body: JSON.stringify(sent),
       });
       const body = await response.json();
       if (!response.ok) {
@@ -322,7 +329,8 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
         throw Error(body.error || "Operation failed");
       }
       accept(body);
-      return true;
+      // Recovering a different retained operation is not this command's success.
+      return sent?.action === action;
     } catch (e) {
       setError(
         (e instanceof Error ? e.message : "Could not save") +
@@ -333,6 +341,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       return false;
     } finally {
       lock.current = false;
+      endActivity();
       setBusy(Boolean(pending.current));
     }
   }
@@ -364,6 +373,44 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     update,
     command,
     resumeLater,
+    saveScannerChange: async (change:(draft:SalesVisit)=>void) => {
+      const snapshot=update(change);
+      if (!snapshot) throw Error("Check the current draft save before adding another label.");
+      try { await persist(snapshot); }
+      catch (e) {
+        const message=(e instanceof Error ? e.message+" " : "")+"Check the saved draft before retrying.";
+        setError(message);
+        throw new ScannerDraftSaveUnconfirmed(message);
+      }
+    },
+    async checkScannerSave(stockId:string,retry:boolean):Promise<"saved"|"retryable"|"unconfirmed"> {
+      await queue.current.catch(()=>undefined);
+      const operation=pending.current;
+      if(denied.current || corruptPending.current || lock.current) return "unconfirmed";
+      if(operation) {
+        const original=operation.document as SalesVisit;
+        if(operation.action!=="save" || !original.document.lines.some(line=>line.stockId===stockId))return "unconfirmed";
+        if(await reconcile())return current.current.document.lines.some(line=>line.stockId===stockId)?"saved":"unconfirmed";
+        if(reconciliationRead.current!=="not_found")return "unconfirmed";
+        if(!retry)return "retryable";
+        if(await command("save"))return current.current.document.lines.some(line=>line.stockId===stockId)?"saved":"unconfirmed";
+        return "unconfirmed";
+      }
+      const response=await fetch(`/api/sales/visits?id=${initial.id}`,{cache:"no-store"});
+      if(response.ok) {
+        const body=await response.json();
+        assertVisitSource(body,initial.id,String(initial.document.h.company_entity_id));
+        if(salesVisitForDisplay(body).document.lines.some(line=>line.stockId===stockId)){setRecord(body);return "saved";}
+      } else if(response.status!==404)return "unconfirmed";
+      if(knownFailure.current || !current.current.document.lines.some(line=>line.stockId===stockId))return "unconfirmed";
+      if(!retry)return "retryable";
+      await persist(current.current);
+      const verified=await fetch(`/api/sales/visits?id=${initial.id}`,{cache:"no-store"});
+      if(!verified.ok)return "unconfirmed";
+      const body=await verified.json();
+      assertVisitSource(body,initial.id,String(initial.document.h.company_entity_id));
+      return salesVisitForDisplay(body).document.lines.some(line=>line.stockId===stockId)?"saved":"unconfirmed";
+    },
     reconcile,
     // A successfully rechecked stock conflict may dismiss only a definitive
     // rejection. Never erase the identity or error of an ambiguous write.

@@ -346,7 +346,7 @@ let browser;
   await page.getByRole("button", { name: /^Received items/ }).click();
   await page
     .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Continue", exact: true })
+    .getByRole("button", { name: "Done", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Review purchase entry", exact: true }),
@@ -404,7 +404,7 @@ let browser;
   await page.screenshot({ path: out + "/purchase-short-390.png" });
   await page
     .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Continue", exact: true })
+    .getByRole("button", { name: "Done", exact: true })
     .click();
   await page.getByRole('button', {name:'Apply item details',exact:true}).click();
   await expect(page.getByRole('button',{name:'Edit Corrected design',exact:true})).toHaveAttribute('aria-expanded','false');
@@ -420,7 +420,7 @@ let browser;
     .fill("11");
   await page
     .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Continue", exact: true })
+    .getByRole("button", { name: "Done", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Review purchase entry", exact: true })
@@ -429,7 +429,7 @@ let browser;
   await expect(
     page.getByRole("dialog", { name: "Purchase entry preview", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Back to edit", exact: true }).click();
+  await page.getByRole("button", { name: "Back to items", exact: true }).click();
   assert.equal(commits, 0, "Back to edit preserves draft without posting");
   await page
     .getByRole("button", { name: "Review purchase entry", exact: true })
@@ -450,19 +450,20 @@ let browser;
   await page
     .getByRole("button", { name: "Print labels Choose ›", exact: true })
     .click();
+  await page.locator(".purchase-label-article summary").filter({hasText:"ET-SA-18"}).click();
   const labelQuantity = page.getByRole("textbox", {
     name: "Label quantity Cotton saree Navy M",
     exact: true,
   });
   await labelQuantity.fill("7");
   await expect(
-    page.getByRole("button", { name: "Preview labels", exact: true }),
+    page.getByRole("button", { name: "Print 11 labels", exact: true }),
   ).toBeDisabled();
   assert.equal(printRequests, 0, "invalid quantity never queues a job");
   await labelQuantity.fill("6");
   await page.screenshot({ path: out + "/purchase-label-quantities-390.png" });
   await page
-    .getByRole("button", { name: "Preview labels", exact: true })
+    .getByRole("button", { name: "Print 11 labels", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Label preview", exact: true }),
@@ -653,10 +654,14 @@ let browser;
       - events.filter((event) => event.kind === "PUT" && ["settled", "rejected"].includes(event.event)).length;
   }).toBe(0);
   await page.evaluate(() => { window.__purchaseDraftOrdering = []; });
+  const orderingArticle = page.getByRole("button", { name: "Edit Cotton saree", exact: true });
+  await orderingArticle.click();
   await page.getByRole("button", { name: "+ Add note", exact: true }).click();
   const orderingNote = page.locator(".purchase-item-note-overlay");
   await orderingNote.getByRole("textbox", { name: "Item note", exact: true }).fill("Retained during the posting-order regression");
   await orderingNote.getByRole("button", { name: "Save note", exact: true }).click();
+  await orderingArticle.click();
+  await expect(orderingArticle).toHaveAttribute("aria-expanded", "false");
   await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
   await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
   await expect.poll(() => Boolean(orderingPhase.postStarted)).toBe(true);

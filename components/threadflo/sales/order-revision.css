@@ -1,8 +1,5 @@
 /* Native O17/O18/O19. Moved from sales-v2.css, not layered duplicates. */
-.tf-app .sales-v2-order-revision > .tf-task-header {
-  height: 74px;
-  min-height: 74px;
-}
+
 .tf-app .sales-v2-revision-field {
   display: block;
   min-height: 67px;
@@ -43,3 +40,20 @@
   gap: 8px;
   padding: 8px 0;
 }
+
+.tf-app .sales-v2-order-revision:has(.sales-issued-revision) > .sales-v2-source-scroll { padding: 12px var(--tf-gutter); }
+.sales-issued-revision { display: grid; gap: 8px; }
+.sales-issued-revision-status { display: flex; align-items: center; gap: 8px; min-height: 24px; color: var(--tf-muted); font: var(--tf-type-support); }
+.sales-issued-revision-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
+.tf-app .sales-issued-revision h2 { font: 600 16px/23px var(--tf-font); margin: 8px 0; }
+.sales-issued-revision-row { padding: 8px 0 4px; border-bottom: 1px solid var(--tf-border); }
+.tf-app .sales-issued-revision-note { margin: 0; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.tf-app .sales-v2-order-revision:has(.sales-issued-revision) > .sales-v2-source-footer {
+  gap: 8px;
+  padding: 12px var(--tf-gutter);
+  border: 0;
+}
+.tf-app .sales-issued-revision .tf-directory-row strong,
+.tf-app .sales-issued-revision-row strong { font: 500 14px/20px var(--tf-font); }
+.tf-app .sales-issued-revision .tf-directory-row small,
+.tf-app .sales-issued-revision-row small { font: 400 12px/17px var(--tf-font); }

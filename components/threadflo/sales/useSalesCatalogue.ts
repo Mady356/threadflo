@@ -62,9 +62,10 @@ async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 
 /** Exact products by Item Master, code or ID for variant pickers and scans. */
-export function lookupCatalogue(entity: string, location: string, query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) {
+export function lookupCatalogue(entity: string, location: string, query: { master?: string; family?: string; code?: string; ids?: string[]; taxDate?: string }) {
   const params = new URLSearchParams({ entity, location });
   if (query.master) params.set("master", query.master);
+  if (query.family) params.set("family", query.family);
   if (query.code) params.set("code", query.code);
   if (query.ids) params.set("ids", query.ids.join(","));
   if (query.taxDate) params.set("taxDate", query.taxDate);
@@ -100,7 +101,7 @@ export function useSalesCatalogue(scope: string, entity: string, location: strin
   const result = local.active ? local.result : remote;
   const channel = visit.document.h.sale_type;
   const lookupSource = result.lookup;
-  const lookup = useCallback(async (query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) => (await lookupSource(query)).map((item) => channelItem(item, channel)), [lookupSource, channel]);
+  const lookup = useCallback(async (query: { master?: string; family?: string; code?: string; ids?: string[]; taxDate?: string }) => (await lookupSource(query)).map((item) => channelItem(item, channel)), [lookupSource, channel]);
   return { ...result, items: result.items.map((item) => channelItem(item, channel)), lookup };
 }
 
@@ -116,7 +117,7 @@ function useLocalCatalogue(entity: string, location: string, visit: SalesVisit) 
   useEffect(() => setCount(40), [visit.filters, location]);
   const profiles = useCatalogueProfiles(entity, active && store ? store.products.map((p) => p.id) : []);
   const lookup = useCallback(
-    async (query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) =>
+    async (query: { master?: string; family?: string; code?: string; ids?: string[]; taxDate?: string }) =>
       store && module ? module.localCatalogueLookup(store, location, query) : [],
     [store, module, location],
   );
@@ -152,6 +153,13 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
   params.set('sort',f.sort||'name');params.set('channel',String(visit.document.h.sale_type||'Retail'));
   const key = params.toString();
   const cacheKey = entity && location ? `sales-catalogue:${scope}:${key}` : "";
+  // Facets describe the branch's whole catalogue, not the search, so a search
+  // reuses the ones this location already returned and the server describes
+  // only matching products (5.5 s at 10,000 products otherwise, #130).
+  const held = useRef<{ place: string; facets: FacetOptions } | null>(null);
+  const place = `${entity}|${location}`;
+  const skipFacets = Boolean(f.query.trim()) && held.current?.place === place;
+  const request = skipFacets ? `${key}&facets=0` : key;
   const [page, setPage] = useState<{ key: string; data: Page } | null>(null);
   const [loading, setLoading] = useState(false), [more, setMore] = useState(false), [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -162,16 +170,20 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
     const controller = new AbortController();
     const cached = readCache<Page>(cacheKey);
     if (cached) setPage({ key, data: cached });
+    if (cached?.facets) held.current = { place, facets: cached.facets };
     setLoading(!cached);
     setError("");
     // Debounce typing only; opening the form, filters and location changes load at once.
     const typing = typed.current !== f.query;
     typed.current = f.query;
     const timer = setTimeout(() => {
-      void getJSON<Page>(`/api/sales/catalogue?${key}`, controller.signal)
+      void getJSON<Page>(`/api/sales/catalogue?${request}`, controller.signal)
         .then((data) => {
-          writeCache(cacheKey, data);
-          setPage({ key, data });
+          if (data.facets) held.current = { place, facets: data.facets };
+          const known = held.current;
+          const page = data.facets || !known || known.place !== place ? data : { ...data, facets: known.facets };
+          writeCache(cacheKey, page);
+          setPage({ key, data: page });
         })
         .catch((e) => {
           if (controller.signal.aborted) return;
@@ -186,11 +198,13 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
       clearTimeout(timer);
       controller.abort();
     };
+    // `request` follows `key`; whether facets are held must not refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, cacheKey, entity, location, f.query, attempt]);
 
   const current = page?.key === key ? page.data : null;
   const lookup = useCallback(
-    (query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) => lookupCatalogue(entity, location, query),
+    (query: { master?: string; family?: string; code?: string; ids?: string[]; taxDate?: string }) => lookupCatalogue(entity, location, query),
     [entity, location],
   );
   const loadMore = useCallback(async () => {

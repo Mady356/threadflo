@@ -11,13 +11,18 @@ import {
   type CustomerAccount,
   type CustomerAccountEntry,
 } from "@/lib/threadflo/sales-customer-account";
-import { Button, ActionLink, TaskHeader, money } from "../ui";
+import { Button, ActionLink, DirectoryRecord, TaskHeader, money } from "../ui";
+import { readLinkedReturnAccount } from "@/lib/threadflo/sales-settled-return-account";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import {
   salesAccountInvoiceHref,
   salesAccountCreditHref,
 } from "@/lib/threadflo/sales-account-navigation";
 import { loadStoreCreditHistory } from "@/lib/threadflo/sales-store-credit";
+import { FullScreenTask } from "../FullScreenTask";
+import { orderedReceiptMethods } from "@/lib/threadflo/sales-receipt-display";
+import { receiptMethodLabel } from "@/lib/threadflo/sales-issued-display";
+import { CustomerIdentity } from "../CustomerEditor";
 import { PrimaryActionBar } from "../foundation";
 import "./customer-linked-account.css";
 
@@ -127,6 +132,9 @@ export function CustomerLinkedAccount({
     : safeSource
       ? `/sales?visit=${safeSource}`
       : `/more/customers/${customer}?return=${encodeURIComponent(safeDirectoryReturn)}`;
+  const accountOverview = !safeSale && !safeSource && !params.get("view");
+  const transactionView = !safeSale && !safeSource && params.get("view") === "transactions";
+  const [linkedReturn, setLinkedReturn] = useState<Awaited<ReturnType<typeof readLinkedReturnAccount>>>(null);
   const [account, setAccount] = useState<CustomerAccount | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -145,6 +153,7 @@ export function CustomerLinkedAccount({
     setLoading(true);
     setError("");
     setAccount(null);
+    setLinkedReturn(null);
     setOlderError("");
     if (!customerUUID.test(entity) || !customerUUID.test(customer)) {
       setError(
@@ -162,13 +171,21 @@ export function CustomerLinkedAccount({
       if (!response.ok)
         throw Error(body.error || "Customer account unavailable.");
       const value = readCustomerAccount(body, customer, 0);
-      if (!controller.signal.aborted) setAccount(value);
+      // Source enrichment is optional. The complete linked ledger remains usable
+      // if the original invoice or refund receipt cannot be verified.
+      const settlement = (accountOverview || transactionView)
+        ? await readLinkedReturnAccount(value, entity, controller.signal).catch(() => null)
+        : null;
+      if (!controller.signal.aborted) {
+        setAccount(value);
+        setLinkedReturn(settlement);
+      }
     } catch (reason) {
       if (!controller.signal.aborted) setError((reason as Error).message);
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [entity, customer, safeSource]);
+  }, [entity, customer, safeSource, accountOverview, transactionView]);
   useEffect(() => {
     void load();
     return () => {
@@ -246,8 +263,8 @@ export function CustomerLinkedAccount({
     : null;
   const correctedPartial = Boolean(
     correctionView &&
-      !correctionView.settled &&
-      correctionView.laterReceipts.length,
+    !correctionView.settled &&
+    correctionView.laterReceipts.length,
   );
   const displayRows = correctionView ? correctionView.chronological : rows;
   const focus = safeSource
@@ -337,6 +354,258 @@ export function CustomerLinkedAccount({
                   )
                 ? "2487:10032"
                 : "2487:9895";
+  const pagination = account && (
+    <>
+      {account.next !== null ||
+      account.refundNext != null ||
+      account.adjustmentNext != null ||
+      account.advanceNext != null ? (
+        <Button disabled={olderBusy} onClick={() => void older()}>
+          {olderBusy
+            ? "Loading earlier transactions…"
+            : "Load earlier transactions"}
+        </Button>
+      ) : null}
+      {olderError ? (
+        <div role="alert">
+          <p>{olderError}</p>
+          <p>Previously verified records remain visible.</p>
+          <Button onClick={() => void older()}>
+            Retry earlier transactions
+          </Button>
+        </div>
+      ) : null}
+    </>
+  );
+  const accountPath = `/more/customers/${customer}/account?${new URLSearchParams({ entity })}`;
+  if (transactionView) {
+    const ledgerRows = account && (
+      <div className="tf-directory-list">
+        {rows.map((row) => {
+          const detail = activity(row);
+          const href =
+            row.kind === "invoice"
+              ? salesAccountInvoiceHref(
+                  row.invoice_id,
+                  customer,
+                  entity,
+                ) || detail.href
+              : detail.href;
+          return (
+            <DirectoryRecord
+              key={row.key}
+              name={row.collectionDocument?.reference || row.reference}
+              detail={
+                detail.title.slice(detail.title.indexOf(" · ") + 3) +
+                " · " +
+                money(detail.amount)
+              }
+              href={href}
+            />
+          );
+        })}
+        {account.advances?.map((a) => (
+          <DirectoryRecord
+            key={a.id}
+            name={a.reference}
+            detail={"Advance received · " + money(a.amount)}
+            href={`/sales/orders/fulfilment?id=${a.order_id}&entity=${entity}`}
+          />
+        ))}
+        {account.refundPayables?.map((p) => (
+          <DirectoryRecord
+            key={p.id}
+            name={p.remaining > 0 ? "Refund payable" : "Refund settled"}
+            detail={
+              money(p.remaining) +
+              " remaining · " +
+              money(p.paid) +
+              " recorded"
+            }
+            href={`/sales/refunds?visit=${p.visit_id}&payable=${p.id}`}
+          />
+        ))}
+      </div>
+    );
+    return (
+      <section
+        className="wf-master-screen wf-people"
+        data-figma-node="2965:35510"
+      >
+        <TaskHeader
+          title="Transactions"
+          back={back}
+          backLabel="Back to customer details"
+        />
+        <div className="wf-master-body more-customer-transactions">
+          {loading && <p role="status">Loading transactions…</p>}
+          {error && (
+            <div role="alert">
+              <p>{error}</p>
+              <Button onClick={() => void load()}>Retry transactions</Button>
+            </div>
+          )}
+          {account && c && (
+            <>
+              <CustomerIdentity customer={c} reference={c.code} />
+              {linkedReturn ? <>
+                <div className="tf-directory-list">
+                  <DirectoryRecord name={linkedReturn.invoice.reference} detail={"Sales invoice · " + money(linkedReturn.invoice.amount)}
+                    href={salesAccountInvoiceHref(linkedReturn.invoice.invoice_id, customer, entity) || activity(linkedReturn.invoice).href} />
+                  <DirectoryRecord name={linkedReturn.document.reference}
+                    detail={"Sales return · " + money(linkedReturn.document.amount) + (linkedReturn.payment ? " refund recorded" : " refund payable")}
+                    href={`/sales/return-documents/${linkedReturn.invoice.invoice_id}/${linkedReturn.document.event_id}?${new URLSearchParams({accountReturn:accountPath})}`} />
+                </div>
+                <details className="more-customer-extra"><summary>All account entries</summary>{ledgerRows}</details>
+              </> : ledgerRows}
+              {!rows.length &&
+                !account.advances?.length &&
+                !account.refundPayables?.length && (
+                  <p>No recorded transactions in this branch.</p>
+                )}
+              {pagination}
+            </>
+          )}
+        </div>
+      </section>
+    );
+  }
+  if (accountOverview && !loading && !error && c?.id === customer && summary && linkedReturn) {
+    const { invoice, document, payment } = linkedReturn;
+    const line = document.snapshot.lines[0];
+    if (!payment) {
+      const fullHistory = accountPath + "&view=history";
+      return <FullScreenTask title="Customer account" context={[c.name, c.phone && "•••• " + c.phone.slice(-4)].filter(Boolean).join(" · ")}
+        node="2965:34571" className="checkout-native-task" onBack={() => router.push(back)}>
+        <h2>Balances</h2>
+        <div className="tf-review-value"><span>Refund payable</span><span>{money(summary.refundDue)}</span></div>
+        <div className="customer-account-activity-heading"><h2>Recent activity</h2><Link href={fullHistory}>All</Link></div>
+        <DirectoryRecord name={invoice.reference + " · Sales invoice"} detail={linkedReturn.quantityText + " · " + shortDate(invoice.date)} value={money(invoice.amount)}
+          href={salesAccountInvoiceHref(invoice.invoice_id, customer, entity) || activity(invoice).href}/>
+        <DirectoryRecord name={document.reference + " · Sales return"}
+          detail={[line.quantity + " " + (line.name || line.code || line.unit), "refund payable", shortDate(document.accounting_date)].join(" · ")} value={money(document.amount)}
+          href={`/sales/return-documents/${invoice.invoice_id}/${document.event_id}?${new URLSearchParams({ accountReturn: accountPath })}`}/>
+      </FullScreenTask>;
+    }
+    return (
+      <FullScreenTask title="Customer account" context={[c.name, c.code].filter(Boolean).join(" · ")}
+        node="2967:39626" className="checkout-native-task" onBack={() => router.push(back)}>
+        <h2>Balances</h2>
+        <div className="tf-review-value"><span>Refund due</span><span>{money(summary.refundDue)}</span></div>
+        <div className="tf-review-value"><span>Return credit</span><span>{money(summary.returnCredit)}</span></div>
+        <div className="tf-review-value"><span>Refund recorded</span><span>{money(summary.refundRecorded)} · {payment.method}</span></div>
+        <h2>Activity</h2>
+        <DirectoryRecord name={document.reference} value={money(document.amount)}
+          detail={["Settled return", [line.quantity, line.name || line.code || line.unit].filter(Boolean).join(" ")].join(" · ")}
+          href={`/sales/return-documents/${invoice.invoice_id}/${document.event_id}?${new URLSearchParams({ accountReturn: accountPath })}`} />
+        <DirectoryRecord name={invoice.reference} detail="Original invoice · paid" value={money(invoice.amount)}
+          href={salesAccountInvoiceHref(invoice.invoice_id, customer, entity) || activity(invoice).href} />
+        <Link className="checkout-note" href={accountPath + "&view=history"}>Full account history</Link>
+      </FullScreenTask>
+    );
+  }
+  const collectHref =
+    unique &&
+    salesAccountInvoiceHref(unique.id, customer, entity, { payment: true });
+  if (
+    !safeSale &&
+    !safeSource &&
+    !loading &&
+    !error &&
+    unpaid &&
+    collectHref &&
+    account &&
+    c &&
+    summary &&
+    Number.isFinite(summary.originalInvoiced) &&
+    Number.isFinite(summary.actualCollected) &&
+    !summary.amountCorrections &&
+    !summary.spendableCredit &&
+    !summary.unappliedAdvance &&
+    !summary.refundDue &&
+    !account.advances?.length &&
+    !account.refundPayables?.length &&
+    !account.amountCorrections?.length &&
+    account.linkedSourcesAvailable !== false &&
+    account.collectionDocumentsAvailable !== false &&
+    rows.length > 0 &&
+    rows.every((row) => row.kind === "invoice" || row.collectionDocument)
+  ) {
+    return (
+      <FullScreenTask
+        title="Customer account"
+        context={[c.name, c.phone && "•••• " + c.phone.slice(-4)]
+          .filter(Boolean)
+          .join(" · ")}
+        node="2959:31196"
+        className="checkout-native-task"
+        onBack={() => router.push(back)}
+        footer={
+          <>
+            <ActionLink variant="primary" href={collectHref}>
+              Record payment
+            </ActionLink>
+            <Button onClick={() => router.push(back)}>Done</Button>
+          </>
+        }
+      >
+        <h2>Balance</h2>
+        {[
+          ["Outstanding", summary.balanceDue],
+          ["Invoiced", summary.originalInvoiced],
+          ["Received", summary.actualCollected],
+        ].map(([label, value]) => (
+          <div key={label} className="tf-review-value">
+            <span>{label}</span>
+            <span>{money(Number(value))}</span>
+          </div>
+        ))}
+        <h2>Activity</h2>
+        {rows.map((row) => {
+          const invoice = salesAccountInvoiceHref(
+            row.invoice_id,
+            customer,
+            entity,
+          );
+          const receipt = row.collectionDocument,
+            source = row.invoiceSource;
+          const detail = receipt
+            ? orderedReceiptMethods(receipt)
+                .map((p) => receiptMethodLabel(p.mode) + " " + money(p.amount))
+                .join(" + ")
+            : [
+                source?.saleType
+                  ? source.saleType + " invoice"
+                  : "Sales invoice",
+                source &&
+                  source.quantity +
+                    " " +
+                    (source.units.length === 1 ? source.units[0] : "items"),
+              ]
+                .filter(Boolean)
+                .join(" · ");
+          return (
+            <DirectoryRecord
+              key={row.key}
+              name={receipt?.reference || row.reference}
+              detail={detail}
+              value={money(receipt?.amount ?? row.amount)}
+              href={
+                invoice
+                  ? invoice +
+                    (receipt
+                      ? "&receipt=" + encodeURIComponent(receipt.event_id)
+                      : "")
+                  : activity(row).href
+              }
+            />
+          );
+        })}
+        {pagination}
+        <small>Balances derive from linked records.</small>
+      </FullScreenTask>
+    );
+  }
   return (
     <section
       className={`tf-customer-linked-account${correctionView ? " tf-customer-account-corrected" : ""}${correctedPartial ? " tf-customer-account-corrected-partial" : ""}${correctionView?.settled ? " tf-customer-account-corrected-settled" : ""}`}
@@ -412,8 +681,7 @@ export function CustomerLinkedAccount({
                   correctedPartial &&
                   Boolean(
                     row.collectionDocument &&
-                      row.collectionDocument.snapshot.origin !==
-                        "invoice_issue",
+                    row.collectionDocument.snapshot.origin !== "invoice_issue",
                   );
                 const correctionLines = row.correctionSource?.lines;
                 return (
@@ -540,25 +808,7 @@ export function CustomerLinkedAccount({
                   </small>
                 </Link>
               ))}
-              {account.next !== null ||
-              account.refundNext != null ||
-              account.adjustmentNext != null ||
-              account.advanceNext != null ? (
-                <Button disabled={olderBusy} onClick={() => void older()}>
-                  {olderBusy
-                    ? "Loading earlier transactions…"
-                    : "Load earlier transactions"}
-                </Button>
-              ) : null}
-              {olderError ? (
-                <div role="alert">
-                  <p>{olderError}</p>
-                  <p>Previously verified records remain visible.</p>
-                  <Button onClick={() => void older()}>
-                    Retry earlier transactions
-                  </Button>
-                </div>
-              ) : null}
+              {pagination}
             </div>
             {summary.legacyInvoices > 0 ||
             summary.spendableCredit > 0 ||

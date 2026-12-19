@@ -6,14 +6,16 @@ import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   orderQuantities,
+  readyOrderGroupLabel,
   validateSalesOrder,
   validateSalesOrderLine,
   type SalesOrder,
+  isMixedCustomOrder,
   type SalesOrderLine,
   type OrderProductionImpact,
 } from "@/lib/threadflo/sales-order";
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
-import { Button, Sheet, TaskHeader, money } from "../ui";
+import { Button, DirectoryRecord, Sheet, TaskHeader, money } from "../ui";
 import { OrderCustomItemSheet } from "./OrderCustomItemSheet";
 import {
   SalesOrderDetails,
@@ -356,6 +358,12 @@ function SalesOrderEditor({
     boot.data?.locations.find((l) => l.company_entity_id === entity)?.id || "";
   const readyLines = order?.lines.filter((l) => l.kind === "ready") || [],
     readyQuantity = readyLines.reduce((n, l) => n + l.quantity, 0);
+  const mixedEditor = Boolean(
+    order &&
+    !order.revision &&
+    editing &&
+    order.lines.some((line) => isMixedCustomOrder(order, line)),
+  );
   async function reviewRevision() {
     if (!order || lock.current || pending) return;
     lock.current = true;
@@ -470,8 +478,19 @@ function SalesOrderEditor({
     );
   return (
     <section
-      className="so-screen sales-v2-order-editor"
-      data-figma-node={fromVisit ? "2464:13787" : "2464:13734"}
+      className={
+        "so-screen sales-v2-order-editor" +
+        (mixedEditor ? " so-mixed-source" : "")
+      }
+      data-figma-node={
+        mixedEditor
+          ? order?.lines.some((line) => line.fulfilment === "Source")
+            ? "2957:28234"
+            : "2957:28163"
+          : fromVisit
+            ? "2464:13787"
+            : "2464:13734"
+      }
     >
       <TaskHeader
         title={
@@ -481,7 +500,7 @@ function SalesOrderEditor({
               ? "New Sales Order"
               : "Sales order"
         }
-        backIcon="invoice"
+        backIcon={mixedEditor ? undefined : "invoice"}
         back={
           params.get("actions") === "1"
             ? `/sales/orders?id=${id}`
@@ -574,27 +593,54 @@ function SalesOrderEditor({
                   </Button>
                 </div>
               ) : null}
-              <div className="so-customer">
-                <div>
-                  <small>CUSTOMER</small>
-                  <strong>
-                    {order.customer.name ||
-                      (fromVisit ? "Walk-in" : "Choose customer")}
-                  </strong>
-                  <span>
-                    {order.customer.phone
-                      ? `${fromVisit ? "Phone · " : ""}•••• ${order.customer.phone.slice(-4)}`
-                      : fromVisit && !order.customer.id
-                        ? "No customer selected"
-                        : "Phone optional"}
-                  </span>
+              {mixedEditor ? (
+                <>
+                  <div className="so-mixed-heading">
+                    <h2>Customer</h2>
+                    <button
+                      disabled={locked}
+                      onClick={() => setSheet("customer")}
+                    >
+                      Change
+                    </button>
+                  </div>
+                  <DirectoryRecord
+                    name={order.customer.name || "Choose customer"}
+                    detail={
+                      order.customer.phone
+                        ? "Phone · •••• " + order.customer.phone.slice(-4)
+                        : "Phone optional"
+                    }
+                    disabled={locked}
+                    onClick={() => setSheet("customer")}
+                  />
+                </>
+              ) : (
+                <div className="so-customer">
+                  <div>
+                    <small>CUSTOMER</small>
+                    <strong>
+                      {order.customer.name ||
+                        (fromVisit ? "Walk-in" : "Choose customer")}
+                    </strong>
+                    <span>
+                      {order.customer.phone
+                        ? `${fromVisit ? "Phone · " : ""}•••• ${order.customer.phone.slice(-4)}`
+                        : fromVisit && !order.customer.id
+                          ? "No customer selected"
+                          : "Phone optional"}
+                    </span>
+                  </div>
+                  <button
+                    disabled={locked}
+                    onClick={() => setSheet("customer")}
+                  >
+                    Change ›
+                  </button>
                 </div>
-                <button disabled={locked} onClick={() => setSheet("customer")}>
-                  Change ›
-                </button>
-              </div>
+              )}
               <label className="so-date">
-                <span>NEEDED BY</span>
+                <span>{mixedEditor ? "Needed by" : "NEEDED BY"}</span>
                 <span className="so-date-value">
                   {invoiceDate(order.neededBy) || "Choose date"}
                 </span>
@@ -612,9 +658,28 @@ function SalesOrderEditor({
               </label>
               <div className="so-section-heading">
                 <h2>Items</h2>
-                <span>{quantities?.ordered || 0} pieces</span>
+                {!mixedEditor && <span>{quantities?.ordered || 0} pieces</span>}
               </div>
-              {readyLines.length ? (
+              {mixedEditor ? (
+                <DirectoryRecord
+                  name="Ready-made"
+                  detail={readyOrderGroupLabel(readyLines)}
+                  value={money(
+                    readyLines.reduce(
+                      (n, l) => n + l.quantity * l.estimatedRate,
+                      0,
+                    ),
+                  )}
+                  expanded={readyExpanded}
+                  label={
+                    readyExpanded
+                      ? "Collapse ready-made items"
+                      : "Expand ready-made items"
+                  }
+                  disabled={locked}
+                  onClick={() => setReadyExpanded(!readyExpanded)}
+                />
+              ) : readyLines.length ? (
                 <button
                   className="so-line so-ready-group"
                   disabled={locked}
@@ -647,46 +712,64 @@ function SalesOrderEditor({
               ) : null}
               {order.lines
                 .filter((item) => item.kind !== "ready" || readyExpanded)
-                .map((item) => (
-                  <button
-                    className="so-line"
-                    key={item.id}
-                    disabled={locked}
-                    onClick={() => setLine(structuredClone(item))}
-                  >
-                    <span className="so-neutral-preview">
-                      {item.kind === "ready" ? item.quantity : "REF"}
-                    </span>
-                    <span className="so-line-description">
-                      <strong>{item.name}</strong>
-                      <small>
-                        {item.colour ? `${item.colour} · ` : ""}
-                        {item.quantity}{" "}
-                        {["pcs", "pc", "piece", "pieces"].includes(
-                          item.unit.toLowerCase(),
-                        )
-                          ? item.quantity === 1
-                            ? "piece"
-                            : "pieces"
-                          : item.unit}
-                      </small>
-                      <small>
-                        {item.fulfilment}
-                        {item.code ? ` · ${item.code}` : ""}
-                      </small>
-                    </span>
-                    <span>
-                      <strong>
-                        {money(item.quantity * item.estimatedRate)}
-                      </strong>
-                      <small>
-                        {editing
-                          ? "Edit ›"
-                          : `${item.invoiced} invoiced · ${item.quantity - item.invoiced - item.cancelled} remaining`}
-                      </small>
-                    </span>
-                  </button>
-                ))}
+                .map((item) =>
+                  mixedEditor ? (
+                    <DirectoryRecord
+                      key={item.id}
+                      name={item.name}
+                      detail={[
+                        item.colour,
+                        item.quantity + (item.quantity === 1 ? " pc" : " pcs"),
+                        item.fulfilment,
+                        item.code,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      value={money(item.quantity * item.estimatedRate)}
+                      disabled={locked}
+                      onClick={() => setLine(structuredClone(item))}
+                    />
+                  ) : (
+                    <button
+                      className="so-line"
+                      key={item.id}
+                      disabled={locked}
+                      onClick={() => setLine(structuredClone(item))}
+                    >
+                      <span className="so-neutral-preview">
+                        {item.kind === "ready" ? item.quantity : "REF"}
+                      </span>
+                      <span className="so-line-description">
+                        <strong>{item.name}</strong>
+                        <small>
+                          {item.colour ? `${item.colour} · ` : ""}
+                          {item.quantity}{" "}
+                          {["pcs", "pc", "piece", "pieces"].includes(
+                            item.unit.toLowerCase(),
+                          )
+                            ? item.quantity === 1
+                              ? "piece"
+                              : "pieces"
+                            : item.unit}
+                        </small>
+                        <small>
+                          {item.fulfilment}
+                          {item.code ? ` · ${item.code}` : ""}
+                        </small>
+                      </span>
+                      <span>
+                        <strong>
+                          {money(item.quantity * item.estimatedRate)}
+                        </strong>
+                        <small>
+                          {editing
+                            ? "Edit ›"
+                            : `${item.invoiced} invoiced · ${item.quantity - item.invoiced - item.cancelled} remaining`}
+                        </small>
+                      </span>
+                    </button>
+                  ),
+                )}
               {editing ? (
                 <div className="so-add-row">
                   <button
@@ -719,7 +802,26 @@ function SalesOrderEditor({
                   </button>
                 </div>
               ) : null}
-              {order.revision === 0 ? (
+              {mixedEditor ? (
+                <>
+                  <DirectoryRecord
+                    name="Advance"
+                    detail={
+                      order.initialAdvance
+                        ? money(order.initialAdvance.amount) +
+                          " · " +
+                          order.initialAdvance.method
+                        : "None · Add"
+                    }
+                    disabled={locked}
+                    onClick={() => setSheet("advance")}
+                  />
+                  <div className="so-mixed-quote">
+                    <span>Order quote</span>
+                    <span>{money(total)}</span>
+                  </div>
+                </>
+              ) : order.revision === 0 ? (
                 <button
                   className="so-advance-row"
                   disabled={locked}
@@ -767,7 +869,8 @@ function SalesOrderEditor({
       {order?.status === "open" && editing ? (
         <footer className="so-footer">
           <strong>
-            {quantities?.ordered || 0} pieces · {money(total)}
+            {quantities?.ordered || 0} {mixedEditor ? "pcs" : "pieces"} ·{" "}
+            {money(total)}
           </strong>
           <Button
             variant="primary"
@@ -782,17 +885,19 @@ function SalesOrderEditor({
                 ? "Save sales order"
                 : "Choose customer"}
           </Button>
-          <small>
-            {!order.customer.id
-              ? "Choose a customer before saving a committed Sales Order."
-              : order.lines.some((line) => line.fulfilment === "Source")
-                ? "Supplier purchase is separate; stock enters on receipt"
-                : order.initialAdvance
-                  ? `Saves demand and one verified ${money(order.initialAdvance.amount)} advance; no inventory is sold`
-                  : fromVisit
-                    ? "Saving confirms customer demand; no inventory is sold yet"
-                    : "Production can be started from the saved order"}
-          </small>
+          {!mixedEditor && (
+            <small>
+              {!order.customer.id
+                ? "Choose a customer before saving a committed Sales Order."
+                : order.lines.some((line) => line.fulfilment === "Source")
+                  ? "Supplier purchase is separate; stock enters on receipt"
+                  : order.initialAdvance
+                    ? `Saves demand and one verified ${money(order.initialAdvance.amount)} advance; no inventory is sold`
+                    : fromVisit
+                      ? "Saving confirms customer demand; no inventory is sold yet"
+                      : "Production can be started from the saved order"}
+            </small>
+          )}
         </footer>
       ) : null}
       {sheet === "advance" && order ? (

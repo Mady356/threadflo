@@ -14,7 +14,7 @@ export async function enrichPurchaseRecords(
   if (!ids.length) return receipts;
   const [purchases, originals] = await Promise.all([
     db.from('purchase_entries')
-      .select('id,invoice_number,total,purchase_line_items(quantity,unit)')
+      .select('id,invoice_number,invoice_date,total,purchase_line_items(quantity,unit)')
       .eq('business_group_id', actor.businessGroupId)
       .eq('company_entity_id', entity)
       .in('id', ids),
@@ -45,6 +45,7 @@ export async function enrichPurchaseRecords(
       summary: PurchaseRecordSummary = {
         reference,
         invoice: purchase.invoice_number,
+        invoiceDate: purchase.invoice_date ?? null,
         quantities: [...totals].map(([unit, quantity]) => ({ unit, quantity })),
         total: Number.isFinite(value) ? value : null,
       };

@@ -70,7 +70,7 @@ export type VisitRecord = {
   /** The source was read through the atomic unpaid-balance-first return protocol. */
   returnAllocationVersion?: 1;
   remainingLineBasis?: import("./sales-finance").RemainingLineBasis[];
-  amountCorrections?: {id:string;reference:string;amount:number;balanceReduction?:number;balanceAfter?:number|null;date:string;reason:string;settlement:string}[];
+  amountCorrections?: {id:string;reference:string;amount:number;balanceReduction?:number;balanceAfter?:number|null;date:string;reason:string;settlement:string;snapshot?:import("./sales-finance").AmountCorrectionPreview}[];
   lifecycle?: "In progress" | "Completed";
   invoice_number?: string;
   id: string;

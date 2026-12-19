@@ -1,0 +1,103 @@
+{
+  "formatVersion": 1,
+  "generatedAt": "2026-11-28T01:11:29.504155+00:00",
+  "sourceCommit": "5d51d40ec659d896113124902f9c3369795a2b46",
+  "synthetic": true,
+  "remoteCIClaimed": false,
+  "executions": [
+    {
+      "id": "original-combined-19",
+      "command": "npm run test:research:ci",
+      "result": "pipeline/results.json",
+      "singleInvocation": true,
+      "finalUnknownValueGuardsIncluded": false,
+      "originalOutputDirectory": "/private/tmp/threadflo-tally-zoho-final-pipeline",
+      "counts": {
+        "categories": 19,
+        "providerCases": 17,
+        "experimentChecks": 5,
+        "tallyConsistencyChecks": 4
+      },
+      "logs": [
+        "pipeline/accounting-fixtures.log",
+        "pipeline/collection-hardening.log",
+        "pipeline/connector-registration.log",
+        "pipeline/explorer-standard-worker.log",
+        "pipeline/fixture-registration.log",
+        "pipeline/foundation-security.log",
+        "pipeline/lint.log",
+        "pipeline/oauth-security.log",
+        "pipeline/observation-provenance.log",
+        "pipeline/operational-accounting.log",
+        "pipeline/operational-bridge.log",
+        "pipeline/operational-integration.log",
+        "pipeline/operational-zoho.log",
+        "pipeline/registry-coverage.log",
+        "pipeline/tally-consistency.log",
+        "pipeline/tally-transport-quarantine.log",
+        "pipeline/tally-zoho-experiments.log",
+        "pipeline/tally-zoho.log",
+        "pipeline/typescript.log"
+      ],
+      "outcome": "PASS",
+      "categoryPassCount": 19
+    },
+    {
+      "id": "final-focused-followup",
+      "sameInvocationAsCombined": false,
+      "sourceBytesMatchCommit": "5d51d40ec659d896113124902f9c3369795a2b46",
+      "checks": [
+        {
+          "command": "node --import tsx scripts/research/tally-zoho-experiment-tests.mts",
+          "passed": 8,
+          "total": 8,
+          "originalLog": "/private/tmp/threadflo-final-experiment-eight.log",
+          "log": "focused/experiments-eight.log"
+        },
+        {
+          "command": "npm run test:research:tally-zoho",
+          "passed": 17,
+          "total": 17,
+          "originalLog": "/private/tmp/threadflo-final-provider-seventeen.log",
+          "log": "focused/provider-seventeen.log"
+        },
+        {
+          "command": "npx tsc --noEmit --incremental false",
+          "exitCode": 0,
+          "diagnostics": 0,
+          "exitCodeAttestation": "Executing root agent observed success; copied stdout/stderr log is empty",
+          "originalLog": "/private/tmp/threadflo-final-provider-typecheck.log",
+          "log": "focused/typescript.log"
+        }
+      ]
+    },
+    {
+      "id": "remaining-operational-workflow",
+      "sameInvocationAsCombined": false,
+      "result": "operational/results.json",
+      "originalOutputDirectory": "/private/tmp/threadflo-provider2-operational-evidence",
+      "counts": {
+        "schemaMigrations": 192,
+        "zohoDatabaseIntegratedRegressionGroups": 1,
+        "zohoBrowserTests": 3,
+        "desktopUiFixtureSuites": 5,
+        "desktopPolicyVersionTests": 4
+      },
+      "temporaryBrowserConfig": "Installed Chrome through an external Playwright config and desktop launch preload; repository config untouched",
+      "nativeCompileOrTest": false
+    }
+  ],
+  "historicalNativeResult": {
+    "sourceCommit": "8b0fbc7c97b3620b005021ec2c137e19d2bbe454",
+    "tests": 20,
+    "rerunInCompletion": false
+  },
+  "excluded": [
+    "private keys",
+    "database/key/state files",
+    "raw Next server logs",
+    "temporary bundles",
+    "unselected screenshots"
+  ],
+  "copiedBytes": "All copied result JSON, logs and retained PNG files are byte-identical to the named local originals."
+}

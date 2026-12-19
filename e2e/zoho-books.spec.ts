@@ -169,7 +169,7 @@ test("review is paginated independently, automation needs approval and uncertain
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/more/settings/bridge/zoho");
-  await expect(page.getByText("Isolated QA Books (simulated)")).toBeVisible();
+  await expect(page.getByText("Isolated QA Books (simulated)", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Enable automatic posting", exact: true }),
   ).toBeDisabled();

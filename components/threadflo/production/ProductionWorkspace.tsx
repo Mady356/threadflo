@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf, businessToday } from "@/lib/threadflo/business-calendar";
 import {safeMoreReturn} from "@/lib/threadflo/more-stock";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
@@ -44,6 +45,7 @@ import "../workflows.css";
 import { WorkflowBrand } from "../WorkflowBrand";
 import { jobNextAction, jobScanQuery } from "@/lib/production/presentation";
 import dynamic from "next/dynamic";
+const DeclinedChangeReceive = dynamic(() => import('./DeclinedChangeReceive').then(module => module.DeclinedChangeReceive));
 const IncrementalReceive = dynamic(() => import('./IncrementalReceive').then(module => module.IncrementalReceive));
 // Loaded when scanning starts; the dialog depends on the operational store.
 const ProductCodeScannerDialog = dynamic(() =>
@@ -104,7 +106,7 @@ export function ProductionWorkspace({
   function chooseSection(value:'issues'|'orders'|'transfer') {
     setSection(value);
     const url=new URL(window.location.href);url.searchParams.set('section',value);
-    window.history.replaceState(window.history.state,'',`${url.pathname}${url.search}`);
+    router.replace(`${url.pathname}${url.search}`, { scroll: false });
   }
   const [composing,setComposing]=useState(false),[fromOrder,setFromOrder]=useState<ProductionOrder|undefined>();
   const [selectingReceipts,setSelectingReceipts]=useState(false),[receiptSelections,setReceiptSelections]=useState<Record<string,Job>>({}),[batchReceive,setBatchReceive]=useState<{jobs:Job[];data:ProductionData}|null>(null),[openingReceipts,setOpeningReceipts]=useState(false);
@@ -195,7 +197,11 @@ export function ProductionWorkspace({
     setJob(structuredClone(j));
     saved.current = JSON.stringify(j);
     setDirty(false);
-    const jobUrl = `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`;
+    const originalChange = entry === "receive" && next === "receive" && params.get("job") === j.id &&
+      params.get("order") && params.get("change");
+    const scannerReturn=params.get("fromScanner");
+    const jobUrl = originalChange ? "/production/job-receive?" + params.toString()
+      : `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`+(scannerReturn?"&fromScanner="+encodeURIComponent(scannerReturn):"");
     if (replace || latest.current?.id === j.id) window.history.replaceState(window.history.state, "", jobUrl);
     else window.history.pushState({...window.history.state, productionView: "job"}, "", jobUrl);
     openSheet(fetchDetail ? null : next);
@@ -500,6 +506,10 @@ export function ProductionWorkspace({
     }
     if (job?.status === "draft" && dirty && !(await saveDraft())) return;
     if (api.uncertain) return;
+    const scannerReturn=params.get("fromScanner");
+    if(scannerReturn?.startsWith("/production?") || scannerReturn?.startsWith("/scan/item/")){
+      router.replace(scannerReturn);setJob(null);setScan(false);return;
+    }
     const sourceReturn=safeMoreReturn(params.get("return"),"");
     if(sourceReturn){router.push(sourceReturn);return;}
     if (window.history.state?.productionView === "job") { window.history.back(); return; }
@@ -574,8 +584,8 @@ export function ProductionWorkspace({
   }
   if (!data)
     return (
-      <section className="pr-workspace">
-        <header className="pr-header"><h1>Production</h1></header>
+      <section className="pr-workspace pr-loading">
+        <HomeHeader title="Production" />
         <div className="pr-search-row">
           <SearchInput
             value={query}
@@ -714,9 +724,13 @@ export function ProductionWorkspace({
     void api.load();
   }
   if(params.get('records')==='1'&&!job&&!composing&&!params.get('job'))return <ProductionRecords entity={entity} user={auth.user?.id||''} data={data} openMovement={move=>{setTransfer(move);openSheet('transfer');}}/>;
+  const receiptSelectionNodes = ["2940:23104", "2941:27073", "2940:23180"];
+  const issueHomeNode = selectingReceipts
+    ? receiptSelectionNodes[Object.keys(receiptSelections).length]
+    : "2940:22547";
   return (
-    <section className={!job&&!selectedWorker?'production-home':'pr-workspace'} ref={root} data-figma-node={!job&&!selectedWorker&&section==='issues'?(selectingReceipts?Object.keys(receiptSelections).length?'2435:4715':'2435:4685':'2435:4388'):undefined}>
-      {!job&&!selectedWorker?<HomeHeader title="Production" action={selectingReceipts?<Button variant="contextual" className="production-home-cancel" disabled={openingReceipts} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});}}>Cancel</Button>:undefined}/>:null}
+    <section className={!job&&!selectedWorker?'production-home':'pr-workspace'} ref={root} data-figma-node={!job&&!selectedWorker&&section==='issues'?issueHomeNode:undefined}>
+      {!job&&!selectedWorker?<HomeHeader title="Production"/>:null}
       {job||selectedWorker?<header className={`pr-header${job?.orderGroups?.length&&!draft?' pr-group-header':''}`}>
         {job || selectedWorker ? (
           <button disabled={api.busy} aria-label="Back to Production" onClick={() => job ? void back() : closeWorker()}>
@@ -780,14 +794,22 @@ export function ProductionWorkspace({
         <div className="production-home-content">
           <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search jobs" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} placeholder={selectingReceipts?'Search issue or karigar':'Search job, karigar or item'}/><span className="production-search-divider" aria-hidden="true"/><button aria-label="Scan job slip" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
           {!selectingReceipts&&filter!=='Completed'?<div className="production-receive-entry"><Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button></div>:null}
-          {drafts.length?<button className="pr-summary" onClick={()=>openSheet('drafts')}><span>Saved drafts</span><span>{drafts.length}<ChevronRight size={14}/></span></button>:null}
-          {filter==='Completed'?<h2 className="pr-prototype-heading">Completed Jobs</h2>:null}
+          {!selectingReceipts&&drafts.length?<button className="pr-summary" onClick={()=>openSheet('drafts')}><span>Saved drafts</span><span>{drafts.length}<ChevronRight size={14}/></span></button>:null}
+          {selectingReceipts ? (
+            <div className="production-selection-heading">
+              <h2 className="production-list-title">Job Receive</h2>
+              <button type="button" disabled={openingReceipts} onClick={() => {
+                setSelectingReceipts(false);
+                setReceiptSelections({});
+              }}>Cancel</button>
+            </div>
+          ) : <h2 className="production-list-title">{filter === 'Completed' ? 'Completed Jobs' : 'Active jobs'}</h2>}
           {api.status==='Loading…'?<p role="status">Loading issues…</p>:null}
           <div className="production-job-list">{filtered.map(j=><JobListCard key={j.id} job={j} worker={worker(j.worker)} disabled={locked||openingReceipts} canReceive={data.permissions?.receive!==false} open={()=>selectJob(j,null,false)} receive={()=>selectJob(j,'receive')} selecting={selectingReceipts} selected={Boolean(receiptSelections[j.id])} toggle={()=>setReceiptSelections(current=>{const next={...current};if(next[j.id])delete next[j.id];else next[j.id]=j;return next;})}/>)}</div>
           {!filtered.length&&api.status!=='Loading…'?<p className="pr-muted">{query?'No matching issues.':filter==='Completed'?'No completed issues yet.':'No work with karigars yet.'}</p>:null}
           {data.nextCursor?<Button disabled={api.status==='Loading…'} onClick={()=>setPage(value=>value+1)}>Load more</Button>:null}
         </div>
-        <PrimaryActionBar className="production-home-dock">{selectingReceipts?<Button variant="primary" disabled={locked||openingReceipts||!Object.keys(receiptSelections).length||data.permissions?.receive===false} onClick={()=>void continueReceipts()}>{openingReceipts?'Opening receipts…':`Continue Job Receive (${Object.keys(receiptSelections).length})`}</Button>:<Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}>New Job Issue</Button>}</PrimaryActionBar>
+        <PrimaryActionBar className={selectingReceipts ? "production-home-dock production-home-selecting" : "production-home-dock"}>{selectingReceipts?<Button variant="primary" disabled={locked||openingReceipts||!Object.keys(receiptSelections).length||data.permissions?.receive===false} onClick={()=>void continueReceipts()}>{openingReceipts?'Opening receipts…':`Continue with ${Object.keys(receiptSelections).length} ${Object.keys(receiptSelections).length === 1 ? "issue" : "issues"}`}</Button>:<Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}>New Job Issue</Button>}</PrimaryActionBar>
       </>:!job&&section==='orders'?<ProductionOrders key={`${entity}:${auth.user?.id}`} entity={entity} user={auth.user?.id||''} canWrite={canSend} onIssue={order=>{setFromOrder(order);setComposing(true);}}/>:!job&&section==='transfer'?<>
         <TransferWorkspace key={`${entity}:${auth.user?.id}`} entity={entity} data={data} disabled={locked} canMove={data.permissions?.move??canAccessFunction(auth.user?.role,'godown_transfer')} openHistory={move=>{setTransfer(move);openSheet('transfer');}}/>
       </>:!job && directory ? (
@@ -941,7 +963,7 @@ export function ProductionWorkspace({
                   <span>
                     Move {m.operationId.slice(0, 8)}
                     <small>
-                      {m.recordedAt.slice(0, 10)} ·{" "}
+                      {businessDateOf(m.recordedAt)} ·{" "}
                       {location(m.event.payload.from)} →{" "}
                       {location(m.event.payload.to)}
                     </small>
@@ -1174,7 +1196,7 @@ export function ProductionWorkspace({
           </p>
           <small>
             {job.completedAt
-              ? `Finished ${job.completedAt.slice(0, 10)} · due was ${job.due || "not set"}`
+              ? `Finished ${businessDateOf(job.completedAt)} · due was ${job.due || "not set"}`
               : job.due
                 ? `Due ${job.due}`
                 : "No date set"}
@@ -1282,7 +1304,7 @@ export function ProductionWorkspace({
               <small>Rate and charges</small>
               {charges(job) === null
                 ? "To agree"
-                : `${money(charges(job)!)} recognised · ${money(job.paid)} paid · ${money(payable(job)!)} due under agreement`}
+                : `${money(charges(job)!)} recognised · ${money(job.paid)} paid${job.advanceApplied ? " · " + money(job.advanceApplied) + " advance applied" : ""} · ${money(payable(job)!)} due under agreement`}
             </span>
             <span>›</span>
           </button>
@@ -1440,7 +1462,8 @@ export function ProductionWorkspace({
             {sheet === "workerDetails" && profile ? <>
               <h2>{profile.name}</h2><p>{workerWorkTypes(profile).join(" · ") || "Work type not set"}</p><p>{profile.phone || "No phone recorded"}</p>
               {data.permissions?.createWorker ? <Button onClick={()=>openSheet("editWorker")}>Edit contact and work types</Button> : null}
-              {data.account && data.permissions?.account !== false ? <section className="pr-card"><h3>Worker account · this branch</h3><p>Recognised {money(Number(data.account.recognised))}</p><p>Recorded payments {money(Number(data.account.paid))}</p><p>Payable {money(Number(data.account.due))}</p>{Number(data.account.unknown)>0 ? <p>{data.account.unknown} jobs have charges not established.</p> : null}</section> : null}
+              {data.account && data.permissions?.account !== false ? <section className="pr-card"><h3>Worker account · this branch</h3><p>Recognised {money(Number(data.account.recognised))}</p><p>Recorded payments {money(Number(data.account.paid))}</p>{Boolean(data.account.advanceApplied) && <p>Advance applied {money(Number(data.account.advanceApplied))}</p>}<p>Payable {money(Number(data.account.due))}</p>
+                {data.permissions?.recordPayment && data.account.advanceApplied !== undefined && <a href={`/more/parties/${profile.id}?view=charges&advance=1&entity=${encodeURIComponent(entity)}`}>Manage worker advances</a>}{Number(data.account.unknown)>0 ? <p>{data.account.unknown} jobs have charges not established.</p> : null}</section> : null}
               <p className="pr-muted">Completed jobs remain in Completed. Open a job’s Rate and charges to review its agreement, recognised charges and recorded payments. Work completion does not mark it paid.</p>
               <Button onClick={()=>{setFilter("Completed");setPage(1);closeSheet();}}>Completed jobs and accounts</Button>
               {workerUnavailable(profile) ? <p className="pr-warning">Archived worker. Historical jobs remain available; new work is disabled.</p> : null}
@@ -1960,7 +1983,10 @@ export function ProductionWorkspace({
           </div>
         </Sheet></div>
       ) : null}
-      {scan ? (
+      {(scan || Boolean(params.get("scanLabel")) && !job && !params.get("records")) && !job && !sheet ? (
+        <ProductCodeScannerDialog open workflow="production" entity={entity} initialCode={params.get("scanLabel") || ""}
+          onClose={() => {setScan(false);if(params.has("scanLabel")){const url=new URL(window.location.href);url.searchParams.delete("scanLabel");router.replace(url.pathname+url.search);}}}/>
+      ) : scan ? (
         <ProductCodeScannerDialog
           open
           title={!job && !sheet ? "Scan job slip" : "Scan item label"}
@@ -1968,21 +1994,6 @@ export function ProductionWorkspace({
           onClose={() => setScan(false)}
           onScanValue={async (value) => {
             if (sheet === "receive" && receiptScan.current) return receiptScan.current(value);
-            if (!job && !sheet) {
-              const code = jobScanQuery(value);
-              if (code.id) {
-                try { const detail: any = await api.load(code.id); if (detail.job) selectJob(detail.job, null, false); else setNotice("Job not found. Search manually."); }
-                catch { setNotice("Job not found. Search manually."); }
-              } else if (code.reference) {
-                const response = await fetch(`/api/production/home?entity=${encodeURIComponent(entity)}&q=${encodeURIComponent(code.reference)}&filter=All&view=workers&type=All`);
-                const found = await response.json();
-                const matches = (found.jobs || []).filter((j: Job) => j.reference.toLowerCase() === code.reference!.toLowerCase());
-                if (response.ok && matches.length === 1) selectJob(matches[0]);
-                else { setQuery(code.reference); setNotice(matches.length > 1 ? "Several jobs match. Choose the exact job." : "Job not found. Search manually."); }
-              } else { setQuery(code.search || ""); setPage(1); }
-              setScan(false);
-              return true;
-            }
             setSearch(value);
             if (sheet === "output") await searchProduction("products", { q: value });
             else if (["items", "additional", "move"].includes(String(sheet))) {
@@ -1994,34 +2005,13 @@ export function ProductionWorkspace({
             }
             return true;
           }}
-          onResolved={(result) => {
-            if (!job && !sheet) setQuery(result.title);
-            else if (
-              sheet === "items" &&
-              job &&
-              result.type === "product_passport"
-            ) {
-              const matches = data.stocks.filter(
-                (s) =>
-                  s.product_id === result.id &&
-                  s.location_id === job.source &&
-                  s.status === "in_stock" &&
-                  s.quantity > 0 &&
-                  !s.metadata.condition &&
-                  !s.metadata.reservation,
-              );
-              if (matches.length === 1) addStock(matches[0]);
-              else
-                setNotice(
-                  "Choose the exact stock identity and quantity from the matching results.",
-                );
-              setSearch(result.title);
-            } else setSearch(result.title);
-            setScan(false);
-          }}
         />
       ) : null}
-      {sheet==='receive'&&job?.receiptWorkflowVersion===2?<IncrementalReceive key={job.id} jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
+      {sheet==='receive' && job?.receiptWorkflowVersion===2 && entry==="receive" && params.get("job")===job.id && params.get("order") && params.get("change")
+        ? <DeclinedChangeReceive key={job.id+params.get("change")} order={params.get("order")!} change={params.get("change")!}
+            jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`}
+            onClose={returnToJobs} onRecorded={returnToJobs}/>
+        : sheet==='receive'&&job?.receiptWorkflowVersion===2?<IncrementalReceive key={job.id} jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
       {batchReceive?batchReceive.jobs.every(job=>job.receiptWorkflowVersion===2)?<IncrementalReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:<MultiIssueReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} onClose={()=>{setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});}} onRecorded={()=>{localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});void api.load();}}/>:null}
       {composing?<JobIssueComposer key={`${entity}:${job?.id||'new'}`} entity={entity} user={auth.user?.id||''} data={data} initialOrder={fromOrder} initialJob={draft&&job?.orderGroups?.length?job:undefined} disabled={locked} command={api.command} onClose={()=>{setComposing(false);setFromOrder(undefined);}} onSaved={savedJob=>{setComposing(false);setFromOrder(undefined);selectJob(savedJob,null,false);}}/>:null}
     </section>
@@ -2076,7 +2066,7 @@ function RateEditor({
     [payment, setPayment] = useState({
       amount: "",
       method: "Cash",
-      date: new Date().toISOString().slice(0, 10),
+      date: businessToday(),
       reference: "",
     });
   return (
@@ -2159,7 +2149,7 @@ function RateEditor({
             {charges(job) === null ? "Not agreed" : money(charges(job)!)}
           </p>
           <p>
-            Paid {money(job.paid)} · Due{" "}
+            Paid {money(job.paid)}{job.advanceApplied ? " · Advance applied " + money(job.advanceApplied) : ""} · Due{" "}
             {payable(job) === null ? "Not established" : money(payable(job)!)}
           </p>
           <details>

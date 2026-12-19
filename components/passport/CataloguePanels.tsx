@@ -34,6 +34,7 @@ export function CataloguePricing({
   onClose?: () => void;
 }) {
   const [open, setOpen] = useState(false),
+    [editingAmount, setEditingAmount] = useState(false),
     [priceKind, setPriceKind] = useState("price"),
     [value, setValue] = useState(""),
     [busy, setBusy] = useState(false),
@@ -76,22 +77,27 @@ export function CataloguePricing({
       >
         <div className="more-price-editor">
           <div className="more-price-identity">
-            <strong>{variantTitle}</strong>
-            <small>{data.code || "Code not set"}</small>
+            <span>{[variantTitle, data.code || "Code not set"].filter(Boolean).join(" · ")}</span>
           </div>
           <label className="im-field">
-            New default selling price
+            New default price
             <span className="more-price-amount">
               <span aria-hidden="true">₹</span>
               <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={pending.current ? String(pending.current.amount) : value}
+                inputMode="decimal"
+                type="text"
+                onFocus={() => setEditingAmount(true)}
+                onBlur={() => setEditingAmount(false)}
+                value={pending.current ? String(pending.current.amount) : !editingAmount && value !== "" && Number.isFinite(Number(value))
+                  ? Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 })
+                  : value}
                 disabled={
                   busy || Boolean(pending.current) || !data.price.editable
                 }
-                onChange={(event) => setValue(event.target.value)}
+                onChange={event => {
+                  const raw = event.target.value.replaceAll(",","");
+                  if (/^\d*(\.\d{0,2})?$/.test(raw)) setValue(raw);
+                }}
               />
             </span>
           </label>
@@ -102,7 +108,7 @@ export function CataloguePricing({
               : catalogueMoney(data.defaultPrice)}
           </small>
           <p className="more-caption">
-            Existing pieces and issued invoices retain their recorded prices.
+            Applies to pieces received after this change.<br/>Existing pieces and issued invoices retain their recorded prices.
           </p>
           {data.price.reason ? (
             <p role="status" className="more-caption">
@@ -285,12 +291,16 @@ export function CataloguePricing({
 /** Compact approved projection; the existing editor still authorises each rate. */
 export function MoreCataloguePricing({
   data,
+  name,
   onSaved,
   onHistory,
+  saved,
 }: {
   data: CatalogueContext;
+  name: string;
   onSaved: () => void;
   onHistory: () => void;
+  saved: boolean;
 }) {
   const [selected, setSelected] = useState("");
   const target = useCatalogueContext(selected || data.id);
@@ -339,11 +349,11 @@ export function MoreCataloguePricing({
         ))}
       </div>
       <p className="more-caption">
-        Default changes are restricted where older stock could inherit the new
-        rate.
+        {saved ? "Default price updated for new receipts." : "Changes apply to newly received pieces."}
+        <br/>Existing piece prices and invoices remain unchanged.
       </p>
       <h3 className="more-caption more-section-label">Tax</h3>
-      <ItemTaxProfile productId={data.id} more />
+      <ItemTaxProfile productId={data.id} more identity={{name,code:data.code}} />
       <h3 className="more-caption more-section-label">History</h3>
       <button className="more-menu-row" onClick={onHistory}>
         <span>
@@ -357,7 +367,7 @@ export function MoreCataloguePricing({
           key={selected}
           data={target.data}
           more
-          variantTitle={rows.find((row) => row.id === selected)?.title}
+          variantTitle={(() => { const row = rows.find(row => row.id === selected); return [row?.colour, row?.size].filter(Boolean).join(" / ") || row?.title; })()}
           onClose={() => setSelected("")}
           onSaved={() => {
             target.reload();

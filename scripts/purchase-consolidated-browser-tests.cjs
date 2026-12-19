@@ -365,6 +365,7 @@ let browser;
                 line.code ||
                 "Fixture/Kurta/" + (line.supplierCode || "Pending"),
               purchaseMatch: selectedSavedProduct ? "exact" : "new",
+              matchCandidates: JSON.stringify(supplierSlice.products.filter(product => product.supplier_id === d.h.party && product.supplier_item_code === line.supplierCode).map(product => ({id: product.id, name: product.title, code: product.business_product_code}))),
               purchaseNewItem: !selectedSavedProduct,
               needsSetup: false,
             };
@@ -549,17 +550,20 @@ let browser;
   }
   await page.locator(".purchase-home-records article button").first().click();
   const homeSelectionGeometry = await page.locator('.purchase-home-records button[aria-pressed="true"]').evaluate(row => {
-    const circle = row.querySelector(".ph-return-selection"), identity = circle?.nextElementSibling;
+    const circle = row.querySelector(".tf-selection-circle"), identity = circle?.nextElementSibling;
     const mode = document.querySelector(".purchase-return-mode[data-selecting=true]");
     const heading = mode?.querySelector("span"), close = mode?.querySelector("button");
     const style = getComputedStyle(row);
-    return { circleWidth: circle?.getBoundingClientRect().width, identityLeft: identity?.getBoundingClientRect().left, headingLeft: heading?.getBoundingClientRect().left, closeRight: close?.getBoundingClientRect().right, background: style.backgroundColor, border: style.borderTopColor };
+    return { circleWidth: circle?.getBoundingClientRect().width, identityLeft: identity?.getBoundingClientRect().left, headingLeft: heading?.getBoundingClientRect().left, closeRight: close?.getBoundingClientRect().right, background: style.backgroundColor, selectionFill: circle && getComputedStyle(circle).backgroundColor, border: style.borderBottomWidth };
   });
-  assert.equal(homeSelectionGeometry.circleWidth, 28, "The return selector remains a compact 28px wrapper instead of flexing across its row");
-  assert(Math.abs(homeSelectionGeometry.identityLeft - 74) <= 3, "The return purchase identity stays aligned beside its selector");
-  assert(Math.abs(homeSelectionGeometry.headingLeft - 20) <= 1 && Math.abs(homeSelectionGeometry.closeRight - 370) <= 1, "Return-mode heading and Close retain opposite approved 20px gutters");
-  assert.equal(homeSelectionGeometry.background, "rgb(226, 231, 239)", "A selected Purchase has the approved soft fill");
-  assert.equal(homeSelectionGeometry.border, "rgb(139, 158, 196)", "A selected Purchase has the approved accent outline");
+  // Approved return selection 2931:22299 uses a solid indicator in a flat white record.
+  assert.equal(homeSelectionGeometry.circleWidth, 22);
+  assert.equal(homeSelectionGeometry.identityLeft, 52);
+  assert.equal(homeSelectionGeometry.headingLeft, 20);
+  assert.equal(homeSelectionGeometry.closeRight, 370);
+  assert.equal(homeSelectionGeometry.background, "rgb(255, 255, 255)");
+  assert.equal(homeSelectionGeometry.selectionFill, "rgb(139, 158, 196)");
+  assert.equal(homeSelectionGeometry.border, "1px");
   await page.screenshot({ path: out + "/return-picker-selected-390.png" });
   await page.getByRole("button", { name: "Continue return", exact: true }).click();
   await page
@@ -571,13 +575,17 @@ let browser;
   if (process.env.PURCHASE_FINAL_STATES === "1") {
     await require("./purchase-final-state-scenarios.cjs").returnDraftStates({ page, out, plan, main, showroom });
   }
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`No items selected · source ${plan.invoice}`);
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toHaveText('Select items and quantities before recording.');
-  await expect(page.locator('.purchase-return-workspace[data-figma-node="2387:9277"] > .purchase-return-content')).toHaveCSS('background-color', 'rgb(249, 247, 250)');
+  const addItems = page.getByRole("button",{name:"+ Add items",exact:true});
+  const selectedTotal = page.locator(".purchase-return-workspace > .tf-primary-action-bar .purchase-return-review-total");
+  await expect(selectedTotal).toHaveText("0 pieces selected");
+  await expect(page.getByRole("button",{name:"Change original purchase"})).toContainText(plan.invoice);
+  await expect(page.locator(".purchase-return-composer")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.getByRole("button",{name:"+ Add",exact:true})).toHaveCount(0);
+  await page.screenshot({ path: out + "/return-empty-restored-390.png" });
+  await addItems.click();
   const unselectedCards=page.locator('.purchase-return-source').filter({has:page.getByRole('button',{name:'+ Add',exact:true})});
   await expect(unselectedCards).toHaveCount(2);
   writeFileSync(out + "/unselected-return-geometry.json", JSON.stringify(await unselectedCards.evaluateAll(elements => elements.map(element => ({ text: element.textContent, height: element.getBoundingClientRect().height, width: element.getBoundingClientRect().width, font: getComputedStyle(element).font, html: element.innerHTML }))), null, 2));
-  await page.screenshot({ path: out + "/return-empty-restored-390.png" });
   assert.ok((await unselectedCards.evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height))).every(height=>Math.abs(height-62)<=1),'Unselected return cards keep the source62px density and full44px Add target');
   await page
     .getByRole("button", { name: "+ Add", exact: true })
@@ -595,28 +603,63 @@ let browser;
   assert.equal(returnCalls, 0);
   await page.screenshot({ path: out + "/return-invalid-390.png" });
   await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toContainText('cannot exceed');
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText('Check return quantity');
+  await expect(page.locator('.purchase-return-review-total')).toContainText('99 pieces selected');
+  await expect(page.getByRole("button", {name:"Cancel", exact:true})).toBeEnabled();
   assert.ok((await page.locator('.purchase-return-workspace > .tf-primary-action-bar small').boundingBox()).y < 844, 'Invalid quantity guidance remains in the visible bottom action area');
   await page
     .getByLabel("Return Cotton kurta Navy M", { exact: true })
     .fill("2");
+  // A valid saved selection becomes unavailable between visits.
+  await expect(page.getByRole("button", {name:"Review return",exact:true})).toBeEnabled();
+  const priorEligible = plan.items[0].quantity;
+  plan.items[0].quantity = 1;
+  try {
+    await page.reload();
+    await expect(page.locator(".purchase-return-content [role=alert]")).toHaveText("One selected piece is no longer available. Update the selection.");
+    await expect(page.getByRole("button", {name:"Review return",exact:true})).toBeDisabled();
+    await expect(page.locator(".purchase-return-review-total")).toContainText("₹1,050");
+    await page.screenshot({path:out+"/return-one-unavailable-390.png"});
+    assert.equal(returnCalls,0);
+  } finally {
+    plan.items[0].quantity = priorEligible;
+  }
+  const firstItem = plan.items.shift();
+  try {
+    await page.reload();
+    await expect(page.locator(".purchase-return-content").getByRole("alert")).toContainText("Selected goods are no longer available");
+    await expect(page.getByRole("button", {name:"Review return",exact:true})).toBeDisabled();
+    await page.screenshot({path:out+"/return-stale-selection-390.png"});
+    await page.getByRole("button", {name:"Remove unavailable selection",exact:true}).click();
+    await expect(page.getByRole("button", {name:"Remove unavailable selection",exact:true})).toHaveCount(0);
+    assert.equal(returnCalls,0);
+  } finally {
+    plan.items.unshift(firstItem);
+  }
+  await page.reload();
+  await addItems.click();
+  await page.getByRole("button", {name:"+ Add",exact:true}).first().click();
+  await page.getByLabel("Return Cotton kurta Navy M", {exact:true}).fill("2");
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
+  await page.locator(".purchase-return-quantity-editor").getByRole("button",{name:"Done",exact:true}).click();
   await page.screenshot({path:out+'/return-one-item-390.png'});
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`2 pcs selected · source ${plan.invoice}`);
+  await expect(selectedTotal).toHaveText("2 pieces selected₹1,050");
+  await addItems.click();
   await page.getByRole('button',{name:'+ Add',exact:true}).click();
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
+  await page.locator(".purchase-return-quantity-editor").getByRole("button",{name:"Done",exact:true}).click();
   await page.screenshot({path:out+'/return-multiple-items-source-390.png'});
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`3 pcs · 2 items · original ${plan.invoice}`);
-  await page.locator('.purchase-receipt-card').filter({hasText:'Kids shirt'}).getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(selectedTotal).toContainText("3 pieces selected");
+  await expect(page.locator(".purchase-return-selected")).toHaveCount(2);
+  await page.getByRole('article',{name:'Kids shirt',exact:true}).getByRole('button',{name:'Remove',exact:true}).click();
   await page.getByRole("button", { name: "+ Add note", exact: true }).click();
   const returnNote = page.getByRole("dialog", { name: "Item note", exact: true });
   await returnNote.getByLabel("Return item note", { exact: true }).fill("Check stitching before display");
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
   await page.screenshot({ path: out + "/return-item-note-390.png" });
-  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-size','13px');
-  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-weight','500');
-  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('font-size','11px');
-  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('color','rgb(104, 95, 109)');
+  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-size','14px');
+  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-weight','400');
+  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('min-height','44px');
+  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('background-color','rgb(226, 231, 239)');
   await returnNote.getByRole("button", { name: "Save note", exact: true }).click();
   await page.getByRole("button", { name: "Edit note", exact: true }).click();
   await expect(returnNote.getByLabel("Return item note", { exact: true })).toHaveValue("Check stitching before display");
@@ -627,10 +670,13 @@ let browser;
   await returnNote.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.locator(".purchase-return-content").evaluate(element => { element.scrollTop = 0; });
   await page.screenshot({ path: out + "/return-one-item-saved-note-390.png" });
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`2 pcs selected · source ${plan.invoice}`);
+  await expect(selectedTotal).toHaveText("2 pieces selected₹1,050");
+  await addItems.click();
   await page.getByRole("button", { name: "+ Add", exact: true }).click();
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`3 pcs · 2 items · original ${plan.invoice}`);
+  await expect(selectedTotal).toContainText("3 pieces selected");
+  await expect(page.locator(".purchase-return-selected")).toHaveCount(2);
+  await page.getByRole("button",{name:"Edit Cotton kurta return quantity",exact:true}).click();
   await page.getByRole("button", { name: "Add location", exact: true }).first().click();
   await page
     .getByLabel("Cotton kurta return allocation 1", { exact: true })
@@ -646,11 +692,12 @@ let browser;
     .getByRole("button", { name: "Review return", exact: true })
     .click();
   await page
-    .getByRole("heading", { name: "Confirm return?", exact: true })
+    .getByRole("heading", { name: "Review return", exact: true })
     .waitFor();
+  await expect(page.locator(".purchase-return-review-total")).toContainText("3 pieces");
   await page.screenshot({ path: out + "/return-review-390.png" });
   await page
-    .getByRole("button", { name: "Confirm return · 3 pcs", exact: true })
+    .getByRole("button", { name: "Confirm return", exact: true })
     .click();
   await expect(
     page.locator('.purchase-return-workspace [role="alert"]'),
@@ -664,14 +711,33 @@ let browser;
   );
   await page.reload();
   await page
-    .getByRole("heading", { name: "Confirm return?", exact: true })
+    .getByRole("heading", { name: "Review return", exact: true })
     .waitFor();
   await page
     .getByRole("button", { name: "Check / retry saved return", exact: true })
     .click();
-  await page
-    .getByRole("heading", { name: "Purchase return recorded", exact: true })
-    .waitFor();
+  const generated = page.getByRole("dialog",{name:"Return document"});
+  await expect(generated.locator("canvas")).toBeVisible({timeout:60000});
+  await page.screenshot({path:out+"/return-document-three.png"});
+  const previewUrl=await generated.getByRole("link",{name:"Open original PDF"}).getAttribute("href");
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,"share",{configurable:true,value:async ({files})=>{
+      window.returnHandoff=await Promise.all(files.map(async file=>({name:file.name,bytes:[...new Uint8Array(await file.arrayBuffer())]})));
+    }});
+  });
+  await generated.getByRole("button",{name:"Share return",exact:true}).click();
+  const sharePreview=generated.getByRole("dialog",{name:"Share return",exact:true});
+  await expect(sharePreview.getByRole("link")).toHaveAttribute("href",previewUrl);
+  await expect.poll(()=>page.evaluate(()=>window.returnHandoff?.length)).toBe(1);
+  const identical=await page.evaluate(async url=>{
+    const actual=new Uint8Array(await (await fetch(url)).arrayBuffer()), sent=window.returnHandoff[0].bytes;
+    return actual.length===sent.length && actual.every((value,index)=>value===sent[index]);
+  },previewUrl);
+  assert(identical,"Native share handoff must receive the exact previewed PDF bytes");
+  await sharePreview.screenshot({path:out+"/return-share-document-sheet.png"});
+  await sharePreview.getByRole("button",{name:"Back to return",exact:true}).click();
+  await generated.getByRole("button",{name:"Done",exact:true}).click();
   assert.equal(returnCalls, 2);
   await page.screenshot({ path: out + "/return-recorded-390.png" });
   await page
@@ -708,7 +774,7 @@ let browser;
     page
       .getByRole("dialog", { name: "Share return", exact: true })
       .getByRole("button", { name: "Share selected files", exact: true }),
-  ).toBeEnabled();
+  ).toBeEnabled({ timeout: 45000 });
   await page.screenshot({ path: out + "/share-return-390.png" });
   await page
     .getByRole("dialog", { name: "Share return", exact: true })
@@ -731,7 +797,7 @@ let browser;
     .click();
   await page.screenshot({ path: out + "/correction-review-390.png" });
   await page
-    .getByRole("button", { name: "Confirm amount correction", exact: true })
+    .getByRole("button", { name: "Confirm correction", exact: true })
     .click();
   await expect(
     page.locator('.purchase-return-workspace [role="alert"]'),
@@ -750,7 +816,7 @@ let browser;
   await page.screenshot({ path: out + "/correction-recorded-390.png" });
   await page.getByRole("button", { name: "Share adjustment", exact: true }).click();
   const adjustmentShare = page.getByRole("dialog", { name: "Share adjustment", exact: true });
-  await expect(adjustmentShare.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
+  await expect(adjustmentShare.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled({timeout:45000});
   await page.screenshot({ path: out + "/share-adjustment-390.png" });
   await adjustmentShare.getByRole("button", { name: "Back", exact: true }).click();
   // History includes only events on this correction's source Purchase.
@@ -763,7 +829,8 @@ let browser;
     ] } });
   });
   await page.getByRole("button", { name: "History & linked records Open", exact: true }).click();
-  const correctionHistory = page.getByRole("dialog", { name: "Purchase history", exact: true });
+  const correctionHistory = page.getByRole("dialog", { name: "Purchase record", exact: true });
+  await correctionHistory.getByText("Earlier activity & account details", {exact:true}).click();
   await expect(correctionHistory.getByRole("link")).toHaveCount(4);
   await expect(correctionHistory.locator(".purchase-history-summary")).toContainText("Purchase recorded");
   await expect(correctionHistory.locator(".purchase-history-summary")).toContainText(document.h.bill_no);
@@ -771,7 +838,7 @@ let browser;
   await expect(correctionHistory.getByRole("link", { name: /Supplier ·/ })).toHaveAttribute("href", `/more/parties/${supplier}`);
   await expect(correctionHistory.getByRole("link", { name: /Amount correction/ })).toHaveAttribute("href", `/purchase/purchase-returns?purchase=${correctionPurchase}&mode=correction&event=${correctionIntent.id}`);
   await page.screenshot({ path: out + "/purchase-linked-history-390.png" });
-  await correctionHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
+  await correctionHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Done", exact: true }).click();
   for (const width of [320, 360, 390, 430, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(150);
@@ -825,6 +892,9 @@ let browser;
     .getByRole("dialog", { name: "Supplier", exact: true })
     .getByRole("button", { name: /Example Textiles/ })
     .click();
+  const selectedSupplier = page.getByRole("dialog", { name: "Supplier", exact: true });
+  await expect(selectedSupplier.getByRole("button", { name: /Example Textiles/ })).toHaveAttribute("aria-pressed", "true");
+  await selectedSupplier.getByRole("button", { name: "Use selected supplier", exact: true }).click();
   await expect(page.getByRole("button", { name: "Choose supplier", exact: true })).toContainText(plan.supplier);
   await page.screenshot({ path: out + "/manual-supplier-selected-390.png" });
   await page
@@ -835,7 +905,7 @@ let browser;
     .waitFor();
   await page.screenshot({ path: out + "/saved-item-picker-empty-390.png" });
   await page
-    .getByRole("button", { name: "+ Add new item", exact: true })
+    .getByRole("button", { name: "Create new item", exact: true })
     .click();
   await expect(page.getByLabel("Supplier article *", { exact: true })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Add item to purchase", exact: true })).toBeDisabled();
@@ -1109,38 +1179,38 @@ let browser;
   }
   await openDraftReceiving();
   await expect(page.locator(".purchase-receiving-count")).toHaveText("2 items · 20 pcs invoiced");
-  await expect(page.locator(".purchase-receipt-top small").first()).toHaveText("Navy · M 8 · L 4");
-  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 received");
+  await expect(page.locator(".purchase-invoiced-variants").first()).toHaveText("Invoiced sizes · Navy · M 8 · L 4");
+  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 of 20 pcs received");
   await page.screenshot({ path: out + "/received-full-390.png" });
   await page.getByLabel("Received Cotton kurta", { exact: true }).fill("8");
   await expect(page.getByLabel("Cotton kurta Navy M quantity at location 1", { exact: true })).toHaveValue("8");
   await expect(page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true })).toHaveValue("4");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.locator(".purchase-receiving-content [role=alert]")).toContainText("must equal received quantity");
   await page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true }).fill("0");
   await expect(page.locator(".purchase-receiving-summary")).toHaveText("16 received · 4 pending");
-  await expect(page.locator(".purchase-receipt-top small").first()).toHaveText("Navy · M 8 · L 4");
+  await expect(page.locator(".purchase-invoiced-variants").first()).toHaveText("Invoiced sizes · Navy · M 8 · L 4");
   await page.screenshot({ path: out + "/received-partial-explicit-390.png" });
   await page.getByRole("button", { name: "Done allocating Cotton kurta at location 1", exact: true }).click();
   await page.screenshot({ path: out + "/node-2387-4286-390.png" });
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Received items", exact: true })).toHaveCount(0);
   const multiLocationKey = await openDraftReceiving();
   await page.getByRole("button", { name: "Add location", exact: true }).first().click();
   await expect(page.getByLabel("Cotton kurta location 2", { exact: true })).toHaveValue("");
   await page.getByLabel("Cotton kurta location 2", { exact: true }).selectOption(showroom);
   await page.getByLabel("Cotton kurta Navy M quantity at location 2", { exact: true }).fill("5");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.locator(".purchase-receiving-content [role=alert]")).toContainText("must equal received quantity");
   await page.getByLabel("Cotton kurta Navy M quantity at location 1", { exact: true }).fill("3");
   await expect(page.getByRole("button", { name: "Edit Cotton kurta variant allocations at location 1", exact: true })).toHaveText("7");
   await expect(page.getByRole("button", { name: "Edit Cotton kurta variant allocations at location 2", exact: true })).toHaveText("5");
-  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 received");
+  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 of 20 pcs received");
   await page.screenshot({ path: out + "/received-extra-location-explicit-390.png" });
   await page.getByRole("button", { name: "Done allocating Cotton kurta at location 1", exact: true }).click();
   await page.getByRole("button", { name: "Done allocating Cotton kurta at location 2", exact: true }).click();
   await page.screenshot({ path: out + "/node-2387-4295-390.png" });
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Received items", exact: true })).toHaveCount(0);
   await expect.poll(() => page.evaluate(({ key, location }) => JSON.parse(JSON.parse(localStorage.getItem(key)).doc.lines[0].receiptPartitions).find(row => row.location === location && row.size === "M")?.quantity, { key: multiLocationKey, location: showroom })).toBe(5);
   const allocatedLine = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).doc.lines[0], multiLocationKey);
@@ -1234,6 +1304,29 @@ let browser;
   await page.screenshot({
     path: out + "/same-record-received-complete-390.png",
   });
+  // Permission denial has its own recovery choices before any page is saved.
+  const deniedCameraDraft = randomUUID();
+  await page.addInitScript((draft) => {
+    if (new URL(location.href).searchParams.get("draft") !== draft) return;
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: async () => {
+        window.cameraDenials = (window.cameraDenials || 0) + 1;
+        throw new DOMException("Camera permission denied", "NotAllowedError");
+      },
+    });
+  }, deniedCameraDraft);
+  await page.goto(base + "/purchase/purchase-entry?source=photo&draft=" + deniedCameraDraft);
+  await expect(page.getByRole("heading", { name: "Camera unavailable" })).toBeVisible();
+  const denials = await page.evaluate(() => window.cameraDenials);
+  await page.getByRole("button", { name: "Try camera again" }).click();
+  await expect.poll(() => page.evaluate(() => window.cameraDenials)).toBeGreaterThan(denials);
+  await page.getByRole("button", { name: "Upload invoice", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Choose invoice file" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Camera unavailable" })).toBeVisible();
+  await page.screenshot({ path: out + "/camera-permission-denied-390.png" });
+  await page.getByRole("button", { name: "Enter manually", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Purchase details", exact: true })).toBeVisible();
   // Camera capture is retained locally first. The reserve failure is fictional.
   const cameraId = randomUUID();
   await page.goto(
@@ -1360,7 +1453,7 @@ let browser;
   await page.getByRole("dialog", { name: "Saved invoice pages", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Enter manually", exact: true }).click();
   await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
-  await expect(page.getByText("Saved supplier invoice retained with this draft.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "View saved supplier invoice", exact: true })).toBeVisible();
   await page.screenshot({ path: out + "/manual-retained-invoice-390.png" });
   const retainedOriginals = await page.evaluate(async target => {
     const db = await new Promise((resolve, reject) => { const request = indexedDB.open("threadflo-purchase-photos-v1", 1); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
@@ -1433,14 +1526,19 @@ let browser;
   await expect(partialPreviewReceiving.getByLabel("Cotton kurta allocation 1", { exact: true })).toHaveValue("8");
   await expect(partialPreviewReceiving.getByLabel("Received Kids shirt", { exact: true })).toHaveValue("8");
   await expect(partialPreviewReceiving.locator(".purchase-receiving-summary")).toHaveText("16 received · 4 pending");
-  await partialPreviewReceiving.getByRole("button", { name: "Continue", exact: true }).click();
+  await partialPreviewReceiving.getByRole("button", { name: "Done", exact: true }).click();
   await expect(partialPreviewReceiving).toHaveCount(0);
   await expect(page.locator(".purchase-receiving-action")).toContainText("16 of 20 pcs received");
+  await page.locator(".purchase-review-content").evaluate(element=>{element.scrollTop=0;});
+  await page.screenshot({path:out+"/review-partial-receipt-390.png"});
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
   const partialPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
-  await expect(partialPreview.locator(".purchase-preview-receiving-summary")).toHaveText("16 received · 4 pending · invoice unchanged");
   await expect(partialPreview.getByRole("button", { name: "Confirm purchase", exact: true })).toBeEnabled();
+  await expect(partialPreview.locator(".purchase-entry-summary")).toContainText("16 of 20 pieces");
+  await partialPreview.getByRole("button", { name: "View purchase document", exact: true }).click();
+  await expect(partialPreview.locator(".purchase-preview-receiving-summary")).toHaveText("16 received · 4 pending · invoice unchanged");
+
   await expect(partialPreview).toContainText("₹9,240.00");
   await expect(partialPreview.getByRole("button", { name: "Full document · open to read all details", exact: true })).toBeVisible();
   await partialPreview.locator(".wf-document-preview").evaluate(element => { element.scrollTop = 0; });
@@ -1454,7 +1552,8 @@ let browser;
   assert.ok(Math.abs(partialPreviewGeometry.height - (350 * 842 / 595)) <= 2, "The complete two-item fit preview preserves the source A4 aspect ratio");
   assert.ok(Math.abs(partialPreviewGeometry.summaryGap - 12) <= 1, "Source partial receipt summary has12px separation before the fit document");
   await page.screenshot({ path: out + "/purchase-preview-partial-source-390.png" });
-  await partialPreview.getByRole("button", { name: "Back to edit", exact: true }).click();
+  await partialPreview.getByRole("button", { name: "Back to summary", exact: true }).click();
+  await partialPreview.getByRole("button", { name: "Back to items", exact: true }).click();
   const partialPreviewSaved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).doc, reviewedPhotoKey);
   assert.equal(partialPreviewSaved.id, reviewedPhoto.id, "Partial receiving keeps the same source Purchase draft identity");
   assert.equal(partialPreviewSaved.sourceUrl, reviewedPhoto.sourceUrl, "Partial preview preserves the actual retained source identity");
@@ -1463,6 +1562,42 @@ let browser;
   assert.deepEqual(partialPreviewSaved.lines.map(line => Number(line.receivedQty)), [8, 8]);
   assert.equal(partialPreviewSaved.confirmed, false, "Preview before confirmation does not record the Purchase");
   assert.equal(partialPreviewSaved.recordId, undefined, "Preview does not manufacture a recorded Purchase ID");
+  const articleDraft = structuredClone(reviewedPhoto);
+  articleDraft.id = randomUUID();
+  articleDraft.sourceTotal = 14280;
+  articleDraft.lines = [["CK-18",12,500],["SG-25",10,480],["KS-07",8,350]].map(([code,qty,rate],index) => {
+    const row = {...reviewedPhoto.lines[index === 2 ? 1 : 0], id:randomUUID(), name:"Article "+code, supplierCode:code, qty, receivedQty:qty, rate};
+    delete row.receiptPartitions;
+    if (!index) row.photo="/visual-decomposition/kurta_front.png";
+    if (index === 1) { row.pid = randomUUID(); delete row.photo; delete row.photoUploadId; }
+    return row;
+  });
+  const articleKey = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${articleDraft.id}`;
+  retainedDrafts.set(articleKey, {savedAt:Date.now(),doc:articleDraft});
+  await page.evaluate(({key,doc})=>localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),doc})),{key:articleKey,doc:articleDraft});
+  await page.goto(base+"/purchase/purchase-entry?draft="+articleDraft.id);
+  const inline = page.getByRole("region",{name:"Article CK-18 sizes"});
+  await expect(inline.getByLabel("Article CK-18 size quantity 1",{exact:true})).toHaveValue("12");
+  await expect(page.locator(".purchase-review-total")).toContainText("₹14,280");
+  await page.screenshot({path:out+"/article-invoice-photo-390.png"});
+  await inline.getByLabel("Article CK-18 size 1",{exact:true}).fill("M");
+  await inline.getByLabel("Article CK-18 size quantity 1",{exact:true}).fill("8");
+  await inline.getByRole("button",{name:"Add size",exact:true}).click();
+  await page.screenshot({path:out+"/article-size-split-390.png"});
+  await inline.getByLabel("Article CK-18 size 2",{exact:true}).fill("L");
+  await expect(inline.getByLabel("Article CK-18 size quantity 2",{exact:true})).toHaveValue("4");
+  await inline.getByRole("button",{name:"Done",exact:true}).click();
+  await expect(page.locator(".purchase-product-card").first().getByRole("button", {name: "M · 8 L · 4 Edit", exact: true})).toBeEnabled();
+  await page.screenshot({path:out+"/article-sizes-saved-390.png"});
+  await page.locator(".purchase-receiving-action").click();
+  const receiveArticles = page.getByRole("dialog",{name:"Received items",exact:true});
+  await receiveArticles.getByLabel("Received Article KS-07",{exact:true}).fill("6");
+  await expect(receiveArticles.locator(".purchase-receiving-summary")).toHaveText("28 received · 2 pending");
+  await receiveArticles.getByRole("button",{name:"Done",exact:true}).click();
+  await expect(page.locator(".purchase-receiving-action")).toContainText("28 of 30 pcs received");
+  await expect(page.locator(".purchase-review-total")).toContainText("₹14,280");
+  await page.locator(".purchase-review-content").evaluate(el=>{el.scrollTop=0;});
+  await page.screenshot({path:out+"/article-receipt-28-390.png"});
   if (process.env.PURCHASE_FINAL_STATES === "1") {
     await require("./purchase-final-state-scenarios.cjs").entryAndReceivingStates({
       page, out, base, document, manual, entity, supplier, main, showroom, retainedDrafts,

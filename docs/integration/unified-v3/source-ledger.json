@@ -1,0 +1,3445 @@
+{
+  "main": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+  "v3": "fac462aa10ae216d56b570ec9a7b2826efad964d",
+  "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3",
+  "v3MergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+  "v3IsAncestor": true,
+  "pullRequests": [
+    {
+      "pr": 43,
+      "url": "https://github.com/Mady356/threadflo/pull/43",
+      "title": "Fix deferred-refund export dependency and native restart recovery (Bridge 0.5.1)",
+      "state": "OPEN",
+      "headRef": "fix/deferred-refund-and-restart-recovery",
+      "head": "1ab95e8d367c8f14fcd5e2ac70925d9c451055b7",
+      "baseRef": "main",
+      "baseAtInventory": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "mergeBaseWithBase": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "disposition": "Merged after the approved V3 baseline. Durable replace-before-ack recovery and scoped original-return/credit-note dependencies retained.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-26T16:58:44Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/45863615454/job/140060704702",
+          "name": "changes",
+          "startedAt": "2026-11-26T16:58:30Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-26T17:01:55Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/45863615417/job/140060704489",
+          "name": "isolated-acceptance",
+          "startedAt": "2026-11-26T16:58:30Z",
+          "status": "COMPLETED",
+          "workflowName": "Zoho Books integration"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-26T16:58:44Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/45863615454/job/140060840820",
+          "name": "application-types",
+          "startedAt": "2026-11-26T16:58:45Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-26T17:13:32Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/45863615454/job/140060838359",
+          "name": "build-installer",
+          "startedAt": "2026-11-26T16:58:47Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-26T17:13:39Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/45863615454/job/140068464557",
+          "name": "installer",
+          "startedAt": "2026-11-26T17:13:35Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        },
+        {
+          "__typename": "StatusContext",
+          "context": "Vercel",
+          "startedAt": "2026-11-26T17:02:47Z",
+          "state": "SUCCESS",
+          "targetUrl": "https://vercel.com/satvaseekr/satvaseekr-os/7CisW7Su2j1rpMmCTrai4LNGiHRT"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-26T17:02:48Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://vercel.com/github",
+          "name": "Vercel Preview Comments",
+          "startedAt": "2026-11-26T17:02:48Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "pr": 44,
+      "url": "https://github.com/Mady356/threadflo/pull/44",
+      "title": "Redesign Bridge desktop and add scoped print review",
+      "state": "OPEN",
+      "headRef": "feature/bridge-approved-desktop-redesign",
+      "head": "c2819d3dfcef9670a4676ee1d6acee7b72b5d0a4",
+      "baseRef": "fix/deferred-refund-and-restart-recovery",
+      "baseAtInventory": "1ab95e8d367c8f14fcd5e2ac70925d9c451055b7",
+      "mergeBaseWithBase": "1ab95e8d367c8f14fcd5e2ac70925d9c451055b7",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "disposition": "Both stacked redesign patches match existing V3 commits per changed file. Recorded ancestry and retained later V3 exact-label work and #43 version alignment.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "StatusContext",
+          "context": "Vercel",
+          "startedAt": "2026-11-27T08:29:20Z",
+          "state": "SUCCESS",
+          "targetUrl": "https://vercel.com/satvaseekr/satvaseekr-os/4ohEFsn2uCjU8y4Lwyh3R4aomgnZ"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-27T08:29:20Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://vercel.com/github",
+          "name": "Vercel Preview Comments",
+          "startedAt": "2026-11-27T08:29:20Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "pr": 45,
+      "url": "https://github.com/Mady356/threadflo/pull/45",
+      "title": "Harden the research foundation: OAuth account scoping, durable retries, observation provenance and CI",
+      "state": "OPEN",
+      "headRef": "codex/integration-research-foundation",
+      "head": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "baseRef": "main",
+      "baseAtInventory": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "mergeBaseWithBase": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "disposition": "Merged foundation and separate research roles/credentials/worker. PostgreSQL client is a runtime dependency.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T04:01:37Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46105587517/job/140857478976",
+          "name": "changes",
+          "startedAt": "2026-11-28T04:01:35Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T04:01:37Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46105587384/job/140857478966",
+          "name": "research-acceptance",
+          "startedAt": "2026-11-28T04:01:35Z",
+          "status": "COMPLETED",
+          "workflowName": "Research integration acceptance"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T04:01:37Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46105587392/job/140857478495",
+          "name": "isolated-acceptance",
+          "startedAt": "2026-11-28T04:01:34Z",
+          "status": "COMPLETED",
+          "workflowName": "Zoho Books integration"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T04:01:37Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46105587517/job/140857490771",
+          "name": "application-types",
+          "startedAt": "2026-11-28T04:01:37Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T04:01:37Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46105587517/job/140857490850",
+          "name": "build-installer",
+          "startedAt": "2026-11-28T04:01:37Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T04:01:40Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46105587517/job/140857489498",
+          "name": "installer",
+          "startedAt": "2026-11-28T04:01:37Z",
+          "status": "COMPLETED",
+          "workflowName": "Bridge Windows installer"
+        }
+      ]
+    },
+    {
+      "pr": 46,
+      "url": "https://github.com/Mady356/threadflo/pull/46",
+      "title": "Complete provider-compatible logistics adapters and report research",
+      "state": "OPEN",
+      "headRef": "codex/research-shiprocket-delhivery",
+      "head": "c6feff51d24f235c253c23629a4a0967b9606d82",
+      "baseRef": "codex/integration-research-foundation",
+      "baseAtInventory": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "mergeBaseWithBase": "dd2622ab10237f0591039d7d216effeafe3affe5",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "disposition": "Patch-equivalent logistics correction fixtures in #50. Shared adapters include both Shiprocket and Delhivery.",
+      "sourceChecksAtInventory": [],
+      "paths": [
+        {
+          "path": "app/api/internal/research/logistics-reports/route.ts",
+          "sourceBlob": "1aac1c69d9359bb32bb705b9826ee469268e3d3d",
+          "candidateBlob": "1aac1c69d9359bb32bb705b9826ee469268e3d3d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "components/research/LogisticsReports.tsx",
+          "sourceBlob": "effa9096615614673b845bb5e672b815962c360b",
+          "candidateBlob": "effa9096615614673b845bb5e672b815962c360b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "components/research/ResearchExplorer.tsx",
+          "sourceBlob": "51c1c61ca440f863d04a941eaa305f3d2a1ae87e",
+          "candidateBlob": "c6dc221aaa3e776eb1ed3fd08aee77c9341c6951",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/README.md",
+          "sourceBlob": "5a0e2d56f76c32adc9777a6675deed5bf4ff1085",
+          "candidateBlob": "5a0e2d56f76c32adc9777a6675deed5bf4ff1085",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/authorization-and-handoff.md",
+          "sourceBlob": "5928ad4c4494e4322b1d14b01a1745863415f262",
+          "candidateBlob": "5928ad4c4494e4322b1d14b01a1745863415f262",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/brain-update.md",
+          "sourceBlob": "13eabe0f05525a74b1d47c83bc283acdd79c0cb0",
+          "candidateBlob": "13eabe0f05525a74b1d47c83bc283acdd79c0cb0",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/delhivery-api.md",
+          "sourceBlob": "89cc18d7e4e19ac4e2188d7a16e86f4f27da587a",
+          "candidateBlob": "89cc18d7e4e19ac4e2188d7a16e86f4f27da587a",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/browser-results.json",
+          "sourceBlob": "74f9fa3a75f21dde91ffaca479f386c204e15348",
+          "candidateBlob": "74f9fa3a75f21dde91ffaca479f386c204e15348",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/cohort-results.json",
+          "sourceBlob": "cd64345e680421e0b933764fed1c89903c636b9b",
+          "candidateBlob": "cd64345e680421e0b933764fed1c89903c636b9b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-comparison.png",
+          "sourceBlob": "7b3f88974e5d06f9b96a503e38366b1601129d9e",
+          "candidateBlob": "7b3f88974e5d06f9b96a503e38366b1601129d9e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-connections.png",
+          "sourceBlob": "6377b0cb80be20fb96cae95960a69bd353bad85f",
+          "candidateBlob": "6377b0cb80be20fb96cae95960a69bd353bad85f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-datasets.png",
+          "sourceBlob": "01567b949bf4adf887da2ec25f75dfda738950a6",
+          "candidateBlob": "01567b949bf4adf887da2ec25f75dfda738950a6",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-documents.png",
+          "sourceBlob": "e4fc7538a229ebf7fc15b9ba6e9a4e791d8e4229",
+          "candidateBlob": "e4fc7538a229ebf7fc15b9ba6e9a4e791d8e4229",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-mobile.png",
+          "sourceBlob": "5b49f72a5fa3303532614fdc1f038063693ab4aa",
+          "candidateBlob": "5b49f72a5fa3303532614fdc1f038063693ab4aa",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-profile.png",
+          "sourceBlob": "a498912b651d0cf68b9009737ceeffee216ddb45",
+          "candidateBlob": "a498912b651d0cf68b9009737ceeffee216ddb45",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-record-masked.png",
+          "sourceBlob": "d2c7dcca7076479a740fa518af0b0e3ea5423a04",
+          "candidateBlob": "d2c7dcca7076479a740fa518af0b0e3ea5423a04",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-recovery.png",
+          "sourceBlob": "8d675543dd6ed331bc305dd6c3e89723da883813",
+          "candidateBlob": "8d675543dd6ed331bc305dd6c3e89723da883813",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-report-cod.png",
+          "sourceBlob": "f337346f0c9046f629557680717cb3bc80711e34",
+          "candidateBlob": "f337346f0c9046f629557680717cb3bc80711e34",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/explorer-report-shipment.png",
+          "sourceBlob": "f29dcf16845738bbf6777e75b5ea5d1e8e4bb531",
+          "candidateBlob": "f29dcf16845738bbf6777e75b5ea5d1e8e4bb531",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/fixture-fault-results.json",
+          "sourceBlob": "c504512c7295687d858a5344778839f50f0f1337",
+          "candidateBlob": "c504512c7295687d858a5344778839f50f0f1337",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/foundation-results.json",
+          "sourceBlob": "590e9b346dd1ab0b7052a074d60b0442ace97028",
+          "candidateBlob": "590e9b346dd1ab0b7052a074d60b0442ace97028",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/integration-results.json",
+          "sourceBlob": "94404e7d48fcfd5d7692e13a2e64972cd4075502",
+          "candidateBlob": "a9f094415c5cc962f099f5523ca4790b6b4c71d2",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/provider-results.json",
+          "sourceBlob": "bd50d62c020d1668283095141720f2488d0ea648",
+          "candidateBlob": "bd50d62c020d1668283095141720f2488d0ea648",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/evidence/report-results.json",
+          "sourceBlob": "7f63544b2ec6f938b38cb4b878e9248b2d74d326",
+          "candidateBlob": "7f63544b2ec6f938b38cb4b878e9248b2d74d326",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/experiment-results.json",
+          "sourceBlob": "0e9eca45e166f0d08f6984091eef129ea09dd3ae",
+          "candidateBlob": "0e9eca45e166f0d08f6984091eef129ea09dd3ae",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/experiments.md",
+          "sourceBlob": "75f60114f52deb1718ac8b543683b3a21119207d",
+          "candidateBlob": "75f60114f52deb1718ac8b543683b3a21119207d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/reports.md",
+          "sourceBlob": "f105a5f3349a221921021d376cf2be3ddbbd06be",
+          "candidateBlob": "f105a5f3349a221921021d376cf2be3ddbbd06be",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/shiprocket-api.md",
+          "sourceBlob": "5254eb33d78c8c96532e8e69d2856812c1d8995b",
+          "candidateBlob": "5254eb33d78c8c96532e8e69d2856812c1d8995b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shiprocket-delhivery/verification.md",
+          "sourceBlob": "60a5a3627a813508a5228ca1d221a4f27e99ba00",
+          "candidateBlob": "60a5a3627a813508a5228ca1d221a4f27e99ba00",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/delhivery.ts",
+          "sourceBlob": "db1b95fc9976127c8ad67bf2dd63d32eba11095f",
+          "candidateBlob": "4d61b1b9e8f766144acab07ae47be962d4f36998",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/index.ts",
+          "sourceBlob": "cca0d5537fa915ee11d46518d645afeeeb8f6c8c",
+          "candidateBlob": "7db26562f5b386d1bf721271fea1d33b92fbfc31",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/logistics-report-fields.ts",
+          "sourceBlob": "99acedd355333e54b8785a67a7c5edebd01176c5",
+          "candidateBlob": "99acedd355333e54b8785a67a7c5edebd01176c5",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/logistics-reports.ts",
+          "sourceBlob": "91348b3fbff2964c0293fb4b651876dab530866a",
+          "candidateBlob": "91348b3fbff2964c0293fb4b651876dab530866a",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/shiprocket.ts",
+          "sourceBlob": "dc2fbbe55082f0fd2c1a1ab6f1acda4008d2c434",
+          "candidateBlob": "dc2fbbe55082f0fd2c1a1ab6f1acda4008d2c434",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/connections.ts",
+          "sourceBlob": "61a90516250cdf6f198aa6246ef21d8ffe412af5",
+          "candidateBlob": "5b0498724861fa3cdae90069ffa8d4f087f0a059",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/engine.ts",
+          "sourceBlob": "a690b31aae1240e2a559fa830dbea41d430a73c6",
+          "candidateBlob": "3738cdc1509ad4637d7f50772055593dc5035641",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/files/ingest.ts",
+          "sourceBlob": "62c15d3ecf03e69345545260dfd250e4cf168d90",
+          "candidateBlob": "62c15d3ecf03e69345545260dfd250e4cf168d90",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/logistics-report-attestation.ts",
+          "sourceBlob": "ed5c7f8e2cd3443d09a8e9d3eea6f36c8c5a0594",
+          "candidateBlob": "13f248fad5d5688bcf27ff94555db2c5b208f87f",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/logistics-report-ingestion.ts",
+          "sourceBlob": "8f916956a0333e9523fc896ea90aaaea80f97d85",
+          "candidateBlob": "b903f68a0fff73d00a09b51bcedf130051621b5e",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/operations.ts",
+          "sourceBlob": "c081c9925ab08bd6a18bfd56e903ea082a367939",
+          "candidateBlob": "28936c0875e548c992baca0848c38738b634d73a",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/shiprocket-enrollment.ts",
+          "sourceBlob": "fd35040c103014ac60dd34f346f1825599872a51",
+          "candidateBlob": "d297c5e5d7e130fa84c83b6d1b8af7ded8ac0b5b",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/simulators/logistics.ts",
+          "sourceBlob": "d214b7b7eb568d5cb257f71c8675f7b11b72ace7",
+          "candidateBlob": "d214b7b7eb568d5cb257f71c8675f7b11b72ace7",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/delhivery-fixtures.ts",
+          "sourceBlob": "b4663d42466b4e39b5f574d2bdbd24290506a241",
+          "candidateBlob": "b4663d42466b4e39b5f574d2bdbd24290506a241",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/delhivery-tests.ts",
+          "sourceBlob": "03de8b2da1bfdbf4e0f4e167c86d7c9e1f8dc0e1",
+          "candidateBlob": "03de8b2da1bfdbf4e0f4e167c86d7c9e1f8dc0e1",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/index.ts",
+          "sourceBlob": "44ba5b8c9eafe70ea037cd14a7b609d64564102d",
+          "candidateBlob": "44ba5b8c9eafe70ea037cd14a7b609d64564102d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/README.md",
+          "sourceBlob": "d50a8b3cebd46e51d1e026e6fa77ac1031a4b435",
+          "candidateBlob": "d50a8b3cebd46e51d1e026e6fa77ac1031a4b435",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/billing-invoice.csv",
+          "sourceBlob": "3b2724012f3bebdb434c8934e7e9de41448520fb",
+          "candidateBlob": "3b2724012f3bebdb434c8934e7e9de41448520fb",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/cod-remittance.csv",
+          "sourceBlob": "a022354a26e7b6da7d3498aa18b641d2083db68b",
+          "candidateBlob": "a022354a26e7b6da7d3498aa18b641d2083db68b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/credit-note.csv",
+          "sourceBlob": "8c40538ae02c19b95e0cec665058a151cc603688",
+          "candidateBlob": "8c40538ae02c19b95e0cec665058a151cc603688",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/freight.csv",
+          "sourceBlob": "3e8e5de7f29d195ab93c35d4bae1fa468041942f",
+          "candidateBlob": "3e8e5de7f29d195ab93c35d4bae1fa468041942f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/shipment-history.csv",
+          "sourceBlob": "de9725ddd2ed284d4f187824f2f9449a921f9d62",
+          "candidateBlob": "de9725ddd2ed284d4f187824f2f9449a921f9d62",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/wallet.csv",
+          "sourceBlob": "118525c961f059f1c69a0801f0b7367c88bac9c9",
+          "candidateBlob": "118525c961f059f1c69a0801f0b7367c88bac9c9",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/fixtures/logistics/reports/weight-discrepancy.csv",
+          "sourceBlob": "f7eab156fcc044de7dd8512ad5bdaf328afe1f96",
+          "candidateBlob": "f7eab156fcc044de7dd8512ad5bdaf328afe1f96",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/logistics-browser.cjs",
+          "sourceBlob": "c3ce2f779ff9dcbe6b46b064655eff78250472b6",
+          "candidateBlob": "c3ce2f779ff9dcbe6b46b064655eff78250472b6",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/logistics-cohort-race-tests.mts",
+          "sourceBlob": "4a89c2a4886c5b5a3a700b1760362d011834e6e1",
+          "candidateBlob": "b314a09972edcc8e581e487fe3c7c9493e781d9a",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/logistics-dev.mts",
+          "sourceBlob": "ad524db083d7a12575abb5337b703371140840cf",
+          "candidateBlob": "990e475472aac589c0314ee59099b115e1083ecd",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/logistics-experiments.ts",
+          "sourceBlob": "3f5cc98e58287f3b499c49580b9cbb40783d5287",
+          "candidateBlob": "3f5cc98e58287f3b499c49580b9cbb40783d5287",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/logistics-fixture-fault-tests.ts",
+          "sourceBlob": "48587a2308af97f9662fd97ad9dfbddf2a8d0679",
+          "candidateBlob": "48587a2308af97f9662fd97ad9dfbddf2a8d0679",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/logistics-integration.mts",
+          "sourceBlob": "6eb107630435d5022c1be9b92adfbbbea8cd2c27",
+          "candidateBlob": "46d14c1ab97ec115ed81feb35f7e1c833fe4b555",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/logistics-report-fixtures.ts",
+          "sourceBlob": "0f0b4bd5248c4c4518a5f441c6f7f03f5375026c",
+          "candidateBlob": "0f0b4bd5248c4c4518a5f441c6f7f03f5375026c",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/logistics-report-tests.ts",
+          "sourceBlob": "98d15fea98c9c36a94b6504dc15ecc902cb792f5",
+          "candidateBlob": "98d15fea98c9c36a94b6504dc15ecc902cb792f5",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/research-tests.mts",
+          "sourceBlob": "bf7608baebb02d24c415e9897debea10c986b699",
+          "candidateBlob": "7c7e88543afa481cd5314c6cc4eaa44d4218acf8",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-worker.mts",
+          "sourceBlob": "ff409cfdf54c2cb385163969c7dde40cd936114a",
+          "candidateBlob": "63f6324a541affe2ac24eac380e6194c8c05fd18",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/shiprocket-enroll.mts",
+          "sourceBlob": "b1570d2c094c288a4f116708044198b89c20384a",
+          "candidateBlob": "b1570d2c094c288a4f116708044198b89c20384a",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/shiprocket-fixtures.ts",
+          "sourceBlob": "5ca087f369d75411f43bf65b5e04c2c87988d03c",
+          "candidateBlob": "5ca087f369d75411f43bf65b5e04c2c87988d03c",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/shiprocket-tests.ts",
+          "sourceBlob": "6837dd750574617a9e5632669b0b1a476f80e104",
+          "candidateBlob": "6837dd750574617a9e5632669b0b1a476f80e104",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "vercel.json",
+          "sourceBlob": "5fa73398710cb13d72ee2bd3b2d34cfb226678b3",
+          "candidateBlob": "c3c15e542d02941dfe2bcf744025cd2b7ffd6dfe",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        }
+      ],
+      "rangeDiffSummary": [
+        "-:  -------- >  1:  1b730042 Add Tally and Zoho Books research adapters (INT-RESEARCH-04, fixture-only)",
+        "-:  -------- >  2:  6eb2794a Correct CI coverage note: Zoho e2e workflow does not run for PRs into the foundation branch",
+        "-:  -------- >  3:  49adb227 Add fixture-only Shopify and Razorpay research adapters",
+        "-:  -------- >  4:  ee508d13 Implement provider-compatible Shopify and Razorpay research flows",
+        "-:  -------- >  5:  e32a72db Persist commerce fixture generations and revocation state",
+        "-:  -------- >  6:  255a44ac Add opt-in cross-provider commerce research fixtures [skip vercel]",
+        "-:  -------- >  7:  a5bc16e0 Scope OAuth grants to authenticated account choices and fence worker operations [skip vercel]",
+        "1:  c6feff51 =  8:  ad0bfd6f Add persistent logistics source correction fixtures [skip vercel]",
+        "-:  -------- >  9:  7984c3dc Harden the isolated research foundation and verify standard worker workflows [skip vercel]",
+        "-:  -------- > 10:  871f6bce Declare optional Meta suite ownership for stacked research verification [skip vercel]",
+        "-:  -------- > 11:  2aa9de2b Verify stacked research PRs without duplicate feature push runs [skip vercel]",
+        "-:  -------- > 12:  fe11fbc1 Keep Explorer responses scoped and write CI reports portably [skip vercel]",
+        "-:  -------- > 13:  73868b79 Keep regional research app secrets isolated and report queued work accurately [skip vercel]",
+        "-:  -------- > 14:  2fef297f Integrate seven research providers with unified worker fixtures and Explorer acceptance [skip vercel]",
+        "-:  -------- > 15:  47fbd18e Mark contradictory same-page observations incomplete [skip vercel]",
+        "-:  -------- > 16:  c6ab7201 Document foundation source-consistency follow-up and hosted verification [skip vercel]",
+        "-:  -------- > 17:  5002ed89 Record final research integration source and acceptance evidence [skip vercel]",
+        "-:  -------- > 18:  47b8edbc Isolate the Tally Bridge research read transport [skip vercel]",
+        "-:  -------- > 19:  c6ed09d3 Type the canonical research request without optional keys [skip vercel]",
+        "-:  -------- > 20:  20c29395 Preserve Tally result bytes and align research reply limits [skip vercel]",
+        "-:  -------- > 21:  c985989b Record Tally Bridge acceptance and isolated provider trial runbooks [skip vercel]",
+        "-:  -------- > 22:  fc1ff401 Verify research identity and fence evidence and credential operations [skip vercel]",
+        "-:  -------- > 23:  e95b5936 Preserve masked comparison evidence without matching hidden values [skip vercel]",
+        "-:  -------- > 24:  0eaeecaa Document the shared research security boundary and rollback [skip vercel]",
+        "-:  -------- > 25:  08b89edb Preserve authorized provider evidence workflows and record sandbox prerequisites [skip vercel]",
+        "-:  -------- > 26:  de68013a Recheck tenant approval on transient Shiprocket login [skip vercel]",
+        "-:  -------- > 27:  411aa00c Exercise tenant approval withdrawal and fence synthetic live access [skip vercel]",
+        "-:  -------- > 28:  692cc4e2 Record exact final research security acceptance and hosted blockers [skip vercel]",
+        "-:  -------- > 29:  83a79286 Record exact first-trial acceptance and operational compatibility [skip vercel]",
+        "-:  -------- > 30:  705e0cc9 Run bounded on-demand research collection sessions [skip vercel]",
+        "-:  -------- > 31:  a2af4ca9 Record local on-demand collector acceptance [skip vercel]"
+      ]
+    },
+    {
+      "pr": 47,
+      "url": "https://github.com/Mady356/threadflo/pull/47",
+      "title": "Complete Tally and Zoho research compatibility and accounting evidence",
+      "state": "OPEN",
+      "headRef": "codex/research-tally-zoho",
+      "head": "2914050f6e2d7cf1c43840991a89281495392e3a",
+      "baseRef": "codex/integration-research-foundation",
+      "baseAtInventory": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "mergeBaseWithBase": "c6ab72017ca026a5cd9974ddf405e6d41a1d96d3",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "disposition": "Reconciled accounting adapters and fixture registration. Preserved historical fixture evidence, all eight regional callback fixtures and the dataset range selector. The reviewed #51 scoped transport and shared seven-provider simulator supersede earlier dedicated transports.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T01:13:31Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46092010647/job/140814841825",
+          "name": "research-acceptance",
+          "startedAt": "2026-11-28T01:13:29Z",
+          "status": "COMPLETED",
+          "workflowName": "Research integration acceptance"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T01:13:32Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46092010687/job/140814842151",
+          "name": "isolated-acceptance",
+          "startedAt": "2026-11-28T01:13:29Z",
+          "status": "COMPLETED",
+          "workflowName": "Zoho Books integration"
+        }
+      ],
+      "paths": [
+        {
+          "path": ".github/workflows/research-integration.yml",
+          "sourceBlob": "ca283f973c691fded348e916ab8c9fbc58511bfa",
+          "candidateBlob": "33615bc7c273e9699aeac93293040832593a90ad",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": ".github/workflows/zoho-books.yml",
+          "sourceBlob": "669b4603c0d082e57a3b1be4cc53342841702a91",
+          "candidateBlob": "c4ec45e4eededc42e4ab7e272465c5efd01937fe",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "app/api/bridge/agent/research-tally/route.ts",
+          "sourceBlob": "a5cea62b693da7b53b2e1913b74b9c63675846a6",
+          "candidateBlob": "8980d56fc7fc4d8ae1c1f387035dc7864b396c90",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "app/api/bridge/research/tally/route.ts",
+          "sourceBlob": "42fd09d9b0136efb57de91d6133d498ffb194baf",
+          "candidateBlob": "b5c9edbd877f2d689da6c99627607af06f3a007f",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "app/api/internal/research/route.ts",
+          "sourceBlob": "cb6dcacfb9b28e6a5974da3b34da49cfb833f4c8",
+          "candidateBlob": "1caf4fae9c188afe4d13413af25309769e8ef4bc",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "bridge-agent/src-tauri/Cargo.lock",
+          "sourceBlob": "9b1484376b4423cbcee9ff29f9b9de9191c00d44",
+          "candidateBlob": "0f076e3d4b1dfe44eee0259978b247e5f013d5ff",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "bridge-agent/src-tauri/Cargo.toml",
+          "sourceBlob": "565c829c8b54c15605cf4ab4ba375b099f89f04e",
+          "candidateBlob": "37cbbc5b0593de607f788ecb4c79443db5f8cc97",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "bridge-agent/src-tauri/src/cloud.rs",
+          "sourceBlob": "f97b1bef5e26f1947ffb261360dc5b55cfb7a629",
+          "candidateBlob": "f97b1bef5e26f1947ffb261360dc5b55cfb7a629",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "bridge-agent/src-tauri/src/erp.rs",
+          "sourceBlob": "4ed56ebc51723a802df6c7137e2d86f707a56573",
+          "candidateBlob": "ed863b721b6b5b0c1cea9ba5c38f29dbd7920a94",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "bridge-agent/src-tauri/src/model.rs",
+          "sourceBlob": "2fac54f0cef0f04822bcf2939ab4d37833f1ef4e",
+          "candidateBlob": "c0ed591350acfba415e8f737d14a965e7e7172ca",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "bridge-agent/src-tauri/src/worker.rs",
+          "sourceBlob": "bb6db99a427a0e2c5e21130933a140c87814978e",
+          "candidateBlob": "8391046ad82fe0bb824e77b1bbb4f93852214714",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "components/research/ResearchExplorer.tsx",
+          "sourceBlob": "871fefeba6bda50496723094d12b03715cbdca7f",
+          "candidateBlob": "c6dc221aaa3e776eb1ed3fd08aee77c9341c6951",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/evidence/acceptance-results.json",
+          "sourceBlob": "94eee13f20cf284d31bcce7b0f6dc65bad8a1cb5",
+          "candidateBlob": "6b0c05098a1d34cc02871ece2832d5163e061891",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/01-sources.md",
+          "sourceBlob": "80e39f6230b9e6f09958f58e47c472963cf4595a",
+          "candidateBlob": "c5fcc93ba875c51e918dc5b69d847721024d2415",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/02-endpoints-permissions.md",
+          "sourceBlob": "d216f8f2e1eef9248b3c36fca246f717fa0715c0",
+          "candidateBlob": "b6ff469a69f46b47ac2e365e51e6d8cb23a107ed",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/03-datasets-identity.md",
+          "sourceBlob": "efc22934372749c92d55446bd033a9285a3d9854",
+          "candidateBlob": "59d58c8cd7bfdfcf91d6f9fbaa5c76858df1f0a2",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/04-tally-bridge-design.md",
+          "sourceBlob": "4c0afef4ce06f1a3b5ee4fe55a8320c5fe5f10d3",
+          "candidateBlob": "a6b3f4a69de3c2ad31a66289608b92ce58a1f856",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/05-history-reports-documents.md",
+          "sourceBlob": "38017f5b573593633007cd178e7f163f249f1d1c",
+          "candidateBlob": "22ef611470705e5d6ad175d9afcc557cae6ff031",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/06-experiments.md",
+          "sourceBlob": "730bc19c559ff6e4f6d2f3dba692885ae7eb4c6e",
+          "candidateBlob": "f9bf3af12cc7415f86b475a80d40521ef6658711",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/07-onboarding-live-checklist.md",
+          "sourceBlob": "06cac40fa90489a958d6fa9d3e61cdd9e5dd01a4",
+          "candidateBlob": "636e06a9a0b0b51698e325b2601a78eff592ffe5",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/08-zoho-inventory-discovery.md",
+          "sourceBlob": "13517edd81c6f6a84df26f18f5e268e01de4daa5",
+          "candidateBlob": "e93a837669061f40cd2d0ebf4b2ebe085e8aca21",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/09-limitations-coordination.md",
+          "sourceBlob": "a7a209b03caa3de1a4dd14d2284b8a15a8785d64",
+          "candidateBlob": "7b2012d53a80f29c7f33c9da7fba07cd0e486389",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/10-acceptance.md",
+          "sourceBlob": "606bdd5fe4e3f1e82b266c060465b2f9423cb96c",
+          "candidateBlob": "57c6ae678ebe65b013694d60192a8bf9081a54aa",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/11-completion-round.md",
+          "sourceBlob": "4966005f8adecd920feabf51eb6149915964f9e9",
+          "candidateBlob": "4966005f8adecd920feabf51eb6149915964f9e9",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/README.md",
+          "sourceBlob": "e25d592fcc83d6466ff59d134036ccd1ee3e915b",
+          "candidateBlob": "5ab536ffe9a69ea569094e1d3a960dfd4c8a1adc",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/acceptance.json",
+          "sourceBlob": "d5dcfade4b1eb769b1fe8f7d839b43022c0e6c2b",
+          "candidateBlob": "1085a573c685ec93018c9983ad790c37cbe1e325",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/README.md",
+          "sourceBlob": "8256d3ab60747edb4a0b1e5ad7c0a6be485912a7",
+          "candidateBlob": "8256d3ab60747edb4a0b1e5ad7c0a6be485912a7",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/artifact-sha256.json",
+          "sourceBlob": "bd7fadbfe64c95e0cadfccf2adece1771a188414",
+          "candidateBlob": "bd7fadbfe64c95e0cadfccf2adece1771a188414",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/explorer/foundation-mobile-disconnected.png",
+          "sourceBlob": "16b57ed1e121662e3437e87998066969ef76303f",
+          "candidateBlob": "16b57ed1e121662e3437e87998066969ef76303f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/explorer/results.json",
+          "sourceBlob": "c1dde9b58bbcfe01b853fa6d31656ea44844301e",
+          "candidateBlob": "c1dde9b58bbcfe01b853fa6d31656ea44844301e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/explorer/tally-bridge-native-record.png",
+          "sourceBlob": "8a4816f1fc7481f147092f372dd2b8106d600a7a",
+          "candidateBlob": "8a4816f1fc7481f147092f372dd2b8106d600a7a",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/explorer/zoho-bill-original.png",
+          "sourceBlob": "ecae627aa9c8ff85c181469227dc36858044039f",
+          "candidateBlob": "ecae627aa9c8ff85c181469227dc36858044039f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/focused/experiments-eight.log",
+          "sourceBlob": "8f22df8eb78e0087b70a4b3b427e3001fc57775b",
+          "candidateBlob": "8f22df8eb78e0087b70a4b3b427e3001fc57775b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/focused/provider-seventeen.log",
+          "sourceBlob": "f8ba763b0c3a21a07edf1a0adf6e637c6322162e",
+          "candidateBlob": "f8ba763b0c3a21a07edf1a0adf6e637c6322162e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/focused/typescript.log",
+          "sourceBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "candidateBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/manifest.json",
+          "sourceBlob": "e2b15903e72e098fddae9f65448e0592525d211f",
+          "candidateBlob": "e2b15903e72e098fddae9f65448e0592525d211f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/operational/desktop-policy.log",
+          "sourceBlob": "e401bc211981a05eb686d9afe42c1b22c00c6f8e",
+          "candidateBlob": "e401bc211981a05eb686d9afe42c1b22c00c6f8e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/operational/desktop-ui.log",
+          "sourceBlob": "6a936a01907c1fc23fc049a5a3993aec8af39389",
+          "candidateBlob": "6a936a01907c1fc23fc049a5a3993aec8af39389",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/operational/results.json",
+          "sourceBlob": "9ac4a6f0fda6d0d45611bca516963102728ec335",
+          "candidateBlob": "9ac4a6f0fda6d0d45611bca516963102728ec335",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/operational/zoho-browser.log",
+          "sourceBlob": "cfca9bdc9457f98dc35db5281cdcb865512fba89",
+          "candidateBlob": "cfca9bdc9457f98dc35db5281cdcb865512fba89",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/operational/zoho-db.log",
+          "sourceBlob": "0efc72bd8665fb536977389fb9320af68c7805c4",
+          "candidateBlob": "0efc72bd8665fb536977389fb9320af68c7805c4",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/operational/zoho-full-schema.log",
+          "sourceBlob": "3aafd3f529efd0cd07c86edf15e79a32d8263974",
+          "candidateBlob": "3aafd3f529efd0cd07c86edf15e79a32d8263974",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/accounting-fixtures.log",
+          "sourceBlob": "30ad206e59ed4aee5fd15713acc2674a1aa8345f",
+          "candidateBlob": "30ad206e59ed4aee5fd15713acc2674a1aa8345f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/collection-hardening.log",
+          "sourceBlob": "9b87588cea37f88b267b368f5a50726a58692d9d",
+          "candidateBlob": "9b87588cea37f88b267b368f5a50726a58692d9d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/connector-registration.log",
+          "sourceBlob": "fc9687cd6f31b1413fc5fcbf134d87d788801527",
+          "candidateBlob": "fc9687cd6f31b1413fc5fcbf134d87d788801527",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/explorer-standard-worker.log",
+          "sourceBlob": "d350fad5156ad28a128dd46ec290c54cce6f82df",
+          "candidateBlob": "d350fad5156ad28a128dd46ec290c54cce6f82df",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/fixture-registration.log",
+          "sourceBlob": "c99d75b85a7bc9c77cbfacab7cfb40328f9c9186",
+          "candidateBlob": "c99d75b85a7bc9c77cbfacab7cfb40328f9c9186",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/foundation-security.log",
+          "sourceBlob": "d6f6b74320dd14538cc00617191853bbcc3832f8",
+          "candidateBlob": "d6f6b74320dd14538cc00617191853bbcc3832f8",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/lint.log",
+          "sourceBlob": "22cfcd0dc5cfa8364e74513930e39cee457eb86a",
+          "candidateBlob": "22cfcd0dc5cfa8364e74513930e39cee457eb86a",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/oauth-security.log",
+          "sourceBlob": "a981fd633045a8b2a7d5f8748c056ce1a1926a59",
+          "candidateBlob": "a981fd633045a8b2a7d5f8748c056ce1a1926a59",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/observation-provenance.log",
+          "sourceBlob": "8efd26c8d850a231bedaa631c2dcb0edc9d24a26",
+          "candidateBlob": "8efd26c8d850a231bedaa631c2dcb0edc9d24a26",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-accounting.log",
+          "sourceBlob": "32396b5a3899ead1c4707ef8bed5cf0107926be9",
+          "candidateBlob": "32396b5a3899ead1c4707ef8bed5cf0107926be9",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-bridge.log",
+          "sourceBlob": "9dda35ec2cb5f6c92aaa5cf3d65071d47d91f649",
+          "candidateBlob": "9dda35ec2cb5f6c92aaa5cf3d65071d47d91f649",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-integration.log",
+          "sourceBlob": "2480991d9043de234ae4c261c8bd00f8b5ab192d",
+          "candidateBlob": "2480991d9043de234ae4c261c8bd00f8b5ab192d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-zoho.log",
+          "sourceBlob": "96a1c021d051e7c22ac0e082583af62f543af532",
+          "candidateBlob": "96a1c021d051e7c22ac0e082583af62f543af532",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/registry-coverage.log",
+          "sourceBlob": "6180069f60ddd8f0562908846f308daba033f9d7",
+          "candidateBlob": "6180069f60ddd8f0562908846f308daba033f9d7",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/results.json",
+          "sourceBlob": "595f9bf55d8558590d335a54d20d16d41f0a8a94",
+          "candidateBlob": "595f9bf55d8558590d335a54d20d16d41f0a8a94",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-consistency.log",
+          "sourceBlob": "876e20462bb9d706aa3f293cb7133f2daa521b4d",
+          "candidateBlob": "876e20462bb9d706aa3f293cb7133f2daa521b4d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-transport-quarantine.log",
+          "sourceBlob": "ee85c32388749b42a034f8d67f0f073d8e640f21",
+          "candidateBlob": "ee85c32388749b42a034f8d67f0f073d8e640f21",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-zoho-experiments.log",
+          "sourceBlob": "28507f2ab47cb35c5f25f02d7f9d52ec22ed2402",
+          "candidateBlob": "28507f2ab47cb35c5f25f02d7f9d52ec22ed2402",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-zoho.log",
+          "sourceBlob": "f8ba763b0c3a21a07edf1a0adf6e637c6322162e",
+          "candidateBlob": "f8ba763b0c3a21a07edf1a0adf6e637c6322162e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/pipeline/typescript.log",
+          "sourceBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "candidateBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/completion/source-snapshot.json",
+          "sourceBlob": "918b11bbbc2c6b44a8e2596ba71cbc138f4873b7",
+          "candidateBlob": "918b11bbbc2c6b44a8e2596ba71cbc138f4873b7",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/experiments.json",
+          "sourceBlob": "625b4060c0c34ab822413446457b2ceab3761cbe",
+          "candidateBlob": "dbf941cb15178447df9f6a6c3bf219deeb79ce51",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/screenshots/01-tally-connection-capabilities.jpg",
+          "sourceBlob": "c1a5c600546ac34c659127b71705e2d0568049ed",
+          "candidateBlob": "c1a5c600546ac34c659127b71705e2d0568049ed",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/screenshots/02-datasets-tally-zoho.jpg",
+          "sourceBlob": "f11d1dbd31424d771e189b787ebdfe7393f8b7d4",
+          "candidateBlob": "f11d1dbd31424d771e189b787ebdfe7393f8b7d4",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/screenshots/03-tally-voucher-nested-allocations.jpg",
+          "sourceBlob": "8a0ba31c2b4ffe5f13126b78b971e2d7ddff2487",
+          "candidateBlob": "8a0ba31c2b4ffe5f13126b78b971e2d7ddff2487",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/screenshots/04-zoho-invoice-summary-then-detail.jpg",
+          "sourceBlob": "2621b6a1b176f3676623c825902849d1dea5ff19",
+          "candidateBlob": "2621b6a1b176f3676623c825902849d1dea5ff19",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/screenshots/05-comparison-tally-references-vs-zoho.jpg",
+          "sourceBlob": "176a34624d24c955cc4ae3fb7afe27620597cfc3",
+          "candidateBlob": "176a34624d24c955cc4ae3fb7afe27620597cfc3",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/tally-zoho/evidence/screenshots/06-zoho-original-bill-attachment.jpg",
+          "sourceBlob": "b1739f73a30f1113d07636cb99291b5d629a9fc4",
+          "candidateBlob": "b1739f73a30f1113d07636cb99291b5d629a9fc4",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/bridge/erp/tally-research-task.ts",
+          "sourceBlob": "408aca0d694a83b784de9f217bc0f38e7c8f9d53",
+          "candidateBlob": "04e26d74191cae836a02fb591da24477bac55779",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/bridge/erp/tally-shop.ts",
+          "sourceBlob": "e91faaf8b6cb81c41618f0dd4d241df6c321b6a9",
+          "candidateBlob": "fce143a8dadf6953b6e1c0ddab0f09e1a5e1d43e",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/bridge/tally-research-service.ts",
+          "sourceBlob": "fc1555e848fb150d26aebd995853bd5b5beac60c",
+          "candidateBlob": "828b6f0b9961feabb627d6437835823269ca85c2",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/index.ts",
+          "sourceBlob": "43d002b556c113731f671373d9a2aff8ede335db",
+          "candidateBlob": "7db26562f5b386d1bf721271fea1d33b92fbfc31",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/tally.ts",
+          "sourceBlob": "3e3632399bb8e4502a101cd065a2b3fce4761ac3",
+          "candidateBlob": "d52cddd9dddcf5029cf60f33b6e52a1a5b77aef3",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/zoho.ts",
+          "sourceBlob": "a238db770ee97264c68eccf6d26d9b062f87c40b",
+          "candidateBlob": "7f3bc957cb4d28db6bfb658172682bed14084f0f",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/contract.ts",
+          "sourceBlob": "9df4242939341be50788b6b39dcdcd045cf4765d",
+          "candidateBlob": "4614c658f52b7d0d7ba8f11ccab86f7a124f98ae",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/engine.ts",
+          "sourceBlob": "ee5b6dbd6d84747d3896363b26b881a274ed2e12",
+          "candidateBlob": "3738cdc1509ad4637d7f50772055593dc5035641",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/experiments/tally-zoho.ts",
+          "sourceBlob": "cc3e7b22c5bcb4a577ba78a5d0b6c91b89bf89f6",
+          "candidateBlob": "d4cf70cea027b15a3c1d1bd086c6c516bdb7be49",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/hosts/tally-bridge-client.ts",
+          "sourceBlob": "ef7d4720e4c27bde0739c40cd56e00669de63a95",
+          "candidateBlob": "ef7d4720e4c27bde0739c40cd56e00669de63a95",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/hosts/tally-bridge-http.ts",
+          "sourceBlob": "766ea6341e1bc0794e1ddfbfd51047baa88c826d",
+          "candidateBlob": "a51b7cdb9324d08523948f726e318851fa5fb5ca",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/http.ts",
+          "sourceBlob": "130f14a455bfcaf9288a82a29dab1b55f9f188e8",
+          "candidateBlob": "b3892b8f935543b6c77ec7b943be4e8512bb12b5",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/simulators/accounting.ts",
+          "sourceBlob": "1a0f63262f58a9ec3a25e493954dbf0abf03f570",
+          "candidateBlob": null,
+          "disposition": "older provider-specific path superseded by shared fixtures or reviewed #51 transport; see report"
+        },
+        {
+          "path": "lib/research/simulators/tally.ts",
+          "sourceBlob": "2edb0a5c494009a017fd9989829188ecb157fa3b",
+          "candidateBlob": "2edb0a5c494009a017fd9989829188ecb157fa3b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/simulators/zoho.ts",
+          "sourceBlob": "c744d7933a1940b2df91d0766a0b1dbfa0b3ca0d",
+          "candidateBlob": "c744d7933a1940b2df91d0766a0b1dbfa0b3ca0d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/testing.ts",
+          "sourceBlob": "e710c9218da192036c886bafa18cb84362e4c4e5",
+          "candidateBlob": "ce90e0a03c6e98617b1b6e3f8773faf7c6fa3fb5",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "middleware.ts",
+          "sourceBlob": "9a5e379633c1e9a40c814ed102ba45795fc77bc9",
+          "candidateBlob": "40be5bf92ace3f4dcc216032f3ba90e3f0928d62",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "package.json",
+          "sourceBlob": "c89cf6d5ee3cae7a5545aa3de30d9451ff986b5b",
+          "candidateBlob": "6ffe27454838cbedf2d545739626e1cef1f0cec2",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/ci/research-acceptance.mjs",
+          "sourceBlob": "5baf1507b475c337d852dd8b61d1b4dea8612a2f",
+          "candidateBlob": "bfadd5b7beb3c8f6ab20dd43ed2816cac6e02a92",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/accounting-fixture-config.ts",
+          "sourceBlob": "ef5497836712d5a089df6a5bbf43d5b7bf62ce44",
+          "candidateBlob": null,
+          "disposition": "older provider-specific path superseded by shared fixtures or reviewed #51 transport; see report"
+        },
+        {
+          "path": "scripts/research/accounting-fixture-tests.mts",
+          "sourceBlob": "7eca5d0dbd9199901b5f7d8130ade7265f539094",
+          "candidateBlob": null,
+          "disposition": "older provider-specific path superseded by shared fixtures or reviewed #51 transport; see report"
+        },
+        {
+          "path": "scripts/research/integrated-worker-tests.mts",
+          "sourceBlob": "7cb1f16d367025960e6899ade11b805b883452e2",
+          "candidateBlob": "68bbcd01034b4ef71db912edd887843d8392a149",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-dev.mts",
+          "sourceBlob": "36e5884620ff161d122be3bf8e9e67a147b370df",
+          "candidateBlob": "c0adb4cacab31c3a646928dd82679ea42fe69d24",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-tests.mts",
+          "sourceBlob": "b98a1bc00dec0f3620e926f26e3c356072b762f4",
+          "candidateBlob": "7c7e88543afa481cd5314c6cc4eaa44d4218acf8",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-worker.mts",
+          "sourceBlob": "2d5e117b6ac15fd7789d55b4114ebe57e38ae023",
+          "candidateBlob": "63f6324a541affe2ac24eac380e6194c8c05fd18",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/tally-consistency-tests.mts",
+          "sourceBlob": "98ffd9881427c2f3186f56ecbf8bacf5c8862526",
+          "candidateBlob": "6678edc16147a7c720af81c1d78c0043b4718e61",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/tally-transport-quarantine-tests.mts",
+          "sourceBlob": "7df494b5f1b481a4d07243913c1b7be71a5d739c",
+          "candidateBlob": null,
+          "disposition": "older provider-specific path superseded by shared fixtures or reviewed #51 transport; see report"
+        },
+        {
+          "path": "scripts/research/tally-zoho-experiment-tests.mts",
+          "sourceBlob": "7dd66c8854ab14cb4c0f11cfcd09903c50dedce7",
+          "candidateBlob": "367434cc5efde2c6898972c4b1d86f3667795846",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/tally-zoho-seed-dev.mts",
+          "sourceBlob": "8fcacb8693b48937d35dbd40c6c48e17ce5fb68f",
+          "candidateBlob": "f241250c1558be5ac4a1f305c900d7fea2a86405",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/tally-zoho-tests.mts",
+          "sourceBlob": "cf989981476f32f6e24af23420070fa7aa4cafb0",
+          "candidateBlob": "4317966b4e070fa6c2989060d8f9ef3aca096d4f",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "supabase/migrations/20261127200000_bridge_tally_research_reads.sql",
+          "sourceBlob": "839784c77f3ad2a58325377428893eceb8c9b622",
+          "candidateBlob": "efe7d4b972218f9ad59f88fe1dc01ab4b43013a3",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "vercel.json",
+          "sourceBlob": "a97735b619542cbb14d874b04c8256da6aea3d2f",
+          "candidateBlob": "c3c15e542d02941dfe2bcf744025cd2b7ffd6dfe",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        }
+      ],
+      "rangeDiffSummary": [
+        "-:  -------- >  1:  0f639d6b Add fixture-only Shiprocket and Delhivery research adapters",
+        "1:  1b730042 =  2:  1b730042 Add Tally and Zoho Books research adapters (INT-RESEARCH-04, fixture-only)",
+        "2:  6eb2794a =  3:  6eb2794a Correct CI coverage note: Zoho e2e workflow does not run for PRs into the foundation branch",
+        "3:  a4465d3f <  -:  -------- Add gated Tally Bridge research reads and harden Zoho authorization [skip vercel]",
+        "4:  3df093a5 <  -:  -------- Recheck Tally business scope before every Bridge poll [skip vercel]",
+        "5:  8b0fbc7c <  -:  -------- Wire worker-scoped Bridge reads and Zoho organization selection [skip vercel]",
+        "6:  2914050f <  -:  -------- Record accounting completion acceptance and explicit release blockers [skip vercel]",
+        "-:  -------- >  4:  49adb227 Add fixture-only Shopify and Razorpay research adapters",
+        "-:  -------- >  5:  ee508d13 Implement provider-compatible Shopify and Razorpay research flows",
+        "-:  -------- >  6:  c25b17db Complete provider-compatible logistics and report research [skip vercel]",
+        "-:  -------- >  7:  e32a72db Persist commerce fixture generations and revocation state",
+        "-:  -------- >  8:  255a44ac Add opt-in cross-provider commerce research fixtures [skip vercel]",
+        "-:  -------- >  9:  a5bc16e0 Scope OAuth grants to authenticated account choices and fence worker operations [skip vercel]",
+        "-:  -------- > 10:  ad0bfd6f Add persistent logistics source correction fixtures [skip vercel]",
+        "-:  -------- > 11:  2fef297f Integrate seven research providers with unified worker fixtures and Explorer acceptance [skip vercel]",
+        "-:  -------- > 12:  5002ed89 Record final research integration source and acceptance evidence [skip vercel]",
+        "-:  -------- > 13:  47b8edbc Isolate the Tally Bridge research read transport [skip vercel]",
+        "-:  -------- > 14:  c6ed09d3 Type the canonical research request without optional keys [skip vercel]",
+        "-:  -------- > 15:  20c29395 Preserve Tally result bytes and align research reply limits [skip vercel]",
+        "-:  -------- > 16:  c985989b Record Tally Bridge acceptance and isolated provider trial runbooks [skip vercel]",
+        "-:  -------- > 17:  fc1ff401 Verify research identity and fence evidence and credential operations [skip vercel]",
+        "-:  -------- > 18:  e95b5936 Preserve masked comparison evidence without matching hidden values [skip vercel]",
+        "-:  -------- > 19:  0eaeecaa Document the shared research security boundary and rollback [skip vercel]",
+        "-:  -------- > 20:  08b89edb Preserve authorized provider evidence workflows and record sandbox prerequisites [skip vercel]",
+        "-:  -------- > 21:  de68013a Recheck tenant approval on transient Shiprocket login [skip vercel]",
+        "-:  -------- > 22:  411aa00c Exercise tenant approval withdrawal and fence synthetic live access [skip vercel]",
+        "-:  -------- > 23:  692cc4e2 Record exact final research security acceptance and hosted blockers [skip vercel]",
+        "-:  -------- > 24:  83a79286 Record exact first-trial acceptance and operational compatibility [skip vercel]",
+        "-:  -------- > 25:  705e0cc9 Run bounded on-demand research collection sessions [skip vercel]",
+        "-:  -------- > 26:  a2af4ca9 Record local on-demand collector acceptance [skip vercel]"
+      ]
+    },
+    {
+      "pr": 48,
+      "url": "https://github.com/Mady356/threadflo/pull/48",
+      "title": "Implement provider-compatible Shopify and Razorpay research behind the fixture gate",
+      "state": "OPEN",
+      "headRef": "codex/research-shopify-razorpay",
+      "head": "61c9a49a4630ce437e87da5c740709d4c4dbd041",
+      "baseRef": "codex/integration-research-foundation",
+      "baseAtInventory": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "mergeBaseWithBase": "dd2622ab10237f0591039d7d216effeafe3affe5",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "disposition": "Both commerce commits patch-equivalent in #50. Shared commerce fixtures retain revocation and persistent generations.",
+      "sourceChecksAtInventory": [],
+      "paths": [
+        {
+          "path": "app/api/internal/research/oauth/callback/route.ts",
+          "sourceBlob": "06ae0513488c44cbe04b2fd99bd5946be84569a8",
+          "candidateBlob": "07a091af5dccab6da23927d5f2e6d43667c91558",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "app/api/internal/research/route.ts",
+          "sourceBlob": "ea99adf6706cf2b58f6b38d4f5c33bc79ab8f993",
+          "candidateBlob": "1caf4fae9c188afe4d13413af25309769e8ef4bc",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "components/research/ResearchExplorer.tsx",
+          "sourceBlob": "5b86d841d89aeabec1aded4d7da0e7b5bd2f2a6d",
+          "candidateBlob": "c6dc221aaa3e776eb1ed3fd08aee77c9341c6951",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/shopify-razorpay/README.md",
+          "sourceBlob": "7b3bf7452de724290c143d68a6502d32f7eceebd",
+          "candidateBlob": "7b3bf7452de724290c143d68a6502d32f7eceebd",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shopify-razorpay/authorization.md",
+          "sourceBlob": "7232dff9e52e586408d746b4ce47ed5d16cb1a71",
+          "candidateBlob": "7232dff9e52e586408d746b4ce47ed5d16cb1a71",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shopify-razorpay/coverage.md",
+          "sourceBlob": "8e68ac6b754d09b25f4f447f8fee6a5d9b4d43ab",
+          "candidateBlob": "8e68ac6b754d09b25f4f447f8fee6a5d9b4d43ab",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shopify-razorpay/experiments.md",
+          "sourceBlob": "18cfc17052789b7570ed9ec690c72643b9f23e4e",
+          "candidateBlob": "18cfc17052789b7570ed9ec690c72643b9f23e4e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/shopify-razorpay/references.md",
+          "sourceBlob": "08195662862249924dfca280993e88379d4fef55",
+          "candidateBlob": "08195662862249924dfca280993e88379d4fef55",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/index.ts",
+          "sourceBlob": "79eee23f9cb3dc7cc20bf9239ceb66433ca2173e",
+          "candidateBlob": "7db26562f5b386d1bf721271fea1d33b92fbfc31",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/razorpay-oauth.ts",
+          "sourceBlob": "63976b5b4a88ab1431bbf4cd411ecc1ab2c15ccc",
+          "candidateBlob": "63976b5b4a88ab1431bbf4cd411ecc1ab2c15ccc",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/razorpay.ts",
+          "sourceBlob": "bf75c634bc525bbf45ea813dba0c64ec9fda0857",
+          "candidateBlob": "bf75c634bc525bbf45ea813dba0c64ec9fda0857",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/shopify-oauth.ts",
+          "sourceBlob": "90f5c200a8f5e08d53c9c665edb061236b0120d4",
+          "candidateBlob": "90f5c200a8f5e08d53c9c665edb061236b0120d4",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/shopify.ts",
+          "sourceBlob": "bbb0670ca221a402fb90b09b61cc7f2be536488e",
+          "candidateBlob": "fba5c88edb573f99ecd862437235bdca372239d3",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/connections.ts",
+          "sourceBlob": "599d61fed275dd9cd05fd598ae37544e0dbbcaf5",
+          "candidateBlob": "5b0498724861fa3cdae90069ffa8d4f087f0a059",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/contract.ts",
+          "sourceBlob": "a16154e61c842b05aeb8702e5f466eb4b80fdb60",
+          "candidateBlob": "4614c658f52b7d0d7ba8f11ccab86f7a124f98ae",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/db.ts",
+          "sourceBlob": "f05705c1ff77cd0205d23df272975f6bb5079d07",
+          "candidateBlob": "f88e2332bb96851929c5a086bc65fd6e06e78616",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/gate.ts",
+          "sourceBlob": "4984c39c6bfb781113f8e7a672e7bbd7fe8d2b5e",
+          "candidateBlob": "00ee962c194316a38813e773228faac036c02d1a",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/operations.ts",
+          "sourceBlob": "3144aa460b600ec9333549cb0f22706f322e948b",
+          "candidateBlob": "28936c0875e548c992baca0848c38738b634d73a",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/testing.ts",
+          "sourceBlob": "ce90e0a03c6e98617b1b6e3f8773faf7c6fa3fb5",
+          "candidateBlob": "ce90e0a03c6e98617b1b6e3f8773faf7c6fa3fb5",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/commerce-experiments.ts",
+          "sourceBlob": "e6105212a8402d0f4045db6e396e767f63471d98",
+          "candidateBlob": "e6105212a8402d0f4045db6e396e767f63471d98",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/commerce-fixture-config.ts",
+          "sourceBlob": "081b95deb98e4906396a7d1dca6cc6a0837cb290",
+          "candidateBlob": "081b95deb98e4906396a7d1dca6cc6a0837cb290",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/commerce-fixture-data.ts",
+          "sourceBlob": "29e884b88619209976fa60ac9daa456186cef5d3",
+          "candidateBlob": "332a99679e3fbc0105683019011c005ef21a5d00",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/commerce-fixtures.ts",
+          "sourceBlob": "0baa75f00bafe5560cd71dcce49b03a3589ed0a9",
+          "candidateBlob": "a2b1cb8811fb931eb63b9f4d87c58f4b30edc3c6",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/commerce-tests.ts",
+          "sourceBlob": "d7f058781bb1242f8aa0a7be020d1ffc95255bc6",
+          "candidateBlob": "1ee28df9c8e68e3bff623c0ddd875bc2c9102539",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-dev.mts",
+          "sourceBlob": "c568b103b3d5b9cac6cec966ae59f8aa87e78e64",
+          "candidateBlob": "c0adb4cacab31c3a646928dd82679ea42fe69d24",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-tests.mts",
+          "sourceBlob": "3416409f1c0836e6f045f2c0dea154fea945e543",
+          "candidateBlob": "7c7e88543afa481cd5314c6cc4eaa44d4218acf8",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-worker.mts",
+          "sourceBlob": "5bdc0222e8ecca1a579c7dd5a01c2f701a82a02a",
+          "candidateBlob": "63f6324a541affe2ac24eac380e6194c8c05fd18",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/shopify-schema-check.cjs",
+          "sourceBlob": "e0a037ef9b09fbd93c829db184fb05c4d93b0537",
+          "candidateBlob": "e0a037ef9b09fbd93c829db184fb05c4d93b0537",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "vercel.json",
+          "sourceBlob": "89bce3e825e2ddb6a6ede7eb1b5b3d43dbde206e",
+          "candidateBlob": "c3c15e542d02941dfe2bcf744025cd2b7ffd6dfe",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        }
+      ],
+      "rangeDiffSummary": [
+        "-:  -------- >  1:  0f639d6b Add fixture-only Shiprocket and Delhivery research adapters",
+        "-:  -------- >  2:  1b730042 Add Tally and Zoho Books research adapters (INT-RESEARCH-04, fixture-only)",
+        "-:  -------- >  3:  6eb2794a Correct CI coverage note: Zoho e2e workflow does not run for PRs into the foundation branch",
+        "-:  -------- >  4:  c25b17db Complete provider-compatible logistics and report research [skip vercel]",
+        "1:  b2a6e2ee =  5:  e32a72db Persist commerce fixture generations and revocation state",
+        "2:  61c9a49a =  6:  255a44ac Add opt-in cross-provider commerce research fixtures [skip vercel]",
+        "-:  -------- >  7:  a5bc16e0 Scope OAuth grants to authenticated account choices and fence worker operations [skip vercel]",
+        "-:  -------- >  8:  ad0bfd6f Add persistent logistics source correction fixtures [skip vercel]",
+        "-:  -------- >  9:  7984c3dc Harden the isolated research foundation and verify standard worker workflows [skip vercel]",
+        "-:  -------- > 10:  871f6bce Declare optional Meta suite ownership for stacked research verification [skip vercel]",
+        "-:  -------- > 11:  2aa9de2b Verify stacked research PRs without duplicate feature push runs [skip vercel]",
+        "-:  -------- > 12:  fe11fbc1 Keep Explorer responses scoped and write CI reports portably [skip vercel]",
+        "-:  -------- > 13:  73868b79 Keep regional research app secrets isolated and report queued work accurately [skip vercel]",
+        "-:  -------- > 14:  2fef297f Integrate seven research providers with unified worker fixtures and Explorer acceptance [skip vercel]",
+        "-:  -------- > 15:  47fbd18e Mark contradictory same-page observations incomplete [skip vercel]",
+        "-:  -------- > 16:  c6ab7201 Document foundation source-consistency follow-up and hosted verification [skip vercel]",
+        "-:  -------- > 17:  5002ed89 Record final research integration source and acceptance evidence [skip vercel]",
+        "-:  -------- > 18:  47b8edbc Isolate the Tally Bridge research read transport [skip vercel]",
+        "-:  -------- > 19:  c6ed09d3 Type the canonical research request without optional keys [skip vercel]",
+        "-:  -------- > 20:  20c29395 Preserve Tally result bytes and align research reply limits [skip vercel]",
+        "-:  -------- > 21:  c985989b Record Tally Bridge acceptance and isolated provider trial runbooks [skip vercel]",
+        "-:  -------- > 22:  fc1ff401 Verify research identity and fence evidence and credential operations [skip vercel]",
+        "-:  -------- > 23:  e95b5936 Preserve masked comparison evidence without matching hidden values [skip vercel]",
+        "-:  -------- > 24:  0eaeecaa Document the shared research security boundary and rollback [skip vercel]",
+        "-:  -------- > 25:  08b89edb Preserve authorized provider evidence workflows and record sandbox prerequisites [skip vercel]",
+        "-:  -------- > 26:  de68013a Recheck tenant approval on transient Shiprocket login [skip vercel]",
+        "-:  -------- > 27:  411aa00c Exercise tenant approval withdrawal and fence synthetic live access [skip vercel]",
+        "-:  -------- > 28:  692cc4e2 Record exact final research security acceptance and hosted blockers [skip vercel]",
+        "-:  -------- > 29:  83a79286 Record exact first-trial acceptance and operational compatibility [skip vercel]",
+        "-:  -------- > 30:  705e0cc9 Run bounded on-demand research collection sessions [skip vercel]",
+        "-:  -------- > 31:  a2af4ca9 Record local on-demand collector acceptance [skip vercel]"
+      ]
+    },
+    {
+      "pr": 49,
+      "url": "https://github.com/Mady356/threadflo/pull/49",
+      "title": "Meta Ads research: read-only adapter, fixture experiments and Explorer evidence (INT-RESEARCH-07)",
+      "state": "OPEN",
+      "headRef": "codex/research-meta-ads",
+      "head": "781262ab94bb4fb5efef7e085989ed82a32509fb",
+      "baseRef": "codex/integration-research-foundation",
+      "baseAtInventory": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "mergeBaseWithBase": "d5d4462969862c7f8bd4ca2fed9d52edaf62201b",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "disposition": "Semantic incorporation into #50. Meta adapter, redaction and fixture cases retained alongside shared semantic ID/provenance support, worker and registry. Branch deployment hold retained.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-27T21:46:53Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46071906366/job/140750597539",
+          "name": "research-acceptance",
+          "startedAt": "2026-11-27T21:41:22Z",
+          "status": "COMPLETED",
+          "workflowName": "Research integration acceptance"
+        }
+      ],
+      "paths": [
+        {
+          "path": "docs/integrations/research/meta-ads/01-sources-and-permissions.md",
+          "sourceBlob": "7cb2af24b65716c8de3474faf0c0fa9fbc83252e",
+          "candidateBlob": "7cb2af24b65716c8de3474faf0c0fa9fbc83252e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/02-datasets.md",
+          "sourceBlob": "eae88dae849c0b28fe695fc1b03f140dcb0b2e88",
+          "candidateBlob": "eae88dae849c0b28fe695fc1b03f140dcb0b2e88",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/03-experiments.md",
+          "sourceBlob": "bf6da3f202b1ff3f579ba0ab3896e3e53f2b3ef5",
+          "candidateBlob": "bf6da3f202b1ff3f579ba0ab3896e3e53f2b3ef5",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/04-reporting-identity.md",
+          "sourceBlob": "3f99b12908cc2b266294d9e8e7176b6ea1202e70",
+          "candidateBlob": "3f99b12908cc2b266294d9e8e7176b6ea1202e70",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/05-insights-and-attribution.md",
+          "sourceBlob": "24eebc543bb21be263f003b089c68e71afc72251",
+          "candidateBlob": "24eebc543bb21be263f003b089c68e71afc72251",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/06-products-finance-and-documents.md",
+          "sourceBlob": "bf1cb85f8dd2deecd7026ef5a439b4ce5a68ba33",
+          "candidateBlob": "bf1cb85f8dd2deecd7026ef5a439b4ce5a68ba33",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/07-organic-discovery.md",
+          "sourceBlob": "7dc7624c1a9287e9dfd090d30102c4c35b816104",
+          "candidateBlob": "7dc7624c1a9287e9dfd090d30102c4c35b816104",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/08-onboarding-and-contract-issues.md",
+          "sourceBlob": "0d5679ba74f1bf6b106bad3c37b60463a102e192",
+          "candidateBlob": "0d5679ba74f1bf6b106bad3c37b60463a102e192",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/09-proposed-brain-update.md",
+          "sourceBlob": "ce0e72783232991cc359fcf9b08a82042f34c2f8",
+          "candidateBlob": "ce0e72783232991cc359fcf9b08a82042f34c2f8",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/10-delivery.md",
+          "sourceBlob": "7cee9ef43fa0d4694e5b03252d27fb7a0d975440",
+          "candidateBlob": "7cee9ef43fa0d4694e5b03252d27fb7a0d975440",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/README.md",
+          "sourceBlob": "a3ebef9a8b7872b584ffed0ece39a04d2f5f541f",
+          "candidateBlob": "ec30dc5237119b2dd0d432b5e924727dd6fd9138",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/acceptance-results.json",
+          "sourceBlob": "36193e4558bd1b23189e1bfc9a266975de8e3c7f",
+          "candidateBlob": "208be89e18373343fb2c761bd62a7ad088a6ac16",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/browser-results.json",
+          "sourceBlob": "63a8249eea9a36b21e557114f67b1fc1fd7703e0",
+          "candidateBlob": "63a8249eea9a36b21e557114f67b1fc1fd7703e0",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/experiments.json",
+          "sourceBlob": "fcf67edaaca6c3d7d8c5018e81fbf9cb91135213",
+          "candidateBlob": "f8bcf2aff3c59cfa111f6b4c7e4b271a6d0076af",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/explorer-connections.png",
+          "sourceBlob": "ad944730239f933e7e7029dad009731d1e475dfe",
+          "candidateBlob": "ad944730239f933e7e7029dad009731d1e475dfe",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/explorer-datasets.png",
+          "sourceBlob": "1133e959c68a736a254802d49f0667fddb7c88e8",
+          "candidateBlob": "1133e959c68a736a254802d49f0667fddb7c88e8",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/explorer-documents.png",
+          "sourceBlob": "d6c91a67f59a0d59c63db0bdb870fc7dbe3d54cb",
+          "candidateBlob": "d6c91a67f59a0d59c63db0bdb870fc7dbe3d54cb",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/explorer-hierarchy-masked.png",
+          "sourceBlob": "efd9cbf56a30b8e036afb20536a1556d336b5b19",
+          "candidateBlob": "efd9cbf56a30b8e036afb20536a1556d336b5b19",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/explorer-metric-revisions.png",
+          "sourceBlob": "ac006a24e23eadd97a06b87299b97c5f30e3f02d",
+          "candidateBlob": "ac006a24e23eadd97a06b87299b97c5f30e3f02d",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/explorer-mobile.png",
+          "sourceBlob": "8b06a9b81e4d89805e73b2fae66a8c22d632e307",
+          "candidateBlob": "8b06a9b81e4d89805e73b2fae66a8c22d632e307",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/explorer-profile.png",
+          "sourceBlob": "f9880efe06595105e739665aa8df0c91d31aee75",
+          "candidateBlob": "f9880efe06595105e739665aa8df0c91d31aee75",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/foundation-acceptance-results.json",
+          "sourceBlob": "13f988cd2c9f7f0aeee4eb471c35efda8b882bfb",
+          "candidateBlob": "13f988cd2c9f7f0aeee4eb471c35efda8b882bfb",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/meta-ads/evidence/foundation-compatibility.json",
+          "sourceBlob": "d4fb53d4d38acd89a4106ec6953c8cd1cdde54b1",
+          "candidateBlob": "d4fb53d4d38acd89a4106ec6953c8cd1cdde54b1",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/index.ts",
+          "sourceBlob": "e5855942274d6c5231f369c2c19baa173e3315a4",
+          "candidateBlob": "7db26562f5b386d1bf721271fea1d33b92fbfc31",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/meta-ads.ts",
+          "sourceBlob": "74494d84dee90845301d06656837a59f350d2285",
+          "candidateBlob": "90d6a0ad1633dd226485c00dc92108f59725de92",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "package.json",
+          "sourceBlob": "d7376714a9fdf926a3c330d756e9b4e495563247",
+          "candidateBlob": "6ffe27454838cbedf2d545739626e1cef1f0cec2",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/meta-ads/analyses.ts",
+          "sourceBlob": "4331662319c7599648acd5d7d923e2001649625c",
+          "candidateBlob": "4331662319c7599648acd5d7d923e2001649625c",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/meta-ads/browser.cjs",
+          "sourceBlob": "ec8c7c026075f8f3ec69ace38bb09a3c815a40bf",
+          "candidateBlob": "ec8c7c026075f8f3ec69ace38bb09a3c815a40bf",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/meta-ads/dev.mts",
+          "sourceBlob": "0dbd81c4ae103e80d4e61119ba36950e079d0f3f",
+          "candidateBlob": "51f84b0ce3b18847492e369d0aed5cf822c9681b",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/meta-ads/fixtures.ts",
+          "sourceBlob": "d3a0424e6526eb80012d3adf86a607e2bdd095fc",
+          "candidateBlob": "d3a0424e6526eb80012d3adf86a607e2bdd095fc",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/meta-ads/simulator.ts",
+          "sourceBlob": "db47532e958c9f8fe4e5ef2f60b428342909e51a",
+          "candidateBlob": "db47532e958c9f8fe4e5ef2f60b428342909e51a",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/meta-ads/tests.mts",
+          "sourceBlob": "d665d9f14e438be8e90ae48e7e94121b725f21f7",
+          "candidateBlob": "14ed363dc00816c138993610a8782038cd3badc3",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "vercel.json",
+          "sourceBlob": "00500b6ddf08d188a19f3dc0394d66fbf028dd92",
+          "candidateBlob": "c3c15e542d02941dfe2bcf744025cd2b7ffd6dfe",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        }
+      ],
+      "rangeDiffSummary": [
+        "1:  6655d9b1 <  -:  -------- Add fixture-verified Meta Ads research adapter and evidence",
+        "2:  6992f94e <  -:  -------- Redact untrusted Meta errors and verify privacy boundaries",
+        "3:  225c66e4 <  -:  -------- Disable automatic Vercel deployments for Meta research branch",
+        "4:  781262ab <  -:  -------- Avoid configuration insertion conflicts with research foundation",
+        "-:  -------- >  1:  0f639d6b Add fixture-only Shiprocket and Delhivery research adapters",
+        "-:  -------- >  2:  1b730042 Add Tally and Zoho Books research adapters (INT-RESEARCH-04, fixture-only)",
+        "-:  -------- >  3:  6eb2794a Correct CI coverage note: Zoho e2e workflow does not run for PRs into the foundation branch",
+        "-:  -------- >  4:  5e54a932 Worker-only credential isolation for research connections (INT-RESEARCH-03 B10)",
+        "-:  -------- >  5:  dd2622ab Document credential isolation: runbook, live checklist, handoff, acceptance",
+        "-:  -------- >  6:  49adb227 Add fixture-only Shopify and Razorpay research adapters",
+        "-:  -------- >  7:  ee508d13 Implement provider-compatible Shopify and Razorpay research flows",
+        "-:  -------- >  8:  c25b17db Complete provider-compatible logistics and report research [skip vercel]",
+        "-:  -------- >  9:  e32a72db Persist commerce fixture generations and revocation state",
+        "-:  -------- > 10:  255a44ac Add opt-in cross-provider commerce research fixtures [skip vercel]",
+        "-:  -------- > 11:  a5bc16e0 Scope OAuth grants to authenticated account choices and fence worker operations [skip vercel]",
+        "-:  -------- > 12:  ad0bfd6f Add persistent logistics source correction fixtures [skip vercel]",
+        "-:  -------- > 13:  7984c3dc Harden the isolated research foundation and verify standard worker workflows [skip vercel]",
+        "-:  -------- > 14:  871f6bce Declare optional Meta suite ownership for stacked research verification [skip vercel]",
+        "-:  -------- > 15:  2aa9de2b Verify stacked research PRs without duplicate feature push runs [skip vercel]",
+        "-:  -------- > 16:  fe11fbc1 Keep Explorer responses scoped and write CI reports portably [skip vercel]",
+        "-:  -------- > 17:  73868b79 Keep regional research app secrets isolated and report queued work accurately [skip vercel]",
+        "-:  -------- > 18:  2fef297f Integrate seven research providers with unified worker fixtures and Explorer acceptance [skip vercel]",
+        "-:  -------- > 19:  47fbd18e Mark contradictory same-page observations incomplete [skip vercel]",
+        "-:  -------- > 20:  c6ab7201 Document foundation source-consistency follow-up and hosted verification [skip vercel]",
+        "-:  -------- > 21:  5002ed89 Record final research integration source and acceptance evidence [skip vercel]",
+        "-:  -------- > 22:  47b8edbc Isolate the Tally Bridge research read transport [skip vercel]",
+        "-:  -------- > 23:  c6ed09d3 Type the canonical research request without optional keys [skip vercel]",
+        "-:  -------- > 24:  20c29395 Preserve Tally result bytes and align research reply limits [skip vercel]",
+        "-:  -------- > 25:  c985989b Record Tally Bridge acceptance and isolated provider trial runbooks [skip vercel]",
+        "-:  -------- > 26:  fc1ff401 Verify research identity and fence evidence and credential operations [skip vercel]",
+        "-:  -------- > 27:  e95b5936 Preserve masked comparison evidence without matching hidden values [skip vercel]",
+        "-:  -------- > 28:  0eaeecaa Document the shared research security boundary and rollback [skip vercel]",
+        "-:  -------- > 29:  08b89edb Preserve authorized provider evidence workflows and record sandbox prerequisites [skip vercel]",
+        "-:  -------- > 30:  de68013a Recheck tenant approval on transient Shiprocket login [skip vercel]",
+        "-:  -------- > 31:  411aa00c Exercise tenant approval withdrawal and fence synthetic live access [skip vercel]",
+        "-:  -------- > 32:  692cc4e2 Record exact final research security acceptance and hosted blockers [skip vercel]",
+        "-:  -------- > 33:  83a79286 Record exact first-trial acceptance and operational compatibility [skip vercel]",
+        "-:  -------- > 34:  705e0cc9 Run bounded on-demand research collection sessions [skip vercel]",
+        "-:  -------- > 35:  a2af4ca9 Record local on-demand collector acceptance [skip vercel]"
+      ]
+    },
+    {
+      "pr": 50,
+      "url": "https://github.com/Mady356/threadflo/pull/50",
+      "title": "Integrate seven research providers into standard worker and Explorer fixtures",
+      "state": "OPEN",
+      "headRef": "codex/research-integrated-candidate",
+      "head": "a2af4ca920fd90fa954e32d4d53d79cc9759419b",
+      "baseRef": "codex/integration-research-foundation",
+      "baseAtInventory": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "mergeBaseWithBase": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "disposition": "Merged integrated candidate, including the existing #51 merge. Standard worker and ordinary Explorer are the common runtime.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T07:06:40Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46119670294/job/140901177861",
+          "name": "research-acceptance",
+          "startedAt": "2026-11-28T07:06:38Z",
+          "status": "COMPLETED",
+          "workflowName": "Research integration acceptance"
+        }
+      ]
+    },
+    {
+      "pr": 51,
+      "url": "https://github.com/Mady356/threadflo/pull/51",
+      "title": "Review the Tally Bridge research read transport",
+      "state": "MERGED",
+      "headRef": "codex/tally-bridge-transport-review",
+      "head": "c985989b3527f3841ce4557c66135ee007db5de5",
+      "baseRef": "codex/research-integrated-candidate",
+      "baseAtInventory": "a2af4ca920fd90fa954e32d4d53d79cc9759419b",
+      "mergeBaseWithBase": "c985989b3527f3841ce4557c66135ee007db5de5",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "disposition": "Existing merge 1fda5484 in #50. Native Tally quarantine and scoped queue retained. Candidate-only migration reconciled for non-superuser Supabase installation.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-28T01:10:11Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46091718848/job/140813924132",
+          "name": "research-acceptance",
+          "startedAt": "2026-11-28T01:10:09Z",
+          "status": "COMPLETED",
+          "workflowName": "Research integration acceptance"
+        }
+      ],
+      "merge": "1fda54840e9c95e55616bc717b47d3fc1a26392f",
+      "mergedAt": "2026-11-28T05:07:28Z"
+    },
+    {
+      "pr": 52,
+      "url": "https://github.com/Mady356/threadflo/pull/52",
+      "title": "Prepare account-specific trial authority and test data for six cloud providers",
+      "state": "OPEN",
+      "headRef": "claude/research-provider-test-env",
+      "head": "ce7db1e4c776c2151e30afac58c1964038a1d933",
+      "baseRef": "codex/research-integrated-candidate",
+      "baseAtInventory": "a2af4ca920fd90fa954e32d4d53d79cc9759419b",
+      "mergeBaseWithBase": "a2af4ca920fd90fa954e32d4d53d79cc9759419b",
+      "mergeBaseWithV3": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "disposition": "Selective integration of draft infrastructure. Kept both historical migration files and added 017. Reconciled egress and merchant access to the release hold. Six account-specific or live-operation paths remain on the source branch.",
+      "sourceChecksAtInventory": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-30T01:44:42Z",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/Mady356/threadflo/actions/runs/46336676425/job/141578503172",
+          "name": "research-acceptance",
+          "startedAt": "2026-11-30T01:44:39Z",
+          "status": "COMPLETED",
+          "workflowName": "Research integration acceptance"
+        },
+        {
+          "__typename": "StatusContext",
+          "context": "Vercel",
+          "startedAt": "2026-11-30T01:49:07Z",
+          "state": "SUCCESS",
+          "targetUrl": "https://vercel.com/satvaseekr/satvaseekr-os/Bcw46kGWR8o5G5XeCDB5zkDsDGDv"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-11-30T01:49:09Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://vercel.com/github",
+          "name": "Vercel Preview Comments",
+          "startedAt": "2026-11-30T01:49:09Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ],
+      "paths": [
+        {
+          "path": ".eslintrc.json",
+          "sourceBlob": "f7d94cd2d5d581c9d3dd9b3f8fe9c75f421218e9",
+          "candidateBlob": "f7d94cd2d5d581c9d3dd9b3f8fe9c75f421218e9",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": ".gitignore",
+          "sourceBlob": "6a665286620592bef05d01272029bf1eeb1f4191",
+          "candidateBlob": "6a665286620592bef05d01272029bf1eeb1f4191",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/api/integrations/meta-ads/callback/route.ts",
+          "sourceBlob": "3264ebd32b9408e40d608b6ecbb7e1f8e0e5064e",
+          "candidateBlob": "3264ebd32b9408e40d608b6ecbb7e1f8e0e5064e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/api/integrations/meta-ads/connect/route.ts",
+          "sourceBlob": "1d578b350d61224395bfdb7903bba93733193f8c",
+          "candidateBlob": "1d578b350d61224395bfdb7903bba93733193f8c",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/api/integrations/meta-ads/disconnect/route.ts",
+          "sourceBlob": "9bb933e3aeb2772a6b2d6f8b092b2940aa2c9b56",
+          "candidateBlob": "9bb933e3aeb2772a6b2d6f8b092b2940aa2c9b56",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/api/integrations/meta-ads/select-account/route.ts",
+          "sourceBlob": "17fbe11c6cc0b54a5b74f1627a5acd063c635028",
+          "candidateBlob": "17fbe11c6cc0b54a5b74f1627a5acd063c635028",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/api/integrations/meta-ads/status/route.ts",
+          "sourceBlob": "ac28c7036ab7700f66980135e6dc842234222cc5",
+          "candidateBlob": "ac28c7036ab7700f66980135e6dc842234222cc5",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/legal/data-deletion/page.tsx",
+          "sourceBlob": "f215c9d1b09ffc6e52f6b3c8965bd683a8ec2b54",
+          "candidateBlob": "f215c9d1b09ffc6e52f6b3c8965bd683a8ec2b54",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/legal/legal.css",
+          "sourceBlob": "dd21cfd5eee31e26e3ce8951663cd5a404b78e51",
+          "candidateBlob": "dd21cfd5eee31e26e3ce8951663cd5a404b78e51",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/legal/legal.tsx",
+          "sourceBlob": "0f212aa0a9d83924299a14a4306c6c8dd47a5786",
+          "candidateBlob": "0f212aa0a9d83924299a14a4306c6c8dd47a5786",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/legal/privacy/page.tsx",
+          "sourceBlob": "1e9f4fd9b6e33191d094378485fd89aad9fa1c50",
+          "candidateBlob": "1e9f4fd9b6e33191d094378485fd89aad9fa1c50",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/legal/terms/page.tsx",
+          "sourceBlob": "77652f8742342926a6f16493625ad1107a21b8a4",
+          "candidateBlob": "77652f8742342926a6f16493625ad1107a21b8a4",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "app/more/integrations/meta-ads/page.tsx",
+          "sourceBlob": "2a66bbdd3d2c7308f6118efa8b3cc5f7f3dcb2a4",
+          "candidateBlob": "4ca369e8147ef77b3aea733580e7d7794063297a",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "components/integrations/MetaAdsSettings.tsx",
+          "sourceBlob": "457a2e069d17fc86e0ae95dda388667eae0a2608",
+          "candidateBlob": "457a2e069d17fc86e0ae95dda388667eae0a2608",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "components/integrations/meta-ads.css",
+          "sourceBlob": "84a1c5055bf383f4d0e52dcad4ed3e1f9e4234f3",
+          "candidateBlob": "84a1c5055bf383f4d0e52dcad4ed3e1f9e4234f3",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "components/research/ResearchExplorer.tsx",
+          "sourceBlob": "a85aa377149673f75f32f5ae574d4b49cbf56661",
+          "candidateBlob": "c6dc221aaa3e776eb1ed3fd08aee77c9341c6951",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "components/threadflo/Connections.tsx",
+          "sourceBlob": "18c05b8afb3aef9f5d860e5c443a8c096052b882",
+          "candidateBlob": "33c7d6cbc34c674cb65ba317f93d50c01535cb26",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "deploy/research-local/Dockerfile",
+          "sourceBlob": "92d3ff4eff0968ad89c97e4850de8c11984fc1ac",
+          "candidateBlob": "92d3ff4eff0968ad89c97e4850de8c11984fc1ac",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "deploy/research-local/compose.yaml",
+          "sourceBlob": "ac984bae40090d3d491a062908d1f969f5331276",
+          "candidateBlob": "99981a3af480f06706f99034eb7a7dd78f64904f",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/evidence/provider-trial-results.json",
+          "sourceBlob": "4730392c0a1c9526657e4985fbd86e9f104cb65c",
+          "candidateBlob": "4730392c0a1c9526657e4985fbd86e9f104cb65c",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/README.md",
+          "sourceBlob": "4805dfe59876ed6d1bcfef151a496125d499362f",
+          "candidateBlob": "f5f5c0d5a8bb64ca274dcceb487500bb9b86f8f5",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/access-requests.md",
+          "sourceBlob": "4f5ba39dbb03349fa00e0b76728ac0c84f3acd4f",
+          "candidateBlob": "4f5ba39dbb03349fa00e0b76728ac0c84f3acd4f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/approval-templates.sql",
+          "sourceBlob": "8eaf47084244ccb45f068df44e195523c8150415",
+          "candidateBlob": "d0aed3758f68d821a09629a0e2fab099d1b3e4f8",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/local-trial-environment.md",
+          "sourceBlob": "85243f0ec057827bb957370a72fb49ff2039e6f6",
+          "candidateBlob": "5ff1603e7653abb5ab1a033092110627c9ddcfc9",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/manifest/expected-results.json",
+          "sourceBlob": "f323a3917cef73a41c9579b30b0e156d29397061",
+          "candidateBlob": "f323a3917cef73a41c9579b30b0e156d29397061",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/manifest/seed-plan.json",
+          "sourceBlob": "2c55e4ee484a6115ea13b95f838cce548b7c285e",
+          "candidateBlob": "2c55e4ee484a6115ea13b95f838cce548b7c285e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/meta-sandbox-first-trial.md",
+          "sourceBlob": "6e855ee752fd0f50eaef6f93cff771429455bca6",
+          "candidateBlob": null,
+          "disposition": "release-blocked; retained at original PR head"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/owner-checklist.md",
+          "sourceBlob": "d9157f5191006ca14f47eeebf52243f4f7e15333",
+          "candidateBlob": "d9157f5191006ca14f47eeebf52243f4f7e15333",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/pilot-applications.md",
+          "sourceBlob": "9c3ad50b5bdd840f22128cf10ce9c8bf3d6afbb1",
+          "candidateBlob": null,
+          "disposition": "release-blocked; retained at original PR head"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/provider-setup.md",
+          "sourceBlob": "9084542d62e3e56db53fe781ad0f4cdb299d91b2",
+          "candidateBlob": "9084542d62e3e56db53fe781ad0f4cdb299d91b2",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/release-verification.md",
+          "sourceBlob": "533506df262ccb89718ede7ac9869b4f8a2429b4",
+          "candidateBlob": "f3700012428d0e3b31020efab73307c83a7a3126",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/shopify-first-trial.md",
+          "sourceBlob": "1b0e6cabcbb22ff79c20865f3a6456506aa3618f",
+          "candidateBlob": null,
+          "disposition": "release-blocked; retained at original PR head"
+        },
+        {
+          "path": "docs/integrations/research/provider-trials/zoho-us-first-trial.md",
+          "sourceBlob": "0baebc1187a8ee927c3c898fa32d5f1195bd608e",
+          "candidateBlob": null,
+          "disposition": "release-blocked; retained at original PR head"
+        },
+        {
+          "path": "lib/integrations/accounting/crypto.ts",
+          "sourceBlob": "b081e409f016e5c6918673519a3a38fe57a2857f",
+          "candidateBlob": "b081e409f016e5c6918673519a3a38fe57a2857f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/integrations/meta-ads/meta.ts",
+          "sourceBlob": "94612f32d0780af595cad4d62a14674d4b0c19c0",
+          "candidateBlob": "94612f32d0780af595cad4d62a14674d4b0c19c0",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/integrations/meta-ads/route-helpers.ts",
+          "sourceBlob": "d2c56e06463ac766d3eaa0c8e19249ec89ce085f",
+          "candidateBlob": "601ce9789efa25bbf47a3f8027b266677638b6b1",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/delhivery.ts",
+          "sourceBlob": "4d61b1b9e8f766144acab07ae47be962d4f36998",
+          "candidateBlob": "4d61b1b9e8f766144acab07ae47be962d4f36998",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/index.ts",
+          "sourceBlob": "7db26562f5b386d1bf721271fea1d33b92fbfc31",
+          "candidateBlob": "7db26562f5b386d1bf721271fea1d33b92fbfc31",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/meta-ads.ts",
+          "sourceBlob": "e3893b4980e09c79da9d13c1d15368896ac4ebad",
+          "candidateBlob": "90d6a0ad1633dd226485c00dc92108f59725de92",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/adapters/shopify.ts",
+          "sourceBlob": "fba5c88edb573f99ecd862437235bdca372239d3",
+          "candidateBlob": "fba5c88edb573f99ecd862437235bdca372239d3",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/adapters/zoho.ts",
+          "sourceBlob": "7f3bc957cb4d28db6bfb658172682bed14084f0f",
+          "candidateBlob": "7f3bc957cb4d28db6bfb658172682bed14084f0f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/connections.ts",
+          "sourceBlob": "5b0498724861fa3cdae90069ffa8d4f087f0a059",
+          "candidateBlob": "5b0498724861fa3cdae90069ffa8d4f087f0a059",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/contract.ts",
+          "sourceBlob": "4614c658f52b7d0d7ba8f11ccab86f7a124f98ae",
+          "candidateBlob": "4614c658f52b7d0d7ba8f11ccab86f7a124f98ae",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/egress-proxy.ts",
+          "sourceBlob": "29587a1ee833ddd7f307022ac191e46625a39fb4",
+          "candidateBlob": "29587a1ee833ddd7f307022ac191e46625a39fb4",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/engine.ts",
+          "sourceBlob": "3738cdc1509ad4637d7f50772055593dc5035641",
+          "candidateBlob": "3738cdc1509ad4637d7f50772055593dc5035641",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/gate.ts",
+          "sourceBlob": "6028542a5b33da22711f0da467b2162650712571",
+          "candidateBlob": "00ee962c194316a38813e773228faac036c02d1a",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/http.ts",
+          "sourceBlob": "2075ecf6fc7eeae5a0f99d20f47a4f475a15c368",
+          "candidateBlob": "b3892b8f935543b6c77ec7b943be4e8512bb12b5",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/logistics-report-attestation.ts",
+          "sourceBlob": "13f248fad5d5688bcf27ff94555db2c5b208f87f",
+          "candidateBlob": "13f248fad5d5688bcf27ff94555db2c5b208f87f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/logistics-report-ingestion.ts",
+          "sourceBlob": "b903f68a0fff73d00a09b51bcedf130051621b5e",
+          "candidateBlob": "b903f68a0fff73d00a09b51bcedf130051621b5e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/migrations/015_provider_trial_authority.sql",
+          "sourceBlob": "8321bea0669340afad3c4f5419e26d023172a91e",
+          "candidateBlob": "8321bea0669340afad3c4f5419e26d023172a91e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/migrations/016_meta_sandbox_business_exception.sql",
+          "sourceBlob": "39f0b58787e5fbbc9d89f94fac863f809f973e0f",
+          "candidateBlob": "39f0b58787e5fbbc9d89f94fac863f809f973e0f",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/operations.ts",
+          "sourceBlob": "32993b6c1f8775b1e8648ad12dc957865c10bbb1",
+          "candidateBlob": "28936c0875e548c992baca0848c38738b634d73a",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "lib/research/shiprocket-enrollment.ts",
+          "sourceBlob": "d297c5e5d7e130fa84c83b6d1b8af7ded8ac0b5b",
+          "candidateBlob": "d297c5e5d7e130fa84c83b6d1b8af7ded8ac0b5b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "lib/research/trial-rules.ts",
+          "sourceBlob": "4f3c1e2f07ca5a3d5d555012c81501d2597cd59b",
+          "candidateBlob": "4f3c1e2f07ca5a3d5d555012c81501d2597cd59b",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "middleware.ts",
+          "sourceBlob": "ea8b00e05a8d50445cb3bb833b4a307282b0339d",
+          "candidateBlob": "40be5bf92ace3f4dcc216032f3ba90e3f0928d62",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "package.json",
+          "sourceBlob": "50773dd1d1f1d7ad8d3f224bca181327557377d0",
+          "candidateBlob": "6ffe27454838cbedf2d545739626e1cef1f0cec2",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/ci/research-acceptance.mjs",
+          "sourceBlob": "0bbd060c88c5eb266df4715cbe4ec5e2b5892e1d",
+          "candidateBlob": "bfadd5b7beb3c8f6ab20dd43ed2816cac6e02a92",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/ci/research-registry.mts",
+          "sourceBlob": "d570c01dd275ccb0efb1147736c99ce2c0cab372",
+          "candidateBlob": "d570c01dd275ccb0efb1147736c99ce2c0cab372",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/meta-ads-integration-tests.mts",
+          "sourceBlob": "fac52d094e393b0bd7890795c2b74d53fd0aaca2",
+          "candidateBlob": "78e9cf472bc000181ce050dd8e705bf5cdbad946",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/commerce-fixtures.ts",
+          "sourceBlob": "a2b1cb8811fb931eb63b9f4d87c58f4b30edc3c6",
+          "candidateBlob": "a2b1cb8811fb931eb63b9f4d87c58f4b30edc3c6",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/commerce-tests.ts",
+          "sourceBlob": "1ee28df9c8e68e3bff623c0ddd875bc2c9102539",
+          "candidateBlob": "1ee28df9c8e68e3bff623c0ddd875bc2c9102539",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/egress-isolation-tests.mts",
+          "sourceBlob": "733c08bcefebe3baa3fcf160b6443d49fa50d8b3",
+          "candidateBlob": "16c7e6f43e96e2289bb05e99d7f76256ca0f63e3",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/egress-proxy.mts",
+          "sourceBlob": "3c3b0b3356b3d91aafb685d82894a13a0eedf69c",
+          "candidateBlob": "aea899c0ef6b545a3de358cc04048ee9566d9d48",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/first-trial-authority-tests.mts",
+          "sourceBlob": "4fc033308a6788ff2faca285cdc584e50be9f064",
+          "candidateBlob": "4fc033308a6788ff2faca285cdc584e50be9f064",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/local-release.mts",
+          "sourceBlob": "8a4d39d7f8915ecfa521a797b457179155b357f1",
+          "candidateBlob": "5721fee16634f947699a679fdc620a1bf013b37c",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/local-web-server.mjs",
+          "sourceBlob": "5cbb7b929b7094b0e6e8e07e74315aa7bec63780",
+          "candidateBlob": "5cbb7b929b7094b0e6e8e07e74315aa7bec63780",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/provider-test-data/business.ts",
+          "sourceBlob": "32b480d15cd902d2b86ba6f93f50f22928515277",
+          "candidateBlob": "32b480d15cd902d2b86ba6f93f50f22928515277",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/provider-test-data/seed-tests.mts",
+          "sourceBlob": "4e326cd5ed9a789a25962fcd9fa0fdc97cc7645e",
+          "candidateBlob": "4e326cd5ed9a789a25962fcd9fa0fdc97cc7645e",
+          "disposition": "source blob preserved"
+        },
+        {
+          "path": "scripts/research/provider-test-data/seed-token.mts",
+          "sourceBlob": "05420d1e711ada70264a1286b94c8fcb7a9cf23a",
+          "candidateBlob": null,
+          "disposition": "release-blocked; retained at original PR head"
+        },
+        {
+          "path": "scripts/research/provider-test-data/seed.mts",
+          "sourceBlob": "2fd615a858418507b52a2afe7e910911da765230",
+          "candidateBlob": "e72f8c45dc494388cebd7c3a63c9168b1efce87b",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/provider-trial-authority-tests.mts",
+          "sourceBlob": "46c6b5fea621c31249db6fc9425d2d69ec4a0a94",
+          "candidateBlob": "aaaadde4fc7d51844d3fa29ad7e2232cc381f734",
+          "disposition": "shared or subsequent implementation; see PR disposition and blob hashes"
+        },
+        {
+          "path": "scripts/research/research-local.mts",
+          "sourceBlob": "c1d1d5b2af711f26d6e924ae8f753b6312618587",
+          "candidateBlob": null,
+          "disposition": "release-blocked; retained at original PR head"
+        },
+        {
+          "path": "supabase/migrations/20261130020000_meta_ads_connections.sql",
+          "sourceBlob": "b726165b35520aec495a95159db55c316615a012",
+          "candidateBlob": "b726165b35520aec495a95159db55c316615a012",
+          "disposition": "source blob preserved"
+        }
+      ]
+    }
+  ],
+  "remoteBranches": [
+    {
+      "branch": "audit/purchase-ux-2026-10-11",
+      "sha": "ee90328fc4453278b755cb97e66a4ff51aa63174",
+      "mergeBaseWithMain": "ee90328fc4453278b755cb97e66a4ff51aa63174",
+      "ancestorOfCandidate": true,
+      "prs": [
+        4
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "backend",
+      "sha": "b1cabcd647a954761e3d164ca8aac8b2bc55822b",
+      "mergeBaseWithMain": "b1cabcd647a954761e3d164ca8aac8b2bc55822b",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "chore/actions-storage-guard-20261119",
+      "sha": "f7bafd2f2815ec894b7995b70b85a2c0c48354ac",
+      "mergeBaseWithMain": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "ancestorOfCandidate": false,
+      "prs": [
+        17
+      ],
+      "disposition": "see PR #17 (closed historical branch, retained)"
+    },
+    {
+      "branch": "claude/research-provider-test-env",
+      "sha": "ce7db1e4c776c2151e30afac58c1964038a1d933",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "prs": [
+        52
+      ],
+      "disposition": "see PR #52 above"
+    },
+    {
+      "branch": "claude/sales-v2-port-16-guarantees",
+      "sha": "5344381b8c976ce0765ae44dc52c4ae00e10fc2b",
+      "mergeBaseWithMain": "678ea0227d73fbc510e61c5465f2fb6d161c8c82",
+      "ancestorOfCandidate": false,
+      "prs": [
+        35
+      ],
+      "disposition": "see PR #35 (closed historical branch, retained)"
+    },
+    {
+      "branch": "codex/bridge-desktop-final",
+      "sha": "c7c512847e22c8fd79bc747ea257c0471e86a8c5",
+      "mergeBaseWithMain": "c7c512847e22c8fd79bc747ea257c0471e86a8c5",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/bridge-guided-setup-identity-fix",
+      "sha": "f0160f9fdfbe10ac88789f22db9e47438b36233d",
+      "mergeBaseWithMain": "f0160f9fdfbe10ac88789f22db9e47438b36233d",
+      "ancestorOfCandidate": true,
+      "prs": [
+        10
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/ci-cost-storage-optimization",
+      "sha": "f7b0f47019248aa89ac2434cf875cd5d2cafeecf",
+      "mergeBaseWithMain": "f7b0f47019248aa89ac2434cf875cd5d2cafeecf",
+      "ancestorOfCandidate": true,
+      "prs": [
+        39
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/complete-sales-phase-a",
+      "sha": "b00abafeb7e50a71df40ea16f20dfeb7e405d15c",
+      "mergeBaseWithMain": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "ancestorOfCandidate": false,
+      "prs": [
+        16
+      ],
+      "disposition": "see PR #16 (closed historical branch, retained)"
+    },
+    {
+      "branch": "codex/enforce-design-fidelity",
+      "sha": "406899a0fec3ead2953e13282ce40eec1a18b27f",
+      "mergeBaseWithMain": "406899a0fec3ead2953e13282ce40eec1a18b27f",
+      "ancestorOfCandidate": true,
+      "prs": [
+        15
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/faster-purchase-removal",
+      "sha": "0fd5129e3b5d46571466d9c5c173e20b2e9d1452",
+      "mergeBaseWithMain": "0fd5129e3b5d46571466d9c5c173e20b2e9d1452",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/final-approved-redesign",
+      "sha": "5ebfd36dc9b2611a495b343c0227406c228b926f",
+      "mergeBaseWithMain": "5ebfd36dc9b2611a495b343c0227406c228b926f",
+      "ancestorOfCandidate": true,
+      "prs": [
+        14
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/final-job-receive",
+      "sha": "65dd5d749420fca9c7ebac63f9dca7b187984762",
+      "mergeBaseWithMain": "65dd5d749420fca9c7ebac63f9dca7b187984762",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/fix-print-bridge-layout",
+      "sha": "6b96bcfbed0723745dd12c5b27b0fd67bf266eea",
+      "mergeBaseWithMain": "6b96bcfbed0723745dd12c5b27b0fd67bf266eea",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/ignore-generated-dc-support-lint-20261124",
+      "sha": "bd9511878184ebcd57b7aa6464ed257d1092aaf0",
+      "mergeBaseWithMain": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "ancestorOfCandidate": false,
+      "prs": [
+        40
+      ],
+      "disposition": "see PR #40 (closed historical branch, retained)"
+    },
+    {
+      "branch": "codex/integration-research-foundation",
+      "sha": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "prs": [
+        45
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/more-approved-redesign",
+      "sha": "854628c727dc05551ae560ff639c1484514b02d6",
+      "mergeBaseWithMain": "854628c727dc05551ae560ff639c1484514b02d6",
+      "ancestorOfCandidate": true,
+      "prs": [
+        33
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/notion-brain-handoff",
+      "sha": "fbaa809a25db3cddb06e7095dfa760f5f6ebaf74",
+      "mergeBaseWithMain": "fbaa809a25db3cddb06e7095dfa760f5f6ebaf74",
+      "ancestorOfCandidate": true,
+      "prs": [
+        12
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/post-phase7-release-readiness",
+      "sha": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+      "mergeBaseWithMain": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+      "ancestorOfCandidate": true,
+      "prs": [
+        38
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/production-consolidated-figma",
+      "sha": "96d3d78d9abc96db09b916bda8771b2a48397054",
+      "mergeBaseWithMain": "96d3d78d9abc96db09b916bda8771b2a48397054",
+      "ancestorOfCandidate": true,
+      "prs": [
+        23
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/production-stock-security-remediation",
+      "sha": "0859733c4f32a3e49ba71104039f45e561d1e4cf",
+      "mergeBaseWithMain": "0859733c4f32a3e49ba71104039f45e561d1e4cf",
+      "ancestorOfCandidate": true,
+      "prs": [
+        37
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/purchase-consolidated-figma",
+      "sha": "9a013e12100f09bae814fdd6b2ad66e5122bceb9",
+      "mergeBaseWithMain": "9a013e12100f09bae814fdd6b2ad66e5122bceb9",
+      "ancestorOfCandidate": true,
+      "prs": [
+        21
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/purchase-inventory-workflows",
+      "sha": "b0bc96f6439ea7616cc093c7f55e703fa8f65d1c",
+      "mergeBaseWithMain": "b0bc96f6439ea7616cc093c7f55e703fa8f65d1c",
+      "ancestorOfCandidate": true,
+      "prs": [
+        5
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/remove-duplicate-purchases-heading",
+      "sha": "8ea554d1f4bae336be734bc4b1d6ea73d7ed501b",
+      "mergeBaseWithMain": "8ea554d1f4bae336be734bc4b1d6ea73d7ed501b",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/research-integrated-candidate",
+      "sha": "a2af4ca920fd90fa954e32d4d53d79cc9759419b",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "prs": [
+        50
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/research-meta-ads",
+      "sha": "781262ab94bb4fb5efef7e085989ed82a32509fb",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "prs": [
+        49
+      ],
+      "disposition": "see PR #49 above"
+    },
+    {
+      "branch": "codex/research-shiprocket-delhivery",
+      "sha": "c6feff51d24f235c253c23629a4a0967b9606d82",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "prs": [
+        46
+      ],
+      "disposition": "see PR #46 above"
+    },
+    {
+      "branch": "codex/research-shopify-razorpay",
+      "sha": "61c9a49a4630ce437e87da5c740709d4c4dbd041",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "prs": [
+        48
+      ],
+      "disposition": "see PR #48 above"
+    },
+    {
+      "branch": "codex/research-tally-zoho",
+      "sha": "2914050f6e2d7cf1c43840991a89281495392e3a",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": false,
+      "prs": [
+        47
+      ],
+      "disposition": "see PR #47 above"
+    },
+    {
+      "branch": "codex/sales-v2-consolidated",
+      "sha": "075fa0994268c6f81800c778cf3b2728019e4e47",
+      "mergeBaseWithMain": "075fa0994268c6f81800c778cf3b2728019e4e47",
+      "ancestorOfCandidate": true,
+      "prs": [
+        29
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/shared-product-passport",
+      "sha": "4d8accdffa4e939fa0ee4f33c2e6eb0362a16379",
+      "mergeBaseWithMain": "4d8accdffa4e939fa0ee4f33c2e6eb0362a16379",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/source-faithful-migration",
+      "sha": "23c520893f4c472e7cf87ece4776f38466280dab",
+      "mergeBaseWithMain": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "ancestorOfCandidate": false,
+      "prs": [],
+      "disposition": "Outside the named stack. Five unmerged opening-balance and stock/financial adoption commits preserved on the source branch for separate founder review."
+    },
+    {
+      "branch": "codex/tally-bridge-transport-review",
+      "sha": "c985989b3527f3841ce4557c66135ee007db5de5",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "prs": [
+        51
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/tally-settlements-returns",
+      "sha": "137b9738c004cca1683f7e337b996176fd5e1ac5",
+      "mergeBaseWithMain": "137b9738c004cca1683f7e337b996176fd5e1ac5",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/tally-shop-import",
+      "sha": "f2cafe000c0e7b2558d9ae67a8c287b74dca2402",
+      "mergeBaseWithMain": "f2cafe000c0e7b2558d9ae67a8c287b74dca2402",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase1-backend",
+      "sha": "723ecb3bc22220561294ca96d1612fb24316e755",
+      "mergeBaseWithMain": "723ecb3bc22220561294ca96d1612fb24316e755",
+      "ancestorOfCandidate": true,
+      "prs": [
+        19
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase1-foundation-20261119",
+      "sha": "3c108b35ee3b195a23a93dbe029a36d42330f8b7",
+      "mergeBaseWithMain": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "ancestorOfCandidate": false,
+      "prs": [],
+      "disposition": "One superseded protocol prototype. The active capture pipeline uses lib/vision/capture-session.ts."
+    },
+    {
+      "branch": "codex/vision-phase2-guided-capture",
+      "sha": "5a3e45243059ec3049bacc563c053718e0c2fd69",
+      "mergeBaseWithMain": "5a3e45243059ec3049bacc563c053718e0c2fd69",
+      "ancestorOfCandidate": true,
+      "prs": [
+        22
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase3-region-specialists",
+      "sha": "517ffcccbbae7bd7d16242f5b3f30aa55095afa1",
+      "mergeBaseWithMain": "517ffcccbbae7bd7d16242f5b3f30aa55095afa1",
+      "ancestorOfCandidate": true,
+      "prs": [
+        24
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase3b-motif-gallery",
+      "sha": "5efab032a9a657e8ac74a59d0c654b099a9b5a74",
+      "mergeBaseWithMain": "5efab032a9a657e8ac74a59d0c654b099a9b5a74",
+      "ancestorOfCandidate": true,
+      "prs": [
+        25
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase4-motif-identities",
+      "sha": "64fbc0be7f08351125c04e1e5f89410ce2ffda1c",
+      "mergeBaseWithMain": "64fbc0be7f08351125c04e1e5f89410ce2ffda1c",
+      "ancestorOfCandidate": true,
+      "prs": [
+        26
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase5-evaluation-learning",
+      "sha": "ced894bf87bf7f77bed72d56099b0d944beea823",
+      "mergeBaseWithMain": "5efab032a9a657e8ac74a59d0c654b099a9b5a74",
+      "ancestorOfCandidate": false,
+      "prs": [
+        27
+      ],
+      "disposition": "see PR #27 (closed historical branch, retained)"
+    },
+    {
+      "branch": "codex/vision-phase5b-verified-evaluation",
+      "sha": "ce8e02c23525da857f01901c1aa967c8ccbe2ac2",
+      "mergeBaseWithMain": "64fbc0be7f08351125c04e1e5f89410ce2ffda1c",
+      "ancestorOfCandidate": false,
+      "prs": [
+        31
+      ],
+      "disposition": "see PR #31 (closed historical branch, retained)"
+    },
+    {
+      "branch": "codex/vision-phase6-commercial-integration",
+      "sha": "ec5970e30b3f544725b8a758b5abe157b47804d2",
+      "mergeBaseWithMain": "ec5970e30b3f544725b8a758b5abe157b47804d2",
+      "ancestorOfCandidate": true,
+      "prs": [
+        28
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase6b-attribute-promotion",
+      "sha": "3733494a82dbd3ad431bbf8a3058aad5f9ea5e2e",
+      "mergeBaseWithMain": "3733494a82dbd3ad431bbf8a3058aad5f9ea5e2e",
+      "ancestorOfCandidate": true,
+      "prs": [
+        30
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phase7-real-garment-validation",
+      "sha": "4367e0cff402768e4b8448490491e7b14fff107e",
+      "mergeBaseWithMain": "4367e0cff402768e4b8448490491e7b14fff107e",
+      "ancestorOfCandidate": true,
+      "prs": [
+        36
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/vision-phases1-6-integration-audit",
+      "sha": "60ddbc634603be1fe05ad645de2a4bb71ba31d99",
+      "mergeBaseWithMain": "60ddbc634603be1fe05ad645de2a4bb71ba31d99",
+      "ancestorOfCandidate": true,
+      "prs": [
+        32
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "codex/zoho-books-bridge",
+      "sha": "a2b3665a84ca009e958e578def1fb53185b99dd9",
+      "mergeBaseWithMain": "a2b3665a84ca009e958e578def1fb53185b99dd9",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "cursor/smart-capture-audit-37fd",
+      "sha": "6fa906853192ca1caccac915a772e0abb1e23150",
+      "mergeBaseWithMain": "6fa906853192ca1caccac915a772e0abb1e23150",
+      "ancestorOfCandidate": true,
+      "prs": [
+        2
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "design/intelligence-vision-specialists-foundation-20261106",
+      "sha": "b8b1d9969c0e2f86a89182f7c0daa3bc2ca0834a",
+      "mergeBaseWithMain": "b8b1d9969c0e2f86a89182f7c0daa3bc2ca0834a",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "docs/notion-brain-instructions",
+      "sha": "435ead7fbad1f55ff2fafc29edbdd045e5d278f9",
+      "mergeBaseWithMain": "435ead7fbad1f55ff2fafc29edbdd045e5d278f9",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "sha": "c8344bcb872061fb3a366c467d1ebac995df3016",
+      "mergeBaseWithMain": "c8344bcb872061fb3a366c467d1ebac995df3016",
+      "ancestorOfCandidate": true,
+      "prs": [
+        13
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "feature/bridge-approved-desktop-redesign",
+      "sha": "c2819d3dfcef9670a4676ee1d6acee7b72b5d0a4",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "prs": [
+        44
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "feature/living-map-phase1",
+      "sha": "eb357a0db1d9f9c218f0998677a4ad6d9991b55e",
+      "mergeBaseWithMain": "eb357a0db1d9f9c218f0998677a4ad6d9991b55e",
+      "ancestorOfCandidate": true,
+      "prs": [
+        11
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "feature/smart-capture-v1-guided",
+      "sha": "d34b2cd6a9a00acf393bb74d36a925742274eb6a",
+      "mergeBaseWithMain": "d34b2cd6a9a00acf393bb74d36a925742274eb6a",
+      "ancestorOfCandidate": true,
+      "prs": [
+        3
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "feature/v3-design-system",
+      "sha": "fac462aa10ae216d56b570ec9a7b2826efad964d",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "feature/wireframe-fidelity",
+      "sha": "996585574407d8279fb4da9f619d9b1c1d027349",
+      "mergeBaseWithMain": "996585574407d8279fb4da9f619d9b1c1d027349",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "fix/bridge-identity-review-reason",
+      "sha": "75aaf7dce3c2142a37dbd1708d4de533c512e517",
+      "mergeBaseWithMain": "75aaf7dce3c2142a37dbd1708d4de533c512e517",
+      "ancestorOfCandidate": true,
+      "prs": [
+        9
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "fix/bridge-tally-guid-acceptance",
+      "sha": "4e10e2525f2305f44a9f9a6fc4caad24bc9af111",
+      "mergeBaseWithMain": "4e10e2525f2305f44a9f9a6fc4caad24bc9af111",
+      "ancestorOfCandidate": true,
+      "prs": [
+        6
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "fix/deferred-refund-and-restart-recovery",
+      "sha": "1ab95e8d367c8f14fcd5e2ac70925d9c451055b7",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "prs": [
+        43
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "fix/tally-master-verification-sequence",
+      "sha": "753c872dd9e785af5376f2ddf4f9448bafe3f5f9",
+      "mergeBaseWithMain": "753c872dd9e785af5376f2ddf4f9448bafe3f5f9",
+      "ancestorOfCandidate": true,
+      "prs": [
+        7
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "fix/tally-typed-xml-scalars",
+      "sha": "d74e2a8cf12ffb5c8070e195b39090440fe6d4f0",
+      "mergeBaseWithMain": "d74e2a8cf12ffb5c8070e195b39090440fe6d4f0",
+      "ancestorOfCandidate": true,
+      "prs": [
+        8
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "integrate/threadflo",
+      "sha": "2725e55da252fa2c8648b5fee53099ebb41e316f",
+      "mergeBaseWithMain": "2725e55da252fa2c8648b5fee53099ebb41e316f",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "integration/four-module-acceptance",
+      "sha": "4b66e548669f194ee55e0885158bcb5cc67baee6",
+      "mergeBaseWithMain": "4b66e548669f194ee55e0885158bcb5cc67baee6",
+      "ancestorOfCandidate": true,
+      "prs": [
+        41
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "integration/vision-p1-5-p1-6",
+      "sha": "d7ab9fb8c49d8166300717f6a8438544bedad3ca",
+      "mergeBaseWithMain": "d7ab9fb8c49d8166300717f6a8438544bedad3ca",
+      "ancestorOfCandidate": true,
+      "prs": [
+        34
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "main",
+      "sha": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "mergeBaseWithMain": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "perf/latency-caching",
+      "sha": "a2f16f8c135757236ea3b114d6225d9933f43a75",
+      "mergeBaseWithMain": "a2f16f8c135757236ea3b114d6225d9933f43a75",
+      "ancestorOfCandidate": true,
+      "prs": [],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "release/intelligence-integration",
+      "sha": "eda29aa01755554fafff3543b6db1221c7bed808",
+      "mergeBaseWithMain": "eda29aa01755554fafff3543b6db1221c7bed808",
+      "ancestorOfCandidate": true,
+      "prs": [
+        1
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "release/production-rollout-plan",
+      "sha": "382246578b6345300f3469c0a20a6479739ff2cb",
+      "mergeBaseWithMain": "382246578b6345300f3469c0a20a6479739ff2cb",
+      "ancestorOfCandidate": true,
+      "prs": [
+        42
+      ],
+      "disposition": "ancestor of tested source"
+    },
+    {
+      "branch": "test/brg007-source-faithful-history-20261119",
+      "sha": "19bb28fd9048f8aa9bb0e315dc33ce1dc401dc19",
+      "mergeBaseWithMain": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "ancestorOfCandidate": false,
+      "prs": [
+        20
+      ],
+      "disposition": "see PR #20 (closed historical branch, retained)"
+    }
+  ],
+  "bridgeRedesignFileEquivalence": {
+    "app/api/bridge/status/route.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "e7f5bfbe3c748a44a3b624c9a6acc3b6e2791c53",
+      "conflict": false
+    },
+    "bridge-agent/src-tauri/src/desktop.rs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "ca58743ba9e92eb815a402ecd358bdc97f287212",
+      "conflict": true
+    },
+    "bridge-desktop/build-windows.ps1": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "b4fceef0df087f2b419e06ebd83160f203a031f8",
+      "conflict": false
+    },
+    "bridge-desktop/build.mjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "fce5c84a9f49d420fdb6febee0943da04cd81932",
+      "conflict": false
+    },
+    "bridge-desktop/package.json": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "c80834707fedc67b45e84f72ea0b63129cb9c191",
+      "conflict": true
+    },
+    "bridge-desktop/policy.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "3da456eee8db11ff3d0f597cef0935120afa1b50",
+      "conflict": true
+    },
+    "bridge-desktop/preload.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "7b5ae4683734598709aad44d02201418c5c4798c",
+      "conflict": true
+    },
+    "bridge-desktop/renderer.css": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "c31853b5dec34c826b25474e9f9fae0b09ed8d22",
+      "conflict": false
+    },
+    "bridge-desktop/tests/native-smoke.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "1c4fb3c49777f98c4ffe6d7a6726a3e5392da7e1",
+      "conflict": false
+    },
+    "bridge-desktop/tests/policy.test.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "ba84a67501d913699095221e0c902061d778fe75",
+      "conflict": true
+    },
+    "bridge-desktop/tests/print-screen-fixtures.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "deb24220242c9ee2e04fde0d5bf1570667097a94",
+      "conflict": true
+    },
+    "bridge-desktop/tests/renderer-fixtures.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "80a8a149ac6d090b18a122243d78445923958476",
+      "conflict": true
+    },
+    "bridge-desktop/tests/shop-import-fixture.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "e1a4224ffaab0a92f5ae6555d16819190c775399",
+      "conflict": true
+    },
+    "bridge-desktop/tests/zoho-screen-fixtures.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "d49eaa7871068ac0a419fc956352cc5408e7b204",
+      "conflict": false
+    },
+    "bridge-desktop/tests/zoho-screen-harness.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "f6a63246bd64b184aded68adc04c46f422348f56",
+      "conflict": false
+    },
+    "components/bridge/desktop/Chrome.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "3085d946da84d9772d7af75a4e241858f7460245",
+      "conflict": true
+    },
+    "components/bridge/desktop/DesktopWorkspace.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "2c3bf4e0b8509d36c90304decb11c12fef4b3472",
+      "conflict": true
+    },
+    "components/bridge/desktop/PrintersWorkspace.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "dd5068f489933967e2a383db448a3743d472b79f",
+      "conflict": true
+    },
+    "components/bridge/desktop/TallyPaymentAccounts.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "a553b52e0e97b85c4e6d33b7978b7b4b327d0a76",
+      "conflict": true
+    },
+    "components/bridge/desktop/TallyReview.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "14b58ad10ebb27f563180404ad7ff7b431a97c8f",
+      "conflict": false
+    },
+    "components/bridge/desktop/TallySetup.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "1b703a7a60117509d0579cce4178cbb0bcd0a05d",
+      "conflict": true
+    },
+    "components/bridge/desktop/ZohoWorkspace.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "f6a0e0781686e1497243cf559da90d2d6c452087",
+      "conflict": true
+    },
+    "components/bridge/desktop/adapter.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "d25c61504b187728539bc1bc80cb4af30d05f108",
+      "conflict": true
+    },
+    "components/bridge/desktop/desktop.css": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "ee3e5570ce4007fb28e06bed2d1ae2ed3d58e160",
+      "conflict": true
+    },
+    "components/threadflo/Connections.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "68875e0c90bc33bc6b6e87590c9dbcacbdf1be21",
+      "conflict": true
+    },
+    "components/threadflo/MoreConnections.tsx": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "d9eefc4bee13dff6022962ba2397a149373384a3",
+      "conflict": true
+    },
+    "docs/bridge/PHASE_1_2_REVIEW.md": {
+      "original": "c2819d3d",
+      "incorporated": "f3333c94",
+      "patchId": "fb7513a7f3841829f93d47702280a816df1c3eca",
+      "conflict": false
+    },
+    "lib/bridge/desktop-print.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "dd94e3d76bb280229fe7ee5456a123f449fe3bee",
+      "conflict": true
+    },
+    "lib/bridge/desktop-workspace.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "677b64aec61dd68938c264afc7d29c6ae5e5e794",
+      "conflict": true
+    },
+    "lib/bridge/service.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "a93cbefec281cb16a65fb189f9f9f6bd71dc2b91",
+      "conflict": false
+    },
+    "lib/bridge/store.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "0a9d8265d6fc21c9ceaef192338702774ab8ffdc",
+      "conflict": false
+    },
+    "lib/bridge/tally-setup.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "95f66f886761266f0d58608f69a1a80060773b6f",
+      "conflict": false
+    },
+    "lib/bridge/types.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "fe0e6fa2d552859498075a97c9a3d18c55b597eb",
+      "conflict": false
+    },
+    "lib/bridge/zoho/connection-status.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "8f8acad99c17cce8b480ba3cc669c6f1be77816b",
+      "conflict": false
+    },
+    "lib/threadflo/more-connections.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "faeb86aa427f908de93f807d1e89eb3011d65feb",
+      "conflict": false
+    },
+    "scripts/bridge-connections-browser-test.cjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "ee1c88db4461386c7b77b43a619a04d98efd8704",
+      "conflict": true
+    },
+    "scripts/bridge-desktop-print-tests.ts": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "50e15b1e4746d49e901c55c0664922b78d97aa06",
+      "conflict": true
+    },
+    "scripts/bridge-migration-tests.mjs": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "f5ad30b06c8b56e89fe4c301426a7c928ee9e8e1",
+      "conflict": false
+    },
+    "supabase/migrations/20261127073827_bridge_desktop_print_review.sql": {
+      "original": "c85b5864",
+      "incorporated": "31f6312a",
+      "patchId": "511f32ab4944aede5281945b9337ec8abd69273c",
+      "conflict": false
+    }
+  },
+  "heldTrialSourceFiles": [
+    "docs/integrations/research/provider-trials/meta-sandbox-first-trial.md",
+    "docs/integrations/research/provider-trials/pilot-applications.md",
+    "docs/integrations/research/provider-trials/shopify-first-trial.md",
+    "docs/integrations/research/provider-trials/zoho-us-first-trial.md",
+    "scripts/research/provider-test-data/seed-token.mts",
+    "scripts/research/research-local.mts"
+  ],
+  "bridgeRedesignPatchPairs": [
+    {
+      "sourceCommit": "c85b5864e0abc27b1fda5df3735b8e6c1f58fa03",
+      "incorporatedCommit": "31f6312aae89e245280556cb706b30486fd5043f",
+      "pathChecks": [
+        {
+          "path": "app/api/bridge/status/route.ts",
+          "stablePatchId": "e7f5bfbe3c748a44a3b624c9a6acc3b6e2791c53"
+        },
+        {
+          "path": "bridge-agent/src-tauri/src/desktop.rs",
+          "stablePatchId": "ca58743ba9e92eb815a402ecd358bdc97f287212"
+        },
+        {
+          "path": "bridge-desktop/build-windows.ps1",
+          "stablePatchId": "b4fceef0df087f2b419e06ebd83160f203a031f8"
+        },
+        {
+          "path": "bridge-desktop/build.mjs",
+          "stablePatchId": "fce5c84a9f49d420fdb6febee0943da04cd81932"
+        },
+        {
+          "path": "bridge-desktop/package.json",
+          "stablePatchId": "c80834707fedc67b45e84f72ea0b63129cb9c191"
+        },
+        {
+          "path": "bridge-desktop/policy.cjs",
+          "stablePatchId": "3da456eee8db11ff3d0f597cef0935120afa1b50"
+        },
+        {
+          "path": "bridge-desktop/preload.cjs",
+          "stablePatchId": "7b5ae4683734598709aad44d02201418c5c4798c"
+        },
+        {
+          "path": "bridge-desktop/renderer.css",
+          "stablePatchId": "c31853b5dec34c826b25474e9f9fae0b09ed8d22"
+        },
+        {
+          "path": "bridge-desktop/tests/native-smoke.cjs",
+          "stablePatchId": "1c4fb3c49777f98c4ffe6d7a6726a3e5392da7e1"
+        },
+        {
+          "path": "bridge-desktop/tests/policy.test.cjs",
+          "stablePatchId": "ba84a67501d913699095221e0c902061d778fe75"
+        },
+        {
+          "path": "bridge-desktop/tests/print-screen-fixtures.cjs",
+          "stablePatchId": "deb24220242c9ee2e04fde0d5bf1570667097a94"
+        },
+        {
+          "path": "bridge-desktop/tests/renderer-fixtures.cjs",
+          "stablePatchId": "80a8a149ac6d090b18a122243d78445923958476"
+        },
+        {
+          "path": "bridge-desktop/tests/shop-import-fixture.cjs",
+          "stablePatchId": "e1a4224ffaab0a92f5ae6555d16819190c775399"
+        },
+        {
+          "path": "bridge-desktop/tests/zoho-screen-fixtures.cjs",
+          "stablePatchId": "d49eaa7871068ac0a419fc956352cc5408e7b204"
+        },
+        {
+          "path": "bridge-desktop/tests/zoho-screen-harness.tsx",
+          "stablePatchId": "f6a63246bd64b184aded68adc04c46f422348f56"
+        },
+        {
+          "path": "components/bridge/desktop/Chrome.tsx",
+          "stablePatchId": "3085d946da84d9772d7af75a4e241858f7460245"
+        },
+        {
+          "path": "components/bridge/desktop/DesktopWorkspace.tsx",
+          "stablePatchId": "2c3bf4e0b8509d36c90304decb11c12fef4b3472"
+        },
+        {
+          "path": "components/bridge/desktop/PrintersWorkspace.tsx",
+          "stablePatchId": "dd5068f489933967e2a383db448a3743d472b79f"
+        },
+        {
+          "path": "components/bridge/desktop/TallyPaymentAccounts.tsx",
+          "stablePatchId": "a553b52e0e97b85c4e6d33b7978b7b4b327d0a76"
+        },
+        {
+          "path": "components/bridge/desktop/TallyReview.tsx",
+          "stablePatchId": "14b58ad10ebb27f563180404ad7ff7b431a97c8f"
+        },
+        {
+          "path": "components/bridge/desktop/TallySetup.tsx",
+          "stablePatchId": "1b703a7a60117509d0579cce4178cbb0bcd0a05d"
+        },
+        {
+          "path": "components/bridge/desktop/ZohoWorkspace.tsx",
+          "stablePatchId": "f6a0e0781686e1497243cf559da90d2d6c452087"
+        },
+        {
+          "path": "components/bridge/desktop/adapter.ts",
+          "stablePatchId": "d25c61504b187728539bc1bc80cb4af30d05f108"
+        },
+        {
+          "path": "components/bridge/desktop/desktop.css",
+          "stablePatchId": "ee3e5570ce4007fb28e06bed2d1ae2ed3d58e160"
+        },
+        {
+          "path": "components/threadflo/Connections.tsx",
+          "stablePatchId": "68875e0c90bc33bc6b6e87590c9dbcacbdf1be21"
+        },
+        {
+          "path": "components/threadflo/MoreConnections.tsx",
+          "stablePatchId": "d9eefc4bee13dff6022962ba2397a149373384a3"
+        },
+        {
+          "path": "docs/bridge/PHASE_1_2_REVIEW.md",
+          "stablePatchId": "507eed6aeeaa9b2bc7ce7d91a96d58a8c7a91f4f"
+        },
+        {
+          "path": "lib/bridge/desktop-print.ts",
+          "stablePatchId": "dd94e3d76bb280229fe7ee5456a123f449fe3bee"
+        },
+        {
+          "path": "lib/bridge/desktop-workspace.ts",
+          "stablePatchId": "677b64aec61dd68938c264afc7d29c6ae5e5e794"
+        },
+        {
+          "path": "lib/bridge/service.ts",
+          "stablePatchId": "a93cbefec281cb16a65fb189f9f9f6bd71dc2b91"
+        },
+        {
+          "path": "lib/bridge/store.ts",
+          "stablePatchId": "0a9d8265d6fc21c9ceaef192338702774ab8ffdc"
+        },
+        {
+          "path": "lib/bridge/tally-setup.ts",
+          "stablePatchId": "95f66f886761266f0d58608f69a1a80060773b6f"
+        },
+        {
+          "path": "lib/bridge/types.ts",
+          "stablePatchId": "fe0e6fa2d552859498075a97c9a3d18c55b597eb"
+        },
+        {
+          "path": "lib/bridge/zoho/connection-status.ts",
+          "stablePatchId": "8f8acad99c17cce8b480ba3cc669c6f1be77816b"
+        },
+        {
+          "path": "lib/threadflo/more-connections.ts",
+          "stablePatchId": "faeb86aa427f908de93f807d1e89eb3011d65feb"
+        },
+        {
+          "path": "scripts/bridge-connections-browser-test.cjs",
+          "stablePatchId": "ee1c88db4461386c7b77b43a619a04d98efd8704"
+        },
+        {
+          "path": "scripts/bridge-desktop-print-tests.ts",
+          "stablePatchId": "50e15b1e4746d49e901c55c0664922b78d97aa06"
+        },
+        {
+          "path": "scripts/bridge-migration-tests.mjs",
+          "stablePatchId": "f5ad30b06c8b56e89fe4c301426a7c928ee9e8e1"
+        },
+        {
+          "path": "supabase/migrations/20261127073827_bridge_desktop_print_review.sql",
+          "stablePatchId": "511f32ab4944aede5281945b9337ec8abd69273c"
+        }
+      ]
+    },
+    {
+      "sourceCommit": "c2819d3dfcef9670a4676ee1d6acee7b72b5d0a4",
+      "incorporatedCommit": "f3333c9444d0cc39224245e901fad48375e63856",
+      "pathChecks": [
+        {
+          "path": "docs/bridge/PHASE_1_2_REVIEW.md",
+          "stablePatchId": "fb7513a7f3841829f93d47702280a816df1c3eca"
+        }
+      ]
+    }
+  ]
+}

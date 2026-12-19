@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
@@ -12,8 +12,9 @@ import {
   type MovementRow,
 } from "@/lib/threadflo/more-stock";
 import { useCatalogueContext } from "@/lib/use-catalogue-context";
+import { StockSearch } from "./StockSearch";
 import { MoreSelect, MoreSurface } from "./MoreSurface";
-import { Button, SearchInput, Sheet } from "./ui";
+import { Button, Sheet } from "./ui";
 export function StockMovementHistory() {
   const auth = useAuth(),
     boot = useWorkspaceBootstrap(),
@@ -34,6 +35,7 @@ function ScopedMovements({ entity }: { entity: string }) {
     [rows, setRows] = useState<MovementRow[]>([]),
     [next, setNext] = useState<number | null>(null),
     [offset, setOffset] = useState(0),
+    pageAfter = useRef(new Map<number, Record<string, string>>()),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0),
@@ -64,19 +66,31 @@ function ScopedMovements({ entity }: { entity: string }) {
     setLoading(true);
     setError("");
     const timer = setTimeout(() => {
+      // Keyset: each product's next page starts after the last movement already
+      // shown for it, so new movements cannot push an older one off a page.
+      if (!offset) pageAfter.current.clear();
+      const cursors = pageAfter.current.get(offset) || {};
       void Promise.all(
         (ids ? ids.split(",") : [""]).map((product) =>
-          fetch(
-            `/api/workspace/stock?${new URLSearchParams({ view: "movements", entity, location, product, q: query, offset: String(offset) })}`,
+          offset && !cursors[product]
+            ? Promise.resolve({ rows: [], next: null, after: null })
+            : fetch(
+            `/api/workspace/stock?${new URLSearchParams({ view: "movements", entity, location, product, q: query, offset: String(offset), keyset: "1", ...(offset ? { after: cursors[product] } : {}) })}`,
             { cache: "no-store", signal: controller.signal },
           ).then(async (response) => {
             const body = await response.json();
             if (!response.ok)
               throw Error(body.error || "Movement history unavailable.");
-            return body;
+            return { ...body, product };
           }),
         ),
       )
+        .then((pages) => {
+          const following: Record<string, string> = {};
+          for (const page of pages) if ("product" in page && page.after) following[page.product as string] = page.after;
+          if (Object.keys(following).length) pageAfter.current.set(offset + 40, following);
+          return pages;
+        })
         .then((pages) => ({
           ok: true,
           json: async () => ({
@@ -143,7 +157,9 @@ function ScopedMovements({ entity }: { entity: string }) {
     <MoreSurface
       title="Stock movements"
       back={safeMoreReturn(params.get("return"), "/more")}
-      node="2682:7601"
+      node="2965:38481"
+      className="more-stock-register"
+      operationalHeader
     >
       <div className="more-location-picker">
         <MoreSelect
@@ -165,7 +181,7 @@ function ScopedMovements({ entity }: { entity: string }) {
           <Button onClick={catalogue.reload}>Retry family</Button>
         </p>
       ) : null}
-      <SearchInput
+      <StockSearch
         value={query}
         onChange={(value) => change(value, "q")}
         placeholder="Search item or reference"
@@ -200,12 +216,11 @@ function ScopedMovements({ entity }: { entity: string }) {
                       {[
                         row.title,
                         [row.colour, row.size].filter(Boolean).join(" / "),
+                        movementQuantity(row),
+                        movementPlace(row),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
-                    </small>
-                    <small>
-                      {movementQuantity(row)} · {movementPlace(row)}
                     </small>
                   </span>
                   <time dateTime={row.created_at}>
@@ -242,7 +257,7 @@ function ScopedMovements({ entity }: { entity: string }) {
       !loading &&
       !error &&
       !rows.length ? (
-        <p>No matching stock movements.</p>
+        <p className="more-stock-empty">No matching stock movements.</p>
       ) : null}
       {next !== null && !error ? (
         <Button disabled={loading} onClick={() => setOffset(next)}>

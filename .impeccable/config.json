@@ -1,3 +1,21 @@
 {
-  "buildPath": "comp"
+  "buildPath": "comp",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "manrope",
+        "createdAt": "2026-11-28T06:38:53.077Z",
+        "reason": "User's V3 brief (2026-11-27) specifies Manrope throughout operational interfaces"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "tiro devanagari hindi",
+        "createdAt": "2026-11-28T06:38:53.100Z",
+        "reason": "User's V3 brief (2026-11-27) requires preserving the existing Hindi fallback"
+      }
+    ]
+  }
 }

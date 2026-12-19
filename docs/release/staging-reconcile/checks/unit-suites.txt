@@ -1,0 +1,27 @@
+test:sales:v2 exit 0
+test:inventory exit 0
+test:purchase-source exit 0
+test:retail exit 0
+test:production:planning exit 0
+test:production:contracts exit 0
+test:production:completion-reads exit 0
+test:sales-refunds exit 0
+test:workflow-corrections exit 0
+test:final-redesign exit 0
+test:sales:catalogue exit 1
+test:vision:category exit 0
+test:smart-capture exit 0
+test:cap-design-pilot exit 0
+test:vision-flags exit 0
+test:vision-foundation exit 0
+test:vision-worker-stage exit 0
+test:vision:category:sql exit 1
+test:smart-capture-migrations exit 0
+test:vision-capture-session exit 0
+test:vision-real-schema exit 2
+test:sales:legacy exit 0
+test:accounting exit 0
+test:vision:category:sql exit 1 (PG16 on PATH)
+test:vision-real-schema exit 2 (PG16 on PATH)
+test:vision:category:sql exit 0 (as non-root, PG16)
+test:vision-real-schema exit 0 (as non-root, PG16)

@@ -9,6 +9,15 @@ function readProfile(line: VoucherLine): TaxProfile | undefined {
   catch { return undefined; }
 }
 
+export function saleSupplyState(doc: VoucherDocument) {
+  const h = doc.h;
+  if (h.supply_mode === "delivery") return String(h.supply_state || "");
+  if (h.supply_mode !== "pickup" || doc.lines.some(line => line.handover === "Deliver")) return "";
+  if (!h.recipient_gstin && String(h.date || "") >= "2023-10-01" && h.recipient_address)
+    return String(h.recipient_state || "");
+  return gstinState(String(h.seller_gstin || ""));
+}
+
 export function saleTax(doc: VoucherDocument) {
   const h = doc.h;
   if (h.reverse || amount(h.tcs) || amount(h.tds))
@@ -23,12 +32,10 @@ export function saleTax(doc: VoucherDocument) {
     return { snapshot: null, issues: ["A delivery line requires a delivery place of supply."] };
   const recipientGstin = String(h.recipient_gstin || "");
   const date = String(h.date || "");
-  const recordedConsumerState = !recipientGstin && date >= "2023-10-01" && h.recipient_address
-    ? String(h.recipient_state || "") : null;
   return calculateGst({
     transaction: "sale", date, inclusive: h.tax_inclusive === true,
     sellerGstin, recipientGstin,
-    placeOfSupply: pickup ? recordedConsumerState ?? gstinState(sellerGstin) : String(h.supply_state || ""),
+    placeOfSupply: saleSupplyState(doc),
     discount: amount(h.discount_ch), incidentalCharges: amount(h.freight) + amount(h.packing) + amount(h.other_ch),
     lines: doc.lines.map(line => ({
       id: line.id, name: line.name, quantity: amount(line.qty), unit: String(line.unit || ""),

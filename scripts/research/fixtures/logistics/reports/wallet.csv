@@ -1,0 +1,6 @@
+Transaction ID,AWB Number,Description,Credit Amount,Debit Amount,Recharge Amount,Transaction Date,Bank Transaction ID
+SYN-RECHARGE-01,,Recharge,,,1000.00,2026-11-01,SYN-BANK-TXN-01
+SYN-DEDUCTION-01,900000000001,Shipment freight deduction,,90.00,,2026-11-02,
+SYN-WEIGHT-01,900000000001,Weight mismatch deduction,,25.00,,2026-11-03,
+SYN-WEIGHT-02,900000000001,Weight mismatch deduction,,10.00,,2026-11-04,
+SYN-REFUND-01,900000000001,Refund,5.00,,,2026-11-05,

@@ -134,7 +134,12 @@ export function windowFor(days: unknown, now = Date.now()): Window {
   return { from: new Date(now - clamped * 86_400_000).toISOString(), to: new Date(now).toISOString(), days: clamped };
 }
 
-export type SourceCoverage = { table: string; rowsLoaded: number; rowLimit: number; truncated: boolean; available: boolean };
+export type SourceCoverage = {
+  table: string; rowsLoaded: number; rowLimit: number; truncated: boolean; available: boolean;
+  reason?: "row_limit_reached" | "page_budget_reached" | "incomplete_pages" | "source_changed" | "query_failed" | "count_unavailable";
+  consistency?: "single_statement" | "read_committed_pages";
+  requests?: number;
+};
 
 export type MetricResult = {
   id: string;
@@ -170,7 +175,7 @@ export type MetricInputs = {
   opsEvents?: OpsEventRow[];
   insights?: InsightRow[];
   proposals?: ProposalRow[];
-  /** Operation ids present in intelligence_audit. */
+  /** Business/operation pairs present in intelligence_audit. */
   auditOperations?: Set<string>;
   extractions?: ExtractionRow[];
   corrections?: CountRow[];
@@ -184,15 +189,22 @@ function finish(metric: MetricDefinition, nodeId: string, inputs: MetricInputs, 
   const base = {
     id: metric.id, nodeId, kind: metric.kind, title: metric.title, definition: metric.definition,
     numeratorDefinition: metric.numerator, denominatorDefinition: metric.denominator,
-    minimumSample: metric.minimumSample, window: inputs.window, caveats: metric.caveats, metricsVersion: METRICS_VERSION,
+    minimumSample: metric.minimumSample, window: inputs.window,
+    caveats: coverage.some(source => source.consistency === "read_committed_pages")
+      || coverage.filter(source => source.consistency === "single_statement").length > 1
+      ? [...metric.caveats, "Reads used separate database statements. Matching counts do not prove a point-in-time snapshot."]
+      : metric.caveats,
+    metricsVersion: METRICS_VERSION,
   };
   const empty = { value: null, numerator: null, denominator: null, sampleSize: 0, coverage: { businesses: 0, sources: coverage } };
   if (metric.instrumentation === "pending") return { ...base, ...empty, state: "unavailable", reason: "not_instrumented" };
-  if (unavailableReason || !part) return { ...base, ...empty, state: "unavailable", reason: unavailableReason || "source_unavailable" };
-  const missing = coverage.find((source) => !source.available);
+  if (unavailableReason === "not_applicable") return { ...base, ...empty, state: "unavailable", reason: unavailableReason };
+  const incomplete = coverage.find(source => source.truncated);
+  if (incomplete) return { ...base, ...empty, state: "insufficient_data", reason: incomplete.reason ?? "row_limit_reached" };
+  const missing = coverage.find(source => !source.available);
   if (missing) return { ...base, ...empty, state: "unavailable", reason: `source_unavailable:${missing.table}` };
+  if (unavailableReason || !part) return { ...base, ...empty, state: "unavailable", reason: unavailableReason || "source_unavailable" };
   const shared = { numerator: part.numerator, denominator: part.denominator, sampleSize: part.sampleSize, breakdown: part.breakdown, coverage: { businesses: part.businesses.size, sources: coverage } };
-  if (coverage.some((source) => source.truncated)) return { ...base, ...shared, value: null, state: "insufficient_data", reason: "row_limit_reached" };
   if (part.sampleSize < metric.minimumSample) return { ...base, ...shared, value: null, state: "insufficient_data", reason: part.sampleSize === 0 ? "no_observations" : "below_minimum_sample" };
   const value = metric.kind === "count" ? part.numerator : part.denominator ? (part.numerator ?? 0) / part.denominator : null;
   if (value === null) return { ...base, ...shared, value: null, state: "insufficient_data", reason: "zero_denominator" };
@@ -201,15 +213,22 @@ function finish(metric: MetricDefinition, nodeId: string, inputs: MetricInputs, 
 
 const inWindow = (at: string, window: Window) => at >= window.from && at <= window.to;
 
-function outcomeEvents(node: GraphNode, rows: OpsEventRow[]) {
+function outcomeEvents<Row extends Pick<OpsEventRow, "name">>(node: GraphNode, rows: Row[]) {
   const success = new Set<string>(node.telemetry?.outcomes?.success || []);
   const failure = new Set<string>(node.telemetry?.outcomes?.failure || []);
   return rows.flatMap((row) => success.has(row.name) ? [{ row, failed: false }] : failure.has(row.name) ? [{ row, failed: true }] : []);
 }
 
-function failureRate(node: GraphNode, rows: OpsEventRow[]): MetricCounts {
+export type WorkflowFailureEvent = Pick<OpsEventRow, "name" | "business_id" | "occurred_at">;
+
+function failureRate(node: GraphNode, rows: WorkflowFailureEvent[]): MetricCounts {
   const events = outcomeEvents(node, rows);
   return { numerator: events.filter((event) => event.failed).length, denominator: events.length, sampleSize: events.length, businesses: new Set(events.map((event) => event.row.business_id)) };
+}
+
+export function workflowFailureMetric(node: GraphNode, inputs: MetricInputs, rows: WorkflowFailureEvent[]) {
+  const metric = metricsForNode(node.id).find(definition => definition.id === "workflow.failure_rate");
+  return metric ? finish(metric, node.id, inputs, failureRate(node, rows)) : null;
 }
 
 function retryRate(node: GraphNode, rows: OpsEventRow[]): MetricCounts {
@@ -301,7 +320,10 @@ export function computeMetric(metric: MetricDefinition, nodeId: string, inputs: 
       if (!inputs.auditOperations) return finish(metric, nodeId, inputs, null, "source_unavailable:intelligence_audit");
       const audit = inputs.auditOperations;
       return finish(metric, nodeId, inputs, ratioOf(proposalsFor(node, inputs),
-        (row) => Boolean(auditKey(row) && audit.has(auditKey(row) as string)), (row) => row.status === "applied"));
+        (row) => {
+          const key = auditKey(row);
+          return key !== null && audit.has(auditWitnessKey(row.business_id, key));
+        }, (row) => row.status === "applied"));
     }
     case "proposal.lapse_rate": return finish(metric, nodeId, inputs, ratioOf(proposalsFor(node, inputs), (row) => row.status === "stale" || row.status === "expired"));
     case "extraction.failure_rate": return finish(metric, nodeId, inputs, byModel(inputs.extractions || [], (row) => row.status === "failed"));
@@ -315,6 +337,10 @@ export function computeMetric(metric: MetricDefinition, nodeId: string, inputs: 
 /** purchase.delivery audits key on the proposal id; production.due_date on its operation id. */
 export function auditKey(row: Pick<ProposalRow, "capability" | "id" | "operation_id">) {
   return row.capability === "purchase.delivery" ? row.id : row.operation_id;
+}
+
+export function auditWitnessKey(businessId: string, operationId: string) {
+  return `${businessId}:${operationId}`;
 }
 
 export function nodesWithMetrics() {

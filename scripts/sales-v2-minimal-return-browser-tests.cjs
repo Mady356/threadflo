@@ -17,7 +17,7 @@ const { saleTax } = require("tsx/cjs/api").require(
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 const mixedOnly=process.env.RETURN_BALANCE_FIRST_BROWSER==="1";
-const out = mixedOnly?"/private/tmp/threadflo-sales-v2-qa/mixed-return-browser":"/private/tmp/threadflo-sales-v2-qa/minimal-returns";
+const out = process.env.THREADFLO_RETURN_OUTPUT || (mixedOnly?"/private/tmp/threadflo-sales-v2-qa/mixed-return-browser":"/private/tmp/threadflo-sales-v2-qa/minimal-returns");
 mkdirSync(out, { recursive: true });
 const expect = pwExpect.configure({ timeout: 30000 });
 const nodes = {

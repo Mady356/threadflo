@@ -1,0 +1,138 @@
+{
+  "reviewed": "621489132bd0aa7e1841e19a71ccb6779d9ecf2c",
+  "provisional": "a3b7d6f249271a402531b3e993ac7c55dec30487",
+  "ci": 47719243999,
+  "context": "authenticated fictional tenant in authorized local QA",
+  "cases": {
+    "authoritative_export": {
+      "authoritativeRead": 200,
+      "persisted": true,
+      "preloadedExport": {
+        "baselineContains": false,
+        "provisionalContains": false
+      },
+      "freshSessionExport": {
+        "baselineContains": true,
+        "provisionalContains": true
+      }
+    },
+    "csv_baseline": {
+      "banners": [
+        "1 items imported",
+        "1 contacts imported"
+      ],
+      "secondSession": {
+        "containsItem": false,
+        "containsSupplier": false
+      },
+      "database": {
+        "products": 0,
+        "suppliers": 0
+      }
+    },
+    "csv_provisional": {
+      "banners": [
+        "1 items imported",
+        "1 contacts imported"
+      ],
+      "secondSession": {
+        "containsItem": false,
+        "containsSupplier": false
+      },
+      "database": {
+        "products": 0,
+        "suppliers": 0
+      }
+    },
+    "bridge_access_gate": {
+      "outcomes": {
+        "anonymous": {
+          "status": 401,
+          "redirected": false,
+          "cache": "private, no-store"
+        },
+        "viewer": {
+          "status": 403,
+          "redirected": false,
+          "cache": "private, no-store"
+        },
+        "unlisted_owner": {
+          "status": 404,
+          "redirected": false,
+          "cache": "private, no-store"
+        }
+      },
+      "configuredDownload": "outside this unconfigured local preview"
+    },
+    "provisional_resolver": {
+      "workflows": {
+        "find": {
+          "lot": {
+            "exactIdentity": true,
+            "sameResultForLowercase": true
+          },
+          "piece": {
+            "exactIdentity": true,
+            "sameResultForLowercase": true
+          }
+        },
+        "sales": {
+          "lot": {
+            "exactIdentity": true,
+            "sameResultForLowercase": true
+          },
+          "piece": {
+            "exactIdentity": true,
+            "sameResultForLowercase": true
+          }
+        },
+        "production": {
+          "lot": {
+            "exactIdentity": true,
+            "sameResultForLowercase": true
+          },
+          "piece": {
+            "exactIdentity": true,
+            "sameResultForLowercase": true
+          }
+        }
+      },
+      "unknownDistinct": true,
+      "inventoryRowsUnchanged": true
+    },
+    "baseline_browser_lot": {
+      "persistedBarcode": true,
+      "authoritativeProductRead": 200,
+      "redirectedTo": "/search",
+      "visibleResult": "Nothing for the known barcode"
+    },
+    "baseline_browser_piece": {
+      "persistedBarcode": true,
+      "authoritativeProductRead": 200,
+      "redirectedTo": "/search",
+      "visibleResult": "Nothing for the known barcode"
+    },
+    "provisional_scanner_browser": {
+      "lowercaseKnownLabelsOpenedExactStockIds": {
+        "piece": true,
+        "lot": true
+      },
+      "inventoryRowsUnchanged": true
+    }
+  },
+  "ledger": "123|20261206040000",
+  "releaseMarker": "78c7248a-a920-4ea3-87c7-08b7de2a1ba3",
+  "setupAttempts": [
+    {
+      "check": "baseline initial scanner selector",
+      "outcome": "expect(locator).toBeVisible() failed",
+      "reason": "The canonical baseline route redirected to Global Search; the successful audit followed that route.",
+      "resolvedBy": [
+        "baseline_browser_lot",
+        "baseline_browser_piece",
+        "provisional_resolver",
+        "provisional_scanner_browser"
+      ]
+    }
+  ]
+}

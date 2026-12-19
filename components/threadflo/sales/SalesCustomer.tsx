@@ -1,6 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Sheet, TertiaryAction } from "../ui";
+import dynamic from "next/dynamic";
+import { FullScreenTask } from "../FullScreenTask";
+import { ApprovedIcon } from "../ApprovedIcon";
+import { Button, RecordIdentity, Sheet, TertiaryAction } from "../ui";
 import {
   customerMobile,
   optionalCustomerPhone,
@@ -8,6 +11,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { CustomerEditor } from "../CustomerEditor";
 import { SellCustomerLookup } from "./SellCustomerLookup";
+const Scanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(m => m.ProductCodeScannerDialog));
 type Customer = { id: string; name: string; phone: string };
 type CustomerProps = {
   select: (customer: Customer) => void;
@@ -33,6 +37,7 @@ function CheckoutSalesCustomer({
   entity,
   close = () => {},
   current,
+  appearance,
 }: CustomerProps) {
   const [customers, setCustomers] = useState<Customer[]>([]),
     [query, setQuery] = useState(""),
@@ -45,6 +50,7 @@ function CheckoutSalesCustomer({
     [selected, setSelected] = useState<Customer | null>(null),
     [loading, setLoading] = useState(true),
     [next, setNext] = useState<number | null>(null);
+  const [scanning, setScanning] = useState(false);
   const identity = useRef("");
   const auth = useAuth(),
     cacheKey = `threadflo:customer-create:v1:${auth.user?.businessId}:${auth.user?.id}`;
@@ -225,7 +231,7 @@ function CheckoutSalesCustomer({
       <CustomerEditor
         key={entity}
         entity={entity}
-        appearance="sales-contact"
+        appearance={appearance === "checkout" ? "checkout" : "sales-contact"}
         initial={/^[+\d\s-]+$/.test(query) ? { phone: query } : { name: query }}
         onClose={() => setNewForm(false)}
         onSaved={(customer) => {
@@ -235,6 +241,23 @@ function CheckoutSalesCustomer({
       />
     );
   const matches = customers;
+  if (appearance === "checkout" && !creating) return (
+    <FullScreenTask title="Choose customer" node="2956:28555" className="checkout-native-task" onBack={close} footer={<>
+      <Button variant="primary" disabled={!selected || busy} onClick={()=>{if(selected) select(selected);}}>Use selected customer</Button>
+      <Button disabled={busy} onClick={close}>Cancel</Button>
+    </>}>
+      <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search by name or phone" placeholder="Search name or phone" value={query} onChange={e=>setQuery(e.target.value)}/><button type="button" aria-label="Scan customer" onClick={()=>setScanning(true)}><ApprovedIcon name="scan"/></button></div>
+      <h2>Matches</h2>
+      {error && <p role="alert">{error} <Button onClick={()=>void load(query)}>Retry search</Button></p>}
+      <div className="checkout-contact-results" aria-busy={loading}>{matches.map(c=><button type="button" key={c.id} className="tf-directory-row checkout-contact-choice" aria-pressed={selected?.id===c.id} onClick={()=>setSelected(c)}>
+        <span aria-hidden="true" className="checkout-choice-dot"/><RecordIdentity name={c.name} detail={c.phone ? "Phone · •••• "+c.phone.slice(-4) : "No phone added"}/>
+      </button>)}</div>
+      {loading ? <p role="status">Loading customers…</p> : !matches.length && !error && <p>No matching customers.</p>}
+      {next !== null && <Button disabled={loading} onClick={()=>void load(query,next)}>Load more customers</Button>}
+      <button type="button" className="checkout-add-customer" onClick={()=>setNewForm(true)}><span aria-hidden="true">+ </span>Add new customer</button>
+      {scanning && <Scanner open title="Scan customer" manualPlaceholder="Enter name or phone" onClose={()=>setScanning(false)} onScanValue={async value=>{setQuery(value.trim());setScanning(false);return true;}}/>}
+    </FullScreenTask>
+  );
   return (
     <div className="sales-v2-customer-sheet" data-figma-node="2455:8043">
       <Sheet

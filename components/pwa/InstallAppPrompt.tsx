@@ -1,75 +1,108 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Download, X } from "lucide-react";
+import { readStorageWithLegacy } from "@/lib/branding";
 
-type BeforeInstallPromptEvent = Event & {
+type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-const DISMISS_KEY = "satvaseekr-install-dismissed";
+const DISMISS_KEY = "threadflo:install-dismissed";
+const InstallContext = createContext<{
+  available: boolean;
+  installed: boolean;
+  instructions: string;
+  install: () => Promise<void>;
+} | null>(null);
 
-function isStandalone() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
-}
-
-function isIosDevice() {
-  if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
-}
-
-export function InstallAppPrompt() {
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [showIosHint, setShowIosHint] = useState(false);
+export function InstallAppPrompt({ children, allowPrompt, portal }: { children: React.ReactNode; allowPrompt: boolean; portal: HTMLDivElement | null }) {
+  const [event, setEvent] = useState<InstallEvent | null>(null);
   const [dismissed, setDismissed] = useState(true);
+  const [installed, setInstalled] = useState(false);
+  const [platform, setPlatform] = useState<"apple" | "android" | "desktop">("desktop");
 
   useEffect(() => {
-    const storedDismissed = window.localStorage.getItem(DISMISS_KEY) === "true";
-    const standalone = isStandalone();
-    setDismissed(storedDismissed || standalone);
-    setShowIosHint(!storedDismissed && !standalone && isIosDevice());
-
-    const onBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      if (window.localStorage.getItem(DISMISS_KEY) === "true" || isStandalone()) return;
-      setInstallEvent(event as BeforeInstallPromptEvent);
-      setDismissed(false);
+    const display = window.matchMedia("(display-mode: standalone)");
+    const appleStandalone = (navigator as Navigator & { standalone?: boolean }).standalone;
+    const sync = () => setInstalled(display.matches || Boolean(appleStandalone));
+    const didInstall = () => { setInstalled(true); setEvent(null); };
+    const beforeInstall = (next: Event) => {
+      next.preventDefault();
+      setEvent(next as InstallEvent);
     };
-
-    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    const apple = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    setPlatform(apple ? "apple" : /Android/i.test(navigator.userAgent) ? "android" : "desktop");
+    setDismissed(readStorageWithLegacy(DISMISS_KEY, ["satvaseekr-install-dismissed"]) === "true");
+    sync();
+    display.addEventListener("change", sync);
+    window.addEventListener("beforeinstallprompt", beforeInstall);
+    window.addEventListener("appinstalled", didInstall);
+    return () => {
+      display.removeEventListener("change", sync);
+      window.removeEventListener("beforeinstallprompt", beforeInstall);
+      window.removeEventListener("appinstalled", didInstall);
+    };
   }, []);
 
-  const dismiss = () => {
-    window.localStorage.setItem(DISMISS_KEY, "true");
+  function dismiss() {
     setDismissed(true);
-  };
+    try { localStorage.setItem(DISMISS_KEY, "true"); } catch { /* Storage is optional. */ }
+  }
 
-  const install = async () => {
-    if (!installEvent) return;
-    await installEvent.prompt();
-    const choice = await installEvent.userChoice;
-    if (choice.outcome === "accepted" || choice.outcome === "dismissed") dismiss();
-    setInstallEvent(null);
-  };
+  async function install() {
+    if (!event) return;
+    setEvent(null);
+    dismiss();
+    try {
+      await event.prompt();
+      if ((await event.userChoice).outcome === "accepted") setInstalled(true);
+    } catch {
+      // The settings page continues to show the browser's installation steps.
+    }
+  }
 
-  if (dismissed || (!installEvent && !showIosHint)) return null;
+  const instructions = platform === "apple"
+    ? "Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add."
+    : platform === "android"
+      ? "In Chrome, open the ⋮ menu, then tap Install app or Add to Home screen and follow the prompts."
+      : "In Chrome or Edge, use the install icon in the address bar or open the browser menu and look for Install this site as an app.";
 
-  return (
-    <aside className="fixed bottom-4 right-4 z-40 max-w-sm rounded-2xl bg-card p-3 shadow-soft ring-1 ring-border">
+  const panel = allowPrompt && !dismissed && !installed && (event || platform === "apple") ? (
+    <aside aria-label="Install threadflo" className="tf-pwa-panel tf-pwa-install max-w-sm rounded-2xl bg-card p-3 shadow-soft ring-1 ring-border">
       <div className="flex items-start gap-3">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sageSoft text-sageDark"><Download size={17} /></div>
+        <div aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sageSoft text-sageDark"><Download size={17} /></div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">Install threadflo</p>
           <p className="mt-0.5 text-xs font-medium leading-5 text-muted">
-            {installEvent ? "Open threadflo from your home screen or desktop." : "On iPhone/iPad, open Safari, tap Share, then Add to Home Screen."}
+            {event ? "Open threadflo from your home screen or desktop." : instructions}
           </p>
-          {installEvent && <button type="button" onClick={install} className="mt-2 min-h-9 rounded-xl bg-sage px-3 text-xs font-semibold text-white">Install app</button>}
+          {event && <button type="button" onClick={install} className="tf-button tf-primary mt-2">Install app</button>}
         </div>
-        <button type="button" onClick={dismiss} aria-label="Dismiss install prompt" className="grid h-8 w-8 place-items-center rounded-xl bg-surface text-muted ring-1 ring-border/60"><X size={15} /></button>
+        <button type="button" onClick={dismiss} aria-label="Dismiss install prompt" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface text-muted ring-1 ring-border/60"><X size={15} /></button>
       </div>
     </aside>
+  ) : null;
+
+  return (
+    <InstallContext.Provider value={{ available: Boolean(event), installed, instructions, install }}>
+      {children}
+      {portal ? createPortal(panel, portal) : panel}
+    </InstallContext.Provider>
+  );
+}
+
+export function InstallAppSettings() {
+  const install = useContext(InstallContext);
+  if (!install) return null;
+  return (
+    <div className="space-y-3 px-4 py-4">
+      <p>{install.installed ? "threadflo is installed." : install.instructions}</p>
+      {!install.installed && install.available &&
+        <button type="button" onClick={install.install} className="tf-button tf-primary">Install app</button>}
+    </div>
   );
 }

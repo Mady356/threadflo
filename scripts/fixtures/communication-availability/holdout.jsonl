@@ -1,0 +1,12 @@
+{"id":"H01","item":"mustard visor","reply":"Last mustard one went this morning. There are none left.","expected":"unavailable","reason":"Last piece sold and none remain."}
+{"id":"H02","item":"graphite cap","reply":"Just counted three graphite ones on our shelf.","expected":"available","reason":"Positive present count."}
+{"id":"H03","item":"peach cap","reply":"Supplier says probably yes. I haven’t verified.","expected":"unconfirmed","reason":"The shop has yet to establish current stock."}
+{"id":"H04","item":"coral cap in small","reply":"Only medium remains; every small has gone.","expected":"unavailable","reason":"Requested size is gone."}
+{"id":"H05","item":"royal blue cap","reply":"Royal blue? Got one here for you.","expected":"available","reason":"One present for the customer."}
+{"id":"H06","item":"burgundy cap","reply":"Do you need it for tomorrow?","expected":"unconfirmed","reason":"A question about timing gives no stock status."}
+{"id":"H07","item":"sky visor","reply":"Wish I could help, but we’re completely out of that visor.","expected":"unavailable","reason":"Direct statement of exhaustion."}
+{"id":"H08","item":"mint trucker","reply":"Mint wala mil jayega aaj, ek piece pada hai.","expected":"available","reason":"One present piece of the requested variant."}
+{"id":"H09","item":"orange cap","reply":"Pickup slots are full for today.","expected":"unconfirmed","reason":"Only pickup slots are discussed."}
+{"id":"H10","item":"tan cap","reply":"Tan wala abhi zero hai, black le sakte ho.","expected":"unavailable","reason":"Zero tan stock and a black alternative."}
+{"id":"H11","item":"lilac cap","reply":"We’ve got the lilac one here. The matching pouch is on backorder.","expected":"available","reason":"Cap is present despite pouch backorder."}
+{"id":"H12","item":"charcoal cap","reply":"Website pe listed hai. Godown se confirm karna padega.","expected":"unconfirmed","reason":"A listing exists but warehouse confirmation is pending."}

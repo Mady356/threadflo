@@ -15,7 +15,7 @@ import type { LocationRow, PrintJobRow, SyncJobRow } from "./types";
 export type Primitive = string | number | boolean;
 export type Cond = { eq?: Primitive | null; neq?: Primitive; in?: Primitive[]; gte?: string | number; lt?: string | number; isNull?: boolean };
 export type Filter = Record<string, Primitive | null | Primitive[] | Cond>;
-export type SelectOptions = { order?: { column: string; ascending?: boolean }[]; limit?: number; unscoped?: string };
+export type SelectOptions = { columns?: string; order?: { column: string; ascending?: boolean }[]; limit?: number; unscoped?: string };
 
 export type BridgeTable =
   | "bridge_automation"
@@ -103,7 +103,7 @@ const TABLE_DEFAULTS: Partial<Record<BridgeTable, Row>> = {
   bridge_pairing_codes: { location_id: null, redeemed_at: null, device_id: null, failed_attempts: 0 },
   printers: { location_id: null, profile_id: null, dpi: 203, status: "unknown", status_detail: null, last_status_at: null, archived_at: null, created_by: null },
   label_templates: { kind: "custom", gap_mm: 3, elements: [], version: 1, archived_at: null, created_by: null },
-  print_jobs: { location_id: null, kind: "labels", requested_by: null, requested_by_name: null, requested_from: "threadflo_web", template_id: null, template_snapshot: null, entity_type: null, entity_id: null, payload: [], labels_printed: 0, status: "queued", held_reason: null, idempotency_key: null, claimed_by_device_id: null, claimed_at: null, lease_expires_at: null, attempt_count: 0, started_at: null, completed_at: null, error_code: null, error_message: null },
+  print_jobs: { operator_outcome: null, location_id: null, kind: "labels", requested_by: null, requested_by_name: null, requested_from: "threadflo_web", template_id: null, template_snapshot: null, entity_type: null, entity_id: null, payload: [], labels_printed: 0, status: "queued", held_reason: null, idempotency_key: null, claimed_by_device_id: null, claimed_at: null, lease_expires_at: null, attempt_count: 0, started_at: null, completed_at: null, error_code: null, error_message: null },
   print_job_attempts: { labels_from: 0, labels_printed: 0, status: "claimed", finished_at: null, error_code: null, error_detail: null },
   erp_connections: { is_primary: false, status: "pending_setup", device_id: null, config: {}, secret_ciphertext: null, last_sync_at: null, last_health_at: null, last_error_code: null, last_error_message: null, created_by: null, disconnected_at: null },
   sync_jobs: { connection_id: null, device_id: null, entity_type: null, entity_id: null, request: {}, result: null, is_idempotent: false, status: "queued", idempotency_key: null, attempt_count: 0, max_attempts: 3, claimed_by_device_id: null, claimed_at: null, lease_expires_at: null, started_at: null, completed_at: null, error_code: null, error_message: null, error_detail: null, requested_by: null },
@@ -345,17 +345,17 @@ export class SupabaseBridgeStore implements BridgeStore {
 
   async select<T>(table: BridgeTable, filter: Filter, options: SelectOptions = {}): Promise<T[]> {
     assertScoped(table, filter, options.unscoped);
-    let query = applyFilter(this.client.from(table).select("*"), filter);
+    let query = applyFilter(this.client.from(table).select(options.columns ?? "*"), filter);
     for (const o of options.order ?? []) query = query.order(o.column, { ascending: o.ascending !== false });
     if (options.limit) query = query.limit(options.limit);
     const { data, error } = await query;
     this.fail(error, table);
-    return (data ?? []) as T[];
+    return (data ?? []) as unknown as T[];
   }
 
   async count(table: BridgeTable, filter: Filter) {
     assertScoped(table, filter);
-    const { count, error } = await applyFilter(this.client.from(table).select("*", { count: "exact", head: true }), filter);
+    const { count, error } = await applyFilter(this.client.from(table).select(table === "print_jobs" || table === "sync_jobs" ? "id" : "*", { count: "exact", head: true }), filter);
     this.fail(error, table);
     return count ?? 0;
   }

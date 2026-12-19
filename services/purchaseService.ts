@@ -1,3 +1,4 @@
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import { insertRow, requireFields, selectRows, updateRows } from "@/services/db";
 import { logEvent } from "@/services/eventService";
 import { createProduct } from "@/services/productService";
@@ -39,7 +40,7 @@ export async function confirmPurchaseEntry(purchaseId: string, actor_user_id?: s
     await createInventoryUnit({ product_id: line.product_id, company_entity_id: purchase.company_entity_id, location_id: purchase.default_location_id || purchase.current_location_id, quantity: line.quantity, sku: line.internal_code, cost_price: line.rate, received_date: purchase.invoice_date });
     await moveInventory({ business_group_id: purchase.business_group_id, product_id: line.product_id, to_entity_id: purchase.company_entity_id, movement_type: "inward", quantity: line.quantity, reason: "Purchase confirmed", related_entity_type: "purchase_entry", related_entity_id: purchaseId, created_by: actor_user_id });
   }));
-  await createAccountingTransaction({ business_group_id: purchase.business_group_id, company_entity_id: purchase.company_entity_id, transaction_type: "purchase", related_entity_type: "purchase_entry", related_entity_id: purchaseId, transaction_date: purchase.invoice_date || new Date().toISOString().slice(0, 10), amount: purchase.total || 0, gst_fields: { raw_purchase_id: purchaseId }, export_status: "not_exported", warning_status: purchase.gstin_supplier ? "clear" : "needs_review" });
+  await createAccountingTransaction({ business_group_id: purchase.business_group_id, company_entity_id: purchase.company_entity_id, transaction_type: "purchase", related_entity_type: "purchase_entry", related_entity_id: purchaseId, transaction_date: purchase.invoice_date || businessToday(), amount: purchase.total || 0, gst_fields: { raw_purchase_id: purchaseId }, export_status: "not_exported", warning_status: purchase.gstin_supplier ? "clear" : "needs_review" });
   await logEvent({ business_group_id: String(purchase.business_group_id), entity_type: "purchase_entry", entity_id: purchaseId, event_type: "purchase_confirmed", actor_user_id, source: "purchase_service", raw_payload: { purchase, lines }, normalized_payload: { status: "confirmed" }, notes: "Purchase confirmed, inventory/accounting side effects created" });
 }
 

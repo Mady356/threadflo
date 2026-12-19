@@ -27,7 +27,7 @@ export async function uploadPurchaseInvoice(
     read: purchasePhotos,
     store: storePurchasePhoto,
     upload: (file: File, target: CaptureTarget, options?: Parameters<typeof saveAcquiredSource>[3]) =>
-      saveAcquiredSource(file, target, undefined, { ...options, deferVerification: true }),
+      saveAcquiredSource(file, target, undefined, { deferVerification: true, ...options }),
     request: captureJSON,
     correct:correctScannedPage,
     reserve:async row=>await captureJSON('/api/vision/documents/reserve',{id:row.id,target:row.target,files:row.invoiceFiles?.map(f=>({name:f.name.slice(0,160),mime:f.type,size:f.size}))}) as unknown as IngestionReservation,
@@ -38,7 +38,7 @@ export async function uploadPurchaseInvoice(
   await queuePurchasePhoto(row.id, async () => {
     let current =
       (await io.read(row.scope)).find((x) => x.id === row.id) || row;
-    if (current.invoiceRun) return;
+    if (current.invoiceRun || (current.invoiceSourceOnly && current.status === "stored" && current.invoicePages?.length)) return;
     const report=(event:UploadDiagnostic)=>{current={...current,invoiceDiagnostics:[...(current.invoiceDiagnostics||[]),event].slice(-40)};};
     let startingReading=false;
     try {
@@ -48,7 +48,7 @@ export async function uploadPurchaseInvoice(
       const metric=(event:string)=>console.info('[invoice-ingestion-client]',{id:current.id,event,elapsedMs:Date.now()-current.createdAt});
       // Existing pre-cutover checkpoints finish through the original durable path.
       // New reservations establish the extraction identity before any file transfer.
-      if(io.reserve && (current.invoiceIngestion || (!current.invoicePages?.length && !Object.keys(current.invoicePageSlots||{}).length && !Object.keys(current.invoiceUploadCheckpoints||{}).length))){
+      if(!current.invoiceSourceOnly && io.reserve && (current.invoiceIngestion || (!current.invoicePages?.length && !Object.keys(current.invoicePageSlots||{}).length && !Object.keys(current.invoiceUploadCheckpoints||{}).length))){
         const reservation=await io.reserve(current);
         const checkpoints={...current.invoiceUploadCheckpoints};
         reservation.sessions.forEach((session,i)=>{checkpoints[i]=session.uploaded?{target:JSON.stringify(current.target),session,uploaded:true}:checkpoints[i]?{...checkpoints[i],session}: {target:JSON.stringify(current.target),session,uploaded:false};});
@@ -67,6 +67,7 @@ export async function uploadPurchaseInvoice(
           progress?.(`Uploading page ${i + 1} of ${files.length}`);
           metric('upload_start');
           const asset=await io.upload(files[i],current.target,{
+            deferVerification: !current.invoiceSourceOnly,
             onDiagnostic:report,
             checkpoint:current.invoiceUploadCheckpoints?.[i],
             onCheckpoint:async checkpoint=>{
@@ -109,6 +110,10 @@ export async function uploadPurchaseInvoice(
         });
         current={...current,invoiceScanPages:next};await io.store(current);metric('pages_corrected');
         if(uploadError)throw uploadError;
+      }
+      if (current.invoiceSourceOnly) {
+        await io.store({...current, status: "stored", invoiceFiles: undefined, invoicePageSlots: undefined, invoiceUploadCheckpoints: undefined});
+        return;
       }
       progress?.("Verifying the original and starting invoice reading");
       startingReading=true;

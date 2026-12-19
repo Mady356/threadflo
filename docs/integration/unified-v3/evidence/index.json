@@ -1,0 +1,62 @@
+[
+  {
+    "path": "worker-advance-receipt.png",
+    "description": "Authenticated worker payment receipt. Approved charges, allocated advance, paid amount and remaining balance. Figma 2967:38740.",
+    "sha256": "61ffbdf027cebd9c76e8614f3945680bf1202bcd26b59d828b46f9cd054f99a7",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "zoho-owner-review.png",
+    "description": "Authenticated owner review of Zoho sync. Local discovery and transport fixture. Figma 2973:99351.",
+    "sha256": "e38c9b25df5b1be5af59defdc977c63c07aa11bf13c70fd22b1cef63e4f2dd7b",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "explorer-report.png",
+    "description": "Ordinary Research Explorer showing a synthetic Delhivery report interpretation and source field mappings.",
+    "sha256": "f7020b967c853e1891e1e8a5ce92be76022b84cf2b31eaebc3e3fd0e959fe1f8",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "explorer-tally.png",
+    "description": "Ordinary Research Explorer showing a fixture Tally stock item, native identifier and immutable observation history.",
+    "sha256": "8ff8c3c0611a5ff6f85ba488df972d25ba80cb0764fef398186408540869a16b",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "cross-provider-comparison.png",
+    "description": "Read-only comparison of synthetic Shiprocket shipments and authorized Delhivery report coverage in the ordinary Explorer.",
+    "sha256": "4b4f770759483729371921b3f9925517030cafea78a60607c4075fbca640b56a",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "bridge-erp-connections.png",
+    "description": "Approved two-tab desktop renderer with synthetic Tally and Zoho connection status. Figma 2973:98519. The renderer test supplies illustrative device version 0.3.0. Package and engine alignment are verified separately at 0.5.1.",
+    "sha256": "82bb9c0d6b93d7032fa1e4fef38c64d316587433c1d60f250a51bfa4df4416b0",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "purchase-return-pieces.png",
+    "description": "Authenticated Purchase return selecting two permanent pieces from two locations. Figma 2873:92803.",
+    "sha256": "e832a472af8c5ff89d107239caf3422fb034ad03f48721089393d84250d368cc",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "production-issue-slip.png",
+    "description": "Authenticated Production issue slip with two order lines and selectable reference files. Figma 2940:23017.",
+    "sha256": "589494b3319b0ab41f4cbd61bbebb16935cc4ca79309e223b947c67f10fcf78e",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "sales-paid-invoice.png",
+    "description": "Authenticated Sales invoice with a zero outstanding balance and three linked payments. Figma 2959:31746.",
+    "sha256": "5787195e129f137cb062e18707da6ecc0d2cfb00dc4d60f185386d97d9c9a19e",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  },
+  {
+    "path": "production-order-fulfilled.png",
+    "description": "Reopened Sales order for the second fictional customer after simulated handover of all three produced pieces. The connected invoice totals ₹3,150.",
+    "sha256": "71952692e5664b8bdeb81ddb1eac9e6255a5251c97d3d0f37832ecd044682653",
+    "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3"
+  }
+]

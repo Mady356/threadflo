@@ -98,6 +98,8 @@ const {
                   id: unit.id,
                   quantity: unit.quantity,
                   colour: unit.metadata.pieceColour,
+                  size: unit.metadata.pieceSize,
+                  retailPreset: unit.selling_price,
                   revision: 0,
                   unit: "pcs",
                   serialized: false,
@@ -269,6 +271,17 @@ const {
           : { orders: [order], next: null },
       }),
     );
+    let unreadableStock = !before;
+    await page.route("**/api/workspace/stock?**", route => {
+      if (unreadableStock) return route.fulfill({json:{}});
+      const place = new URL(route.request().url()).searchParams.get("location");
+      if(new URL(route.request().url()).searchParams.get("view") === "movements") return route.fulfill({json:{rows:[],next:null}});
+      const rows = place === location ? [{
+        id:id(800), family:id(800), title:"Fixture garment", design:"Fixture garment", design_code:"FG",
+        code:"FG-M", colour:"Navy", size:"M",unit:"pcs",available:2,
+      }] : [];
+      return route.fulfill({json:{rows,next:null}});
+    });
     await page.route("**/api/workspace/locations**", (r) => {
       const request = r.request(),
         url = new URL(request.url());
@@ -366,8 +379,9 @@ const {
       );
       await page.getByText("Example Textiles", { exact: true }).click();
       await page.waitForURL((u) => u.searchParams.get("draft") === doc.id);
+      await expect(page.getByRole("heading", { name: "Review purchase", exact: true })).toBeVisible();
       await page
-        .locator(".wf-item-first-purchase")
+        .locator(".purchase-review-content")
         .getByText("Cotton kurta", { exact: true })
         .waitFor();
       await shot("purchase-resumed");
@@ -391,15 +405,15 @@ const {
     if (before) {
       await shot("receive-picker");
     } else {
-      const next = page.getByRole("button", { name: /^Continue Job Receive/ }),
+      const next = page.getByRole("button", { name: /^Continue with \d+ issues?$/ }),
         ramesh = page.getByRole("checkbox", { name: "Ramesh · JI-501" }),
         salim = page.getByRole("checkbox", { name: "Salim · JI-503" });
       await expect(next).toBeDisabled();
       await shot("jobs-selection-none");
       await ramesh.click();
-      await expect(next).toHaveText("Continue Job Receive (1)");
+      await expect(next).toHaveText("Continue with 1 issue");
       await salim.click();
-      await expect(next).toHaveText("Continue Job Receive (2)");
+      await expect(next).toHaveText("Continue with 2 issues");
       await ramesh.click();
       await expect(salim).toBeChecked();
       await expect(ramesh).not.toBeChecked();
@@ -500,11 +514,15 @@ const {
       await page
         .getByRole("button", { name: "Add Cotton kurta", exact: true })
         .click();
-      await page
-        .getByRole("heading", { name: "Select piece or lot", exact: true })
-        .waitFor();
-      await page.getByRole("button", { name: /UF-EX-0/ }).click();
-      await expect(page.locator(".sv-footer")).toContainText("1 pcs");
+      await expect(page.getByRole("status").filter({hasText: "Added to cart"})).toBeVisible();
+      await page.locator(".sv-footer").getByRole("button", {name: /View cart/}).click();
+      await page.getByRole("button", {name:"Continue to invoice checkout", exact:true}).click();
+      await page.getByRole("button", {name:"Select exact piece · Cotton kurta", exact:true}).click();
+      await expect(page.getByRole("heading", {name:"Select piece or lot", exact:true})).toBeVisible();
+      await page.getByRole("button", {name:/UF-EX-0/}).first().click();
+      await page.getByRole("button", {name:"Back",exact:true}).click();
+      await page.getByRole("button", {name:"Close cart",exact:true}).click();
+      await expect(page.locator(".sv-footer").getByRole("button", {name:/View cart/})).toBeVisible();
       const gridOriginal = await inventory.boundingBox();
       await page
         .getByRole("button", { name: "Filter sales inventory", exact: true })
@@ -532,10 +550,10 @@ const {
       await page.getByRole("button", { name: "L", exact: true }).click();
       await applyFilters();
       await expect(
-        page.getByRole("heading", { name: "No matching items", exact: true }),
+        page.getByRole("heading", { name: "No matching products", exact: true }),
       ).toBeVisible();
       await page
-        .getByRole("button", { name: "Clear filters", exact: true })
+        .getByRole("button", { name: /^(Clear filters$|Clear search)/ })
         .first()
         .click();
       await inventory.waitFor();
@@ -561,7 +579,7 @@ const {
       await expect(page.locator(".wf-catalogue-card")).toHaveCount(3);
       await expect(page.locator(".sv-footer")).toContainText("1 pcs");
       await page
-        .getByRole("button", { name: "Clear filters", exact: true })
+        .getByRole("button", { name: /^(Clear filters$|Clear search)/ })
         .first()
         .click();
       await inventory.waitFor();
@@ -600,12 +618,21 @@ const {
       await expect(page.locator(".wf-catalogue-card")).toHaveCount(2);
       await expect(page.locator(".sv-footer")).toContainText("1 pcs");
       const visit = new URL(page.url()).searchParams.get("visit");
-      await page.getByRole("button", { name: "Orders", exact: true }).click();
+      await page.getByRole("button", { name: "Sales Orders", exact: true }).click();
       await page.getByRole("link", { name: /SO-2048/ }).waitFor();
       await shot("orders");
-      await page.getByRole("button", { name: "New sale", exact: true }).click();
+      await page.getByRole("button", { name: "Filter Sales Orders", exact: true }).click();
+      const orderOptions = page.getByRole("dialog", { name: "Filter Sales Orders", exact: true });
+      await orderOptions.getByText("Sales views and actions", { exact: true }).click();
+      await orderOptions.getByRole("button", { name: "New sale", exact: true }).click();
+      const newSaleGuard = page.getByRole("dialog", {name:"Start a new sale?"});
+      await expect(newSaleGuard).toContainText("1 piece");
+      await newSaleGuard.getByRole("button", {name:"Save draft & start new sale"}).click();
       await page.locator(".wf-catalogue-grid").waitFor();
-      await expect(page.locator(".sv-footer")).toContainText("0 pcs");
+      await expect.poll(() => new URL(page.url()).searchParams.get("visit")).not.toBe(visit);
+      await expect(inventory).toBeVisible();
+      await expect(page.locator(".sv-footer")).toHaveCount(0);
+      assert.equal(visits.get(visit).document.document.lines.length, 1, "The original cart is saved");
       assert.notEqual(
         new URL(page.url()).searchParams.get("visit"),
         visit,
@@ -614,13 +641,14 @@ const {
       await page.goto(base + `/sales/orders?fromVisit=${visit}`);
       await page.getByRole("link", { name: /SO-2048/ }).click();
       await page
-        .getByRole("heading", { name: "Sales order", exact: true })
+        .getByRole("heading", { name: "Order details", exact: true })
         .waitFor();
+      await expect(page).toHaveURL(new RegExp("id=" + order.id));
       await page.goto(base + `/sales/orders?fromVisit=${visit}`);
       await page.getByRole("link", { name: "Sell", exact: true }).click();
       await expect(page.locator(".wf-catalogue-card")).toHaveCount(2);
       await page
-        .getByRole("button", { name: "Clear filters", exact: true })
+        .getByRole("button", { name: /^(Clear filters$|Clear search)/ })
         .first()
         .click();
       await inventory.waitFor();
@@ -633,7 +661,7 @@ const {
         .click();
       await applyFilters();
       await expect(
-        page.getByRole("heading", { name: "No matching items", exact: true }),
+        page.getByRole("heading", { name: "No matching products", exact: true }),
       ).toBeVisible();
       const retained = await page.evaluate(() =>
         Object.entries(localStorage)
@@ -656,7 +684,7 @@ const {
         "Filtering never clears the cart",
       );
       await page
-        .getByRole("button", { name: "Clear filters", exact: true })
+        .getByRole("button", { name: /^(Clear filters$|Clear search)/ })
         .first()
         .click();
       await inventory.waitFor();
@@ -703,6 +731,13 @@ const {
         exact: true,
       })
       .waitFor();
+    if (!before) {
+      await expect(page.getByRole("alert").filter({has:page.getByRole("button",{name:"Retry stock"})})).toContainText("The stock list could not be verified");
+      await expect(page.getByText("No stock records at this godown")).toHaveCount(0);
+      unreadableStock = false;
+      await page.getByRole("button",{name:"Retry stock"}).click();
+      await expect(page.getByRole("heading",{name:"Fixture garment"})).toBeVisible();
+    }
     await shot("godowns");
     if (!before) {
       await page.getByRole("button", { name: "+ New", exact: true }).click();
@@ -716,39 +751,26 @@ const {
       await page
         .getByRole("button", { name: "Save godown", exact: true })
         .click();
-      await page.getByRole("link", { name: /Overflow Godown/ }).waitFor();
-      assert.equal(
-        writes.filter((w) => w.name === "Overflow Godown").length,
-        1,
-      );
-      assert.equal(
-        initialStore.inventoryUnits.length,
-        3,
-        "Location creation cannot create stock",
-      );
-      const locationId = locations.at(-1).id;
-      await page.getByRole("link", { name: /Overflow Godown/ }).click();
-      await page
-        .getByRole("button", { name: "Edit godown", exact: true })
-        .click();
-      await page
-        .getByRole("textbox", { name: "Location note", exact: true })
-        .fill("Unit 2 · Side entrance");
-      await page
-        .getByRole("button", { name: "Save godown", exact: true })
-        .click();
-      await page.getByText("Unit 2 · Side entrance", { exact: true }).waitFor();
-      assert.equal(
-        locations.at(-1).id,
-        locationId,
-        "Editing cannot change location identity",
-      );
-      assert.equal(initialStore.inventoryUnits.length, 3);
+      await expect(page.getByText("New godown saved",{exact:true})).toBeVisible();
+      const created = page.getByRole("button",{name:/Overflow Godown/});
+      await expect(created).toContainText("No stock yet");
+      assert.equal(writes.filter(row=>row.name==="Overflow Godown").length,1);
+      assert.equal(initialStore.inventoryUnits.length,3,"Location creation cannot create stock");
+      const locationId = locations.find(row=>row.name==="Overflow Godown").id;
+      await created.click();
+      await expect(page.getByText("Unit 2 · Back entrance",{exact:true})).toBeVisible();
+      await page.getByRole("button",{name:"Back to godowns"}).click();
+      await created.click();
+      await page.getByRole("button",{name:/Edit details/}).click();
+      await page.getByRole("textbox",{name:"Location note"}).fill("Unit 2 · Side entrance");
+      await page.getByRole("button",{name:"Save changes",exact:true}).click();
+      await expect(page.getByText("Changes saved",{exact:true})).toBeVisible();
+      await expect(page.getByText("Unit 2 · Side entrance",{exact:true})).toBeVisible();
+      assert.equal(locations.find(row=>row.name==="Overflow Godown").id,locationId,"Editing cannot change location identity");
+      assert.equal(initialStore.inventoryUnits.length,3);
       await shot("godown-detail");
-      await page.getByRole("link", { name: "Locations", exact: true }).click();
-      await page
-        .getByRole("heading", { name: "Godowns", exact: true })
-        .waitFor();
+      await page.getByRole("button",{name:"Back to godowns"}).click();
+      await expect(page.getByRole("heading",{name:"Godowns",exact:true})).toBeVisible();
     }
     assert.deepEqual(errors, []);
     writeFileSync(

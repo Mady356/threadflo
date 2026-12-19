@@ -1,0 +1,2389 @@
+[
+  {
+    "suite": "test:ops-security",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:integration:migrations",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:workspace-navigation",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:workflow-corrections",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:inventory",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:purchase-source",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:retail",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:production:contracts",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:production:planning",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:legacy",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales-refunds",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:extensions",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:aftercare",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:completion",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:registry",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:more",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:accounting",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:reviewed-gst",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:gst-compliance",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:design-fidelity",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0 on rerun after moving task-specific button styles to the shared stylesheet."
+  },
+  {
+    "suite": "test:final-redesign",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:more:schema",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:more:catalogue",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:retail:concurrency",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:production",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:production:workers",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:catalogue",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:intelligence:explore",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:intelligence:v4:db",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:zoho:db",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-consolidated-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-atomic-return-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-financial-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-design-identity-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-supplier-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:owner",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:workspace",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:demo-seed-meta",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:observability",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:branding",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:screen-performance",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-foundation",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-flags",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase7:flags",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase7:dataset",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:design-review",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:jev-design-match",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:intelligence",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:intelligence:v4",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:performance-fixes",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:zoho",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:production-edits",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:production-navigation",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:production:completion-reads",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:records",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:order-link-guards",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:invoice-display",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:collections",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:worklist",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:initial-advance",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:receipt-prices",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:attachments",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:kept-corrections",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:demand-planning",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:order-overview",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:cancellation",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sales:v2:fulfilment",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:smart-capture",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:capture-v2",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-capture-session",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase2",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase3",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase3b",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase4",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase4:concurrency",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase5",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase5b",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase6",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase6b",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-real-schema",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:smart-capture-migrations",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:living-map",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:living-map-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:observability-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:communications",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:share",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "Six sharing checks passed including role, source, cross-tenant isolation and original-document availability.",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:sharing-v2",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:integration:operational",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase7:scale",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase7:review-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "test:vision-phase7-worker-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
+  },
+  {
+    "suite": "sales-v2-invoice",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS issued retail/wholesale native layouts, immutable amount source, real split receipt grouping, credit/advance separate from cash, corrected due, share/history/details/payment draft no writes, original missing amount stays unknown, native assets, narrow viewport."
+  },
+  {
+    "suite": "sales-v2-invoice-navigation",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS10 distinct native invoice-register captures through More; real filters/search/source navigation/secondary clear/Back, zero writes/runtime errors.",
+    "latestVerification": "Ten More register states, filters, original invoice and return navigation; zero writes."
+  },
+  {
+    "suite": "sales-v2-invoice-recovery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 25 invoice-list/recovery captures, exact original request retention and 1 fictional confirmation"
+  },
+  {
+    "suite": "sales-v2-order",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS native custom Make/Source, structured size, draft-only edit, explicit Production impact review flag and named-customer guard; no karigar acknowledgement or resolution is invented. /private/tmp/threadflo-sales-v2-qa/orders"
+  },
+  {
+    "suite": "sales-v2-collection",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS collection entry/review/result/receipt/share/preview, native I25 uncertain/I26 denied/I40 original split receipt, corrected balance, no inferred cash, overcollection gate, split/ref draft recovery, cancelled review no write, original identity after lost response, explicit stable print request/native share cancellation, 390/320 Manrope and geometry. HTTP fixture only; persistence proved separately."
+  },
+  {
+    "suite": "sales-v2-cancellation",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS cancellation browser: native O20/O21 geometry/Manrope, reviewed current advance not original receipts, 44px advance destination, Keep open, unavailable/retry, lost-response/reload/403/exact-operation recovery, one cancellation, recorded reload, short viewport and long name; no uncaught errors."
+  },
+  {
+    "suite": "sales-v2-customer-navigation",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 16 More/customer identity native+edge captures, exact IDs/no name merge, no customer/payment mutation, explicit verify, source failure/privacy and320px reachability."
+  },
+  {
+    "suite": "sales-v2-fulfilment-overview",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS F overview actual routes: 20 captures;12 native source-derived stages, original ordered count after partial invoices, distinct ready/held/plan/JR/invoice/handover states, staged preference, real destination links, loading/error/retry/malformed/old-database/short-long/mixed units. Fictional HTTP is not persistence evidence."
+  },
+  {
+    "suite": "sales-v2-handover",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS native handover actual routes: 11 captures; combined/first/final, deselection/empty, source/readiness/loading/unavailable/stale/short-long/corrupt/lost-response-denial-reload states; method/recipient staged until explicit confirmation; original event replay; no inferred invoice/payment operations. Fictional HTTP is not persistence proof."
+  },
+  {
+    "suite": "sales-v2-order-invoice-quantities",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS O44 + 12 supplemental states via actual Source Order entry; exact stock/variant/location and receipt-price draft bindings preserved; no financial commands."
+  },
+  {
+    "suite": "sales-v2-custody",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 28 custody captures 5 fictional commits"
+  },
+  {
+    "suite": "sales-v2-worklist",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. local evidence folder/sales-registers-v3",
+    "latestVerification": "Full-screen retail, wholesale, full-credit and customer flows. Duplicate choice, stock conflict, zero-receipt credit and checkout preservation."
+  },
+  {
+    "suite": "sales-v2-delivery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS delivery sheet: native411px geometry, Manrope19px heading, exact SVG and44px controls; selection/keyboard/Cancel/Close/Escape write nothing, explicit Save only, saved reload, lost response + stale absence + later403 retains original request, exact recovery without second commit, short viewport and corrupt identity blocks writes."
+  },
+  {
+    "suite": "sales-v2-store-credit",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "{\"passed\":30,\"native\":15,\"errors\":[],\"commands\":2}"
+  },
+  {
+    "suite": "sales-v2-advance-management",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS ADV29 native states + 15 supplemental captures; exact source/target/action, no-write navigation, known rollback and unknown→403→reload immutable replay; no runtime/unexpected console errors."
+  },
+  {
+    "suite": "sales-v2-held-delivery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS F30/F32 actual UI: 5 captures; native411/46/44 geometry; Close/Escape no write, keeping preserves exact holds, explicit atomic release flag, correct partial-held next action, short long customer and lost-response-denial-reload same identity. Fictional HTTP is not DB evidence."
+  },
+  {
+    "suite": "sales-v2-checkout-recovery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "{\"passed\":28,\"native\":10,\"confirmAttempts\":14,\"pageErrors\":[]}"
+  },
+  {
+    "suite": "design-fidelity",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS design fidelity operational browser contracts local evidence folder/design"
+  },
+  {
+    "suite": "purchase-consolidated",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-return-v3",
+    "latestVerification": "Three-article ₹14,280 source, 28/30 received, staged M 8 and L 4, over-quantity, stale available stock, fully unavailable variant, and safe correction and retry."
+  },
+  {
+    "suite": "production-consolidated",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS Production P01/P09/P10, multiple selection/deselection/Cancel and zero writes; native geometry/assets/Manrope, no runtime errors."
+  },
+  {
+    "suite": "production-issue",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS Issue P02–08 operational UI: selection/material quantities/multiple plans/immutable instructions/one handover/recorded/slip/Back. Fictional HTTP only."
+  },
+  {
+    "suite": "production-orders",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS Production plan operational UI: active/choose/select/batch/partial/source lineage/stock instructions/Cancel and original unknown-reload recovery. Fictional HTTP only.",
+    "latestVerification": "Batch, stock and single-source plans, source identity, enabled new-issue action, draft and exact retry after a lost response."
+  },
+  {
+    "suite": "production-transfers",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS transfer operational UI, immediate/dispatch/partial/final/discrepancy, invalid quantity, Back, original unknown/reload/403 recovery. Fictional HTTP, not DB proof."
+  },
+  {
+    "suite": "production-incremental",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "\"status\": \"passed\",",
+    "latestVerification": "Six browser scenarios, including two finished lines, partial materials, two independent jobs and one 6-piece output split 4/2 between real UI locations. HTTP fixture."
+  },
+  {
+    "suite": "more-redesign",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS More browser: navigation/connection thresholds; details/save-cancel/lost-response replay; inline version review and ambiguous aliases; non-mutating godown switching/zero; movement filters; production sources; separate-output journey; permissions/retry; responsive overflow."
+  },
+  {
+    "suite": "purchase-register-authenticated",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated purchase register, three exclusive selections, empty and matching searches, original details and restored search. No purchase writes."
+  },
+  {
+    "suite": "purchase-twenty-piece",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS actual local browser/API/Postgres: 20 invoiced / 16 received / later4; full9240 liability; same Purchase, immutable original pieces and barcodes, one accounting event, exact replay and reload."
+  },
+  {
+    "suite": "purchase-capture-recovery",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS local authenticated camera and capture recovery. A virtual invoice feed reached the empty scanner, upload choices and unsaved-page recovery. The real outbox retried, survived reload and removed the page. Private source bytes survived interrupted reading and manual continuation without a business post.",
+    "latestVerification": "Signed-in original image decoded after a read interruption and reload; authenticated bytes matched the uploaded file and anonymous access was refused."
+  },
+  {
+    "suite": "visual-decomposition",
+    "result": "PASS",
+    "scope": "Local image pipeline",
+    "detail": "PASS visual decomposition: 133 kurta regions, 131 comparison regions, similarity 0.8350, version history preserved."
+  },
+  {
+    "suite": "visual-persistence",
+    "result": "PASS",
+    "scope": "Local image pipeline",
+    "detail": "PASS visual persistence: photographs, fenced jobs/partial results, corrections, explicit retry, legacy non-adoption, and tenant checks"
+  },
+  {
+    "suite": "real Auth password sign-in",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "ownerA, salesA (GoTrue access tokens)"
+  },
+  {
+    "suite": "ownerA products: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "5 rows visible"
+  },
+  {
+    "suite": "ownerA customers: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "1 rows visible"
+  },
+  {
+    "suite": "ownerA external_parties: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "4 rows visible"
+  },
+  {
+    "suite": "ownerA inventory_units: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "5 rows visible"
+  },
+  {
+    "suite": "anon: no rows from products/customers/users/user_profiles/entity_access/business_settings",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "apply_stock_delta and both stock views refused for anon/authenticated through PostgREST",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "service role still reaches apply_stock_delta (zero-quantity guard)",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "business B stock unchanged after refused client calls",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "Vision/worker/Passport commands not client-executable",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "ownerA:more",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more"
+  },
+  {
+    "suite": "ownerA:customers",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/customers"
+  },
+  {
+    "suite": "ownerA:suppliers",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/suppliers"
+  },
+  {
+    "suite": "ownerA:karigars",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/karigars"
+  },
+  {
+    "suite": "ownerA:locations",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/locations"
+  },
+  {
+    "suite": "ownerA:products",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/products"
+  },
+  {
+    "suite": "ownerA:production",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/production"
+  },
+  {
+    "suite": "ownerA:naming",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/naming-logic"
+  },
+  {
+    "suite": "ownerA:staff",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/staff"
+  },
+  {
+    "suite": "salesA:more",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more"
+  },
+  {
+    "suite": "salesA:customers",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/customers"
+  },
+  {
+    "suite": "Bridge unit",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "Bridge desktop interactions",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "Bridge app integration",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "Bridge contracts",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "sales-v2-piece-selection",
+    "result": "PASS",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "PASS native exact selection: 16 captures, F03/F04/F08/F15/F22, default exact selection/deselection/keyboard, explicit alternative source barcode,205-source100/100/5 cursor pages preserve deselection and source identity, changed snapshot retains loaded rows and blocks confirmation until reload, staged partial ready-lot quantity bounds/review/Cancel, staged reservation/Cancel/Escape/confirmation, full-order subset blocked, previously invoiced excluded, unreceived unavailable, receipt-price/actual-unit/location safety, retained original SO draft, short/long layout, lost-response-denial-reload same operation. Browser console collected; only explicitly simulated resource failures allowed. Fictional HTTP is not persistence or lot-splitting proof."
+  },
+  {
+    "suite": "sales-v2-order-invoice",
+    "result": "PASS",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "PASS I31 actual-route browser: 9 captures, native 390 geometry, loading/empty/unavailable/retry/malformed/returned/extra-items-credit/short-long/paging-race states, source/advance/fulfilment navigation, no writes or runtime errors. Browser console collected; only explicitly simulated resource failures allowed. Fictional HTTP is not DB evidence."
+  },
+  {
+    "suite": "sales-v2-order-advance",
+    "result": "PASS",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "PASS original order advance: 8 captures, chronological receipt and both linked invoices, loading, empty, error recovery, pagination, changed and overlapping pages, narrow layout, original order navigation and cancellation without writes."
+  },
+  {
+    "suite": "sales-v2-minimal-return",
+    "result": "PASS",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "PASS Minimal Returns20 M form/sheet states +8 SC settlement states, no draft writes, optional actual refund, immutable unknown→403 retry, empty/loading/error/reload; screenshots390x844 saved. Source invoice9 M states are separately owned."
+  },
+  {
+    "suite": "sales-v2-amount-correction",
+    "result": "PASS",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "PASS all34 approved correction-state route captures plus source/loading/error/recovery/corrupt/320px cases; explicit legal/actual refund facts, immutable source and original-operation recovery; no external requests. Supplemental native gaps remain documented."
+  },
+  {
+    "suite": "purchase-original-viewer-hydration",
+    "result": "PASS",
+    "scope": "Local browser with Supabase",
+    "detail": "PASS original viewer remains open when the actual canonical source snapshot arrives; Back returns to the same Purchase."
+  },
+  {
+    "suite": "sales-v2-exchange",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "The original exchange, stock refusal, settlement, replay and picker cases ran. Console checks also passed."
+  },
+  {
+    "suite": "Production seeded browser states",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "12 seeded Production states reached."
+  },
+  {
+    "suite": "Sales–Production bridge API",
+    "result": "PASS",
+    "scope": "Isolated native PostgreSQL and local application",
+    "detail": "PASS actual HTTP two SOs→one batch PRD→one JI→partial+final JR; five unique real reserved serial pieces retain both original customer allocations, actual receipt lineage, no planning stock movement. Invoice/handover browser continuation pending."
+  },
+  {
+    "suite": "Sales–Production bridge browser",
+    "result": "PASS",
+    "scope": "Isolated native PostgreSQL and local application",
+    "detail": "PASS connected two-order Production→both SI→both physical handover: 22 current captures,actual JI/JR serial lineage,1050 explicit manager invoice rate+reviewed GST,5250 actual money,no double stock deduction,one issue/two receipts/two invoices. No hosted services."
+  },
+  {
+    "suite": "Order-origin checkout",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS F checkout 21 captures; seven exact native states, source loading/error/foreign/stale, explicit advance, complete-credit fallback and retained unknown original."
+  },
+  {
+    "suite": "sales-v2-customer-account supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS customer linked account 21 captures: all9 native I20/N04/N06/N08/N17/N35/T04/T39/T44, genuine split source links/one-event paging and kept-unit corrections, retained old history on failure, current-sale/so"
+  },
+  {
+    "suite": "sales-v2-account-peek supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS contextual account10 captures: actualSell→nativepeek→read-onlyaccount→sameempty-sale; genuineRC opens source receipt; existingpayment Back restores exactaccount/sale context; paid hideschip; failedread nev"
+  },
+  {
+    "suite": "sales-v2-aftercare supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS Source reference-to-actual review, customer custody physical transitions, service-only checkout actual money entry/review and 320px overflow."
+  },
+  {
+    "suite": "sales-v2-demand-planning supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS native O25/O26/O27/O28/O30/O31 operational planning UI, partial/source-safe allocations, explicit confirmation, draft/recovery/role change and no unexpected browser errors.",
+    "latestVerification": "Full-screen confirmation with canonical 81 px header, retained source evidence, original operations and role checks."
+  },
+  {
+    "suite": "sales-v2 supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS Sales V2 actual-route browser: nonblocking add, cart one/same/mixed quantities, exact-piece gate, retail checkout, tax fail-closed review, Sales Orders navigation, together/partial fulfilment and 320px overflow."
+  },
+  {
+    "suite": "final-redesign supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS final redesign browser contracts"
+  },
+  {
+    "suite": "workflow-corrections supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS operational workflow correction browser contracts:"
+  },
+  {
+    "suite": "retail-master supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS actual Item Master, shared choices and exact barcode correction UI (isolated API fixtures)."
+  },
+  {
+    "suite": "retail-purchase supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS actual Purchase route, receipt distinction, same recorded record and durable label request: /private/tmp/threadflo-v3-verification-1128/additional-browser/retail"
+  },
+  {
+    "suite": "Connected Sales Orders to material custody and replayed final receipt",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS actual browser→Next→native PG: two SOs→shared PRD→one JI→5m custody→partial/final JR→five exact original-order-bound identities; lost final reply recovered once.",
+    "latestVerification": "Two orders, shared plan, confirmed picker selection, five metres in custody, partial and final receipts, five exact output identities and one recovery after a lost reply."
+  },
+  {
+    "suite": "Sales order and draft registers, rename and resume",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated empty and saved drafts, scoped scan search, rename and resume of the original visit, and source order navigation."
+  },
+  {
+    "suite": "Single-order material issue, private slip and partial return",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated 1-plan material issue, original allocations, immutable slip PDF, byte-identical private reference, selected-file sharing and material-only return with verified source stock."
+  },
+  {
+    "suite": "Two-order handover, private slip and full material return",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated 2-plan material issue, original allocations, immutable slip PDF, byte-identical private reference, selected-file sharing and material-only return with verified source stock."
+  },
+  {
+    "suite": "Sales order initial advance, source receipt and cancellation",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated initial ₹3,000 UPI receipt, original order and customer, receipt reference, refund and transfer cancellation, unchanged source snapshot and zero writes from history."
+  },
+  {
+    "suite": "Employee directory, scope and immutable employee identity",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated employee directory, original identities, saved phone, branch location, independent app access and persisted new employee."
+  },
+  {
+    "suite": "More customer master persistence and original duplicate identity",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated customer directory, retained search, original matching customer, contact notes, wholesale billing and creation."
+  },
+  {
+    "suite": "Purchase return PDF pagination and allocated values",
+    "result": "PASS",
+    "scope": "Local PDF generation and text extraction",
+    "detail": "PASS multi-page purchase return PDF retained its final article, tax allocations, quantity, currency and page numbers."
+  },
+  {
+    "suite": "Connected Production transfer custody and exact replay",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS connected transfer browser -> actual API -> native PostgreSQL: exact serialized identities/custody, partial/final/discrepancy, replay/status recovery, unchanged costs and actor attribution."
+  },
+  {
+    "suite": "Authenticated Production transfers, receipts and material dispatch",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated owner completed an immediate two-piece transfer, dispatched and verified two original barcodes on arrival, viewed the linked movements and dispatched 8 of 40 metres. Eleven states rendered. Review and Back did not write. Postgres verified stock identities, quantities and the three transfer records."
+  },
+  {
+    "suite": "Godown directory, creation, persistence and movement history",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS real owner created one godown, viewed its saved note, opened the original godown and its seeded movement, and edited the note on the same location. Both locations persisted. Stock and movements were unchanged across seven rendered states."
+  },
+  {
+    "suite": "Account-origin collection and customer return",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS account-origin N23–N28 partial/final receipts, reviewed amounts, immutable invoice/stock, actual View invoice destination and exact scoped customer return. /private/tmp/threadflo-v3-verification-1128/account-landing"
+  },
+  {
+    "suite": "Issued invoice, read-only history, register and recovery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS issued retail/wholesale native layouts, immutable amount source, real split receipt grouping, credit/advance separate from cash, corrected due, share/history/details/payment draft no writes, original missing amount stays unknown, native assets, narrow viewport."
+  },
+  {
+    "suite": "Purchase scanned article and manual picker selection",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS additional populated-item, document and receiving states with fictional API fixtures"
+  },
+  {
+    "suite": "Connected Sales collection and immutable receipt",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS real browser/API/Postgres: original named 1050 invoice, actual 200 UPI, split 600 Cash/Bank collection + final 250 Bank, immutable numbered receipt snapshots/references, dropped committed response and exact replay, one source invoice/stock effect, authorised actual PDF, missing/unauthorised receipt denied. No hosted or external-accounting writes."
+  },
+  {
+    "suite": "Supplier creation, tax and duplicate review",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS 18 authenticated supplier screens, search, required fields, GST transitions, persistent edits and duplicate resolution."
+  },
+  {
+    "suite": "Item Master private extraction",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated Item Master showed the saved colour swatches, motif and border from the exact private source."
+  },
+  {
+    "suite": "Design directory and variant pricing",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated design creation, two variant prices and zero stock, family counts, variant-code search and clear across 14 approved states.",
+    "latestVerification": "17 signed-in Item Master states, including original private photos, saved ₹8,000 and ₹1,950 prices, tax-review status, opening-stock quantities, and M/L/XL at 4/4/0."
+  },
+  {
+    "suite": "Production amendments API",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS actual localhost API → native PostgreSQL: unissued split edit; original JI untouched; 2 of 3 explicit piece request; no pre-acceptance effect; staff acceptance/rejection; exact replay/tamper/conflict/foreign actor/history guards; zero stock, custody, charge or accounting mutations."
+  },
+  {
+    "suite": "Production amendments browser",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS actual eight-screen amendment browser flow at 390×844: selection/deselection, production-only metadata save, committed-reply loss+reload+same-operation retry, explicit acceptance, double-tap guard, linked pending/accepted PDF, Back, original JI/stock/money unchanged; no page errors.",
+    "latestVerification": "Active record, approved and declined changes, retained original issue, selectable declined piece, review and Back without any stock or financial write."
+  },
+  {
+    "suite": "Production amendment boundaries",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS native concurrent same-operation request replay, acceptance/refusal race, stale rollback proof, foreign store; raw-metre manufacture locks ambiguous garment quantities while allowing contact/delivery/notes; no premature finished identities.",
+    "latestVerification": "Verified concurrent replay, conflicting acceptance/refusal, ambiguous raw-material quantities and stock preservation."
+  },
+  {
+    "suite": "Production amendment reissue",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS real API/PG rejection → blocked direct reissue → actual boutique Job Receive → new linked Job Issue; original barcode/cost/history preserved, replay creates one link/slip, no payment or approved charge change.",
+    "latestVerification": "Verified boutique receipt before reissue, immutable original state and repeated return and reissue of the same barcode."
+  },
+  {
+    "suite": "Production sequential reissue",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS actual API/PostgreSQL refused piece: proven original return/reissue → second boutique return → next sequential issue; same permanent barcode/cost, immutable prior links/source snapshots, exact replay and no money changes."
+  },
+  {
+    "suite": "Verified reservation and invoice conflict",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS F28/F29: actual Drafts→Resume→Cart→Checkout retains SO own holds/receipt and negotiated rates against zero generic stock and changed current master; original held identity beyond201-row overview verified through exact source; stale revision and missing paging capability fail closed; original selection kept, explicit replacement review creates one new operation;100/100/4 picker paging and manual barcode beyond200 bind the same SO line; unknown503→403→reload retains original operation; approved reservation conflict header, exact-piece rows and two-action dock, zero runtime errors, only simulated resource console failures. Fictional HTTP is not persistence proof."
+  },
+  {
+    "suite": "Authenticated V3 invoice collections",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS real owner collected ₹8,000 cash and ₹12,000 bank on the same ₹32,000 invoice. Back created no receipt. Both confirmations created one correctly dated receipt each and the original stock remained issued. Future and unauthorized backdated collections created no event.",
+    "latestVerification": "Opened checkout and reviewed retail, wholesale and full credit. The authenticated register opened the invoice record at ₹20,000, ₹12,000 and ₹0 outstanding. Original 12k plus later cash 8k and bank 12k, one receipt per collection."
+  },
+  {
+    "suite": "purchase-local-e2e",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI.",
+    "latestVerification": "Repeated after the receipt and invoice-source corrections using a signed-in fictional local owner. Full invoice liability, partial receipt, returns and correction, replay, private source bytes, roles and stale guards passed."
+  },
+  {
+    "suite": "customer-account supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; failed read never shows zero; 360/390/412/1440 overflow; no runtime errors."
+  },
+  {
+    "suite": "sales-v2-t-navigation supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS seven native T states +7 supplemental captures; source scope, no automatic credit, one explicit SO save; no runtime errors."
+  },
+  {
+    "suite": "Historical stock-security pre-fix reproduction",
+    "result": "NOT RUN",
+    "scope": "Security",
+    "detail": "Current-policy role, RLS, stock and tenant-isolation tests were run independently."
+  },
+  {
+    "suite": "Windows printing, physical devices, native Zoho credentials and ERP provider acceptance",
+    "result": "BLOCKED",
+    "scope": "External capability",
+    "detail": "Desktop rendering and simulated adapter recovery have local evidence. Physical and live provider results remain open."
+  },
+  {
+    "suite": "npm run build",
+    "result": "PASS",
+    "scope": "Local compilation",
+    "detail": "Next production build completed and generated its route manifest."
+  },
+  {
+    "suite": "npm run lint",
+    "result": "PASS",
+    "scope": "Local lint",
+    "detail": "0 errors and 160 warnings."
+  },
+  {
+    "suite": "Connected Sales and Production order edits on the full migration chain",
+    "scope": "Connected PostgreSQL and rendered browser with fixture workspace identity",
+    "result": "PASS",
+    "detail": "All five stages passed sequentially using 195 repository migrations and only fictional prerequisites. Three Sales Orders and both plans were created through the UI. Checked original order links, quantities, keyboard editing, reload, refusal of over-demand changes, valid correction and no unrequested stock or financial writes."
+  },
+  {
+    "suite": "integration/v3-invoice-payment-reviews (accounting)",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and PostgreSQL",
+    "detail": "Fresh owner and confirmed sale, real invoice queue creation, seven rendered states, recovery after stale device heartbeat and original invoice return. Local simulated reconciliation and acknowledgement. Status reads added no jobs."
+  },
+  {
+    "suite": "Signed-in worker details and supplier tax",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "22 authenticated supplier and worker screens. Verified duplicate resolution, saved tax details, original callable numbers and empty worker history. A separate two-order job was issued and returned and its worker record showed one completed job."
+  },
+  {
+    "suite": "Signed-in catalogue tax review",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "18 authenticated states. Verified a persisted HSN suggestion, required review evidence, and read back the unapproved needs-review status. Four genuine private images decoded and the directory restored after search."
+  },
+  {
+    "suite": "Signed-in checkout and customer chooser",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "Three active retail, wholesale split and full-credit carts with real inventory and prices. Tested duplicate recovery, optional-phone masking, two persisted invoice collections and seven accounting states."
+  },
+  {
+    "suite": "More, Bridge, workflow and design-fidelity browser regressions",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "Sequential local Chromium checks passed for the More redesign, Bridge connections, workflow corrections and design fidelity. The two canonical directory search heights are 52 and 44 px."
+  },
+  {
+    "suite": "Local Bridge, operations authorization and design-fidelity regressions",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "The Bridge, operations security and design-fidelity package suites passed sequentially."
+  },
+  {
+    "suite": "Purchase article intake, allocation and printable invoice",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Fifteen mobile captures from genuine drafts and a posted invoice. Retook a photo, saved its allocation, protected against incomplete splits, preserved the invoiced M8/L4 with two pieces awaiting receipt, and verified 12 immutable stock pieces on the posted ₹6,300 invoice."
+  },
+  {
+    "suite": "Purchase 20-piece receipt and follow-up delivery",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and PostgreSQL",
+    "detail": "Verified 20 invoiced, 16 initially received and four later received against the same ₹9,240 liability with one accounting event and unchanged original barcodes."
+  },
+  {
+    "suite": "Purchase source-to-stock and private evidence",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, Storage and Chromium",
+    "detail": "Exercised supplier creation, draft posting, receiving, return, correction and replay, exact private file hashes, lawful corrections, access guards, authenticated form upload and reload."
+  },
+  {
+    "suite": "Purchase and Item Master browser regressions",
+    "result": "PASS",
+    "scope": "Isolated local HTTP fixtures",
+    "detail": "purchase-consolidated-browser-tests, retail-purchase-browser-tests and retail-master-browser-tests passed sequentially. Retained the original invoiced sizes separately from actually received sizes."
+  },
+  {
+    "suite": "Retail domain, Purchase source and design fidelity",
+    "result": "PASS",
+    "scope": "Repository package scripts",
+    "detail": "test:retail, test:purchase-source and test:design-fidelity passed sequentially."
+  },
+  {
+    "suite": "test:retail:browser historical Sales entry point",
+    "result": "FAIL",
+    "scope": "Isolated local HTTP fixtures",
+    "detail": "The first script waits for the former .sv-products inventory surface on /sales. The two following constituent scripts passed individually. The later consolidated run passed all three retail browser scripts.",
+    "supersededBy": {
+      "report": "final-regressions.json",
+      "suites": [
+        "retail-sell",
+        "retail-purchase",
+        "retail-master"
+      ]
+    }
+  },
+  {
+    "suite": "Retail checkout acknowledgement loss and original invoice actions",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Committed an actual ₹2,100 checkout, discarded only the successful acknowledgement, and reconciled the same saved event. Verified once-issued stock, original invoice, UPI receipt and source-specific return and exchange links."
+  },
+  {
+    "suite": "Sales invoice-list recovery and fulfilment conflicts",
+    "result": "PASS",
+    "scope": "Isolated local HTTP fixtures",
+    "detail": "25 invoice-list and recovery captures across mobile widths, including failed lookup, permission denial, changed remote draft and original confirmation recovery. The separate fulfilment conflict browser suite also passed."
+  },
+  {
+    "suite": "Original wholesale split-payment receipt and customer account",
+    "result": "PASS",
+    "scope": "Signed-in Chromium, local Supabase and PostgreSQL",
+    "detail": "Verified forty issued pieces, ₹32,000 invoiced, two methods totaling ₹12,000 in one receipt and ₹20,000 still due. The same receipt reopened through its original account. Share options, Done and opening Record payment created no additional document."
+  },
+  {
+    "suite": "Wholesale receipt domain and shared design regressions",
+    "result": "PASS",
+    "scope": "Local repository package tests",
+    "detail": "test:sales:v2:collections and test:design-fidelity passed sequentially after implementing the linked account and receipt."
+  },
+  {
+    "suite": "Sales catalogue category application",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase and Chromium",
+    "detail": "Verified all seven filter categories and the active Main Godown location. Selected Kurtas from three actual categories, applied it directly, verified precisely one matching design, then cleared filters and restored the other designs. Draft and order register navigation also passed."
+  },
+  {
+    "suite": "Purchase validation, draft charges and full three-article document",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, PostgreSQL and Chromium",
+    "detail": "Nineteen rendered states. Verified charge cancellation, save and reopen, refusal of purchase with missing HSN, correction of the original article, and 30 posted pieces on the saved ₹14,280 invoice. The 20-piece receipt, full Purchase flow, design-fidelity and purchase-source suites passed individually in sequence."
+  },
+  {
+    "suite": "Serialized Sales return and legacy workflow regressions",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, PostgreSQL and Chromium plus six sequential HTTP-fixture suites",
+    "detail": "The owner issued two barcoded pieces for ₹2,100. Cancel cleared both selections, and a single selected piece produced one original return and a ₹1,050 payable. Minimal returns, return-source recovery and pagination, collection and receipt, consolidated Purchase, retail Purchase and Item Master regressions passed. The historical receipt detail and the current split-receipt summary were both checked."
+  },
+  {
+    "suite": "Issued Sales return documents, refund ledger and PDF regression",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, Chromium, Sales aftercare regressions and Poppler",
+    "detail": "Opened two separate numbered returns on one paid invoice. The saleable piece settled only after a ₹1,050 UPI payout, while the other remained in QC with ₹1,050 due. Verified the original PDF title, cross-invoice rejection, retained read-only history, Unicode receipt rendering and pagination across four PDF pages."
+  },
+  {
+    "suite": "Customer-owned garment, issued service and closed custody",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, PostgreSQL and Chromium plus 28 fixture browser captures",
+    "detail": "Used the ordinary custody and Sales APIs for intake, issue to tailor, return to store, a ₹1,200 UPI invoice and a separate handover. The service line retained only the ID of its validated tax classification. Checked the worker receipt, linked invoice, original customer, lack of merchant stock, partial payments, missing invoice recovery and handover reconciliation."
+  },
+  {
+    "suite": "Supplier forms, duplicate handling and GST keyboard controls",
+    "scope": "Isolated authenticated Supabase and Chromium",
+    "result": "PASS",
+    "detail": "22 authenticated states. Verified the registered and unregistered transitions, persistence, duplicate routing and keyboard focus restoration. The More domain suite also passed."
+  },
+  {
+    "suite": "Customer account mixed invoice, physical return and linked refund",
+    "scope": "Authenticated isolated Supabase, PostgreSQL and Chromium",
+    "result": "PASS",
+    "detail": "Nine rendered More states. Two purchased pieces at ₹1,050 and a separate ₹500 custody service made one ₹2,600 UPI invoice. Selected one original barcode, kept the other piece and service intact, verified the saved reason and UPI planned method, then recorded one ₹1,050 payment against the original return and reopened its settled source."
+  },
+  {
+    "suite": "Checkout customer and invoice review section spacing",
+    "scope": "Authenticated local Chromium at 390 × 844",
+    "result": "PASS",
+    "detail": "Verified five native checkout states. Measured the retail review headings at application y=93, 251 and 409, after removing 28 px of inherited margin at each heading. Verified actual retail and wholesale line prices, discounts and linked payments."
+  },
+  {
+    "suite": "More original refund payment, review and immutable receipt",
+    "scope": "Authenticated local Supabase and sequential Chromium runs",
+    "result": "PASS",
+    "detail": "The original ₹1,050 payable settled once. A separate ₹400 plus ₹650 payout retained the first receipt’s original ₹650 due after the second reached zero. Verified PDF signature, original source rejection and unchanged stock."
+  },
+  {
+    "suite": "Production receive review from an issued job",
+    "scope": "Authenticated local Supabase · one plan",
+    "result": "PASS",
+    "detail": "Reopened the original job, reviewed the selected return, confirmed the physical receipt and checked its stored result."
+  },
+  {
+    "suite": "Production two-plan issue and receipt",
+    "scope": "Authenticated local Supabase · two plans",
+    "result": "PASS",
+    "detail": "Reviewed the original material return and verified the issue and receipt against the local database."
+  },
+  {
+    "suite": "Incremental Production receive review after shared footer correction",
+    "scope": "Six sequential 390 × 844 Chromium scenarios with HTTP fixtures and two independent authenticated job flows",
+    "result": "PASS",
+    "detail": "Verified a lost confirmation acknowledgement, materials only, partial materials, full and partial finished output, two destinations and multiple issues. Each has a distinct reviewed screenshot. The native-matched material-only case also passed signed-in source checks."
+  },
+  {
+    "suite": "Signed-in single-refund customer account and deferred refund regression",
+    "scope": "Local Supabase account, two Chromium runs and separate HTTP-fixture recovery suite",
+    "result": "PASS",
+    "detail": "Confirmed actual return and original invoice links, persisted CUS-204, ledger amounts and complete history. The independent refund browser regression passed partial and split payment, lost acknowledgement, refresh and replay, permission denial and failed reads."
+  },
+  {
+    "suite": "Historical tax-profile replay and More service credit adjustment",
+    "scope": "Serial signed-in browser runs, isolated local Supabase, PDF and source queries",
+    "result": "PASS",
+    "detail": "After issue, appended a newer 12% service profile to the dedicated test item. The correction used the 18% original profile, reproduced the original ₹2,600 invoice and recorded the ₹500→₹450 change once. Customer credit rose ₹50. Original physical quantities, handover, return values and totals were unchanged. The original return/refund PDF workflow also passed after the share helper change."
+  },
+  {
+    "suite": "Production finished item receipt and source integrity",
+    "scope": "Signed-in operational job editor, full and partial previews, split-location posting and database verification",
+    "result": "PASS",
+    "detail": "Ten unique permanent barcodes, six embroidered kurtas (four Main Godown and two Showroom), four dupattas (Main Godown), zero material outstanding. Six incremental browser fixtures and the retail and wholesale service-correction regression also passed sequentially."
+  },
+  {
+    "suite": "Recorded Production receipts",
+    "scope": "Six incremental fixture scenarios and one authenticated two-location issue",
+    "result": "PASS",
+    "detail": "Verified completed and partial receipt summaries, mixed-job receipt behavior, the signed-in source issue link, two plan links, ten distinct individual barcodes, and physical quantities per location."
+  },
+  {
+    "suite": "Signed-in mixed Sales source order",
+    "scope": "Saved order, original attachment, independent purchase in two destinations, explicit match, reload and retained inventory",
+    "result": "PASS",
+    "detail": "Five browser captures. The authorized original image was byte-identical after save. A different order line could not read it. The local database contained exactly one source match and two unchanged received pieces."
+  },
+  {
+    "suite": "Mixed Sales Orders and direct Production planning",
+    "scope": "Signed-in source and make orders, draft recovery, source photo, quantity bound, actual production allocation",
+    "result": "PASS",
+    "detail": "Both mixed-order journeys passed sequentially. One custom piece was allocated, all ready-made lines excluded, zero inventory created. Existing source-order and demand-planning browser regressions, the full Sales v2 functional suite, operational security and design-fidelity suites passed."
+  },
+  {
+    "suite": "Purchased Item Master variant and original invoice",
+    "scope": "19-state authenticated Item Master browser run",
+    "result": "PASS",
+    "detail": "Posted four distinct barcodes through Purchase, verified the ₹1,050 unit price, location and approved stock card colour, then followed the original receipt link. Existing design, price and variant creation journeys passed."
+  },
+  {
+    "suite": "Captured invoice line, original evidence and purchase recovery",
+    "scope": "21-state authenticated Purchase article browser suite with deterministic local OCR input",
+    "result": "PASS",
+    "detail": "Verified stored original bytes, original 12 pcs at ₹500, cancelled and invalid edits, saved/reopened ₹510 and HSN 6205, no stock from draft correction, real 12- and 30-piece receipts. Both captures compared with the approved native references."
+  },
+  {
+    "suite": "Purchase invoice lifecycle and reviewed source compatibility",
+    "scope": "Isolated database and saved invoice reading shapes",
+    "result": "PASS",
+    "detail": "Only a unique legacy source on the original printed page can supply captured values. Identical articles, duplicate readings and manually added rows were rejected as ambiguous. A recorded zero remained zero. Existing lifecycle, stock, permissions and design regression suites also passed."
+  },
+  {
+    "suite": "test:retail:browser",
+    "scope": "Complete updated retail test entry point, three browser suites run serially",
+    "result": "PASS",
+    "detail": "Sell, Purchase and Item Master passed. Sell checked the cart and serialized piece selection, unknown colour and cancelled photo capture, scoped denied lookup and retry, guest attachment without contact consent, separated named carts, four viewport sizes and lost confirmation recovery with exactly one issue."
+  },
+  {
+    "suite": "Four authenticated Item Master searches and original catalogue glyphs",
+    "scope": "Cotton and Sage before and after creating their variants",
+    "result": "PASS",
+    "detail": "The 19-state directory regression checked one exact match per search, the returned design and code, the required original photo or empty tile, the cast font weights and sizes and the clear action. Reviewed all four actual screenshots beside their native references."
+  },
+  {
+    "suite": "More historical production sources",
+    "scope": "Authenticated local production build, original issue and receipt, More schema, More functional and design-fidelity regression",
+    "result": "PASS",
+    "detail": "A signed-in More journey resolved two receipt lines, both destinations, original PDF, selectable private photo and immutable planned work. Foreign tenant receipt and invalid branch were refused. One receipt and ten permanent finished barcodes remained. More schema ran on a fresh temporary PostgreSQL server."
+  },
+  {
+    "suite": "Purchase common and custom return reasons",
+    "scope": "Sequential authenticated twenty-piece purchase and return workflow",
+    "result": "PASS",
+    "detail": "Verified the exact native options, fonts, action colours, corner radii and confirmed reason through a real three-piece return. Blank text disabled confirmation and cancelling a custom reason left the draft unchanged."
+  },
+  {
+    "suite": "More godown add and edit visual acceptance",
+    "scope": "Seven signed-in real location and movement states",
+    "result": "PASS",
+    "detail": "Compared two 390 px native form boards to their rendered application screens. Checked label and value fonts and spacing, confirmed one new location, reloaded the edited location, and confirmed the inventory quantity and movement count."
+  },
+  {
+    "suite": "Permanent piece scan",
+    "scope": "Authenticated local Supabase at 390 × 844",
+    "result": "PASS",
+    "detail": "Clearing a changed match, cancelling and rejecting duplicates were exercised. One stock ID remained in the reloaded cart and four purchased inventory rows were preserved."
+  },
+  {
+    "suite": "Revision after material issue",
+    "scope": "Authenticated local Supabase at 390 × 844",
+    "result": "PASS",
+    "detail": "Opened the original issue, returned to the editor, saved the requested sleeve change and verified the initial instructions, stock movements, original slip and receipt count."
+  },
+  {
+    "suite": "First partial order invoice",
+    "scope": "Authenticated local Supabase at 390 × 844",
+    "result": "PASS",
+    "detail": "Posted three original ready-made pieces for ₹2,730, applied ₹2,000 from a ₹3,000 advance and received ₹730 by UPI. Replaying the original command retained one invoice. Two custom pieces and ₹1,000 in advance remained."
+  },
+  {
+    "suite": "Sales order, exact-piece conflict and linked-invoice browser regressions",
+    "scope": "Three sequential Chromium suites with fixture HTTP",
+    "result": "PASS",
+    "detail": "Order suite captured 33 states including named customer, Make and Source, original JI and instruction versions, cancellation, and the two white register states. The conflict suite retained the original SO and piece identity. Invoice-history suite captured nine states including pagination and retry. Design fidelity and operations security suites passed separately."
+  },
+  {
+    "suite": "Linked order planning, Job Receive and both invoices",
+    "scope": "Authenticated local PostgreSQL and Supabase, mobile Chromium",
+    "result": "PASS",
+    "detail": "One custom allocation created one Job Issue. Its receipt created two permanent pieces held for that order line. The second issued invoice consumed those pieces and the last ₹1,000 advance. Replaying confirmation retained exactly two invoices, ₹2,730 and ₹8,000, with physical handover still pending."
+  },
+  {
+    "suite": "Cancellation after partial delivery and material issue",
+    "scope": "Authenticated local PostgreSQL and Supabase, mobile Chromium",
+    "result": "PASS",
+    "detail": "Confirmed three invoiced pieces remained, the exact two outstanding pieces were cancelled, and the ₹1,000 unapplied advance was preserved. The original active Job Issue, slip, receipt count and stock movement count were unchanged."
+  },
+  {
+    "suite": "Supplier editor visual and functional review",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium, 390 × 844",
+    "detail": "22 screens. Required name, both GST sheet dismissal paths, three GST choices, registered validation, saved edits after reload, duplicate resolution and worker navigation passed. Six editor states received a direct visual pass."
+  },
+  {
+    "suite": "Saved and empty Sales drafts, in-place rename and scoped resume",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "result": "PASS",
+    "detail": "Checked both canonical draft totals and dates, matching saved names, scan search, selected visit identity and source order navigation."
+  },
+  {
+    "suite": "Accounting connection and checkout customer visual review",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "result": "PASS",
+    "detail": "Seven accounting states verified. A real sale queued one scoped entry. Two local job fixtures exercised reconciliation and acknowledgement. Opening the register and status views created no jobs."
+  },
+  {
+    "suite": "Purchase upload dialog and original-page recovery",
+    "scope": "Authenticated local Supabase, private Storage and Chromium virtual camera",
+    "result": "PASS",
+    "detail": "The actual image and PDF choosers returned the expected MIME and multiple-file settings. Original source bytes survived a failed save and recovery. No business post was made."
+  },
+  {
+    "suite": "Sales worklist browser and draft/supplier regression checks",
+    "scope": "Single local fixture renderer and sequential repository tests",
+    "result": "PASS",
+    "detail": "62 native Sales states passed, including the revised empty draft, cart conservation, tax/stock recovery, saved advance and fault paths. test:design-fidelity, test:more, test:ops-security and test:sales:v2:worklist also passed."
+  },
+  {
+    "suite": "Original purchase-piece selection, accounting and replay",
+    "scope": "Isolated Supabase, Chromium and installed SQL functions",
+    "result": "PASS",
+    "detail": "Five signed-in states for a real 30-piece receipt. Exact barcode search, two locations, draft recovery, cancellation, stale selection rollback and idempotency passed. Only the three chosen stock rows were returned. The original invoice remained unchanged. The older quantity-only batch tests, Purchase source, design fidelity and operational security suites passed sequentially."
+  },
+  {
+    "suite": "Authenticated Item Master edits and catalogue regressions",
+    "scope": "Local Supabase, Chromium, isolated PostgreSQL/PGlite",
+    "result": "PASS",
+    "detail": "21 authenticated Item Master states, including the two edit screens. Verified stale/replayed requests, duplicate variant rollback, price eligibility, immutable barcodes, stock, movements, original photo profiles and purchase receipt. test:workflow-corrections, test:more, test:ops-security, test:smart-capture and product-photo-finalization-tests.ts passed sequentially."
+  },
+  {
+    "suite": "Authenticated Settings and Business details",
+    "scope": "Local Supabase with Chromium, 22 states",
+    "result": "PASS",
+    "detail": "Read and edited an actual Example Studio profile. Verified cancel, Main Godown/North Store selection, recovery after lost acknowledgement, durable revision, separate unverified GSTIN, Registered and Unregistered persistence. test:more, test:design-fidelity and test:ops-security passed."
+  },
+  {
+    "suite": "Authenticated More code rules and exact alias lookup",
+    "scope": "Local Supabase and Chromium, 14 states",
+    "result": "PASS",
+    "detail": "Saved finished-goods v2, replayed a successful but unacknowledged operation, compared the saved material rule and the two original variant records including barcodes, and tested the genuine three-candidate CK18 lookup."
+  },
+  {
+    "suite": "test:integration:migrations",
+    "result": "PASS",
+    "scope": "Isolated PostgreSQL 17",
+    "detail": "199 migrations in numeric order on PG17, all 277 witness tables preserved, indexes valid."
+  },
+  {
+    "suite": "test:integration:operational",
+    "result": "PASS",
+    "scope": "Isolated PostgreSQL 17",
+    "detail": "Real SQL Purchase, Production and Sales lifecycle scenarios, concurrency, repeat requests and business/branch boundaries."
+  },
+  {
+    "suite": "test:security:stock-db",
+    "result": "PASS",
+    "scope": "Isolated PostgreSQL 17",
+    "detail": "Isolated PostgreSQL 17 verified stock authorization, scoped service access and legitimate workflows. The existing security baseline was retained."
+  },
+  {
+    "suite": "integration/v3-code-settings",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase with one Chromium browser",
+    "detail": "Fourteen native states independently compared. Verified isolated per-group revisions, edit, cancel, ambiguous exact lookup, unchanged product and barcode records and lost-response replay."
+  },
+  {
+    "suite": "test:more:browser",
+    "result": "PASS",
+    "scope": "Sequential localhost fixture browser",
+    "detail": "Full workflow including supplier GST verification, accessible stock and label actions, per-group codes, new worker confirmation and existing empty-worker detail. 162 PNGs at six tested widths."
+  },
+  {
+    "suite": "test:workflow-corrections:browser",
+    "result": "PASS",
+    "scope": "Sequential localhost fixture browser",
+    "detail": "Verified both exact ambiguous lookup candidates, versioned save, returns, transfer receipt, and production planning."
+  },
+  {
+    "suite": "test:workflow-corrections",
+    "result": "PASS",
+    "scope": "Local SQL and application tests",
+    "detail": "Read-only tenant-specific format history, stale writes, earlier aliases and unchanged existing codes."
+  },
+  {
+    "suite": "test:integration:migrations",
+    "result": "PASS",
+    "scope": "Disposable PostgreSQL 17",
+    "detail": "All 200 migrations applied, historical schema and populated data checked."
+  },
+  {
+    "suite": "test:design-fidelity",
+    "result": "PASS",
+    "scope": "Shared visual contract and final redesign regression",
+    "detail": "Completed with the updated code-format controls."
+  },
+  {
+    "suite": "integration/v3-supplier-states",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "29 supplier and worker states. Verified new workshop confirmation, masked callable phone, work types, saved edit, directory reopening and exact duplicate resolution to one contact."
+  },
+  {
+    "suite": "test:design-fidelity",
+    "result": "PASS",
+    "scope": "Final worker and naming changes",
+    "detail": "The shared design contract and final redesign checks passed after both worker and supplier forms adopted the shared field styling."
+  },
+  {
+    "suite": "test:more",
+    "result": "PASS",
+    "scope": "Final worker and naming changes",
+    "detail": "Local permissions, profile revisions, stock movements, contacts and record queries passed."
+  },
+  {
+    "suite": "Bridge desktop family regression",
+    "result": "PASS",
+    "scope": "Seven sequential desktop fixture suites",
+    "detail": "Pairing, IPC adapter results, desktop identity review, purchase export, payments, shop import, 18 Zoho states and printer interactions. Responsive printer runs at 1024, 1280 and 1440 pixels. No physical printer or ERP provider used."
+  },
+  {
+    "suite": "Local transfers, split arrivals and lost dispatch recovery",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, production-mode Next.js",
+    "detail": "20 browser states. Four stored transfers. The lost dispatch response recovered the original record. Partial and final receipts retained barcode, cost and custody. Recording a discrepancy preserved movements. The register listed exactly the three completed records and Done returned to the record categories."
+  },
+  {
+    "suite": "Local stock registers, location selection and code search",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, production-mode Next.js",
+    "detail": "15 browser states. Created and updated a godown. Both stock registers accepted manual scanner input and restored focus on Escape. Filtered empty and populated movement lists. Verified no change in stock quantities or movement counts."
+  },
+  {
+    "suite": "Purchase register and settled historical source",
+    "result": "PASS",
+    "scope": "Read-only authenticated local Supabase",
+    "detail": "Signed in interactively, selected each original purchase exclusively, searched populated and empty views, opened the selected source, verified invoice totals and the original record ID, and restored the search on Back. No purchase writes."
+  },
+  {
+    "suite": "Combined issued order invoice and reconciled original payment",
+    "result": "PASS",
+    "scope": "Sales domain and browser with fixture HTTP",
+    "detail": "30 browser captures. Verified original payment and advance reconciliation, separate ready-made and custom subtotals, share dialog, unchanged legacy record fallback and refusal of an unresolved source line."
+  },
+  {
+    "suite": "Family checkpoint – Production transfer browser",
+    "result": "PASS",
+    "scope": "Browser with fixture HTTP",
+    "detail": "The fixture transfer browser completed after the transfer record changes."
+  },
+  {
+    "suite": "Family checkpoint – workflow correction browser",
+    "result": "PASS",
+    "scope": "Browser with fixture HTTP",
+    "detail": "Completed the operational workflow browser contracts."
+  },
+  {
+    "suite": "Family checkpoint – design fidelity",
+    "result": "PASS",
+    "scope": "Source and layout contracts",
+    "detail": "Passed the repository design fidelity assertions. Visual verdicts use the paired images."
+  },
+  {
+    "suite": "Family checkpoint – operational security",
+    "result": "PASS",
+    "scope": "Defensive regression suite",
+    "detail": "Passed the existing operational authorization and security contracts."
+  },
+  {
+    "suite": "Family checkpoint – More",
+    "result": "PASS",
+    "scope": "More regression suite",
+    "detail": "Passed the repository More domain and component contracts."
+  },
+  {
+    "suite": "Family checkpoint – Production workspace",
+    "result": "PASS",
+    "scope": "Local database",
+    "detail": "Passed on a new isolated loopback PostgreSQL database after applying the canonical migration chain. The first run stopped at the missing database configuration guard."
+  },
+  {
+    "suite": "Family checkpoint – Sales V2",
+    "result": "PASS",
+    "scope": "Sales domain regression suite",
+    "detail": "Passed the Sales V2 regression suite."
+  },
+  {
+    "suite": "Family checkpoint – Sales issued display",
+    "result": "PASS",
+    "scope": "Sales domain regression suite",
+    "detail": "Passed original payment reconciliation, mixed item subtotals, numeric-string historical quantities and invalid quantity fallback."
+  },
+  {
+    "suite": "Family checkpoint – TypeScript",
+    "result": "PASS",
+    "scope": "TypeScript",
+    "detail": "Whole-worktree TypeScript no-emit check passed after narrowing persisted invoice line quantities."
+  },
+  {
+    "suite": "Family checkpoint – full More browser rerun",
+    "result": "BLOCKED",
+    "scope": "Browser with fixture HTTP",
+    "detail": "The Next development compiler restarted at its memory threshold during navigation to Business details. The focused inventory browser tests passed. The interrupted full run remains open.",
+    "supersededBy": {
+      "report": "final-regressions.json",
+      "suites": [
+        "more-browser-auth"
+      ]
+    }
+  },
+  {
+    "suite": "Authenticated generated Purchase invoice share panel",
+    "result": "PASS",
+    "scope": "Isolated local Supabase, real saved PDF and browser Web Share adapter",
+    "detail": "The read-only Purchase register and full 22-state Purchase article suites passed. Both inspected the exact PDF file at the share boundary, the download link, unavailable-device recovery and return navigation. Stock stayed at 12 for the original manual purchase."
+  },
+  {
+    "suite": "Full More browser on prebuilt local app",
+    "result": "PASS",
+    "scope": "Real local sign-in and middleware, fictional workspace API fixtures",
+    "detail": "162 captures across six widths (320, 360, 390, 412, 768, 1280). Seven actual anonymous endpoints returned 401. No runtime errors in the completed full run. Supersedes the development-compiler interruption."
+  },
+  {
+    "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+    "result": "PASS",
+    "scope": "Isolated local Supabase, 20 rendered states",
+    "detail": "Confirmed immediate and two-stage transfers, original barcode selection, split and final arrival, material units, quantity validation and completed record identity. Back dismissed an interrupted submission and the status action recovered the original transfer without a second dispatch."
+  },
+  {
+    "suite": "Authenticated purchase camera, local save and reading recovery",
+    "result": "PASS",
+    "scope": "Local Auth, private Storage and a virtual camera",
+    "detail": "Exercised the empty scanner, native file chooser inputs, quota failure, save retry, reload and removal, in-progress reading details, lost network response and manual continuation. Original supplier bytes were accessible to their owner and protected from anonymous access. No purchase was posted."
+  },
+  {
+    "suite": "More home groups and configured connection thresholds",
+    "result": "PASS",
+    "scope": "Local sign-in and access checks, fixture workspace",
+    "detail": "Verified the collapsed and expanded register, connected TallyPrime row and provider details, navigation with zero, three and four connections, role-gated actions, and retry after a failed connection read. No uncaught page errors."
+  },
+  {
+    "suite": "Signed-in customer refund payable and original activity links",
+    "result": "PASS",
+    "scope": "Isolated local Supabase",
+    "detail": "Before refund payment, verified the original invoice and sales return links, customer identity, refund payable amount and access to the complete ledger. The same workflow then recorded the refund and verified the settled account."
+  },
+  {
+    "suite": "Transfer record release regression",
+    "result": "PASS",
+    "scope": "Native PostgreSQL browser followed by an independent fixture HTTP browser",
+    "detail": "Checked exact serial custody, movements, unchanged costs, split and final receipts, discrepancy, original-request recovery, over-quantity and measured input. The first cold load exceeded the initial five-second wait. Both suites passed on the final code."
+  },
+  {
+    "suite": "November 29 module regression",
+    "result": "PASS",
+    "scope": "Sequential local application and type checks",
+    "detail": "test:production:contracts, test:production:completion-reads, test:ops-security, test:more, test:design-fidelity, test:sales:v2 and whole-worktree TypeScript no-emit passed."
+  },
+  {
+    "suite": "Settled Production homes and original work records",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase, original job, plans and transfer",
+    "detail": "The two-plan job issue, original allocations and slip suite passed. It opened both stored plans and the active issued job. The 21-state transfer suite captured an active partially received transfer, checked the received count, and reopened the same transfer to report its outstanding serial."
+  },
+  {
+    "suite": "Signed-in employee directory and compact work history",
+    "result": "PASS",
+    "scope": "Local Supabase employee records, complementary fixture history",
+    "detail": "The 12-state employee suite verified the original branch, employee, masked updated contact, persistence and independent app access. The full More regression checked a populated original-record link carrying event and posting-actor information; the fresh employee workspace was empty."
+  },
+  {
+    "suite": "More Settings naming fields, versions and retained code search",
+    "result": "PASS",
+    "scope": "Isolated Supabase, real naming rules and original item records",
+    "detail": "Fourteen authenticated states covered the primary separator options, custom separator, additional naming part, cancel, version save and lost-response retry without changing existing SKUs or barcodes. Search retained all selectable current and alias matches. A full More browser regression exercised the fixture paths."
+  },
+  {
+    "suite": "Production homes and More Settings cross-module regression",
+    "result": "PASS",
+    "scope": "Sequential local runs",
+    "detail": "The full More browser suite produced 162 screenshots, including a populated employee history and two independently selectable alias hits. The separate workflow-corrections browser, More domain and workflow-corrections domain suites passed. The workflow browser confirmed that Done reopens the same transfer for the second receipt."
+  },
+  {
+    "suite": "Production amendment editing, original work and worker response",
+    "result": "PASS",
+    "scope": "Loopback application, actual Production API and isolated native PostgreSQL",
+    "detail": "Verified item rename and quantity cancellation, original issue and permanent pieces, affected-piece selection, lost-response retry, explicit acceptance and refusal, linked PDFs, preserved receipt selection on Back, and unchanged stock and financial records. The compact editor exposes only unissued quantities initially."
+  },
+  {
+    "suite": "Signed-in Sell catalogue, filter panels and draft register",
+    "result": "PASS",
+    "scope": "Isolated Supabase, genuine owner and browser on a prebuilt app",
+    "detail": "Checked an actually unpriced item, a zero-draft empty cart, a resumed two-piece cart, opening the price review, three scoped categories, selection, apply and clear. Verified original draft rename, scan, resume and original order navigation."
+  },
+  {
+    "suite": "Sell worklist and draft safeguards across 26 browser states",
+    "result": "PASS",
+    "scope": "Rendered local-store and HTTP fixtures, scripts/sales-v2-worklist-browser-tests.cjs, SALES_WORKLIST_ONLY=1",
+    "detail": "Completed all 26 bounded native Sell states, empty/populated inventories and drafts, retained cart totals, source denial, recovery, product photo navigation and search."
+  },
+  {
+    "suite": "Cross-module filter, stock and recovery browser regression",
+    "result": "PASS",
+    "scope": "scripts/final-redesign-browser-tests.cjs with repository browser-local fixtures",
+    "detail": "Sequential run passed Purchase draft resume, Production batch recovery, Sell staged facet changes, dismissal, source retention, cart preservation and godown stock errors across four widths and a keyboard-height viewport. Design-fidelity browser also passed price review and unknown-price handling."
+  },
+  {
+    "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+    "result": "PASS",
+    "scope": "Local Supabase Auth, original app, scoped sale and PostgreSQL stock/settlement records. scripts/integration/v3-invoice-payment-reviews.cjs with V3_SOLD_PIECES=1",
+    "detail": "Verified two independently issued pairs of serialized goods. Cancel and financial previews preserved stock and created zero return records. Distinct confirmations recorded a deferred refund, QC hold, completed UPI refund and credit for the original customer. Issued papers matched event and barcode. PDF, original invoice, recovery link, later refund receipts and customer credit navigation were verified."
+  },
+  {
+    "suite": "Customer account and mixed-service return after original-piece update",
+    "result": "PASS",
+    "scope": "Local Supabase and signed-in browser. V3_MORE_SALE_RETURN=1",
+    "detail": "Original two garments and separate alteration service remained distinct. Returning one original garment created a ₹1,050 payable and retained the service amount and source. The customer-account route, later refund and stored receipt passed."
+  },
+  {
+    "suite": "Original-piece return checkpoint and existing invoice regressions",
+    "result": "PASS",
+    "scope": "Root TypeScript, Sales V2 domain, design fidelity, operational security and two independent browser suites on the local fixture server.",
+    "detail": "Minimal Returns passed 20 form and sheet states plus eight settlement states, receipt allocation, zero-write previews and uncertain-response recovery. Invoice-source regression passed all 20 captures with zero writes. Compiling the Sales route in development triggered Fast Refresh on the first run; the complete unchanged test passed after both routes had compiled."
+  },
+  {
+    "suite": "Bridge printer discovery, configuration, test and pending job review",
+    "result": "PASS",
+    "scope": "Built Bridge desktop renderer with playwright and a local native adapter stand-in. Checked 1040 × 680 and responsive queue widths of 1024, 1280 and 1440.",
+    "detail": "Verified empty discovery, one and two configured printers, genuine driver and purpose labels, rename and stable physical destination, test review, physical outcome reporting, pending-job status disclosure, remaining-batch authorization, history pagination, removal and pairing. Physical printer output remains unverified."
+  },
+  {
+    "suite": "Production Order source selection with original signed-in Sales Orders",
+    "result": "PASS",
+    "scope": "Authenticated app with local Supabase and PostgreSQL, scripts/integration/v3-production-source-selection.cjs. Production Orders and cross-module browser regressions used fixture HTTP.",
+    "detail": "Created two genuine make-to-order sales with different customers, work specifications and quantities. Checked zero, one and two selections and that each disclosure targets its original order ID. Closing a disclosure preserved the selection. Cancel cleared both choices and the demand API returned identical original quantities. The cross-module suite checked the retained customization through its new disclosure. The planning suite also checked batch and stock saves, original-request recovery, source allocation and instructions."
+  },
+  {
+    "suite": "Open Sales Orders, Needs production and related Sales views",
+    "result": "PASS",
+    "scope": "Signed-in Supabase owner and original Postgres orders. Sequential sales-v2-order, sales-v2-t-navigation and sales-v2-worklist browser suites on fixture HTTP.",
+    "detail": "Checked two make-to-order sales, order identity, Needs production, filter removal, dates, sorting and mobile width. Switching to Customer alterations closed the open filter and restored interaction. Saved drafts, restricted credit handling and the safe-new-sale and resume paths passed. Navigation regression also checked the mixed order’s original 0 of 1 planned count."
+  },
+  {
+    "suite": "Tally setup, exact payment accounts and guarded synchronization",
+    "result": "PASS",
+    "scope": "Built Bridge desktop renderer at 1040 × 680 with responsive 390 px coverage and an in-memory native adapter. Root TypeScript check passed.",
+    "detail": "Verified explicit company and ambiguous ledger selection, guarded progress, party identity recovery, four exact-mapping groups, saved and reopened Cash and UPI destinations, continued availability of Bank transfer, read-only snapshot navigation and enabling sync only after review. A live Tally installation and accounting delivery remain unverified. The remaining Bridge desktop policy, identity, financial, purchase export, historical snapshot, print and Zoho renderer regressions ran sequentially and passed."
+  },
+  {
+    "suite": "Employee saved confirmation and reopened work history",
+    "result": "PASS",
+    "scope": "Signed-in local employee directory and database with a new isolated branch.",
+    "detail": "Created a fourth employee, verified the four confirmation facts, reopened Work history, checked original record IDs, saved phone and retained search. Database checks found four employees and one app user."
+  },
+  {
+    "suite": "Supplier details, duplicate review and original purchase account",
+    "result": "PASS",
+    "scope": "Isolated local Supabase. Authenticated 29-state supplier/worker browser and five states reached from a posted purchase.",
+    "detail": "Verified registration transitions, required fields, duplicate resolution, saved contact note, optional GSTIN replacement and read-only original invoice navigation. A genuine ₹15,750 purchase retained identical ledger entries and balance after review. The capped development compiler restarted during an earlier run. Both suites completed sequentially after restart. The full More fixture browser suite also passed across all six widths, including explicit duplicate override, original-record navigation and required registration validation."
+  },
+  {
+    "suite": "Production Order forms and saved records with exact original allocations",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase workspace and a separate built-in browser fixture. Production completion reads and root TypeScript passed.",
+    "detail": "The fixture verified per-source quantity editing, cancel, draft recovery and safe replay. The authenticated test created one single-customer plan, one two-customer batch and one stock plan. It verified exact source IDs, quantities, instructions, original-order links and unchanged stock counts. It exposed a real JSON containment error in the Supabase job-history read. The corrected filter returned the verified empty history and enabled Create Job Issue."
+  },
+  {
+    "suite": "Traceable issued work and explicit worker response",
+    "result": "PASS",
+    "scope": "Native local PostgreSQL and the 390×844 connected browser. The material-only Production Order has separate authenticated Supabase evidence.",
+    "detail": "Checked original job identity, partial item serials, unissued items and guarded edits. Contrary response clicks produce an inline prompt with no write. Explicit acceptance, refusal, double-tap protection, retry after lost reply and linked PDFs passed. Original job, custody, stock and financial records were unchanged."
+  },
+  {
+    "suite": "Purchase review, size allocations and charge disclosures",
+    "result": "PASS",
+    "scope": "Authenticated local owner, real API and saved drafts. Nine screen comparisons at 390×844, including the 390×612 charge component.",
+    "detail": "Verified 8+4 size editing, genuine receipt reconfirmation, distinct location allocations, 28 of 30 received, note persistence, retained original photo, per-charge controls, cancel and save, colour allocation rejection and positive reallocation. These draft operations did not post a purchase."
+  },
+  {
+    "suite": "Recorded Purchase photo selection and labelled JPEG exports",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase, three existing stored attachments and corresponding business identities.",
+    "detail": "Opened the original recorded purchase and all three exports. Verified each select, deselect, JPEG decode, square geometry, white caption and ink with genuine code. Closing returned to the original file list and stock remained unchanged. Physical delivery was outside this browser check."
+  },
+  {
+    "suite": "Prebuilt Purchase lifecycle and consolidated article regression",
+    "result": "PASS",
+    "scope": "Local prebuilt app with real Supabase Auth, storage and PostgreSQL, then a separate sequential HTTP-fixture browser run.",
+    "detail": "Twenty invoiced, sixteen received initially, four received later against the same purchase. The original barcodes and unit costs remained stable, the ₹9,240 purchase produced one accounting event, a two-piece return generated ₹1,050 credit and the ₹105 retained-piece correction was replay-safe. The saved supplier file was byte-identical on read. Duplicate selection made no stock change. The 22-state authenticated article suite and consolidated Purchase browser suite passed, including supply selection, lost-response recovery and responsive layouts."
+  },
+  {
+    "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+    "result": "PASS",
+    "scope": "One signed-in browser on the prebuilt local application. 25 state captures and a separate SQL receiving regression.",
+    "detail": "Verified original and received quantities, two distinct locations, partial size allocation, pending-size disclosure, full document zoom, both paper invoices, enabled sharing and genuine saved stock. Unknown or inconsistent plans display only their verified pending quantity."
+  },
+  {
+    "suite": "Authenticated partial and complete purchase label selection",
+    "result": "PASS",
+    "scope": "Signed-in 20-piece purchase lifecycle on isolated local Supabase and a simulated offline printer. One browser, genuine print queue, no physical device.",
+    "detail": "Verified partial 16 and complete 20 received. Print later did not enqueue. After a two-piece return the 18 available identities remained individually editable. Preview created no job, confirmed queue contained unique original barcodes and correct paper. Invoice, stock and single accounting event remained intact."
+  },
+  {
+    "suite": "Missing HSN, review and explicit tax confirmation",
+    "result": "PASS",
+    "scope": "Authenticated focused browser on an isolated local Purchase draft.",
+    "detail": "Verified single actionable warning, disabled initial review, visible correction and enabled confirmation after entering HSN 6205. Separate retail fixture regression passed invalid label quantity, zero-job preview, durable replay, mismatched naming and both draft-write ordering cases."
+  },
+  {
+    "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+    "result": "PASS",
+    "scope": "Prebuilt local app, authenticated owner and existing local purchases. Eight comparisons, original attachment bytes and unchanged stock and ledger evidence.",
+    "detail": "Opened a purchase with no related correction and an existing purchase with linked returns/correction. Verified event destinations, original invoice access, correction back, recorded adjustment sharing, credit file selection and cancellation, and a byte-identical linked PDF. Existing inventory units, costs, invoice total and linked events were checked before and after."
+  },
+  {
+    "suite": "Authenticated manual Purchase forms and saved-item selection",
+    "result": "PASS",
+    "scope": "Isolated local Supabase and signed-in app, 10 manual and scanned states, plus the 25-state authenticated article lifecycle and nine-state review regression.",
+    "detail": "Verified preserved manual fields, original PDF bytes after reload, zero OCR requests and unchanged stock, two real supplier choices and two ambiguous products. The contextual alternate action led to the validated article editor. Missing headers and incomplete size splits were refused. The existing full local purchase lifecycle suite also passed, including partial receiving and financial invariants."
+  },
+  {
+    "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+    "result": "PASS",
+    "scope": "Single signed-in browser against isolated Supabase, source-scoped original invoices, serialized units, full 20-piece purchase lifecycle, PDF pagination and consolidated fixture regressions.",
+    "detail": "21 signed-in screenshots and one fixture stale-selection screenshot. Confirmed three exact original pieces and ₹1,575, atomic stale rejection, replay, physical stock balances, posted credits, original PDF preservation and multi-page tax rendering. The browser rejected excess, unavailable and removed selections."
+  },
+  {
+    "suite": "Authenticated one- and two-order Job Issue and worker slips",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase for one and two distinct Production Orders, followed by the issue-selection and handover fixture regression.",
+    "detail": "Saved a named worker draft without stock or an order, reopened it and verified that confirmation remained disabled. Issued real original allocations, checked private reference bytes and slip membership, then reconciled stock after the material-only return. The fixture also verified multiple plans, quantities, immutable instructions, a single handover and Back."
+  },
+  {
+    "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+    "result": "PASS",
+    "scope": "Authenticated issue lifecycle against isolated Supabase, plus seven sequential fixture scenarios including a lost acknowledgement, two returned source barcodes and different material units.",
+    "detail": "The signed-in split receipt persisted ten unique output barcodes and their correct destination quantities. The browser returned two selected original source pieces without creating finished items, checked five units left on a partial output and independently reconciled each issue in a two-issue receipt. A lost acknowledgement reused the original command after reload."
+  },
+  {
+    "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+    "result": "PASS",
+    "scope": "Authenticated Supabase transfer lifecycle, with 22 captures across transfers and the module home, plus the Production completion-read regressions.",
+    "detail": "Verified six eligible pieces, two checked barcodes, Cancel after staging a third, no-stock-write review and over-quantity rejection. Verified original dispatch recovery, exact partial and final arrival identities, a discrepancy with zero stock effects, records pagination and eight metres dispatched from a 40 m lot. Completion reads checked transfer intent, scoped SQL search, plan progress, source projections and receipt PDF generation."
+  },
+  {
+    "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+    "result": "PASS",
+    "scope": "Authenticated local GoTrue, normal application UI and isolated Postgres. Three independently posted invoices, missing tax, insufficient exact stock and a lost invoice acknowledgement.",
+    "detail": "Checked two pieces at ₹1,050; a ₹32,000 wholesale invoice with ₹12,000 received; full credit without an invented receipt; unchanged stock for tax/stock refusals; and exactly one confirmation after reconciliation. A separate collections run posted ₹8,000 cash and ₹12,000 bank without a second stock issue. The serial fixture suites also passed 36 checkout states and 28 recovery scenarios including stale or denied stock reads, changed selections, overpayment review and unavailable original stock."
+  },
+  {
+    "suite": "Authenticated permanent piece scanner and cart identity",
+    "result": "PASS",
+    "scope": "Manual permanent barcode lookup, verified symbol and cart actions in the authenticated application.",
+    "detail": "The posted Purchase piece retained its exact stock ID. Cancel and duplicate handling introduced no stock changes. Physical camera decoding remains unverified."
+  },
+  {
+    "suite": "Authenticated supplier duplicate and purchase voucher review",
+    "result": "PASS",
+    "scope": "Authenticated supplier and worker forms, supplier purchase and original invoice.",
+    "detail": "The 29-state forms run verified the duplicate-entry and existing supplier actions. Five purchase and note screens verified that the row links to its posted original and that navigation and note edits preserve account totals."
+  },
+  {
+    "suite": "Sales order checkout and local draft retention",
+    "result": "PASS",
+    "scope": "21 order checkout captures and the isolated draft retention regression.",
+    "detail": "Covered order advances and tax recovery. Cloud-unavailable recovery retained the original save UUID, source and payments. Failed local retention blocked leaving the draft without issuing an invoice or changing stock."
+  },
+  {
+    "suite": "Authenticated customer garment intake, service issue and physical handover",
+    "result": "PASS",
+    "scope": "Seven screens in the authenticated local application, saved custody transitions, original service invoice and stock check. A separate 28-capture renderer suite exercised recovery and narrow handover layouts.",
+    "detail": "The browser entered the customer garment, selected its reviewed SAC and recorded ₹1,200 UPI. Canceling a cash edit kept UPI. The four original custody events included exactly one handover. Opening and canceling its confirmation left the garment ready. The service had zero inventory units. The separate aftercare regression passed at 390 px and 320 px, including the reachable intake action, original photo control and invoice sharing."
+  },
+  {
+    "suite": "Bridge desktop connection recovery and browser authorization handoff",
+    "result": "PASS",
+    "scope": "Built desktop renderer, local simulated workspace/Windows adapters, 1040 × 680 and responsive widths.",
+    "detail": "Checked disconnected → waiting, Cancel, retry, status polling and connected organization mapping link. Browser destinations were checked locally. Tally recovery exposed the saved company and retained disconnect confirmation. No provider authorization, hardware or accounting writes were exercised."
+  },
+  {
+    "suite": "Mobile Connections directory and provider setup destinations",
+    "result": "PASS",
+    "scope": "Mobile application route with isolated HTTP providers, 390 × 844.",
+    "detail": "Verified original accounting and non-accounting destinations, owner setup links, refresh, no horizontal overflow and zero writes."
+  },
+  {
+    "suite": "Authenticated godown stock and movement register variants",
+    "result": "PASS",
+    "scope": "Authenticated stock and movement registers, two godowns, populated and empty responses, exact selected option and scanner query.",
+    "detail": "The local run created a new godown, edited the original note and verified persisted identities. Filtering, scanner lookup and navigation left both the stock total and movement count unchanged."
+  },
+  {
+    "suite": "Authenticated customer records, optional tax and retained billing",
+    "result": "PASS",
+    "scope": "Authenticated loopback Supabase and Chromium",
+    "detail": "Created and reopened retail and wholesale records, verified a duplicate and original account links, retained billing and updated the note.",
+    "latestVerification": "2026-11-29, one browser worker, exit 0. scripts/integration/v3-customer-master.cjs"
+  },
+  {
+    "suite": "Authenticated customer original invoice, numbered return and refund history",
+    "result": "PASS",
+    "scope": "Authenticated loopback Supabase and Chromium",
+    "detail": "Posted the local ₹2,600 mixed invoice, returned the original ₹1,050 piece and verified both document numbers, UPI receipt and unchanged refund payable after updating the customer.",
+    "latestVerification": "2026-11-29, one browser worker, exit 0. scripts/integration/v3-invoice-payment-reviews.cjs --customer-return-only"
+  },
+  {
+    "suite": "Customer record financial regression",
+    "result": "PASS",
+    "scope": "Domain and security regression",
+    "detail": "npm run test:sales:v2:collections covered source receipts, refunds, credits, amount recovery, original balances and access rules on 29 November.",
+    "latestVerification": "2026-11-29, sequential run, exit 0."
+  },
+  {
+    "suite": "Authenticated product and family available stock and worker custody",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-item-directory.cjs --stock-only: checked both variants, original design thumbnail, available locations, worker-held quantity, original purchase and unchanged balances.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated source catalogue, variant creation and source purchases",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-item-directory.cjs: created and edited designs and variants, original photo reads, source purchase and immutable existing barcodes and rates. All 21 captures completed.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated stock journey and worker history from a finished job",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-job-issue.cjs journey: ten actual output barcodes across two locations, source issue and receipt, stock journey source and both finished articles.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated existing worker editor, ongoing work and source identity",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-job-issue.cjs two: completed the original material return and edited the existing worker with a preserved job, phone, work types and saved note.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated supplier and worker directory and duplicate handling",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-supplier-states.cjs: thirty screenshots, actual directory, worker matching, source record, duplicate safeguards and tax choices.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated order preference, original invoice and physical handover",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-sales-partial-order.cjs fulfilment. Original order, ₹2,730 invoice, ₹2,000 allocated advance, ₹730 UPI and ₹1,000 remaining. One confirmed handover of three independently identified pieces. Seven actual captures.",
+    "latestVerification": "2026-11-29 sequential loopback run, exit 0."
+  },
+  {
+    "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+    "result": "PASS",
+    "scope": "Local rendered application with intercepted HTTP",
+    "detail": "Separate suites passed for overview (20 captures), per-piece selection (16 captures), handover (11 captures), held and normal preferences, order invoice progress, source-order quantities and scoped Sales checkout. Recovery, replay, keyboard selection, paging and mixed-unit safeguards exercised.",
+    "latestVerification": "2026-11-29 sequential loopback runs, exit 0."
+  },
+  {
+    "suite": "Original issued Sales invoice and customer return history",
+    "result": "PASS",
+    "scope": "Authenticated Chromium with isolated Supabase",
+    "detail": "The original invoice shows its issuer, customer, date, location, goods, alteration service, original receipt and outstanding amount. The back control, PDF option and Done work. Returning goods preserves the issued document.",
+    "latestVerification": "2026-11-29 sequential local browser run, exit 0."
+  },
+  {
+    "suite": "Archived Purchase invoice and PDF",
+    "result": "PASS",
+    "scope": "Authenticated Chromium with isolated Supabase",
+    "detail": "The posted document opens as Purchase invoice. The paper contains the saved supplier, buyer, original item and tax rows, totals and footer. Share yields the same PDF bytes as download, and Done returns to the selected record.",
+    "latestVerification": "2026-11-29 sequential local browser run, exit 0."
+  },
+  {
+    "suite": "Original Sales demand and issued production history",
+    "result": "PASS",
+    "scope": "Authenticated Chromium with isolated Supabase",
+    "detail": "The historical Production Order links to the original Sales order, shows its actual work and quantities, instructions, issued material and Done. The two received outputs were subsequently invoiced once without changing the first invoice.",
+    "latestVerification": "2026-11-29 sequential local browser run, exit 0."
+  },
+  {
+    "suite": "Collection uncertainty, reconciliation and exact receipt replay",
+    "result": "PASS",
+    "scope": "Rendered HTTP fixture and separate live local PostgreSQL browser/API regression",
+    "detail": "The UI checked the original transaction before retry. A signed test adapter then verified a real ₹1,050 invoice, ₹200 initial UPI, ₹600 split collection, final ₹250 bank collection and one immutable receipt/stock effect after a dropped reply.",
+    "latestVerification": "2026-11-29 sales-v2-collection-browser-tests and sales-v2-collection-live-browser-tests, exit 0."
+  },
+  {
+    "suite": "Exchange item selection, paid difference and full-screen review",
+    "result": "PASS",
+    "scope": "Real Chromium application with fictional HTTP financial and stock responses",
+    "detail": "51 captures, 6 fixture atomic commits. Covered equal value, ₹900 top-up, QC hold, source caps, exact-piece picker, missing price, permission loss after lost response, original-operation recovery and 320px/short review viewports.",
+    "latestVerification": "2026-11-29 sales-v2-exchange-browser-tests.cjs, sequential loopback run, exit 0."
+  },
+  {
+    "suite": "Authenticated Sales custom request and source-linked production plan",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and fixture-based route regressions",
+    "detail": "The authenticated Make workflow restored the draft with its saved photo, verified both fulfilment selectors, created one linked planned piece and made no stock movement. The full operational order fixture also verified four media types, failed attachment recovery, revision flagging and named-customer guards.",
+    "latestVerification": "2026-11-29 v3-order-source-states Make and sales-v2-order-browser-tests.cjs, exit 0."
+  },
+  {
+    "suite": "Invoice amount correction editors, settlement and eligible review",
+    "result": "PASS",
+    "scope": "Local browser fixture plus independent live browser/API/PostgreSQL test",
+    "detail": "All 34 fixture states and recovery, denial, audit eligibility and short viewport paths passed. Live kept-unit correction reduced two retained pieces from ₹2,100 to ₹2,000, recovered one adjustment after a dropped reply, and returned two fully credited goods with no new payable or payment.",
+    "latestVerification": "2026-11-29 sales-v2-amount-correction-browser-tests and sales-v2-kept-correction-live-browser-tests, exit 0."
+  },
+  {
+    "suite": "Authenticated catalogue imagery, variant creation and saved design",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Validated saved design, variant identities, original extraction image, swatches and independent motif/border crops. The separate original design and new XL variant were read back after creation.",
+    "latestVerification": "2026-11-29 signed local item-directory and item-extraction suites, exit 0."
+  },
+  {
+    "suite": "Design and variant identity, permanent labels and per-variant pricing",
+    "result": "PASS",
+    "scope": "Rendered Chromium, local fixture HTTP",
+    "detail": "Full More browser suite covering real navigation and edit controls, separate M/L defaults, replay after lost acknowledgement, immutable stock prices, labels, godown switching, read-only access and responsive overflow. Printer delivery is unverified.",
+    "latestVerification": "2026-11-29 complete More browser suite, exit 0."
+  },
+  {
+    "suite": "Authenticated purchase register invoice dates and original document",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium; scoped read regression",
+    "detail": "Checked visibly dated registered purchases, exclusive return selection, retained search, original PDF bytes and zero writes. Unit coverage includes absent dates, mixed units and business and branch filters.",
+    "latestVerification": "2026-11-29, both regressions exited 0."
+  },
+  {
+    "suite": "Store-credit checkout, credit conflicts and settled invoice papers",
+    "result": "PASS",
+    "scope": "Chromium against loopback app with fixture HTTP",
+    "detail": "30 screenshots, two explicit invoice commands. Invalid and already-consumed grants, lost source, recovery, entered-money preservation, and issuing without selecting credit were exercised.",
+    "latestVerification": "2026-11-29, full browser regression exited 0."
+  },
+  {
+    "suite": "Exchange settlement and linked replacement papers",
+    "result": "PASS",
+    "scope": "Chromium against loopback app with fixture HTTP",
+    "detail": "51 screenshots, six fixture exchange commits, original-invoice navigation, saleable and held returns, zero and top-up tenders, and uncertain-outcome recovery.",
+    "latestVerification": "2026-11-29, full browser regression exited 0."
+  },
+  {
+    "suite": "Authenticated employee work profiles and management",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Verified secondary staff identities, role and branch disclosure, back to authorized editing, work history, phone update, employee creation, and unchanged count of app login identities.",
+    "latestVerification": "2026-11-29 signed employee master regression exited 0."
+  },
+  {
+    "suite": "Authenticated production register, original records and worker history",
+    "result": "PASS",
+    "scope": "Isolated Supabase with two authenticated owners",
+    "detail": "Verified quantities, identities, worker and location search, source navigation, cross-branch denial and zero business writes. The read model continues to restrict execution to the service role.",
+    "latestVerification": "scripts/integration/v3-existing-production-register.cjs"
+  },
+  {
+    "suite": "Order advance forms, decision screens and original payout receipt",
+    "result": "PASS",
+    "scope": "Fixture browser and local PostgreSQL API/browser",
+    "detail": "45 fixture captures. The live test recovered the lost acknowledgement for a ₹50 refund, paid ₹50 cash, downloaded its 291323-byte PDF and transferred the remaining ₹50. No additional invoice, stock movement or duplicate command.",
+    "latestVerification": "scripts/sales-v2-advance-management-live-browser-tests.cjs"
+  },
+  {
+    "suite": "Original goods adjustment papers and retail correction entry",
+    "result": "PASS",
+    "scope": "Full browser fixture suite and separate isolated native PostgreSQL API/browser suites",
+    "detail": "All 34 correction scenarios plus editor recovery, permissions, malformed source and narrow layouts passed. The three native adjustment variants produced valid scoped PDFs. Confirmed the source hash and business counters were unchanged after reads. Retained-unit correction and zero-value return passed independently.",
+    "latestVerification": "scripts/sales-v2-optional-refund-reference-api-tests.ts --adjustment-documents"
+  },
+  {
+    "suite": "Worker history and charges from original job records",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "Original worker, JR receipt identity, work-history navigation, charge visibility, original-ledger link, cross-branch denial and zero business writes verified.",
+    "latestVerification": "scripts/integration/v3-existing-production-register.cjs"
+  },
+  {
+    "suite": "More browser regression on the final worker and register screens",
+    "result": "PASS",
+    "scope": "Owner-signed application with identified fixture business responses",
+    "detail": "162 captures. Verified Production register quantities and status, original receipt identities, payable and original-ledger actions, permissions, responsive layout and recovery.",
+    "latestVerification": "scripts/more-redesign-browser-tests.cjs"
+  },
+  {
+    "suite": "Tally setup skip and final desktop regression",
+    "result": "PASS",
+    "scope": "Built desktop renderer, isolated simulated adapters and desktop policy suite",
+    "detail": "The explicit skip is available before a historical scan in this setup session. Verified the company, mappings, skip outcome, guarded sync and subsequent navigation. All seven desktop browser suites and the desktop unit suite passed.",
+    "latestVerification": "bridge-desktop/tests/renderer-fixtures.cjs"
+  },
+  {
+    "suite": "Corrected Customer account frame against the original authenticated ledger",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, original customer, compiled browser application",
+    "detail": "The signed-in owner reopened the ₹1,050 refund payable, followed the original ₹2,600 invoice and ₹1,050 return, and opened the full history. The browser recorded zero business writes. Checked the direct route, section inset and title weights against the corrected shared components."
+  },
+  {
+    "suite": "Consolidated feature regression and build checks",
+    "result": "PASS",
+    "scope": "34 V3 families, local functional and security regressions, authenticated or fixture browser journeys and simulated desktop adapters",
+    "detail": "All 90 recorded checks passed. Individual tests and scope are recorded in final-regressions.json."
+  },
+  {
+    "suite": "Worker approved-payment recovery and receipt",
+    "result": "PASS",
+    "scope": "Isolated authenticated Supabase and PostgreSQL, mobile Chromium",
+    "detail": "Five rendered states. Two completed jobs, a prior payment, an approval-pending charge, overpayment validation, lost acknowledgement after commit, original lookup and receipt reload. Asserted two exact ledger entries, one browser payment POST, zero stock movements and the browser share payload."
+  },
+  {
+    "suite": "Bridge desktop import, label counts and active Zoho",
+    "result": "PASS",
+    "scope": "Installed application renderer components, simulated paired device and ERP adapters",
+    "detail": "The desktop navigation opened the active Zoho account and disconnect confirmation, verified the owner destination and canceled without a write. Label replay counted original or remaining labels. Snapshot review preserved the report hash, required confirmation, original scan request ID and existing master link. Seven desktop browser suites passed."
+  },
+  {
+    "suite": "Zoho owner review and exact identities",
+    "result": "PASS",
+    "scope": "Real local owner session, simulated Zoho application HTTP responses and writes",
+    "detail": "Verified the selected organization ID, searched sales account and exact supplier/item IDs, explicit reviewed branch before enable, original job ID on recheck, cancellation and rejection followed by successful disconnect. No external OAuth, writes or provider delivery."
+  },
+  {
+    "suite": "Remaining-state consolidated regression",
+    "result": "PASS",
+    "scope": "Feature source f636cbd4, 34 families, five changed/open families",
+    "detail": "72 repository commands, seven fixture browser commands and seven focused application/build/registry checks. The current regression report records individual results, simulated boundaries and setup retries."
+  },
+  {
+    "suite": "Capability verification · selected-label-db",
+    "result": "PASS",
+    "scope": "Database",
+    "detail": "PostgreSQL 17 applied all migrations. Original labels, repeated copies, template preservation, scope, overlapping confirmations, audit and zero stock change were checked.",
+    "logSha256": "b5a90f5e71037aa5f176647d49c8baee910ecea895eb6a459ee3ef2cc4f48842"
+  },
+  {
+    "suite": "Capability verification · bridge-contracts",
+    "result": "PASS",
+    "scope": "Bridge server and Tally source fixture",
+    "detail": "Validated the actual inclusive XML date boundaries, company scope, counts and two-pass import. Publishing once, overlapping imports, changed voucher versions and stale previews were exercised against the SQL schema.",
+    "logSha256": "6dfb555ac6317ff93408e00496fa60e39617bed94f1ff61cb86e04930bd35052"
+  },
+  {
+    "suite": "Capability verification · zoho-device-db",
+    "result": "PASS",
+    "scope": "Bridge server and PostgreSQL with provider HTTP fixtures",
+    "detail": "Verified the device grant, first-organization compare-and-set, exact IDs, pagination, mapping revisions, stale grants, read-only discovery and original-job retries.",
+    "logSha256": "09cf3422741e62799b1faf9f3e3352f2c5565f72a72e0b20247e5414072a5643"
+  },
+  {
+    "suite": "Capability verification · bridge-renderers",
+    "result": "PASS",
+    "scope": "Desktop renderer with simulated native transport",
+    "detail": "Normal settings and ERP navigation, readable status, optional historical imports, original-label selection and all 12 native Zoho screens. The desktop renderer loaded without an external ERP or physical printer.",
+    "logSha256": "2877f969ef4bf9b7a5e0cc9e585e269a4738bf828630e4a3b4770b81cc4b5907"
+  },
+  {
+    "suite": "Capability verification · worker-advance-acceptance",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "Recorded a paid advance, refused excess and wrong-source allocations, applied ₹500 once, and posted ₹700 against the approved balance. Recovery returned the same receipt with ₹900 pending and zero stock movement.",
+    "logSha256": "1eadf08b58227afb8ef29570279b3709daeb229c7600afbc963ded5b3f2a5598"
+  },
+  {
+    "suite": "Capability verification · worker-ordinary-acceptance",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "An earlier ₹500 payment and later ₹700 payment remained distinct ordinary payments. Checked job and payment totals, lost acknowledgement, receipt lookup and no stock movement.",
+    "logSha256": "212096498acc7c8d0a539bca1719a088694d18e355d2aad775e27711ce026e73"
+  },
+  {
+    "suite": "Capability verification · owner-grant-acceptance",
+    "result": "PASS",
+    "scope": "Authenticated owner with provider HTTP fixtures",
+    "detail": "Signed in normally, granted and revoked a specific device and store, selected the exact Zoho organization, reviewed account/party/item IDs and handled retry and disconnect.",
+    "logSha256": "d2cd43290410fe28c7c9ff7d546af9713fe0e3d815acef1cf189d60e15dc7381"
+  },
+  {
+    "suite": "Purchase camera permission recovery",
+    "result": "PASS",
+    "scope": "Operational route with HTTP fixture and explicit browser permission denial",
+    "detail": "The browser refused camera access on the initial request and on retry. Upload opened the invoice chooser. After cancelling it, Enter manually opened Purchase details.",
+    "logSha256": "0a071207d44d74966f26da61ded72a47b07d321719e86ecd6ac212b43fbc7877"
+  }
+]

@@ -24,7 +24,7 @@ use crate::config::LocalConfig;
 use crate::engine::{backoff, label};
 use crate::erp;
 use crate::logs;
-use crate::model::{self, DiscoveredPrinter, Heartbeat, InstructionResult, PrintJob, QueuedJob, Report, SyncJob};
+use crate::model::{self, DiscoveredPrinter, Heartbeat, PrintJob, QueuedJob, Report, SyncJob};
 use crate::printers::{self, DataType};
 use crate::secrets;
 use crate::store::Queue;
@@ -99,9 +99,12 @@ impl Agent {
         let process_lock = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true).open(dir.join("engine.lock"))?;
         process_lock.try_lock().map_err(|_| anyhow::anyhow!("Bridge engine is already running for this profile"))?;
         let config = LocalConfig::load(&dir);
-        let key = secrets::queue_key()?;
+        let state = LocalConfig::state_dir(&dir, &config.server_url);
+        std::fs::create_dir_all(&state)?;
+        let scope = LocalConfig::secret_scope(&config.server_url);
+        let key = secrets::queue_key(scope.as_deref())?;
         let limit = config.cloud.as_ref().map(|c| c.local_queue_limit).filter(|l| *l > 0).unwrap_or(500);
-        let queue = Queue::open(&dir, &key, limit)?;
+        let queue = Queue::open(&state, &key, limit)?;
         let (sync_tx, sync_rx) = mpsc::unbounded_channel();
         let cloud = Cloud::new(&config.server_url);
         let status = Status {
@@ -207,7 +210,8 @@ impl Agent {
         };
         let os_version = format!("{} {}", info.os_type(), info.version());
         let paired = self.cloud.pair(code.trim(), name.trim(), os, &os_version, CAPABILITIES).await.map_err(|e| e.to_string())?;
-        secrets::store_device_secret(&paired.device_id, &paired.device_secret).map_err(|e| format!("Couldn't save the device key: {e}"))?;
+        let scope = LocalConfig::secret_scope(&self.cfg().server_url);
+        secrets::store_device_secret(scope.as_deref(), &paired.device_id, &paired.device_secret).map_err(|e| format!("Couldn't save the device key: {e}"))?;
         self.save_cfg(|c| {
             c.device_id = Some(paired.device_id.clone());
             c.device_name = Some(paired.device_name.clone());
@@ -220,9 +224,9 @@ impl Agent {
     }
 
     pub async fn unpair(&self) {
-        let id = self.cfg().device_id;
-        if let Some(id) = id {
-            secrets::forget_device(&id);
+        let cfg = self.cfg();
+        if let Some(id) = cfg.device_id.clone() {
+            secrets::forget_device(LocalConfig::secret_scope(&cfg.server_url).as_deref(), &id);
         }
         self.cloud.clear().await;
         self.save_cfg(|c| {
@@ -266,7 +270,7 @@ impl Agent {
         spawn(async move {
             let cfg = me.cfg();
             if let Some(id) = cfg.device_id.clone() {
-                match secrets::device_secret(&id) {
+                match secrets::device_secret(LocalConfig::secret_scope(&cfg.server_url).as_deref(), &id) {
                     Ok(Some(secret)) => me.cloud.set_credentials(id, secret).await,
                     _ => {
                         tracing::error!("device key missing from the keychain; pairing again is required");
@@ -281,6 +285,10 @@ impl Agent {
             spawn(async move { a.poll_loop().await });
             let a = me.clone();
             spawn(async move { a.sync_loop().await });
+            if std::env::var("THREADFLO_BRIDGE_TALLY_RESEARCH").as_deref() == Ok("1") {
+                let a = me.clone();
+                spawn(async move { a.tally_research_loop().await });
+            }
             let a = me.clone();
             spawn(async move { a.outbox_loop().await });
         });
@@ -292,20 +300,23 @@ impl Agent {
         for job in self.queue.jobs() {
             match job {
                 QueuedJob::Print { job, .. } => self.enqueue_print(&job),
-                QueuedJob::Sync { job, started: true } => {
-                    let result = InstructionResult::fail("interrupted", false, "Bridge stopped while this was being sent");
-                    let _ = self.queue.put_report(
-                        &job.id,
-                        &Report::Sync { job_id: job.id.clone(), attempt: job.attempt, result: Some(result), released: false },
-                    );
-                    self.queue.remove_job(&job.id);
-                }
+                QueuedJob::Sync { started: true, .. } => {} // recover_interrupted below
                 QueuedJob::Sync { job, started: false } => {
                     // Not started before the restart: hand it back once we're connected.
                     let _ = job;
                     self.held_offline.store(true, Ordering::Relaxed);
                 }
             }
+        }
+        self.recover_interrupted();
+    }
+
+    /// Retried from the outbox loop until it succeeds, so a full or failing
+    /// journal delays the interruption report but never loses the job.
+    fn recover_interrupted(&self) {
+        let running = |id: &str| self.in_flight.lock().unwrap_or_else(|p| p.into_inner()).contains(id);
+        if let Err(e) = self.queue.interrupt_started(running) {
+            tracing::warn!("interrupted ERP job kept until its report can be saved: {e:?}");
         }
     }
 
@@ -664,6 +675,39 @@ impl Agent {
         }
     }
 
+    // Cloud leases recover reads after restart without using the operational journal.
+    async fn tally_research_loop(self: Arc<Self>) {
+        use crate::research_tally;
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        use serde_json::{json, Value};
+        loop {
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            if !self.cloud.has_credentials().await { continue; }
+            let Ok(response) = self.cloud.tally_research::<_, research_tally::Poll>(&json!({"action": "poll"})).await else {
+                tokio::time::sleep(Duration::from_secs(12)).await;
+                continue;
+            };
+            let Some(claim) = response.task else { continue };
+            let request = |action: &str| json!({"action": action, "jobId": claim.job_id, "lease": claim.lease});
+            let Ok(export) = self.cloud.tally_research::<_, research_tally::Export>(&request("prepare")).await else { continue };
+            let Some(result) = research_tally::execute(&export, &self.cfg(), || async {
+                self.cloud.tally_research::<_, Value>(&request("authorize")).await.ok()
+                    .and_then(|row| row.get("ok").and_then(Value::as_bool)).unwrap_or(false)
+            }).await else { continue };
+            let mut body = request("complete");
+            match result {
+                Ok(xml) => body["encodedXml"] = json!(STANDARD.encode(xml)),
+                Err(code) => body["errorCode"] = json!(code),
+            }
+            for _ in 0..2 {
+                match self.cloud.tally_research::<_, Value>(&body).await {
+                    Ok(_) | Err(CloudError::Rejected { .. } | CloudError::Revoked | CloudError::Unauthorized) => break,
+                    Err(CloudError::Offline(_)) => tokio::time::sleep(Duration::from_secs(1)).await,
+                }
+            }
+        }
+    }
+
     async fn run_sync(&self, job: SyncJob) {
         if self.queue.put_job(&job.id, &QueuedJob::Sync { job: job.clone(), started: true }).is_err() {
             tracing::error!("Cannot persist ERP execution intent; instruction not executed");
@@ -691,6 +735,7 @@ impl Agent {
     async fn outbox_loop(self: Arc<Self>) {
         loop {
             let _ = tokio::time::timeout(Duration::from_secs(10), self.wake.notified()).await;
+            self.recover_interrupted();
             if !self.online.load(Ordering::Relaxed) {
                 continue;
             }

@@ -1,19 +1,28 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Button, TaskHeader, money, NavigationAction } from "../ui";
 import { PrimaryActionBar } from "../foundation";
+import { PurchaseDocumentActions } from "./PurchaseDocumentActions";
 import { ProductionFlow } from "../production/ProductionFlow";
+import { purchaseReturnPDF } from "@/lib/threadflo/purchase-return-pdf";
 import { purchaseLinkedPDF } from "@/lib/threadflo/purchase-linked-pdf";
 import { downloadFiles, handOff } from "@/lib/share/native";
+const PdfPreview = dynamic(
+  () => import("../purchase-entry/InvoicePdfPreview"),
+  { ssr: false },
+);
 export function PurchaseLinkedShare({
   purchaseId,
   recordId,
   kind,
+  documentPreview = false,
   onClose,
 }: {
   purchaseId: string;
   recordId: string;
   kind: "return" | "adjustment";
+  documentPreview?: boolean;
   onClose: () => void;
 }) {
   const [file, setFile] = useState<File | null>(null),
@@ -26,6 +35,7 @@ export function PurchaseLinkedShare({
     let active = true;
     const controller = new AbortController();
     setError("");
+    setFile(null);
     void (async () => {
       const response = await fetch(
           kind === "return"
@@ -35,41 +45,28 @@ export function PurchaseLinkedShare({
         ),
         body = await response.json();
       if (!response.ok) throw Error(body.error);
-      let rows: [string, string][];
+      let prepared: File;
       if (kind === "return") {
-        if (!body.display)
-          throw Error("The saved return source is unavailable.");
-        const { plan, intent } = body.display;
-        rows = [
-          ["Supplier", plan.supplier],
-          ["Original invoice", plan.invoice],
-          ["Return date", intent.date],
-          ["Reason", intent.reason],
-          ...intent.lines.map((line: any): [string, string] => [
-            "Returned",
-            `${plan.items.find((item: any) => item.id === line.itemId)?.name || "Original item"} · ${[line.colour, line.size].filter(Boolean).join(" / ")} · ${line.quantity} · ${plan.locations.find((location: any) => location.id === line.location)?.name || "Original location"} · ${money(line.credit)}`,
-          ]),
-          [
-            "Return value",
-            money(
-              intent.lines.reduce(
-                (sum: number, line: any) => sum + line.credit,
-                0,
-              ),
-            ),
-          ],
-          [
-            "Supplier credit note",
-            body.creditNote
-              ? `${body.creditNote.reference} · ${money(body.creditNote.amount)} · linked (not settlement)`
-              : "Awaiting",
-          ],
-          ["Accounting", body.accounting],
-        ];
+        if (
+          !body.display ||
+          body.purchase_id !== purchaseId ||
+          body.display.intent?.id !== recordId
+        )
+          throw Error(
+            "The saved return source is unavailable for this purchase.",
+          );
+        const creditStatus = body.creditNote
+          ? `${body.creditNote.reference} · ${money(body.creditNote.amount)} · linked (not settlement)`
+          : "Awaiting";
+        prepared = await purchaseReturnPDF(
+          body.display,
+          body.accounting || "Status unavailable",
+          creditStatus,
+        );
       } else {
         const record = body.adjustments.find((row: any) => row.id === recordId);
         if (!record) throw Error("Saved correction unavailable.");
-        rows = [
+        const rows: [string, string][] = [
           ["Supplier", String(body.document.h.supplier_name || "Supplier")],
           ["Original invoice", String(body.document.h.bill_no || "")],
           ["Correction date", record.accounting_date],
@@ -88,12 +85,8 @@ export function PurchaseLinkedShare({
             )[record.accounting_status] || "Status unavailable",
           ],
         ];
+        prepared = await purchaseLinkedPDF("Amount adjustment", recordId, rows);
       }
-      const prepared = await purchaseLinkedPDF(
-        kind === "return" ? "Purchase return record" : "Amount adjustment",
-        recordId,
-        rows,
-      );
       if (active) setFile(prepared);
     })().catch((failure) => {
       if (active && !controller.signal.aborted) setError(failure.message);
@@ -104,11 +97,36 @@ export function PurchaseLinkedShare({
     };
   }, [purchaseId, recordId, kind, retry]);
   useEffect(() => {
-    if (!file) return;
+    if (!file) { setUrl(""); return; }
     const url = URL.createObjectURL(file);
     setUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
+  if (documentPreview)
+    return (
+      <ProductionFlow
+        label="Return document"
+        onClose={onClose}
+        className="purchase-return-document"
+      >
+        <TaskHeader title="Return document" onBack={onClose} />
+        <div className="purchase-document-pages">
+          {url ? (
+            <PdfPreview key={url} src={url} label="Purchase return PDF" />
+          ) : error ? (
+            <div role="alert">
+              {error}
+              <Button onClick={() => setRetry((n) => n + 1)}>
+                Retry preparation
+              </Button>
+            </div>
+          ) : (
+            <p role="status">Preparing saved return…</p>
+          )}
+        </div>
+        <PurchaseDocumentActions kind="return" file={file} previewUrl={url} onDone={onClose} />
+      </ProductionFlow>
+    );
   return (
     <ProductionFlow
       label={kind === "return" ? "Share return" : "Share adjustment"}
@@ -149,7 +167,8 @@ export function PurchaseLinkedShare({
           disabled={!file}
           onClick={() => file && downloadFiles([file])}
         >
-          <span>Print / Save PDF</span><span>Open</span>
+          <span>Print / Save PDF</span>
+          <span>Open</span>
         </NavigationAction>
         {!file && !error ? <p role="status">Preparing saved record…</p> : null}
         {error ? (

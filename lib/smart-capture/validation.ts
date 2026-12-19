@@ -1,9 +1,12 @@
+import {decideCaps} from '../vision/caps/decision';
 import Ajv from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
 import captureSchema from './contracts/capture-asset.schema.json';
 import profileSchema from './contracts/clothing-profile.schema.json';
 import visualSchema from './contracts/visual-proposal.schema.json';
 import registry from './contracts/clothing-vocabulary.v1.json';
+import capTaxonomy from '../vision/category/taxonomies/cap.v1.json';
+import {taxonomyVersion} from '../vision/category/taxonomy';
 import type {CaptureAsset} from './generated/capture-asset';
 import type {ClothingProfile,Target,Observation,Composition} from './generated/clothing-profile';
 import type {VisualProposal} from './generated/visual-proposal';
@@ -22,6 +25,7 @@ export function validateTarget(p:ClothingProfile,target:Target,key?:string,appli
  const component=p.components.find(c=>c.component_id===target.component_id);check(component,'Unknown component');
  const region=component.region_slots.find(r=>r.region_id===target.region_id);check(target.region_id===null||region,'Unknown or cross-component region');
  if(key&&applicable){const attr=registry.attributes.find(a=>a.key===key);check(attr,'Unknown attribute');check(attr.categories.includes(component.category),'Attribute does not apply to category');if(attr.region_kinds!==null){check(attr.region_kinds.length?region&&attr.region_kinds.includes(region.kind):target.region_id===null,'Attribute does not apply to target region');}}
+ if(key&&applicable&&key.startsWith('cap.')){const definition=capTaxonomy.attributes.find(a=>a.id===key);if(definition?.ownership==='variant')check(p.subject.variant_id&&p.subject.scope!=='design','Choose the exact variant before recording a variant attribute');}
 }
 export function validateProfile(value:unknown):ClothingProfile{
  shape('profile',value);const p=value as ClothingProfile,s=p.subject;
@@ -32,16 +36,30 @@ export function validateProfile(value:unknown):ClothingProfile{
  const category=p.components.find(c=>c.role==='primary')!.category;check(['outfit_set','unknown'].includes(p.catalogue_kind)||category===({kurta_set:'kurta',lehenga_set:'lehenga'} as Record<string,string>)[p.catalogue_kind]||category===p.catalogue_kind,'Catalogue category conflict');
  const regions=new Set<string>();for(const c of p.components)for(const r of c.region_slots){check(!regions.has(r.region_id),'Duplicate region');regions.add(r.region_id);check((registry.category_regions[c.category] as string[]).includes(r.kind),'Region incompatible with category');}
  for(const a of p.assets)check(a.component_ids.every(id=>components.has(id)),'Unknown asset component');
+ const capRuns=indexed(p.cap_design_matches||[],'run_id');
+ for(const match of capRuns.values()){
+  check(assets.get(match.asset_id)?.kind==='image','Unknown cap photo');
+  indexed(match.candidates,'product_id');
+  const verdict=decideCaps(match.candidates);
+  check(match.outcome===verdict.outcome && match.suggested_product_id===verdict.suggested_product_id,'Cap suggestion conflicts with its saved evidence');
+ }
+ for(const review of indexed(p.cap_design_reviews||[],'operation_id').values()){
+  const match=capRuns.get(review.run_id);
+  check(match && match.asset_id===review.asset_id && (review.product_id===null || match.candidates.some(c=>c.product_id===review.product_id)),'Cap review belongs to a different photo or shortlist');
+ }
  for(const v of p.visual_evidence||[])check(assets.has(v.asset_id)&&v.pipeline_version==='surface-v1','Unknown visual source');
  for(const v of p.visual_label_reviews||[]){check((v.observation_id==='category'||observations.has(v.observation_id))&&assets.has(v.asset_id),'Unknown visual label source');check(p.visual_evidence?.some(e=>e.run_id===v.run_id&&e.asset_id===v.asset_id),'Unknown visual analysis');}
  if(p.photo_selection){check(p.photo_selection.active_ids.every(id=>assets.get(id)?.kind==='image'),'Unknown gallery photo');check(p.photo_selection.main_id===null||p.photo_selection.active_ids.includes(p.photo_selection.main_id),'Main photo must be active');}
  for(const e of p.evidence){if('asset_id'in e&&e.asset_id)check(assets.has(e.asset_id),'Unknown evidence asset');if(e.kind==='image_region'||e.kind==='document_text'){box(e.bbox);check(assets.get(e.asset_id)!.kind==='document'?e.page_number!==null:e.page_number===null,'Incorrect evidence page');}}
  for(const r of p.analysis_runs)check(r.asset_ids.every(id=>assets.has(id)),'Unknown run asset');
  for(const o of p.observations){
+  if(o.classification){const taxonomy=taxonomyVersion(o.classification.taxonomy_version);const definition=taxonomy?.attributes.find(a=>a.id===o.attribute_key);check(definition&&taxonomy&&o.classification.taxonomy_id===taxonomy.id,'Unknown classification provenance');for(const d of o.classification.source_derivations??[]){check(o.classification.source_sha256s.includes(d.parent_sha256),'Derived region parent missing');box(d.bbox);}
+  check(o.classification.knowledge_kind===definition.knowledge_kind&&o.classification.ownership===definition.ownership,'Classification provenance conflicts with taxonomy');if(o.availability==='value'&&Array.isArray(definition.permitted_values)){const values=definition.selection==='multiple'?(Array.isArray(o.value)?o.value:null):typeof o.value==='string'?[o.value]:null;check(values&&values.every(v=>(definition.permitted_values as string[]).includes(v)),'Value conflicts with taxonomy version');}}
   validateTarget(p,o.target,o.attribute_key,o.availability!=='not_applicable');check(o.evidence_ids.every(id=>evidence.has(id)),'Unknown observation evidence');const ev=o.evidence_ids.map(id=>evidence.get(id)!);
   if(o.producer.kind==='model'){const run=runs.get(o.run_id||'');check(run&&!['queued','cancelled'].includes(run.status),'Invalid model run');check(ev.every(e=>!('asset_id'in e)||!e.asset_id||run.asset_ids.includes(e.asset_id)),'Evidence outside model inputs');}else check(o.run_id===null&&o.confidence_band===null,'Human/import observation cannot claim model confidence/run');
   check(o.basis!=='visual_inference'||o.producer.kind==='model','Visual basis requires model');check(!['measured','staff_observed','merchandiser_tagged'].includes(o.basis)||o.producer.kind==='user','Physical judgement requires user');
   if(o.availability==='value'){
+   if(o.attribute_key==='cap.decoration.instances')check(Array.isArray(o.value)&&o.value.every(id=>p.components.find(c=>c.component_id===o.target.component_id)?.region_slots.some(r=>r.region_id===id&&r.kind==='decoration')),'Unknown independent decoration region');
    const required:Record<string,string[]>={visual_inference:['image_region'],supplier_declared:['document_text','record_field','staff_note'],manufacturer_declared:['document_text','record_field','staff_note'],label_declared:['document_text','record_field','staff_note'],measured:['measurement'],staff_observed:['staff_note'],merchandiser_tagged:['staff_note'],legacy_imported:['record_field']};check(ev.some(e=>required[o.basis]?.includes(e.kind)),'Basis requires attributable evidence');
    if(o.attribute_key==='materials.fibre_composition'){const v=o.value as Composition;check(new Set(v.constituents.map(c=>c.fibre)).size===v.constituents.length,'Duplicate fibre');const total=v.constituents.reduce((n,c)=>n+(c.percentage??0),0);check(total<=100,'Composition exceeds 100%');check(!v.percentages_complete||v.constituents.every(c=>c.percentage!==null)&&Math.abs(total-100)<=.01,'Complete composition must total 100%');}
    if(Array.isArray(o.value)){check(!(o.attribute_key==='pattern.family'&&o.value.includes('solid')&&o.value.length>1),'Solid conflicts with other patterns');check(!(o.attribute_key==='work.appearance'&&o.value.includes('plain_surface')&&o.value.length>1),'Plain conflicts with other decoration');}

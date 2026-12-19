@@ -29,7 +29,7 @@ const { validSalesExchangeLink } = requireTS(
 );
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/exchange";
+const out = process.env.SALES_EXCHANGE_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/exchange";
 fs.mkdirSync(out, { recursive: true });
 const expect = pwExpect.configure({ timeout: 30000 });
 const scope = `demo-palki-2026:u-owner:${entity}`;
@@ -273,11 +273,8 @@ function activeRecord(visit, revision = visit.revision) {
         });
       if (url.pathname.startsWith("/fixture-exchange-")) {
         const i = url.pathname.includes("-1.") ? 1 : 0;
-        const path = `${out}/assets/${i ? "rust" : "blue"}.svg`;
-        assert(
-          fs.existsSync(path),
-          "Download exact dynamic fixture illustration first",
-        );
+        // Original catalogue illustrations from Figma X05, node 2523:11467.
+        const path = require.resolve(`./fixtures/exchange/${i ? "rust" : "blue"}.svg`);
         return route.fulfill({
           contentType: "image/svg+xml",
           body: fs.readFileSync(path),
@@ -571,7 +568,7 @@ function activeRecord(visit, revision = visit.revision) {
       return route.fulfill({ json: { profiles: [] } });
     });
     async function capture(name) {
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(async () => { await document.fonts.ready; if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur(); });
       await page.waitForFunction(() =>
         [...document.images].every(
           (image) => image.complete && image.naturalWidth > 0,
@@ -623,8 +620,8 @@ function activeRecord(visit, revision = visit.revision) {
       if (/^X\d\d$/.test(name) && measurements[name].footer) {
         assert.equal(
           measurements[name].header.height,
-          82,
-          name + " native task header",
+          81, // Canonical contextual header instance 2959:30306.
+          name + " V3 shared task header 554:164",
         );
         assert.equal(
           measurements[name].footer.height,
@@ -639,8 +636,13 @@ function activeRecord(visit, revision = visit.revision) {
           );
       }
       if (name === "X08") assert.equal(measurements[name].sheet.height, 394);
-      if (["X10", "X11", "X16", "X21", "X22"].includes(name))
-        assert.equal(measurements[name].sheet.height, 408);
+      if (["X10", "X11", "X16", "X21", "X22"].includes(name)) {
+        const review = page.getByRole("dialog", { name: "Review exchange" });
+        await expect(review.getByRole("heading", { name: "Original piece returned" })).toBeVisible();
+        await expect(review.getByRole("heading", { name: "Replacement" })).toBeVisible();
+        await expect(review.getByRole("button", { name: "Back to exchange" })).toBeInViewport();
+        assert.equal(Math.round((await review.boundingBox()).height), await page.evaluate(() => innerHeight));
+      }
       console.log("Captured", name);
       fs.writeFileSync(
         `${out}/measurements.json`,
@@ -729,11 +731,17 @@ function activeRecord(visit, revision = visit.revision) {
       await page
         .getByRole("button", { name: "Choose replacement", exact: true })
         .click();
-      await expect(page.locator(".tf-exchange-tile")).toHaveCount(2);
+      await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(2);
+      const useReplacement = page.getByRole("button", { name: "Use replacement", exact: true });
+      await expect(useReplacement).toBeDisabled();
+      const firstReplacement = page.getByRole("button", { name: /^Cotton kurta/ });
+      await firstReplacement.click();
+      await expect(firstReplacement).toHaveAttribute("aria-pressed", "true");
+      await expect(useReplacement).toBeEnabled();
       await capture("X05");
       stockMode = "empty";
       await page
-        .getByRole("button", { name: "+ Select Festive kurta", exact: true })
+        .getByRole("button", { name: /^Festive kurta/ })
         .click();
       await expect(page.locator('.tf-exchange [role="alert"]')).toContainText(
         "no longer available",
@@ -741,8 +749,7 @@ function activeRecord(visit, revision = visit.revision) {
       await capture("X18");
       await expect(
         page.getByRole("button", {
-          name: "+ Select Festive kurta",
-          exact: true,
+          name: /^Festive kurta/,
         }),
       ).toBeDisabled();
       await open(makeVisit({ replacement: true }));
@@ -772,12 +779,12 @@ function activeRecord(visit, revision = visit.revision) {
       await open(makeVisit({ held: true }));
       await capture("X14");
       await page
-        .getByRole("button", { name: /Replacement Choose item/ })
+        .getByRole("button", { name: "Choose replacement", exact: true })
         .click();
       await expect(
         page.getByRole("textbox", { name: "Search replacement products" }),
       ).toHaveValue("Cotton kurta");
-      await expect(page.locator(".tf-exchange-tile")).toHaveCount(1);
+      await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(1);
       await capture("X25");
       await open(makeVisit({ held: true, replacement: true }));
       await capture("X15");
@@ -809,8 +816,9 @@ function activeRecord(visit, revision = visit.revision) {
         .getByRole("button", { name: "Choose replacement", exact: true })
         .click();
       await page
-        .getByRole("button", { name: "+ Select Cotton kurta", exact: true })
+        .getByRole("button", { name: /^Cotton kurta/ })
         .click();
+      await page.getByRole("button", { name: "Use replacement" }).click();
       await expect(page.locator('.tf-exchange [role="alert"]')).toContainText(
         "approved tax",
       );
@@ -820,7 +828,9 @@ function activeRecord(visit, revision = visit.revision) {
       await capture("picker-unreviewed-tax-blocked");
       // Changed revision, cumulative caps, zero-price/low-value residual and scopes fail closed.
       await open(makeVisit({ replacement: true }));
+      await page.getByRole("button", {name: /Edit returned quantity/}).click();
       await page.getByRole("spinbutton").fill("3");
+      await page.getByRole("button", {name:"Done", exact:true}).click();
       await expect(
         page.locator(".tf-exchange-footer > .tf-primary"),
       ).toBeDisabled();
@@ -998,7 +1008,7 @@ function activeRecord(visit, revision = visit.revision) {
     ).toBeDisabled();
     await capture("no-remaining-delivered-stock");
     await open(makeVisit({ chosen: false }));
-    await page.getByRole("button", { name: "Remove", exact: true }).click();
+    await page.getByRole("button", { name: "Remove piece", exact: true }).click();
     await expect(
       page.getByText("Items on invoice", { exact: true }),
     ).toBeVisible();
@@ -1025,9 +1035,9 @@ function activeRecord(visit, revision = visit.revision) {
     ).toBeVisible();
     await capture("replacement-empty-search");
     await search.fill("Cotton kurta");
-    await expect(page.locator(".tf-exchange-tile")).toHaveCount(1);
+    await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(1);
     await page.getByRole("button", { name: /Check availability/ }).click();
-    await expect(page.locator(".tf-exchange-tile")).toHaveCount(1);
+    await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(1);
     await page
       .getByRole("button", { name: "Scan replacement label", exact: true })
       .click();

@@ -1,0 +1,26 @@
+{
+  "status": "passed_with_scoped_fixture_limitation",
+  "reviewTool": {
+    "photos": 126,
+    "fields": 44,
+    "zoom": "200% observed",
+    "persistence": "value and note survived reload; engineering input reset to unreviewed, no human label export",
+    "predictionsLoaded": false
+  },
+  "report": {
+    "filter": "Brim shape narrowed table",
+    "demoSelector": "emergingClusters changed visible result",
+    "consoleErrors": []
+  },
+  "merchantFixture": {
+    "summaryFields": 2,
+    "hiddenFieldsDisplayedAsSuggestions": false,
+    "correction": "synthetic Grey correction saved and observed after reload",
+    "originalModelBlueRetained": true,
+    "reviewEvents": 1,
+    "sourcePhotoUnchanged": true,
+    "consoleErrors": [],
+    "limitation": "Auxiliary catalogue colour widget on overview requires auth; exact local fixture only. No new hosted end-to-end latency claim."
+  },
+  "noMerchantWrites": true
+}

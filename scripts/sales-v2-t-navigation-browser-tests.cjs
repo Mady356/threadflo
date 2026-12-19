@@ -15,7 +15,7 @@ const {
   original,
   accountPacket,
 } = require("./fixtures/sales-store-credit.cjs");
-const out = "/private/tmp/threadflo-sales-v2-qa/t-navigation",
+const out = process.env.SALES_NAVIGATION_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/t-navigation",
   base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
@@ -451,9 +451,9 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
       );
       assert(await page.evaluate(() => document.fonts.check("13px Manrope")));
       if(state==='T05'||state==='T10'){
-        assert.equal((await page.locator('.sales-v2-orders-footer .tf-button').boundingBox()).height,46);
+        assert.equal((await page.locator('.sales-v2-orders-footer .tf-button').boundingBox()).height,state==='T05'?48:46);
         assert.equal(await page.locator('.so-worklist > .tf-approved-context-search > button').evaluate(e=>getComputedStyle(e,'::before').height),'26px');
-        assert.equal(await page.locator('.so-worklist').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(249, 248, 250)');
+        assert.equal(await page.locator('.so-worklist').evaluate(e=>getComputedStyle(e).backgroundColor),state==='T05'?'rgb(255, 255, 255)':'rgb(249, 248, 250)');
       }
       const path = `${out}/${state}.png`;
       await page.screenshot({ path, animations: "disabled" });
@@ -503,13 +503,13 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
     }
     await page.goto(base + "/sales/orders");
     await expect(page.locator(".so-order-row")).toHaveCount(3);
-    await expect(
-      page.getByRole("link", { name: "Customer alterations", exact: true }),
-    ).toBeVisible();
-    await shot(
-      "T05",
-      "Read three actual open demand rows; Customer alterations and Saved drafts are approved actual destinations.",
-    );
+    await shot("T05", "Three original orders appear under Open Sales Orders.");
+    async function openRelatedSales() {
+      await page.getByRole("button", {name:"Filter Sales Orders",exact:true}).click();
+      await page.getByText("Sales views and actions", {exact:true}).click();
+    }
+    await openRelatedSales();
+    await expect(page.getByRole("link", {name:"Customer alterations",exact:true})).toBeVisible();
     await page
       .getByRole("link", { name: "Customer alterations", exact: true })
       .click();
@@ -549,9 +549,8 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
     await expect(
       page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".sales-v2-order-progress small")).toHaveText(
-      "0 / 1 planned",
-    );
+    const progress = page.locator(".source-mixed-value").filter({has:page.getByText("Custom pieces planned",{exact:true})});
+    await expect(progress.getByText("0 of 1",{exact:true})).toBeVisible();
     await shot(
       "T06",
       "Open actual SO2048 from worklist; existing unplanned Make demand and correct Production source-order link.",
@@ -564,6 +563,7 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
       ).includes("sourceOrder=" + baseOrder.id),
     );
     await page.goto(base + "/sales/orders");
+    await openRelatedSales();
     await page.getByRole("link", { name: /Saved drafts/ }).click();
     await expect(
       page.getByText("2 saved drafts", { exact: true }),

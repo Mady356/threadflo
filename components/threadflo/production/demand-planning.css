@@ -2,15 +2,9 @@
 .production-task.demand-planning {
   background: #f9f8fa;
 }
-.demand-planning .tf-task-header {
-  min-height: 76px;
-  height: 76px;
-  padding: 16px;
-  border-bottom: 1px solid var(--tf-border);
-  flex: none;
-}
+.demand-planning .tf-task-header { flex: none; }
 .demand-planning .tf-task-header h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .demand-planning .tf-task-header:not(:has(.tf-back)) h1 {
   font-size: 22px;
@@ -60,12 +54,7 @@
 .production-task.demand-direct {
   background: var(--tf-card);
 }
-.demand-direct .tf-task-header {
-  height: 75px;
-  min-height: 75px;
-  border-bottom: 0;
-  padding: 17px 15px 14px;
-}
+
 .demand-direct .demand-planning-content {
   padding: 17px 18px 24px;
   gap: 0;
@@ -471,4 +460,62 @@
   padding: 12px;
   border: 1px solid var(--tf-border);
   border-radius: 12px;
+}
+
+.tf-app .demand-confirmed {
+  background: var(--tf-card);
+  padding: 0 var(--tf-gutter) 24px;
+}
+.demand-confirmed-status, .demand-confirmed > .demand-planning-caption {
+  font-size: 12px;
+  color: var(--tf-muted);
+  margin: 12px 0;
+}
+.demand-confirmed-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--tf-primary);
+}
+.demand-confirmed h2 { margin: 16px 0 0; font-size: 15px; font-weight: 600; }
+.tf-app .demand-confirmed .tf-directory-row { width: 100%; border-radius: 0; }
+.demand-confirmed-detail { border-bottom: 1px solid var(--tf-border); }
+.demand-confirmed-detail summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  cursor: pointer;
+  list-style: none;
+}
+.demand-confirmed-detail summary::-webkit-details-marker { display: none; }
+.demand-confirmed-detail summary::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: url("/approved/icons/people-chevron.svg") center / contain no-repeat;
+}
+.demand-confirmed-detail[open] summary::after { transform: rotate(90deg); }
+
+.tf-app .demand-order-plan .demand-planning-content {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 24px;
+}
+.demand-order-plan .demand-planning-content > * { flex-shrink: 0; }
+.tf-app .demand-order-plan .demand-order-field {
+  display: grid; gap: 4px; min-height: 58px; padding: 8px 12px;
+  border: 1px solid var(--tf-border); border-radius: 12px; font: var(--tf-type-support); color: var(--tf-muted);
+}
+.tf-app .demand-order-field input {
+  min-width: 0; width: 100%; padding: 0; color: var(--tf-ink); border: 0; background: transparent; font: var(--tf-type-item);
+}
+.demand-order-field:focus-within { outline: 2px solid var(--tf-primary); }
+.tf-app .demand-order-plan .demand-planning-content h2 { min-height: 28px; margin: 0; padding: 0; font: var(--tf-type-section); }
+.tf-app .demand-order-plan .demand-planning-dock { min-height: 0; border: 0; padding: 12px 20px max(12px,env(safe-area-inset-bottom)); gap: 8px; }
+.demand-order-options { color: var(--tf-muted); font: var(--tf-type-support); }
+.demand-order-plan:has([data-figma-node="2960:32907"]) .demand-order-field input {
+  font: 400 14px/20px var(--tf-font);
 }

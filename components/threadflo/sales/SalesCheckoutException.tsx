@@ -8,14 +8,18 @@ import {
   validTaxDate,
   type TaxProfile,
 } from "@/lib/tax/classification";
-import { gstinState, validState } from "@/lib/tax/gst";
-import { Button, TaskHeader } from "../ui";
+import { saleSupplyState, saleTax } from "@/lib/tax/sales";
+import { gstStates } from "@/lib/tax/states";
+import { groupCartLines } from "@/lib/threadflo/sales-cart";
+import { PrimaryActionBar } from "../foundation";
+import { Button, TaskHeader, money, RecordIdentity } from "../ui";
 
 /** C32: valid-tax standalone conflict, using T22's same strictly scoped source.
  * No duplicate stock loader, inferred availability or invented tax error. */
 export function SalesCheckoutException({
   visit,
   rows,
+  availableOriginal,
   location,
   loading,
   failure,
@@ -24,12 +28,15 @@ export function SalesCheckoutException({
   retentionFailure = "",
   back,
   edit,
+  available,
+  cart,
   changeLocation,
   keepDraft,
   retry,
 }: {
   visit: SalesVisit;
   rows: RecoveryStock[];
+  availableOriginal: number;
   location: string;
   loading: boolean;
   failure: string;
@@ -38,6 +45,8 @@ export function SalesCheckoutException({
   retentionFailure?: string;
   back: () => void;
   edit: () => void;
+  available: () => void;
+  cart: () => void;
   changeLocation: () => void;
   keepDraft: () => void;
   retry: () => void;
@@ -49,94 +58,124 @@ export function SalesCheckoutException({
     ),
     variant =
       target?.line.variant ||
-      [target?.line.requestedColour, target?.line.requestedSize]
+      [
+        target?.line.pieceColour || target?.line.requestedColour,
+        target?.line.pieceSize || target?.line.requestedSize,
+      ]
         .filter(Boolean)
         .join(" / ");
   const quantity = (value: number) =>
     quantityUnit(target?.line.unit || "pcs") === "pcs"
       ? `${value} ${value === 1 ? "piece" : "pieces"}`
       : `${value} ${target?.line.unit || "units"}`;
+  const net = saleTax(visit.document).snapshot?.totals.payable;
+  const count = visit.document.lines.reduce(
+    (sum, line) => sum + Number(line.qty),
+    0,
+  );
+  const context = [
+    visit.document.lines.every((line) => quantityUnit(line.unit) === "pcs")
+      ? quantity(count)
+      : undefined,
+    net == null ? undefined : money(net / 100),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const known = !loading && !failure && here && target;
+  const availability = loading
+    ? "Checking current stock…"
+    : !known
+      ? "Availability not confirmed"
+      : availableOriginal +
+        " of " +
+        target.requested +
+        " available at " +
+        location;
   return (
     <section
-      className="sales-v2-task sales-v2-checkout-exception"
+      className="sales-v2-task checkout-exception-task"
       aria-label="Checkout needs review"
-      data-figma-node="2455:8246"
+      data-figma-node="2956:29088"
     >
       <TaskHeader
-        title="Checkout needs review"
+        title="Checkout"
+        context={context}
         onBack={back}
         backIcon="invoice"
         disabled={busy}
       />
       <div className="sales-v2-exception-scroll">
-        <header>
-          <strong>
-            {[target?.line.name, location].filter(Boolean).join(" · ")}
-          </strong>
-          <small>Inventory conflict</small>
-        </header>
-        <div className="sales-v2-exception-row">
-          <strong>Requested sale</strong>
-          <small>
-            {target
-              ? `${quantity(target.requested)}${variant ? ` · ${variant}` : ""}`
-              : "Review each original cart line"}
-          </small>
-          <span>Before issue</span>
+        <p className="invoice-register-status">
+          Stock changed before invoice issue
+        </p>
+        <div className="tf-directory-row checkout-stock-affected">
+          <RecordIdentity
+            name={target?.line.name || "Review original selection"}
+            detail={[variant, availability].filter(Boolean).join(" · ")}
+          />
+          {known && (
+            <span className="tf-directory-value">
+              {availableOriginal}{" "}
+              {quantityUnit(target.line.unit || "pcs") === "pcs" &&
+              availableOriginal === 1
+                ? "pc"
+                : target.line.unit || "pcs"}
+            </span>
+          )}
         </div>
-        <div className="sales-v2-exception-row">
-          <strong>Available here now</strong>
-          <small>
-            {loading
-              ? "Checking current stock…"
-              : failure || !here
-                ? "Availability not confirmed"
-                : `${here.more ? "At least " : ""}${quantity(here.quantity)} · ${location}`}
-          </small>
-          <span>
-            {!loading && !failure && here && !here.more && target
-              ? `${Math.max(0, target.requested - here.quantity)} short`
-              : "Recheck exact stock before issue"}
-          </span>
-        </div>
-        <button
-          type="button"
-          className="sales-v2-exception-other"
-          onClick={changeLocation}
-          disabled={busy}
-        >
-          <small>Other godown</small>
-          <strong>
-            {!loading && !failure && other
-              ? `${other.more ? "At least " : ""}${quantity(other.quantity)} · ${other.place.name} · select ›`
-              : "Choose another authorised godown ›"}
-          </strong>
-        </button>
-        <aside>
-          <strong>No hidden reservation</strong>
-          <small>
-            Reduce quantity or deliberately change the invoice source godown.
-            Recheck exact stock on confirmation.
-          </small>
-        </aside>
-        {failure ? (
+        <p>
+          The invoice has not been issued. Choose available pieces or edit the
+          cart.
+        </p>
+        {failure && (
           <div role="alert">
             <p>{failure}</p>
-            <Button disabled={loading || busy} onClick={retry}>
+            <Button disabled={busy || loading} onClick={retry}>
               Retry availability
             </Button>
           </div>
-        ) : null}
-        {retentionFailure ? <p role="alert">{retentionFailure}</p> : null}
+        )}
+        <details>
+          <summary>Stock and draft options</summary>
+          <p>Stock is checked again before issue.</p>
+          {known && (
+            <p>
+              {Math.max(0, target.requested - availableOriginal)} short ·{" "}
+              {here.more ? "At least " : ""}
+              {quantity(here.quantity)} at {location}
+            </p>
+          )}
+          <Button disabled={busy} onClick={changeLocation}>
+            Other godown
+            {!loading && !failure && other
+              ? " · " +
+                other.place.name +
+                " · " +
+                (other.more ? "At least " : "") +
+                quantity(other.quantity)
+              : ""}
+          </Button>
+          <Button disabled={busy} onClick={edit}>
+            Change quantity / godown
+          </Button>
+          <Button disabled={busy} onClick={keepDraft}>
+            Keep draft
+          </Button>
+        </details>
+        {retentionFailure && <p role="alert">{retentionFailure}</p>}
       </div>
-      <footer>
-        <Button variant="primary" disabled={busy} onClick={edit}>
-          Change quantity / godown
+      <PrimaryActionBar flow>
+        <Button
+          variant="primary"
+          disabled={busy || loading || Boolean(failure)}
+          onClick={available}
+        >
+          Choose available pieces
         </Button>
-        <Button disabled={busy} onClick={keepDraft}>
-          Keep draft
+        <Button disabled={busy} onClick={cart}>
+          Back to cart
         </Button>
-      </footer>
+      </PrimaryActionBar>
     </section>
   );
 }
@@ -148,6 +187,9 @@ export function SalesCheckoutTaxException({
   busy,
   back,
   edit,
+  tax,
+  valid,
+  review,
   keepDraft,
   retentionFailure = "",
 }: {
@@ -155,96 +197,95 @@ export function SalesCheckoutTaxException({
   busy: boolean;
   back: () => void;
   edit: () => void;
+  tax: () => void;
+  valid: boolean;
+  review: () => void;
   keepDraft: () => void;
   retentionFailure?: string;
 }) {
   const doc = visit.document,
     h = doc.h;
-  const classified =
-    doc.lines.length > 0 &&
-    doc.lines.every((line) => {
-      try {
-        const profile = JSON.parse(
-          String(line.tax_profile || "null"),
-        ) as TaxProfile | null;
-        return Boolean(
-          profile &&
-            profile.status === "approved" &&
-            validTaxDate(String(h.date || "")) &&
-            validTaxDate(profile.effectiveFrom) &&
-            profile.effectiveFrom <= String(h.date) &&
-            !classificationIssue(profile),
-        );
-      } catch {
-        return false;
-      }
-    });
-  const placeRecorded = Boolean(
-    gstinState(String(h.seller_gstin || "")) &&
-      ((h.supply_mode === "pickup" &&
-        !doc.lines.some((line) => line.handover === "Deliver")) ||
-        (h.supply_mode === "delivery" &&
-          validState(String(h.supply_state || "")))),
-  );
+  const classified = (line: (typeof doc.lines)[number]) => {
+    try {
+      const profile = JSON.parse(
+        String(line.tax_profile || "null"),
+      ) as TaxProfile | null;
+      return Boolean(
+        profile &&
+        profile.status === "approved" &&
+        validTaxDate(String(h.date || "")) &&
+        validTaxDate(profile.effectiveFrom) &&
+        profile.effectiveFrom <= String(h.date) &&
+        !classificationIssue(profile),
+      );
+    } catch {
+      return false;
+    }
+  };
+  const place = saleSupplyState(doc);
+  const issues = saleTax(doc).issues;
   return (
     <section
-      className="sales-v2-task sales-v2-checkout-exception"
+      className="sales-v2-task checkout-exception-task"
       aria-label="Invoice needs details"
-      data-figma-node="2455:8280"
+      data-figma-node="2956:29118"
     >
       <TaskHeader
-        title="Invoice needs details"
+        title="Review tax details"
+        context="Invoice not issued"
         onBack={back}
         backIcon="invoice"
         disabled={busy}
       />
       <div className="sales-v2-exception-scroll">
-        <header>
-          <strong>Pending validation · no invoice issued</strong>
-          <small>Tax data missing</small>
-        </header>
-        <div className="sales-v2-exception-row">
-          <strong>Item Master tax field</strong>
-          <small>
-            {classified
-              ? "Reviewed HSN or SAC recorded"
-              : "HSN or SAC not verified"}
-          </small>
-          <span>
-            {classified ? "Retained — no default applied" : "Needs correction"}
-          </span>
-        </div>
-        <div className="sales-v2-exception-row">
-          <strong>Place of supply</strong>
-          <small>
-            {placeRecorded
-              ? "Recorded — validation still required"
-              : "Customer / seller state ambiguous"}
-          </small>
-          <span>Needs review</span>
-        </div>
-        <div className="sales-v2-exception-row">
-          <strong>Invoice document type</strong>
-          <small>Determine for actual transaction</small>
-          <span>Not assumed</span>
-        </div>
-        <aside>
-          <strong>Do not invent a GST rate</strong>
-          <small>
-            Hold as a draft until business, item tax code and applicable
-            statutory fields are resolved.
-          </small>
-        </aside>
-        {retentionFailure ? <p role="alert">{retentionFailure}</p> : null}
+        <p className="invoice-register-status">
+          {valid ? "Tax details verified" : "Tax details need attention"}
+        </p>
+        {groupCartLines(doc.lines).map((group) => (
+          <button
+            key={group[0].id}
+            className="tf-directory-row"
+            disabled={busy}
+            onClick={tax}
+          >
+            <RecordIdentity
+              name={group[0].name || group[0].code || "Item"}
+              detail={
+                group.every(classified)
+                  ? "Reviewed HSN or SAC recorded"
+                  : "HSN or SAC not verified"
+              }
+            />
+            <span aria-hidden="true">›</span>
+          </button>
+        ))}
+        <button className="checkout-supply-field" disabled={busy} onClick={tax}>
+          <small>Place of supply</small>
+          <span>{gstStates[place] || "Needs review"}</span>
+        </button>
+        <p>Correct missing values before confirming the invoice.</p>
+        <details>
+          <summary>Tax and draft options</summary>
+          {issues.map((issue, index) => (
+            <p key={index}>{issue}</p>
+          ))}
+          <Button disabled={busy} onClick={edit}>
+            Review item tax details
+          </Button>
+          <Button disabled={busy} onClick={keepDraft}>
+            Keep as draft
+          </Button>
+        </details>
+        {retentionFailure && <p role="alert">{retentionFailure}</p>}
       </div>
-      <footer>
-        <Button variant="primary" disabled={busy} onClick={edit}>
-          Review item tax details
+      <PrimaryActionBar flow>
+        <Button variant="primary" disabled={busy || !valid} onClick={review}>
+          Save and review
         </Button>
-        <Button disabled={busy} onClick={keepDraft}>
-          Keep as draft
+        <Button disabled={busy} onClick={back}>
+          Back to checkout
         </Button>
-      </footer>
+      </PrimaryActionBar>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import { useEffect, useState } from "react";
 import { Calculator, Download } from "lucide-react";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
@@ -50,7 +51,7 @@ export default function AccountingPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${businessToday()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     s.logEvent({ entity_type: "export_batch", entity_id: label, event_type: "accounting_export_generated", actor_user_id: s.activeUser.id, source: "accounting", raw_payload: { label, rows: rows.length }, normalized_payload: { export_type: label, row_count: rows.length }, notes: `${label} generated` });

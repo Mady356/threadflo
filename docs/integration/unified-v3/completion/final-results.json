@@ -1,0 +1,2149 @@
+{
+  "testedSource": "98f365fee353d6b6270b079133a3b0453fbc053c",
+  "harness": "Fresh PostgreSQL 17 cluster per run (max_connections=100); schema from all 207 migrations of the tested commit; git archive of the tested commit; sequential. Harness scripts are outside Git (/private/tmp/threadflo-v3-finish/final.py, combined.py). Only port and evidence-path literals are redirected.",
+  "originalFailures": {
+    "A": "connected-sales-browser",
+    "B": "production-worker-fixture",
+    "C": "sales-http-custody-receipt",
+    "D": "sales-production-bridge-browser"
+  },
+  "freshFullRun": [
+    {
+      "name": "fresh-operational-schema",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "0433336f4dccb228bcd4fa364bc44f78a7d49892f4f639c00c79b62b829ca12d"
+    },
+    {
+      "name": "test:sales:catalogue",
+      "exit": 0,
+      "seconds": 1.0,
+      "sha256": "8e2da7d72363aedf81f6eb1646a3dafde33df7709e4d1f24a637607ff1072597"
+    },
+    {
+      "name": "test:sales:connected",
+      "exit": 0,
+      "seconds": 1.2,
+      "sha256": "38fa4ccac1d696733d70c9c58c6db0c06b16716ff7a3ed238733a2eb57f07006"
+    },
+    {
+      "name": "connected-sales-browser",
+      "exit": 0,
+      "seconds": 32.7,
+      "sha256": "f2a3c941394257a671a9356093b4750db3ddd7ae681113cd6bd9418a6be3c5ed"
+    },
+    {
+      "name": "test:production",
+      "exit": 0,
+      "seconds": 1.0,
+      "sha256": "4f234752868008b87859976a4c7e69dc6d16fed34da4a585617135dcf91efc45"
+    },
+    {
+      "name": "test:production:workers",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "f7d16abfcaef6b34394e6aeeab0c2c0a37679710db22c66cbc9eb3da8cdd8ead"
+    },
+    {
+      "name": "seed-worker-browser",
+      "exit": 0,
+      "seconds": 0.4,
+      "sha256": "3426ca3fc34ee147162a6f27c27174d31d2a60fca05a414358568363de4d8ff1"
+    },
+    {
+      "name": "production-worker-fixture",
+      "exit": 0,
+      "seconds": 46.2,
+      "sha256": "e8eb5dfa7fa020d7e9983982774805f97c61d8aa28dce4b341cbdc3111a9f5cb"
+    },
+    {
+      "name": "financial-fixture",
+      "exit": 0,
+      "seconds": 0.5,
+      "sha256": "a7a6541bc682b677afcd8ac6e15ffbb07abba212c1abbfaa282ec86c9dd903bf"
+    },
+    {
+      "name": "sales-http-api",
+      "exit": 0,
+      "seconds": 3.1,
+      "sha256": "a09140356b421c7ec9ee384ca29e5bafa7634d23829fda4e5f6c8c14a97fe08d"
+    },
+    {
+      "name": "sales-http-optional-refund-reference",
+      "exit": 0,
+      "seconds": 5.2,
+      "sha256": "7ffc8533540b8952228a689b648ed6ff4a0d48a82b3b48aa9bc6ba5e499283aa"
+    },
+    {
+      "name": "sales-http-return-balance-first",
+      "exit": 0,
+      "seconds": 1.7,
+      "sha256": "e5715288d04f3ea97e06b0998512698b8b5abfadceb435da59c350536e1e76fa"
+    },
+    {
+      "name": "sales-http-customer-account",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "d5d47176657a195dc730f3016e4321bee6d6bcc3086f8e8ab4e36f7f79ac987b"
+    },
+    {
+      "name": "sales-http-store-credit-document",
+      "exit": 0,
+      "seconds": 0.8,
+      "sha256": "18486e5964d15fe965ca3a4e10784adb0cba01f5d1520cf1c14ae615f913c54f"
+    },
+    {
+      "name": "sales-http-advance-aftercare",
+      "exit": 0,
+      "seconds": 1.3,
+      "sha256": "94035d70b83ae826fab8ba91fa158cdd4142263526612c88b0e1cf165123e391"
+    },
+    {
+      "name": "sales-http-advance-management",
+      "exit": 0,
+      "seconds": 1.5,
+      "sha256": "ad1710f030905f84f03fb4ce7cfc216614a0253fbbbeaf3445e6876baccbec01"
+    },
+    {
+      "name": "sales-http-attachment",
+      "exit": 0,
+      "seconds": 1.7,
+      "sha256": "64525fddbdef63dc060cb6ad11ef76a31354f5df1682e77d4e5f9160a90e4098"
+    },
+    {
+      "name": "sales-http-cancellation",
+      "exit": 0,
+      "seconds": 2.0,
+      "sha256": "5a17e189b9fcc1f3af48eadd90224fad3b1c3fdffee22627af745f0f4de859bf"
+    },
+    {
+      "name": "sales-http-custody-receipt",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "87dd908d79634ae03c8581761fe3181e8733e6f7e3b0f76c1b76673d0bbcb930"
+    },
+    {
+      "name": "sales-http-custody-worker-document",
+      "exit": 0,
+      "seconds": 2.1,
+      "sha256": "65b380c2949e3d83364957e8fe8d31d79389c00de7d0a9f6119a2ebb64f34b81"
+    },
+    {
+      "name": "sales-http-held-delivery",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "ff0bac62439f5f4fb31605131554d147957fd6f2268743a50d1cdf1c71a70b8b"
+    },
+    {
+      "name": "sales-http-kept-correction",
+      "exit": 0,
+      "seconds": 1.0,
+      "sha256": "4ee3b75e3a9a812ea2ebb5b2effd6e9525dcf3e78c5697a14ac82d860df08ba5"
+    },
+    {
+      "name": "sales-http-mixed-order-stock",
+      "exit": 0,
+      "seconds": 1.7,
+      "sha256": "36dd8cde48690b6e3b1bb7e5004a4368233f07ff570ecb239d7b053713964818"
+    },
+    {
+      "name": "sales-http-order-impact",
+      "exit": 0,
+      "seconds": 0.4,
+      "sha256": "0b3469d6dc0de2bb630a7ed4910c27f2344eca03bdf971affe354492d305d201"
+    },
+    {
+      "name": "sales-http-order-piece-paging",
+      "exit": 0,
+      "seconds": 0.6,
+      "sha256": "14d4c21824024e2069ab495d30a645584b1e40eaa90b2e96607b28a95d7a9db3"
+    },
+    {
+      "name": "sales-http-planning-assignment",
+      "exit": 0,
+      "seconds": 0.6,
+      "sha256": "e8f6c7e0ccc0ad93301dcae38fe527cec6db03ef7494c87efd29768342f00825"
+    },
+    {
+      "name": "sales-http-receipt-price",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "2800c9f66f7404d07d216fb45ea0d89408a1044665dee2c79ed110262079fecf"
+    },
+    {
+      "name": "sales-http-service-worklist",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "5d9867e9020abf7f70386f4eed3603e69e9201444c37872d7b276e7e72b08997"
+    },
+    {
+      "name": "sales-http-source-lot",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "2e7375bff81172cb3dbe773fa7956636254763e3c201f75ea901b76f897be34b"
+    },
+    {
+      "name": "sales-http-source-match",
+      "exit": 0,
+      "seconds": 0.5,
+      "sha256": "eb0509adff1c05b0d391aeaccb98ca7beaf5be0015f243635d35ef22f7d41a99"
+    },
+    {
+      "name": "sales-http-worklist",
+      "exit": 0,
+      "seconds": 4.5,
+      "sha256": "344a445e787e6ff61dfbbb21d11679c47ddd630da4d60cec81389f28391eaace"
+    },
+    {
+      "name": "sales-http-worklist-reservation",
+      "exit": 0,
+      "seconds": 0.5,
+      "sha256": "ee449186b2ba5112eee1174ae262ec169a239e1772c27987767c2736990f9427"
+    },
+    {
+      "name": "sales-production-bridge-seed",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "36bce812f4b33fa4b6bb7f039f202accf7f7ca21836f9375c89fc8bd72ed2c0e"
+    },
+    {
+      "name": "sales-production-bridge-http",
+      "exit": 0,
+      "seconds": 3.6,
+      "sha256": "4d26c21bbea57635348372e1e6a569c95955f0f81e3b97d54d1480ece76911bc"
+    },
+    {
+      "name": "sales-production-bridge-browser",
+      "exit": 0,
+      "seconds": 33.1,
+      "sha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    },
+    {
+      "name": "sales-production-bridge-replay",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "a67d0d9e1828da6a41c55c027961968ea51c381e360556546db5d48aa18265e1"
+    }
+  ],
+  "additionalConnectedOrderRuns": [
+    {
+      "run": 1,
+      "browserExit": 0,
+      "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    },
+    {
+      "run": 2,
+      "browserExit": 0,
+      "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    },
+    {
+      "run": 3,
+      "browserExit": 0,
+      "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    },
+    {
+      "run": 4,
+      "browserExit": 0,
+      "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    }
+  ],
+  "latestConnectedOrderRows": [
+    {
+      "name": "sales-production-bridge-seed",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "36bce812f4b33fa4b6bb7f039f202accf7f7ca21836f9375c89fc8bd72ed2c0e"
+    },
+    {
+      "name": "sales-production-bridge-http",
+      "exit": 0,
+      "seconds": 3.3,
+      "sha256": "4d26c21bbea57635348372e1e6a569c95955f0f81e3b97d54d1480ece76911bc"
+    },
+    {
+      "name": "sales-production-bridge-browser",
+      "exit": 0,
+      "seconds": 30.9,
+      "sha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    },
+    {
+      "name": "sales-production-bridge-replay",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "a67d0d9e1828da6a41c55c027961968ea51c381e360556546db5d48aa18265e1"
+    }
+  ],
+  "finalizeDuringAutosave": {
+    "defect": "Finalize invoice during an in-flight autosave replayed the save (same eventId) and reported success without a confirmation",
+    "failingObservation": "038e93fa full run: D browser exit 1; two POSTs both action=save, eventId 63a39f79-ba22-472d-b61b-fd53cff9f092",
+    "reproductionWithoutFix": {
+      "commit": "924fca97",
+      "connectedSalesBrowserExit": 1,
+      "logSha256": "dd9f18068c296c593606dd85914d6772a4bed6dd10cbbf7c0910864cefb13fff"
+    },
+    "withFix": {
+      "commit": "98f365fe",
+      "connectedSalesBrowserExit": 0
+    }
+  },
+  "combined": [
+    {
+      "name": "research",
+      "command": "node scripts/ci/research-acceptance.mjs",
+      "exit": 0,
+      "seconds": 225.8,
+      "sha256": "eaae4c196b8aa3131cd0c57b8a8a3cd0c78f0b47cd0e04463b3b29078772ae86"
+    },
+    {
+      "name": "typescript",
+      "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false",
+      "exit": 0,
+      "seconds": 22.9,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "exit": 0,
+      "seconds": 11.3,
+      "sha256": "70cf28d17a34a596e5e541e8ca3b0484c95f047ba083eba663ed54498798bb83"
+    },
+    {
+      "name": "upgrades",
+      "command": "node --import tsx scripts/integration/unified-migration-upgrade.mts",
+      "exit": 0,
+      "seconds": 4.8,
+      "sha256": "60e95769264a44e6d91eea9c12f2cefeeab3bd136c5e6a6684b36f863f572548"
+    },
+    {
+      "name": "registry",
+      "command": "node scripts/verify-v3-parity.mjs",
+      "exit": 0,
+      "seconds": 0.4,
+      "sha256": "511a5bae1e42eda8e42a7513c83eec877b20e98846a839e9c6fb5907bc1c653c"
+    },
+    {
+      "name": "bridge",
+      "command": "npm run test:bridge",
+      "exit": 0,
+      "seconds": 4.6,
+      "sha256": "2bec86f4694cd7850b6ab8d96b463849aae2ccd1162e7f216bf72db088654f96"
+    },
+    {
+      "name": "refund",
+      "command": "npm run test:sales-refunds",
+      "exit": 0,
+      "seconds": 1.1,
+      "sha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab"
+    },
+    {
+      "name": "device-db",
+      "command": "npm run test:bridge:device-db",
+      "exit": 0,
+      "seconds": 3.1,
+      "sha256": "975aa8cdc1003fd10212c6eeb6f901840b66abd3bd235d12d3e954aabe9bc75a"
+    },
+    {
+      "name": "desktop-ipc",
+      "command": "npm --prefix bridge-desktop test",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "4c09007cfcfb64b4acf003a79a7fe7913dcd9829053c0405694d5e45a58e580b"
+    },
+    {
+      "name": "desktop-renderer",
+      "command": "npm --prefix bridge-desktop run test:ui",
+      "exit": 0,
+      "seconds": 69.5,
+      "sha256": "c0109a004db7810b86744fbdcf3d98642b0a2248beb146412283f325a7ee34d3"
+    },
+    {
+      "name": "rust",
+      "command": "cargo test --locked --offline -j 1 --manifest-path bridge-agent/src-tauri/Cargo.toml -- --test-threads=1",
+      "exit": 0,
+      "seconds": 7.2,
+      "sha256": "93fe6f70f639602253198a747f5b571461ad9f78f15f32e57889747f9eabbc07"
+    },
+    {
+      "name": "zoho-db",
+      "command": "node --import tsx /private/tmp/threadflo-parity-final/zoho-db-current.cjs",
+      "exit": 0,
+      "seconds": 1.9,
+      "sha256": "0d6bfdd7c5fee174bc492f60f45d49cdcc0e52e45a3d224cd01ea56428eeed1c"
+    },
+    {
+      "name": "label-pages",
+      "command": "node --import tsx scripts/bridge-desktop-print-tests.ts",
+      "exit": 0,
+      "seconds": 0.3,
+      "sha256": "0b467995c476aa7a15f4fc499d52a38ad73e28fba4bf559835def618ad0b6fc7"
+    },
+    {
+      "name": "test:accounting",
+      "command": "npm run test:accounting",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "b6a6c6ee57f2ae6d02857a6f67c8684a351cf4268cb9222c4221ceeee04ee81f"
+    },
+    {
+      "name": "test:branding",
+      "command": "npm run test:branding",
+      "exit": 0,
+      "seconds": 0.3,
+      "sha256": "df056a8f96dc2f82494a3894ca7f6c2ddfd51f4583087e28a90ea74ec91fa9f2"
+    },
+    {
+      "name": "test:capture-v2",
+      "command": "npm run test:capture-v2",
+      "exit": 0,
+      "seconds": 1.7,
+      "sha256": "9bfc124712a4369496aa6b317282aa4ff50c058f29bf0e58a0c7dca5dac36240"
+    },
+    {
+      "name": "test:communications",
+      "command": "npm run test:communications",
+      "exit": 0,
+      "seconds": 1.9,
+      "sha256": "d802f53500ec145164ab8e70ad755e2afd9518f3bfd97df9ea831bc2e557c7be"
+    },
+    {
+      "name": "test:demo-seed-meta",
+      "command": "npm run test:demo-seed-meta",
+      "exit": 0,
+      "seconds": 0.1,
+      "sha256": "e61075915e17c9ae27f42ccc2fcb5e9bff4e7176764c69075dddc1a67ebd1a79"
+    },
+    {
+      "name": "test:design-fidelity",
+      "command": "npm run test:design-fidelity",
+      "exit": 0,
+      "seconds": 2.3,
+      "sha256": "4252b8d1b1d79814a2c66b2b9aa486a0b741baac7684821fcd38fabf3142f9db"
+    },
+    {
+      "name": "test:design-review",
+      "command": "npm run test:design-review",
+      "exit": 0,
+      "seconds": 0.3,
+      "sha256": "aa562e66447043575097b6d5fe545c2e5ada9eac4fd79cc00ad80cfdaa5b0008"
+    },
+    {
+      "name": "test:gst-compliance",
+      "command": "npm run test:gst-compliance",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "f5dbff2b94ba92fdd862fb92ab5989774f1a7abe19647c7cad0717904b53ee02"
+    },
+    {
+      "name": "test:integration:migrations",
+      "command": "npm run test:integration:migrations",
+      "exit": 0,
+      "seconds": 3.0,
+      "sha256": "e4081df9094b6ce3d03f758345adfc31dd5ff7487d96dc6f1e46b6f78e2c66b3"
+    },
+    {
+      "name": "test:integration:operational",
+      "command": "npm run test:integration:operational",
+      "exit": 0,
+      "seconds": 3.8,
+      "sha256": "9afe5ecc19a7a69f783cc6e6f0775022947ca5a1beeade68b0d22bfdd25175f2"
+    },
+    {
+      "name": "test:intelligence",
+      "command": "npm run test:intelligence",
+      "exit": 0,
+      "seconds": 0.3,
+      "sha256": "115650a688cd654cb97ead88e3d010772c411839d739582580e8a2e1bc835e7a"
+    },
+    {
+      "name": "test:intelligence:v4",
+      "command": "npm run test:intelligence:v4",
+      "exit": 0,
+      "seconds": 0.8,
+      "sha256": "50f2e4dcd84df1a0f4213368c74050764668f94c5f8dad54795f50a5dd18bd45"
+    },
+    {
+      "name": "test:inventory",
+      "command": "npm run test:inventory",
+      "exit": 0,
+      "seconds": 0.1,
+      "sha256": "6ceb7b48a3440979914ea26fe755e2f972ebb21171385a88930fc2eed393b1b0"
+    },
+    {
+      "name": "test:jev-design-match",
+      "command": "npm run test:jev-design-match",
+      "exit": 0,
+      "seconds": 1.3,
+      "sha256": "75d14b6602b577f8bb2d964ea4644d3e8f985605ea7bc4f849f10d95decfa976"
+    },
+    {
+      "name": "test:living-map",
+      "command": "npm run test:living-map",
+      "exit": 0,
+      "seconds": 0.4,
+      "sha256": "e585d37fd624b26451f0ff5564e90077633c2ff05bdda7bf600c33f728e216fa"
+    },
+    {
+      "name": "test:living-map-db",
+      "command": "npm run test:living-map-db",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "94e6f8a49cb8bf725bbc1780a16e0e89d2ea2b53ae5e9d7aac06e86b79adccf3"
+    },
+    {
+      "name": "test:more",
+      "command": "npm run test:more",
+      "exit": 0,
+      "seconds": 0.8,
+      "sha256": "975a552f49cede32d19332f8cdff28978d0233913c5ed2c78d45cf3b07f8a1f3"
+    },
+    {
+      "name": "test:observability",
+      "command": "npm run test:observability",
+      "exit": 0,
+      "seconds": 0.3,
+      "sha256": "7bba1da702f8a0754c81f530e67a0b2cdf25a40bfb716468840892d3ab1cc16c"
+    },
+    {
+      "name": "test:observability-db",
+      "command": "npm run test:observability-db",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "e2dd85f5e05f31e5a887d84089fe5dad975d271680d5e9bd8f1280d53689e3e5"
+    },
+    {
+      "name": "test:ops-security",
+      "command": "npm run test:ops-security",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "0b20f4b5d906a30e794a33ffec5bac1f42ceea39fb7c26cfa18c98687274a908"
+    },
+    {
+      "name": "test:owner",
+      "command": "npm run test:owner",
+      "exit": 0,
+      "seconds": 0.1,
+      "sha256": "81ec84754225ee92290b2648c4dfbbecd3dbabc85fc777a443c4af01e32cb029"
+    },
+    {
+      "name": "test:performance-fixes",
+      "command": "npm run test:performance-fixes",
+      "exit": 0,
+      "seconds": 2.2,
+      "sha256": "14d13b6056dcd52c4f09f84372266684da78956f547d6081665fa17f064b6c5b"
+    },
+    {
+      "name": "test:production:completion-reads",
+      "command": "npm run test:production:completion-reads",
+      "exit": 0,
+      "seconds": 2.8,
+      "sha256": "5847e18fed2923530e5cc9a68313226ce0bf7f2540544d9176aebb4b46e68f37"
+    },
+    {
+      "name": "test:production:contracts",
+      "command": "npm run test:production:contracts",
+      "exit": 0,
+      "seconds": 2.3,
+      "sha256": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4"
+    },
+    {
+      "name": "test:purchase-source",
+      "command": "npm run test:purchase-source",
+      "exit": 0,
+      "seconds": 0.3,
+      "sha256": "e61abc4721521c15906a19e2810bae73d255f694d0de3594f4602720453b53a6"
+    },
+    {
+      "name": "test:retail",
+      "command": "npm run test:retail",
+      "exit": 0,
+      "seconds": 3.2,
+      "sha256": "928242f711d191a0b9e8be33056482f34e7c8e1a0a60093cc041c5ebdca19b99"
+    },
+    {
+      "name": "test:reviewed-gst",
+      "command": "npm run test:reviewed-gst",
+      "exit": 0,
+      "seconds": 2.5,
+      "sha256": "d89731585123fca28dc8d9db2214f2d673bf3430b7fa665617394fac802eeff5"
+    },
+    {
+      "name": "test:sales-refunds",
+      "command": "npm run test:sales-refunds",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab"
+    },
+    {
+      "name": "test:sales:legacy",
+      "command": "npm run test:sales:legacy",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "0a617fa813f2f8f6df5a258271bbf46ec2a4f6540471f6ea972acdeef99b11d0"
+    },
+    {
+      "name": "test:sales:v2",
+      "command": "npm run test:sales:v2",
+      "exit": 0,
+      "seconds": 45.6,
+      "sha256": "20d091cf4da416b04b5a80fa7662eb8a25071c9fc7f3a4b78c9fa07d59283e96"
+    },
+    {
+      "name": "test:sales:v2:attachments",
+      "command": "npm run test:sales:v2:attachments",
+      "exit": 0,
+      "seconds": 1.0,
+      "sha256": "1590f8241a4fa3d6768d4b23461cf97da06a29a48469b1d5c2cbf71fa0d3111a"
+    },
+    {
+      "name": "test:sales:v2:cancellation",
+      "command": "npm run test:sales:v2:cancellation",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "550c73ee85b3af95e8a80f1c39f4917d39362e77c035bcc8a1fed35ceae426c1"
+    },
+    {
+      "name": "test:sales:v2:collections",
+      "command": "npm run test:sales:v2:collections",
+      "exit": 0,
+      "seconds": 2.7,
+      "sha256": "011f3772edd240ba9d86009d77254c52177055b4ee753ffc0493eb6389ee302b"
+    },
+    {
+      "name": "test:sales:v2:demand-planning",
+      "command": "npm run test:sales:v2:demand-planning",
+      "exit": 0,
+      "seconds": 1.7,
+      "sha256": "b767a24c621c9e684d794d0d318c62b015e9a1a744480415baceb291f2d29358"
+    },
+    {
+      "name": "test:sales:v2:initial-advance",
+      "command": "npm run test:sales:v2:initial-advance",
+      "exit": 0,
+      "seconds": 1.0,
+      "sha256": "e3151e8693c85513b271c0366546b81a2ae05a705aab90571741129dd232aa85"
+    },
+    {
+      "name": "test:sales:v2:invoice-display",
+      "command": "npm run test:sales:v2:invoice-display",
+      "exit": 0,
+      "seconds": 1.0,
+      "sha256": "bd034bbcbeca0ef96519c6e3618d507075449a08e4dfaa65b7fb0d3a367e0699"
+    },
+    {
+      "name": "test:sales:v2:kept-corrections",
+      "command": "npm run test:sales:v2:kept-corrections",
+      "exit": 0,
+      "seconds": 1.1,
+      "sha256": "11c435bd8f17b3d4928d6ea525e6aedf36e388c6b973368def4f0bf8ff0c5166"
+    },
+    {
+      "name": "test:sales:v2:order-overview",
+      "command": "npm run test:sales:v2:order-overview",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "cf9f35374f34e8fea81cf2c5ab4fa253e19a3abbda77097067a49f4b6fdf9c15"
+    },
+    {
+      "name": "test:sales:v2:production-edits",
+      "command": "npm run test:sales:v2:production-edits",
+      "exit": 0,
+      "seconds": 1.0,
+      "sha256": "603aff9ec17b955450edc3a7cf14a57a9771e49ead85a167b344bafdfb275bc0"
+    },
+    {
+      "name": "test:sales:v2:production-navigation",
+      "command": "npm run test:sales:v2:production-navigation",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "f307bc5205d45aab53c0015dc0552df60171111b8ed555f21574d8797d2465aa"
+    },
+    {
+      "name": "test:sales:v2:receipt-prices",
+      "command": "npm run test:sales:v2:receipt-prices",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "28713ee7d4e67b0053dd3985d6e26f5812db2dc7d6075f31b4d8d91650d78314"
+    },
+    {
+      "name": "test:sales:v2:worklist",
+      "command": "npm run test:sales:v2:worklist",
+      "exit": 0,
+      "seconds": 2.8,
+      "sha256": "3a7938046e5876a715d421f722919685270b33ce1892c133950ac5965b482a9b"
+    },
+    {
+      "name": "test:screen-performance",
+      "command": "npm run test:screen-performance",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "4228f749345021915f14c64568aea31d920f1db94cf72072fec19bc5f5b88fe6"
+    },
+    {
+      "name": "test:share",
+      "command": "npm run test:share",
+      "exit": 0,
+      "seconds": 2.4,
+      "sha256": "42ebfbce78c7af58be5c1465845d5a251fbaf9f5e8d5f29162ba9e2b32780405"
+    },
+    {
+      "name": "test:sharing-v2",
+      "command": "npm run test:sharing-v2",
+      "exit": 0,
+      "seconds": 2.4,
+      "sha256": "46b4730959aecc42cb55512c67747afe6548c02b2eb2fcbac82d02780720c3f1"
+    },
+    {
+      "name": "test:smart-capture",
+      "command": "npm run test:smart-capture",
+      "exit": 0,
+      "seconds": 1.1,
+      "sha256": "5d37b291e3b9f47e59d48e67e39867a8397cc46f0fe31b890818f212487fc040"
+    },
+    {
+      "name": "test:smart-capture-migrations",
+      "command": "npm run test:smart-capture-migrations",
+      "exit": 0,
+      "seconds": 0.6,
+      "sha256": "62fc11c461a34fb78c2560f113e127bb8842a3f2b5a7a840306c6f7e2e86a152"
+    },
+    {
+      "name": "test:vision-capture-session",
+      "command": "npm run test:vision-capture-session",
+      "exit": 0,
+      "seconds": 1.2,
+      "sha256": "eeb72be739f3a139b44d4fde156434f16fd33f025c28c83d33036a61fa7e187b"
+    },
+    {
+      "name": "test:vision-flags",
+      "command": "npm run test:vision-flags",
+      "exit": 0,
+      "seconds": 0.6,
+      "sha256": "f8a4cb67386a7faa8ecb1dcf23eba9ddcde94bcc5f0ab693dcc49922e7bad7ff"
+    },
+    {
+      "name": "test:vision-foundation",
+      "command": "npm run test:vision-foundation",
+      "exit": 0,
+      "seconds": 1.5,
+      "sha256": "4cdaca4c6443ecf64715ef06b0904d8276460edc273091e4e6933cb4c26a6d72"
+    },
+    {
+      "name": "test:vision-phase2",
+      "command": "npm run test:vision-phase2",
+      "exit": 0,
+      "seconds": 1.1,
+      "sha256": "9955a3af4da4330c44bd153a7ec4c8c0bbe7ef21d3fa04b581ce23c34bd79a28"
+    },
+    {
+      "name": "test:vision-phase3",
+      "command": "npm run test:vision-phase3",
+      "exit": 0,
+      "seconds": 0.8,
+      "sha256": "bf4413b3c7272138672db3bd9bfbcc28ef892b8d12763645b489beb69749a2cc"
+    },
+    {
+      "name": "test:vision-phase3b",
+      "command": "npm run test:vision-phase3b",
+      "exit": 0,
+      "seconds": 1.6,
+      "sha256": "6957c57a9b3659eacab14fe5fc0ba0bdfd34d50365f85b55e894a75128837547"
+    },
+    {
+      "name": "test:vision-phase4",
+      "command": "npm run test:vision-phase4",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "75b4b6e9078d2cf99a4d72ed10190fe4ecee0e2fb7806eb88f5e7a47467d45a1"
+    },
+    {
+      "name": "test:vision-phase4:concurrency",
+      "command": "npm run test:vision-phase4:concurrency",
+      "exit": 0,
+      "seconds": 1.7,
+      "sha256": "af5760a4742fd149394068aeaf98aa544862d884a7ac63525f8c2d25efc7692d"
+    },
+    {
+      "name": "test:vision-phase5",
+      "command": "npm run test:vision-phase5",
+      "exit": 0,
+      "seconds": 0.9,
+      "sha256": "504fd0b61ec673a96c09a3e8e059fbdc999bc334c0197aa5383cc9924ae73e37"
+    },
+    {
+      "name": "test:vision-phase5b",
+      "command": "npm run test:vision-phase5b",
+      "exit": 0,
+      "seconds": 1.4,
+      "sha256": "e0fc826e8d8a0196b7d8e06b09724978936f039e36edff7a61b8bf5027a0f930"
+    },
+    {
+      "name": "test:vision-phase6",
+      "command": "npm run test:vision-phase6",
+      "exit": 0,
+      "seconds": 1.1,
+      "sha256": "92835bf59472896a373b777e25935edb68752a75c3ecc82f04f09edf1790c801"
+    },
+    {
+      "name": "test:vision-phase6b",
+      "command": "npm run test:vision-phase6b",
+      "exit": 0,
+      "seconds": 2.1,
+      "sha256": "0db8106ae487071f360df2995800d3e02e470eef88992ea83220e165a93bf43b"
+    },
+    {
+      "name": "test:vision-phase7-worker-db",
+      "command": "npm run test:vision-phase7-worker-db",
+      "exit": 0,
+      "seconds": 1.9,
+      "sha256": "cef702ce6d11a44ec54fd0df5b4a828760704a8733b0c3f0e6cd1b220d3fb540"
+    },
+    {
+      "name": "test:vision-phase7:dataset",
+      "command": "npm run test:vision-phase7:dataset",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "652d584e5ab4a70e04b0f938fd02da861ec513a43a276fbf83a97832ec8146ab"
+    },
+    {
+      "name": "test:vision-phase7:flags",
+      "command": "npm run test:vision-phase7:flags",
+      "exit": 0,
+      "seconds": 0.6,
+      "sha256": "2fa8e7c2d46605332823b01feb1c1e93d03c1f66e9fcc415f04a9d2ed5c4c1f9"
+    },
+    {
+      "name": "test:vision-phase7:review-db",
+      "command": "npm run test:vision-phase7:review-db",
+      "exit": 0,
+      "seconds": 1.8,
+      "sha256": "cb4582ed479b9ab53c3bb0cfa8386cfa528ed1e94a004ae525813ae8d35b61e0"
+    },
+    {
+      "name": "test:vision-phase7:scale",
+      "command": "npm run test:vision-phase7:scale",
+      "exit": 0,
+      "seconds": 7.2,
+      "sha256": "3486ab8e0a24269fe0abcda35b8ff6471583a2b6aeecd71f2fed0f6e3ac55fbd"
+    },
+    {
+      "name": "test:vision-real-schema",
+      "command": "npm run test:vision-real-schema",
+      "exit": 0,
+      "seconds": 3.9,
+      "sha256": "643bcd92854291e85ff3565e51c352b6827d3639abb8105cabddaef317f279da"
+    },
+    {
+      "name": "test:workflow-corrections",
+      "command": "npm run test:workflow-corrections",
+      "exit": 0,
+      "seconds": 2.1,
+      "sha256": "260ff8467ba3e8f070ce6c2ec4fc6da254e5fd67658d43fa6d317d5c97ec08c0"
+    },
+    {
+      "name": "test:workspace",
+      "command": "npm run test:workspace",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "24232f4ca12fcfbd744e25b02b73c67a3aa24bc59e15531c01043b33a3ba5536"
+    },
+    {
+      "name": "test:workspace-navigation",
+      "command": "npm run test:workspace-navigation",
+      "exit": 0,
+      "seconds": 0.4,
+      "sha256": "eb23555f2b7ffc5b7a8d64a0c90e1b1eda30dd4c758af5346196d6e27d9d7944"
+    },
+    {
+      "name": "test:zoho",
+      "command": "npm run test:zoho",
+      "exit": 0,
+      "seconds": 0.4,
+      "sha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3"
+    },
+    {
+      "name": "test:final-redesign",
+      "command": "npm run test:final-redesign",
+      "exit": 0,
+      "seconds": 2.1,
+      "sha256": "34fbad03e823b72bcf8d94d0e89be0b5241f4fe8462a6cb13f815dfef5a4b387"
+    },
+    {
+      "name": "test:latency",
+      "command": "npm run test:latency",
+      "exit": 0,
+      "seconds": 0.3,
+      "sha256": "5f91dffb5e61ebb1c9b05b62af692cd5652dca55d9764259df8ac2a43a709da6"
+    }
+  ],
+  "research": {
+    "synthetic": true,
+    "liveVerified": 0,
+    "checks": false,
+    "ranAt": "2026-11-30T08:12:00.614Z",
+    "results": [
+      {
+        "id": "registry-coverage",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 224,
+        "log": "registry-coverage.log"
+      },
+      {
+        "id": "tally-zoho",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 9583,
+        "log": "tally-zoho.log"
+      },
+      {
+        "id": "tally-consistency",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1393,
+        "log": "tally-consistency.log"
+      },
+      {
+        "id": "accounting-evidence-pins",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1579,
+        "log": "accounting-evidence-pins.log"
+      },
+      {
+        "id": "meta-ads",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2447,
+        "log": "meta-ads.log"
+      },
+      {
+        "id": "shopify-razorpay",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2301,
+        "log": "shopify-razorpay.log"
+      },
+      {
+        "id": "shiprocket",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 187,
+        "log": "shiprocket.log"
+      },
+      {
+        "id": "delhivery",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 197,
+        "log": "delhivery.log"
+      },
+      {
+        "id": "logistics-reports",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 203,
+        "log": "logistics-reports.log"
+      },
+      {
+        "id": "logistics-source-faults",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 187,
+        "log": "logistics-source-faults.log"
+      },
+      {
+        "id": "logistics-cohort-races",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1112,
+        "log": "logistics-cohort-races.log"
+      },
+      {
+        "id": "logistics-worker-integration",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2449,
+        "log": "logistics-worker-integration.log"
+      },
+      {
+        "id": "logistics-experiments",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 168,
+        "log": "logistics-experiments.log"
+      },
+      {
+        "id": "final-security-boundaries",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1132,
+        "log": "final-security-boundaries.log"
+      },
+      {
+        "id": "on-demand-collector",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 22078,
+        "log": "on-demand-collector.log"
+      },
+      {
+        "id": "first-trial-authority",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2153,
+        "log": "first-trial-authority.log"
+      },
+      {
+        "id": "provider-trial-authority",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1189,
+        "log": "provider-trial-authority.log"
+      },
+      {
+        "id": "merchant-meta-hold",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 323,
+        "log": "merchant-meta-hold.log"
+      },
+      {
+        "id": "provider-test-data",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 208,
+        "log": "provider-test-data.log"
+      },
+      {
+        "id": "egress-isolation",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 16044,
+        "log": "egress-isolation.log"
+      },
+      {
+        "id": "tally-bridge-transport",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1990,
+        "log": "tally-bridge-transport.log"
+      },
+      {
+        "id": "foundation-security",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 10314,
+        "log": "foundation-security.log"
+      },
+      {
+        "id": "connector-registration",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 986,
+        "log": "connector-registration.log"
+      },
+      {
+        "id": "fixture-registration",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 370,
+        "log": "fixture-registration.log"
+      },
+      {
+        "id": "collection-hardening",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1390,
+        "log": "collection-hardening.log"
+      },
+      {
+        "id": "oauth-security",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1271,
+        "log": "oauth-security.log"
+      },
+      {
+        "id": "observation-provenance",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 1167,
+        "log": "observation-provenance.log"
+      },
+      {
+        "id": "explorer-standard-worker",
+        "status": "PASS",
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 143060,
+        "log": "explorer-standard-worker.log"
+      }
+    ]
+  },
+  "productionBuild": {
+    "command": "next build (NEXT_DIST_DIR=.next-final-build, clean git archive)",
+    "exit": 0,
+    "logSha256": "bc6c8f2768417b17031e2a66ad2feb6e2881575f3278ac5fe2ac60d4f219cd52"
+  },
+  "connectedOrderHttp": {
+    "failedResponses": [
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
+      },
+      {
+        "method": "GET",
+        "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
+      },
+      {
+        "method": "GET",
+        "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      }
+    ],
+    "expectedDraftLookups": [
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
+        "status": 404,
+        "optionalService": null,
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
+      }
+    ],
+    "optionalServiceUnavailable": [
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "status": 503,
+        "optionalService": {
+          "error": "Operational backend is not configured."
+        },
+        "pendingDraft": null
+      }
+    ],
+    "unexpectedResponses": [],
+    "errors": [],
+    "stats": {
+      "issues": 1,
+      "receipts": 2,
+      "invoices": 2,
+      "remaining_output": "0",
+      "sold_pieces": 5,
+      "raw_remaining": "15"
+    },
+    "invoices": [
+      {
+        "id": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
+        "customer": "20000000-0000-4000-8000-000000000010",
+        "total": 2100,
+        "paid": 2100,
+        "reference": "TF/2627/0000001"
+      },
+      {
+        "id": "9f4abaa0-3834-4890-9330-11aeab4fa6fa",
+        "customer": "20000000-0000-4000-8000-000000000011",
+        "total": 3150,
+        "paid": 3150,
+        "reference": "TF/2627/0000002"
+      }
+    ]
+  },
+  "earlierPassAt038e93fa": "superseded by this record; 038e93fa full run 35/36 (the D miss is the autosave defect)",
+  "productionServerInvoicePages": {
+    "environment": "next build + next start (NODE_ENV=production) on 127.0.0.1:3224 against an isolated local Supabase stack (GoTrue sign-in, PostgREST, 207 migrations, project threadflo-unified-rc-50c00ab5); harness /private/tmp/threadflo-v3-finish/prod.py",
+    "steps": [
+      "production-build",
+      "authenticated-checkout (scripts/integration/v3-invoice-payment-reviews.cjs --checkout-only)",
+      "invoice-pages-route (scripts/integration/v3-invoice-pages-route.cjs)"
+    ],
+    "fixed": {
+      "commit": "e45ee884",
+      "results": [
+        {
+          "name": "production-build",
+          "command": "node node_modules/next/dist/bin/next build",
+          "exit": 0,
+          "seconds": 63.3,
+          "sha256": "a5a21cadb12609a55e3a188ca400884c10aa9128a51d35e23acc93b845c03408"
+        },
+        {
+          "name": "authenticated-checkout",
+          "command": "node /private/tmp/threadflo-v3-finish/prod-e45ee884/source/scripts/integration/.prod-v3-invoice-payment-reviews.cjs /private/tmp/threadflo-v3-finish/prod-e45ee884/private-status.json /private/tmp/threadflo-v3-finish/prod-e45ee884/checkout",
+          "exit": 0,
+          "seconds": 12.6,
+          "sha256": "a5773f1a326b9e69929f9b0e6a38bc4d1b750611a7d0ce74d8a12bc1f0bf436d"
+        },
+        {
+          "name": "invoice-pages-route",
+          "command": "node scripts/integration/v3-invoice-pages-route.cjs /private/tmp/threadflo-v3-finish/prod-e45ee884/private-status.json /private/tmp/threadflo-v3-finish/prod-e45ee884/pages",
+          "exit": 0,
+          "seconds": 1.1,
+          "sha256": "b6ed2b346d76fd7197572668220b553ba3a1f97876795ed526abef3c68d70a20"
+        }
+      ],
+      "output": "PASS: 1 PNG page (TF-2627-0000004_page-01.png); signed-out read refused",
+      "pageImageSha256": "fca2c7c04b0692bf80a5abadc419733989c80d0066510bfceeb9e6b9af9536eb"
+    },
+    "unfixed": {
+      "commit": "d8eefd4c plus only the check script (local throwaway 3f0c8cec, not pushed)",
+      "results": [
+        {
+          "name": "production-build",
+          "command": "node node_modules/next/dist/bin/next build",
+          "exit": 0,
+          "seconds": 63.5,
+          "sha256": "1d2f08adc77320ae77f8b7813b1114d25c7f774c43c31e346d38a1f53e3f71d4"
+        },
+        {
+          "name": "authenticated-checkout",
+          "command": "node /private/tmp/threadflo-v3-finish/prod-3f0c8cec/source/scripts/integration/.prod-v3-invoice-payment-reviews.cjs /private/tmp/threadflo-v3-finish/prod-3f0c8cec/private-status.json /private/tmp/threadflo-v3-finish/prod-3f0c8cec/checkout",
+          "exit": 0,
+          "seconds": 12.4,
+          "sha256": "a5773f1a326b9e69929f9b0e6a38bc4d1b750611a7d0ce74d8a12bc1f0bf436d"
+        },
+        {
+          "name": "invoice-pages-route",
+          "command": "node scripts/integration/v3-invoice-pages-route.cjs /private/tmp/threadflo-v3-finish/prod-3f0c8cec/private-status.json /private/tmp/threadflo-v3-finish/prod-3f0c8cec/pages",
+          "exit": 1,
+          "seconds": 0.8,
+          "sha256": "1d2261f1cb7908808273953a5a09ae9dc91d45e9d542869e8f7cb9ae8cac849e"
+        }
+      ],
+      "output": "503 Could not prepare the invoice pages \u2014 the defect affected production builds too"
+    }
+  },
+  "authenticatedSupabase": {
+    "revision": "b1ed2827091230aaaf13f6eb321fa2e782582554 (application code identical to 98f365fe)",
+    "environment": "Fresh local Supabase project threadflo-unified-rc-b1ed2827 (CLI 3.3.0; GoTrue, PostgREST, storage; all 207 migrations), production build served by next start on 127.0.0.1:3224; harness auth.py then auth-extra.py from /private/tmp/threadflo-v3-finish",
+    "auth": [
+      {
+        "name": "migration-roles",
+        "exit": 0,
+        "seconds": 0.1,
+        "sha256": "19f316a265ea01718c403c78e771b07b523cd8ee87798ee28226333bd72590df"
+      },
+      {
+        "name": "provision",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "5b627e2465b8d7083165acc18a98be71220f5b1513afac66a689788af396605b"
+      },
+      {
+        "name": "rls",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "7803937fcf36eec313040668428cc410970c373d8b5f3500b394c53af7a0030d"
+      },
+      {
+        "name": "more-fixture",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "751e28301f276fc73ae8f18a958ee51c0518fa96787be981af5d728c621b9f69"
+      },
+      {
+        "name": "production-build",
+        "exit": 0,
+        "seconds": 65.7,
+        "sha256": "cadf5aeafc78ae0a7d55313e6bc68ec02d0d457f487ecd3f329d6bb42aa33a79"
+      },
+      {
+        "name": "worker-advance",
+        "exit": 0,
+        "seconds": 6.3,
+        "sha256": "1eadf08b58227afb8ef29570279b3709daeb229c7600afbc963ded5b3f2a5598"
+      },
+      {
+        "name": "worker-prior",
+        "exit": 0,
+        "seconds": 3.2,
+        "sha256": "212096498acc7c8d0a539bca1719a088694d18e355d2aad775e27711ce026e73"
+      },
+      {
+        "name": "owner-zoho",
+        "exit": 0,
+        "seconds": 4.5,
+        "sha256": "d2cd43290410fe28c7c9ff7d546af9713fe0e3d815acef1cf189d60e15dc7381"
+      },
+      {
+        "name": "more",
+        "exit": 0,
+        "seconds": 96.8,
+        "sha256": "4cb902c1f6e3cb712caf70e31f822b49832ad75e51f936fff023e9b08ff4a787"
+      },
+      {
+        "name": "signed-in-ui",
+        "exit": 0,
+        "seconds": 35.1,
+        "sha256": "0cb666f61290582375b9a545eda24301e431f88f7474b3655a9c5895a8431e45"
+      }
+    ],
+    "supplement": [
+      {
+        "name": "authenticated-sales-scanner",
+        "exit": 0,
+        "seconds": 6.3,
+        "sha256": "179e87f12fc01a0dec29148f76a66f26d0cf85491dd6688ead84c0f7f2e5d288"
+      },
+      {
+        "name": "authenticated-checkout",
+        "exit": 0,
+        "seconds": 11.3,
+        "sha256": "a5773f1a326b9e69929f9b0e6a38bc4d1b750611a7d0ce74d8a12bc1f0bf436d"
+      },
+      {
+        "name": "authenticated-return-ledger",
+        "exit": 0,
+        "seconds": 7.0,
+        "sha256": "585d4969a9d3e2c12e4aa2764701dd37109ae83903f897ebbc49b6cefa9a5a5c"
+      },
+      {
+        "name": "authenticated-purchase-pieces",
+        "exit": 0,
+        "seconds": 5.9,
+        "sha256": "1131949977fa5d31f732609ab6f465c9cc9f47cece58234ff8fc3778f660d431"
+      },
+      {
+        "name": "authenticated-job-issue",
+        "exit": 0,
+        "seconds": 10.3,
+        "sha256": "d8f1235eb7509a311bd069ade776461f3750fde64758ad5396de167c5aed78e7"
+      },
+      {
+        "name": "authenticated-stock-transfer",
+        "exit": 0,
+        "seconds": 11.3,
+        "sha256": "05b85594c3326e5fe44bca3576af51ac331f7350ecc290079ed44e4b976fdae1"
+      }
+    ]
+  },
+  "nativeBrowserGroup": {
+    "revision": "399a83656061ffbcc37215797de83161171f61c0 (application code identical to 98f365fe)",
+    "environment": "Fresh PostgreSQL 17 amendment cluster (max_connections=100), schema from all 207 migrations; Next dev on 127.0.0.1:3223; harness browser.py (previous agent's browser group, unchanged except the connection limit) from /private/tmp/threadflo-v3-finish",
+    "results": [
+      {
+        "name": "fresh-operational",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "0433336f4dccb228bcd4fa364bc44f78a7d49892f4f639c00c79b62b829ca12d"
+      },
+      {
+        "name": "seed-amend",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "0d6180abc19eb1a1773edec143cf62de09cc3381b7673f60aa211d6eee774a38"
+      },
+      {
+        "name": "amend-connected",
+        "exit": 0,
+        "seconds": 4.8,
+        "sha256": "045dd0bcd3ab10527d8f8528bba36be60c7016f888ab5689ed45aae40f6fd017"
+      },
+      {
+        "name": "amend-browser",
+        "exit": 0,
+        "seconds": 20.4,
+        "sha256": "32d70b53b9cc0261510fc768b82d175128d125a5d43434629a15ed2c81156683"
+      },
+      {
+        "name": "amend-boundary",
+        "exit": 0,
+        "seconds": 0.9,
+        "sha256": "38151d9e718b6b6d9a750daa1d75e830d8c4afd7b071973f923053f67063438d"
+      },
+      {
+        "name": "amend-reissue",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "7619a8fbca7410d2398dd4051f5cc3c78cdd4531e87e9d0a875c986fd1820924"
+      },
+      {
+        "name": "amend-sequential-reissue",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "94337f43c0849b75352a599f1a3faed3dbae546529eee693a15b7506349d0748"
+      },
+      {
+        "name": "test:more:schema",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "6bd5fe85bcad4f2ef0e1d0fff4b97a6080bbe9c0182d5fc7de643ce6102eea02"
+      },
+      {
+        "name": "test:more:catalogue",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "6496f868a49f9f8d03f6d4bd36bd73198fc6573c007dde55cd32d1fdbfb57f9c"
+      },
+      {
+        "name": "test:production",
+        "exit": 0,
+        "seconds": 0.9,
+        "sha256": "12329569b5c3c3c74a97a14879d7ecf1332f69292f5fcad129116e93d6ca2de7"
+      },
+      {
+        "name": "test:production:workers",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "d9c65a3919e695ba150b7a1e7f031de1f3d0d29dee4cae610297e84bbcd68940"
+      },
+      {
+        "name": "test:sales:catalogue",
+        "exit": 0,
+        "seconds": 0.8,
+        "sha256": "8e2da7d72363aedf81f6eb1646a3dafde33df7709e4d1f24a637607ff1072597"
+      },
+      {
+        "name": "test:intelligence:explore",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "8d4e83e1c07683618d3be9c8204440de1acca6960c5849a9973dcc0b93282b6b"
+      },
+      {
+        "name": "test:release:runner",
+        "exit": 0,
+        "seconds": 2.1,
+        "sha256": "43e08b9c8c8aeac601f7da42d5eebc7110ed72015b6af048486a8011bb07d9e9"
+      },
+      {
+        "name": "test:release:preflight",
+        "exit": 0,
+        "seconds": 4.7,
+        "sha256": "8420893d1cd2a4470e6c8ce1b81ef583ea365da7d69ec97e58453ecdbb2ddb3f"
+      },
+      {
+        "name": "test:sales:connected:native",
+        "exit": 0,
+        "seconds": 3.2,
+        "sha256": "d316f3f7b2f616f7d6cef1c0ec456ac2a6fb1f237977c05a77514b6c34084979"
+      },
+      {
+        "name": "test:voucher-calculation",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "53cbc54d4f52841446d607aa66417a5381fecad0736f737add706995208dc5a9"
+      },
+      {
+        "name": "test:sales:v2:registry",
+        "exit": 0,
+        "seconds": 0.1,
+        "sha256": "4e5b2b9eb82874739827e79394152989c290230a57d6d46636f2ce47834df706"
+      },
+      {
+        "name": "test:sales:v2:order-link-guards",
+        "exit": 0,
+        "seconds": 1.0,
+        "sha256": "8ea86fe671b771ad0a4debde9065935241fe4f7cb6160189401d48ae908a8744"
+      },
+      {
+        "name": "test:surface",
+        "exit": 0,
+        "seconds": 7.6,
+        "sha256": "0db7d9b4f5469872a92920da36557de114c0a3bad059fc478e3aea54932482a0"
+      },
+      {
+        "name": "test:implementation-package",
+        "exit": 0,
+        "seconds": 1.8,
+        "sha256": "a0bb69c960991875acce156bd5d596bea7c58b3e9be781427942aa471a603cb2"
+      },
+      {
+        "name": "test:demo-oracle",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "fab08bb095f6abe46f604dd32e66368060f7217267d8147c3a78615adf7c6276"
+      },
+      {
+        "name": "test:visual-decomposition",
+        "exit": 0,
+        "seconds": 2.2,
+        "sha256": "466e389a809717b8898c44927e6c0ed62dabfd3bdac605aa30c6a903b9378947"
+      },
+      {
+        "name": "hardened-stock",
+        "exit": 0,
+        "seconds": 2.2,
+        "sha256": "2e80bf5b74ddda3d10b7db592444b38f59daf32aee6f62d72566e0b8aed749c5"
+      },
+      {
+        "name": "purchase-workflow",
+        "exit": 0,
+        "seconds": 66.6,
+        "sha256": "8f24d225e8e9de045b2f64ce9c5aa6097c2775762b7894c7e7ce6fc0d33a4a98"
+      },
+      {
+        "name": "zoho-e2e",
+        "exit": 0,
+        "seconds": 11.1,
+        "sha256": "3f10187043fdd146168e7571d398d46f07bd37a198c3d0c9179130ff6ae5fbb7"
+      },
+      {
+        "name": "final-layouts",
+        "exit": 0,
+        "seconds": 26.7,
+        "sha256": "9343f277503ebf9d5cacdccb0ab078d34746002f7b7112d031ace8e43984aeac"
+      },
+      {
+        "name": "design-fidelity",
+        "exit": 0,
+        "seconds": 29.8,
+        "sha256": "e867b54a4459aca14c840949ed5c80f27676a9bf6e4ff89c422bb0b44040ef60"
+      },
+      {
+        "name": "retail-sell",
+        "exit": 0,
+        "seconds": 12.8,
+        "sha256": "0fb97c9971291d87782fcfd97f15aaa05e5d206f347636575529103c7a495287"
+      },
+      {
+        "name": "retail-purchase",
+        "exit": 0,
+        "seconds": 14.6,
+        "sha256": "123c21c3d354be76ef7ad5ea4520c937556830a9bf5c4a40ec41daf398c8d468"
+      },
+      {
+        "name": "retail-master",
+        "exit": 0,
+        "seconds": 4.5,
+        "sha256": "d2670c0fd49ff2a507f0307c05efe26fa2e73c5c83dcd02f4c46c0c4755999e8"
+      },
+      {
+        "name": "sales-refund",
+        "exit": 0,
+        "seconds": 11.7,
+        "sha256": "7666bd170082453ce181a2f6986dbdab89f6ac15bd222015416c25b8cfa68226"
+      },
+      {
+        "name": "customer-account",
+        "exit": 0,
+        "seconds": 13.1,
+        "sha256": "986207a864889c1b8b43216bb73184909830c895c56583e870845f56bf15a765"
+      },
+      {
+        "name": "workflow-corrections",
+        "exit": 0,
+        "seconds": 23.4,
+        "sha256": "a27486279c4505a8acc99a8902732d646003ac841012eeebe5654637768ee3ad"
+      },
+      {
+        "name": "production-workflow",
+        "exit": 0,
+        "seconds": 24.7,
+        "sha256": "ae7f0ba8269ccb04e982b7be5803a61eb9041e54146886bfac2e186b9ed88043"
+      }
+    ]
+  },
+  "coverage": "Every command of the earlier 169-command matrix has a result on the final application source: combined (84), fresh-cluster regression set incl. the four original failures, authenticated Supabase (10) and supplement (6), and the remaining native browser group (35). The original failed results stay in regressions.json."
+}

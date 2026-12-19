@@ -227,14 +227,19 @@ export function AmountCorrection({
       setBusy(false);
     }
   }
+  const selectedLine = source?.document.lines.find(line => target === `line:${line.id}`);
+  const charges: Record<string, string> = {freight: "Freight", packing: "Packing", other_ch: "Other charges"};
+  const chargeName = charges[target];
+  const keptQty = adjustment?.lineDeltas?.find((line: {documentLineId: string}) => line.documentLineId === selectedLine?.id)?.quantity;
+  const rateUnit = selectedLine ? (["pc", "pcs", "piece", "pieces"].includes(String(selectedLine.unit || "pcs").toLowerCase()) ? "per piece" : `per ${selectedLine.unit}`) : "";
   return (
     <section
       className="purchase-return-workspace"
       data-figma-node={
         step === "edit"
-          ? "2387:10003"
+          ? "2931:22677"
           : step === "review"
-            ? "2387:10027"
+            ? "2931:22722"
             : "2387:10041"
       }
     >
@@ -243,10 +248,10 @@ export function AmountCorrection({
           step === "edit"
             ? "Amount correction"
             : step === "review"
-              ? "Confirm correction?"
+              ? "Review correction"
               : "Amount correction recorded"
         }
-        context={`${source?.document.h.bill_no || "Original purchase"} · ${source?.hasReturns ? "units kept only" : "amount only"}`}
+        context={step === "recorded" ? `${source?.document.h.bill_no || "Original purchase"} · amount only` : undefined}
         onBack={() => {
           if (busy) return;
           if (step === "review") setStep("edit");
@@ -255,7 +260,7 @@ export function AmountCorrection({
       />
       <div
         ref={content}
-        className={`purchase-return-content${step === "recorded" ? "" : " purchase-return-focused"}`}
+        className={`purchase-return-content${step === "recorded" ? "" : " purchase-return-focused purchase-correction-content"}`}
       >
         {error ? (
           <p role="alert">
@@ -278,15 +283,12 @@ export function AmountCorrection({
           </Button>
         ) : null}
         {!source ? <p role="status">Loading original invoice…</p> : null}
-        {source?.hasReturns ? (
-          <p role="status">
-            Applies only to units kept. Earlier returns, the original invoice
-            and stock remain unchanged.
-          </p>
-        ) : null}
+
         {source && step === "edit" ? (
           <>
-            <EditableField label="Line">
+            <small>{[source.document.h.supplier_name, source.document.h.bill_no].filter(Boolean).join(" · ")}</small>
+            <strong>Correct an amount without moving stock.</strong>
+            <EditableField label="Purchase line">
               <select
                 aria-label="Correction line"
                 disabled={Boolean(request)}
@@ -298,7 +300,7 @@ export function AmountCorrection({
               >
                 {source.document.lines.map((line) => (
                   <option key={line.id} value={`line:${line.id}`}>
-                    {line.name} · {line.qty} {line.unit || "pcs"}
+                    {line.supplierCode || line.name} · {line.qty} {line.unit || "pcs"}
                   </option>
                 ))}
                 {(["freight", "packing", "other_ch"] as const).map((key) => (
@@ -315,11 +317,11 @@ export function AmountCorrection({
               </select>
             </EditableField>
             <div className="purchase-correction-rates">
-              <EditableField label="Original rate (₹)">
-                <input aria-label="Original rate" readOnly value={old} />
+              <EditableField label={selectedLine ? `Original rate ${rateUnit}` : "Original charge"}>
+                <input aria-label="Original rate" readOnly value={money(old)} />
               </EditableField>
-              <EditableField label="Corrected rate (₹)">
-                <input
+              <EditableField label={selectedLine ? `Corrected rate ${rateUnit}` : "Corrected charge"}>
+                <span className="purchase-correction-input"><span aria-hidden="true">₹</span><input
                   aria-label="Corrected rate"
                   type="number"
                   min="0"
@@ -327,7 +329,7 @@ export function AmountCorrection({
                   disabled={Boolean(request)}
                   value={value}
                   onChange={(event) => setValue(event.target.value)}
-                />
+                /></span>
               </EditableField>
             </div>
             <EditableField label="Reason">
@@ -342,7 +344,10 @@ export function AmountCorrection({
             {issue ? <p role="status">{issue}</p> : null}
             {adjustment ? (
               <section className="purchase-return-summary">
-                <strong>Adjustment</strong>
+                <small>Change</small>
+                <div className="purchase-financial-row"><span>Amount {reduction ? "reduction" : "increase"}</span><strong>{money(Math.abs(adjustment.total))}</strong></div>
+                {source.hasReturns && <small>Applies only to units kept.</small>}
+                <details><summary>Includes the tax adjustment.</summary>
                 {(["base", "cgst", "sgst", "igst", "other", "total"] as const)
                   .filter(
                     (key) =>
@@ -368,20 +373,27 @@ export function AmountCorrection({
                       <span>{money(Math.abs(adjustment![key]))}</span>
                     </div>
                   ))}
+                </details>
               </section>
             ) : null}
           </>
         ) : null}
-        {source && adjustment && step !== "edit" ? (
+        {source && adjustment && step === "review" && <>
+          <strong>{String(source.document.h.supplier_name || "Supplier")}</strong>
+          <small>{source.document.h.bill_no || "Original purchase"} · linked purchase</small>
+          <div className="purchase-correction-line"><strong>{selectedLine?.supplierCode || selectedLine?.name || chargeName}</strong>
+            <small>{selectedLine && `${keptQty ?? selectedLine.qty} ${selectedLine.unit || "pcs"} · `}{money(adjustment.originalValue)} → {money(adjustment.correctedValue)}</small>
+          </div>
+          <div className="purchase-financial-row"><span>{reduction ? "Reduction" : "Increase"} including tax</span><strong>{money(Math.abs(adjustment.total))}</strong></div>
+          {source.hasReturns && <small>Applies only to units kept.</small>}
+          <strong>Inventory unchanged</strong>
+          <p>This creates an adjustment linked to the original purchase. Piece quantities and barcodes stay unchanged.</p>
+          <details><summary>Correction details</summary><p>{reason}</p><p>Original invoice · {money(source.total)}</p></details>
+        </>}
+        {source && adjustment && step === "recorded" ? (
           <>
             <section className="purchase-return-summary">
-              <strong>
-                {step === "recorded"
-                  ? String(source.document.h.supplier_name || "Supplier")
-                  : `${money(Math.abs(adjustment.total))} ${reduction ? "reduction" : "increase"}`}
-              </strong>
-              {step === "recorded" ? (
-                <>
+              <strong>{String(source.document.h.supplier_name || "Supplier")}</strong>
                   <small>
                     {dateLabel(String(record?.accounting_date || ""))} · original{" "}
                     {String(source.document.h.bill_no || "")}
@@ -408,28 +420,20 @@ export function AmountCorrection({
                     <span>Stock movement</span>
                     <span>None</span>
                   </div>
-                </>
-              ) : null}
               <div className="purchase-financial-row">
                 <span>Original invoice</span>
                 <span>{money(source.total)}</span>
               </div>
               <div className="purchase-financial-row">
                 <span>
-                  {step === "recorded"
-                    ? `Amount ${reduction ? "reduction" : "increase"}`
-                    : "Linked adjustment"}
+                  Amount {reduction ? "reduction" : "increase"}
                 </span>
                 <span>
-                  {step === "recorded" ? "" : adjustment.total < 0 ? "−" : "+"}
                   {money(Math.abs(adjustment.total))}
                 </span>
               </div>
             </section>
-            {step === "review" ? (
-              <p>Stock stays unchanged.</p>
-            ) : (
-              <>
+
                 <div className="purchase-financial-row">
                   <span>Accounting</span>
                   <span>
@@ -470,8 +474,6 @@ export function AmountCorrection({
                   <span>Open</span>
                 </NavigationAction>
                 {record?.id ? <PurchaseCreditEvidence purchaseId={purchaseId} adjustmentId={record.id} invoice={String(source.document.h.bill_no||"")} supplier={String(source.document.h.supplier_name||"")} /> : null}
-              </>
-            )}
           </>
         ) : null}
       </div>
@@ -489,8 +491,9 @@ export function AmountCorrection({
               ? "Review correction"
               : request
                 ? "Check / retry saved correction"
-                : "Confirm amount correction"}
+                : "Confirm correction"}
           </Button>
+          {step === "review" && <Button variant="secondary" disabled={busy} onClick={() => setStep("edit")}>Back</Button>}
         </PrimaryActionBar>
       ) : null}
       {step === "recorded" && record ? (

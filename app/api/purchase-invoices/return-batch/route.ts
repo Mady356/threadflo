@@ -49,6 +49,11 @@ export async function POST(request: Request) {
           typeof line.quantity !== "number" ||
           !Number.isFinite(line.quantity) ||
           line.quantity <= 0 ||
+          (line.unitIds !== undefined && (
+            !Array.isArray(line.unitIds) || line.unitIds.length !== line.quantity ||
+            line.unitIds.some((id: unknown) => typeof id !== "string" || !UUID.test(id)) ||
+            new Set(line.unitIds).size !== line.unitIds.length
+          )) ||
           typeof line.credit !== "number" ||
           !Number.isFinite(line.credit) ||
           line.credit < 0
@@ -187,6 +192,7 @@ export async function POST(request: Request) {
             size: line.size,
             location: line.location,
             batchId: body.id,
+            ...(line.unitIds ? { unitIds: line.unitIds } : {}),
           },
           taxSnapshot: {
             amount: Math.round(value.total * 100),
@@ -352,6 +358,8 @@ export async function GET(request: Request) {
           name: source.name,
           code: source.code,
           supplierCode: source.supplierCode,
+          originalRate: source.rate,
+          originalDiscountPercent: source.disc,
           unit: source.unit || "pcs",
           colour: line.colour,
           size: line.size,
@@ -370,6 +378,8 @@ export async function GET(request: Request) {
           supplier: String(document.h.supplier_name || "Supplier"),
           supplierId: String(document.h.party || ""),
           invoice: String(document.h.bill_no || ""),
+          reference: String(document.h.vchr || ""),
+          buyerName: String(document.h.buyer_name || ""),
           date: String(document.h.date),
           total: Number(p.data.total),
           sourceUrl: document.sourceUrl,

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 import { ATTRIBUTE_DEFINITIONS } from "./registry";
 import type {
   Box, Decomposition, Embedding, LabDistribution, Landmark, ModelRef, Observation, PipelineStage, Point, Region, SpatialRelationship,
@@ -39,7 +39,7 @@ export function labToHex([l, a, b]: Lab) {
   return `#${channels.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("")}`;
 }
 
-export async function pixelsFrom(buffer: Buffer): Promise<{ pixels: PixelData; metadata: sharp.Metadata; scale: number }> {
+export async function pixelsFrom(buffer: Buffer): Promise<{ pixels: PixelData; metadata: Metadata; scale: number }> {
   const source = sharp(buffer, { failOn: "error" });
   const metadata = await source.metadata();
   if (!metadata.width || !metadata.height) throw new Error("Image dimensions are unavailable");

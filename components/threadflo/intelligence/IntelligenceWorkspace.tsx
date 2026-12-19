@@ -4,7 +4,10 @@ import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import dynamic from "next/dynamic";
 import {intelligenceURL} from "./navigation";
+const CashReconciliation = dynamic(() => import("./CashReconciliation").then(m => m.CashReconciliation));
+const OrderOperations=dynamic(()=>import("./OrderOperations").then(m=>m.OrderOperations));
 const ExploreWorkspace=dynamic(()=>import("./ExploreWorkspace").then(m=>m.ExploreWorkspace));
+const ProductStock = dynamic(() => import("./ProductStock").then(m => m.ProductStock));
 import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, FileText, Package, Scissors, ShoppingBag, Upload, Camera } from "lucide-react";
 import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
@@ -17,7 +20,21 @@ import { Reports, ReportView } from "./Reports";
 import { HistoryDrawer } from "./HistoryDrawer";
 import { AttentionCards, InsightCard, type Insight } from "./InsightCards";
 import { DocumentAnswer, type DocumentAnswerData } from "./DocumentAnswer";
+import { CUSTOMER_REPLY_TASK, type ProductEvidence, type prepareCustomerReply } from "@/lib/intelligence/product-evidence";
 import "./intelligence.css";
+import "./creative.css";
+type IntelligenceTab = "Ask" | "Reports" | "Explore" | "Map" | "Product & Stock" | "Orders" | "Cash";
+const tabFromView = (view: string | null): IntelligenceTab => {
+  switch (view) {
+    case "product-stock": return "Product & Stock";
+    case "cash": return "Cash";
+    case "orders": return "Orders";
+    case "explore": return "Explore";
+    case "map": return "Map";
+    case "reports": return "Reports";
+    default: return "Ask";
+  }
+};
 type Chat = {
   context?: { recordLabel?: string; attachment?: {id:string;kind:string;label:string;state?:string;documentKind?:string;status?:string;due?:string|null} };
   id: string;
@@ -41,6 +58,7 @@ type Candidate = {
   status?: string;
   due?: string | null;
   detail?: string;
+  profileId?: string;
 };
 type Proposal = {
   basis?: { kind: string; page?: number | null; amount?: number };
@@ -66,6 +84,8 @@ type Run = {
   status: string;
   answer?: {
     text: string;
+    customerReply?: ReturnType<typeof prepareCustomerReply>;
+    productEvidence?: ProductEvidence;
     provider?: string;
     proposalId?: string;
     report?: ReportResult;
@@ -90,6 +110,13 @@ type Detail = {
   proposals: Proposal[];
   next: string | null;
 };
+function CopyReply({ text }: { text: string }) {
+  const [status,setStatus] = useState("");
+  return <><button type="button" className="in-pill" onClick={async () => {
+    try { await navigator.clipboard.writeText(text); setStatus("Reply copied."); }
+    catch { setStatus("Select the prepared text to copy it."); }
+  }}>Copy reply</button><span role="status">{status}</span></>;
+}
 function ProposalCard({
   proposal: p,
   canApprove,
@@ -343,7 +370,7 @@ function AnyProposal(props: Parameters<typeof ProposalCard>[0]) {
     );
   return <ProposalCard {...props} />;
 }
-export default function IntelligenceWorkspace() {
+export default function IntelligenceWorkspace({ cashEnabled }: { cashEnabled: boolean }) {
   const bootstrap = useWorkspaceBootstrap(),
     auth = useAuth();
   if(bootstrap.error)return <section className="in-workspace"><h1>Intelligence</h1><p role="alert">{bootstrap.error}</p><button onClick={bootstrap.retry}>Retry store loading</button></section>;
@@ -352,17 +379,18 @@ export default function IntelligenceWorkspace() {
     <Workspace
       key={`${auth.user?.id}|${auth.user?.businessId}|${bootstrap.data.activeEntityId}`}
       workspace={bootstrap.data}
+      cashEnabled={cashEnabled}
     />
   );
 }
-function Workspace({workspace}:{workspace:Bootstrap}) {
+function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabled: boolean }) {
   const workspaceControl = useWorkspaceBootstrap();
   const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
     entity = s.activeEntityId;
   const navigation=useSearchParams();
-  const [tab, setTab] = useState<"Ask" | "Reports" | "Explore" | "Map">(()=>navigation.get("view")==="explore"?"Explore":navigation.get("view")==="map"?"Map":navigation.get("view")==="reports"?"Reports":"Ask"),
-    [detail, setDetail] = useState<Detail | null>(null),
+  const tab = tabFromView(navigation.get("view"));
+  const [detail, setDetail] = useState<Detail | null>(null),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -386,9 +414,12 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     [initialReport, setInitialReport] = useState<ReportResult | null>(null),
     [reportContext, setReportContext] = useState<ReportResult | null>(null),
     [uncertain, setUncertain] = useState(false);
-  const urlView=navigation.get('view') || '';
-  useEffect(()=>setTab(urlView==='explore'?'Explore':urlView==='map'?'Map':urlView==='reports'?'Reports':'Ask'),[urlView]);
-  const changeTab=(next:typeof tab)=>{setTab(next);intelligenceURL({view:next==='Ask'?null:next.toLowerCase(),place:null,item:null});};
+  const changeTab = (next: IntelligenceTab) => {
+    intelligenceURL({
+      view: next === "Ask" ? null : next === "Product & Stock" ? "product-stock" : next.toLowerCase(),
+      place: null, item: null, batch: null, case: null,
+    });
+  };
   const [approvals, setApprovals] = useState<Proposal[] | null>(null);
   const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
     [reportName, setReportName] = useState("");
@@ -403,7 +434,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     if(!id||!kind)return;
     let active=true;
     void api<{record:Candidate}>({view:'record',entity,kind,id}).then(({record})=>{
-      if(active){setAttached(record);setQuestion(old=>old||`Review this ${kind}`);}
+      if(active){setAttached({...record,profileId:query.get("profile") || undefined});setQuestion(old=>old||(kind === "product" ? CUSTOMER_REPLY_TASK : `Review this ${kind}`));}
     }).catch(e=>{if(active)setError(e.message);});
     return()=>{active=false;};
   },[entity]);
@@ -552,7 +583,6 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     setDetail(v);
     window.history.replaceState(null, "", `/intelligence?chat=${encodeURIComponent(id)}`);
     setHistory(false);
-    setTab("Ask");
     setAttached(null);
     setReportContext(
       v.runs
@@ -576,7 +606,6 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     setQuestion("");
     setReportContext(null);
     setHistory(false);
-    setTab("Ask");
     pending.current = null;
     newId.current = crypto.randomUUID();
     setUncertain(false);
@@ -596,7 +625,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       },
       abort.current.signal,
     );
-    if(attached?.kind && attached.kind !== "purchase") chat=await api<Detail>({}, {action:"attach",id:chat.chat.id,recordId:attached.id,kind:attached.kind});
+    if(attached?.kind && attached.kind !== "purchase") chat=await api<Detail>({}, {action:"attach",id:chat.chat.id,recordId:attached.id,kind:attached.kind,profileId:attached.profileId});
     if (live.current) {
       setDetail(chat);
       window.history.replaceState(null, "", `/intelligence?chat=${encodeURIComponent(chat.chat.id)}`);
@@ -790,12 +819,27 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
         <button aria-label="Chat history" onClick={() => setHistory(true)}>
           <Menu size={21} />
         </button>
-        <div className="in-brand-store"><Link className="tf-wordmark" href="/intelligence">thread<span>flo</span></Link><label><span className="sr-only">Store</span><select aria-label="Intelligence store" value={entity} disabled={busy||uncertain} onChange={e=>{if(!question.trim()||window.confirm('Switch store and clear the unsent message?'))workspaceControl.setActiveEntityId(e.target.value);}}>{s.companyEntities.map(store=><option key={store.id} value={store.id}>{store.name}</option>)}</select></label></div>
+        <div className="in-brand-store"><Link className="tf-wordmark" href="/intelligence">thread<span>flo</span></Link><label><span className="sr-only">Store</span><select aria-label="Intelligence store" value={entity} disabled={busy||uncertain} onChange={e=>{if(!question.trim()||window.confirm('Switch store and clear the unsent message?')){
+          if (tab === "Cash") intelligenceURL({ batch: null, case: null }, true);
+          workspaceControl.setActiveEntityId(e.target.value);
+        }}}>{s.companyEntities.map(store=><option key={store.id} value={store.id}>{store.name}</option>)}</select></label></div>
         <button aria-label="New chat" disabled={busy} onClick={newChat}>
           <SquarePen size={21} />
         </button>
       </header>
-      <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">{(["Ask","Explore","Map"] as const).map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>changeTab(t)}>{t}</button>)}</nav>
+      <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">
+        {(["Ask", "Explore", "Map", "Orders", "Product & Stock", "Cash"] as const)
+          .filter(section => section !== "Cash" || (cashEnabled && canApprove))
+          .map(section => <button key={section} aria-current={tab === section ? "page" : undefined} onClick={() => changeTab(section)}>{section}</button>)}
+      </nav>
+      {tab === "Ask" && (attached?.kind === "product" || detail?.chat.context?.attachment?.kind === "product") && (() => {
+        const selected = attached?.kind === "product" ? attached : detail?.chat.context?.attachment;
+        if (!selected) return null;
+        const profileId = "profileId" in selected && typeof selected.profileId === "string" ? selected.profileId : undefined;
+        return <div className="in-actions"><button type="button" onClick={() => setQuestion(CUSTOMER_REPLY_TASK)}>Prepare customer reply</button>
+          {canApprove && process.env.NEXT_PUBLIC_THREADFLO_CREATIVE_LOCAL === "1" && <Link href={`/intelligence/creative?${new URLSearchParams({branch:entity,product:selected.id,...(profileId ? {profile:profileId} : {})})}`}>Create creative project</Link>}
+        </div>;
+      })()}
       {detail && tab === "Ask" && <button className="in-thread-menu" aria-label="Conversation options" onClick={() => { setTitle(detail.chat.title); setManage(true); }}><span>{detail.chat.title}</span><MoreHorizontal size={18}/></button>}
       {tab==="Ask" && canApprove ? (
               <button
@@ -826,7 +870,11 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           )}
         </div>
       )}
-      {tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
+      {tab === "Cash" ? (
+        cashEnabled && canApprove
+          ? <CashReconciliation entity={entity} batch={navigation.get("batch")} caseId={navigation.get("case")} />
+          : <p role="status" className="in-alert">Cash reconciliation is unavailable for this workspace.</p>
+      ) : tab === 'Product & Stock' ? <ProductStock key={entity} entity={entity} canReview={canApprove} canSetPolicy={["owner", "admin"].includes(auth.user?.role || s.activeUser.role)} /> : tab === 'Orders' ? <OrderOperations key={entity} entity={entity} initialOrder={navigation.get('order') ?? undefined} initialCase={navigation.get("case") ?? undefined}/> : tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
         <Reports
           entity={entity}
           locations={s.locations.filter((l) => l.company_entity_id === entity)}
@@ -874,12 +922,28 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                   <div className="in-turn" key={run.id}>
                     <div className="in-question">{run.question}</div>
                     <div className="in-answer">
-                      <p>
+                      {!run.answer?.customerReply && <p>
                         {run.answer?.text ||
                           (run.status === "running"
                             ? "Reading authorised records…"
                             : "Response interrupted. Check saved proposals before continuing.")}
-                      </p>
+                      </p>}
+                      {run.answer?.customerReply && <div className="in-product-reply">
+                        <strong>Prepared customer reply</strong>
+                        <p>{run.answer.customerReply.text || "No reviewed facts support a reply for this product."}</p>
+                        {run.answer.customerReply.text && <CopyReply text={run.answer.customerReply.text} />}
+                        <details><summary>Sources and missing information</summary>
+                          {run.answer.productEvidence?.profile && <p>Passport revision {run.answer.productEvidence.profile.revision} · {run.answer.productEvidence.profile.scope.scope}</p>}
+                          {run.answer.customerReply.facts.map(fact => {
+                            const source = run.answer?.productEvidence?.fields.find(field => field.reviewed?.id === fact.observationId)?.reviewed;
+                            return <p key={fact.observationId}>{fact.text}<br /><small>Observation {fact.observationId}
+                              {source?.reviewedAt ? ` · Reviewed ${new Date(source.reviewedAt).toLocaleDateString()}` : ""}
+                              {source?.refs.length ? ` · ${source.refs.map(ref => ref.id).join(", ")}` : ""}</small></p>;
+                          })}
+                          {run.answer.productEvidence && <Link href={`/products/${run.answer.productEvidence.product.id}/passport`}>Open source passport</Link>}
+                          {run.answer.customerReply.missing.map(item => <p key={item}>{item}</p>)}
+                        </details>
+                      </div>}
                       {run.answer?.provider && (
                         <small className="in-muted">
                           {run.answer.provider}

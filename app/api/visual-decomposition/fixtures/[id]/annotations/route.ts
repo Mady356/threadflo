@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { annotationExport } from "@/lib/visual-decomposition/export";
 import type { Decomposition } from "@/lib/visual-decomposition/contracts";
 export const runtime = "nodejs";
+const PUBLIC_ROUTE_EXCEPTION = "local visual fixture files only; no tenant data";
+void PUBLIC_ROUTE_EXCEPTION;
 const FIXTURES = new Set(["kurta_front", "garment_patchwork"]);
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {

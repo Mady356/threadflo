@@ -15,7 +15,7 @@ const {
   locations,
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/aftercare";
+  out = process.env.SALES_AFTERCARE_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/aftercare";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 (async () => {
@@ -61,6 +61,9 @@ mkdirSync(out, { recursive: true });
       custody: {
         id: id(983),
         order_id: id(983),
+        business_id: store.businessGroup.id,
+        company_entity_id: entity,
+        service_line_id: id(988),
         customer_id: customer.id,
         location_id: location,
         garment: "Blue silk blouse",
@@ -210,6 +213,8 @@ mkdirSync(out, { recursive: true });
             custody: {
               id: b.id,
               order_id: b.id,
+              business_id: store.businessGroup.id,
+              company_entity_id: entity,
               service_line_id: b.request.serviceLineId,
               customer_id: b.request.customer,
               location_id: b.request.location,
@@ -433,11 +438,11 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm work received", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Work ready", exact: true }),
+      page.getByRole("heading", { name: "Order details", exact: true }),
     ).toBeVisible();
     await shot("custody-work-ready-390");
     await page
-      .getByRole("button", { name: "Invoice service", exact: true })
+      .getByRole("button", { name: "Service checkout", exact: true })
       .click();
     await page
       .getByLabel("Reviewed service", { exact: true })
@@ -465,18 +470,18 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review service invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("dialog", { name: "Review service invoice", exact: true }),
+      page.getByRole("dialog", { name: "Review invoice", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Issue service invoice", exact: true }),
+      page.getByRole("button", { name: "Finalize invoice", exact: true }),
     ).toBeEnabled();
     const reviewBox = await page
-      .getByRole("dialog", { name: "Review service invoice", exact: true })
+      .getByRole("dialog", { name: "Review invoice", exact: true })
       .boundingBox();
     assert.equal(
       Math.round(reviewBox.height),
-      391,
-      "Service review uses the native compact sheet, not merchandise review",
+      page.viewportSize().height,
+      "Service invoice review occupies the viewport",
     );
     assert.equal(
       await page.getByText("No money received", { exact: true }).count(),
@@ -487,8 +492,8 @@ mkdirSync(out, { recursive: true });
     await shot("service-review-320");
     await page.setViewportSize({ width: 390, height: 844 });
     await page
-      .getByRole("dialog", { name: "Review service invoice", exact: true })
-      .getByRole("button", { name: "Close", exact: true })
+      .getByRole("dialog", { name: "Review invoice", exact: true })
+      .getByRole("button", { name: "Back", exact: true }).last()
       .click();
     const visitId = new URL(page.url()).searchParams.get("visit");
     await expect
@@ -567,25 +572,18 @@ mkdirSync(out, { recursive: true });
     await shot("service-issued-320");
     await page.setViewportSize({ width: 390, height: 844 });
     await page
-      .getByRole("link", { name: "Record garment handover", exact: true })
+      .getByRole("button", { name: "Record garment handover", exact: true })
       .click();
-    await expect(
-      page.getByRole("heading", { name: "Work ready", exact: true }),
-    ).toBeVisible();
+    const handover = page.getByRole("dialog", { name: "Record handover", exact: true });
+    await expect(handover).toContainText("Customer-owned · work complete · 1 piece");
     assert.equal(
       custody.custody.stage,
       "ready",
       "Viewing the handover destination does not hand over",
     );
-    await page
-      .getByRole("button", { name: "Confirm customer handover", exact: true })
-      .click();
-    await page
-      .getByRole("dialog", { name: "Customer handover", exact: true })
-      .getByRole("button", { name: "Confirm handover", exact: true })
-      .click();
+    await handover.getByRole("button", { name: "Confirm handover", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Handed over", exact: true }),
+      page.getByRole("dialog", {name:"Order details",exact:true}).getByText("Handed over · complete",{exact:true}),
     ).toBeVisible();
     assert.equal(
       writes.filter(
@@ -617,7 +615,7 @@ mkdirSync(out, { recursive: true });
       page.getByRole("button", { name: "Receive & save service", exact: true }),
     ).toBeEnabled();
     await expect(
-      page.getByRole("button", { name: "Add garment photo ›", exact: true }),
+      page.getByRole("button", { name: "Garment photo Add photo", exact: true }),
     ).toBeVisible();
     await shot("custody-intake-390");
     assert.equal(

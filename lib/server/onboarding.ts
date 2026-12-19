@@ -127,6 +127,7 @@ type InvitationRow = {
   sms_status: string;
   token_hash: string;
   invited_by: string;
+  accepted_by: string | null;
 };
 
 export async function createInvitations(input: {
@@ -206,7 +207,7 @@ async function invitationByToken(token: string) {
   return (data as InvitationRow | null) || null;
 }
 
-export async function previewInvitation(token: string) {
+export async function previewInvitation(token: string, viewer?: { id: string; businessId: string | null } | null) {
   const row = await invitationByToken(token);
   if (!row) throw new AuthError("This invitation is not valid.", 404);
   const admin = createSupabaseAdminClient();
@@ -215,9 +216,16 @@ export async function previewInvitation(token: string) {
     row.status = "expired";
   }
   const { data: business } = await admin.from("businesses").select("name").eq("id", row.business_id).maybeSingle();
+  const membership = viewer && row.status === "accepted" && row.accepted_by === viewer.id
+    ? await admin.from("business_memberships").select("role")
+      .eq("user_id", viewer.id).eq("business_id", row.business_id).maybeSingle()
+    : null;
+  if (membership?.error) throw new AuthError("Could not check this invitation. Try again.", 503);
   return {
     businessName: business?.name || "Threadflo business",
-    role: row.role,
+    acceptedForViewer: Boolean(membership?.data),
+    needsSwitch: Boolean(membership?.data && viewer?.businessId !== row.business_id),
+    role: membership?.data?.role || row.role,
     inviteeName: row.full_name,
     status: row.status,
     expiresAt: row.expires_at,
@@ -225,51 +233,38 @@ export async function previewInvitation(token: string) {
   };
 }
 
-export async function acceptInvitation(input: { token: string; userId: string; phone: string | null }) {
-  const row = await invitationByToken(input.token);
+export async function assertInvitationPhone(token: string, phone: string) {
+  const row = await invitationByToken(token);
   if (!row) throw new AuthError("This invitation is not valid.", 404);
-  if (row.status === "revoked") throw new AuthError("This invitation was revoked.", 410);
-  if (row.status === "accepted") throw new AuthError("This invitation was already accepted.", 409);
-  if (!invitationIsOpen(row.status, row.expires_at)) throw new AuthError("This invitation has expired.", 410);
-  if (!phonesMatch(input.phone, row.phone_e164)) {
-    throw new AuthError("Verify the phone number on the invitation.", 403);
+  if (!phonesMatch(phone, row.phone_e164)) throw new AuthError("Verify the phone number on the invitation.", 403);
+  if (row.status === "accepted" && row.accepted_by) {
+    const { data, error } = await createSupabaseAdminClient().from("business_memberships")
+      .select("id").eq("business_id", row.business_id).eq("user_id", row.accepted_by).maybeSingle();
+    if (error) throw new AuthError("Could not check this invitation. Try again.", 503);
+    if (data) return;
   }
+  if (!invitationIsOpen(row.status, row.expires_at)) throw new AuthError("This invitation is no longer open.", 410);
+}
+
+export async function acceptInvitation(input: { token: string; userId: string; phone: string; markPhoneAdmission: boolean }) {
   const admin = createSupabaseAdminClient();
-  const { error: memberError } = await admin.from("business_memberships").upsert({
-    business_id: row.business_id,
-    user_id: input.userId,
-    role: row.role,
-  }, { onConflict: "business_id,user_id" });
-  if (memberError) throw new AuthError(memberError.message, 500);
-
-  const { data: profile } = await admin.from("user_profiles").select("id, business_id, role").eq("user_id", input.userId).maybeSingle();
-  let needsSwitch = false;
-  if (!profile) {
-    const { error } = await admin.from("user_profiles").insert({
-      user_id: input.userId,
-      business_id: row.business_id,
-      full_name: row.full_name,
-      role: row.role,
-    });
-    if (error) throw new AuthError(error.message, 500);
-  } else if (profile.business_id !== row.business_id) {
-    needsSwitch = true;
+  const { data, error } = await admin.rpc("accept_staff_phone_invitation", {
+    p_token_hash: hashSecret(input.token), p_actor: input.userId, p_phone: input.phone,
+  });
+  if (error) {
+    if (error.code === "42501") throw new AuthError("Verify the phone number on the invitation.", 403);
+    if (error.message.includes("staff_invite_missing")) throw new AuthError("This invitation is not valid.", 404);
+    if (error.message.includes("staff_invite_used")) throw new AuthError("This invitation belongs to another account.", 409);
+    if (error.message.includes("staff_invite_closed")) throw new AuthError("This invitation is no longer open.", 410);
+    throw new AuthError("Could not confirm this invitation. Verify the original link again.", 503);
   }
-
-  await admin.from("business_invitations").update({
-    status: "accepted",
-    accepted_at: new Date().toISOString(),
-    accepted_by: input.userId,
-  }).eq("id", row.id).eq("status", "pending");
-
-  const { data: business } = await admin.from("businesses").select("name").eq("id", row.business_id).maybeSingle();
-  return {
-    businessId: row.business_id,
-    businessName: business?.name || "Threadflo business",
-    role: row.role,
-    needsSwitch,
-    activeBusinessId: profile?.business_id || row.business_id,
-  };
+  if (input.markPhoneAdmission) {
+    const { error: admissionError } = await admin.auth.admin.updateUserById(input.userId, {
+      app_metadata: { threadflo_invited_phone: input.phone.replace(/^\+/, "") },
+    });
+    if (admissionError) throw new AuthError("Could not activate this session. Verify the original link again.", 503);
+  }
+  return data;
 }
 
 export async function listTeam(businessId: string) {

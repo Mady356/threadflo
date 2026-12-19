@@ -30,12 +30,13 @@ import { validSalesReturnDocument } from "@/lib/threadflo/sales-return-documents
 import {
   validExchangePage,
   exchangeRecordSettlement,
+  replacementExchangeFor,
 } from "@/lib/threadflo/sales-exchange-display";
 import { ExchangeRecordHistory } from "./ExchangeRecordDetails";
 import { verifiedStoreCreditSettlement } from "@/lib/threadflo/sales-store-credit";
 import {
   StoreCreditAppliedLinks,
-  useStoreCreditSource,
+  type useStoreCreditSource,
 } from "./StoreCreditSource";
 import "./amount-correction.css";
 import {
@@ -174,6 +175,7 @@ export function IssuedInvoiceRecord({
   onReceipt,
   postIssue = false,
   stockRecoveryContext = false,
+  storeCredit,
   actionContext,
   orderSource,
 }: {
@@ -187,6 +189,7 @@ export function IssuedInvoiceRecord({
   onReceipt?: (id: string) => void;
   postIssue?: boolean;
   stockRecoveryContext?: boolean;
+  storeCredit: ReturnType<typeof useStoreCreditSource>;
   actionContext?: "return" | "exchange" | "correction";
   orderSource: ReturnType<typeof useIssuedOrderInvoice>;
 }) {
@@ -254,14 +257,7 @@ export function IssuedInvoiceRecord({
     0,
   );
   const replacementExchange =
-    actionContext === "exchange" && verifiedExchangePage
-      ? record.exchangeLinks!.find(
-          (link) =>
-            link.replacementVisitId === record.id &&
-            Math.round(link.replacementTotal * 100) ===
-              Math.round(record.total * 100),
-        )
-      : undefined;
+    actionContext === "exchange" ? replacementExchangeFor(record) : undefined;
   const replacementSettlement = replacementExchange
     ? exchangeRecordSettlement(replacementExchange, record.id)
     : null;
@@ -272,12 +268,6 @@ export function IssuedInvoiceRecord({
         )
       : [];
   const [refunds, setRefunds] = useState<RefundState | null>(null);
-  const storeCredit = useStoreCreditSource(
-    record,
-    !visit.exchange &&
-      !h.apply_return_credit &&
-      Boolean(visit.credits?.some((c) => c.amount > 0)),
-  );
   const verifiedCredit = verifiedStoreCreditSettlement(
     record,
     storeCredit.history,

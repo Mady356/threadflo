@@ -49,4 +49,6 @@ export type AuthSessionUser = {
   businessName: string | null;
   role: AppRole | null;
   source: "supabase" | "development";
+  localFounder?: true;
+  controlRoomFounder?: true;
 };

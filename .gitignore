@@ -26,7 +26,7 @@ env.local.staging
 
 # Local vision experiments (weights, SAM checkout, Python env)
 models/
-external/
+/external/
 .venv-vision/
 
 # Durable local visual workflow (photographs, jobs, corrections). Not a hosted database.
@@ -73,3 +73,30 @@ public/design-review-assets/pdf.min.mjs
 
 /.playwright-browsers
 /.next-phase7-acceptance/
+
+# Local research explorer cluster and key (synthetic only)
+/.research-dev/
+
+# Disposable research CI diagnostics
+/.research-ci/
+/.next-research/
+
+# Test-data seeding apply logs (provider IDs for disposable accounts; no secrets)
+/.research-seed/
+# Local real-provider release records and environment state (no secrets; secrets live in Keychain)
+/.research-local/
+# External Intelligence local demo database
+.tmp/external-intelligence-pg/
+.cache/geography/
+scripts/.competitor-pipeline.bundle.js
+.cache/geography/
+# Storage hygiene (scripts/storage-audit.mjs)
+.DS_Store
+.storage-quarantine/
+blob-report/
+__pycache__/
+*.pyc
+.eslintcache
+# Evidence archives kept out of the tree; restore with scripts/restore-evidence-archives.mjs
+docs/implementation/evidence/purchase/*/tests/execution-bundle.tar.gz
+.test-diagnostics/

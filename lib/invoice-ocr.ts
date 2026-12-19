@@ -106,7 +106,7 @@ function inferGstRate(row: Record<string, unknown>, hsnSummary: Record<string, u
   return toOcrNumber(entry.igst_rate ?? entry.gst_rate ?? entry.cgst_rate ?? entry.sgst_rate);
 }
 
-function normalizeLineItem(item: unknown, hsnSummary: Record<string, unknown>, index: number): InvoiceOCRLineItem {
+function normalizeLineItem(item: unknown, hsnSummary: Record<string, unknown>, index: number, reviewedContract: boolean): InvoiceOCRLineItem {
   const row = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
   const gstRate = inferGstRate(row, hsnSummary);
   const discount = toOcrNumber(row.discount_percent ?? row.discount ?? row.disc_percent ?? row.disc);
@@ -116,10 +116,10 @@ function normalizeLineItem(item: unknown, hsnSummary: Record<string, unknown>, i
   return {
     line_number: toOcrNumber(row.line_number ?? row.no ?? row.sno) ?? index + 1,
     raw_description: description || null,
-    supplier_code: String(row.supplier_code || row.item_code || row.code || row.barcode || description || "").trim() || null,
+    supplier_code: String(row.supplier_code || row.item_code || row.code || row.barcode || (reviewedContract ? "" : description)).trim() || null,
     note: String(row.note || row.remarks || "").trim() || null,
     quantity: toOcrNumber(row.quantity ?? row.qty),
-    unit: normalizeUnit(row.unit ?? row.uom),
+    unit: reviewedContract && row.unit == null ? null : normalizeUnit(row.unit ?? row.uom),
     rate: toOcrNumber(row.rate ?? row.unit_rate ?? row.price),
     discount_percent: discount,
     taxable_amount: taxable,
@@ -130,7 +130,7 @@ function normalizeLineItem(item: unknown, hsnSummary: Record<string, unknown>, i
     sgst_amount: toOcrNumber(row.sgst_amount ?? row.sgst),
     tax: toOcrNumber(row.tax ?? row.tax_amount),
     line_total: toOcrNumber(row.line_total ?? row.total ?? row.amount ?? taxable),
-    is_freight: Boolean(row.is_freight) || /freight/i.test(description),
+    is_freight: !reviewedContract && (Boolean(row.is_freight) || /freight/i.test(description)),
   };
 }
 
@@ -147,6 +147,7 @@ function normalizeBankDetails(value: unknown): InvoiceOCRBankDetails | null {
 }
 
 export function normalizeIndianInvoicePayload(payload: Record<string, unknown>): NormalizedInvoiceOCR {
+  const reviewedContract = payload.contract === "purchase_invoice_v1";
   const transport = payload.transport && typeof payload.transport === 'object' ? payload.transport as Record<string,unknown> : {};
   const text = (...values:unknown[]) => values.find(v=>typeof v==='string'&&v.trim()) as string | undefined;
   const hsnSummary = typeof payload.hsn_summary === "object" && payload.hsn_summary
@@ -155,12 +156,13 @@ export function normalizeIndianInvoicePayload(payload: Record<string, unknown>):
 
   const structured = parseStructuredInvoice(payload);
   const legacy = structuredInvoiceToLegacyOcr(structured);
-  const lineItems = (legacy.line_items || []).map((item, index) => normalizeLineItem(item, hsnSummary, index));
+  const productLines = reviewedContract && Array.isArray(payload.line_items) ? payload.line_items : legacy.line_items;
+  const lineItems = (productLines || []).map((item, index) => normalizeLineItem(item, hsnSummary, index, reviewedContract));
 
   const supplierName = String(legacy.supplier_name || payload.supplier_name || "").trim();
   const supplierGuess = String(payload.supplier_guess || supplierName || "").trim();
   const freightLine = structured.lines.find((line) => line.line_type === "charge" && /freight|shipping|transport|delivery|carriage|cartage/i.test(`${line.charge_type || ""} ${line.description}`));
-  const freightAmount = toOcrNumber(payload.freight_amount ?? payload.freight ?? freightLine?.line_total ?? freightLine?.taxable_amount ?? legacy.freight_amount);
+  const freightAmount = toOcrNumber(reviewedContract ? payload.freight_amount : payload.freight_amount ?? payload.freight ?? freightLine?.line_total ?? freightLine?.taxable_amount ?? legacy.freight_amount);
   const freightLabel = String(payload.freight_label || payload.freight_description || "FREIGHT ON SALE").trim();
 
   return {
@@ -191,7 +193,7 @@ export function normalizeIndianInvoicePayload(payload: Record<string, unknown>):
     agent: legacy.agent || null,
     reverse_charge: typeof payload.reverse_charge === "boolean"
       ? payload.reverse_charge
-      : String(payload.reverse_charge || "").toLowerCase() === "yes",
+      : reviewedContract ? null : String(payload.reverse_charge || "").toLowerCase() === "yes",
     line_items: lineItems,
     all_lines: structured.lines,
     structured_invoice: structured,

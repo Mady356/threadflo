@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FullScreenTask } from "../FullScreenTask";
 import { Button, Sheet, money } from "../ui";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import {
@@ -58,43 +59,61 @@ export async function creditUsedOn(
 export function StoreCreditUnavailable({
   customer,
   references,
+  total,
+  requested,
   available,
   usedOn,
   onClose,
 }: {
   customer: string;
   references: string;
+  total: number;
+  requested: number;
   available: number;
   usedOn: string;
   onClose: () => void;
 }) {
   return (
-    <div
-      className="tf-store-credit-sheet tf-store-credit-unavailable"
-      data-figma-node="2527:12664"
+    <FullScreenTask
+      title="Checkout"
+      context={customer}
+      onBack={onClose}
+      node="2959:31107"
+      className="checkout-native-task"
+      footer={
+        <>
+          <Button variant="primary" onClick={onClose}>
+            Update payment
+          </Button>
+          <Button onClick={onClose}>Back</Button>
+        </>
+      }
     >
-      <Sheet
-        title="Credit no longer available"
-        headerAction={<span />}
-        onClose={onClose}
-      >
-        <p className="tf-credit-unavailable-source">
-          {[references, customer].filter(Boolean).join(" · ")}
+      <p className="order-fulfilment-status" role="status">
+        Store credit no longer available
+      </p>
+      <div className="tf-review-value">
+        <span>Invoice total</span>
+        <span>{money(total)}</span>
+      </div>
+      <div className="tf-review-value">
+        <span>Previously selected credit</span>
+        <span>{money(requested)}</span>
+      </div>
+      <div className="tf-review-value">
+        <span>Available credit now</span>
+        <span>{money(available)}</span>
+      </div>
+      <p className="production-caption">
+        Invoice has not been issued. Update payment before continuing.
+      </p>
+      {usedOn && (
+        <p className="production-caption">
+          The credit has already been used on {usedOn}.
         </p>
-        <div className="tf-credit-unavailable-balance">
-          <span>Available now</span>
-          <strong>{money(available)}</strong>
-        </div>
-        <p className="tf-credit-unavailable-detail">
-          {usedOn
-            ? `The credit has already been used on ${usedOn}.`
-            : "The available credit changed. Review this checkout before issuing the invoice."}
-        </p>
-        <Button variant="primary" onClick={onClose}>
-          Back to checkout
-        </Button>
-      </Sheet>
-    </div>
+      )}
+      {references && <small className="production-caption">{references}</small>}
+    </FullScreenTask>
   );
 }
 /** Native SC10–12 chooser. This edits draft allocations only. A chosen credit
@@ -105,11 +124,13 @@ export function CheckoutCredit({
   busy,
   update,
   onState,
+  compact = false,
 }: {
   visit: SalesVisit;
   total: number;
   busy: boolean;
   update: (fn: (v: SalesVisit) => void) => void;
+  compact?: boolean;
   onState?: (state: CreditCheckoutState) => void;
 }) {
   const [credits, setCredits] = useState<CreditGrant[]>([]),
@@ -122,6 +143,7 @@ export function CheckoutCredit({
     [unavailable, setUnavailable] = useState<{
       available: number;
       original: CreditGrant[];
+      requested: number;
       usedOn: string;
     } | null>(null);
   const entity = String(visit.document.h.company_entity_id || ""),
@@ -223,7 +245,12 @@ export function CheckoutCredit({
         const usedOn = await creditUsedOn(entity, customer, original);
         if (active.current && scopeRef.current === atScope) {
           setSheet(false);
-          setUnavailable({ available: freshAvailable, original, usedOn });
+          setUnavailable({
+            available: freshAvailable,
+            original,
+            requested,
+            usedOn,
+          });
         }
         return;
       }
@@ -278,13 +305,42 @@ export function CheckoutCredit({
             setSheet(true);
           }}
         >
-          <span>{applied > 0 ? "Store credit applied" : "Store credit"}</span>
-          <strong>
-            {applied > 0
-              ? `−${money(applied)}`
-              : `${money(available)} available`}{" "}
-            <span aria-hidden="true">›</span>
-          </strong>
+          {compact ? (
+            <>
+              <span>
+                Store credit
+                {applied > 0 && references
+                  ? " · " +
+                    credits
+                      .filter((g) =>
+                        visit.credits?.some(
+                          (c) => c.kind === g.kind && c.id === g.id,
+                        ),
+                      )
+                      .map(creditSourceLabel)
+                      .join(", ")
+                  : ""}
+                <small>
+                  {applied > 0
+                    ? "Applied to this invoice"
+                    : money(available) + " available"}
+                </small>
+              </span>
+              <strong>{applied > 0 ? money(applied) : "Apply"} ›</strong>
+            </>
+          ) : (
+            <>
+              <span>
+                {applied > 0 ? "Store credit applied" : "Store credit"}
+              </span>
+              <strong>
+                {applied > 0
+                  ? `−${money(applied)}`
+                  : `${money(available)} available`}{" "}
+                <span aria-hidden="true">›</span>
+              </strong>
+            </>
+          )}
         </button>
       ) : null}
       {sheet ? (
@@ -355,6 +411,8 @@ export function CheckoutCredit({
         <StoreCreditUnavailable
           customer={name}
           references={unavailable.original.map(creditSourceLabel).join(", ")}
+          total={total}
+          requested={unavailable.requested}
           available={unavailable.available}
           usedOn={unavailable.usedOn}
           onClose={() => setUnavailable(null)}

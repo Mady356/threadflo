@@ -15,6 +15,8 @@ import "./sales.css";
 import "../workflows.css";
 import { ReturnSettlement } from "./ReturnSettlement";
 import {selectedReturnValue,savedReturnEventValue,returnFinancialAllocation} from '@/lib/threadflo/sales-return-value';
+import { validSalesReturnDocument } from "@/lib/threadflo/sales-return-documents";
+import { salesAccountReturn } from "@/lib/threadflo/sales-account-navigation";
 import {MinimalReturnForm} from './MinimalReturnForm';
 import {SalesExchange} from './SalesExchange';
 import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
@@ -65,6 +67,8 @@ function ScopedSalesReturns() {
   const [actualRefund,setActualRefund]=useState(false),[refundReference,setRefundReference]=useState(''),[refundSent,setRefundSent]=useState(false);
   const [deferred, setDeferred] = useState(true), [rejected, setRejected] = useState(false), [recoveryBlocked, setRecoveryBlocked] = useState(false);
   const sending = useRef(false);
+  const accountReturn = record && salesAccountReturn(query.get("accountReturn"), String(record.customer_id || ""), String(record.document.document.h.company_entity_id), record.id);
+  const mixedAccountReturn = Boolean(accountReturn && record?.document.document.lines.some(line => line.serviceOnly) && record.document.document.lines.some(line => !line.serviceOnly));
   const canReturn = ["owner", "admin", "manager"].includes(auth.user?.role || "");
   useEffect(() => {
     const id = query.get("replacement");
@@ -151,6 +155,17 @@ function ScopedSalesReturns() {
     setUncertain(false);
     localStorage.removeItem(storageKey);
   }
+  function completedDestination(source: VisitRecord, event: string) {
+    const issued = source.returnDocuments?.find(d => d.event_id === event && validSalesReturnDocument(d, source.id));
+    if (issued) {
+      const paper = "/sales/return-documents/" + source.id + "/" + event;
+      if (mixedAccountReturn && accountReturn && outcome === "Refund") return paper + "?" + new URLSearchParams({accountReturn});
+      const soldPieces = issued.snapshot.lines.every(line => source.document.document.lines.some(original =>
+        original.id === line.lineId && original.pieceSerialized && original.stockId && original.stockBarcode));
+      if (soldPieces && ["Refund", "Store credit"].includes(issued.outcome)) return paper;
+    }
+    return "/sales?visit=" + source.id + "&context=return";
+  }
   async function reconcile() {
     if (!op.current) return;
     setBusy(true);
@@ -160,11 +175,12 @@ function ScopedSalesReturns() {
       if (!r.ok) throw Error(b.error);
       setRecord(b);
       if (b.events?.some((e: { id: string }) => e.id === op.current?.eventId)) {
+        const destination = completedDestination(b, String(op.current?.eventId));
         setCompletedAmount(savedReturnEventValue(b,String(op.current?.eventId)));
         setDone(true);
         clearOperation();
         setError("");
-        if (["Refund", "Store credit"].includes(outcome)) router.replace(`/sales?visit=${b.id}&context=return`);
+        if (["Refund", "Store credit"].includes(outcome)) router.replace(destination);
       } else
         setError(
           "No completed return found. Retry safely uses the same operation ID.",
@@ -261,13 +277,14 @@ function ScopedSalesReturns() {
         throw Error(b.error);
       }
       if (b.id !== op.current?.id || !b.events?.some((event: {id:string}) => event.id === op.current?.eventId)) throw Error("The return acknowledgement could not be verified.");
+      const destination = completedDestination(b, String(op.current.eventId));
       setCompletedAmount(savedReturnEventValue(b,String(op.current.eventId)));
       setRecord(b);
       setDone(true);
       setReview(false);
       clearOperation();
       s.retryOperationalLoad();
-      if (["Refund", "Store credit"].includes(outcome)) router.replace(`/sales?visit=${b.id}&context=return`);
+      if (["Refund", "Store credit"].includes(outcome)) router.replace(destination);
     } catch (e) {
       setReview(false);
       setError(
@@ -342,7 +359,7 @@ function ScopedSalesReturns() {
     }
   }
   if (query.get("visit") && !record) return <section className="tf-minimal-return"><TaskHeader title="Return goods" back={`/sales?visit=${query.get("visit")}&context=return`} /><div className="tf-minimal-return-scroll">{loading ? <p role="status">Loading original invoice…</p> : <><p className="tf-minimal-return-notice" role="alert">{error || "The original invoice is unavailable. No return was submitted."}</p><Button disabled={busy} onClick={() => { setLoading(true); setError(""); setAttempt(value => value + 1); }}>Reload original invoice</Button></>}</div></section>;
-  if(record&&!done)return <MinimalReturnForm record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} valueIssue={projection.issue} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
+  if(record&&!done)return <MinimalReturnForm reason={reason} setReason={setReason} accountReturn={mixedAccountReturn ? accountReturn : null} record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} valueIssue={projection.issue} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
   return (
     <div className="sv-return">
       <Screen title="Return" back="/sales" detail>

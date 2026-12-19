@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { isAppRole } from "@/lib/auth-access";
 import { isTemporaryAuthError } from "@/lib/auth/session-policy";
-import { provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
+import { admittedStaffPhone, provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
 import {
   ensureDefaultWorkspace,
   OrganizationProvisionError,
@@ -15,6 +15,9 @@ import type { AppRole, AuthSessionUser, BusinessRecord, UserProfileRecord } from
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
+import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 
 export class AuthError extends Error {
   status: number;
@@ -47,6 +50,15 @@ async function loadProfileForUser(userId: string): Promise<{ profile: UserProfil
   };
 }
 
+/** Session bearer forwarded only to the independently verifying research identity service. */
+export async function getResearchIdentityAccessToken(): Promise<string | null> {
+  if (!isSupabaseConfigured()) return null;
+  const bearer = (await headers()).get("authorization");
+  if (bearer?.startsWith("Bearer ")) return bearer.slice(7);
+  const supabase = await createSupabaseServerClient();
+  return (await supabase.auth.getSession()).data.session?.access_token ?? null;
+}
+
 export async function getCurrentUser(): Promise<AuthSessionUser | null> {
   if (!isSupabaseConfigured()) return null;
 
@@ -63,11 +75,14 @@ export async function getCurrentUser(): Promise<AuthSessionUser | null> {
     : await perfSpan("auth_token",()=>supabase.auth.getClaims());
   if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
   const claims = verified?.claims;
-  if (error || !claims?.sub || typeof claims.email !== "string" || !claims.email) return null;
-  const user = { id: claims.sub, email: claims.email, phone: typeof claims.phone === "string" ? claims.phone : null, user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown> };
+  if (error || !claims?.sub) return null;
+  const email = typeof claims.email === "string" ? claims.email : "";
+  if (!email && !admittedStaffPhone(claims.phone, claims.app_metadata)) return null;
+  const user = { id: claims.sub, email, phone: typeof claims.phone === "string" ? claims.phone : null, user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown> };
 
   const { profile, business } = await perfSpan("auth_profile_business",()=>loadProfileForUser(user.id));
   const role = profile?.role && isAppRole(profile.role) ? profile.role : null;
+  if (!email && (!profile?.business_id || !role || role === "owner")) return null;
 
   return {
     id: user.id,
@@ -98,7 +113,7 @@ export async function getCurrentUserRole(): Promise<AppRole | null> {
 
 export async function requireAuth(): Promise<AuthSessionUser> {
   const user = await getCurrentUser();
-  if (!user) throw new AuthError("Authentication required");
+  if (!user) throw new AuthError(SIGN_IN_EXPIRED);
   return user;
 }
 
@@ -261,7 +276,7 @@ export async function provisionVerifiedOwnerFromSession(options: { viaConfirmati
   if (!isSupabaseConfigured()) throw new AuthError("Authentication backend is not configured.", 503);
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user?.email) throw new AuthError("Authentication required", 401);
+  if (error || !user?.email) throw new AuthError(SIGN_IN_EXPIRED, 401);
 
   const existingLock = provisionLocks.get(user.id);
   if (existingLock) return existingLock;

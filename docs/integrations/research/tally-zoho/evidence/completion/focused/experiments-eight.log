@@ -1,0 +1,9 @@
+PASS EP01 Partial later scans cannot contaminate complete experiment balances, membership, state or history
+PASS EP02 Missing or nonnumeric native balances are insufficient evidence rather than zero
+PASS EP03 Completed single-record detail does not silently replace the selected full-scan summary evidence
+PASS EP04 Unavailable datasets expose empty source pins and no false supported result
+PASS EP05 Missing job references remain separate and reused order text cannot join different job workers
+PASS EP06 Missing and nonfinite bill evidence stays unknown while an observed zero remains zero
+PASS EP07 Unknown batch closing quantities remain visible instead of being excluded as zero stock
+PASS EP08 Unknown batch movement does not become a zero godown distribution
+8/8 experiment evidence checks PASS

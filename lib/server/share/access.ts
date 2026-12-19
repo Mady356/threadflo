@@ -62,9 +62,16 @@ async function rowInGroup(table: string, id: string, group: string) {
 
 /** Throws unless this actor may export this record in this format. */
 export async function authorizeShare(actor: ShareActor, source: ShareSourceType, sourceId: string, intent: ShareIntent) {
+  return authorizeRecord(actor, source, sourceId, intent, TABLE[source]);
+}
+
+export function authorizeOrderAdvanceReceipt(actor: ShareActor, orderId: string) {
+  return authorizeRecord(actor, "sale", orderId, "document", "sales_orders");
+}
+
+async function authorizeRecord(actor: ShareActor, source: ShareSourceType, sourceId: string, intent: ShareIntent, table: string | undefined) {
   if (!canShare(actor.role as never, source, intent)) throw new AuthError("Your role can't share this.", 403);
   if (actor.deviceLocal) return { verified: "device_local" as const };
-  const table = TABLE[source];
   if (!table) return { verified: "role_only" as const }; // stock views and reports are scoped by their own queries
   if (!UUID.test(sourceId)) throw new AuthError("Record not found.", 404);
   const record=await rowInGroup(table,sourceId,actor.businessGroupId);

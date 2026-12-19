@@ -3,14 +3,18 @@ import {createHash,randomUUID} from 'node:crypto';
 import {AuthError} from './auth';
 import type {OperationalActor} from './operational/authz';
 import {captureAsset,captureCheck,captureDB,clothingProfile} from './smart-capture';
+import {capMatchEnabled,capWorkerReady} from './cap-match-scope';
+import {passportAccess} from './shared-passport';
 import {visionModel} from './vision-provider';
-import type {CaptureAsset} from '@/lib/smart-capture/validation';
+import type {CaptureAsset,ClothingProfile} from '@/lib/smart-capture/validation';
 import {enqueueInvoice} from './invoice-worker';
 import {setSelection,selectionKey,sourceManifest} from './capture-selection';
 import {enqueueCaptureGarment} from './garment-capture';
 import {garmentForCapture,garmentStatusForCapture,retryGarment} from './garment-queue';
 import {mapConcurrent} from '@/lib/async-work';
 import {resolveProductKnowledge} from '@/lib/passport/resolved';
+
+import {classificationLaneEnabled, CLASSIFICATION_LANE} from './classification-lane';
 
 export async function readCaptureRun(a:OperationalActor,id:string){
  const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',id).eq('business_id',a.businessId).maybeSingle());
@@ -34,7 +38,7 @@ export async function readCaptureRun(a:OperationalActor,id:string){
  }
  return row;
 }
-export async function queueCapture(a:OperationalActor,body:{assetIds:string[];profileId?:string;selectionRevision?:number;scope?:string;requestId?:string},reservedRunId?:string){
+export async function queueCapture(a:OperationalActor,body:{assetIds:string[];profileId?:string;selectionRevision?:number;scope?:string;requestId?:string;authorizeCapComparison?:boolean},reservedRunId?:string){
  if(!Array.isArray(body.assetIds)||!body.assetIds.length||body.assetIds.length>8||new Set(body.assetIds).size!==body.assetIds.length)throw new AuthError('Choose 1–8 distinct saved sources.',400);
  const assets=await Promise.all(body.assetIds.map(id=>captureAsset(a,id))),first=assets[0];
  if(assets.some(x=>x.status!=='stored'||x.entity_id!==first.entity_id||x.mode!==first.mode||x.target_id!==first.target_id||x.target_type!==first.target_type||x.line_id!==first.line_id)||new Set(assets.map(x=>x.page_id)).size!==assets.length)throw new AuthError('Use current pages of the same record only.',400);
@@ -49,7 +53,15 @@ export async function queueCapture(a:OperationalActor,body:{assetIds:string[];pr
  const target={entity:first.entity_id,mode:first.mode,targetType:first.target_type,targetId:first.target_id,lineId:first.line_id||undefined};
  const selection=first.mode==='invoice'?await setSelection(a,target,body.assetIds,body.selectionRevision??0):null;
  if(profile&&body.assetIds.some(id=>!currentViews(profile.document).some(x=>x.asset_id===id)))throw new AuthError('Views changed; reload the current selection.',409);
- const profileShape=profile?{category:profile.document.catalogue_kind,components:profile.document.components,views:body.assetIds.map(id=>currentViews(profile.document).find(a=>a.asset_id===id)!)}:null;
+ const capQuery = body.authorizeCapComparison === true;
+ if(capQuery){
+  if(!profile || first.mode !== 'product' || body.assetIds.length !== 1 || !capMatchEnabled(a.businessId, first.entity_id))
+   throw new AuthError('Cap matching is unavailable for this source.',403);
+  if(!await capWorkerReady(a.businessId,first.entity_id))throw new AuthError('The cap worker is offline or its setup is incomplete. Your photo remains saved.',503);
+  if(profile.target_type==='product' && !(await passportAccess(a,profile.target_id)).canEdit)
+   throw new AuthError('Item editing permission required.',403);
+ }
+ const profileShape=profile?{...(capQuery?{capQueryAssetId:first.id}:classificationLaneEnabled(a.businessId,first.entity_id,(profile.document as ClothingProfile).components.find(c=>c.role==='primary')?.category)?{classificationLane:CLASSIFICATION_LANE}:{}),category:profile.document.catalogue_kind,components:profile.document.components,views:body.assetIds.map(id=>currentViews(profile.document).find(a=>a.asset_id===id)!)}:null;
  if(body.requestId&&!/^[a-zA-Z0-9-]{1,64}$/.test(body.requestId))throw new AuthError('Invalid re-read identity.',400);
  const inputKey=createHash('sha256').update(JSON.stringify({business:a.businessId,user:a.userId,entity:first.entity_id,target:[first.target_type,first.target_id,first.line_id],assets:assets.map(x=>[x.id,x.page_id,x.version,(x.metadata as CaptureAsset).original.sha256]),category:profile?.document.catalogue_kind,profile:profile?.id,model:visionModel(),manifest,profileShape,scope,requestId:body.requestId||null,selectionRevision:selection?.revision,pipeline:first.mode==='product'?'surface-v1':'capture-v3-durable-invoice',schema:'1.0.0',vocabulary:'1.0.0'})).digest('hex');
  const existing=captureCheck(await captureDB().from('capture_runs').select('id').eq('business_id',a.businessId).eq('user_id',a.userId).eq('input_key',inputKey).maybeSingle());if(existing){const row=await readCaptureRun(a,existing.id);if(row.mode==='product')await enqueueCaptureGarment(a,row);else await enqueueInvoice(a,row);return readCaptureRun(a,existing.id);}

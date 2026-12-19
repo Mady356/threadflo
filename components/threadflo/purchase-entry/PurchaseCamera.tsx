@@ -667,7 +667,8 @@ export function PurchaseCamera({
     return (
       <section
         className="purchase-product-camera"
-        data-figma-node={shown ? "2387:2615" : "2387:2601"}
+        data-figma-node={allowDetail ? (shown ? "2873:91091" : "2873:91077") : (shown ? "2873:91121" : "2873:91111")}
+        data-variant-photo={!allowDetail || undefined}
       >
         <TaskHeader
           title={shown ? "Item photo" : "Add photo"}
@@ -687,10 +688,10 @@ export function PurchaseCamera({
             <section className="purchase-item-photo-card">
               <span>Photo {detailMode ? "2" : "1"}</span>
               <small>
-                {detailMode ? "Detail / another angle" : "Main photo"}
+                {allowDetail ? (detailMode ? "Detail / another angle" : "Main photo") : String(line.supplierCode || line.code || "")}
               </small>
               <img src={shown} alt="Item photo to check" />
-              <small>{String(line.supplierCode || line.code || "")}</small>
+              {allowDetail ? <small>{String(line.supplierCode || line.code || "")}</small> : null}
             </section>
           ) : (
             <>
@@ -710,17 +711,16 @@ export function PurchaseCamera({
                       height="50"
                       alt=""
                     />
-                    Show{" "}
-                    {detailMode ? "the garment detail" : "the whole garment"}
+                    {allowDetail ? <small>Show {detailMode ? "the garment detail" : "the whole garment"}</small> : null}
                   </span>
                 ) : null}
               </div>
               <small>{String(line.supplierCode || line.code || "")}</small>
-              <div className="purchase-photo-flash">
+              {allowDetail ? <div className="purchase-photo-flash">
                 <span>Flash</span>
                 <span>Unavailable</span>
-              </div>
-              {!live ? <p role="status">{message}</p> : null}
+              </div> : null}
+              {!live ? <p role="status">{message.replace("upload an invoice", "choose a photo from your gallery")}</p> : null}
             </>
           )}
           {hint || error ? <p role="alert">{hint || error}</p> : null}

@@ -10,6 +10,8 @@ import {
   productLabelV1,
   labelIdentityFits,
 } from "@/lib/bridge/labels";
+import { countableGarment } from "@/lib/threadflo/retail-workflow";
+import { number, type VoucherDocument } from "@/lib/threadflo/voucher-config";
 import "./purchase-labels.css";
 
 type Unit = {
@@ -17,6 +19,7 @@ type Unit = {
   barcode: string;
   name: string;
   code: string;
+  supplierCode?: string;
   colour: string;
   size: string;
 };
@@ -70,11 +73,13 @@ function PieceBarcode({ value }: { value: string }) {
 
 export function PurchaseLabels({
   purchaseId,
+  document,
   onClose,
   receiptRevision = 0,
   allReceipts = false,
 }: {
   purchaseId: string;
+  document: VoucherDocument;
   onClose: () => void;
   receiptRevision?: number;
   allReceipts?: boolean;
@@ -114,6 +119,7 @@ export function PurchaseLabels({
       const groupKey = JSON.stringify([
         unit.code,
         unit.name,
+        unit.supplierCode || "",
         unit.colour,
         unit.size,
       ]);
@@ -133,6 +139,23 @@ export function PurchaseLabels({
       units: group.units.sort((a, b) => a.barcode.localeCompare(b.barcode)),
     }));
   }, [units]);
+  const articles = useMemo(() => {
+    const result = new Map<string, typeof groups>();
+    for (const group of groups) {
+      const key = JSON.stringify([group.units[0].supplierCode, group.code, group.name]);
+      const variants = result.get(key) || [];
+      variants.push(group);
+      result.set(key, variants);
+    }
+    return Array.from(result, ([key, variants]) => ({
+      key, variants,
+      title: variants[0].units[0].supplierCode || variants[0].code || variants[0].name,
+      count: variants.reduce((sum, variant) => sum + variant.units.length, 0),
+    }));
+  }, [groups]);
+  const garments = document.lines.filter(line => countableGarment(line.unit));
+  const received = garments.reduce((sum, line) => sum + number(line.receivedQty ?? line.qty), 0);
+  const pending = garments.reduce((sum, line) => sum + Math.max(0, number(line.qty) - number(line.receivedQty ?? line.qty)), 0);
   useEffect(() => {
     const abort = new AbortController();
     let live = true;
@@ -365,9 +388,7 @@ export function PurchaseLabels({
     <ProductionFlow label={title} onClose={onClose} locked={busy}>
       <TaskHeader
         title={title}
-        context={[reference, `${selected.length} labels`]
-          .filter(Boolean)
-          .join(" · ")}
+        context={preview || job ? [reference, `${selected.length} labels`].filter(Boolean).join(" · ") : undefined}
         onBack={() => (preview && !job ? setPreview(false) : onClose())}
         backDisabled={busy}
         backLabel={
@@ -375,8 +396,8 @@ export function PurchaseLabels({
         }
       />
       <div
-        className={`purchase-labels-content${preview ? " is-preview" : ""}`}
-        data-figma-node={preview ? "2387:7640" : "2387:7604"}
+        className={`purchase-labels-content${preview ? " is-preview" : job ? "" : " is-selection"}`}
+        data-figma-node={preview ? "2387:7640" : pending ? "2947:26823" : "2931:22752"}
       >
         {loading ? <p role="status">Loading issued barcodes…</p> : null}
         {error ? (
@@ -400,69 +421,54 @@ export function PurchaseLabels({
           </>
         ) : (
           <>
-            {groups
-              .filter(
-                (group) =>
-                  !preview ||
-                  group.units.some((unit) => selected.includes(unit.id)),
-              )
-              .map((group) => {
-                const chosen = group.units.filter((unit) =>
-                    selected.includes(unit.id),
-                  ),
-                  first = chosen[0];
-                return (
-                  <article className="purchase-label-card" key={group.key}>
-                    <strong>
-                      {[
-                        group.name,
-                        [group.colour, group.size].filter(Boolean).join(" / "),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </strong>
-                    <small>{group.code || "Item code not set"}</small>
-                    {preview ? (
-                      <>
-                        <div className="purchase-label-quantity">
-                          <span>Quantity</span>
-                          <span>{chosen.length}</span>
-                        </div>
-                        <details>
-                          <summary aria-label={`Inspect ${chosen.length} unique piece labels for ${group.name} ${group.colour} ${group.size}`}>
-                            {first ? <PieceBarcode value={first.barcode} /> : null}
-                          </summary>
-                          {chosen.map((unit) => (
-                            <p key={unit.id}>{unit.barcode}</p>
-                          ))}
-                        </details>
-                      </>
-                    ) : (
-                      <>
-                        <EditableField label="Quantity">
-                          <input
-                            aria-label={`Label quantity ${group.name} ${group.colour || ""} ${group.size || ""}`.trim()}
-                            type="text"
-                            inputMode="numeric"
-                            value={quantity(group)}
-                            disabled={Boolean(submitted.current)}
-                            onChange={(event) =>
-                              change(group, event.target.value)
-                            }
-                          />
-                        </EditableField>
-                        {!/^\d+$/.test(quantity(group)) ||
-                        Number(quantity(group)) > group.units.length ? (
-                          <small role="alert">
-                            Choose 0–{group.units.length} labels for these
-                            issued pieces.
-                          </small>
-                        ) : null}
-                      </>
-                    )}
-                  </article>
-                );
-              })}
+            {!loading && !preview && <>
+              <small>{[document.h.supplier_name, document.h.bill_no || reference].filter(Boolean).join(" · ")}</small>
+              <h2>{units.length} {units.length === received ? "received" : "available"} {units.length === 1 ? "piece" : "pieces"}</h2>
+              <p>One permanent barcode for each received piece.</p>
+              <div className="purchase-label-articles">
+                {articles.map(article => {
+                  const sizes = new Map<string, number>();
+                  for (const variant of article.variants) {
+                    if (variant.size) sizes.set(variant.size, (sizes.get(variant.size) || 0) + variant.units.length);
+                  }
+                  const sizesLabel = [...sizes].map(([size, count]) => `${size} ${count}`).join(", ");
+                  const chosen = article.variants.reduce((sum, variant) => sum + variant.units.filter(unit => selected.includes(unit.id)).length, 0);
+                  return <details key={article.key} className="purchase-label-article">
+                    <summary aria-label={`Edit label quantities for ${article.title}`}>
+                      <span><strong>{article.title}</strong>
+                        <small>{article.count} {article.count === 1 ? "piece" : "pieces"}{sizesLabel && ` · ${sizesLabel}`}</small>
+                      </span><span>{chosen}</span>
+                    </summary>
+                    {article.variants.map(group => (
+                      <EditableField key={group.key} label={[group.name, group.colour, group.size].filter(Boolean).join(" · ")}>
+                        <input aria-label={`Label quantity ${group.name} ${group.colour || ""} ${group.size || ""}`.trim()}
+                          type="text" inputMode="numeric" value={quantity(group)} disabled={Boolean(submitted.current)}
+                          onChange={event => change(group, event.target.value)} />
+                        {(!/^\d+$/.test(quantity(group)) || Number(quantity(group)) > group.units.length) && (
+                          <small role="alert">Choose 0–{group.units.length} labels for these issued pieces.</small>
+                        )}
+                      </EditableField>
+                    ))}
+                  </details>;
+                })}
+              </div>
+              {pending > 0 && <p>{pending} pending {pending === 1 ? "piece will" : "pieces will"} be labelled when received.</p>}
+            </>}
+            {preview && groups.map(group => {
+              const chosen = group.units.filter(unit => selected.includes(unit.id));
+              if (!chosen.length) return null;
+              return <article className="purchase-label-card" key={group.key}>
+                <strong>{[group.name, [group.colour, group.size].filter(Boolean).join(" / ")].filter(Boolean).join(" · ")}</strong>
+                <small>{group.code || "Item code not set"}</small>
+                <div className="purchase-label-quantity"><span>Quantity</span><span>{chosen.length}</span></div>
+                <details>
+                  <summary aria-label={`Inspect ${chosen.length} unique piece labels for ${group.name} ${group.colour} ${group.size}`}>
+                    <PieceBarcode value={chosen[0].barcode} />
+                  </summary>
+                  {chosen.map(unit => <p key={unit.id}>{unit.barcode}</p>)}
+                </details>
+              </article>;
+            })}
             {!loading && !units.length ? (
               <p>
                 No available issued piece barcodes in this receipt. Existing
@@ -470,7 +476,7 @@ export function PurchaseLabels({
               </p>
             ) : null}
             {!preview ? (
-              <EditableField label="Printer / size">
+              <label className="purchase-label-printer"><small>Printer</small>
                 <select
                   aria-label="Printer / size"
                   disabled={Boolean(submitted.current)}
@@ -500,8 +506,9 @@ export function PurchaseLabels({
                     )),
                   )}
                 </select>
-              </EditableField>
+              </label>
             ) : null}
+            {!preview && !loading && <small>Labels include a fixed Threadflo barcode and no price.</small>}
             {!preview && layout && selected.length ? (
               <details className="purchase-label-paper">
                 <summary>
@@ -560,6 +567,7 @@ export function PurchaseLabels({
             Done
           </Button>
         ) : (
+          <>
           <Button
             variant="primary"
             loading={busy}
@@ -577,8 +585,10 @@ export function PurchaseLabels({
               ? submitted.current
                 ? "Check / retry same request"
                 : "Print labels"
-              : "Preview labels"}
+              : `Print ${selected.length} ${selected.length === 1 ? "label" : "labels"}`}
           </Button>
+          {!preview && <Button variant="secondary" disabled={busy} onClick={onClose}>Print later</Button>}
+          </>
         )}
       </PrimaryActionBar>
     </ProductionFlow>

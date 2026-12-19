@@ -3,32 +3,28 @@ import { readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { blankJob } from "../lib/production/workspace";
+import {base,output,assertAmendmentDatabase} from "./fixtures/production-amendment-env.cjs";
 const connection = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(connection),
   token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
-assert.equal(url.hostname, "127.0.0.1");
-assert.equal(url.port, "55498");
-assert.match(
-  url.pathname,
-  /^\/threadflo_production_isolated_amendments_20261125[a-z]$/,
-);
+assertAmendmentDatabase(url);
 assert(token);
 async function main() {
   const prior = JSON.parse(
       await readFile(
-        "/private/tmp/threadflo-production-amendment-qa/reissue-results.json",
+        `${output}/reissue-results.json`,
         "utf8",
       ),
     ),
     original = JSON.parse(
       await readFile(
-        "/private/tmp/threadflo-production-amendment-qa/actual-amendments.json",
+        `${output}/actual-amendments.json`,
         "utf8",
       ),
     );
   assert.equal(original.database, url.pathname);
   const file =
-    "/private/tmp/threadflo-production-amendment-qa/sequential-reissue-results.json";
+    `${output}/sequential-reissue-results.json`;
   let trace: any;
   try {
     trace = JSON.parse(await readFile(file, "utf8"));
@@ -44,7 +40,7 @@ async function main() {
     const request = trace.requests[key] || make();
     trace.requests[key] = request;
     await save();
-    const r = await fetch("http://127.0.0.1:3211/api/production/workspace", {
+    const r = await fetch(base + "/api/production/workspace", {
         method: "POST",
         headers: {
           "content-type": "application/json",

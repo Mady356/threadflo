@@ -2,27 +2,37 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { TaskHeader } from "./ui";
 import "./more.css";
 
 export function MoreSurface({
   title,
+  context,
   back = "/more",
   onBack,
   action,
   children,
   node,
   footer,
+  operationalHeader = false,
+  className = "",
 }: {
   title: string;
+  context?: string;
   back?: string;
   onBack?: () => void;
   action?: ReactNode;
   children: ReactNode;
   node?: string;
   footer?: ReactNode;
+  operationalHeader?: boolean;
+  className?: string;
 }) {
   return (
-    <section className="more-screen" data-figma-node={node}>
+    <section className={`more-screen ${className}`.trim()} data-figma-node={node}>
+      {operationalHeader ? (
+        <TaskHeader title={title} context={context} back={back} onBack={onBack} action={action} />
+      ) : (
       <header className="more-task-header">
         {onBack ? (
           <button
@@ -38,9 +48,10 @@ export function MoreSurface({
             <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
           </Link>
         )}
-        <h1>{title}</h1>
+        {context ? <div className="more-task-identity"><h1>{title}</h1><small>{context}</small></div> : <h1>{title}</h1>}
         {action}
       </header>
+      )}
       <div className="more-body">{children}</div>
       {footer ? <MoreFooter>{footer}</MoreFooter> : null}
     </section>
@@ -117,6 +128,7 @@ export function MoreDisclosure({
 /** Inline chooser used where the approved screen expands in place. */
 export function MoreSelect({
   label,
+  fieldLabel,
   value,
   options,
   onChange,
@@ -124,6 +136,7 @@ export function MoreSelect({
   children,
 }: {
   label: string;
+  fieldLabel?: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
@@ -171,6 +184,7 @@ export function MoreSelect({
         }}
       >
         <span>
+          {fieldLabel && <small>{fieldLabel}</small>}
           {options.find((option) => option.value === value)?.label || "Not set"}
         </span>
         <span aria-hidden="true">{open ? "⌃" : "⌄"}</span>

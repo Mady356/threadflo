@@ -7,12 +7,22 @@ import { useAuth } from "@/lib/auth";
 import type { ProductionOrder } from "@/lib/production/orders";
 import type { Transfer } from "@/lib/production/transfers";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
+import { HistoricalJobRecord } from "./production/HistoricalJobRecord";
 import { MoreSurface } from "./MoreSurface";
 import { Button } from "./ui";
 export function ProductionSource({ id, kind }: { id: string; kind: string }) {
   const auth = useAuth(),
     boot = useWorkspaceBootstrap(),
     entity = boot.data?.activeEntityId || "";
+  if (kind === "issue" || kind === "receipt")
+    return (
+      <HistoricalJobRecord
+        key={`${auth.user?.businessId}:${auth.user?.id}:${entity}:${id}`}
+        entity={entity}
+        id={id}
+        kind={kind}
+      />
+    );
   return (
     <ScopedSource
       key={`${auth.user?.businessId}:${auth.user?.id}:${entity}:${id}`}

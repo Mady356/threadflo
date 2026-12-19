@@ -1,10 +1,12 @@
 /* Consolidated Figma 17 Nov 2026. Device status is preview-only, not app UI. */
-.tf-app.tf-approved{font:400 13px/1.5 var(--tf-font);background:var(--tf-background);color:var(--tf-ink)}
+.tf-app.tf-approved{font:400 13px/1.5 var(--tf-font);background:var(--tf-screen);color:var(--tf-ink)}
 body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved :is(button,input,select,textarea,h1,h2,h3,p,small,strong,a,span,label){font-family:var(--tf-font)}
 .tf-app.tf-approved :is(h1,h2,h3){letter-spacing:0;color:var(--tf-ink)}
 .tf-app.tf-approved h1{font-size:22px;font-weight:600;line-height:39px}
-.tf-app.tf-approved .tf-approved-home-header{flex:none;height:74px;min-height:74px;margin:0;padding:15px 16px 12px;background:white;border-bottom:1px solid var(--tf-border);display:flex;align-items:flex-start;justify-content:space-between}
+.tf-app.tf-approved .tf-approved-home-header{flex:none;height:var(--tf-home-header-height);min-height:var(--tf-home-header-height);margin:0;padding:15px 16px 12px;background:white;border-bottom:1px solid var(--tf-border);display:flex;align-items:flex-start;justify-content:space-between}
+/* V3: module title row matches the 44px header action so alignment never depends on line-height. */
+.tf-app.tf-approved .tf-approved-home-header>h1{min-height:var(--tf-touch);display:flex;align-items:center;margin:0;font:var(--tf-type-module)}
 .tf-approved-home-header h1{margin:0}
 .tf-app.tf-approved .tf-tabbar{height:var(--tf-nav-height);padding:7px 8px max(12px,env(safe-area-inset-bottom,0px));gap:4px;align-items:start;border-top:1px solid var(--tf-border);background:#fff}
 .tf-app.tf-approved .tf-tab{height:54px;min-height:54px;padding:0;gap:3px;font:400 12px/17px var(--tf-font);border-radius:10px;color:var(--tf-muted)!important}
@@ -13,7 +15,7 @@ body:has(.tf-approved){background:#f6f4f2}
 /* Canonical Action V2. Feature styles may arrange controls, not restyle them. */
 .tf-app .tf-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 48px; padding: 8px 12px; border: 1px solid transparent; border-radius: 14px;
+  min-height: var(--tf-action-height); padding: 8px 12px; border: 1px solid transparent; border-radius: var(--tf-radius-action);
   background: var(--tf-primary-soft); color: var(--tf-ink); font: 500 13px/18px var(--tf-font);
   text-align: center; text-decoration: none; cursor: pointer;
 }
@@ -37,7 +39,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .tf-button:disabled { opacity: .42; cursor: not-allowed; }
 .tf-app.tf-approved .tf-button[aria-busy=true] { opacity: .72; }
 .tf-app .tf-button svg { width: 16px; height: 16px; flex: none; }
-.tf-app .tf-button.tf-new-action { width: 90px; min-width: 90px; height: 44px; min-height: 44px; flex: none; }
+/* V3 top action: secondary, 44px, content-sized from 90px ("+ New" 2965:34550, "+ New item" 117px 2967:40741). */
+.tf-app .tf-button.tf-new-action { width: auto; min-width: 90px; height: 44px; min-height: 44px; padding: 8px 24px; flex: none; }
 .tf-app .tf-tertiary-action{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0;border:0;background:transparent;color:var(--tf-ink);cursor:pointer;}
 .tf-app .tf-tertiary-action>span{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:178px;height:36px;padding:0 11px;background:var(--tf-card);border:1px solid var(--tf-border);border-radius:9px;font:500 13px/18px var(--tf-font);}
 .tf-app .tf-tertiary-action:disabled{opacity:.42;cursor:not-allowed;}
@@ -48,8 +51,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .tf-icon-action[data-tf-surface="inset"] { position:relative; background:transparent; }
 .tf-app .tf-icon-action[data-tf-surface="inset"]::before { content:''; position:absolute; inset:4px; border-radius:9px; background:var(--tf-primary-soft); }
 .tf-app .tf-icon-action[data-tf-surface="inset"] img { position:relative; width:17px; height:17px; }
-.tf-selection-circle { display:block; width:20px; height:20px; min-width:20px; border:1px solid var(--tf-border); border-radius:50%; background:var(--tf-card); }
-.tf-selection-circle[data-selected=true] { border:6px solid var(--tf-primary); }
+.tf-selection-circle { display:block; width:var(--tf-selection-size); height:var(--tf-selection-size); min-width:var(--tf-selection-size); margin:1px; border:1.5px solid var(--tf-primary); border-radius:50%; background:transparent; }
+.tf-selection-circle[data-selected=true] { background:var(--tf-primary); }
 .tf-app .tf-task-identity { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
 .tf-app .tf-search-scan { width:44px; height:44px; min-width:44px; padding:0; display:grid; place-items:center; border:0; border-radius:9px; background:var(--tf-primary-soft); position:relative; }
 .tf-search-scan::before { content:''; position:absolute; left:-10px; height:26px; width:1px; background:var(--tf-border); }
@@ -57,17 +60,25 @@ body:has(.tf-approved){background:#f6f4f2}
    One component (1764:209) remains; Purchase keeps its approved left-aligned layout here. */
 .tf-app.tf-prototype-purchase .tf-tertiary-action { display:inline-flex; justify-content:flex-start; padding:4px 0; text-align:left; }
 .tf-app.tf-prototype-purchase .tf-tertiary-action > span { justify-content:flex-start; min-width:0; height:auto; min-height:36px; padding:6px 11px; background:transparent; }
-.tf-task-identity > p { margin:0; font:400 12px/17px var(--tf-font); color:var(--tf-muted); }
-.tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 16px 16px 14px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
-.tf-app .tf-task-header.tf-directory-header { min-height: 82px; }
+.tf-task-identity > p { margin:0; font:400 12px/17px var(--tf-font); color:var(--tf-muted); overflow-wrap:anywhere; }
+.tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: var(--tf-task-header-height); padding: 16px var(--tf-gutter) 14px 16px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
+/* The context line uses the 81px header instance on the V3 operational boards. */
+.tf-app .tf-task-header:has(> .tf-task-context-title) { min-height: 81px; }
+/* Review value row, Figma component 2939:377. */
+.tf-app .tf-review-value {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--tf-space-2); min-height: 45px; padding: 8px 0;
+  border-bottom: 1px solid var(--tf-border); font: 400 13px/20px var(--tf-font);
+}
+.tf-review-value > :last-child { text-align: right; overflow-wrap: anywhere; }
 .tf-directory-list { display: flex; flex-direction: column; width: 100%; }
-.tf-app .tf-directory-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 88px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-align: left; text-decoration: none; }
-.tf-directory-initials { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 12px; background: var(--tf-primary-soft); font: 600 15px/22px var(--tf-font); }
+.tf-app .tf-directory-row { display: flex; align-items: center; gap: var(--tf-space-2); width: 100%; min-height: 61px; padding: var(--tf-space-2) 0; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-align: left; text-decoration: none; }
 .tf-directory-identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.tf-directory-identity strong { font: 600 14px/21px var(--tf-font); overflow-wrap: anywhere; }
-.tf-directory-identity small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.tf-directory-identity strong { font: var(--tf-type-item); overflow-wrap: anywhere; }
+.tf-directory-identity small { font: var(--tf-type-support); color: var(--tf-muted); overflow-wrap: anywhere; }
 .tf-directory-row > img { flex: none; }
-.tf-app .tf-task-header h1 { margin: 0; min-width: 0; flex: 1; font: 600 18px/28px var(--tf-font); overflow-wrap: anywhere; }
+.tf-directory-value { flex: none; font: 500 13px/20px var(--tf-font); text-align: right; }
+.tf-app .tf-task-header h1 { margin: 0; min-width: 0; flex: 1; font: var(--tf-type-task); overflow-wrap: anywhere; }
 .tf-app .tf-task-header > .tf-back { width: 44px; min-width: 44px; height: 44px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--tf-primary-soft); }
 .tf-app .tf-navigation-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; min-height: 64px; border: 1px solid var(--tf-border); border-radius: 16px; background: var(--tf-card); color: var(--tf-ink); text-decoration: none; }
 .tf-navigation-row > span { min-width: 0; }
@@ -94,10 +105,9 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-sheet-back { display: grid; place-items: center; height: 44px; width: 44px; flex: none; border: 0; background: transparent; padding: 0; }
 .tf-app.tf-approved .tf-settings .tf-body { padding: 16px 20px; gap: 0; }
 .tf-app.tf-approved button:disabled{cursor:not-allowed}
-.tf-app.tf-approved .tf-search,.tf-approved-context-search{height:52px;min-height:52px;border:1px solid var(--tf-border);border-radius:12px;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px}
+.tf-app.tf-approved .tf-search,.tf-approved-context-search{height:var(--tf-search-height);min-height:var(--tf-search-height);border:1px solid var(--tf-border);border-radius:var(--tf-radius-input);background:#fff;display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px}
 .tf-app.tf-approved .tf-search input,.tf-approved-context-search input{font:400 13px/18px var(--tf-font);min-width:0;flex:1;background:transparent;color:var(--tf-ink);border:0;outline:0;padding:0}
-.tf-app.tf-approved .tf-search.tf-search-directory { height: 48px; min-height: 48px; }
-.tf-app.tf-approved .tf-search.tf-search-item { height: 44px; min-height: 44px; }
+/* V3: every directory/list search is 52px (2967:40751, 2967:41401, 2965:33714); densities no longer change height. */
 .tf-app.tf-approved .tf-search input::placeholder { color: var(--tf-muted); }
 .tf-approved-context-search button{width:44px;height:44px;display:grid;place-items:center;background:#e2e7ef;border:0;border-radius:9px;flex:none}
 .tf-app.tf-approved .tf-sheet{border-radius:22px 22px 0 0;background:#fff;box-shadow:none}
@@ -107,21 +117,18 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet-head h2{font:400 18px/28px var(--tf-font)}
 .tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet>.tf-button{height:46px;min-height:44px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet>.tf-button:last-child{height:44px;font:400 12px/18px var(--tf-font);border-radius:12px}
-.tf-app.tf-approved .sales-v2 .sales-v2-drafts-button{font:400 13px/18px var(--tf-font);background:var(--tf-primary-soft);border:1px solid var(--tf-primary);border-radius:10px;color:var(--tf-ink)}
+.tf-app.tf-approved .sales-v2 .sales-v2-drafts-button{font:400 13px/18px var(--tf-font);background:var(--tf-primary-soft);border:0;border-radius:14px;color:var(--tf-ink)}
 .tf-app.tf-approved .sales-v2-order-options .tf-sheet-head h2{font:400 18px/26px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-order-options-footer .tf-button{height:46px;min-height:44px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-order-options-footer .tf-button:not(.tf-primary){font:400 12px/18px var(--tf-font);border-radius:12px}
 .tf-app.tf-approved .sales-v2-product-footer .tf-button{height:48px;min-height:44px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2 .sv-footer>.tf-button{height:46px;min-height:44px}
-.tf-app.tf-approved .sales-v2-checkout-editor .tf-sheet>.tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-customer-sheet .tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
 /* T05 2548:13347 / T10 2548:13486: canonical primary home-dock instance. */
 .tf-app .sales-v2-orders-footer .tf-button { height:46px; min-height:46px; }
 .tf-app.tf-approved .sales-v2-sell-customer .sell-customer-footer>.tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-added > .tf-button{height:44px;min-height:44px;padding:8px 6px;border-radius:10px;font:400 12px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-review .wf-action-bar>.tf-button{height:48px;min-height:48px;font:500 13px/18px var(--tf-font)}
-.tf-app.tf-approved .sales-v2-breakdown-editor .tf-sheet-head h2{font:600 20px/28px var(--tf-font)}
-.tf-app.tf-approved .sales-v2-breakdown-editor .sales-v2-add-payment{height:44px;min-height:44px;font:500 12px/24px var(--tf-font);border-radius:10px;padding:8px 12px}
 .tf-app.tf-approved .tf-top h1,.tf-app.tf-approved .pr-flow-header h2{font:600 18px/26px var(--tf-font)}
 .tf-app.tf-approved .tf-safe-top{height:env(safe-area-inset-top,0px)}
 .tf-app.tf-approved .ph-home{background:#faf8fa}
@@ -143,28 +150,23 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-approved-purchase-stage{font-size:11px;font-weight:500;color:var(--tf-muted);padding-top:2px}
 .tf-app.tf-approved .ph-home .ph-new-purchase{background:#fff;border-top:1px solid var(--tf-border);padding:8px 20px 10px}
 .tf-app.tf-approved .tf-more-home{min-height:calc(100dvh - var(--tf-nav-height));display:flex;flex-direction:column}
-.tf-more-groups{padding:16px 20px 24px;display:flex;flex-direction:column;gap:10px}
-.tf-more-group{display:flex;flex-direction:column;gap:5px}
-.tf-more-group h2{height:18px;margin:0 2px;font:600 11px/18px var(--tf-font)!important;color:var(--tf-muted)!important}
-.tf-more-group .tf-list{border:1px solid var(--tf-border);border-radius:12px;background:#fff;padding:0 15px;overflow:visible}
-/* N09 has42px visible navigation rows. The invisible carrier retains44px
- * hit areas without enlarging the approved grouped cards. */
-.tf-app.tf-approved .tf-more-group .tf-row{position:relative;min-height:42px;height:42px;padding:0;border:0;border-bottom:1px solid var(--tf-border);background:transparent;gap:0}
-.tf-app.tf-approved .tf-more-group a.tf-row::before{content:"";position:absolute;top:-1px;left:-15px;right:-15px;height:44px}
-.tf-app.tf-approved .tf-more-group .tf-row:last-child{border-bottom:0}
-.tf-app.tf-approved .tf-more-group .tf-name{font:500 13px/21px var(--tf-font)}
-.tf-more-group .tf-chevron{width:15px;height:15px;color:var(--tf-muted)}
+.tf-more-groups{padding:var(--tf-space-2) var(--tf-gutter);display:flex;flex-direction:column;gap:var(--tf-space-2)}
+.tf-more-group{display:flex;flex-direction:column}
+.tf-more-group h2{margin:0;font:600 15px/20px var(--tf-font)!important;color:var(--tf-muted)!important;text-transform:none;letter-spacing:0}
+/* Compact navigation row 2965:33105: 44px rows with a full-width divider and no card wrapper. */
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-list{border:0;border-radius:0;padding:0;background:transparent;overflow:visible}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-row{min-height:var(--tf-touch);height:var(--tf-touch);padding:0;gap:var(--tf-space-2);border:0;border-bottom:1px solid var(--tf-border);background:var(--tf-card);font:var(--tf-type-item)}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-row::after{content:none}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-name{font:var(--tf-type-item)}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-chevron{width:16px;height:16px;color:var(--tf-muted)}
 .tf-more-row-chevron{position:absolute;right:-10px;top:9px;width:15px;height:21px;font:500 17px/21px var(--tf-font);color:var(--tf-muted)}
-.tf-app.tf-approved .tf-more-home .tf-approved-home-header{height:93px;min-height:93px;align-items:flex-start;padding-top:25px;padding-left:18px}
-.tf-app.tf-approved .tf-more-home .tf-approved-home-header h1{font:600 24px/33px var(--tf-font)}
 .tf-app.tf-approved .pr-consumed{padding:10px;border-radius:10px;background:var(--tf-primary-soft);display:grid;gap:5px;font-size:10px}
 .tf-app.tf-approved .pr-consumed output{font-size:13px}
 .tf-app.tf-approved .pr-flow-dock{background:#fff;gap:6px}
-.tf-app.tf-approved .pr-workspace>.tf-approved-home-header{height:97px;min-height:97px}
 .tf-app.tf-approved .pr-sections{margin:-3px 20px 0;padding:0;gap:8px;background:#fff;border-radius:0}
-.tf-app.tf-approved .pr-sections button{min-height:44px;font:400 11px/16px var(--tf-font);border:1px solid var(--tf-border);border-radius:9px;background:#fff;padding:8px}
+.tf-app.tf-approved .pr-sections button{min-height:var(--tf-touch);font:var(--tf-type-tab);border:1px solid var(--tf-border);border-radius:var(--tf-radius-tab);background:#fff;padding:8px}
 .tf-app.tf-approved .pr-sections button:nth-child(2){flex:1.65}
-.tf-app.tf-approved .pr-sections button[aria-selected=true]{background:#8b9ec4;color:var(--tf-ink);box-shadow:none}
+.tf-app.tf-approved .pr-sections button[aria-selected=true]{background:var(--tf-primary);color:var(--tf-ink);font-weight:600;box-shadow:none}
 .tf-app.tf-approved .pr-issues-home{padding:13px 20px 20px;background:#f9f8fa}
 .tf-app.tf-approved .pr-issue-list{margin-top:10px;border:0;background:transparent;display:flex;flex-direction:column;gap:10px;overflow:visible}
 .tf-app.tf-approved .pr-issue-list .pr-prototype-row{border:1px solid var(--tf-border);background:#fff;border-radius:12px;min-height:95px;padding:14px;flex-wrap:wrap}
@@ -187,7 +189,6 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .pr-receive-material strong{font-size:13px;font-weight:600}
 .tf-app.tf-approved .pr-receive-material small{font:400 12px/18px var(--tf-font)}
 .tf-app.tf-approved .pr-receive-body>.pr-detail-facts span{color:var(--tf-ink)}
-.tf-app.tf-approved .pr-workspace .tf-approved-home-header h1{font:600 22px/39px var(--tf-font)}
 .tf-app.tf-approved .pr-receive-body .pr-detail-facts>div{padding:5px 12px;border:0;min-height:32px}
 .tf-app.tf-approved .pr-receive-body .pr-detail-facts>div:first-child{min-height:44px}
 .tf-app.tf-approved .pr-receive-body .pr-detail-facts button{min-height:44px;background:none;border:0;font:400 11px/16px var(--tf-font);color:var(--tf-muted)}
@@ -227,7 +228,6 @@ body:has(.tf-approved){background:#f6f4f2}
 @media(max-width:350px){.tf-more-groups{padding-inline:12px}.tf-app.tf-approved .ph-search-bar,.tf-app.tf-approved .ph-home .pe-records,.tf-approved-purchase-heading,.tf-approved-purchase-filters{margin-inline:12px}}
 
 /* Shared operational headers/search and a bottom primary action, like Purchase. */
-.tf-app.tf-approved .sv-workspace>.tf-approved-home-header{height:74px;min-height:74px;align-items:center;padding:12px 20px}
 .sv-header-actions{display:flex;align-items:center;gap:8px}
 .tf-app.tf-approved .sv-catalogue>.tf-approved-context-search{margin-bottom:12px}
 .tf-app.tf-approved .sv-footer{background:#fff;border-top:1px solid var(--tf-border);padding:10px 20px}
@@ -263,15 +263,10 @@ body:has(.tf-approved){background:#f6f4f2}
    components. Appearance has this one owner; feature files own layout only. */
 .tf-app .sales-v2-order-revision .sales-v2-source-footer > .tf-button{height:48px;min-height:48px}
 .tf-app .sales-v2-order-cancellation .sales-v2-source-footer > .tf-button{height:48px;min-height:48px}
-.tf-app .sales-v2-order-cancellation .tf-task-header > .tf-back{border-radius:12px}
-.tf-app .sales-v2-order-invoices .tf-task-header > .tf-back{border-radius:12px}
-.tf-app .sales-v2-physical-handover .tf-task-header > .tf-back{border-radius:12px}
-.tf-app .sales-v2-fulfilment-overview .tf-task-header > .tf-back{border-radius:12px}
 .tf-app .sales-v2-delivery-preference{border:1px solid var(--tf-border);border-radius:13px;background:var(--tf-card);color:var(--tf-ink);text-align:left;cursor:pointer}
 .tf-app .sales-v2-delivery-preference:disabled{cursor:default}
 .tf-app .sales-v2-exact-selection{border:1px solid var(--tf-border);border-radius:12px;background:var(--tf-card);color:var(--tf-ink);text-align:left;cursor:pointer}
 .tf-app .sales-v2-exact-selection:disabled{cursor:default;opacity:1}
-.tf-app .sales-v2-piece-task .tf-task-header > .tf-back{border-radius:12px}
 .tf-app .sales-v2-delivery-sheet.sales-v2-reservation-review .tf-sheet > .tf-primary{margin-top:0}
 .tf-app .sales-v2-delivery-sheet.sales-v2-held-delivery .tf-sheet > .tf-primary{margin-top:1px}
 .tf-app .sales-v2-exact-selection .sales-v2-exact-mark{border-radius:9px;background:var(--tf-primary-soft);color:var(--tf-ink)}
@@ -584,16 +579,6 @@ body:has(.tf-approved){background:#f6f4f2}
   font: 500 13px/18px var(--tf-font);
 }
 /* F09/16/23 and F10/17/24: existing navigation/primary instances, not new variants. */
-.tf-app .tf-order-checkout-advance > .tf-action-navigation {display:grid;grid-template-columns:minmax(0,1fr) 96px;width:100%;min-height:20px;padding:0;border:0;background:transparent;text-align:left;font:400 12px/20px var(--tf-font);}
-.tf-app .tf-order-checkout-advance > .tf-action-navigation strong {font-weight:600;}
-.tf-app .tf-order-checkout .tf-order-checkout-new-payment {display:block;width:100%;min-height:59px;margin-top:8px;padding:9px 12px;border:0;border-radius:12px;background:var(--tf-primary-soft);text-align:left;}
-.tf-order-checkout-new-payment > span {display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;height:20px;}
-.tf-order-checkout-new-payment strong {font:600 12px/20px var(--tf-font);}
-.tf-order-checkout-new-payment b {font:600 14px/22px var(--tf-font);}
-.tf-order-checkout-new-payment small {display:block;margin-top:4px;font:400 10px/17px var(--tf-font);color:var(--tf-muted);}
-.tf-app .tf-order-checkout-footer > .tf-action-primary {width:100%;height:48px;min-height:48px;margin-top:5px;}
-.tf-app.tf-approved .tf-order-invoice-review .tf-sheet-head h2 {font:600 19px/30px var(--tf-font);margin:0;}
-.tf-app .tf-order-invoice-review .tf-sheet > .tf-action-primary {width:100%;height:50px;min-height:50px;margin-top:auto;}
 .tf-app.tf-approved .sales-v2-wholesale-payment[data-credit-only="true"] {
   background: var(--tf-primary-soft);
 }
@@ -673,7 +658,7 @@ body:has(.tf-approved){background:#f6f4f2}
   min-height: 44px;
   border-radius: 16px;
 }
-.tf-app .purchase-invoice-camera[data-page-count]:not([data-page-count="0"]) > .tf-primary-action-bar > .tf-button {
+.tf-app.tf-approved .purchase-invoice-camera[data-page-count] > .tf-primary-action-bar > .tf-button {
   height: 44px;
   min-height: 44px;
   border-radius: 16px;
@@ -704,15 +689,16 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-location-choice input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 16px; right: 0; border: 1px solid var(--tf-muted); border-radius: 50%; }
 .tf-app.tf-approved .purchase-location-choice input:checked::before { border-color: var(--tf-ink); background: var(--tf-ink); }
 .tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet { background: var(--tf-background); }
-.tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet-head h2 { font: 500 20px/28px var(--tf-font); }
+.tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet-head h2 { font: 600 20px/28px var(--tf-font); }
 .tf-app.tf-approved .purchase-invoice-upload-options { background: var(--tf-card); border-radius: 24px 24px 0 0; }
-.tf-app.tf-approved .purchase-invoice-upload-options > .tf-button { height: 50px; min-height: 50px; flex: none; border-radius: 16px; }
+.tf-app.tf-approved .purchase-invoice-upload-options > .tf-button { font: 500 13px/18px var(--tf-font); height: 50px; min-height: 50px; flex: none; border-radius: 16px; }
 .tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field > span { font: 400 11px/15px var(--tf-font); }
 .tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field input { font: 400 13px/18px var(--tf-font); }
 
 /* Action appearance moved here from module stylesheets (design-fidelity owner rule); selectors and values unchanged. */
 /* more.css:563 */
-.tf-approved .more-task-header > .tf-button {
+/* The shared V3 NewAction (90 × 44 secondary, 2967:40806) keeps its own geometry. */
+.tf-approved .more-task-header > .tf-button:not(.tf-new-action) {
   min-width: 92px;
   min-height: 44px;
   border: 1px solid var(--tf-primary);
@@ -742,7 +728,8 @@ body:has(.tf-approved){background:#f6f4f2}
 /* more.css:1176 */
 .tf-app.tf-approved .wf-action-bar > a.tf-primary { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 48px; text-decoration: none; }
 /* more.css:1185 */
-.tf-app.tf-approved .more-contact-footer .tf-primary:disabled { background: #cfd8e9 !important; border-color: #cfd8e9 !important; color: #92939d !important; }
+.tf-app.tf-approved .more-contact-footer .tf-primary:disabled { background: var(--contact-disabled-fill, #cfd8e9) !important; border-color: var(--contact-disabled-fill, #cfd8e9) !important; color: var(--contact-disabled-ink, #92939d) !important; }
+.tf-app.tf-approved .more-supplier-editor + .more-contact-footer .tf-primary:disabled { --contact-disabled-fill: var(--tf-primary); --contact-disabled-ink: var(--tf-ink); opacity: .42; }
 /* production-amendments.css:146 */
 .production-amendment-task .production-task-dock > .tf-button {
   height: 46px;
@@ -751,16 +738,15 @@ body:has(.tf-approved){background:#f6f4f2}
   font: 500 13px/18px var(--tf-font);
 }
 /* production-home.css:72 */
+.purchase-return-mode > .tf-button,
 .production-receive-entry > .tf-button {
-  width: 200px;
-  height: 44px;
-  min-height: 44px;
+  width: var(--tf-context-action-width);
+  height: var(--tf-touch);
+  min-height: var(--tf-touch);
 }
-/* production-home.css:220 */
+/* Shared task footer 2940:22596: the canonical 48px Action V2. */
 .production-home-dock > .tf-button {
   width: 100%;
-  min-height: 44px;
-  height: 44px;
 }
 /* production-home.css:225 */
 .tf-app .production-home-dock > .tf-button:disabled {
@@ -801,4 +787,179 @@ body:has(.tf-approved){background:#f6f4f2}
 .production-transfer-review > .production-task-dock > .tf-button {
   min-height: 44px;
   height: 44px;
+}
+
+.tf-app .tf-register-filters {
+  /* V3 2965:33736: three Action V2 instances, selected primary, others secondary. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tf-space-2);
+  margin: var(--tf-space-2) 0 0;
+}
+.tf-app .tf-register-filters button {
+  height: var(--tf-touch);
+  border: 0;
+  border-radius: var(--tf-radius-action);
+  background: var(--tf-primary-soft);
+  font: var(--tf-type-action);
+  padding: 8px 2px;
+  color: var(--tf-ink);
+}
+.tf-app .tf-register-filters :is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--tf-primary);
+}
+
+.tf-app.tf-approved .production-home-selecting .tf-primary:disabled,
+.tf-app.tf-approved .purchase-workspace .ph-continue-return:disabled {
+  background: var(--tf-primary); color: var(--tf-muted); border: 0; opacity: .45;
+}
+
+/* Task-specific variants of the shared action. */
+.tf-app.tf-approved .more-screen:has(.more-supplier-identity) .more-task-header > .tf-button {
+  border-color: transparent; background: var(--tf-primary-soft); border-radius: 14px;
+}
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-button { min-height: 44px; height: 44px; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-primary { min-height: 48px; height: 48px; }
+.tf-app.tf-approved .purchase-return-share-sheet.tf-sheet-compact > .tf-button { min-height: 48px; }
+.tf-app.tf-approved :is(.purchase-return-document,.purchase-return-workspace) .tf-button.purchase-document-back {
+  min-height: 44px; height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font);
+}
+.tf-app .sales-v2:not(.sales-v2-service-worklist) .sales-v2-orders-footer .tf-button { height:48px; min-height:48px; }
+.tf-app .invoice-receipt-summary > .tf-primary-action-bar .tf-button { height: var(--tf-action-height); min-height: var(--tf-action-height); border-radius: var(--tf-radius-action); }
+
+/* Shared by checkout and the customer account opened from More. */
+.tf-app .checkout-native-task > .production-task-content { border-radius:0; display:flex; flex-direction:column; gap:8px; padding:12px 20px 24px; }
+.tf-app .checkout-native-task h2 { display:flex; align-items:center; min-height:28px; margin:0; font:var(--tf-type-section); }
+.tf-app .checkout-native-task > .tf-task-header { border: 1px solid var(--tf-border); }
+.tf-app .checkout-native-task .tf-directory-row, .tf-app .checkout-native-task .tf-review-value {
+  flex-shrink: 0; padding: 8px 0 9px; border: 0; border-radius: 0;
+  background: linear-gradient(var(--tf-border),var(--tf-border)) left bottom 4px / 100% 1px no-repeat;
+}
+.tf-app .checkout-native-task .tf-directory-identity strong { font: 500 14px/normal var(--tf-font); }
+.tf-app .checkout-native-task .tf-directory-identity small { font: 400 12px/normal var(--tf-font); }
+.tf-app .checkout-native-task .tf-directory-value { margin-inline-start: auto; font: 500 13px/normal var(--tf-font); }
+.tf-app .checkout-native-task .tf-review-value, .tf-app .checkout-native-task button.tf-review-value > .tf-directory-value { font: 400 13px/20px var(--tf-font); }
+.tf-app .checkout-native-task > .production-task-content > h2 { min-height: 28px; margin: 0; padding: 0; font: 600 15px/normal var(--tf-font); }
+
+/* Shared task footer on the native checkout and Job Receive review boards. */
+.tf-app :is(.checkout-native-task, .production-receive-review) > .production-task-dock {
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  border: 0;
+}
+.tf-app :is(.checkout-native-task, .production-receive-review) > .production-task-dock .tf-button {
+  height: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+}
+
+/* Action appearance shared by approved document, order and planning footers. */
+.tf-app.tf-approved .more-contact-editor + .more-contact-footer .tf-button,
+.tf-app .production-receive-review .production-task-dock .tf-button,
+.tf-app .sales-return-document > .tf-primary-action-bar .tf-button,
+.tf-app .checkout-native-task .tf-primary-action-bar .tf-button { font: 500 13px/normal var(--tf-font); }
+.tf-app .so-mixed-source .so-footer > .tf-button { height: 48px; min-height: 48px; border-radius: 14px; }
+.tf-app .source-mixed-picker > .source-order-footer > .tf-button { border-radius: 14px; }
+.tf-app .demand-order-plan .demand-planning-dock > .tf-button { min-height: 48px; height: 48px; border-radius: 14px; }
+
+/* Retained Sales scanner, approved template 2956:28109. */
+.tf-app .sales-scanner-card > .tf-button { border-radius: 16px; }
+.tf-app .sales-scanner-card > .sales-scanner-camera-start,
+.tf-app .sales-piece-scanner .production-task-dock .tf-button { height: 44px; min-height: 44px; }
+
+.tf-app.tf-approved .purchase-return-piece-task .production-task-dock .tf-primary { height: 48px; min-height: 48px; font: 500 13px/normal var(--tf-font); }
+.tf-app.tf-approved .purchase-return-piece-task .production-task-dock .tf-action-navigation { min-height: 44px; height: 44px; color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font); }
+
+/* Shared actions on the More business and catalogue task boards. */
+.tf-app.tf-approved .more-settings-task > .more-task-header > .tf-button {
+  padding: 0 12px; min-width: 92px; height: 44px; min-height: 44px; border: 0;
+  border-radius: 14px; background: var(--tf-primary-soft); font: 500 13px/18px var(--tf-font);
+}
+.tf-app :is(.more-business-details, .more-screen:has(.more-catalogue-edit)) .more-footer > .tf-button { width: 100%; height: 48px; }
+
+.tf-app.tf-approved .more-code-settings .more-code-edit-rule {
+  width: 92px; height: 44px; min-height: 44px; padding: 0 12px; font: 500 13px/18px var(--tf-font);
+  background: var(--tf-primary-soft); border: 1px solid var(--tf-primary); border-radius: 10px;
+}
+.tf-app.tf-approved .sales-catalogue-filter-panel > .tf-primary { margin-top: 3px; min-height: 48px; }
+.tf-app .sold-return-condition > .tf-button { min-height: 44px; height: 44px; }
+
+/* Action geometry for the approved task docks, selectors and photo rows. */
+.tf-app.tf-approved .production-issue-task > .production-task-dock > .tf-primary:disabled {
+  background: color-mix(in srgb, var(--tf-primary) 44%, white); border-color: transparent;
+}
+.tf-app .production-plan-document > .production-task-dock > .tf-button { width: 100%; height: 48px; min-height: 48px; }
+.tf-app.tf-approved .purchase-return-composer + .tf-primary-action-bar .tf-primary:disabled {
+  background: color-mix(in srgb, var(--tf-primary) 44%, white); border-color: transparent;
+}
+.tf-app .purchase-match-other .tf-button { justify-content: flex-start; padding: 0; min-height: 36px; }
+.tf-app.tf-approved .purchase-item-match-sheet > .tf-button:last-child { justify-content: flex-start; padding-inline: 0; }
+.tf-app .purchase-charge-fields .tf-button { min-height: 48px; border-radius: 14px; }
+.tf-app .tf-custody-intake .sales-v2-reference-photos.compact .tf-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 62px;
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  border-radius: 0;
+  text-align: left;
+}
+.tf-app .sales-v2-overview-footer:has(a:last-child) > .tf-button { margin: 0; min-height: 48px; }
+
+.sv-actions .tf-button,
+.sv-choices .tf-button {
+  min-height: var(--tf-touch);
+}
+
+.tf-pwa-panel .tf-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+}
+
+.tf-pwa-panel .tf-button.tf-primary {
+  color: white;
+  border-color: var(--tf-primary);
+  background: var(--tf-primary);
+}
+
+.tf-app .tf-import-task .tf-footer .tf-button {
+  min-height: 48px;
+}
+
+.label-scanner .tf-button,
+.label-scanner .tf-btn,
+.label-scanner .label-camera button,
+.label-result button,
+.label-entry button,
+.scan-record footer button,
+.scan-record .label-result a {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font: 500 14px/20px var(--tf-font);
+  text-align: center;
+}
+
+.label-result button,
+.label-camera button,
+.label-entry button,
+.scan-record footer button {
+  background: var(--scan-soft);
+  color: #1a1a2e;
+}
+
+.label-scanner .label-camera button,
+.label-scanner .label-result .tf-primary {
+  background: var(--tf-primary, #8da0c3);
+  color: #17182b;
+}
+
+.label-result .tf-button.label-scan-next {
+  background: white;
+  color: var(--tf-ink);
 }

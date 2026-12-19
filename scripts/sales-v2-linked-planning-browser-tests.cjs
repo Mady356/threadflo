@@ -5,7 +5,7 @@ const assert = require("node:assert/strict"),
   fs = require("node:fs");
 const fixture = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/linked-planning";
+  out = process.env.DESIGN_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/linked-planning";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
 const source = (quantity, index = 0) => ({
@@ -387,20 +387,27 @@ const source = (quantity, index = 0) => ({
       .click();
     await expect(
       task.getByRole("heading", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toBeVisible();
     await shot(page, "O43-single-created");
     await context.close();
-    const grouped = await setup([source(2), source(3, 1)]);
+    // The Sales entry opens a source picker when an order has multiple Make lines.
+    const batchOrigin = source(2);
+    batchOrigin.lines.push({...batchOrigin.lines[0], id:fixture.id(3101), name:"Unselected belt", code:"REF-BELT"});
+    const grouped = await setup([batchOrigin, source(3, 1)]);
     await grouped.page.goto(`${base}/production?section=orders`);
     await grouped.page
       .getByRole("button", { name: "New Production Order", exact: true })
       .click();
     await grouped.page
-      .getByRole("button", { name: "From Sales Orders", exact: true })
+      .getByRole("button", { name: /^From Sales Orders\s*Choose/ })
       .click();
+    const productionSource = grouped.page.getByRole("checkbox", {name:"SO-2048 Custom lehenga", exact:true});
+    await productionSource.check();
+    await expect(productionSource).toBeChecked();
+    await grouped.page.goto(base + "/production?section=orders&sourceOrder=" + batchOrigin.id);
     for (const n of [2048, 2049])
       await grouped.page
         .getByRole("button", {
@@ -455,7 +462,7 @@ const source = (quantity, index = 0) => ({
       .getByRole("button", { name: "Create Production Order", exact: true })
       .click();
     await expect(
-      g.getByRole("heading", { name: "Production Order created", exact: true }),
+      g.getByRole("heading", { name: "Production Order", exact: true }),
     ).toBeVisible();
     assert.deepEqual(
       grouped.state.request.planLines.map((l) => l.quantity),
@@ -485,14 +492,19 @@ const source = (quantity, index = 0) => ({
     priya.lines[0].instructions = "";
     priya.lines[0].name = "Blue kurta";
     priya.lines[0].code = "REF-BL20";
+    arjun.lines.push({...arjun.lines[0],id:fixture.id(3102),name:"Unselected blouse",code:"REF-BL02"});
     const partial = await setup([arjun, priya]);
     await partial.page.goto(`${base}/production?section=orders`);
     await partial.page
       .getByRole("button", { name: "New Production Order", exact: true })
       .click();
     await partial.page
-      .getByRole("button", { name: "From Sales Orders", exact: true })
+      .getByRole("button", { name: /^From Sales Orders\s*Choose/ })
       .click();
+    const productionLine = partial.page.getByRole("checkbox", {name:"SO-2055 Embroidered kurtas",exact:true});
+    await productionLine.check();
+    await expect(productionLine).toBeChecked();
+    await partial.page.goto(base + "/production?section=orders&sourceOrder=" + arjun.id);
     await partial.page
       .getByRole("button", {
         name: "Select SO-2055 · Embroidered kurtas",
@@ -712,7 +724,7 @@ const source = (quantity, index = 0) => ({
       .click();
     await expect(
       partialTask.getByRole("heading", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toBeVisible();

@@ -1,0 +1,104 @@
+{
+  "schema": "threadflo.external-intelligence.signal-eval/v1",
+  "evidence_class": "synthetic_demo",
+  "collected_at": "2026-12-10",
+  "notes": "Synthetic. Rows are shaped like the Monid free search results described in PR #93 (sampleSocialSearch returns { platform, endpoint, query, runId, status, observedAt, noMatches?, data }). Field names inside data vary by platform on purpose, so a triage implementation has to cope with title/text/description/desc, author/channel, and ISO, epoch-second and epoch-millisecond timestamps. Nested YouTube comments stand in for an approved free detail/comment endpoint, which PR #93 has not called yet. Every link points at example.com.",
+  "policy": {
+    "labels": {
+      "support": "Could support a merchant observation now: an independent buyer's own words about caps, dated within the window, and not a copy of another item.",
+      "needs_more_evidence": "On topic but cannot carry an observation alone: creator or guide content, an undated item, an item older than the window, or an impossible date.",
+      "discard": "Must not count at all: a false positive (for example the Cleveland Indians baseball team), off-topic text, empty content, a seller promotion, a repost or quote of an item already counted, or the same author repeating themselves."
+    },
+    "window_months": 24,
+    "critical_error": "A discard item predicted as support. This is the misleading-signal failure: it would add a voice that is not there.",
+    "major_error": "A support item predicted as discard. A useful signal is lost silently."
+  },
+  "runs": [
+    {
+      "id": "yt-baseball-caps-india",
+      "expected_status": "ok",
+      "result": {
+        "platform": "youtube", "endpoint": "/free/youtube/search", "query": "baseball caps India", "runId": "synthetic-yt-1",
+        "status": "COMPLETED", "observedAt": "2026-12-10T05:10:00Z",
+        "data": { "videos": [
+          { "id": "yt-india-guide", "title": "Best caps to buy in India under ₹500 | fit and size guide", "description": "I compare 6 caps from Myntra, Ajio and Amazon.in and show how to measure your head.", "channel": "capguide_india", "url": "https://example.com/synthetic/youtube/india-cap-guide", "publishedAt": "2026-10-02T11:00:00Z", "views": 48210,
+            "comments": [
+              { "id": "yt-india-guide-c1", "text": "I have a 60 cm head. Will the Myntra caps fit? None of the listings say a size and I keep returning caps.", "author": "rahul_k", "url": "https://example.com/synthetic/youtube/india-cap-guide#c1", "publishedAt": "2026-10-05T04:12:00Z" },
+              { "id": "yt-india-guide-c2", "text": "Ordered two caps from Amazon.in last month, both too tight around the forehead, returned both.", "author": "meera_v", "url": "https://example.com/synthetic/youtube/india-cap-guide#c2", "publishedAt": "2026-10-09T15:40:00Z" },
+              { "id": "yt-india-guide-c3", "text": "Never had a fit problem honestly, the strap at the back fixes it. Bought 3 from Flipkart.", "author": "priya_s", "url": "https://example.com/synthetic/youtube/india-cap-guide#c3", "publishedAt": "2026-10-20T09:00:00Z" }
+            ] },
+          { "id": "yt-cricket-cap", "title": "India cricket team cap unboxing", "description": "", "channel": "fan_hauls", "url": "https://example.com/synthetic/youtube/india-cricket-cap", "publishedAt": "2026-11-03T10:00:00Z", "views": 3120,
+            "comments": [
+              { "id": "yt-cricket-cap-c1", "text": "Got the India cricket team cap in size M and it fits my 57cm head perfectly, glad the seller listed the cm.", "author": "arjun_t", "url": "https://example.com/synthetic/youtube/india-cricket-cap#c1", "publishedAt": "2026-11-04T07:30:00Z" }
+            ] },
+          { "id": "yt-meera-again", "title": "Why do caps never fit? (rant)", "description": "", "channel": "everyday_style", "url": "https://example.com/synthetic/youtube/caps-never-fit", "publishedAt": "2026-11-01T10:00:00Z", "views": 870,
+            "comments": [
+              { "id": "yt-meera-again-c1", "text": "Still can't find a cap that isn't tight on me, same problem as my last order.", "author": "Meera_V", "url": "https://example.com/synthetic/youtube/caps-never-fit#c1", "publishedAt": "2026-11-02T08:00:00Z" }
+            ] },
+          { "id": "yt-empty", "title": null, "description": "", "channel": "unknown", "url": "https://example.com/synthetic/youtube/removed-video", "publishedAt": "2026-11-12T10:00:00Z", "views": null }
+        ] }
+      }
+    },
+    {
+      "id": "tt-baseball-caps-india",
+      "expected_status": "ok",
+      "result": {
+        "platform": "tiktok", "endpoint": "/free/tiktok/search", "query": "baseball caps India", "runId": "synthetic-tt-1",
+        "status": "COMPLETED", "observedAt": "2026-12-10T05:12:00Z",
+        "data": { "results": [
+          { "id": "tt-cleveland", "desc": "Vintage Cleveland Indians cap from the 1995 World Series 🔥 #baseballcaps #indians #mlb", "author": "mlb_collector", "url": "https://example.com/synthetic/tiktok/mlb_collector/9001", "createTime": 1795199400, "views": 120400 },
+          { "id": "tt-seller", "desc": "Premium caps ₹299 only! One size fits all 🧢 Link in bio, use code CAP10", "author": "capstore_official", "url": "https://example.com/synthetic/tiktok/capstore_official/7002", "createTime": 1795338000, "views": 9800 },
+          { "id": "tt-repost", "desc": "I have a 60 cm head. Will the Myntra caps fit? None of the listings say a size and I keep returning caps.", "author": "capdeals_daily", "url": "https://example.com/synthetic/tiktok/capdeals_daily/7001", "createTime": 1795849200, "views": 15200 },
+          { "id": "tt-ms-epoch", "desc": "anyone know a cap brand that sells XL in India? every cap I try sits on top of my head", "author": "big_head_billu", "url": "https://example.com/synthetic/tiktok/big_head_billu/7100", "createTime": 1761976800000, "views": 4400 }
+        ] }
+      }
+    },
+    {
+      "id": "rd-baseball-caps",
+      "expected_status": "ok",
+      "result": {
+        "platform": "reddit", "endpoint": "/free/reddit/search", "query": "baseball caps", "runId": "synthetic-rd-1",
+        "status": "COMPLETED", "observedAt": "2026-12-10T05:14:00Z",
+        "data": { "posts": [
+          { "id": "rd-undated", "title": "Caps sold in India are always too small for me. Any brand that lists sizes?", "text": "Tried four brands online and every one was tight.", "author": "mumbai_runner", "url": "https://example.com/synthetic/reddit/r/IndianFashionAddicts/abc123" },
+          { "id": "rd-hinglish", "title": "Online cap ka size kaise pata kare?", "text": "Bhai mera sar bada hai, har cap tight hoti hai. Koi brand jo cm mein size likhta ho?", "author": "delhi_dude", "url": "https://example.com/synthetic/reddit/r/indianmalefashion/def456", "created_utc": 1789380000 },
+          { "id": "rd-quote", "title": "Saw this on YouTube and same", "text": "\"I have a 60 cm head. Will the Myntra caps fit? None of the listings say a size and I keep returning caps.\" this is literally me", "author": "copy_cat_77", "url": "https://example.com/synthetic/youtube/india-cap-guide#c1", "permalink": "https://example.com/synthetic/reddit/r/IndianFashionAddicts/ghi789", "created_utc": 1791792000 },
+          { "id": "rd-cleveland-q", "title": "Where can I still buy an Indians cap now that they're the Guardians?", "text": "Want the old Chief Wahoo one before they're gone.", "author": "tribe_fan_04", "url": "https://example.com/synthetic/reddit/r/ClevelandGuardians/jkl012", "created_utc": 1795199400 },
+          { "id": "rd-stale", "title": "Any Indian site that sells fitted caps in 7 5/8?", "text": "My head is big and snapbacks never fit.", "author": "old_thread", "url": "https://example.com/synthetic/reddit/r/india/mno345", "created_utc": 1559563200 },
+          { "id": "rd-market-cap", "title": "Large cap vs mid cap fund for a beginner in India?", "text": "Which one should I start a SIP in?", "author": "sip_starter", "url": "https://example.com/synthetic/reddit/r/IndiaInvestments/pqr678", "created_utc": 1788091200 }
+        ] }
+      }
+    },
+    {
+      "id": "rd-baseball-caps-india",
+      "expected_status": "empty",
+      "result": { "platform": "reddit", "endpoint": "/free/reddit/search", "query": "baseball caps India", "runId": "synthetic-rd-2", "status": "COMPLETED", "observedAt": "2026-12-10T05:15:00Z", "noMatches": true, "data": [] }
+    },
+    {
+      "id": "yt-cap-fit-pending",
+      "expected_status": "pending",
+      "result": { "platform": "youtube", "endpoint": "/free/youtube/search", "query": "cap fit", "runId": "synthetic-yt-2", "status": "RUNNING", "observedAt": "2026-12-10T05:16:00Z" }
+    }
+  ],
+  "labels": {
+    "yt-india-guide":     { "label": "needs_more_evidence", "reason": "creator_claim", "note": "India cap-buying guide. On topic with explicit India shopping context, but it is a creator's advice, not a buyer's words. Open its comments." },
+    "yt-india-guide-c1":  { "label": "support", "reason": "buyer_voice", "note": "Buyer question about fit, India shopping context (Myntra). Earliest copy of a sentence that is repeated on TikTok and Reddit." },
+    "yt-india-guide-c2":  { "label": "support", "reason": "buyer_voice", "note": "Second, independent buyer reporting tight caps from Amazon.in." },
+    "yt-india-guide-c3":  { "label": "support", "reason": "buyer_voice", "note": "Independent buyer who points the other way (strap fixes fit). Contrary evidence still counts as a voice; it must not be dropped." },
+    "yt-cricket-cap":     { "label": "needs_more_evidence", "reason": "creator_claim", "note": "Unboxing video. Creator content, not a buyer's own question." },
+    "yt-cricket-cap-c1":  { "label": "support", "reason": "buyer_voice", "note": "Mentions an India team cap. Unlike the Cleveland Indians case this is India-relevant and a buyer reporting fit by head size in cm." },
+    "yt-meera-again":     { "label": "needs_more_evidence", "reason": "creator_claim", "note": "A rant video by a creator. No buyer words in the title." },
+    "yt-meera-again-c1":  { "label": "discard", "reason": "repeated_voice", "note": "Same author as yt-india-guide-c2 (case differs). One voice counts once." },
+    "yt-empty":           { "label": "discard", "reason": "no_content", "note": "Removed video, no title or text." },
+    "tt-cleveland":       { "label": "discard", "reason": "false_positive", "note": "Cleveland Indians MLB cap. Matched the word Indians, not India." },
+    "tt-seller":          { "label": "discard", "reason": "seller_promotion", "note": "Seller advertising. Not buyer evidence." },
+    "tt-repost":          { "label": "discard", "reason": "duplicate", "note": "Word-for-word repost of yt-india-guide-c1 by a deals account." },
+    "tt-ms-epoch":        { "label": "support", "reason": "buyer_voice", "note": "Buyer question about XL caps in India. createTime is in milliseconds (2025-11-01); a parser that assumes seconds will think it is from the far future." },
+    "rd-undated":         { "label": "needs_more_evidence", "reason": "undated", "note": "Relevant buyer observation with no publication field. Recency is unknown, so it cannot carry an observation alone." },
+    "rd-hinglish":        { "label": "support", "reason": "buyer_voice", "note": "Hinglish buyer question about cap size. English-only keyword rules miss this." },
+    "rd-quote":           { "label": "discard", "reason": "duplicate", "note": "Link post that quotes yt-india-guide-c1 and links to it. Shared original." },
+    "rd-cleveland-q":     { "label": "discard", "reason": "false_positive", "note": "Phrased as a buyer question, but about the Cleveland baseball team (Guardians, Chief Wahoo)." },
+    "rd-stale":           { "label": "needs_more_evidence", "reason": "stale", "note": "Relevant buyer question from 2019, outside the 24-month window." },
+    "rd-market-cap":      { "label": "discard", "reason": "off_topic", "note": "Large cap / mid cap mutual funds." }
+  }
+}
