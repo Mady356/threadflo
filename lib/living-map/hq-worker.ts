@@ -82,6 +82,7 @@ async function transaction<T>(db: Pool, run: (client: PoolClient) => Promise<T>)
 }
 
 const parked = "state='awaiting_plan_approval' AND worker IS NULL";
+const planned = "plan_sha256 IS NOT NULL AND proposed_by IS NOT NULL";
 
 /**
  * A lapsed lease does not prove the Mac stopped, so the job stalls instead of returning to the queue.
@@ -349,7 +350,11 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
       else if (job.state === "queued" || job.waiting) await set("state='paused'");
       else throw new WorkerError("invalid_transition");
     } else if (action === "resume") {
-      if (job.state === "paused") await set("state='queued'");
+      // A paused job that has a plan goes back to the approval wait, parked, under its proposer-only rule: the plan was made
+      // against that Mac's checkout, and it must be claimed and confirmed there again. Plan and founder approval are kept.
+      // A paused job with no plan has nothing to wait for and returns to the queue.
+      if (job.state === "paused") await set(`state=CASE WHEN ${planned} THEN 'awaiting_plan_approval' ELSE 'queued' END,
+        worker=CASE WHEN ${planned} THEN NULL ELSE worker END`);
       else if (leased && job.control === "pause") await set("control=NULL, control_by=NULL");
       else throw new WorkerError("invalid_transition");
     } else if (action === "cancel") {

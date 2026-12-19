@@ -130,7 +130,8 @@ Storage, device tokens, leases, the approval wait and the worker API exist. No M
 | Any held state | `failed` | Holding Mac | A reason code. |
 | Any held state except held `awaiting_plan_approval` | `stalled` | Lease lapse | |
 | `queued`, parked | `paused` | Founder `pause` | At once: no Mac holds it. |
-| `paused` | `queued` | Founder `resume` | Plan and founder approval are kept. Any Mac may claim it, and still needs its own `mac_approved`. |
+| `paused`, no plan | `queued` | Founder `resume` | Any Mac may claim it. |
+| `paused`, with a plan | parked | Founder `resume` | Plan and founder approval are kept, and so is the proposer-only rule: the Mac that proposed the plan claims it again (or any Mac, if it was released), gets a new fence and needs a new `mac_approved`. Without a founder approval it waits for one. |
 | `queued`, `paused`, `stalled`, `awaiting_delivery`, parked | `cancelled` | Founder `cancel` | At once. |
 | `stalled` | `claimed` | The same Mac `claim` | Within 10 minutes. New fence. |
 | `stalled` | `queued` | Founder `release_stalled` | Clears the holder, the plan and the founder's approval. The packet and the fence are unchanged, and the next claim gets a new fence. |

@@ -317,14 +317,39 @@ test("Postgres enrols Macs, leases each job to one of them and rejects stale fen
   // A parked job has no Mac to ask, so pause and cancel take effect at once. A Mac's approval never replaces the founder's.
   const held2 = await propose(mac, false);
   assert.deepEqual(await founderControl(app, founder, { action: "pause", goal: held2 }), { state: "paused", control: null });
-  assert.deepEqual(await founderControl(app, founder, { action: "resume", goal: held2 }), { state: "queued", control: null });
-  const resumed = (await claimJob(app, macB, spec.repository))!;
-  assert.deepEqual([resumed.goal, resumed.fence, resumed.state, resumed.planSha256, resumed.approvedPlanSha256], [held2, 2, "claimed", digest, null]);
-  assert.equal((await report(app, macB, { goal: held2, fence: 2, events: [approves(digest)] })).recorded, 1);
-  await assert.rejects(report(app, macB, { goal: held2, fence: 2, state: "running" }), code("approval_required"));
-  await report(app, macB, { goal: held2, fence: 2, state: "awaiting_plan_approval", plan });
-  assert.deepEqual(await founderControl(app, founder, { action: "cancel", goal: held2 }), { state: "cancelled", control: null });
+  // Resume returns a paused job that has a plan to the approval wait, still parked and still its proposer's.
+  assert.deepEqual(await founderControl(app, founder, { action: "resume", goal: held2 }), { state: "awaiting_plan_approval", control: null });
+  const rewait = await stateOf(held2);
+  assert.deepEqual([rewait.parked, rewait.worker, rewait.planSha256, rewait.approvedPlanSha256, rewait.proposedBy, rewait.fence],
+    [true, null, digest, null, mac.id, 1]);
+  assert.equal((await heartbeat(app, mac, { goal: held2, fence: 1 })).parked, true);
   assert.equal(await claimJob(app, macB, spec.repository), null);
+  assert.equal(await claimJob(app, mac, spec.repository), null);
+  // The founder's approval survives a pause and resume. The job stays with the Mac that proposed the plan.
+  await founderControl(app, founder, { action: "approve_plan", goal: held2, planSha256: digest });
+  assert.deepEqual(await founderControl(app, cofounder, { action: "pause", goal: held2 }), { state: "paused", control: null });
+  assert.equal(await claimJob(app, mac, spec.repository), null);
+  assert.deepEqual(await founderControl(app, cofounder, { action: "resume", goal: held2 }), { state: "awaiting_plan_approval", control: null });
+  assert.equal(await claimJob(app, macB, spec.repository), null);
+  const resumed = (await claimJob(app, mac, spec.repository))!;
+  assert.deepEqual([resumed.goal, resumed.fence, resumed.state, resumed.planSha256, resumed.approvedPlanSha256],
+    [held2, 2, "awaiting_plan_approval", digest, digest]);
+  assert.deepEqual(resumed.plan, plan);
+  // The founder's approval never replaces the Mac's: the new fence needs its own confirmation.
+  await assert.rejects(report(app, mac, { goal: held2, fence: 2, state: "running" }), code("mac_approval_required"));
+  await report(app, mac, { goal: held2, fence: 2, state: "running", events: [approves(digest)] });
+  // Paused while running, then resumed: the same wait again, not the general queue. Nothing restarts without a new confirmation.
+  assert.deepEqual(await founderControl(app, founder, { action: "pause", goal: held2 }), { state: "running", control: "pause" });
+  await report(app, mac, { goal: held2, fence: 2, state: "paused" });
+  assert.deepEqual(await founderControl(app, founder, { action: "resume", goal: held2 }), { state: "awaiting_plan_approval", control: null });
+  await assert.rejects(report(app, mac, { goal: held2, fence: 2, state: "running" }), code("stale_claim"));
+  assert.equal(await claimJob(app, macB, spec.repository), null);
+  const back = (await claimJob(app, mac, spec.repository))!;
+  assert.deepEqual([back.fence, back.state, back.approvedPlanSha256], [3, "awaiting_plan_approval", digest]);
+  await assert.rejects(report(app, mac, { goal: held2, fence: 3, state: "running" }), code("mac_approval_required"));
+  assert.deepEqual(await founderControl(app, founder, { action: "cancel", goal: held2 }), { state: "awaiting_plan_approval", control: "cancel" });
+  await report(app, mac, { goal: held2, fence: 3, state: "cancelled" });
+  assert.equal(await claimJob(app, mac, spec.repository), null);
 
   // A pause requested while a Mac was only showing the plan takes effect when that Mac's lease lapses.
   const shown = await propose(mac);
