@@ -26,15 +26,15 @@
   },
   "config": {
     "b2clThreshold": {
-      "invoiceValuePaise": 5000000,
-      "source": "SYNTHETIC fixture value - not a legal threshold",
-      "effectiveFrom": "2017-07-01"
+      "invoiceValuePaise": 10000000,
+      "source": "CGST Notification No. 12/2024-Central Tax (B2CL invoice value above ₹1,00,000); owner-supplied 2026-12-19",
+      "effectiveFrom": "2024-08-01"
     },
     "hsnDigits": {
       "aatoAboveCrore": 5,
       "digitsAbove": 6,
-      "digitsAtOrBelow": 6,
-      "source": "SYNTHETIC fixture value - not a legal rule"
+      "digitsAtOrBelow": 4,
+      "source": "CGST Rule 46 / Notification 78/2020-Central Tax (4 digits up to ₹5 Cr AATO, 6 above); owner-supplied 2026-12-19"
     }
   },
   "profiles": [
@@ -438,7 +438,7 @@
         {
           "lineId": "inv-104-l1",
           "itemMasterId": "00000000-0000-4000-8000-000000000101",
-          "quantity": 20,
+          "quantity": 40,
           "unit": "pcs"
         }
       ],
@@ -461,47 +461,47 @@
             "reference": "09/2025-Central Tax (Rate), Sch I 388–389 / Sch II 197–198; 09/2025-Integrated Tax (Rate)",
             "treatment": "standard",
             "rate": 18,
-            "gross": 6000000,
+            "gross": 12000000,
             "discount": 0,
             "charges": 0,
-            "taxable": 6000000,
+            "taxable": 12000000,
             "cgst": 0,
             "sgst": 0,
             "utgst": 0,
-            "igst": 1080000,
+            "igst": 2160000,
             "reverseCharge": 0,
-            "amount": 7080000
+            "amount": 14160000
           }
         ],
         "summary": [
           {
-            "gross": 6000000,
+            "gross": 12000000,
             "discount": 0,
             "charges": 0,
-            "taxable": 6000000,
+            "taxable": 12000000,
             "cgst": 0,
             "sgst": 0,
             "utgst": 0,
-            "igst": 1080000,
+            "igst": 2160000,
             "reverseCharge": 0,
-            "amount": 7080000,
+            "amount": 14160000,
             "hsn": "620442",
             "rate": 18,
             "treatment": "standard"
           }
         ],
         "totals": {
-          "gross": 6000000,
+          "gross": 12000000,
           "discount": 0,
           "charges": 0,
-          "taxable": 6000000,
+          "taxable": 12000000,
           "cgst": 0,
           "sgst": 0,
           "utgst": 0,
-          "igst": 1080000,
+          "igst": 2160000,
           "reverseCharge": 0,
-          "amount": 7080000,
-          "payable": 7080000,
+          "amount": 14160000,
+          "payable": 14160000,
           "roundOff": 0
         }
       },
@@ -679,12 +679,12 @@
         "voucherNumber": "TF/2627/0000104",
         "voucherType": "Sales",
         "date": "2026-11-12",
-        "totalPaise": 7080000,
+        "totalPaise": 14160000,
         "byRate": [
           {
             "rate": 18,
-            "taxablePaise": 6000000,
-            "taxPaise": 1080000
+            "taxablePaise": 12000000,
+            "taxPaise": 2160000
           }
         ]
       },

@@ -21,6 +21,9 @@ import {
   fullReturn,
   invoice,
 } from "./gst-compliance-fixture";
+import { requiredHsnDigits } from "../../lib/intelligence/gst-compliance/checks";
+import { placeInvoice } from "../../lib/intelligence/gst-compliance/gstr1";
+import { REVIEWED_B2CL_THRESHOLD } from "../../lib/intelligence/gst-compliance/reviewed-config";
 
 const clone = <T>(x: T): T => structuredClone(x);
 const run = (s: GstComplianceSnapshot) => prepareGstComplianceReport(s);
@@ -537,4 +540,45 @@ test("invalid snapshot is blocked, not partially reported", () => {
     }).snapshot,
     null,
   );
+});
+
+test("reviewed B2CL limit: inter-state unregistered above ₹1,00,000 only, from 1 Aug 2024", () => {
+  assert.equal(REVIEWED_B2CL_THRESHOLD.invoiceValuePaise, 10_000_000);
+  assert.equal(REVIEWED_B2CL_THRESHOLD.effectiveFrom, "2024-08-01");
+  const s = buildFixture();
+  const big = inv(s, "inv-104");
+  assert.ok(big.taxSnapshot!.totals.payable > 10_000_000);
+  assert.equal(placeInvoice(s, big), "b2cl");
+  // Exactly ₹1,00,000 does not exceed the limit.
+  const edge = structuredClone(big);
+  edge.taxSnapshot!.totals.payable = 10_000_000;
+  assert.equal(placeInvoice(s, edge), "b2cs");
+  // Intra-state B2C of any value stays in B2CS; a GSTIN makes it B2B.
+  const intra = structuredClone(big);
+  intra.taxSnapshot!.interstate = false;
+  assert.equal(placeInvoice(s, intra), "b2cs");
+  const registered = structuredClone(big);
+  registered.taxSnapshot!.recipientGstin = BUYER_KA;
+  assert.equal(placeInvoice(s, registered), "b2b");
+  // Before 1 Aug 2024 the reviewed limit does not apply: left for review.
+  const old = structuredClone(big);
+  old.date = "2024-07-31";
+  assert.equal(placeInvoice(s, old), "unplaced");
+});
+
+test("reviewed HSN rule: four digits up to ₹5 Cr AATO, six above, six when unknown", () => {
+  const s = buildFixture();
+  inv(s, "inv-102").taxSnapshot!.lines[0].hsn = "6204";
+  assert.deepEqual(requiredHsnDigits(s), { digits: 4, known: true });
+  assert.ok(!codes(s).includes("hsn_too_short"));
+  const big = structuredClone(s);
+  big.seller.registration!.turnoverByYear!["2025"] = 6;
+  assert.deepEqual(requiredHsnDigits(big), { digits: 6, known: true });
+  assert.ok(codes(big).includes("hsn_too_short"));
+  const edge = structuredClone(s);
+  edge.seller.registration!.turnoverByYear!["2025"] = 5;
+  assert.equal(requiredHsnDigits(edge).digits, 4);
+  const unknown = structuredClone(s);
+  delete unknown.seller.registration!.turnoverByYear!["2025"];
+  assert.deepEqual(requiredHsnDigits(unknown), { digits: 6, known: false });
 });

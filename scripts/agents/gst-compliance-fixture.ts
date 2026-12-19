@@ -1,8 +1,8 @@
 /**
  * Synthetic GST & compliance snapshot. Every invoice tax snapshot is produced by
  * the reviewed calculator in lib/tax/gst.ts, so the fixture doubles as a parity
- * check. Names, GSTINs and amounts are fictional. Thresholds in `config` are
- * SYNTHETIC test values, not legal thresholds.
+ * check. Names, GSTINs and amounts are fictional. `config` is the owner-supplied
+ * reviewed config (B2CL ₹1,00,000; HSN 4 digits up to ₹5 Cr AATO, 6 above).
  *
  *   node --import tsx scripts/agents/gst-compliance-fixture.ts --write
  */
@@ -20,6 +20,7 @@ import type {
   ReturnTaxSnapshot,
   SalesInvoiceRecord,
 } from "../../lib/intelligence/gst-compliance/types";
+import { REVIEWED_GST_CONFIG } from "../../lib/intelligence/gst-compliance/reviewed-config";
 
 export const FIXTURE_PATH =
   "fixtures/agents/gst-compliance/period-2026-11.json";
@@ -241,7 +242,7 @@ export function buildFixture(): GstComplianceSnapshot {
       {
         id: "inv-104-l1",
         item: "kurta",
-        qty: 20,
+        qty: 40,
         unit: "pcs",
         price: 3000,
         profile: KURTA,
@@ -311,19 +312,7 @@ export function buildFixture(): GstComplianceSnapshot {
         ),
       },
     },
-    config: {
-      b2clThreshold: {
-        invoiceValuePaise: 5_000_000,
-        source: "SYNTHETIC fixture value - not a legal threshold",
-        effectiveFrom: "2017-07-01",
-      },
-      hsnDigits: {
-        aatoAboveCrore: 5,
-        digitsAbove: 6,
-        digitsAtOrBelow: 6,
-        source: "SYNTHETIC fixture value - not a legal rule",
-      },
-    },
+    config: structuredClone(REVIEWED_GST_CONFIG),
     profiles: [
       {
         id: KURTA.id,
