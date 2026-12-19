@@ -421,7 +421,7 @@ final class App: NSObject, NSApplicationDelegate {
         let planned = request["planned"] as? Bool == true
         let alert = NSAlert()
         alert.messageText = "Run the plan a founder approved in HQ?"
-        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task, 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
+        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task (one for a task the local model builds), 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
         alert.accessoryView = detailBox("Plan digest (SHA-256). It must match the digest shown in HQ.\n" + digest + "\nHQ job " + goal + "\n\n" + text, height:305, footer:0)
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:"Run approved plan")
