@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {captureJSON} from '@/lib/smart-capture/client';
-import {retainProductPhoto,uploadProductPhoto} from '@/lib/passport/photo-upload';
+import {retainProductPhoto,uploadProductPhoto,noteProductResultObserved} from '@/lib/passport/photo-upload';
 import {useAuth} from '@/lib/auth';
 import {purchasePhotos} from '@/lib/threadflo/purchase-photo-outbox';
 import {useAnalysisStatus} from '@/lib/passport/use-analysis-status';
@@ -71,6 +71,7 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
  },[photoScope,reload]);
  useAnalysisStatus(run,r=>{
   setAnalysisState(r);
+  if(r.status==='completed')void noteProductResultObserved(photoScope,run).catch(()=>undefined);
   setStage(r.stage);setStages(r.result?.stages||[]);
   if(latest.current&&!busyRef.current&&r.current_profile_revision!==latest.current.revision)void reload(latest.current.profile_id).catch(e=>setError(e.message));
   const partial=r.result?.stages?.some(s=>s.status==='failed');

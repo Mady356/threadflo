@@ -1,0 +1,106 @@
+{
+  "products": 60,
+  "photos": 74,
+  "evaluationProducts": 57,
+  "calibrationProducts": 3,
+  "multiEvaluationProducts": 6,
+  "requests": 243,
+  "completed": 243,
+  "errors": 0,
+  "inputTokens": 1058084,
+  "outputTokens": 125056,
+  "estimatedJevUsd": 0.044439528000000006,
+  "runpodUsd": 0,
+  "costPerUniqueImageUsd": 0.0006005341621621623,
+  "costPerProductUsd": 0.0007406588000000001,
+  "batchLatencyMs": {
+    "mean": 139.2716049382716,
+    "median": 124,
+    "p95": 230,
+    "sum": 33843
+  },
+  "cpuMs": 28654.841290000015,
+  "guardedRawClaims": 226,
+  "guardedGroups": 76,
+  "proposedEvaluationFirstPhoto": 314,
+  "abstainedEvaluationFirstPhoto": 427,
+  "evaluatedAttributeGroups": 13,
+  "taxonomyAttributes": 58,
+  "humanGroundTruthLabels": 0,
+  "paired": [
+    {
+      "product": "P002",
+      "singleProposals": 7,
+      "multiProposals": 9,
+      "newlyProposed": [
+        "cap.crown.profile",
+        "cap.visor.shape"
+      ],
+      "changedValues": [
+        "cap.finish"
+      ]
+    },
+    {
+      "product": "P003",
+      "singleProposals": 5,
+      "multiProposals": 8,
+      "newlyProposed": [
+        "cap.crown.profile",
+        "cap.visor.shape",
+        "cap.back.construction"
+      ],
+      "changedValues": []
+    },
+    {
+      "product": "P004",
+      "singleProposals": 5,
+      "multiProposals": 8,
+      "newlyProposed": [
+        "cap.crown.profile",
+        "cap.visor.shape",
+        "cap.back.construction"
+      ],
+      "changedValues": []
+    },
+    {
+      "product": "P005",
+      "singleProposals": 5,
+      "multiProposals": 5,
+      "newlyProposed": [],
+      "changedValues": []
+    },
+    {
+      "product": "P006",
+      "singleProposals": 5,
+      "multiProposals": 9,
+      "newlyProposed": [
+        "cap.crown.profile",
+        "cap.visor.shape",
+        "cap.back.construction",
+        "cap.style"
+      ],
+      "changedValues": []
+    },
+    {
+      "product": "P007",
+      "singleProposals": 6,
+      "multiProposals": 9,
+      "newlyProposed": [
+        "cap.crown.profile",
+        "cap.visor.shape",
+        "cap.back.construction"
+      ],
+      "changedValues": []
+    }
+  ],
+  "limitations": [
+    "No human attribute ground truth; source categories/captions may be noisy.",
+    "Only 13/58 taxonomy attribute groups tested with Jev; no evidence supports automatic acceptance.",
+    "View labels are inferred by the same model, not independently verified visibility. Guard suppression is a policy diagnostic, not measured hallucination rate.",
+    "Multiview evaluation covers six museum objects, not a randomized modern catalogue.",
+    "No calibrated confidence, physical colour, exact fit, composition or authenticity inference.",
+    "CPU largest surface may be background; SAM/DINO retained in worker but not rerun or evaluated by this classification benchmark.",
+    "No merchant photos or merchant matching accuracy.",
+    "No precision/recall without exhaustive positive and negative attribute labels."
+  ]
+}

@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useState } from "react";
 import { JobIssueSlip } from "./JobIssueSlip";
 import { Button } from "../ui";
@@ -80,7 +81,7 @@ export function RecordedIssue({
           {job.reference} · {worker} · {job.process}
         </strong>
         <small>
-          {job.issueDate || job.createdAt.slice(0, 10)} · {source}
+          {job.issueDate || businessDateOf(job.createdAt)} · {source}
         </small>
         {rows}
         {job.instructions ? (

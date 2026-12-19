@@ -29,12 +29,15 @@ export function PurchaseEntryPreview({
   confirm,
   invoice,
   readOnly = false,
+  notice,
 }: {
   doc: VoucherDocument;
   location: string;
   busy: boolean;
   errors: string[];
   back: () => void;
+  /** Outcome of the last Confirm purchase attempt, shown where staff pressed it. */
+  notice?: string;
 } & ({ readOnly?: false; confirm: () => void; invoice?: never } | { readOnly: true; invoice?: File; confirm?: never })) {
   const [showPaper, setShowPaper] = useState(readOnly),
     [expanded, setExpanded] = useState(false),
@@ -126,6 +129,7 @@ export function PurchaseEntryPreview({
           {errors.join(" ")}
         </p>
       ) : null}
+      {notice && !readOnly ? <p className="wf-preview-error" role="alert">{notice}</p> : null}
       {readOnly && !expanded ? <PurchaseInvoiceActions doc={doc} invoice={invoice} onDone={back} /> : <PrimaryActionBar flow>
         {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : showPaper ? <Button onClick={() => setShowPaper(false)}>Back to summary</Button> : <>
           <div className="purchase-summary-footer"><small>{doc.lines.length} {doc.lines.length === 1 ? "item" : "items"} · {receiptInvoicedSummary(doc)}</small><strong>{money(totals.net)}</strong></div>

@@ -686,7 +686,8 @@ mkdirSync(out, { recursive: true });
     assert.equal(geometry.amount.width, 350);
     assert.equal(geometry.amount.height, 59);
     assert.equal(geometry.header.height, 81); // Context header, excluding the device status bar in 2959:31335.
-    assert(geometry.amount.y > geometry.header.height && geometry.amount.y < 220);
+    const amountOffset = geometry.amount.y - geometry.header.y;
+    assert(amountOffset > geometry.header.height && amountOffset < 220, JSON.stringify(geometry));
     assert(geometry.footer.y > geometry.amount.y && geometry.footer.y + geometry.footer.height <= 845);
     assert(
       await page.evaluate(() =>

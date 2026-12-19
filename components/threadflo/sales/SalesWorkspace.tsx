@@ -2,19 +2,16 @@
 import {safeMoreReturn} from "@/lib/threadflo/more-stock";
 import { SalesTransportEvidence } from "./SalesTransportEvidence";
 import {SalesCartSheet} from './SalesCartSheet';
-import {SalesCheckout} from './SalesCheckout';
 import './sales-v2.css';
 import {invoiceBalance} from '@/lib/threadflo/sales-finance';
 import {checkoutStockDisplayKey} from '@/lib/threadflo/sales-checkout-stock-recovery';
 import { gstStates } from "@/lib/tax/states";
 import { saleTax } from "@/lib/tax/sales";
 import { HomeHeader } from "../foundation";
-import {InvoiceReview} from './InvoiceReview';
 import {accountingToday} from "@/lib/threadflo/accounting-date";
 import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import {PiecePicker} from '../retail/PiecePicker';
 import {type RetailCustomer} from '../retail/CustomerSignIn';
-import {SalesCustomer} from './SalesCustomer';
 import {CustomerAccountPeek} from './CustomerAccountPeek';
 import {salesAccountReturn} from '@/lib/threadflo/sales-account-navigation';
 import {ContactPermission} from '../retail/ContactPermission';
@@ -64,23 +61,39 @@ import { replacementExchangeFor } from "@/lib/threadflo/sales-exchange-display";
 import { CheckoutInvoiceDocument, isStandardIssuedInvoice } from "./CheckoutInvoiceDocument";
 import { OrderInvoiceDocument } from "./OrderInvoiceDocument";
 import { orderInvoiceDocumentValues } from "@/lib/threadflo/sales-issued-display";
-import { InvoiceRegisterRecord } from "./InvoiceRegisterRecord";
 import { isMixedPieceInvoice } from "@/lib/threadflo/sales-issued-display";
-import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
 import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
 import { InvoicePreview, InvoicePreviewFooter, retailInvoicePreview } from "./InvoicePreview";
 import { issuedOrderId, useIssuedOrderInvoice, IssuedOrderInvoiceFooter } from "./IssuedOrderInvoice";
-import { RecordInvoicePayment } from "./RecordInvoicePayment";
-import { PaymentReceipt } from "./PaymentReceipt";
 import { InvoiceShare } from "./InvoiceShare";
 import { IssuedServiceDocument, ServiceInvoiceRecord, serviceIssueDocument } from "./ServiceInvoiceRecord";
-import { CustomerProfile } from "./CustomerProfile";
 import { VisitContextEditor } from "./VisitContextEditor";
 import { SalesCollection } from "./SalesCollection";
 import { useSalesVisit } from "./useSalesVisit";
 import "./sales.css";
 import "../workflows.css";
 
+// Screens after the catalogue load when they are first needed, so the first
+// Sales open does not download them (docs/performance/v4-20261213/slow-4g-plan.md).
+const SalesCheckout = dynamic(() => import("./SalesCheckout").then((m) => m.SalesCheckout));
+const InvoiceReview = dynamic(() => import("./InvoiceReview").then((m) => m.InvoiceReview));
+const InvoiceRegisterRecord = dynamic(() => import("./InvoiceRegisterRecord").then((m) => m.InvoiceRegisterRecord));
+const IssuedInvoiceRecord = dynamic(() => import("./IssuedInvoiceRecord").then((m) => m.IssuedInvoiceRecord));
+const InvoiceCollectionFooter = dynamic(() => import("./IssuedInvoiceRecord").then((m) => m.InvoiceCollectionFooter));
+const RecordInvoicePayment = dynamic(() => import("./RecordInvoicePayment").then((m) => m.RecordInvoicePayment));
+const PaymentReceipt = dynamic(() => import("./PaymentReceipt").then((m) => m.PaymentReceipt));
+const SalesCustomer = dynamic(() => import("./SalesCustomer").then((m) => m.SalesCustomer));
+const CustomerProfile = dynamic(() => import("./CustomerProfile").then((m) => m.CustomerProfile));
+/** Choosing a customer is often the first tap: fetch its code as soon as the catalogue is idle. */
+const preloadCustomer = () => {
+  void import("./SalesCustomer");
+  void import("./CustomerProfile");
+};
+/** Fetch the checkout code once the cart has an item, so opening it does not wait. */
+const preloadCheckout = () => {
+  void import("./SalesCheckout");
+  void import("./InvoiceReview");
+};
 // Both depend on the operational store; Record Sale itself does not.
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
@@ -222,6 +235,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   }
   function closeSaleGuard(){if(!guardBusy){setSaleGuard(null);setGuardError('');if(resumeTarget||startNew)router.replace(`/sales?visit=${visit.id}`);}}
   const [cartOpen,setCartOpen]=useState(false),[checkoutOpen,setCheckoutOpen]=useState(false),[addedMessage,setAddedMessage]=useState('');
+  const hasCartLines=visit.document.lines.length>0;
+  useEffect(()=>{if(hasCartLines)preloadCheckout();},[hasCartLines]);
+  useEffect(()=>{
+    const idle=typeof window.requestIdleCallback==='function';
+    const id=idle?window.requestIdleCallback(preloadCustomer,{timeout:4000}):window.setTimeout(preloadCustomer,1500);
+    return()=>{if(idle)window.cancelIdleCallback(id);else window.clearTimeout(id);};
+  },[]);
   const [quantityUpdated,setQuantityUpdated]=useState(false);
   const restoredCheckout=useRef(false);
   useEffect(()=>{if(!state.ready||visit.status!=='active'||restoredCheckout.current)return;restoredCheckout.current=true;if(params.get('checkout')==='1')setCheckoutOpen(true);else if(visit.view==='bill')setCartOpen(true);if(visit.view==='bill')update(v=>{v.view='items';});},[state.ready,visit.status,visit.view,params,update]);
@@ -805,7 +825,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   }
   const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><img src="/approved/icons/sales-customer.svg" width="17" height="17" alt=""/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><img src="/approved/icons/sales-customer-chevron.svg" width="16" height="16" alt=""/></button>{!issued&&draftCount!==null&&draftCount>0?<Button variant="contextual" className="sales-v2-drafts-button" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales/drafts?fromVisit=${visit.id}`);}}>Draft Sales ({draftCount})</Button>:null}</div>;
   return (
-    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}${invoicePreview ? " sales-v2-invoice-preview-view" : ""}${retailPreview ? " sales-v2-retail-preview-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
+    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}${invoicePreview ? " sales-v2-invoice-preview-view" : ""}${retailPreview ? " sales-v2-retail-preview-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined}>
       {issued ? <TaskHeader title={invoicePreview && !retailPreview ? "Invoice preview" : invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back={accountReturn || recordReturn || "/sales/history"} onBack={invoiceHistory || invoiceDetails || invoicePreview ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails || invoicePreview ? "Back to invoice" : "Back"} backIcon={invoicePreview && !retailPreview || invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<SalesNewAction busy={state.busy||guardBusy} onClick={()=>void leaveForSale()}/>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}

@@ -72,7 +72,7 @@ export function CapDesignReview({
     },
     (error) => setMessage(error.message),
   );
-  if (!enabled && !match) return null;
+  if (!enabled) return null;
   async function request() {
     setBusy(true);
     setMessage("");

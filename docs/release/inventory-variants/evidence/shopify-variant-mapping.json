@@ -1,0 +1,400 @@
+{
+  "ranAt": "2026-12-12T02:03:10.364Z",
+  "synthetic": true,
+  "passed": [
+    "each Shopify variant gets one proposal, or is held as ambiguous or unmatched with its reason",
+    "nothing is attributed to a Threadflo variant until the owner confirms the mapping",
+    "after confirmation, Shopify units land on the right Threadflo variant and sum per design",
+    "a renamed Threadflo colourway keeps its confirmed Shopify variant (the mapping holds the id, not the name)",
+    "archiving a confirmed colourway stops attribution until the owner decides again; a rejection is final",
+    "an owner can resolve the ambiguous Teal by choosing one record; the other is never guessed",
+    "the same orders collected twice more and re-delivered by Connect add no units",
+    "a worker restart that lost its acknowledgements replays to the same units",
+    "a Shopify return of one Olive lowers Olive's current units only; the design total follows",
+    "the older version of that order arriving late does not restore the returned unit",
+    "Threadflo on its own: every quantity is Threadflo's ledger",
+    "Threadflo owns stock, Shopify connected for sales: Threadflo is shown and Shopify's difference is listed for review",
+    "Shopify owns stock: Shopify's available quantity is shown, Threadflo's is kept beside it",
+    "mixed: Shopify owns the online godown, Threadflo owns the shop floor",
+    "Shopify owns stock but is disconnected: the owner's approved fallback (Threadflo) is used, otherwise nothing is shown",
+    "two equally specific owners disagree: ambiguous, no quantity is chosen",
+    "Shopify reports two different quantities for the same moment: Shopify's value is not used"
+  ],
+  "evidence": {
+    "each Shopify variant gets one proposal, or is held as ambiguous or unmatched with its reason": [
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3011",
+        "inventoryItem": "gid://shopify/InventoryItem/3011",
+        "product": "Trail Cap",
+        "options": {
+          "color": "Olive"
+        },
+        "sku": "TRAIL-OLV",
+        "status": "proposed",
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "candidates": [
+          "00000000-0000-4000-8000-000000000111"
+        ],
+        "reasons": [
+          "options_and_sku_agree"
+        ]
+      },
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3012",
+        "inventoryItem": "gid://shopify/InventoryItem/3012",
+        "product": "Trail Cap",
+        "options": {
+          "colour": "rust "
+        },
+        "sku": "TRAIL-RST",
+        "status": "proposed",
+        "threadfloVariant": "00000000-0000-4000-8000-000000000112",
+        "candidates": [
+          "00000000-0000-4000-8000-000000000112"
+        ],
+        "reasons": [
+          "options_and_sku_agree"
+        ]
+      },
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3013",
+        "inventoryItem": "gid://shopify/InventoryItem/3013",
+        "product": "Trail Cap",
+        "options": {
+          "color": "Sand"
+        },
+        "sku": "TRAIL-SND",
+        "status": "unmatched",
+        "threadfloVariant": null,
+        "candidates": [],
+        "reasons": [
+          "sku_names_an_archived_variant"
+        ]
+      },
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3021",
+        "inventoryItem": "gid://shopify/InventoryItem/3021",
+        "product": "Ridge Cap",
+        "options": {
+          "color": "Olive",
+          "size": "M"
+        },
+        "sku": "RIDGE-OLV-M",
+        "status": "proposed",
+        "threadfloVariant": "00000000-0000-4000-8000-000000000211",
+        "candidates": [
+          "00000000-0000-4000-8000-000000000211"
+        ],
+        "reasons": [
+          "design_and_options_match"
+        ]
+      },
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3022",
+        "inventoryItem": "gid://shopify/InventoryItem/3022",
+        "product": "Ridge Cap",
+        "options": {
+          "color": "Olive",
+          "size": "L"
+        },
+        "sku": "RIDGE-OLV-L",
+        "status": "proposed",
+        "threadfloVariant": "00000000-0000-4000-8000-000000000212",
+        "candidates": [
+          "00000000-0000-4000-8000-000000000212"
+        ],
+        "reasons": [
+          "design_and_options_match"
+        ]
+      },
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3031",
+        "inventoryItem": "gid://shopify/InventoryItem/3031",
+        "product": "Beanie",
+        "options": {
+          "title": "Default Title"
+        },
+        "sku": "BEANIE-01",
+        "status": "proposed",
+        "threadfloVariant": "00000000-0000-4000-8000-000000000311",
+        "candidates": [
+          "00000000-0000-4000-8000-000000000311"
+        ],
+        "reasons": [
+          "options_and_sku_agree"
+        ]
+      },
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3041",
+        "inventoryItem": "gid://shopify/InventoryItem/3041",
+        "product": "Pocket Tee",
+        "options": {
+          "color": "Teal"
+        },
+        "sku": null,
+        "status": "ambiguous",
+        "threadfloVariant": null,
+        "candidates": [
+          "00000000-0000-4000-8000-000000000411",
+          "00000000-0000-4000-8000-000000000412"
+        ],
+        "reasons": [
+          "more_than_one_threadflo_variant"
+        ]
+      },
+      {
+        "account": "gid://shopify/Shop/9301",
+        "shopifyVariant": "gid://shopify/ProductVariant/3051",
+        "inventoryItem": "gid://shopify/InventoryItem/3051",
+        "product": "Sports socks",
+        "options": {
+          "title": "Default Title"
+        },
+        "sku": "SOCK-01",
+        "status": "unmatched",
+        "threadfloVariant": null,
+        "candidates": [],
+        "reasons": [
+          "no_threadflo_design_named_like_this_product"
+        ]
+      }
+    ],
+    "after confirmation, Shopify units land on the right Threadflo variant and sum per design": {
+      "status": "evidence_supported",
+      "byVariant": {
+        "00000000-0000-4000-8000-000000000111": {
+          "ordered": 2,
+          "current": 2
+        },
+        "00000000-0000-4000-8000-000000000212": {
+          "ordered": 2,
+          "current": 2
+        },
+        "00000000-0000-4000-8000-000000000112": {
+          "ordered": 1,
+          "current": 1
+        },
+        "00000000-0000-4000-8000-000000000211": {
+          "ordered": 1,
+          "current": 1
+        },
+        "00000000-0000-4000-8000-000000000311": {
+          "ordered": 1,
+          "current": 1
+        }
+      },
+      "byDesign": {
+        "00000000-0000-4000-8000-000000000101": {
+          "ordered": 3,
+          "current": 3
+        },
+        "00000000-0000-4000-8000-000000000201": {
+          "ordered": 3,
+          "current": 3
+        },
+        "00000000-0000-4000-8000-000000000301": {
+          "ordered": 1,
+          "current": 1
+        }
+      },
+      "unattributed": [
+        {
+          "shopifyVariant": "gid://shopify/ProductVariant/3051",
+          "ordered": 1,
+          "current": 1,
+          "reason": "unmatched"
+        }
+      ]
+    },
+    "a Shopify return of one Olive lowers Olive's current units only; the design total follows": {
+      "status": "evidence_supported",
+      "byVariant": {
+        "00000000-0000-4000-8000-000000000212": {
+          "ordered": 2,
+          "current": 2
+        },
+        "00000000-0000-4000-8000-000000000111": {
+          "ordered": 2,
+          "current": 1
+        },
+        "00000000-0000-4000-8000-000000000112": {
+          "ordered": 1,
+          "current": 1
+        },
+        "00000000-0000-4000-8000-000000000211": {
+          "ordered": 1,
+          "current": 1
+        },
+        "00000000-0000-4000-8000-000000000311": {
+          "ordered": 1,
+          "current": 1
+        }
+      },
+      "byDesign": {
+        "00000000-0000-4000-8000-000000000201": {
+          "ordered": 3,
+          "current": 3
+        },
+        "00000000-0000-4000-8000-000000000101": {
+          "ordered": 3,
+          "current": 2
+        },
+        "00000000-0000-4000-8000-000000000301": {
+          "ordered": 1,
+          "current": 1
+        }
+      },
+      "unattributed": [
+        {
+          "shopifyVariant": "gid://shopify/ProductVariant/3051",
+          "ordered": 1,
+          "current": 1,
+          "reason": "unmatched"
+        }
+      ]
+    },
+    "Threadflo owns stock, Shopify connected for sales: Threadflo is shown and Shopify's difference is listed for review": [
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000901",
+        "threadflo": 4,
+        "shopify": 4,
+        "difference": 0,
+        "shown": 4,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 7,
+        "shopify": 6,
+        "difference": -1,
+        "shown": 7,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000112",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 3,
+        "shopify": 3,
+        "difference": 0,
+        "shown": 3,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000211",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 2,
+        "shopify": 2,
+        "difference": 0,
+        "shown": 2,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000212",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 1,
+        "shopify": 1,
+        "difference": 0,
+        "shown": 1,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000311",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 10,
+        "shopify": 10,
+        "difference": 0,
+        "shown": 10,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      }
+    ],
+    "mixed: Shopify owns the online godown, Threadflo owns the shop floor": [
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000901",
+        "threadflo": 4,
+        "shopify": 4,
+        "difference": 0,
+        "shown": 4,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 7,
+        "shopify": 6,
+        "difference": -1,
+        "shown": 6,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000112",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 3,
+        "shopify": 3,
+        "difference": 0,
+        "shown": 3,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000211",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 2,
+        "shopify": 2,
+        "difference": 0,
+        "shown": 2,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000212",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 1,
+        "shopify": 1,
+        "difference": 0,
+        "shown": 1,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000311",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 10,
+        "shopify": 10,
+        "difference": 0,
+        "shown": 10,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      }
+    ]
+  }
+}

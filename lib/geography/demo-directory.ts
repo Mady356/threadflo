@@ -25,3 +25,7 @@ export function loadDemoOrders() {
 export async function loadContextDemo() {
   return JSON.parse(await readFile(path.join(DIR, "context-demo.synthetic.json"), "utf8"));
 }
+
+export async function loadV3Demo() {
+  return JSON.parse(await readFile(path.join(DIR, "v3-demo.synthetic.json"), "utf8"));
+}

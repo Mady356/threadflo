@@ -1,0 +1,6 @@
+Implementation and scoring source commit: 71c41df3691204263b927e0aaa406ce46ed8dd4b
+Base PR106: 0741aefc4af1a363da64d8674bb5c84a74519832
+Repository: https://github.com/Mady356/threadflo
+Draft PR: https://github.com/Mady356/threadflo/pull/115
+Branch: codex/product-visual-classification
+Frozen images/questions/raw receipts unchanged. Taxonomy 1.1.0 remains an unevaluated proposal.

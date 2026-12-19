@@ -6,13 +6,15 @@ import {captureAsset,captureCheck,captureDB,clothingProfile} from './smart-captu
 import {capMatchEnabled,capWorkerReady} from './cap-match-scope';
 import {passportAccess} from './shared-passport';
 import {visionModel} from './vision-provider';
-import type {CaptureAsset} from '@/lib/smart-capture/validation';
+import type {CaptureAsset,ClothingProfile} from '@/lib/smart-capture/validation';
 import {enqueueInvoice} from './invoice-worker';
 import {setSelection,selectionKey,sourceManifest} from './capture-selection';
 import {enqueueCaptureGarment} from './garment-capture';
 import {garmentForCapture,garmentStatusForCapture,retryGarment} from './garment-queue';
 import {mapConcurrent} from '@/lib/async-work';
 import {resolveProductKnowledge} from '@/lib/passport/resolved';
+
+import {classificationLaneEnabled, CLASSIFICATION_LANE} from './classification-lane';
 
 export async function readCaptureRun(a:OperationalActor,id:string){
  const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',id).eq('business_id',a.businessId).maybeSingle());
@@ -59,7 +61,7 @@ export async function queueCapture(a:OperationalActor,body:{assetIds:string[];pr
   if(profile.target_type==='product' && !(await passportAccess(a,profile.target_id)).canEdit)
    throw new AuthError('Item editing permission required.',403);
  }
- const profileShape=profile?{...(capQuery?{capQueryAssetId:first.id}:{}),category:profile.document.catalogue_kind,components:profile.document.components,views:body.assetIds.map(id=>currentViews(profile.document).find(a=>a.asset_id===id)!)}:null;
+ const profileShape=profile?{...(capQuery?{capQueryAssetId:first.id}:classificationLaneEnabled(a.businessId,first.entity_id,(profile.document as ClothingProfile).components.find(c=>c.role==='primary')?.category)?{classificationLane:CLASSIFICATION_LANE}:{}),category:profile.document.catalogue_kind,components:profile.document.components,views:body.assetIds.map(id=>currentViews(profile.document).find(a=>a.asset_id===id)!)}:null;
  if(body.requestId&&!/^[a-zA-Z0-9-]{1,64}$/.test(body.requestId))throw new AuthError('Invalid re-read identity.',400);
  const inputKey=createHash('sha256').update(JSON.stringify({business:a.businessId,user:a.userId,entity:first.entity_id,target:[first.target_type,first.target_id,first.line_id],assets:assets.map(x=>[x.id,x.page_id,x.version,(x.metadata as CaptureAsset).original.sha256]),category:profile?.document.catalogue_kind,profile:profile?.id,model:visionModel(),manifest,profileShape,scope,requestId:body.requestId||null,selectionRevision:selection?.revision,pipeline:first.mode==='product'?'surface-v1':'capture-v3-durable-invoice',schema:'1.0.0',vocabulary:'1.0.0'})).digest('hex');
  const existing=captureCheck(await captureDB().from('capture_runs').select('id').eq('business_id',a.businessId).eq('user_id',a.userId).eq('input_key',inputKey).maybeSingle());if(existing){const row=await readCaptureRun(a,existing.id);if(row.mode==='product')await enqueueCaptureGarment(a,row);else await enqueueInvoice(a,row);return readCaptureRun(a,existing.id);}

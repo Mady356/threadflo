@@ -1,3 +1,5 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
+import { priceChangedMessage, priceChangedOverrideMessage, staleCataloguePrice } from "@/lib/threadflo/sales-price-change";
 import { resolveSalesTax } from "./sales-tax";
 import { assertDraftVisible, visibleSalesVisit } from "./store-record-visibility";
 import {saleableForOrderLine} from "@/lib/threadflo/retail-workflow";
@@ -332,7 +334,7 @@ export async function salesCommand(
     });
     if (error?.code === "42501")
       throw new AuthError("You are not authorised to save this sale.", 403, "sales_scope_denied");
-    if (error) throw new AuthError(error.message,["P0001","23502","23503","23505","23514","22P02","22003"].includes(String(error.code||""))?409:503);
+    if (error) throw new AuthError(error.message,["P0001","PT409","23502","23503","23505","23514","22P02","22003"].includes(String(error.code||""))?409:503);
     return committedVisitDetails(actor, id);
   }
   if (["save", "confirm", "no_purchase", "discard"].includes(action)) {
@@ -512,19 +514,29 @@ export async function salesCommand(
         const design = designs.data?.find((d) => d.id === product?.parent_product_id);
         const retailStandard=receiptSellingPrice(units.find(u=>u.id===line.stockId),product||{},master,design,masters.data?.find((m) => m.id === design?.item_master_id));
         const standard = (wholesale ? knownSellingPrice(wholesaleRate) : null) ?? retailStandard;
-        if (
-          !adminRole(actor.role) &&
-          ((wholesale && wholesaleRate == null) || standard == null ||
-            cash(standard) !== cash(line.rate) ||
+        const otherOverride = (wholesale && wholesaleRate == null) || standard == null ||
             visit.document.h.tax_inclusive !== true ||
             ["freight", "packing", "other_ch"].some(key => number(visit.document.h[key]) > 0) ||
             number(line.disc) > 0 ||
             number(visit.document.h.discount_ch) > 0 ||
-            number(line.serviceCharge) > 0)
-        )
+            number(line.serviceCharge) > 0;
+        if (!adminRole(actor.role) && (otherOverride || cash(standard) !== cash(line.rate)))
           throw new AuthError(
-            "A manager must approve this price or discount override.",
+            // When only the price differs, the catalogue price most likely changed while the cart was open:
+            // say so, instead of implying the employee overrode the price.
+            otherOverride
+              ? "A manager must approve this price or discount override."
+              : priceChangedMessage(String(line.name || product?.title || "This item"), Number(standard), Number(line.rate)),
             403,
+          );
+        // Owners and managers may sell at any price, but not unknowingly at an
+        // automatic price the catalogue has since changed: warn, and accept the
+        // cart price once it is applied with Edit item price (priceOverridden).
+        if (adminRole(actor.role) && staleCataloguePrice(line, standard, cash))
+          throw new AuthError(
+            priceChangedOverrideMessage(String(line.name || product?.title || "This item"), Number(standard), Number(line.rate)),
+            409,
+            "sales_price_changed",
           );
         if (
           number(line.serviceCharge) < 0 ||
@@ -721,7 +733,7 @@ export async function salesCommand(
       throw new AuthError("Choose an alteration item and valid status", 400);
     if (payload.accountingDate !== undefined) {
       const date=String(payload.accountingDate);
-      const today = action === 'payment' || action === 'return' ? collectionToday() : new Date().toISOString().slice(0, 10);
+      const today=collectionToday();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date>today||date<String(record.document.document.h.date)) throw new AuthError("Choose an accounting date on or after the invoice and no later than today",400);
       if (date<today&&!["owner","admin"].includes(actor.role))throw new AuthError("An owner or admin must authorise a backdated entry",403);
     }
@@ -771,7 +783,7 @@ export async function salesCommand(
       throw new AuthError("You are not authorised to save this sale.", 403, "sales_scope_denied");
     // A transport failure may occur after the transaction committed. Only a
     // PostgreSQL rollback response can make a new financial identity safe.
-    if(!["P0001","23502","23503","23505","23514","22P02","22003"].includes(String(error.code||""))&&!(error.code==='40001'&&/^(review_return_balance_allocation|no_refund_due_review_return)$/.test(msg)))throw new AuthError("The original Sales operation could not be verified. Check its saved result before retrying.",503);
+    if(!["P0001","PT409","23502","23503","23505","23514","22P02","22003"].includes(String(error.code||""))&&!(isConflictCode(error.code)&&/^(review_return_balance_allocation|no_refund_due_review_return)$/.test(msg)))throw new AuthError("The original Sales operation could not be verified. Check its saved result before retrying.",503);
     if (msg.includes("private_draft")) throw new AuthError("Record not found in this account.", 404);
     throw new AuthError(
       /revision_conflict/.test(msg)

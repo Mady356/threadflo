@@ -26,24 +26,22 @@ body:has(.tf-pwa-update) .tf-pwa-install {
   width: 100%;
   max-width: none;
 }
-.tf-pwa-panel .tf-button {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--tf-border);
-  border-radius: 10px;
-}
-.tf-pwa-panel .tf-button.tf-primary {
-  color: white;
-  border-color: var(--tf-primary);
-  background: var(--tf-primary);
-}
 @media print {
   .tf-pwa-panel {
     display: none;
   }
 }
 
-.tf-environment {
+.tf-app:has(> .tf-environment) {
+  --tf-environment-top: max(6px, env(safe-area-inset-top, 0px));
+  --tf-environment-line: 17px;
+}
+.tf-app > .tf-environment {
+  line-height: var(--tf-environment-line);
   text-align: center;
-  padding: max(6px, env(safe-area-inset-top, 0px)) 12px 0;
+  padding: var(--tf-environment-top) 12px 0;
+}
+
+.tf-app.tf-approved:has(> .tf-environment) :is(.sales-v2-order-revision, .sales-v2-order-cancellation, .sales-v2-collection-task) {
+  height: calc(100dvh - var(--tf-environment-top) - var(--tf-environment-line));
 }

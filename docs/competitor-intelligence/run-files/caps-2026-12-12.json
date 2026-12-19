@@ -1,0 +1,138 @@
+{
+  "schema": "threadflo.external-intelligence.run/v1",
+  "evidence_class": "observed",
+  "run": {
+    "id": "competitor-caps-bonkers-webcode-2026-12-12",
+    "collected_at": "2026-12-12T02:03:59.740Z",
+    "method": "competitor-study/v1 (browser capture + analyst checks)",
+    "researcher": "Claude (Threadflo thread 5)",
+    "notes": "Decision: What, if anything, should the Webcode Cap page change so a shopper comparing spider caps around ₹800 chooses it?\nAnchor ₹799; competitor median ₹799. 3 qualifying competitors, 1 rejected matches.\nHypothesis (sizing, unmeasured): Stating the cap's real head-size range, closure and crown depth on the page (and fixing the empty size chart) will make more fit-unsure shoppers add it to cart, because none of these caps can be returned and two of three peers give measurements. Test: Measure a real unit; add one line (e.g. \"Fits 54–60 cm, adjustable strap, crown 16 cm\") and one back/inside photo to the Webcode Cap for 3–4 weeks; leave a similar cap unchanged. Measure: Add-to-cart per 100 product-page sessions, and fit/size questions per 100 sessions\nCoverage: 75% of fields settled automatically; 3 need a person."
+  },
+  "catalogue_baseline": [
+    {
+      "product": "Webcode Cap",
+      "url": "https://www.bonkerscorner.com/products/webcode-cap",
+      "checked_at": "2026-12-12T02:03:59.740Z",
+      "verified": true,
+      "answers": {
+        "price": "answered",
+        "delivery": "answered",
+        "returns": "partial",
+        "sizing": "not_stated",
+        "material": "answered",
+        "photos": "partial",
+        "rating": "partial",
+        "availability": "answered"
+      },
+      "note": "sizing: size chart link (unverified); free size, true to size, relaxed → size chart opens empty (analyst check)"
+    }
+  ],
+  "retrievals": [
+    {
+      "source": "competitor_listing",
+      "query": "anchor: bonkerscorner.com/products/webcode-cap",
+      "status": "ok",
+      "hits_returned": 1,
+      "hits_reviewed": 1,
+      "comments_available": null,
+      "comments_reviewed": null,
+      "calls": 1,
+      "minutes": null,
+      "missing_fields": [
+        "colourways"
+      ]
+    },
+    {
+      "source": "competitor_listing",
+      "query": "direct: bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "status": "not_run",
+      "hits_returned": null,
+      "hits_reviewed": null,
+      "comments_available": null,
+      "comments_reviewed": null,
+      "calls": 1,
+      "minutes": null,
+      "missing_fields": [],
+      "note": "Not Shopify, no JSON-LD: price, stock and images come from page text only."
+    },
+    {
+      "source": "competitor_listing",
+      "query": "direct: thesouledstore.com/product/spider-man-webline-cap",
+      "status": "not_run",
+      "hits_returned": null,
+      "hits_reviewed": null,
+      "comments_available": null,
+      "comments_reviewed": null,
+      "calls": 1,
+      "minutes": null,
+      "missing_fields": [],
+      "note": "Price rendered late; capture waits up to 4 s."
+    },
+    {
+      "source": "competitor_listing",
+      "query": "price_challenger: myntra.com/caps/byford+by+pantaloons/byford-by-pantaloons-men-spider-man-embroidered-cotton-baseball-cap/28685664/buy",
+      "status": "failed",
+      "hits_returned": null,
+      "hits_reviewed": null,
+      "comments_available": null,
+      "comments_reviewed": null,
+      "calls": 1,
+      "minutes": null,
+      "missing_fields": [],
+      "note": "Myntra navigation was denied by the built-in browser on the automated retry. Fields come from the analyst's earlier manual read (see analyst checks)."
+    },
+    {
+      "source": "marketplace_reviews",
+      "query": "review sample: bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "status": "ok",
+      "hits_returned": 1,
+      "hits_reviewed": 1,
+      "comments_available": 27,
+      "comments_reviewed": 12,
+      "calls": null,
+      "minutes": null,
+      "missing_fields": [],
+      "note": "Myntra verified-buyer reviews of the same Bewakoof cap: default first page plus the 1–3★ filter. The Myntra review URL was not retained; the listing link is the Bewakoof page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "bewakoof-com-p-unisex-black-spidey-stealth-embroidered-baseball-cap-reviews-sizing",
+      "source": "marketplace_reviews",
+      "query": null,
+      "rank": null,
+      "url": "https://www.bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "original_url": null,
+      "author": null,
+      "collected_at": "2026-12-11T21:12:00Z",
+      "published_at": null,
+      "evidence_type": "buyer_observation",
+      "theme": "sizing",
+      "stance": "contradicts",
+      "relevance": "relevant",
+      "relevance_note": "Aggregate of 12 reviews read out of 27; counts as one voice.",
+      "paraphrase": "147 ratings (4.5★), 27 written reviews; 12 read. The 1–3★ filter showed one 3★ rating with no text. Reviews mostly mention look and quality. 2 positive and 0 negative mentions of sizing.",
+      "excerpt": null,
+      "geography": "India (public listing)"
+    },
+    {
+      "id": "rejected-1-google-result-bewakoof-spidey-cap-free-15-day-returns",
+      "source": "search_discovery",
+      "query": null,
+      "rank": null,
+      "url": "https://www.google.com/",
+      "original_url": null,
+      "author": null,
+      "collected_at": "2026-12-12T02:03:59.740Z",
+      "published_at": null,
+      "evidence_type": "other",
+      "theme": null,
+      "stance": "neutral",
+      "relevance": "false_positive",
+      "relevance_note": "Search snippet contradicted the listing (page says NO RETURNS). Snippets are never used as evidence.",
+      "paraphrase": "Rejected search match: Google result: \"Bewakoof spidey cap — Free 15-day returns\"",
+      "excerpt": null,
+      "geography": "India (public listing)"
+    }
+  ]
+}

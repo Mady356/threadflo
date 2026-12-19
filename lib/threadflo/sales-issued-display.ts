@@ -1,3 +1,4 @@
+import { businessDateOf } from "./business-calendar";
 import type { CollectionDocument, VisitRecord } from "./sales-visit";
 import { mixedInvoiceServiceCredit } from "./sales-service-correction";
 import { validAccountCollection } from "./sales-customer-account";
@@ -282,7 +283,7 @@ export function receiptMethodLabel(method: string) {
   return method === "Bank transfer" ? "Bank" : method;
 }
 export function receiptDateShort(date: string) {
-  const d = new Date(`${date.slice(0, 10)}T12:00:00Z`);
+  const d = new Date(`${businessDateOf(date)}T12:00:00Z`);
   return Number.isFinite(d.getTime())
     ? d.toLocaleDateString("en-IN", {
         day: "numeric",

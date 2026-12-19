@@ -184,13 +184,15 @@ const doc = {
     await page.route("**/api/sales/visits?**", (r) =>
       r.fulfill({ status: 404, json: { error: "Not saved" } }),
     );
-    await page.route("**/api/sales/customers?**", (r) =>
+    await page.route(/\/api\/(?:sales|workspace)\/customers\?/, (r) =>
       r.fulfill({
         json: {
           customers: [
             {
               id: "80000000-0000-4000-8000-000000000001",
               name: "No-phone customer",
+              code: "C-001",
+              type: "Retail",
               phone: "",
             },
           ],
@@ -229,11 +231,13 @@ const doc = {
       page.getByText("Example Textiles", { exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: out + "/purchase-render.png" });
-    await page.getByRole("button", { name: "Recorded", exact: true }).click();
+    await page.goto(base + "/more");
+    await page.getByRole("link", { name: "Purchase records", exact: true }).click();
+    await expect(page).toHaveURL(/\/more\/purchases$/);
     await expect(
       page.getByText("Example Textiles", { exact: true }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Drafts", exact: true }).click();
+    await page.goto(base + "/purchase");
     await expect(
       page.getByText("Example Textiles", { exact: true }),
     ).toBeVisible();
@@ -259,7 +263,7 @@ const doc = {
       ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Sales invoices", exact: true }),
-    ).toHaveAttribute("href", "/sales/history");
+    ).toHaveAttribute("href", "/sales/history?issued=1&from=more");
     await page.screenshot({ path: out + "/more-render.png" });
     const metrics = await page.evaluate(() => ({
       width: innerWidth,
@@ -294,7 +298,7 @@ const doc = {
     });
     await expect(receive).toBeVisible();
     await expect(
-      receive.getByRole("button", { name: "Confirm Job Receive", exact: true }),
+      receive.getByRole("button", { name: "Review received items", exact: true }),
     ).toBeDisabled();
     await receive
       .getByRole("spinbutton", { name: "Came back Cotton lining", exact: true })
@@ -322,7 +326,7 @@ const doc = {
     ).toHaveCount(0);
     await page.getByRole("button", { name: /No-phone customer/ }).click();
     await page
-      .getByRole("button", { name: "Use this customer", exact: true })
+      .getByRole("button", { name: "Use No-phone customer", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "No-phone customer", exact: true }),
@@ -334,11 +338,17 @@ const doc = {
     let savedOrder = null;
     const orderRequests = [];
     await page.route("**/api/sales/orders?**", (r) => {
-      const requested = new URL(r.request().url()).searchParams.get("id");
+      const params = new URL(r.request().url()).searchParams;
+      const requested = params.get("id");
+      const overview = { version: 1, plans: [], impacts: [], reserved: 0, advanceReceived: 0 };
+      if (params.get("review") === "cancellation") {
+        return r.fulfill({ json: { version: 1, order: savedOrder, overview, advanceRemaining: 0, fulfilmentRevision: 1 } });
+      }
       return r.fulfill({
         json: requested
           ? {
               order: savedOrder,
+              overview,
               revisions: [
                 {
                   revision: savedOrder.revision,
@@ -349,6 +359,7 @@ const doc = {
             }
           : {
               orders: savedOrder?.status === "open" ? [savedOrder] : [],
+              summaries: {},
               next: null,
             },
       });
@@ -393,28 +404,17 @@ const doc = {
       exact: true,
     });
     await expect(custom).toBeVisible();
-    await custom
-      .getByRole("textbox", { name: "Item name", exact: true })
-      .fill("Requested lehenga");
-    await custom
-      .getByRole("textbox", { name: "Reference code", exact: true })
-      .fill("REF-LH12");
-    await custom
-      .getByRole("textbox", { name: "Colour", exact: true })
-      .fill("Maroon");
-    await custom
-      .getByRole("spinbutton", { name: "Quantity", exact: true })
-      .fill("2");
-    await custom
-      .getByRole("spinbutton", { name: "Estimated rate", exact: true })
-      .fill("8000");
-    await custom
-      .getByLabel("Fulfilment", { exact: true })
-      .selectOption("Source");
-    await custom
-      .getByRole("textbox", { name: "Instructions", exact: true })
-      .fill("Use original reference border");
-    await custom.getByRole("button", { name: "Use item", exact: true }).click();
+    await custom.getByLabel("Custom item name", { exact: true }).fill("Requested lehenga");
+    await custom.getByRole("button", { name: /^Reference design/ }).click();
+    const reference = page.getByRole("dialog", { name: "Reference design", exact: true });
+    await reference.getByLabel("Reference code", { exact: true }).fill("REF-LH12");
+    await reference.getByLabel("Requested colour", { exact: true }).fill("Maroon");
+    await reference.getByRole("button", { name: "Done", exact: true }).click();
+    await custom.getByLabel("Custom quantity", { exact: true }).fill("2");
+    await custom.getByLabel("Quoted price", { exact: true }).fill("8000");
+    await custom.getByRole("button", { name: "Source", exact: true }).click();
+    await custom.getByLabel("Requested changes", { exact: true }).fill("Use original reference border");
+    await custom.getByRole("button", { name: "Save custom item", exact: true }).click();
     await page
       .getByRole("button", { name: "Save sales order", exact: true })
       .click();
@@ -436,17 +436,22 @@ const doc = {
       .click();
     await expect(page).toHaveURL((url) => url.searchParams.has("id"));
     await expect(
-      page.getByText("SO/TEST-1042 · revision 1 · open", { exact: true }),
+      page.getByRole("heading", { name: "SO/TEST-1042", exact: true }),
     ).toBeVisible();
     assert.deepEqual(orderRequests[0], orderRequests[1]);
     await page.screenshot({ path: out + "/sales-order-render.png" });
+    assert.equal(savedOrder.revision, 1);
+    assert.equal(savedOrder.status, "open");
+    await page.goto(base + "/sales/orders?id=" + savedOrder.id + "&actions=1");
     await page
-      .getByRole("button", { name: "Cancel remaining demand", exact: true })
+      .getByRole("button", { name: "Cancel remaining", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm cancellation", exact: true })
+      .getByRole("button", { name: "Record cancellation", exact: true })
       .click();
-    await expect(page.getByText(/revision 2 · cancelled/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "2 open pieces canceled" })).toBeVisible();
+    assert.equal(savedOrder.revision, 2);
+    assert.equal(savedOrder.status, "cancelled");
     await page.goto(base + "/sales/orders");
     await expect(
       page.getByText("No open Sales Orders.", { exact: true }),

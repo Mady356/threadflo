@@ -1,0 +1,461 @@
+{
+  "ranAt": "2026-12-12T07:34:48.577Z",
+  "results": [
+    {
+      "name": "first receipt: 6 of 10 Olive and all 6 Rust arrive; each colourway owns its stock",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 6,
+          "Rust": 6
+        },
+        "ledger": {
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Rust @ shop": {
+            "onHand": 6,
+            "movements": 6
+          }
+        },
+        "detail": {
+          "purchaseId": "af043543-49fe-49ed-972a-3f760557ae7f",
+          "rows": 2
+        }
+      }
+    },
+    {
+      "name": "later receipt on another date: the remaining 4 Olive land on Olive, with their movement",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 10,
+          "Rust": 6
+        },
+        "ledger": {
+          "Olive @ shop": {
+            "onHand": 10,
+            "movements": 10
+          },
+          "Rust @ shop": {
+            "onHand": 6,
+            "movements": 6
+          }
+        },
+        "detail": {
+          "revision": 1,
+          "inward": [
+            [
+              "Olive",
+              6
+            ],
+            [
+              "Rust",
+              6
+            ],
+            [
+              "Olive",
+              4
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "supplier return of 2 Rust (reviewed basis: line, colour) takes Rust stock and records the movement on Rust",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 10,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ shop": {
+            "onHand": 10,
+            "movements": 10
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        },
+        "detail": {
+          "quantity": 2,
+          "returnId": "3e45a179-b23a-4c0c-92e5-f8c5e6b05297",
+          "productId": "61adc711-5d0b-45cf-9874-251abfe7eb30",
+          "accountingBlocked": true
+        }
+      }
+    },
+    {
+      "name": "transfer 3 Olive from the shop to the back godown",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 10,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 7,
+            "movements": 7
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "sell 2 Olive from the shop",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 8,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 5,
+            "movements": 5
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        },
+        "detail": {
+          "saleId": "942fcf1b-cf9a-46ed-8fe0-fc7586fc034d",
+          "invoiceNumber": "SYN-S-1",
+          "accountingBlocked": true
+        }
+      }
+    },
+    {
+      "name": "customer returns 1 Olive as damaged: held out of sellable stock, still on hand",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 8,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "customer returns the other Olive as resellable",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 9,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 7,
+            "movements": 7
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "exchange: the customer brings back a Rust and takes an Olive instead",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 8,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "issue 2 Olive to a karigar and receive them back",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 8,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        },
+        "detail": {
+          "jobId": "f7d78648-80f2-4690-a248-4d85338e311e",
+          "slipId": "14f70edc-97c3-46dd-89f0-8e99324adb05",
+          "quantity": 2,
+          "productId": "62689d8b-e565-4e71-8f1d-f654e6a529ee"
+        }
+      }
+    },
+    {
+      "name": "reserve one Olive for a customer order: it stays on hand but is no longer sellable",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 7,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        },
+        "detail": {
+          "reservedPiece": null
+        }
+      }
+    },
+    {
+      "name": "cancel the order's reservation: the same piece is sellable again",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 8,
+          "Rust": 4
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Rust @ shop": {
+            "onHand": 4,
+            "movements": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "two counters sell the last Rust at the same moment: exactly one succeeds",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Olive": 8
+        },
+        "ledger": {
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Rust @ shop": {
+            "onHand": 0,
+            "movements": 0
+          }
+        },
+        "detail": {
+          "refused": [
+            "insufficient_stock remaining=1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "size combinations: Olive M and Olive L receive separately; an Olive with no size stays on the design for review",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Ridge Olive L": 3,
+          "Ridge Olive M": 2,
+          "Olive": 8
+        },
+        "ledger": {
+          "Ridge Olive L @ shop": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Ridge Olive M @ shop": {
+            "onHand": 2,
+            "movements": 2
+          },
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Ridge Cap @ shop": {
+            "onHand": 0,
+            "movements": 0
+          },
+          "Rust @ shop": {
+            "onHand": 0,
+            "movements": 0
+          }
+        },
+        "detail": {
+          "heldOnDesignForReview": [
+            {
+              "quantity": "1",
+              "reason": "ambiguous_or_unmatched"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "archived and renamed colourways: a receipt naming an archived colour stays for review; a rename keeps existing stock",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Ridge Olive L": 3,
+          "Ridge Olive M": 2,
+          "Olive": 8
+        },
+        "ledger": {
+          "Ridge Olive L @ shop": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Ridge Olive M @ shop": {
+            "onHand": 2,
+            "movements": 2
+          },
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 6,
+            "movements": 6
+          },
+          "Ridge Cap @ shop": {
+            "onHand": 0,
+            "movements": 0
+          },
+          "Trail Cap @ shop": {
+            "onHand": 0,
+            "movements": 0
+          },
+          "Rust @ shop": {
+            "onHand": 0,
+            "movements": 0
+          }
+        },
+        "detail": {
+          "archivedColourReceipt": [
+            {
+              "product_id": "61adc711-5d0b-45cf-9874-251abfe7eb30",
+              "reason": "ambiguous_or_unmatched"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a barcoded piece sold before the fix and returned after it lands on its colourway with its movement",
+      "ok": true,
+      "detail": {
+        "sellable": {
+          "Ridge Olive L": 3,
+          "Ridge Olive M": 2,
+          "Olive": 9
+        },
+        "ledger": {
+          "Ridge Olive L @ shop": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Ridge Olive M @ shop": {
+            "onHand": 2,
+            "movements": 2
+          },
+          "Olive @ godown": {
+            "onHand": 3,
+            "movements": 3
+          },
+          "Olive @ shop": {
+            "onHand": 7,
+            "movements": 7
+          },
+          "Ridge Cap @ shop": {
+            "onHand": 0,
+            "movements": 0
+          },
+          "Trail Cap @ shop": {
+            "onHand": 0,
+            "movements": 0
+          },
+          "Rust @ shop": {
+            "onHand": 0,
+            "movements": 0
+          }
+        }
+      }
+    }
+  ]
+}

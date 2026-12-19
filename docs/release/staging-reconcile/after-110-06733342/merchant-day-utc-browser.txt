@@ -1,0 +1,12 @@
+PASS register a new cap business and verify email [ui]
+PASS start with no connected apps [database]
+PASS import the supplier [ui]
+PASS a one-file catalogue with design and colourways needs two passes [ui]
+PASS import the cap design linked to the supplier article [ui]
+PASS import the two colourways [ui]
+PASS catalogue holds one design and two colourway variants [database]
+PASS save business GST registration [form-endpoint]
+PASS approve the cap tax review for each catalogue record [form-endpoint]
+PASS receive 10 Olive and 6 Rust caps on one purchase [ui]
+PASS each colourway owns its received stock; the design holds none [database]
+FAIL sell three Olive caps from the Olive card at the configured ₹499

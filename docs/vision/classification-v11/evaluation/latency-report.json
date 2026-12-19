@@ -1,0 +1,75 @@
+{
+  "newExperiment": {
+    "preprocessing": {
+      "n": 1148,
+      "medianMs": 18.610562500000015,
+      "p95Ms": 53.81333300000006,
+      "scope": "actual local provider adapter stage, excludes file export and canonical database publication"
+    },
+    "inference_round_trip": {
+      "n": 1148,
+      "medianMs": 142.04135399999996,
+      "p95Ms": 245.80995800000164,
+      "scope": "actual local provider adapter stage, excludes file export and canonical database publication"
+    },
+    "persistence": {
+      "n": 1148,
+      "medianMs": 0.4305835000004663,
+      "p95Ms": 0.753167000000758,
+      "scope": "actual local provider adapter stage, excludes file export and canonical database publication"
+    }
+  },
+  "localSpecialists": {
+    "n": 126,
+    "medianMs": 1091.095,
+    "dinoReferenceParity": [
+      {
+        "recipe": "existing run_dino full-frame call repeated from same original bytes, unmodified preprocessing",
+        "maxAbsDifference": 0.0,
+        "passed": true
+      },
+      {
+        "recipe": "existing run_dino full-frame call repeated from same original bytes, unmodified preprocessing",
+        "maxAbsDifference": 0.0,
+        "passed": true
+      },
+      {
+        "recipe": "existing run_dino full-frame call repeated from same original bytes, unmodified preprocessing",
+        "maxAbsDifference": 0.0,
+        "passed": true
+      }
+    ],
+    "note": "existing run_dino implementation with same pinned source/checkpoint; repeated whole-frame calls are a same-implementation parity check, not cross-hardware equivalence"
+  },
+  "oldStaging": [
+    {
+      "query": "Q1",
+      "queueWaitSeconds": 195.64,
+      "claimedJobSeconds": 16.531,
+      "clickToSavedSeconds": 217.771,
+      "firstUIObservedSeconds": 354.169
+    },
+    {
+      "query": "Q2",
+      "queueWaitSeconds": 194.396,
+      "claimedJobSeconds": 16.08,
+      "clickToSavedSeconds": 215.054,
+      "firstUIObservedSeconds": 346.053
+    },
+    {
+      "query": "Q3",
+      "queueWaitSeconds": 194.667,
+      "claimedJobSeconds": 21.414,
+      "clickToSavedSeconds": 220.061,
+      "firstUIObservedSeconds": 340.966
+    }
+  ],
+  "diagnosis": "195-second queue waits dominated the old 215\u2013220-second click-to-saved path. Exact jobs were deliberately claimed by the supervised runner after setup. This is an orchestration/readiness delay, not a three-minute Jev inference. First observed UI time is an upper bound containing manual observation lag. Fresh always-on hosted latency is unmeasured.",
+  "unmeasured": [
+    "new browser upload duration",
+    "new hosted queue wait",
+    "new canonical hosted persistence",
+    "new merchant user-visible latency"
+  ],
+  "instrumentation": "Provider preprocessing/inference/checkpoint timing is now captured separately. Browser upload and worker queue/canonical-persistence hooks are recorded separately in the implementation; no invented end-to-end improvement."
+}

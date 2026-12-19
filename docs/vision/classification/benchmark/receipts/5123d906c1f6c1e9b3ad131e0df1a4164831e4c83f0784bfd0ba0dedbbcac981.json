@@ -1,0 +1,257 @@
+{
+  "key": "5123d906c1f6c1e9b3ad131e0df1a4164831e4c83f0784bfd0ba0dedbbcac981",
+  "status": "completed",
+  "startedAt": "2026-12-12T07:08:20.130Z",
+  "modelRequested": "jev-1.14.0",
+  "request": {
+    "endpoint": "https://api.typesafe.ai/v1/systemone",
+    "preprocessing": "capture-v2.1:providerImage-jpeg94-max1568-min280-v1",
+    "questions": {
+      "q00": {
+        "type": "choice",
+        "instructions": "What is the dominant view of the cap in photograph photos[0]? Answer for that photograph alone. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "front": "The front crown and front decoration face the camera.",
+          "side": "A side profile is dominant.",
+          "rear": "The rear opening or closure faces the camera.",
+          "top": "The crown is seen from above.",
+          "interior": "The inside is dominant.",
+          "detail": "Only a close detail is shown.",
+          "mixed": "Several distinct views or no single dominant view.",
+          "insufficient_evidence": "No usable view can be established."
+        }
+      },
+      "q01": {
+        "type": "choice",
+        "instructions": "What is the dominant view of the cap in photograph photos[1]? Answer for that photograph alone. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "front": "The front crown and front decoration face the camera.",
+          "side": "A side profile is dominant.",
+          "rear": "The rear opening or closure faces the camera.",
+          "top": "The crown is seen from above.",
+          "interior": "The inside is dominant.",
+          "detail": "Only a close detail is shown.",
+          "mixed": "Several distinct views or no single dominant view.",
+          "insufficient_evidence": "No usable view can be established."
+        }
+      },
+      "q02": {
+        "type": "choice",
+        "instructions": "What is the dominant view of the cap in photograph photos[2]? Answer for that photograph alone. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "front": "The front crown and front decoration face the camera.",
+          "side": "A side profile is dominant.",
+          "rear": "The rear opening or closure faces the camera.",
+          "top": "The crown is seen from above.",
+          "interior": "The inside is dominant.",
+          "detail": "Only a close detail is shown.",
+          "mixed": "Several distinct views or no single dominant view.",
+          "insufficient_evidence": "No usable view can be established."
+        }
+      },
+      "q03": {
+        "type": "choice",
+        "instructions": "Headwear type: Distinguish a brimmed cap from a bucket, visor, beanie or other headwear. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "baseball_cap": "baseball cap",
+          "bucket_hat": "bucket hat",
+          "visor": "visor",
+          "beanie": "beanie",
+          "flat_cap": "flat cap",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q04": {
+        "type": "choice",
+        "instructions": "Crown structure: Apparent support of the crown; do not claim a particular internal stiffener. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "structured": "structured",
+          "unstructured": "unstructured",
+          "partly_structured": "partly structured",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q05": {
+        "type": "choice",
+        "instructions": "Crown height: Relative apparent low, medium or high crown in a usable side view; not a centimetre measurement. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "low": "low",
+          "mid": "mid",
+          "high": "high",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q06": {
+        "type": "choice",
+        "instructions": "Panel count: Count the complete construction seams only when the crown is sufficiently exposed; do not infer six from a front seam. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "8": "8",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q07": {
+        "type": "choice",
+        "instructions": "Brim shape: Visible curvature of the brim; manufacturing pre-curving cannot be established from appearance. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "flat": "flat",
+          "curved": "curved",
+          "short_bill": "short bill",
+          "none": "none",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      }
+    },
+    "images": [
+      {
+        "sha256": "887773fc68b5ab6d1d7184e2a1235d45a60387f166755d86f855c4cb6b877c10",
+        "preparedSha256": "1f01f3525d3d7564d6cf98c62b44d7896aa932f9ec0467cb8094d6e83538f7ae",
+        "bytes": 30723
+      },
+      {
+        "sha256": "fc477e6ec3ded787e3148c1210d3bc7d9fd76670fd6883460603aeae728c0bba",
+        "preparedSha256": "805758abbef36cf85baa8272d8184ab06dd04c9a999cb8af2e7d2cb24eb3baec",
+        "bytes": 58709
+      },
+      {
+        "sha256": "013ca08c19471a7974e460c98ea67bd56bdb96132fb764fb25492a1c323371f6",
+        "preparedSha256": "4f2d90f8d2a8a69505f4e4dfd67832b19e557e773d8657571845ff210ebb9031",
+        "bytes": 74890
+      }
+    ]
+  },
+  "httpStatus": 200,
+  "requestId": "req_01a26914cb6171369d77c98e5f58937d",
+  "raw": "{\"model\":\"jev-1.14.0\",\"answers\":{\"q00\":{\"type\":\"choice\",\"choice\":\"front\",\"confidence\":0.98,\"probabilities\":{\"front\":0.98,\"side\":0.01,\"rear\":0.0,\"top\":0.0,\"interior\":0.0,\"detail\":0.0,\"mixed\":0.01,\"insufficient_evidence\":0.0}},\"q01\":{\"type\":\"choice\",\"choice\":\"side\",\"confidence\":0.44,\"probabilities\":{\"front\":0.47,\"side\":0.51,\"rear\":0.0,\"top\":0.0,\"interior\":0.0,\"detail\":0.0,\"mixed\":0.02,\"insufficient_evidence\":0.0}},\"q02\":{\"type\":\"choice\",\"choice\":\"side\",\"confidence\":0.65,\"probabilities\":{\"front\":0.27,\"side\":0.69,\"rear\":0.0,\"top\":0.01,\"interior\":0.0,\"detail\":0.01,\"mixed\":0.02,\"insufficient_evidence\":0.0}},\"q03\":{\"type\":\"choice\",\"choice\":\"baseball_cap\",\"confidence\":0.95,\"probabilities\":{\"baseball_cap\":0.96,\"bucket_hat\":0.0,\"visor\":0.0,\"beanie\":0.0,\"flat_cap\":0.04,\"other\":0.0,\"insufficient_evidence\":0.0,\"not_applicable\":0.0}},\"q04\":{\"type\":\"choice\",\"choice\":\"structured\",\"confidence\":0.59,\"probabilities\":{\"structured\":0.67,\"unstructured\":0.15,\"partly_structured\":0.07,\"insufficient_evidence\":0.11,\"not_applicable\":0.0}},\"q05\":{\"type\":\"choice\",\"choice\":\"mid\",\"confidence\":0.31,\"probabilities\":{\"low\":0.41,\"mid\":0.45,\"high\":0.1,\"insufficient_evidence\":0.04,\"not_applicable\":0.0}},\"q06\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.27,\"probabilities\":{\"4\":0.18,\"5\":0.15,\"6\":0.28,\"7\":0.01,\"8\":0.01,\"other\":0.01,\"insufficient_evidence\":0.36,\"not_applicable\":0.0}},\"q07\":{\"type\":\"choice\",\"choice\":\"flat\",\"confidence\":0.67,\"probabilities\":{\"flat\":0.72,\"curved\":0.22,\"short_bill\":0.02,\"none\":0.01,\"other\":0.0,\"insufficient_evidence\":0.03,\"not_applicable\":0.0}}},\"usage\":{\"input_tokens\":8527,\"output_tokens\":618}}",
+  "finishedAt": "2026-12-12T07:08:20.347Z",
+  "modelReported": "jev-1.14.0",
+  "inputTokens": 8527,
+  "outputTokens": 618,
+  "costUsd": 0.000358134,
+  "answers": {
+    "q00": {
+      "type": "choice",
+      "choice": "front",
+      "confidence": 0.98,
+      "probabilities": {
+        "front": 0.98,
+        "side": 0.01,
+        "rear": 0,
+        "top": 0,
+        "interior": 0,
+        "detail": 0,
+        "mixed": 0.01,
+        "insufficient_evidence": 0
+      }
+    },
+    "q01": {
+      "type": "choice",
+      "choice": "side",
+      "confidence": 0.44,
+      "probabilities": {
+        "front": 0.47,
+        "side": 0.51,
+        "rear": 0,
+        "top": 0,
+        "interior": 0,
+        "detail": 0,
+        "mixed": 0.02,
+        "insufficient_evidence": 0
+      }
+    },
+    "q02": {
+      "type": "choice",
+      "choice": "side",
+      "confidence": 0.65,
+      "probabilities": {
+        "front": 0.27,
+        "side": 0.69,
+        "rear": 0,
+        "top": 0.01,
+        "interior": 0,
+        "detail": 0.01,
+        "mixed": 0.02,
+        "insufficient_evidence": 0
+      }
+    },
+    "q03": {
+      "type": "choice",
+      "choice": "baseball_cap",
+      "confidence": 0.95,
+      "probabilities": {
+        "baseball_cap": 0.96,
+        "bucket_hat": 0,
+        "visor": 0,
+        "beanie": 0,
+        "flat_cap": 0.04,
+        "other": 0,
+        "insufficient_evidence": 0,
+        "not_applicable": 0
+      }
+    },
+    "q04": {
+      "type": "choice",
+      "choice": "structured",
+      "confidence": 0.59,
+      "probabilities": {
+        "structured": 0.67,
+        "unstructured": 0.15,
+        "partly_structured": 0.07,
+        "insufficient_evidence": 0.11,
+        "not_applicable": 0
+      }
+    },
+    "q05": {
+      "type": "choice",
+      "choice": "mid",
+      "confidence": 0.31,
+      "probabilities": {
+        "low": 0.41,
+        "mid": 0.45,
+        "high": 0.1,
+        "insufficient_evidence": 0.04,
+        "not_applicable": 0
+      }
+    },
+    "q06": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.27,
+      "probabilities": {
+        "4": 0.18,
+        "5": 0.15,
+        "6": 0.28,
+        "7": 0.01,
+        "8": 0.01,
+        "other": 0.01,
+        "insufficient_evidence": 0.36,
+        "not_applicable": 0
+      }
+    },
+    "q07": {
+      "type": "choice",
+      "choice": "flat",
+      "confidence": 0.67,
+      "probabilities": {
+        "flat": 0.72,
+        "curved": 0.22,
+        "short_bill": 0.02,
+        "none": 0.01,
+        "other": 0,
+        "insufficient_evidence": 0.03,
+        "not_applicable": 0
+      }
+    }
+  }
+}

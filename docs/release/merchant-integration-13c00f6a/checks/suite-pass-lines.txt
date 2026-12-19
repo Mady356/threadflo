@@ -1,0 +1,150 @@
+== test_final-redesign.log
+PASS final redesign catalogue: same-variant facets, OR/AND, channel pricing before filtering, browsing/source isolation, missing prices, stable sort, clear-only-filters.
+PASS receipt eligibility and separate original-unit summaries without incompatible totals.
+PASS atomic multiple Job Issues: distinct pcs/m ledgers, second-source conflict rolls back all, exact original replay, one receipt per issue and no duplicate stock effects.
+PASS grouped Job Receive: atomic consumption and new finished output, all PRD material balances close, SQL master/stock replay, over-consumption rejection, original barcode and archived custody evidence retained.
+PASS persisted existing SQL engine + snapshot wrapper: draft no stock, one physical multi-PRD issue, replay no second slip/move, immutable confirmed instruction snapshots.
+PASS planning SQL: one multi-item plan, cross-operation conversion reuse, hash replay, store isolation, no stock, service-only writes.
+PASS existing Production effects: zero-movement draft, multi-PRD partial handover, shared-source total bounds, partial receipt leaves other PRD outstanding, immutable instructions and customer ownership.
+PASS incremental receipts in real SQL: partial/all material-only returns, independent issue/plan closure, per-material/output locations, permanent new identities only for actual output, repeatable partial receipts, global cross-issue fulfilment bounds, immutable legacy contract, no partial effects on rejection.
+PASS actual SQL line planning: partial/batch allocations, customer and revision snapshots, exact replay, unchanged Sales documents/inventory, remaining-only demand, legacy duplicate guard, invoice baseline, incompatible second-source rollback and role/store fences.
+== test_inventory.log
+== test_production_completion-reads.log
+PASS scoped immutable transfer intent, original JSON hash, malformed/foreign recovery, strict source/revision/action/partial-quantity acknowledgements.
+PASS actual SQL transfer search: literal filtering before paging; active/completed, business/entity/location/actor fences; private invoker privileges.
+PASS actual SQL plan progress: planning/issue closure not output; exact partial/cross-issue cumulative fulfilment; ambiguous history needs review; active/completed/store/literal filters; no stock effects; private invoker read.
+PASS bounded actual SQL source projection: literal search before paging; original IDs/quantities/instructions retained; customer prices and internal costs excluded; entity and private RPC fence.
+PASS receipt PDF generated from immutable quantities, mixed units and exact destinations; no posting code. Render and inspect before visual acceptance.
+== test_production_contracts.log
+PASS atomic multiple Job Issues: distinct pcs/m ledgers, second-source conflict rolls back all, exact original replay, one receipt per issue and no duplicate stock effects.
+PASS grouped Job Receive: atomic consumption and new finished output, all PRD material balances close, SQL master/stock replay, over-consumption rejection, original barcode and archived custody evidence retained.
+PASS persisted existing SQL engine + snapshot wrapper: draft no stock, one physical multi-PRD issue, replay no second slip/move, immutable confirmed instruction snapshots.
+PASS planning SQL: one multi-item plan, cross-operation conversion reuse, hash replay, store isolation, no stock, service-only writes.
+PASS existing Production effects: zero-movement draft, multi-PRD partial handover, shared-source total bounds, partial receipt leaves other PRD outstanding, immutable instructions and customer ownership.
+PASS incremental receipts in real SQL: partial/all material-only returns, independent issue/plan closure, per-material/output locations, permanent new identities only for actual output, repeatable partial receipts, global cross-issue fulfilment bounds, immutable legacy contract, no partial effects on rejection.
+PASS actual SQL line planning: partial/batch allocations, customer and revision snapshots, exact replay, unchanged Sales documents/inventory, remaining-only demand, legacy duplicate guard, invoice baseline, incompatible second-source rollback and role/store fences.
+PASS real SQL transfer lifecycle: draft no effects; dispatch unavailable at both locations; partial/final arrival; exact retry; no duplicate moves; original reservation/hold/barcode/cost retained; role fence; conserved quantities.
+PASS immediate transfer: one atomic posting, original identities/statuses retained, exact replay; discrepancy evidence has no stock effects, duplicate discrepancy rejected, later arrival remains possible.
+== test_production_planning.log
+PASS atomic multiple Job Issues: distinct pcs/m ledgers, second-source conflict rolls back all, exact original replay, one receipt per issue and no duplicate stock effects.
+PASS grouped Job Receive: atomic consumption and new finished output, all PRD material balances close, SQL master/stock replay, over-consumption rejection, original barcode and archived custody evidence retained.
+PASS persisted existing SQL engine + snapshot wrapper: draft no stock, one physical multi-PRD issue, replay no second slip/move, immutable confirmed instruction snapshots.
+PASS planning SQL: one multi-item plan, cross-operation conversion reuse, hash replay, store isolation, no stock, service-only writes.
+PASS existing Production effects: zero-movement draft, multi-PRD partial handover, shared-source total bounds, partial receipt leaves other PRD outstanding, immutable instructions and customer ownership.
+PASS incremental receipts in real SQL: partial/all material-only returns, independent issue/plan closure, per-material/output locations, permanent new identities only for actual output, repeatable partial receipts, global cross-issue fulfilment bounds, immutable legacy contract, no partial effects on rejection.
+PASS actual SQL line planning: partial/batch allocations, customer and revision snapshots, exact replay, unchanged Sales documents/inventory, remaining-only demand, legacy duplicate guard, invoice baseline, incompatible second-source rollback and role/store fences.
+== test_purchase-source.log
+PASS purchase source: store and server sources match the pre-refactor expressions (GSTIN/name matching, supplier products incl. Item Master links, line defaults, fabric, code mapping with and without a supplier)
+== test_retail.log
+PASS business naming: configurable parts/separator/labels, JS-SQL parity, tenant/role/revision isolation, issued-code snapshots, duplicate rejection, neutral UUIDs and actual business-scoped employee/owner names.
+PASS purchase naming: business labels/order, optional colour, no retail legacy fallback, immutable existing codes, actionable collision/mapping/receipt/access/update errors and private-error redaction.
+PASS retail receipt: optional colour/photo, representative capture dedupe, 11 unique identities, unchanged replenish product, replay/hash guard, actual short/held stock with original payable and no posting, fractional lot preservation, immutable barcode.
+PASS retail SQL: paid walk-in, exact identity/replay, duplicate/competing allocation rejected, save does not reserve, staged colour committed once, sold alteration remains reserved/not collectable, held return keeps barcode/colour and blocks resale/repeat, customer code rate/attempt/expiry/replay/tenant guards and idempotent verified registration.
+PASS received physical piece through existing Production and prospective dispatch/arrival: real immutable-piece trigger and unique live-barcode index, one active copy, no availability in transit, same barcode/cost/colour, arrival replay and held/reserved protection.
+== test_sales-refunds.log
+PASS deferred physical refund obligations; no false payment on return; partial/split settlement and exact replay; stale/overpayment/date/role/entity fences; actual receipt methods; original invoice/stock/movements unchanged; legacy refunds retain their original paid state; account payable clears only once.
+== test_sales_v2.log
+PASS cart presentation keeps exact identities and separate size, SO-demand allocation and handover groups; same variant can display quantity two without duplicating a barcode.
+PASS Sales V2 planning junction: immutable legacy/JSON backfill, removed 093 unique index, 6+4, 2+3 separate customer attribution, replay/hash, stale/scope and linked-plan mutation guards
+PASS paid correction: exclusive refund-due / customer credit / actual payout; 1950 invoice with 100 credit + 1850 real UPI; draft leaves credit intact; two-actor redemption conflict; atomic physical return + actual payout rolls back and replays exactly.
+PASS successive price corrections use locked source revision, not timestamp/UUID ordering, and preserve their original tax snapshots.
+PASS optional refund references: Cash/UPI/Bank/Card blank external text preserves explicit-sent/type/length/method/actor guards, exact replay, one actual payout, immutable source and no correction stock effect; blank-reference physical return remains atomic and idempotent; capability default-deny.
+PASS actual SR/RF documents: source-event totals/identities/condition/payment methods, stable per-entity FY references, exact replay exercised by finance suite, immutable/RLS/private-command guards; no historical-number backfill or inferred payment.
+PASS SC source documents: genuine return/ADJ grants and SI allocations, immutable SC/SR/SI references, exact remaining source balances, no inferred money or historical backfill, read-only/tenant/default-deny guards; ADJ retains its own balanceAfter through later collections.
+PASS Sales V2 finance: immutable reviewed source, Meera 32000 - 100 - 12000 - 8000 - 11900 = 0; actual receipts 31900; exact replay, overcollection and permission guards; no physical stock effects.
+PASS Sales V2 fulfilment: demand-only save, exact explicit holds/replay/stale guards, together 3/5 blocked, partial 3 then received 2 with PRD/JR lineage, unrelated extra line, separate handovers, 3000 advance as 2000+1000 without duplicate cash, immutable invoices and revoked legacy bypass.
+PASS customer-owned custody (PGlite): explicit intake -> worker -> physical return -> service-only1200 SI/UPI -> separate handover; fully-invoiced ready garment retained until handover; bounded service worklist40/1, prelimit search, INVOKER/scope/default-deny, zero read stock/money/custody writes and exact replays.
+PASS versioned reference facts: saved scoped photo/size preserved, spec revision increments, affected plan preview and explicit acknowledgement required, immutable PRD, durable Production-review event, original photo cleanup blocked, exact replay.
+PASS Sales reference original-upload protocol: private target/creator binding, same-id reserve/finish recovery, no overwrite, physical bytes/type/hash verification, quota, no derivatives or inference. Storage is mocked, not a hosted upload test.
+PASS Sales V2 security: RLS/default-deny on every source table, no browser RPC bypass, private legacy calls revoked, source evidence immutable through service API, actor denied, explicit public product DTO excludes vendor costs/private worker metadata.
+PASS received-item keyset search: real 205-piece Purchase receipt, 100/100/5 pages without duplicates, beyond-page barcode query, current eligibility, scoped/default-deny, literal input and zero search stock writes.
+PASS initial order advance: explicit actual money, atomic demand/receipt rollback, one liability/no invoice or stock movement, immutable exact replay, changed payload/actor rejection, no retroactive money on a legacy operation, RLS and browser RPC denial.
+PASS receipt-specific prices, no master/cheapest substitution, oldest unpriced cohort retained, cart variant counter + checkout rate breakdown, exact piece and SO/agreed-rate preservation, price-race/permission atomic rollback, manager transaction-only rate and immutable retry. PGlite.
+PASS private SO attachments: scoped stable reservation, original hash/type verification, unverified/tampered/foreign rejection, immutable saved bytes, one claim, version history, Production impact review, unchanged original PRD, no new SECURITY DEFINER.
+PASS kept-unit price corrections: return→correct→return→correct→final return and correction→return→correction→return, only retained quantities credited, exact retries, altered basis rejection, immutable original SI, single stock effects, every original tax/amount paise fully reconciled and scope/RPC denial.
+PASS actual SO plan overview: unplanned 10, preserved partial6+remaining4, two immutable PRD references, only actual issued input marks its own plan, private worker details excluded, scope guard and zero inventory side effects.
+PASS selected/deselected compatible demand, partial quantities, reviewed plan wording separate from immutable customer evidence, two source allocations, unchanged SOs, no stock/job side effects, exact replay/payload guard and default-deny capability.
+PASS retained return selection, stale/missing basis fail-closed without crashing, zero-value physical goods, immutable completed event value after final unit, no invented unknown money.
+PASS incomplete issued source display uses only browsing defaults, original time/operator/money/tax/history untouched, complete saved UI fields preserved and mismatched/corrupt source rejected.
+PASS cancellation: scoped coherent review, only open quantities cancelled, original PRD/invoiced counters/advance/stock/accounting retained, durable separate review event, exact replay and changed-payload denial, rollback and browser-role denial, mixed-unit labels.
+PASS fulfilment recovery: exact scoped UUID/action/revision required; corrupt identity retained and writes blocked; only first-attempt confirmed non-application clears a request, never a later rejection after an ambiguous commit.
+PASS source-only fulfilment states: default/held/planned/received/partial/issued/not-handed/part-handed/final/completed/cancelled, actual selectable vs cumulative ready quantities, native next actions, unknown handover evidence fails closed, original ordered count retained, mixed units not called pieces, no source mutation. Pure state tests are not visual approval.
+PASS exact fulfilment selection/source: native hold/full/partial/final, quote/receipt identities retained, full-order deselection fails closed, no duplicate pool allocation, larger-lot invoice quantity bounded by original demand, unsupported partial hold not fabricated, fractional-piece/malformed/stale source rejection, no source mutation.
+PASS conflict projection: current scope, exact source identity/quantity/revision and demand; bounded/stale/reconciliation sources fail closed; no invented new owner/location or source mutation.
+PASS larger-pool conflict recheck: original identity beyond200, exact barcode scope, snapshot-fenced barcode-less fallback, current absence/stale-page rejection; no read-side source mutation or false complete-pool claim.
+PASS source-aware exact picker: original SO scope/revision and current location, own holds remain visible, scanned foreign barcode excluded, negotiated rate/source identity preserved, SI custody never saleable, physical identity read rather than guessed.
+PASS original invoice-page read: empty/42 sources/40+2 bounded pagination, SO portions vs full extra-item invoices, actual payment/credit separation, returned-after-handover source, concurrent revision snapshot rejection, malformed/default-deny/scope/INVOKER/no-write checks. Seeded history is an explicit read fixture, not an issuance workflow proof.
+PASS physical handover projections: combined/first/final native grouping retains exact original line IDs, source counters/readiness/barcodes and amounts, missing/stale/cross-invoice sources fail closed, recipient/method and scoped original recovery identity validated; no source mutation.
+PASS fulfilment source projection: original order and exact plans, real receipt price/null/unit, variant and actual Production receipt lineage before paging, no private cost leak, no inferred invoice/handover or read-side writes, existing INVOKER/default-deny boundary retained. Job Receive setup is an explicit read fixture, not a physical UI handover proof.
+PASS native F30 transaction: keeping holds changes timing only; explicit release+partial is atomic; second-piece conflict rolls back the first release/preference/operation; stale/changed replay/role denied; exact original metadata/quantities restored, no invoice, receipt, cash or stock-movement event; existing scope and default-deny boundary retained.
+PASS reservation balances: partial legacy-lot SI consumes only issued quantity; unconsumed source remains held, invoiced custody excluded, final issue settles exactly, atomic release/cancel never release sold custody; 3/20 explicit ready-lot split conserves quantity/barcode/receipt/cost/price without fabricating pieces, replay stable; whole physical/integer rules enforced; historical orphan shape read-only/guarded without backfill; default-deny retained.
+PASS original advance ledger: empty sources explicit zero, 43 real scoped receipt operations page40+3 with immutable-source snapshot, actual unallocated liability retained, malformed/overlap/concurrent-page guards, unauthorized/invalid cursor denied, service-only INVOKER read, no invoice or inventory movement.
+PASS PGlite order-piece paging:205 actual eligible stock=100/100/5, beyond200 barcode, strict cursors/snapshot/revisions/scope, original and paged ready eligibility identical, actual JR lineage not forged receipt tags, no cost leaks/read-side business writes, service-only INVOKER/default-deny; scoped loader uses server barcode/location/line filters.
+PASS correction recovery: exact original scope/UUID/source lines/request, deliberate legacy adoption, malformed cache fails closed, later rejection cannot clear unknown operation, committed result identity validated.
+PASS correction display: only actual source-linked refund/payable/payment evidence; no invented RF/SC number or method; malformed histories fail closed.
+PASS correction price: blur-only Indian grouping, decimal/caret editing source retained, correctly grouped paste normalized wholly, invalid grouping not reinterpreted.
+PASS correction source: malformed nested history, non-finite balances, missing retained basis and null rows fail closed before render; no source amount inferred.
+== test_workflow-corrections.log
+PASS shared customer creation/search/profile identity, optional phones, full address/type persistence, same-request replay, phone collision, literal search, old-client field preservation, stale revision, role/entity fences and zero stock/payment effects.
+PASS read-only source-linked customer/supplier accounts: net invoice due, receipts/refunds, spendable versus document credit, original due dates, unapplied supplier credit without cross-invoice netting, drafts/entity exclusion, permissions, pagination and no stock effects.
+PASS draft rename/discard/restore CAS, replay, creator isolation, issued guard; optional-phone customer edits, immutable note replay, stale-profile rejection and no stock/payment effects.
+PASS workflow corrections: six missing-code fallback positions; saved-demand scope/role/revision checks; remaining Make quantities only; authoritative source snapshots; idempotent single plan; no stock; independent employees with no login or grants; godown identity and zero stock effects.
+PASS real SQL transfer lifecycle: draft no effects; dispatch unavailable at both locations; partial/final arrival; exact retry; no duplicate moves; original reservation/hold/barcode/cost retained; role fence; conserved quantities.
+PASS immediate transfer: one atomic posting, original identities/statuses retained, exact replay; discrepancy evidence has no stock effects, duplicate discrepancy rejected, later arrival remains possible.
+PASS real SQL: editable code at zero-stock master creation; duplicate/current/alias namespace; creation replay; future grouped rules including size; immutable versions/CAS/retry/roles; existing codes/barcodes unchanged; exact ambiguous alias lookup and branch fences.
+== node_scripts_purchase-atomic-return-tests.ts.log
+PASS native atomic two-location return: both commits, exact replay, invalid-second rollback, stale revision refusal, original liability and invoker/service-only grants preserved
+== node_scripts_purchase-consolidated-concurrency-tests.ts.log
+PASS native PostgreSQL: one winning receipt revision, concurrent original-event replay, no duplicate accounting, one winning competing return, atomic return replay and deadlock-free receipt-versus-return custody.
+== node_scripts_purchase-design-identity-concurrency-tests.ts.log
+PASS native PostgreSQL: simultaneous colour receipts share one supplier/design item, distinct Blue/Red quantities, immutable invoice rows and replay without duplicate stock or accounting.
+== node_scripts_purchase-financial-concurrency-tests.ts.log
+PASS native finance races: return-versus-correction revision fencing, re-reviewed full-return reconciliation, competing corrections, immutable amount-only stock and exact original-event replay.
+== node_scripts_purchase-supplier-concurrency-tests.ts.log
+PASS native supplier creation: observed READ COMMITTED advisory-lock wait sees the committed winner; different-UUID GST/name races have one winner; request-UUID races/replay, historical ambiguity, tenant/role denial, invoker-only grants and zero purchase/stock/accounting effects.
+== test_intelligence_explore.log
+PASS Explore / Map pure rules: combined filters, pagination, zero baseline, unit separation, exact geographic evidence; no addresses or precise coordinates.
+PASS PostgreSQL Explore: same gross values as Sales reports, returned/cancelled handling, actual catalogue images/attributes, Map→Explore equality, privacy, tenant/domain/revocation rejection and unchanged stock/transaction snapshots.
+== test_intelligence_v4_db.log
+PASS calendar month comparison (Oct 1–12 vs Sep 1–12), returned gross kept, cancelled excluded, category match disclosed
+PASS previous calendar month incl. 31-day August; zero prior stays null with explicit limitation
+PASS ambiguous and unknown categories ask instead of guessing
+PASS unsold ageing distinguishes whole-period stock from newly received stock; reserved excluded
+PASS slow movers: documented thresholds, same-unit comparison, mixed units excluded with a warning
+PASS overdue jobs require active status, a passed due date and remaining work; missing due date is a limitation
+PASS customer balances: outstanding vs overdue only with a recorded due date
+PASS snapshot, chart groups and CSV export agree; export carries metric/date metadata
+PASS insights: four enabled rules, severity order, TTL, per-domain visibility, tenant isolation, disabled rules documented
+PASS dismiss and snooze are private to the user
+PASS due date: zero-effect preparation, tamper/foreign rejection, concurrent approval commits once with one event and audit, no stock change
+PASS due date: stale, expired, lost-response recovery by the same operation ID, revoked permission, discard
+PASS insight retires when resolved and reappears as a new occurrence
+PASS incomplete sales coverage is reported and never treated as 'no problem'
+PASS Ask follow-ups refine persisted query; sources and save offer reuse the same snapshot
+PASS clarification via structured refine, karigar overdue, attention, overdue payments, unsupported actions explained
+PASS privacy-safe telemetry recorded per run
+PASS document answers: extracted delivery with real page, unreadable fields, side-by-side comparison; injected instructions inert; no overwrite
+PASS failed extraction explained without values; other users' documents and threads referencing them are inaccessible
+PASS provider unavailable: failed run with no fabricated answer; attached record shown as labelled non-AI summary
+PASS history re-authorised on reopen (revoked domains hidden); snapshots and reports isolated per tenant
+PASS audit survives chat deletion; deleted conversation's proposal cannot be re-applied
+== test_more_catalogue.log
+PASS More canonical catalogue projections: persisted defaults versus stock overrides; numeric fallback; explicit family/branch scope; exact family price history; role fence; no stock or price mutation.
+== test_more_schema.log
+PASS real PostgreSQL/full canonical schema: non-demo fictional business and branch, nullable GST unknown, atomic legal/display/default edits, revisions/replay, audited contact creation, normalised duplicate lookup, scoped stock/variants/journey, and no fabricated inventory events.
+== test_production.log
+PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records
+PASS A: 20 sent, partial receipts, held acceptance, charges, separate allocated payment
+PASS B: different-worker rework, stale accept rejection, no duplicated output/charge
+PASS C: mixed units, 9 accepted/1 held, explicit reservation, cumulative reconciliation, no duplicate delta
+PASS D/E: move, concurrent stock lock, duplicate replay, changed-payload rejection, lost-response status recovery
+PASS E: restricted user branch access, payment denial, cross-tenant denial
+PASS E+: worker deduplication, concurrent receipt and hold decisions, loss review without write-off, moved hold location, additional issue
+== test_production_workers.log
+PASS: worker types, idle visibility, authoritative counts, search, pagination, exact-job override, access denial, immutable identities, Sales assignment concurrent replay, issue and accepted customer reservation
+== test_retail_concurrency.log
+PASS real PostgreSQL: simultaneous receipt replay, one winner for exact piece, same sale operation replay, revision race, customer-switch isolation and authenticated-role denial.
+== test_sales_catalogue.log
+PASS sales catalogue: 40-item pages, business isolation, location authorisation, confirm-rule price/GST/stock, search/category/liked/price filters, scans, non-manager confirm parity
+== test_zoho_db.log
+PASS PostgreSQL: transactional sale/purchase/financial capture, no backfill, replay, concurrent claim and identity fences, scope and role revocation, pause, crash uncertainty, immutable organization, one inbound receipt/accounting row, no echo and unchanged stock/codes/barcodes

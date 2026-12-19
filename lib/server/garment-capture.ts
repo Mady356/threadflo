@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import {createHash} from 'node:crypto';
 import {currentViews,stableJSON} from '@/lib/smart-capture/views';
 import {captureDB,captureCheck,captureAsset,clothingProfile,sourceBytes} from './smart-capture';
@@ -8,6 +9,7 @@ import {garmentMapping,GARMENT_MAPPING_VERSION} from '@/lib/smart-capture/garmen
 import {visionModel,type VisionFile} from './vision-provider';
 import {validateProfile,type ClothingProfile,type VisualProposal} from '@/lib/smart-capture/validation';
 import {analyseGarmentBytes,type WorkerContext} from './garment-worker';
+import {classificationLaneEnabled} from './classification-lane';
 import {prepareCaptureImage} from '@/lib/visual-decomposition/capture-image';
 
 export async function enqueueCaptureGarment(a:OperationalActor,row:any){
@@ -20,7 +22,7 @@ export async function workerActor(job:Pick<GarmentJob,'business_id'|'job_input'>
  const group=captureCheck(await db.from('business_groups').select('id,is_demo').or(`auth_business_id.eq.${job.business_id},id.eq.${job.business_id}`).maybeSingle());
  return {userId:job.job_input.userId,businessId:job.business_id,businessGroupId:group?.id||job.business_id,role:user.role,isDemo:Boolean(group?.is_demo)};
 }
-export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
+export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext,classificationOnly=false){
  const actor=await workerActor(job),input=job.job_input;let output=job.output||{views:{},quick:null},sequence=0;
  const original=await clothingProfile(actor,input.profileId);
  const sourceProfile:ClothingProfile=original.document;
@@ -33,12 +35,36 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
    const latest=await clothingProfile(await workerActor(job),input.profileId);
    if(latest.document.analysis_runs.some((r:{run_id:string})=>r.run_id===key))return;
    const document=appendVisual(latest.document,proposal,{id:key,model:geometry?GARMENT_MAPPING_VERSION:visionModel(),assetIds:assetId?[assetId]:input.assetIds,at:new Date().toISOString(),trustedGeometry:geometry,mappingVersion:geometry?GARMENT_MAPPING_VERSION:undefined,visualEvidence:raw?.surfaceAnalysis&&assetId?{run_id:job.id,asset_id:assetId,pipeline_version:'surface-v1',source_image_id:raw.image.id,surface_ids:raw.surfaceAnalysis.surfaces.map(s=>s.id)}:undefined});
-   try{await publish(`import:${key}`, 'processing',latest.revision,document);return;}catch(e){if((e as {code?:string}).code!=='40001'||n===3)throw e;}
+   try{await publish(`import:${key}`, 'processing',latest.revision,document);return;}catch(e){if(!isConflictCode((e as {code?:string}).code)||n===3)throw e;}
   }
  }
- const files:(VisionFile&{assetId:string;source:Awaited<ReturnType<typeof prepareCaptureImage>>['source']})[]=[];
+ if(classificationOnly){
+  if(input.kind!=='capture'||input.capQueryAssetId||!classificationLaneEnabled(actor.businessId,original.entity_id,sourceProfile.components.find(c=>c.role==='primary')?.category))
+   throw Error('Classification scope changed.');
+  const snapshot=input.assetIds.slice(-4) as string[];
+  const active=new Set(currentViews(sourceProfile).map(view=>view.asset_id));
+  if(!snapshot.length||snapshot.some(id=>!active.has(id)))throw Error('sources_changed');
+  const downloadStarted=performance.now();
+  const sources=await Promise.all(snapshot.map(async assetId=>{
+   ctx.signal.throwIfAborted();
+   const row=await captureAsset(actor,assetId), originalBytes=await sourceBytes(actor,row);
+   const originalSha256=createHash('sha256').update(originalBytes).digest('hex');
+   if(originalSha256!==row.metadata?.original?.sha256)throw Error('sources_changed');
+   return {assetId,originalBytes,source:{originalSha256}};
+  }));
+  const {enrichCapturedProduct}=await import('./product-classification-worker');
+  await enrichCapturedProduct({job,ctx,files:sources,output,actor:()=>workerActor(job),publish,classificationOnly,downloadMs:performance.now()-downloadStarted});
+  const status=output.productClassification?.status;
+  const succeeded=status==='completed';
+  const unavailable=status==='not_authorized'||status==='budget_exhausted';
+  stages.push({id:'product_classification',status:succeeded?'ready':unavailable?'unavailable':'failed'});
+  await ctx.publish(`${job.claim_token}:complete`,{status:succeeded?'needs_review':'failed',stages,output,error:succeeded?null:status==='not_authorized'?'classification_not_authorized':status==='budget_exhausted'?'classification_budget_exhausted':output.productClassification?.failure||'classification_failed'});
+  return;
+ }
+
+ const files:(VisionFile&{assetId:string;originalBytes:Buffer;source:Awaited<ReturnType<typeof prepareCaptureImage>>['source']})[]=[];
  for(const id of input.assetIds){ctx.signal.throwIfAborted();const row=await captureAsset(actor,id);const bytes=await sourceBytes(actor,row);const prepared=await prepareCaptureImage(bytes,row.metadata?.original?.sha256);
-  files.push({assetId:id,name:`${id}.jpg`,mime:'image/jpeg',...prepared});
+  files.push({assetId:id,originalBytes:bytes,name:`${id}.jpg`,mime:'image/jpeg',...prepared});
  }
 
  if(input.capQueryAssetId){
@@ -55,11 +81,17 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
    if(doc.cap_design_matches?.some(m=>m.run_id===job.id && m.asset_id===file.assetId))break;
    const next={...doc,revision:row.revision+1,cap_design_matches:[...(doc.cap_design_matches||[]),match]};
    try{await publish('cap-profile','processing',row.revision,validateProfile(next));break;}
-   catch(e){if((e as {code?:string}).code!=='40001'||attempt===3)throw e;}
+   catch(e){if(!isConflictCode((e as {code?:string}).code)||attempt===3)throw e;}
   }
   stages.push({id:'cap_design_match',status:match.outcome==='processing_error'?'failed':'ready'});
   await publish('complete','needs_review');return;
  }
+
+ // Optional enrichment uses the same leased job, profile CAS and existing review controls.
+ // It has no operational identity or inventory writer. The ordinary SAM/DINO/colour stages remain intact.
+ const {enrichCapturedProduct}=await import('./product-classification-worker');
+ try{await enrichCapturedProduct({job,ctx,files,output,actor:()=>workerActor(job),publish});}
+ catch{ctx.signal.throwIfAborted();output.productClassification={...output.productClassification,status:'processing_error',error:'Classification could not complete; saved originals and ordinary analysis are retained.'};await publish('classification:unavailable');}
 
  // An explicitly pinned, registry-approved head is evaluated only in shadow.
  const categoryPin=process.env.THREADFLO_VISION_SHADOW_CATEGORY_PIN?.match(/^([a-zA-Z0-9._-]{1,100})@([a-zA-Z0-9._-]{1,100})$/);

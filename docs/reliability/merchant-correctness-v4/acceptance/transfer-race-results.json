@@ -1,0 +1,48 @@
+{
+  "cases": {
+    "reliability: one piece moved to two godowns and sold at the same moment": {
+      "result": "pass",
+      "seconds": 0.619,
+      "results": [
+        {
+          "kind": "transfer",
+          "status": 200,
+          "seconds": 0.229
+        },
+        {
+          "kind": "transfer",
+          "status": 409,
+          "error": "Transfer or stock changed. Reload before confirming.",
+          "seconds": 0.229
+        },
+        {
+          "kind": "sale",
+          "status": 409,
+          "error": "Synthetic trucker cap: select its exact available piece or lot.",
+          "seconds": 0.229
+        }
+      ],
+      "winner": "transfer",
+      "pieceRows": [
+        {
+          "location_id": "7773f1bd-d417-452a-8d21-457f6d122cf4",
+          "status": "in_stock",
+          "q": 1
+        },
+        {
+          "location_id": "a1f9a29d-e07f-4755-b796-6ba33b385d0d",
+          "status": "archived",
+          "q": 0
+        }
+      ]
+    }
+  },
+  "failures": [],
+  "fixture": {
+    "business": "Synthetic Cap Counter",
+    "product": "CAP-01",
+    "candidate": null
+  },
+  "stockAfterPurchases": 15,
+  "pageErrors": []
+}

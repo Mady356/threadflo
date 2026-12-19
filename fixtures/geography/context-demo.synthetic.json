@@ -9,7 +9,7 @@
       "title": "Census of India 2011: Primary Census Abstract and Houselisting PCA, district totals",
       "provenance": "mirror",
       "verification": "Households and population for all 640 districts match the official table A-1 (A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx, sha256 6b649697…84f5) exactly: identical SHA-256 76752ccd…86e0 over sorted 'state,district,households,population' lines, computed on 11 Dec 2026. Area and urban population come from the same official A-1 table. Houselisting asset shares are from the mirror only and have not been checked against the official HH tables.",
-      "districts": 6
+      "districts": 17
     },
     "weather": {
       "source": "NOAA GSOD via AWS Open Data (noaa-gsod-pds), public domain",
@@ -271,8 +271,8 @@
         },
         "source": "Census of India 2011 (mirror, households and population verified against official A-1)",
         "vintage": "1 March 2011",
-        "join": "exact name",
-        "confidence": "high"
+        "join": "exact name (2011 figures for Barmer also cover BALOTRA, carved out since; counts such as households overstate today's district.)",
+        "confidence": "medium"
       },
       "householdAssets": {
         "value": {
@@ -286,8 +286,8 @@
         },
         "source": "Census 2011 Houselisting PCA (mirror; not yet checked against official tables)",
         "vintage": "2011 houselisting",
-        "join": "exact name",
-        "confidence": "medium"
+        "join": "exact name (2011 figures for Barmer also cover BALOTRA, carved out since; counts such as households overstate today's district.)",
+        "confidence": "low"
       },
       "climate": {
         "value": {
@@ -464,23 +464,32 @@
   ],
   "coverage": {
     "orders": 287,
-    "joinedOrders": 271,
-    "highConfidenceOrders": 235,
+    "joinedOrders": 280,
+    "highConfidenceOrders": 167,
     "unjoined": [
       {
         "pin": "400070",
         "orders": 7,
         "reason": "PIN spans districts"
-      },
-      {
-        "pin": "560103",
-        "orders": 9,
-        "reason": "District BENGALURU URBAN has no 2011 match"
       }
     ]
   },
   "investigations": {
     "advertisingTests": [
+      {
+        "key": "census2011:29-572",
+        "label": "Bangalore, KARNATAKA",
+        "joinConfidence": "high",
+        "observedOrders": 9,
+        "ordersPer100kHouseholds": 0.4,
+        "reachIndex": {
+          "estimate": 0.09,
+          "low": 0.04,
+          "high": 0.18
+        },
+        "reading": "too few orders to rank",
+        "suggestion": null
+      },
       {
         "key": "census2011:27-517",
         "label": "Thane, MAHARASHTRA",
@@ -488,9 +497,9 @@
         "observedOrders": 46,
         "ordersPer100kHouseholds": 1.8,
         "reachIndex": {
-          "estimate": 0.31,
-          "low": 0.23,
-          "high": 0.41
+          "estimate": 0.46,
+          "low": 0.33,
+          "high": 0.61
         },
         "reading": "below this merchant's average reach, with confidence",
         "suggestion": "Candidate for a geo-split ad test: large base, under-reached. Compare against a matched holdout district."
@@ -502,12 +511,12 @@
         "observedOrders": 30,
         "ordersPer100kHouseholds": 3.5,
         "reachIndex": {
-          "estimate": 0.6,
-          "low": 0.41,
-          "high": 0.86
+          "estimate": 0.89,
+          "low": 0.6,
+          "high": 1.26
         },
-        "reading": "below this merchant's average reach, with confidence",
-        "suggestion": "Candidate for a geo-split ad test: large base, under-reached. Compare against a matched holdout district."
+        "reading": "not distinguishable from average",
+        "suggestion": null
       },
       {
         "key": "census2011:08-114",
@@ -516,9 +525,9 @@
         "observedOrders": 8,
         "ordersPer100kHouseholds": 6.8,
         "reachIndex": {
-          "estimate": 1.16,
-          "low": 0.5,
-          "high": 2.29
+          "estimate": 1.71,
+          "low": 0.74,
+          "high": 3.37
         },
         "reading": "too few orders to rank",
         "suggestion": null
@@ -526,16 +535,16 @@
       {
         "key": "census2011:08-115",
         "label": "Barmer, RAJASTHAN",
-        "joinConfidence": "high",
+        "joinConfidence": "medium",
         "observedOrders": 37,
         "ordersPer100kHouseholds": 8.2,
         "reachIndex": {
-          "estimate": 1.4,
-          "low": 0.98,
-          "high": 1.93
+          "estimate": 2.05,
+          "low": 1.45,
+          "high": 2.83
         },
-        "reading": "not distinguishable from average",
-        "suggestion": null
+        "reading": "above this merchant's average reach, with confidence",
+        "suggestion": "Existing strength. Use as the comparison arm rather than the test arm."
       },
       {
         "key": "census2011:27-519",
@@ -544,9 +553,9 @@
         "observedOrders": 150,
         "ordersPer100kHouseholds": 22.2,
         "reachIndex": {
-          "estimate": 3.79,
-          "low": 3.21,
-          "high": 4.45
+          "estimate": 5.57,
+          "low": 4.72,
+          "high": 6.54
         },
         "reading": "above this merchant's average reach, with confidence",
         "suggestion": "Existing strength. Use as the comparison arm rather than the test arm."
@@ -563,9 +572,9 @@
           "high": 0.307
         },
         "restShare": {
-          "estimate": 0.388,
-          "low": 0.306,
-          "high": 0.477
+          "estimate": 0.377,
+          "low": 0.298,
+          "high": 0.463
         },
         "reading": "no clear difference"
       },
@@ -579,9 +588,9 @@
           "high": 0.379
         },
         "restShare": {
-          "estimate": 0.316,
-          "low": 0.258,
-          "high": 0.379
+          "estimate": 0.312,
+          "low": 0.256,
+          "high": 0.374
         },
         "reading": "no clear difference"
       },
@@ -595,9 +604,9 @@
           "high": 0.759
         },
         "restShare": {
-          "estimate": 0.252,
+          "estimate": 0.251,
           "low": 0.201,
-          "high": 0.311
+          "high": 0.309
         },
         "reading": "Beige over-represented here"
       },
@@ -611,11 +620,27 @@
           "high": 0.444
         },
         "restShare": {
-          "estimate": 0.307,
-          "low": 0.252,
-          "high": 0.368
+          "estimate": 0.304,
+          "low": 0.25,
+          "high": 0.364
         },
         "reading": "no clear difference"
+      },
+      {
+        "key": "census2011:29-572",
+        "label": "Bangalore, KARNATAKA",
+        "units": 9,
+        "share": {
+          "estimate": 0.222,
+          "low": 0.063,
+          "high": 0.547
+        },
+        "restShare": {
+          "estimate": 0.303,
+          "low": 0.251,
+          "high": 0.36
+        },
+        "reading": "fewer than 30 units; no reading"
       },
       {
         "key": "census2011:08-114",
@@ -627,17 +652,17 @@
           "high": 0.863
         },
         "restShare": {
-          "estimate": 0.293,
-          "low": 0.241,
-          "high": 0.35
+          "estimate": 0.29,
+          "low": 0.24,
+          "high": 0.347
         },
         "reading": "fewer than 30 units; no reading"
       }
     ],
     "returnsToOrigin": {
       "overall": {
-        "estimate": 0.098,
-        "low": 0.068,
+        "estimate": 0.099,
+        "low": 0.069,
         "high": 0.14
       },
       "areas": [
@@ -690,6 +715,18 @@
           "reading": "within normal variation"
         },
         {
+          "key": "census2011:29-572",
+          "label": "Bangalore, KARNATAKA",
+          "shipped": 9,
+          "returnedToOrigin": 1,
+          "rate": {
+            "estimate": 0.111,
+            "low": 0.02,
+            "high": 0.435
+          },
+          "reading": "fewer than 20 shipments; no reading"
+        },
+        {
           "key": "census2011:08-114",
           "label": "Jaisalmer, RAJASTHAN",
           "shipped": 8,
@@ -705,6 +742,18 @@
     },
     "furtherResearch": [
       {
+        "key": "census2011:29-572",
+        "label": "Bangalore, KARNATAKA",
+        "households2011": 2393845,
+        "tvShare2011": 0.859,
+        "addressableHouseholds2011": 2056313,
+        "observedOrders": 9,
+        "ordersPer100kHouseholds": 0.4,
+        "joinConfidence": "high",
+        "score": 0.98,
+        "caveat": "2011 figures; 15 years old"
+      },
+      {
         "key": "census2011:27-517",
         "label": "Thane, MAHARASHTRA",
         "households2011": 2529165,
@@ -713,7 +762,7 @@
         "observedOrders": 46,
         "ordersPer100kHouseholds": 1.8,
         "joinConfidence": "low",
-        "score": 0.92,
+        "score": 0.8,
         "caveat": "2011 figures describe a larger parent district"
       },
       {
@@ -725,7 +774,7 @@
         "observedOrders": 30,
         "ordersPer100kHouseholds": 3.5,
         "joinConfidence": "medium",
-        "score": 0.24,
+        "score": 0.19,
         "caveat": "2011 figures; 15 years old"
       },
       {
@@ -748,7 +797,7 @@
         "addressableHouseholds2011": 53292,
         "observedOrders": 37,
         "ordersPer100kHouseholds": 8.2,
-        "joinConfidence": "high",
+        "joinConfidence": "medium",
         "score": -0.34,
         "caveat": "2011 figures; 15 years old"
       },
@@ -761,7 +810,7 @@
         "observedOrders": 150,
         "ordersPer100kHouseholds": 22.2,
         "joinConfidence": "high",
-        "score": -0.68,
+        "score": -0.72,
         "caveat": "2011 figures; 15 years old"
       }
     ]

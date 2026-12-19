@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "frozenManifest": "03391e27cbe49d5388fc47aa44fcae6598820beecf392f9936c07e7e6b21d011",
+  "completed": 18,
+  "model": "jev-1.14.0",
+  "inputTokens": 75924,
+  "estimatedSpendUsd": 0.0031888080000000004,
+  "remainingRequests": 225,
+  "projectedTotalUsingCalibrationMeanUsd": 0.043048908000000004,
+  "absoluteRemainingContextReservationUsd": 0.6193152000000001,
+  "withinFiveDollarCeiling": true,
+  "questionAndDecisionRuleChanged": false,
+  "inferenceQualityIsNotAnExecutionGate": true
+}

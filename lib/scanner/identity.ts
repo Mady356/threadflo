@@ -70,6 +70,31 @@ export function resolveCandidates(rows: Candidate[]): Resolution {
   return { kind: "unknown" };
 }
 
+/**
+ * The scanner hands the match it has just resolved to the item screen it opens, so the
+ * screen can show the scanned piece at once instead of asking the server the same
+ * question again. Kept in this tab's memory only, for a few seconds, and only for the
+ * same workflow, location, label and record. The item screen still checks the label
+ * with the server straight after and replaces this with the fresh answer.
+ */
+const HANDOFF_MS = 5000;
+const handoffs = new Map<string, { at: number; result: Extract<Resolution, { kind: "match" }> }>();
+const handoffKey = (workflow: ScanWorkflow, entity: string, code: string) =>
+  `${workflow}\u0000${entity}\u0000${code}`;
+export function handOffResolution(workflow: ScanWorkflow, entity: string, code: string, result: Resolution) {
+  for (const [key, value] of handoffs) if (Date.now() - value.at > HANDOFF_MS) handoffs.delete(key);
+  if (result.kind === "match") handoffs.set(handoffKey(workflow, entity, code), { at: Date.now(), result });
+}
+export function handedOffResolution(workflow: ScanWorkflow, entity: string, code: string, id: string) {
+  const key = handoffKey(workflow, entity, code), value = handoffs.get(key);
+  if (!value) return null;
+  if (Date.now() - value.at > HANDOFF_MS || value.result.record.id !== id) {
+    handoffs.delete(key);
+    return null;
+  }
+  return value.result;
+}
+
 export async function lookupLabel(
   workflow: ScanWorkflow,
   entity: string,

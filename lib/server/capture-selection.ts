@@ -1,3 +1,4 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
 import {createHash} from 'node:crypto';
 import {AuthError} from './auth';
 import {captureAsset,captureCheck,captureDB,captureTarget,type CaptureTarget} from './smart-capture';
@@ -11,6 +12,6 @@ export async function setSelection(a:OperationalActor,target:CaptureTarget,ids:s
  const assets=await Promise.all(ids.map(id=>captureAsset(a,id)));
  if(assets.some(x=>x.status!=='stored'||x.mode!=='invoice'||x.entity_id!==target.entity||x.target_type!==target.targetType||x.target_id!==target.targetId||(x.line_id||null)!==(target.lineId||null))||new Set(assets.map(x=>x.page_id)).size!==assets.length)throw new AuthError('Use saved pages of this purchase only.',400);
  const manifest=sourceManifest(assets),result=await captureDB().rpc('set_capture_selection',{p_business:a.businessId,p_user:a.userId,p_target:selectionKey(target),p_revision:revision,p_manifest:manifest});
- if(result.error?.code==='40001')throw new AuthError('This invoice was changed in another session. Reopen its saved pages before continuing.',409);
+ if(isConflictCode(result.error?.code))throw new AuthError('This invoice was changed in another session. Reopen its saved pages before continuing.',409);
  return {revision:captureCheck(result),manifest};
 }

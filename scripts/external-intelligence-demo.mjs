@@ -21,6 +21,11 @@ const env = { ...process.env, THREADFLO_INTELLIGENCE_TEST_DATABASE_URL: url, THR
 if (!process.argv.includes("--no-seed")) {
   const seed = spawnSync("node", ["--import", "tsx", "scripts/external-intelligence-seed.ts"], { stdio: "inherit", env });
   if (seed.status !== 0) process.exit(seed.status ?? 1);
+  // Opt-in: the three observed competitor studies (npm run demo:competitor-intelligence).
+  if (process.argv.includes("--competitor-studies")) {
+    const studies = spawnSync("node", ["--import", "tsx", "scripts/competitor-intelligence-seed.ts"], { stdio: "inherit", env });
+    if (studies.status !== 0) process.exit(studies.status ?? 1);
+  }
 }
 const base = `http://localhost:${port}`;
 console.log(`

@@ -4,7 +4,7 @@ Visual **131 PASS / 2 FAIL / 9 NOT VERIFIED**; functional **124 PASS / 0 FAIL / 
 
 Implementation `ce1cefb`; application manifest `71a045875542983588307166260077c973951a5ff954fe802f763eae34c1c17a`. Isolated fictional local data only. Browser plugin unavailable; repository Playwright with installed Chrome is the recorded fallback. Fixture3194 substitutes labelled HTTP data and has no Supabase configured. Optimized3195 uses actual loopback Auth/API/Postgres/Storage; native PostgreSQL55496 is separate. No mocked success certifies connected posting.
 
-48 wrapped executions:35 exit0 /13 failed attempts. Every command below is retained with source manifests/diffs in [the execution bundle](evidence/purchase/final-acceptance-2026-11-24/tests/execution-bundle.tar.gz). Final Home/display, required fields, full browser and actual connected suites PASS. Full lint remains FAIL,2 unchanged archived errors/163 warnings. Changed-file ESLint0 errors/8 inherited warnings. Earlier failed checkpoints remain visible and are not current PASS claims.
+48 wrapped executions:35 exit0 /13 failed attempts. Every command below is retained with source manifests/diffs in [the execution bundle](evidence/purchase/final-acceptance-2026-11-24/tests/execution-bundle.tar.gz) (kept out of the tree; restore with `node scripts/restore-evidence-archives.mjs`, see [manifest](../evidence-archives/manifest.json)). Final Home/display, required fields, full browser and actual connected suites PASS. Full lint remains FAIL,2 unchanged archived errors/163 warnings. Changed-file ESLint0 errors/8 inherited warnings. Earlier failed checkpoints remain visible and are not current PASS claims.
 
 | Execution | Exit | Seconds | Actual command | Full log |
 |---|---:|---:|---|---|

@@ -1,0 +1,1 @@
+PASS item master index parity: 200 randomised cases identical; 2,000 products / 20,400 stock rows build+link 1130 ms -> 20 ms

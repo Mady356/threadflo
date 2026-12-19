@@ -1,0 +1,14 @@
+{
+  "schema": "threadflo.classification-replay.v1",
+  "model": "jev-1.14.0",
+  "taxonomy": "headwear.cap@1.0.0",
+  "taxonomySha256": "be3209091fe2cb9735faf1fefa18240aaedb8075a3d14a96b6f5c5f1f923f711",
+  "questionVersion": "cap-classification-1.0.0",
+  "preprocessing": "capture-v2.1:providerImage-jpeg94-max1568-min280-v1",
+  "maxQuestionsPerRequest": 8,
+  "highConfidenceDiagnosticThreshold": 0.8,
+  "confidenceChangesSelection": false,
+  "maxCombinedUsd": 5,
+  "runpodUsd": 0,
+  "wireRule": "Only ordered images, neutral photo references and the frozen questions/options. Product IDs, titles, source text, methods and labels are local bookkeeping, never provider inputs."
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "threadflo.listing-capture/v1",
+  "url": "https://bluorng.com/products/grey-bg-star-cap",
+  "host": "bluorng.com",
+  "captured_at": "2026-12-12T07:30:58.874Z",
+  "sections_opened": 0,
+  "title": "Grey BG Star Cap",
+  "jsonld": [],
+  "shopify": {
+    "handle": "grey-bg-star-cap",
+    "title": "Grey BG Star Cap",
+    "vendor": "BLUORNG",
+    "type": "CAPS",
+    "tags": [],
+    "price": 3300,
+    "mrp": null,
+    "options": [
+      {
+        "name": "Olive",
+        "values": [
+          "S/M",
+          "M/L"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "52831271420184",
+        "title": "S/M",
+        "price": 3300,
+        "mrp": null,
+        "available": true
+      },
+      {
+        "id": "52831271452952",
+        "title": "M/L",
+        "price": 3300,
+        "mrp": null,
+        "available": true
+      }
+    ],
+    "images": [
+      "brownstar-5.jpg",
+      "brownstarside2.jpg",
+      "brownstarupside-8copy.jpg",
+      "brownstar-6.jpg",
+      "brownstar-7.jpg",
+      "brownstar-9.jpg",
+      "brownstar-10.jpg",
+      "brownstar.jpg"
+    ],
+    "created_at": "2026-10-08T14:42:50+05:30",
+    "published_at": "2026-10-26T12:31:48+05:30"
+  },
+  "text": {
+    "price": [],
+    "delivery": [],
+    "returns": [],
+    "sizing": [
+      "Size guide IN CM Size Head Circumference Features Small 54 cm - 56 cm Adjustable band Large 56 cm - 58 cm Adjustable band Size Chest Shoulder Length XXXS 99.06 49.53 67.31 XXS 106.68 50.8 71.12 XS 111.76 52.07 72.39 S 116.84 53.34 73.66 M",
+      "121.92 54.61 74.93 L 127 55.88 76.2 XL 132.2 60 76.2 XXL 137.16 63.5 77.44 XXXL 142.24 65 78.4 How to Measure: Wrap a measuring tape around your head, positioning it about 1 cm above your eyebrows and ears."
+    ],
+    "material": [],
+    "stock": [],
+    "rating": []
+  },
+  "collapsed_text": {},
+  "image_colours": [
+    "grey"
+  ],
+  "description": "Size guide IN CM Size Head Circumference Features Small 54 cm - 56 cm Adjustable band Large 56 cm - 58 cm Adjustable band Size Chest Shoulder Length XXXS 99.06 49.53 67.31 XXS 106.68 50.8 71.12 XS 111.76 52.07 72.39 S 116.84 53.34 73.66 M 121.92 54.61 74.93 L 127 55.88 76.2 XL 132.2 60 76.2 XXL 137.16 63.5 77.44 XXXL 142.24 65 78.4 How to Measure: Wrap a measuring tape around your head, positioning it about 1 cm above your eyebrows and ears. The tape should be snug but not tight.",
+  "rendering": "static_html"
+}

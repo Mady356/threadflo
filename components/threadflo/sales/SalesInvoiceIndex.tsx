@@ -238,6 +238,7 @@ export function SalesInvoiceIndex() {
                   </strong>
                   <small>
                     {row.quantity} pcs · {shortDate(row.date)} ·{" "}
+                    {row.returned > 0 ? `Returned ${money(row.returned)} · ` : ""}
                     {row.balance_due > 0
                       ? `${money(row.balance_due)} ${row.adjustment_reference ? `outstanding · ${row.adjustment_reference} applied` : row.due_date ? `due ${shortDate(row.due_date)}` : "outstanding"}`
                       : `${row.returned || row.adjusted ? "Settled" : "Paid"}${row.payment_modes ? ` · ${row.payment_modes}` : ""}`}

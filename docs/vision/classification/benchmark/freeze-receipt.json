@@ -1,0 +1,14 @@
+{
+  "manifestSha256": "03391e27cbe49d5388fc47aa44fcae6598820beecf392f9936c07e7e6b21d011",
+  "requestsSha256": "60f63e4785614d7d18f0628228aa1207990a534af639510788aefec5bb7883ed",
+  "protocolSha256": "88b14a0a15858434e831fa30f069646b50c2d224d58e2f670a532dbbf1778a80",
+  "products": 60,
+  "photos": 74,
+  "requests": 243,
+  "calibrationProducts": [
+    "P001",
+    "P021",
+    "P059"
+  ],
+  "priorDevelopmentProducts": 22
+}

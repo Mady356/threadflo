@@ -1,5 +1,6 @@
 "use client";
 
+import { businessDaysFromToday, businessToday } from "@/lib/threadflo/business-calendar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -204,7 +205,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
     store.parties.find((p) => WORKER_TYPES.has(String(p.party_type)))?.id || "",
   );
   const [issueWorkType, setIssueWorkType] = useState("embroidery");
-  const [issueDue, setIssueDue] = useState(new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10));
+  const [issueDue, setIssueDue] = useState(businessDaysFromToday(3));
   const [issueItem, setIssueItem] = useState<MobileResolvedItem | null>(null);
   const [issueQty, setIssueQty] = useState(1);
   const [issueRate, setIssueRate] = useState(0);
@@ -696,7 +697,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
       await store.submitOperationalForm("purchase_entry", {
         supplier_id: purchaseSupplierId,
         invoice_number: purchaseInvoiceNo || `MOB-${Date.now()}`,
-        invoice_date: new Date().toISOString().slice(0, 10),
+        invoice_date: businessToday(),
         lines: lines.map((line) => ({
           raw_description: line.rawName,
           category: line.resolved!.item.category || "Item",

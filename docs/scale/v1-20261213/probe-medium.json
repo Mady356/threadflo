@@ -1,0 +1,475 @@
+{
+  "size": "medium",
+  "counts": {
+    "products": 10000,
+    "stock_units": 102000,
+    "available_quantity": "124000",
+    "customers": 5000,
+    "parties": 38,
+    "purchases": 500,
+    "sales": 5000,
+    "jobs": 3000,
+    "movements": 112000,
+    "accounting": 5500
+  },
+  "at": "2026-12-13T00:11:45.238Z",
+  "passed": 47,
+  "failed": 0,
+  "results": [
+    {
+      "area": "snapshot",
+      "check": "answers with an exact truncation report",
+      "pass": true,
+      "ms": 1682,
+      "mb": 28.46,
+      "complete": false,
+      "limitsHit": [
+        "products",
+        "inventoryUnits",
+        "movements",
+        "sales",
+        "jobs",
+        "accounting"
+      ],
+      "products": 5000,
+      "units": 10000,
+      "jobs": 2000,
+      "sales": 2000
+    },
+    {
+      "area": "snapshot",
+      "check": "working set holds the newest sale",
+      "pass": true
+    },
+    {
+      "area": "record: sale",
+      "check": "first record opens with every line and product",
+      "pass": true,
+      "ms": 249,
+      "lines": 2,
+      "expected": 2
+    },
+    {
+      "area": "record: sale",
+      "check": "middle record opens with every line and product",
+      "pass": true,
+      "ms": 207,
+      "lines": 2,
+      "expected": 2
+    },
+    {
+      "area": "record: sale",
+      "check": "last record opens with every line and product",
+      "pass": true,
+      "ms": 223,
+      "lines": 2,
+      "expected": 2
+    },
+    {
+      "area": "record: purchase",
+      "check": "first record opens with every line and product",
+      "pass": true,
+      "ms": 221,
+      "lines": 20,
+      "expected": 20
+    },
+    {
+      "area": "record: purchase",
+      "check": "middle record opens with every line and product",
+      "pass": true,
+      "ms": 220,
+      "lines": 20,
+      "expected": 20
+    },
+    {
+      "area": "record: purchase",
+      "check": "last record opens with every line and product",
+      "pass": true,
+      "ms": 222,
+      "lines": 20,
+      "expected": 20
+    },
+    {
+      "area": "record: sale",
+      "check": "unknown id answers 404",
+      "pass": true
+    },
+    {
+      "area": "purchase source",
+      "check": "every supplier listed and every product code known",
+      "pass": true,
+      "ms": 217,
+      "suppliers": 8,
+      "codes": 10000,
+      "expectedCodes": 10000
+    },
+    {
+      "area": "purchase source",
+      "check": "first supplier slice has all 1250 items with lines",
+      "pass": true,
+      "ms": 1455,
+      "items": 1250,
+      "kb": 3948
+    },
+    {
+      "area": "purchase source",
+      "check": "middle supplier slice has all 1250 items with lines",
+      "pass": true,
+      "ms": 1377,
+      "items": 1250,
+      "kb": 3916
+    },
+    {
+      "area": "purchase source",
+      "check": "last supplier slice has all 1250 items with lines",
+      "pass": true,
+      "ms": 1197,
+      "items": 1250,
+      "kb": 3931
+    },
+    {
+      "area": "item master",
+      "check": "first product found by code with correct stock",
+      "pass": true,
+      "ms": 221,
+      "code": "CAP0001-BLK",
+      "available": 21,
+      "expected": 21
+    },
+    {
+      "area": "item master",
+      "check": "middle product found by code with correct stock",
+      "pass": true,
+      "ms": 196,
+      "code": "CAP1001-BLK",
+      "available": 38,
+      "expected": 38
+    },
+    {
+      "area": "item master",
+      "check": "last product found by code with correct stock",
+      "pass": true,
+      "ms": 187,
+      "code": "CAP2000-WHT",
+      "available": 9,
+      "expected": 9
+    },
+    {
+      "area": "item master",
+      "check": "full directory walk returns every product once",
+      "pass": true,
+      "pages": 250,
+      "unique": 10000,
+      "expected": 10000,
+      "dupes": 0
+    },
+    {
+      "area": "inventory",
+      "check": "godown stock pages sum to the database total",
+      "pass": true,
+      "pages": 250,
+      "rows": 10000,
+      "sum": 124000,
+      "expected": 124000
+    },
+    {
+      "area": "inventory",
+      "check": "first product's godown stock found and correct",
+      "pass": true,
+      "ms": 285,
+      "available": 21,
+      "expected": 21
+    },
+    {
+      "area": "inventory",
+      "check": "middle product's godown stock found and correct",
+      "pass": true,
+      "ms": 2495,
+      "available": 38,
+      "expected": 38
+    },
+    {
+      "area": "inventory",
+      "check": "last product's godown stock found and correct",
+      "pass": true,
+      "ms": 260,
+      "available": 9,
+      "expected": 9
+    },
+    {
+      "area": "transaction history",
+      "check": "first product's full movement history",
+      "pass": true,
+      "pages": 1,
+      "rows": 12,
+      "expected": 12
+    },
+    {
+      "area": "transaction history",
+      "check": "middle product's full movement history",
+      "pass": true,
+      "pages": 1,
+      "rows": 12,
+      "expected": 12
+    },
+    {
+      "area": "transaction history",
+      "check": "last product's full movement history",
+      "pass": true,
+      "pages": 1,
+      "rows": 11,
+      "expected": 11
+    },
+    {
+      "area": "customers",
+      "check": "first customer found by code",
+      "pass": true,
+      "ms": 213
+    },
+    {
+      "area": "customers",
+      "check": "middle customer found by code",
+      "pass": true,
+      "ms": 195
+    },
+    {
+      "area": "customers",
+      "check": "last customer found by code",
+      "pass": true,
+      "ms": 181
+    },
+    {
+      "area": "customers",
+      "check": "full customer directory walk",
+      "pass": true,
+      "pages": 167,
+      "unique": 5000,
+      "expected": 5000
+    },
+    {
+      "area": "suppliers",
+      "check": "first supplier found by name",
+      "pass": true,
+      "ms": 203
+    },
+    {
+      "area": "suppliers",
+      "check": "middle supplier found by name",
+      "pass": true,
+      "ms": 200
+    },
+    {
+      "area": "suppliers",
+      "check": "last supplier found by name",
+      "pass": true,
+      "ms": 185
+    },
+    {
+      "area": "sales",
+      "check": "first invoice found by number",
+      "pass": true,
+      "ms": 222
+    },
+    {
+      "area": "sales",
+      "check": "middle invoice found by number",
+      "pass": true,
+      "ms": 196
+    },
+    {
+      "area": "sales",
+      "check": "last invoice found by number",
+      "pass": true,
+      "ms": 193
+    },
+    {
+      "area": "sales",
+      "check": "invoice pages cover every sale and totals reconcile",
+      "pass": true,
+      "pages": 125,
+      "unique": 5000,
+      "expected": 5000,
+      "sum": 6990000,
+      "expectedSum": 6990000
+    },
+    {
+      "area": "sales",
+      "check": "catalogue counts every product",
+      "pass": true,
+      "ms": 5548,
+      "catalogueSize": 10000,
+      "total": 10000,
+      "expected": 10000
+    },
+    {
+      "area": "sales",
+      "check": "first product added by code",
+      "pass": true,
+      "ms": 655
+    },
+    {
+      "area": "sales",
+      "check": "middle product added by code",
+      "pass": true,
+      "ms": 543
+    },
+    {
+      "area": "sales",
+      "check": "last product added by code",
+      "pass": true,
+      "ms": 425
+    },
+    {
+      "area": "barcode",
+      "check": "first piece label resolves",
+      "pass": true,
+      "ms": 747
+    },
+    {
+      "area": "barcode",
+      "check": "first piece resolves at the sales counter",
+      "pass": true,
+      "ms": 658,
+      "kind": "match"
+    },
+    {
+      "area": "barcode",
+      "check": "middle piece label resolves",
+      "pass": true,
+      "ms": 617
+    },
+    {
+      "area": "barcode",
+      "check": "middle piece resolves at the sales counter",
+      "pass": true,
+      "ms": 635,
+      "kind": "match"
+    },
+    {
+      "area": "barcode",
+      "check": "last piece label resolves",
+      "pass": true,
+      "ms": 556
+    },
+    {
+      "area": "barcode",
+      "check": "last piece resolves at the sales counter",
+      "pass": true,
+      "ms": 601,
+      "kind": "match"
+    },
+    {
+      "area": "production",
+      "check": "every worker listed with the right active job count",
+      "pass": true,
+      "workers": 30,
+      "expected": 30,
+      "wrong": 0
+    },
+    {
+      "area": "production",
+      "check": "worker history opens for a worker with a long record",
+      "pass": true,
+      "ms": 205,
+      "jobsInBusiness": 3000,
+      "status": 200
+    }
+  ],
+  "timings": {
+    "snapshot": {
+      "n": 1,
+      "p50": 1682,
+      "p95": 1682
+    },
+    "record: sale": {
+      "n": 4,
+      "p50": 223,
+      "p95": 249
+    },
+    "record: purchase": {
+      "n": 3,
+      "p50": 221,
+      "p95": 221
+    },
+    "purchase source": {
+      "n": 4,
+      "p50": 1197,
+      "p95": 1377
+    },
+    "item master search": {
+      "n": 3,
+      "p50": 196,
+      "p95": 196
+    },
+    "item master (walk)": {
+      "n": 250,
+      "p50": 189,
+      "p95": 364
+    },
+    "location stock (walk)": {
+      "n": 250,
+      "p50": 236,
+      "p95": 273
+    },
+    "location stock search": {
+      "n": 3,
+      "p50": 285,
+      "p95": 285
+    },
+    "movements (walk)": {
+      "n": 3,
+      "p50": 1083,
+      "p95": 1083
+    },
+    "customers search": {
+      "n": 3,
+      "p50": 195,
+      "p95": 195
+    },
+    "customers (walk)": {
+      "n": 167,
+      "p50": 189,
+      "p95": 227
+    },
+    "suppliers search": {
+      "n": 3,
+      "p50": 200,
+      "p95": 200
+    },
+    "sales invoices search": {
+      "n": 3,
+      "p50": 196,
+      "p95": 196
+    },
+    "sales invoices (walk)": {
+      "n": 125,
+      "p50": 199,
+      "p95": 226
+    },
+    "sales catalogue": {
+      "n": 1,
+      "p50": 5548,
+      "p95": 5548
+    },
+    "sales catalogue lookup": {
+      "n": 3,
+      "p50": 543,
+      "p95": 543
+    },
+    "barcode scan": {
+      "n": 6,
+      "p50": 617,
+      "p95": 658
+    },
+    "production workers (walk)": {
+      "n": 2,
+      "p50": 224,
+      "p95": 224
+    },
+    "worker records": {
+      "n": 1,
+      "p50": 205,
+      "p95": 205
+    }
+  }
+}

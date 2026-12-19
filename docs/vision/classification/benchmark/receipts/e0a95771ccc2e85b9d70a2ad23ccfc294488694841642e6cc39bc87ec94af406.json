@@ -1,0 +1,199 @@
+{
+  "key": "e0a95771ccc2e85b9d70a2ad23ccfc294488694841642e6cc39bc87ec94af406",
+  "status": "completed",
+  "startedAt": "2026-12-12T07:08:36.430Z",
+  "modelRequested": "jev-1.14.0",
+  "request": {
+    "endpoint": "https://api.typesafe.ai/v1/systemone",
+    "preprocessing": "capture-v2.1:providerImage-jpeg94-max1568-min280-v1",
+    "questions": {
+      "q08": {
+        "type": "choice",
+        "instructions": "Decoration visible: Presence or absence only on a photographed, exposed region. Plain front never means plain back. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "present": "present",
+          "absent_on_visible_region": "absent on visible region",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q09": {
+        "type": "choice",
+        "instructions": "Visual density: Descriptive visible ornament density; hidden surfaces remain unknown. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "sparse": "sparse",
+          "medium": "medium",
+          "dense": "dense",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q10": {
+        "type": "choice",
+        "instructions": "Is plastic snap visibly supported? Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q11": {
+        "type": "choice",
+        "instructions": "Is fabric strap visibly supported? Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q12": {
+        "type": "choice",
+        "instructions": "Is metal buckle visibly supported? Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q13": {
+        "type": "choice",
+        "instructions": "Is hook and loop visibly supported? Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q14": {
+        "type": "choice",
+        "instructions": "Is closed no adjuster visibly supported? Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q15": {
+        "type": "choice",
+        "instructions": "Is flat embroidery visibly supported? Visible evidence of technique on one decoration; small listing images cannot reliably distinguish flat from raised stitching. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "yes": "Visible details support this characteristic.",
+          "no": "The relevant area is visible and this characteristic is not present.",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      }
+    },
+    "images": [
+      {
+        "sha256": "7bd49e5aba88a001643343d874f277ec2f17b09abcceea07fb14d3df6265d7f6",
+        "preparedSha256": "7260346b0e171f04e1ea742a7095082b561df88cabdd7bbb74fa2988813a1d45",
+        "bytes": 234787
+      }
+    ]
+  },
+  "httpStatus": 200,
+  "requestId": "req_01a269150af4719792c836d83e0b2f03",
+  "raw": "{\"model\":\"jev-1.14.0\",\"answers\":{\"q08\":{\"type\":\"choice\",\"choice\":\"present\",\"confidence\":0.96,\"probabilities\":{\"present\":0.97,\"absent_on_visible_region\":0.0,\"insufficient_evidence\":0.03,\"not_applicable\":0.0}},\"q09\":{\"type\":\"choice\",\"choice\":\"medium\",\"confidence\":0.74,\"probabilities\":{\"sparse\":0.1,\"medium\":0.79,\"dense\":0.11,\"insufficient_evidence\":0.0,\"not_applicable\":0.0}},\"q10\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.84,\"probabilities\":{\"yes\":0.01,\"no\":0.05,\"insufficient_evidence\":0.88,\"not_applicable\":0.06}},\"q11\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.68,\"probabilities\":{\"yes\":0.01,\"no\":0.04,\"insufficient_evidence\":0.76,\"not_applicable\":0.19}},\"q12\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.69,\"probabilities\":{\"yes\":0.0,\"no\":0.06,\"insufficient_evidence\":0.77,\"not_applicable\":0.17}},\"q13\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.8,\"probabilities\":{\"yes\":0.02,\"no\":0.05,\"insufficient_evidence\":0.85,\"not_applicable\":0.08}},\"q14\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.84,\"probabilities\":{\"yes\":0.04,\"no\":0.04,\"insufficient_evidence\":0.88,\"not_applicable\":0.04}},\"q15\":{\"type\":\"choice\",\"choice\":\"yes\",\"confidence\":0.29,\"probabilities\":{\"yes\":0.47,\"no\":0.25,\"insufficient_evidence\":0.27,\"not_applicable\":0.01}}},\"usage\":{\"input_tokens\":4308,\"output_tokens\":469}}",
+  "finishedAt": "2026-12-12T07:08:36.598Z",
+  "modelReported": "jev-1.14.0",
+  "inputTokens": 4308,
+  "outputTokens": 469,
+  "costUsd": 0.00018093600000000003,
+  "answers": {
+    "q08": {
+      "type": "choice",
+      "choice": "present",
+      "confidence": 0.96,
+      "probabilities": {
+        "present": 0.97,
+        "absent_on_visible_region": 0,
+        "insufficient_evidence": 0.03,
+        "not_applicable": 0
+      }
+    },
+    "q09": {
+      "type": "choice",
+      "choice": "medium",
+      "confidence": 0.74,
+      "probabilities": {
+        "sparse": 0.1,
+        "medium": 0.79,
+        "dense": 0.11,
+        "insufficient_evidence": 0,
+        "not_applicable": 0
+      }
+    },
+    "q10": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.84,
+      "probabilities": {
+        "yes": 0.01,
+        "no": 0.05,
+        "insufficient_evidence": 0.88,
+        "not_applicable": 0.06
+      }
+    },
+    "q11": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.68,
+      "probabilities": {
+        "yes": 0.01,
+        "no": 0.04,
+        "insufficient_evidence": 0.76,
+        "not_applicable": 0.19
+      }
+    },
+    "q12": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.69,
+      "probabilities": {
+        "yes": 0,
+        "no": 0.06,
+        "insufficient_evidence": 0.77,
+        "not_applicable": 0.17
+      }
+    },
+    "q13": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.8,
+      "probabilities": {
+        "yes": 0.02,
+        "no": 0.05,
+        "insufficient_evidence": 0.85,
+        "not_applicable": 0.08
+      }
+    },
+    "q14": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.84,
+      "probabilities": {
+        "yes": 0.04,
+        "no": 0.04,
+        "insufficient_evidence": 0.88,
+        "not_applicable": 0.04
+      }
+    },
+    "q15": {
+      "type": "choice",
+      "choice": "yes",
+      "confidence": 0.29,
+      "probabilities": {
+        "yes": 0.47,
+        "no": 0.25,
+        "insufficient_evidence": 0.27,
+        "not_applicable": 0.01
+      }
+    }
+  }
+}

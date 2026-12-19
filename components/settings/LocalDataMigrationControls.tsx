@@ -1,5 +1,6 @@
 "use client";
 
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import { useMemo, useState } from "react";
 import { SoftCard } from "@/components/os/SoftCard";
 import { buildLocalBackupBlob, previewLocalOperationalData } from "@/lib/migrate/local-operational-import";
@@ -23,7 +24,7 @@ export function LocalDataMigrationControls() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `satvaseekr-local-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `satvaseekr-local-backup-${businessToday()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setMessage("Local backup downloaded. Keep this file until migration is verified.");

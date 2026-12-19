@@ -1,3 +1,4 @@
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 /**
  * Shared inventory domain — pure stock mutation math.
  * Desktop, mobile, and server paths must use these helpers so totals stay consistent.
@@ -412,7 +413,7 @@ export function applySalesReturn(
     status: "in_stock",
     cost_price: input.costPrice ?? null,
     selling_price: null,
-    received_date: input.createdAt.slice(0, 10),
+    received_date: businessDateOf(input.createdAt),
     created_at: input.createdAt,
   };
   const next = [unit, ...units];

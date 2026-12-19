@@ -1,3 +1,5 @@
+import { isConflictCode } from "@/lib/server/conflict-code";
+import { branchTimezone } from "@/lib/threadflo/business-calendar";
 import { assertDraftVisible, visibleProductionJob } from "./store-record-visibility";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Pool } from "pg";
@@ -407,7 +409,7 @@ export async function productionWorkerPage(a: OperationalActor, entity: string,
   throw new AuthError("Worker history is not permitted for your role", 403);
  if (input.worker && !UUID.test(input.worker)) throw new AuthError("Invalid worker", 400);
  const [branch] = await productionLimitedRows("company_entities", { id: entity, business_group_id: a.businessGroupId }, { columns: "id,reporting_timezone", limit: 1 });
- const timezone = branch?.reporting_timezone || "UTC";
+ const timezone = branchTimezone(branch);
  const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
  const args = { p_actor: a.userId, p_group: a.businessGroupId, p_business: a.businessId, p_entity: entity, p_worker: input.worker || null, p_type: input.workType,
   p_filter: input.filter, p_query: input.query, p_offset: input.offset, p_limit: input.limit, p_today: today };
@@ -716,7 +718,7 @@ export async function productionCommand(
       return data;
     } catch (reason) {
       const error = reason as {code?: string; message?: string};
-      throw new AuthError(error.message || "Worker advance could not be confirmed", ["P0001","40001","22008","22007"].includes(error.code || "") ? 409 : 503);
+      throw new AuthError(error.message || "Worker advance could not be confirmed", ["P0001","40001", "PT409","22008","22007"].includes(error.code || "") ? 409 : 503);
     }
   }
   if (c.action === "update_worker") {
@@ -731,7 +733,7 @@ export async function productionCommand(
       const { data, error } = await createSupabaseAdminClient().rpc("production_update_worker", args);
       if (error) throw error;
       return data;
-    } catch (e) { const error=e as {code?:string;message?:string}; throw new AuthError(error.message || "Worker update could not be confirmed", ["P0001","40001"].includes(error.code || "") ? 409 : 503); }
+    } catch (e) { const error=e as {code?:string;message?:string}; throw new AuthError(error.message || "Worker update could not be confirmed", ["P0001","40001", "PT409"].includes(error.code || "") ? 409 : 503); }
   }
   if (c.action === "assign") {
     const line = String(c.payload.line || ""), worker = String(c.payload.worker || "");
@@ -744,7 +746,7 @@ export async function productionCommand(
       const { data, error } = await createSupabaseAdminClient().rpc("production_assign_sales", args);
       if (error) throw error;
       return data;
-    } catch (e) { const error = e as { code?: string; message?: string }; throw new AuthError(error.message || "Assignment could not be confirmed", ["P0001", "40001", "23503"].includes(error.code || "") ? 409 : 503); }
+    } catch (e) { const error = e as { code?: string; message?: string }; throw new AuthError(error.message || "Assignment could not be confirmed", ["P0001", "40001", "PT409", "23503"].includes(error.code || "") ? 409 : 503); }
   }
   const commandContext = await getProductionCommandContext(a, entity, c, access),
     current = commandContext.current;
@@ -937,10 +939,10 @@ export async function productionCommand(
     const err = e as { code?: string; message?: string };
     if (err.message === "private_draft") throw new AuthError("Record not found in this account.", 404);
     throw new AuthError(
-      err.code === "40001"
+      isConflictCode(err.code)
         ? "Job or stock changed. Your entries are retained; reload and check quantities."
         : err.message || "Could not commit Production event",
-      err.code === "40001" || (err.code === "P0001" && c.action === "allocate_worker_advance") ? 409 : 503,
+      isConflictCode(err.code) || (err.code === "P0001" && c.action === "allocate_worker_advance") ? 409 : 503,
     );
   }
   await notifyCommunications(a, c, committed);
@@ -1062,16 +1064,16 @@ export async function productionReceiveBatch(
   } catch (e) {
     const error = e as { code?: string; message?: string };
     const rejected = new AuthError(
-      error.code === "40001"
+      isConflictCode(error.code)
         ? "An issue or its stock changed. Reload and review each source."
         : error.code === "42883" || error.code === "PGRST202"
           ? "Multiple-issue receiving requires database update 104. Your draft is retained."
           : error.message ||
             "Receipt outcome unconfirmed. Retry the original request.",
-      error.code === "40001" ? 409 : 503,
+      isConflictCode(error.code) ? 409 : 503,
     );
     if (
-      error.code === "40001" &&
+      isConflictCode(error.code) &&
       [
         "job_revision_conflict",
         "stock_revision_conflict",

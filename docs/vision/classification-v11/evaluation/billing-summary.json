@@ -1,0 +1,21 @@
+{
+  "provider": "TypeSafe",
+  "model": "jev-1.14.0",
+  "newPaidCalls": 1178,
+  "completedReceipts": 1175,
+  "httpNon2xx": 0,
+  "answerContractErrors": 3,
+  "unknownDispatch": 0,
+  "inputTokens": 13300566,
+  "outputTokens": 2292994,
+  "estimatedJevUsd": 0.558623772,
+  "runpodUsd": 0,
+  "estimateRule": "provider-reported input tokens \u00d7 $0.042 / 1M; output free; settled invoice unavailable",
+  "ledger": {
+    "limitMicros": 5000000,
+    "heldMicros": 8259,
+    "spentMicros": 558832,
+    "calls": 1178
+  },
+  "baselinePriorTaskExcludedUsd": 0.044439528
+}

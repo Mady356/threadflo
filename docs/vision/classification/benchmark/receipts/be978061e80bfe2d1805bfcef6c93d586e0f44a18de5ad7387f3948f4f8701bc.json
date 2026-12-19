@@ -1,0 +1,271 @@
+{
+  "key": "be978061e80bfe2d1805bfcef6c93d586e0f44a18de5ad7387f3948f4f8701bc",
+  "status": "completed",
+  "startedAt": "2026-12-12T07:08:42.135Z",
+  "modelRequested": "jev-1.14.0",
+  "request": {
+    "endpoint": "https://api.typesafe.ai/v1/systemone",
+    "preprocessing": "capture-v2.1:providerImage-jpeg94-max1568-min280-v1",
+    "questions": {
+      "q00": {
+        "type": "choice",
+        "instructions": "What is the dominant view of the cap in photograph photos[0]? Answer for that photograph alone. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "front": "The front crown and front decoration face the camera.",
+          "side": "A side profile is dominant.",
+          "rear": "The rear opening or closure faces the camera.",
+          "top": "The crown is seen from above.",
+          "interior": "The inside is dominant.",
+          "detail": "Only a close detail is shown.",
+          "mixed": "Several distinct views or no single dominant view.",
+          "insufficient_evidence": "No usable view can be established."
+        }
+      },
+      "q01": {
+        "type": "choice",
+        "instructions": "Headwear type: Distinguish a brimmed cap from a bucket, visor, beanie or other headwear. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "baseball_cap": "baseball cap",
+          "bucket_hat": "bucket hat",
+          "visor": "visor",
+          "beanie": "beanie",
+          "flat_cap": "flat cap",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q02": {
+        "type": "choice",
+        "instructions": "Crown structure: Apparent support of the crown; do not claim a particular internal stiffener. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "structured": "structured",
+          "unstructured": "unstructured",
+          "partly_structured": "partly structured",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q03": {
+        "type": "choice",
+        "instructions": "Crown height: Relative apparent low, medium or high crown in a usable side view; not a centimetre measurement. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "low": "low",
+          "mid": "mid",
+          "high": "high",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q04": {
+        "type": "choice",
+        "instructions": "Panel count: Count the complete construction seams only when the crown is sufficiently exposed; do not infer six from a front seam. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "8": "8",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q05": {
+        "type": "choice",
+        "instructions": "Brim shape: Visible curvature of the brim; manufacturing pre-curving cannot be established from appearance. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "flat": "flat",
+          "curved": "curved",
+          "short_bill": "short bill",
+          "none": "none",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q06": {
+        "type": "choice",
+        "instructions": "Back construction: Describe the photographed rear independently of the closure hardware. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "closed_fabric": "closed fabric",
+          "open_fabric": "open fabric",
+          "mesh": "mesh",
+          "mixed": "mixed",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      },
+      "q07": {
+        "type": "choice",
+        "instructions": "Primary photographic colour: Apparent primary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name. Use only visible details in the supplied photographs. Do not use remembered product identities. If the relevant area is hidden, too small, ambiguous or outside the frame, choose insufficient_evidence. A plain photographed area does not establish anything about unseen areas.",
+        "criteria": {
+          "black": "black",
+          "white": "white",
+          "grey": "grey",
+          "ivory": "ivory",
+          "beige": "beige",
+          "brown": "brown",
+          "red": "red",
+          "maroon": "maroon",
+          "orange": "orange",
+          "yellow": "yellow",
+          "green": "green",
+          "olive": "olive",
+          "teal": "teal",
+          "blue": "blue",
+          "navy": "navy",
+          "purple": "purple",
+          "pink": "pink",
+          "multicolour": "multicolour",
+          "other": "other",
+          "insufficient_evidence": "The visible evidence does not establish a value.",
+          "not_applicable": "The feature demonstrably does not apply to the pictured headwear."
+        }
+      }
+    },
+    "images": [
+      {
+        "sha256": "ce98174574e16efe4cf198984fe08d268958529a55cf62495cc5c99b47549fdd",
+        "preparedSha256": "11b7c2b8c058a85b58017b12c06e8e616461b42a0717c321936a67e54c863058",
+        "bytes": 291869
+      }
+    ]
+  },
+  "httpStatus": 200,
+  "requestId": "req_01a26915213d7bb48b4eec163ae2a752",
+  "raw": "{\"model\":\"jev-1.14.0\",\"answers\":{\"q00\":{\"type\":\"choice\",\"choice\":\"front\",\"confidence\":0.95,\"probabilities\":{\"front\":0.96,\"side\":0.02,\"rear\":0.0,\"top\":0.01,\"interior\":0.0,\"detail\":0.01,\"mixed\":0.0,\"insufficient_evidence\":0.0}},\"q01\":{\"type\":\"choice\",\"choice\":\"baseball_cap\",\"confidence\":0.98,\"probabilities\":{\"baseball_cap\":0.98,\"bucket_hat\":0.0,\"visor\":0.0,\"beanie\":0.0,\"flat_cap\":0.0,\"other\":0.0,\"insufficient_evidence\":0.02,\"not_applicable\":0.0}},\"q02\":{\"type\":\"choice\",\"choice\":\"structured\",\"confidence\":0.56,\"probabilities\":{\"structured\":0.65,\"unstructured\":0.09,\"partly_structured\":0.02,\"insufficient_evidence\":0.24,\"not_applicable\":0.0}},\"q03\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.82,\"probabilities\":{\"low\":0.02,\"mid\":0.06,\"high\":0.06,\"insufficient_evidence\":0.86,\"not_applicable\":0.0}},\"q04\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.78,\"probabilities\":{\"4\":0.11,\"5\":0.05,\"6\":0.03,\"7\":0.0,\"8\":0.0,\"other\":0.0,\"insufficient_evidence\":0.81,\"not_applicable\":0.0}},\"q05\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.44,\"probabilities\":{\"flat\":0.03,\"curved\":0.4,\"short_bill\":0.01,\"none\":0.04,\"other\":0.0,\"insufficient_evidence\":0.52,\"not_applicable\":0.0}},\"q06\":{\"type\":\"choice\",\"choice\":\"insufficient_evidence\",\"confidence\":0.7,\"probabilities\":{\"closed_fabric\":0.17,\"open_fabric\":0.02,\"mesh\":0.01,\"mixed\":0.01,\"other\":0.0,\"insufficient_evidence\":0.74,\"not_applicable\":0.05}},\"q07\":{\"type\":\"choice\",\"choice\":\"navy\",\"confidence\":0.58,\"probabilities\":{\"black\":0.02,\"white\":0.0,\"grey\":0.0,\"ivory\":0.0,\"beige\":0.01,\"brown\":0.01,\"red\":0.01,\"maroon\":0.0,\"orange\":0.0,\"yellow\":0.0,\"green\":0.0,\"olive\":0.0,\"teal\":0.0,\"blue\":0.25,\"navy\":0.6,\"purple\":0.0,\"pink\":0.0,\"multicolour\":0.1,\"other\":0.0,\"insufficient_evidence\":0.0,\"not_applicable\":0.0}}},\"usage\":{\"input_tokens\":5679,\"output_tokens\":738}}",
+  "finishedAt": "2026-12-12T07:08:42.262Z",
+  "modelReported": "jev-1.14.0",
+  "inputTokens": 5679,
+  "outputTokens": 738,
+  "costUsd": 0.00023851800000000004,
+  "answers": {
+    "q00": {
+      "type": "choice",
+      "choice": "front",
+      "confidence": 0.95,
+      "probabilities": {
+        "front": 0.96,
+        "side": 0.02,
+        "rear": 0,
+        "top": 0.01,
+        "interior": 0,
+        "detail": 0.01,
+        "mixed": 0,
+        "insufficient_evidence": 0
+      }
+    },
+    "q01": {
+      "type": "choice",
+      "choice": "baseball_cap",
+      "confidence": 0.98,
+      "probabilities": {
+        "baseball_cap": 0.98,
+        "bucket_hat": 0,
+        "visor": 0,
+        "beanie": 0,
+        "flat_cap": 0,
+        "other": 0,
+        "insufficient_evidence": 0.02,
+        "not_applicable": 0
+      }
+    },
+    "q02": {
+      "type": "choice",
+      "choice": "structured",
+      "confidence": 0.56,
+      "probabilities": {
+        "structured": 0.65,
+        "unstructured": 0.09,
+        "partly_structured": 0.02,
+        "insufficient_evidence": 0.24,
+        "not_applicable": 0
+      }
+    },
+    "q03": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.82,
+      "probabilities": {
+        "low": 0.02,
+        "mid": 0.06,
+        "high": 0.06,
+        "insufficient_evidence": 0.86,
+        "not_applicable": 0
+      }
+    },
+    "q04": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.78,
+      "probabilities": {
+        "4": 0.11,
+        "5": 0.05,
+        "6": 0.03,
+        "7": 0,
+        "8": 0,
+        "other": 0,
+        "insufficient_evidence": 0.81,
+        "not_applicable": 0
+      }
+    },
+    "q05": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.44,
+      "probabilities": {
+        "flat": 0.03,
+        "curved": 0.4,
+        "short_bill": 0.01,
+        "none": 0.04,
+        "other": 0,
+        "insufficient_evidence": 0.52,
+        "not_applicable": 0
+      }
+    },
+    "q06": {
+      "type": "choice",
+      "choice": "insufficient_evidence",
+      "confidence": 0.7,
+      "probabilities": {
+        "closed_fabric": 0.17,
+        "open_fabric": 0.02,
+        "mesh": 0.01,
+        "mixed": 0.01,
+        "other": 0,
+        "insufficient_evidence": 0.74,
+        "not_applicable": 0.05
+      }
+    },
+    "q07": {
+      "type": "choice",
+      "choice": "navy",
+      "confidence": 0.58,
+      "probabilities": {
+        "black": 0.02,
+        "white": 0,
+        "grey": 0,
+        "ivory": 0,
+        "beige": 0.01,
+        "brown": 0.01,
+        "red": 0.01,
+        "maroon": 0,
+        "orange": 0,
+        "yellow": 0,
+        "green": 0,
+        "olive": 0,
+        "teal": 0,
+        "blue": 0.25,
+        "navy": 0.6,
+        "purple": 0,
+        "pink": 0,
+        "multicolour": 0.1,
+        "other": 0,
+        "insufficient_evidence": 0,
+        "not_applicable": 0
+      }
+    }
+  }
+}

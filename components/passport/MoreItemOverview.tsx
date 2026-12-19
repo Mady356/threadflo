@@ -10,6 +10,7 @@ import { MoreItemStock } from "./MoreItemStock";
 import type { PassportOverviewProps } from "./PassportOverview";
 import { knowledgeDetails } from "@/lib/passport/resolved";
 import { passportDetails, label } from "@/lib/passport/shared";
+import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.json';
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
 import { Button } from "@/components/threadflo/ui";
 import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
@@ -22,6 +23,7 @@ import {
   useCatalogueContext,
 } from "./CataloguePanels";
 const attributes: Record<string, string> = {
+  ...Object.fromEntries(vocabulary.attributes.filter(a=>a.key.startsWith('cap.')).map(a=>[a.key,a.label])),
   "colour.primary": "Colour",
   "colour.shade_label": "Colour shade",
   "motif.family": "Motif",
@@ -367,7 +369,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               {options ? (
                 <div className="more-actions">
                   {added && data.canEdit && <Link href={`/more/products/new?parent=${data.product.id}`}>Add variant</Link>}
-                  {data.canEdit && <button onClick={props.onDetails}>Edit garment details</button>}
+                  {data.canEdit && <button onClick={props.onDetails}>{data.profile?.catalogue_kind==='cap'?'Edit product details':'Edit garment details'}</button>}
                   {variant && <>
                     {data.canEdit && <button onClick={() => setEditing(true)}>Edit variant</button>}
                     {data.canEdit && <button onClick={props.onCapture}>{props.image ? "Add photo" : "Add variant photo"}</button>}

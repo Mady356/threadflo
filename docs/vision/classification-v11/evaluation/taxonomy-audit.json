@@ -1,0 +1,524 @@
+[
+  {
+    "attribute": "cap.headwear_type",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Baseball cap: fabric crown with an attached forward bill, including cylindrical pillbox sports styles. Flat cap: low crown extending over a short bill; newsboy is a subtype. Do not confuse a flat brim with a flat cap. Bucket: a brim encircling the crown. Visor: forward bill with open top. Beanie: knitted brimless head covering.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.style",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visual style associations may coexist. Dad describes a soft low silhouette; trucker requires visible mesh. Snapback and fitted are not styles here.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.crown.structure",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Apparent support of the crown; do not claim a particular internal stiffener.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.crown.profile",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Apparent crown height relative to its width in a usable side or three-quarter view: low/shallow, medium, or tall. Perspective, a filled crown and tilt may make the classification uncertain. No exact physical height claim.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.crown.shape",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Describe the visible crown profile independently of closure.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.panel_count",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Total sewn construction panels, only when seam layout across the available views uniquely establishes the count. Count seams/panels, not eyelets or logos. Typical six-panel construction is not proof; obscured seams make the total unresolved.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.visor.shape",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Visible curvature only. Short and long refer to the independent brim-length field. A narrow bill can be flat or curved. Do not infer manufacturing pre-curving.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.visor.length",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Apparent short, regular or long brim relative to the crown; physical length requires measurement.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.back.construction",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Record visible rear construction independently: fabric opening and mesh can coexist. closed_fabric and open_fabric describe the observed fabric portion; mesh describes a visible mesh portion. A front image establishes none of these.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.closure",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.eyelets",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visible ventilation construction; unseen panels do not establish absence.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.top_button",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "A top button is visibly present or the complete exposed top visibly lacks it.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.construction.details",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visible additional physical construction features; none on one side says nothing about hidden sides.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.sweatband",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visible internal sweatband appearance only; technical absorbency needs supplied evidence.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.colour.primary",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Apparent primary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.colour.secondary",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Apparent secondary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.colour.crown",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Apparent crown colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.colour.visor",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Apparent visor colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.colour.artwork",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Apparent artwork colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.colour.distribution",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Colour arrangement of the visible cap fabric, excluding background. two_tone counts two fields; colour_blocked describes arrangement, so both may apply. An isolated emblem does not by itself make the fabric multicolour_pattern.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.colour.contrast",
+    "kind": "calculated",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Photographic tonal contrast within the supported cap mask: CIELAB lightness p95-p05 below 20 low, 20\u201345 medium, above 45 high. Lighting and shadows can cause contrast; this is not calibrated fabric reflectance.",
+    "execution": "deterministic_specialist"
+  },
+  {
+    "attribute": "cap.colour.saturation",
+    "kind": "calculated",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Photographic chroma of the supported cap region: median CIELAB sqrt(a\u00b2+b\u00b2), below 12 muted, 12\u201335 medium, above 35 vivid. No calibrated physical colour claim.",
+    "execution": "deterministic_specialist"
+  },
+  {
+    "attribute": "cap.colour.palette",
+    "kind": "calculated",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Measured photographic sRGB/CIELAB palette with method, image/region and proportions; never physical calibration.",
+    "execution": "deterministic_specialist"
+  },
+  {
+    "attribute": "cap.pattern",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Pattern of the cap fabric: isolated logos are decoration, not all-over fabric pattern. Compatible patterns on different visible regions may coexist. solid refers to the inspected fabric region only and cannot establish hidden surfaces.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.texture",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Visible surface appearance only. A denim-like appearance can coexist with twill-like weave. Material composition remains supplied. Fine texture unresolved at source resolution must be uncertain, not guessed.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.finish",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Visible appearance of wear/finish, not a manufacturing process assertion. Washed/faded/distressed/frayed can coexist; lighting may mimic fading. plain means no tested finish apparent on the inspected visible area, never a claim about unseen surfaces.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.presence",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Presence or absence only on a photographed, exposed region. Plain front never means plain back.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.type",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Independent decorations can combine text, emblems and graphics. Repeat per logical decoration region.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.technique",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Use embroidery_unspecified when thread stitching is visible but relief is unresolved. Flat/raised embroidery needs visible stitch and relief evidence, preferably detail/oblique views. Print is ink-like continuous artwork. A patch can be sewn and embroidered; retain compatible techniques for separate decorations. Do not infer subtype merely from a logo.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.placement",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Locate decoration on a visible part of the cap. Left/right mean the cap wearer\u2019s side and require established orientation; use side_unspecified when orientation is unresolved. A crop alone cannot establish placement without its parent photo.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.coverage",
+    "kind": "calculated",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Projected decoration area relative to the visible cap region: below 5% small, 5\u201320% medium, above 20% large; all_over requires repeated decoration throughout the exposed cap. Bounding-box area is a proxy, not measured stitch coverage.",
+    "execution": "deterministic_specialist"
+  },
+  {
+    "attribute": "cap.decoration.typography",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "clarified_or_corrected",
+    "reason": "Classify legible cap lettering appearance. Serif/sans-serif, script, blackletter and handwritten refer to letter forms; block refers to weight/shape and may coexist with sans-serif. Do not read unrelated background signage.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.visible_text",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Transcribe visible characters on the cap only, preserving uncertainty and partial strings. Do not complete a word from brand memory, source titles or an unreadable remainder. OCR outputs remain unreviewed suggestions.",
+    "execution": "deterministic_specialist"
+  },
+  {
+    "attribute": "cap.decoration.text_treatment",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visible orientation, layering and finishing of text.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.composition",
+    "kind": "observable",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Arrangement of elements within the photographed region.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.complexity",
+    "kind": "inferred",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Descriptive complexity of one decoration; subjective, requires review.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.theme",
+    "kind": "inferred",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visible subject matter, not proof of brand licence, wearer preference or demographic identity.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.branding_prominence",
+    "kind": "inferred",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visual prominence of brand-like text or symbols, without authenticating a brand.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.decoration.instances",
+    "kind": "observable",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "clarified_or_corrected",
+    "reason": "Independent visible decorations need separate source-bound region IDs. Segmentation fragments of letters are not independent decorations. Multiple regions may share a technique or theme. Unresolved region boundaries remain candidate regions.",
+    "execution": "deterministic_specialist"
+  },
+  {
+    "attribute": "cap.aesthetic.styles",
+    "kind": "inferred",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Subjective associations; compatible styles can coexist and merchant terminology may differ.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.aesthetic.mood",
+    "kind": "inferred",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Subjective appearance, not wearer emotion or purchase intent.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.aesthetic.design_language",
+    "kind": "inferred",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Visual design associations, never an identity or authenticity assertion.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.aesthetic.density",
+    "kind": "inferred",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Descriptive visible ornament density; hidden surfaces remain unknown.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.aesthetic.styling",
+    "kind": "inferred",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Optional merchandising suggestions, not gender, age, ethnicity or demographic inference.",
+    "execution": "structured_visual_question"
+  },
+  {
+    "attribute": "cap.material.composition",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Exact fibre percentages require a label, supplier, integration or physical test.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.material.name",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Authoritative commercial fabric name; texture appearance is a different attribute.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.size.label",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Supplied sellable size label, not a visual estimate.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.fit",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Supplied adjustable/stretch/fitted specification. Closure appearance does not establish fit.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.head_circumference_cm",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Supplied or physically measured compatible head circumference/range, in cm.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.brand",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Verified commercial brand record; visible logo text does not establish authenticity.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.collection",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Supplier or brand collection, including proprietary New Era silhouette names.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.manufacturer",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Verified manufacturing party from commercial source records.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.country_of_origin",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Declared manufacturing origin, never inferred from artwork or language.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.official_colourway",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Supplier-defined colourway, separate from photographic colour.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.performance",
+    "kind": "supplied",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Documented claims such as UV protection, water resistance or wicking. Visible mesh alone proves none.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.care",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Label or supplier care instructions, never inferred from visible fabric.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.dimensions_cm",
+    "kind": "supplied",
+    "old_selection": "single",
+    "selection": "single",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Actual brim/crown measurements with units and measurement provenance.",
+    "execution": "authoritative_record_only"
+  },
+  {
+    "attribute": "cap.certifications",
+    "kind": "supplied",
+    "old_selection": "multiple",
+    "selection": "multiple",
+    "audit": "retained_with_source_and_unknown_policy",
+    "reason": "Documented certifications, not inferred from a symbol.",
+    "execution": "authoritative_record_only"
+  }
+]

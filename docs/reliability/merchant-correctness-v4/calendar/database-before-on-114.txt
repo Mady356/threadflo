@@ -1,0 +1,25 @@
+chain: 225 migrations from /tmp/t3/base
+purchase and sale defaults at 2026-12-12T18:30:00Z: got {"invoice":"2026-12-12","purchaseAccounting":"2026-12-12","sale":"2026-12-12","saleAccounting":"2026-12-12"}, business day wants {"invoice":"2026-12-13","purchaseAccounting":"2026-12-13","sale":"2026-12-13","saleAccounting":"2026-12-13"}
+supplier payment at 2026-12-12T18:30:00Z: got {"today":"invalid_payment","tomorrow":"refused"}, business day wants {"today":"accepted","tomorrow":"refused"}
+production overdue count at 2026-12-12T18:30:00Z: got 0, business day wants 1
+purchase and sale defaults at 2026-12-12T21:20:00Z: got {"invoice":"2026-12-12","purchaseAccounting":"2026-12-12","sale":"2026-12-12","saleAccounting":"2026-12-12"}, business day wants {"invoice":"2026-12-13","purchaseAccounting":"2026-12-13","sale":"2026-12-13","saleAccounting":"2026-12-13"}
+supplier payment at 2026-12-12T21:20:00Z: got {"today":"invalid_payment","tomorrow":"refused"}, business day wants {"today":"accepted","tomorrow":"refused"}
+production overdue count at 2026-12-12T21:20:00Z: got 0, business day wants 1
+purchase and sale defaults at 2026-12-12T23:59:59Z: got {"invoice":"2026-12-12","purchaseAccounting":"2026-12-12","sale":"2026-12-12","saleAccounting":"2026-12-12"}, business day wants {"invoice":"2026-12-13","purchaseAccounting":"2026-12-13","sale":"2026-12-13","saleAccounting":"2026-12-13"}
+supplier payment at 2026-12-12T23:59:59Z: got {"today":"invalid_payment","tomorrow":"refused"}, business day wants {"today":"accepted","tomorrow":"refused"}
+production overdue count at 2026-12-12T23:59:59Z: got 0, business day wants 1
+purchase and sale defaults at 2026-11-30T18:30:00Z: got {"invoice":"2026-11-30","purchaseAccounting":"2026-11-30","sale":"2026-11-30","saleAccounting":"2026-11-30"}, business day wants {"invoice":"2026-12-01","purchaseAccounting":"2026-12-01","sale":"2026-12-01","saleAccounting":"2026-12-01"}
+supplier payment at 2026-11-30T18:30:00Z: got {"today":"invalid_payment","tomorrow":"refused"}, business day wants {"today":"accepted","tomorrow":"refused"}
+production overdue count at 2026-11-30T18:30:00Z: got 0, business day wants 1
+purchase and sale defaults at 2026-12-31T18:30:00Z: got {"invoice":"2026-12-31","purchaseAccounting":"2026-12-31","sale":"2026-12-31","saleAccounting":"2026-12-31"}, business day wants {"invoice":"2027-01-01","purchaseAccounting":"2027-01-01","sale":"2027-01-01","saleAccounting":"2027-01-01"}
+supplier payment at 2026-12-31T18:30:00Z: got {"today":"invalid_payment","tomorrow":"refused"}, business day wants {"today":"accepted","tomorrow":"refused"}
+production overdue count at 2026-12-31T18:30:00Z: got 0, business day wants 1
+purchase and sale defaults at 2027-03-31T18:30:00Z: got {"invoice":"2027-03-31","purchaseAccounting":"2027-03-31","sale":"2027-03-31","saleAccounting":"2027-03-31"}, business day wants {"invoice":"2027-04-01","purchaseAccounting":"2027-04-01","sale":"2027-04-01","saleAccounting":"2027-04-01"}
+supplier payment at 2027-03-31T18:30:00Z: got {"today":"invalid_payment","tomorrow":"refused"}, business day wants {"today":"accepted","tomorrow":"refused"}
+production overdue count at 2027-03-31T18:30:00Z: got 0, business day wants 1
+purchase and sale defaults at 2027-03-31T23:00:00Z: got {"invoice":"2027-03-31","purchaseAccounting":"2027-03-31","sale":"2027-03-31","saleAccounting":"2027-03-31"}, business day wants {"invoice":"2027-04-01","purchaseAccounting":"2027-04-01","sale":"2027-04-01","saleAccounting":"2027-04-01"}
+supplier payment at 2027-03-31T23:00:00Z: got {"today":"invalid_payment","tomorrow":"refused"}, business day wants {"today":"accepted","tomorrow":"refused"}
+production overdue count at 2027-03-31T23:00:00Z: got 0, business day wants 1
+purchase return trigger follows the purchase branch's zone at 2027-03-31T23:00:00Z: got "2027-03-31", business day wants "2027-04-01"
+OBSERVED 22 cases that do not follow the business day
+PASS 99 business-timezone checks across 11 instants
