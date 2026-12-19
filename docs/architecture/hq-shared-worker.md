@@ -164,7 +164,7 @@ Test vectors are in `scripts/fixtures/hq-worker-digest-vectors.json`. Each case 
 
 ### The Mac client
 
-`hq-mac/` is the founders' menu-bar app (Threadflo HQ 9.0.0, imported unmodified in its own commit) changed to use this queue. `hq-mac/README-REPO.md` has the install and enrol steps. `npm run test:hq-mac` runs its offline tests.
+`hq-mac/` is the founders' menu-bar app (Threadflo HQ 9.0.0, imported unmodified in its own commit) changed to use this queue. `hq-mac/README-REPO.md` has the install and enrol steps. `npm run test:hq-mac` runs its offline tests. `npm run test:hq-worker` also runs the client against the real queue in Postgres, with the agent run and the Mac dialog replaced by stand-ins.
 
 **What a packet holds.** A packet is `{ goal, spec, knowledge }`. `spec` is what `intake()` in `contracts.mjs` builds: `objective` (text, 850 characters at most), `priority`, `baseline` (a commit), `repository`, `ref`, `policy`, `budget`, and `knowledgeDigest` (and `originDigest` when linked). `knowledge.pinned.components` lists the Living Map components the session covers. A packet names no files and no checks.
 
