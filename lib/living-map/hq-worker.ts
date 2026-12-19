@@ -13,6 +13,9 @@ import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contr
  *  - Access tokens: 15-minute HMAC tokens bound to the device's token version.
  *    Every request re-reads the device row, so revoking takes effect at once.
  *  - Every report quotes the claim fence. A lapsed lease stalls the job. It never requeues it.
+ *  - A reported plan parks the job: no holder and no lease while it waits for a founder, however long that takes.
+ *  - Running needs both approvals of the same plan digest: a founder's in HQ, and a `mac_approved` event
+ *    from the Mac that holds the current fence.
  */
 
 export const leaseSeconds = 90;
@@ -78,9 +81,20 @@ async function transaction<T>(db: Pool, run: (client: PoolClient) => Promise<T>)
   } finally { client.release(); }
 }
 
-/** A lapsed lease does not prove the Mac stopped, so the job stalls instead of returning to the queue. */
-const sweep = (db: Pool | PoolClient) => db.query(`UPDATE ${jobs} SET state='stalled', stalled_at=lease_expires_at,
-  lease_expires_at=NULL, updated_at=clock_timestamp() WHERE lease_expires_at <= clock_timestamp()`);
+const parked = "state='awaiting_plan_approval' AND worker IS NULL";
+
+/**
+ * A lapsed lease does not prove the Mac stopped, so the job stalls instead of returning to the queue.
+ * The exception is a Mac that was only showing an approved plan: nothing has run, so the job parks again
+ * (a pending pause or cancel takes effect, since no Mac is left to acknowledge it).
+ */
+const sweep = (db: Pool | PoolClient) => db.query(`UPDATE ${jobs} SET
+    state=CASE WHEN state<>'awaiting_plan_approval' THEN 'stalled' WHEN control='pause' THEN 'paused'
+      WHEN control='cancel' THEN 'cancelled' ELSE state END,
+    stalled_at=CASE WHEN state<>'awaiting_plan_approval' THEN lease_expires_at END,
+    worker=CASE WHEN state<>'awaiting_plan_approval' THEN worker END,
+    control=CASE WHEN state<>'awaiting_plan_approval' THEN control END,
+    lease_expires_at=NULL, updated_at=clock_timestamp() WHERE lease_expires_at <= clock_timestamp()`);
 
 export async function createEnrolment(db: Pool, founder: string) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -151,21 +165,26 @@ export async function queueJob(db: Pool, founder: string, goal: string, packet: 
   if (!rowCount) throw new WorkerError("already_queued");
 }
 
-/** One attempt. The route repeats it to long-poll. A worker's own recently stalled job comes before the queue. */
+/**
+ * One attempt. The route repeats it to long-poll. A worker's own recently stalled job comes first, then an approved
+ * plan waiting for it, then the queue. An approved plan goes back to the Mac that proposed it (the plan was made
+ * against that Mac's checkout) unless a founder opened it to any Mac. It keeps its state and gets a new fence.
+ */
 export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown) {
   if (typeof repository !== "string" || !repository || repository.length > 200) throw new WorkerError("invalid_command", 400);
   await sweep(db);
   const { rows: [job] } = await db.query(`WITH next AS (
       SELECT goal FROM ${jobs}
       WHERE repository=$2 AND (state='queued' OR (state='stalled' AND worker=$1 AND
-          stalled_at > clock_timestamp() - interval '${reclaimMinutes} minutes'))
+          stalled_at > clock_timestamp() - interval '${reclaimMinutes} minutes') OR
+          (${parked} AND approved_plan_sha256=plan_sha256 AND (proposed_by=$1 OR any_device)))
         AND EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d WHERE d.id=$1 AND d.token_version=$3 AND d.revoked_at IS NULL)
-      ORDER BY (state='stalled') DESC, queued_at
+      ORDER BY (state='stalled') DESC, (state='awaiting_plan_approval') DESC, queued_at
       FOR UPDATE SKIP LOCKED LIMIT 1)
-    UPDATE ${jobs} j SET state='claimed', worker=$1, fence=j.fence+1, lease_expires_at=${lease}, stalled_at=NULL,
-      updated_at=clock_timestamp()
+    UPDATE ${jobs} j SET state=CASE WHEN j.state='awaiting_plan_approval' THEN j.state ELSE 'claimed' END, worker=$1,
+      fence=j.fence+1, lease_expires_at=${lease}, stalled_at=NULL, updated_at=clock_timestamp()
     FROM next WHERE j.goal=next.goal
-    RETURNING j.goal, j.fence::int AS fence, j.packet, j.control, j.plan_sha256 AS "planSha256",
+    RETURNING j.goal, j.fence::int AS fence, j.state, j.packet, j.control, j.plan, j.plan_sha256 AS "planSha256",
       j.approved_plan_sha256 AS "approvedPlanSha256", j.lease_expires_at AS "leaseExpiresAt"`,
     [device.id, repository, device.tokenVersion]);
   return job ?? null;
@@ -182,19 +201,27 @@ export async function heartbeat(db: Pool, device: WorkerDevice, input: Json) {
   const [goal, fence] = claimOf(input);
   const { rows: [job] } = await db.query(`UPDATE ${jobs} SET lease_expires_at=${lease}
     WHERE goal=$1 AND fence=$2 AND worker=$3 AND lease_expires_at > clock_timestamp()
-    RETURNING state, control, plan_sha256 AS "planSha256", approved_plan_sha256 AS "approvedPlanSha256",
+    RETURNING state, false AS parked, control, plan_sha256 AS "planSha256", approved_plan_sha256 AS "approvedPlanSha256",
       lease_expires_at AS "leaseExpiresAt"`, [goal, fence, device.id]);
-  if (!job) throw new WorkerError("stale_claim");
-  return job;
+  if (job) return job;
+  // The Mac that proposed a parked plan may ask how the wait is going. It holds nothing: it claims again to go on.
+  const { rows: [waiting] } = await db.query(`SELECT state, true AS parked, control, plan_sha256 AS "planSha256",
+      approved_plan_sha256 AS "approvedPlanSha256", lease_expires_at AS "leaseExpiresAt"
+    FROM ${jobs} WHERE goal=$1 AND fence=$2 AND proposed_by=$3 AND ${parked}`, [goal, fence, device.id]);
+  if (!waiting) throw new WorkerError("stale_claim");
+  return waiting;
 }
 
-type Held = { state: string; control: string | null; spec: unknown; plan_sha256: string | null; approved_plan_sha256: string | null };
+type Held = { state: string; control: string | null; spec: unknown; plan_sha256: string | null; approved_plan_sha256: string | null;
+  parked: boolean };
 
+/** The job this Mac holds under this fence, or the parked plan it proposed under this fence. */
 async function held(client: PoolClient, device: WorkerDevice, input: Json) {
   const [goal, fence] = claimOf(input);
-  const { rows: [job] } = await client.query<Held>(`SELECT state, control, packet->'spec' AS spec, plan_sha256, approved_plan_sha256
-    FROM ${jobs} WHERE goal=$1 AND fence=$2 AND worker=$3 AND lease_expires_at > clock_timestamp() FOR UPDATE`,
-    [goal, fence, device.id]);
+  const { rows: [job] } = await client.query<Held>(`SELECT state, control, packet->'spec' AS spec, plan_sha256, approved_plan_sha256,
+      worker IS NULL AS parked
+    FROM ${jobs} WHERE goal=$1 AND fence=$2 AND ((worker=$3 AND lease_expires_at > clock_timestamp()) OR
+      (proposed_by=$3 AND ${parked})) FOR UPDATE`, [goal, fence, device.id]);
   if (!job) throw new WorkerError("stale_claim");
   return { goal, fence, job };
 }
@@ -207,22 +234,41 @@ const bounded = (value: unknown, limit: number) => {
 };
 
 const from: Record<string, string[]> = {
-  discovery: ["claimed"], awaiting_plan_approval: ["claimed", "discovery"], running: ["claimed", "awaiting_plan_approval"],
+  discovery: ["claimed"], awaiting_plan_approval: ["claimed", "discovery", "awaiting_plan_approval"], running: ["claimed", "awaiting_plan_approval"],
   candidate_ready: ["running"], paused: active, cancelled: active, failed: active,
 };
 
-/** A state transition, an event batch, or both. */
+/**
+ * An event batch, a state transition, or both (events first). Reporting a plan parks the job. A parked job accepts
+ * only a replacement plan, from the Mac that proposed it.
+ */
 export async function report(db: Pool, device: WorkerDevice, input: Json) {
   const events = input.events === undefined ? [] : input.events;
   if (!Array.isArray(events) || events.length > 50 || (input.state === undefined && !events.length)) throw new WorkerError("invalid_command", 400);
   const rows = events.map(event => {
     if (!isObject(event) || !Number.isSafeInteger(event.seq) || (event.seq as number) < 0 || (event.seq as number) > 2147483647 ||
         typeof event.kind !== "string" || !/^[a-z][a-z0-9_.-]{0,63}$/.test(event.kind)) throw new WorkerError("invalid_command", 400);
-    return { seq: event.seq, kind: event.kind, details: JSON.parse(bounded(event.details ?? {}, 4096)) };
+    const details = JSON.parse(bounded(event.details ?? {}, 4096));
+    if (event.kind === "mac_approved" && (Object.keys(details).join() !== "planSha256" || !sha.test(String(details.planSha256)))) {
+      throw new WorkerError("invalid_command", 400);
+    }
+    return { seq: event.seq, kind: event.kind, details };
   });
   return transaction(db, async client => {
     const { goal, fence, job } = await held(client, device, input);
-    let state = job.state;
+    const park = input.state === "awaiting_plan_approval";
+    if (job.parked && !park) throw new WorkerError("stale_claim");
+    let state = job.state, recorded = 0;
+    for (const event of rows) {
+      // A person on this Mac confirmed this exact plan. It counts only for the fence it was given under.
+      if (event.kind === "mac_approved") {
+        if (job.parked) throw new WorkerError("stale_claim");
+        if (event.details.planSha256 !== job.plan_sha256) throw new WorkerError("stale_plan");
+      }
+      recorded += (await client.query(`INSERT INTO threadflo_hq.worker_events(goal, fence, seq, worker, kind, details)
+        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (goal, fence, seq) DO NOTHING`,
+        [goal, fence, event.seq, device.id, event.kind, event.details])).rowCount ?? 0;
+    }
     if (input.state !== undefined) {
       const next = String(input.state);
       if (!Object.hasOwn(from, next) || !from[next].includes(state)) throw new WorkerError("invalid_transition");
@@ -233,11 +279,16 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
         throw new WorkerError(acknowledged ? "control_pending" : "invalid_transition");
       }
       let plan: string | null = null, digest = job.plan_sha256;
-      if (next === "awaiting_plan_approval") {
+      if (park) {
         plan = bounded(input.plan, 16000);
         digest = contractDigest(job.spec, JSON.parse(plan));
       }
-      if (next === "running" && (!digest || digest !== job.approved_plan_sha256)) throw new WorkerError("approval_required");
+      if (next === "running") {
+        if (!digest || digest !== job.approved_plan_sha256) throw new WorkerError("approval_required");
+        const { rowCount } = await client.query(`SELECT 1 FROM threadflo_hq.worker_events WHERE goal=$1 AND fence=$2 AND worker=$3
+          AND kind='mac_approved' AND details->>'planSha256'=$4 LIMIT 1`, [goal, fence, device.id, digest]);
+        if (!rowCount) throw new WorkerError("mac_approval_required");
+      }
       const reason = next === "failed" ? input.reason : null;
       if (next === "failed" && (typeof reason !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(reason))) throw new WorkerError("invalid_command", 400);
       await client.query(`UPDATE ${jobs} SET state=$2, reason=$3, updated_at=clock_timestamp(),
@@ -246,15 +297,13 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
           approved_by=CASE WHEN approved_plan_sha256=$5 THEN approved_by END,
           approved_at=CASE WHEN approved_plan_sha256=$5 THEN approved_at END,
           control=CASE WHEN $6 THEN NULL ELSE control END,
-          lease_expires_at=CASE WHEN $6 THEN NULL ELSE lease_expires_at END WHERE goal=$1`,
-        [goal, next, reason, plan, digest, stop]);
+          lease_expires_at=CASE WHEN $6 OR $7 THEN NULL ELSE lease_expires_at END,
+          worker=CASE WHEN $7 THEN NULL ELSE worker END,
+          proposed_by=CASE WHEN $7 THEN $8::uuid ELSE proposed_by END,
+          any_device=any_device AND NOT $7 WHERE goal=$1`,
+        [goal, next, reason, plan, digest, stop, park, device.id]);
       state = next;
-    }
-    let recorded = 0;
-    for (const event of rows) {
-      recorded += (await client.query(`INSERT INTO threadflo_hq.worker_events(goal, fence, seq, worker, kind, details)
-        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (goal, fence, seq) DO NOTHING`,
-        [goal, fence, event.seq, device.id, event.kind, event.details])).rowCount ?? 0;
+      if (park) return { state, recorded, parked: true, planSha256: digest };
     }
     return { state, recorded };
   });
@@ -278,16 +327,16 @@ export async function recordResult(db: Pool, device: WorkerDevice, input: Json) 
   });
 }
 
-/** Founder controls for this phase: approve the exact plan, pause, resume, cancel. */
+/** Founder controls for this phase: approve the exact plan, pause, resume, cancel, and the two releases. */
 export async function founderControl(db: Pool, founder: string, input: Json) {
   const { action, goal } = input;
   if (typeof goal !== "string" || !agentId.test(goal)) throw new WorkerError("invalid_command", 400);
   return transaction(db, async client => {
     await sweep(client);
-    const { rows: [job] } = await client.query<{ state: string; control: string | null; plan_sha256: string | null }>(
-      `SELECT state, control, plan_sha256 FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [goal]);
+    const { rows: [job] } = await client.query<{ state: string; control: string | null; plan_sha256: string | null; waiting: boolean }>(
+      `SELECT state, control, plan_sha256, (${parked}) AS waiting FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [goal]);
     if (!job) throw new WorkerError("unknown_goal", 404);
-    const leased = active.includes(job.state);
+    const leased = active.includes(job.state) && !job.waiting;
     const set = (sql: string, ...values: unknown[]) => client.query(
       `UPDATE ${jobs} SET ${sql}, updated_at=clock_timestamp() WHERE goal=$1`, [goal, ...values]);
     if (action === "approve_plan") {
@@ -297,7 +346,7 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
     } else if (action === "pause") {
       // A running Mac acknowledges the pause. Nothing is assumed to have stopped until it does.
       if (leased && !job.control) await set("control='pause', control_by=$2", founder);
-      else if (job.state === "queued") await set("state='paused'");
+      else if (job.state === "queued" || job.waiting) await set("state='paused'");
       else throw new WorkerError("invalid_transition");
     } else if (action === "resume") {
       if (job.state === "paused") await set("state='queued'");
@@ -305,25 +354,40 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
       else throw new WorkerError("invalid_transition");
     } else if (action === "cancel") {
       if (leased) await set("control='cancel', control_by=$2", founder);
-      else if (["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state)) {
+      else if (job.waiting || ["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state)) {
         await set("state='cancelled', stalled_at=NULL, control=NULL, control_by=$2", founder);
       } else throw new WorkerError("invalid_transition");
+    } else if (action === "release_to_any_mac") {
+      // The plan was made against one Mac's checkout. Letting another Mac take it is a founder's explicit choice.
+      if (!job.waiting) throw new WorkerError("invalid_transition");
+      await set("any_device=true");
+    } else if (action === "release_stalled") {
+      // The founder accepts that the old Mac has stopped. The next Mac starts over: new fence, new plan, new approvals.
+      if (job.state !== "stalled") throw new WorkerError("invalid_transition");
+      await set(`state='queued', stalled_at=NULL, worker=NULL, control=NULL, plan=NULL, plan_sha256=NULL, approved_plan_sha256=NULL,
+        approved_by=NULL, approved_at=NULL, proposed_by=NULL, any_device=false`);
     } else throw new WorkerError("invalid_command", 400);
     return (await client.query(`SELECT state, control FROM ${jobs} WHERE goal=$1`, [goal])).rows[0];
   });
 }
 
-/** What a founder sees: enrolled Macs, jobs without their packets, and one job's recent progress. */
+/** What a founder sees: enrolled Macs, jobs without their packets, and the plan and recent progress of one job. */
 export async function workerOverview(db: Pool, goal: string | null) {
   if (goal !== null && !agentId.test(goal)) throw new WorkerError("invalid_command", 400);
   await sweep(db);
   const [devices, queue, events] = await Promise.all([
     db.query(`SELECT id, name, enrolled_at AS "enrolledAt", last_seen_at AS "lastSeenAt", revoked_at AS "revokedAt"
       FROM threadflo_hq.worker_devices ORDER BY enrolled_at`),
-    db.query(`SELECT goal, state, control, fence::int AS fence, worker, lease_expires_at AS "leaseExpiresAt", stalled_at AS "stalledAt",
-        plan, plan_sha256 AS "planSha256", approved_plan_sha256 AS "approvedPlanSha256", approved_by AS "approvedBy",
-        candidate, reason, queued_by AS "queuedBy", queued_at AS "queuedAt", updated_at AS "updatedAt"
-      FROM ${jobs} ORDER BY queued_at DESC LIMIT 200`),
+    db.query(`SELECT j.goal, j.state, (j.state='awaiting_plan_approval' AND j.worker IS NULL) AS parked, j.control, j.fence::int AS fence, j.worker,
+        j.lease_expires_at AS "leaseExpiresAt", j.stalled_at AS "stalledAt", CASE WHEN j.goal=$1 THEN j.plan END AS plan,
+        j.plan_sha256 AS "planSha256", j.approved_plan_sha256 AS "approvedPlanSha256", j.approved_by AS "approvedBy",
+        j.approved_at AS "approvedAt", j.proposed_by AS "proposedBy", p.name AS "proposedByName", j.any_device AS "anyDevice",
+        m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt",
+        j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt"
+      FROM ${jobs} j LEFT JOIN threadflo_hq.worker_devices p ON p.id=j.proposed_by
+      LEFT JOIN LATERAL (SELECT e.worker, e.at FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
+        AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
+      ORDER BY j.queued_at DESC LIMIT 200`, [goal]),
     goal ? db.query(`SELECT id::int AS id, fence::int AS fence, seq, worker, kind, details, at FROM threadflo_hq.worker_events
       WHERE goal=$1 ORDER BY id DESC LIMIT 200`, [goal]) : { rows: [] },
   ]);

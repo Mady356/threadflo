@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { Pool } from "pg";
@@ -27,6 +27,17 @@ test("worker tokens are signed, versioned and short-lived", () => {
   process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = "short";
   assert.throws(() => issueWorkerToken(device), code("workspace_unavailable", 503));
   process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = secret;
+});
+
+test("the plan digest matches the documented vectors", async () => {
+  const vectors = JSON.parse(await readFile(new URL("./fixtures/hq-worker-digest-vectors.json", import.meta.url), "utf8"));
+  assert.ok(vectors.length >= 6);
+  for (const { name, spec, plan, canonical, sha256 } of vectors) {
+    assert.equal(JSON.stringify({ spec, plan }), canonical, name);
+    assert.equal(createHash("sha256").update(canonical, "utf8").digest("hex"), sha256, name);
+    assert.equal(contractDigest(spec, plan), sha256, name);
+  }
+  assert.notEqual(vectors[0].sha256, vectors[1].sha256);
 });
 
 test("Postgres enrols Macs, leases each job to one of them and rejects stale fences", async t => {
@@ -110,23 +121,91 @@ test("Postgres enrols Macs, leases each job to one of them and rejects stale fen
   await assert.rejects(heartbeat(app, holder, { goal, fence: "1" }), code("invalid_command", 400));
   assert.equal((await heartbeat(app, holder, held)).state, "claimed");
 
-  // Nothing runs until a founder approves the exact plan.
+  // Nothing runs without a plan. Reporting a plan parks the job: no holder, no lease.
   await assert.rejects(report(app, holder, { ...held, state: "running" }), code("approval_required"));
   await assert.rejects(report(app, holder, { ...held, state: "candidate_ready" }), code("invalid_transition"));
   await assert.rejects(report(app, holder, { ...held, state: "paused" }), code("invalid_transition"));
   await assert.rejects(report(app, holder, held), code("invalid_command", 400));
   assert.deepEqual(await report(app, holder, { ...held, state: "discovery" }), { state: "discovery", recorded: 0 });
   const plan = { interpretation: "Synthetic plan.", tasks: [{ id: "one", writes: ["lib/living-map/example.ts"] }] };
-  await assert.rejects(report(app, holder, { ...held, state: "awaiting_plan_approval", plan: { note: "/Users/someone/private" } }), code("invalid_command", 400));
-  await report(app, holder, { ...held, state: "awaiting_plan_approval", plan });
+  const draft = { ...plan, interpretation: "Synthetic first draft." };
   const digest = contractDigest(spec, plan);
-  assert.equal((await heartbeat(app, holder, held)).planSha256, digest);
-  await assert.rejects(report(app, holder, { ...held, state: "running" }), code("approval_required"));
+  const draftDigest = contractDigest(spec, draft);
+  const approves = (sha: string, seq = 100) => ({ seq, kind: "mac_approved", details: { planSha256: sha } });
+  await assert.rejects(report(app, holder, { ...held, state: "awaiting_plan_approval", plan: { note: "/Users/someone/private" } }), code("invalid_command", 400));
+  await assert.rejects(report(app, holder, { ...held, events: [approves(draftDigest)] }), code("stale_plan"));
+  assert.deepEqual(await report(app, holder, { ...held, state: "awaiting_plan_approval", plan: draft }),
+    { state: "awaiting_plan_approval", recorded: 0, parked: true, planSha256: draftDigest });
+  let waiting = await stateOf(goal);
+  assert.deepEqual([waiting.state, waiting.parked, waiting.worker, waiting.leaseExpiresAt, waiting.fence, waiting.proposedBy, waiting.proposedByName],
+    ["awaiting_plan_approval", true, null, null, 1, holder.id, holder.name]);
+
+  // The wait survives any amount of time. Nobody can claim or run an unapproved plan.
+  await lapse(goal);
+  await admin.query("UPDATE threadflo_hq.worker_jobs SET updated_at=clock_timestamp() - interval '2 days' WHERE goal=$1", [goal]);
+  assert.equal(await claimJob(app, holder, spec.repository), null);
+  assert.equal(await claimJob(app, bystander, spec.repository), null);
+  assert.equal((await stateOf(goal)).state, "awaiting_plan_approval");
+  assert.deepEqual(await heartbeat(app, holder, held),
+    { state: "awaiting_plan_approval", parked: true, control: null, planSha256: draftDigest, approvedPlanSha256: null, leaseExpiresAt: null });
+  await assert.rejects(heartbeat(app, bystander, held), code("stale_claim"));
+  await assert.rejects(report(app, holder, { ...held, state: "running" }), code("stale_claim"));
+  await assert.rejects(report(app, holder, { ...held, events: [approves(draftDigest)] }), code("stale_claim"));
+
+  // A founder approves while it is parked. Replacing the plan (only its proposer can) clears that approval.
   await assert.rejects(founderControl(app, cofounder, { action: "approve_plan", goal, planSha256: "0".repeat(64) }), code("stale_plan"));
-  await assert.rejects(founderControl(app, cofounder, { action: "approve_plan", goal: randomUUID(), planSha256: digest }), code("unknown_goal", 404));
+  await assert.rejects(founderControl(app, cofounder, { action: "approve_plan", goal: randomUUID(), planSha256: draftDigest }), code("unknown_goal", 404));
+  await founderControl(app, founder, { action: "approve_plan", goal, planSha256: draftDigest });
+  assert.equal((await stateOf(goal)).approvedPlanSha256, draftDigest);
+  await assert.rejects(report(app, bystander, { ...held, state: "awaiting_plan_approval", plan }), code("stale_claim"));
+  assert.equal((await report(app, holder, { ...held, state: "awaiting_plan_approval", plan })).planSha256, digest);
+  waiting = await stateOf(goal);
+  assert.deepEqual([waiting.parked, waiting.planSha256, waiting.approvedPlanSha256, waiting.approvedBy, waiting.plan], [true, digest, null, null, null]);
+  assert.deepEqual((await workerOverview(app, goal)).jobs.find(job => job.goal === goal).plan, plan);
+  assert.equal(await claimJob(app, holder, spec.repository), null);
+  await assert.rejects(founderControl(app, cofounder, { action: "approve_plan", goal, planSha256: draftDigest }), code("stale_plan"));
   await founderControl(app, cofounder, { action: "approve_plan", goal, planSha256: digest });
-  assert.equal((await heartbeat(app, holder, held)).approvedPlanSha256, digest);
-  await report(app, holder, { ...held, state: "running" });
+
+  // Once approved, only the Mac that proposed the plan may claim it. It gets a new fence and the plan to show.
+  assert.equal(await claimJob(app, bystander, spec.repository), null);
+  const approved = (await claimJob(app, holder, spec.repository))!;
+  assert.deepEqual([approved.goal, approved.fence, approved.state, approved.planSha256, approved.approvedPlanSha256],
+    [goal, 2, "awaiting_plan_approval", digest, digest]);
+  assert.deepEqual(approved.plan, plan);
+  assert.deepEqual(approved.packet.spec, spec);
+  assert.equal(contractDigest(approved.packet.spec, approved.plan), approved.planSha256);
+  await assert.rejects(heartbeat(app, holder, held), code("stale_claim"));
+  held.fence = 2;
+  assert.equal((await heartbeat(app, holder, held)).parked, false);
+
+  // The founder's approval is not enough: a person on this Mac confirms the same plan under this fence.
+  await assert.rejects(report(app, holder, { ...held, state: "running" }), code("mac_approval_required"));
+  await assert.rejects(report(app, holder, { ...held, events: [approves(draftDigest)] }), code("stale_plan"));
+  await assert.rejects(report(app, holder, { ...held, events: [{ ...approves(digest), details: { planSha256: digest, note: "x" } }] }), code("invalid_command", 400));
+  await assert.rejects(report(app, holder, { ...held, events: [{ ...approves(digest), details: {} }] }), code("invalid_command", 400));
+  assert.equal((await stateOf(goal)).macApproved, false);
+  assert.equal((await report(app, holder, { ...held, events: [approves(digest)] })).recorded, 1);
+  assert.equal((await stateOf(goal)).macApproved, true);
+
+  // The Mac sleeps before starting. Nothing ran, so the job parks again, and the earlier Mac approval no longer counts.
+  await lapse(goal);
+  waiting = await stateOf(goal);
+  assert.deepEqual([waiting.state, waiting.parked, waiting.approvedPlanSha256, waiting.macApproved], ["awaiting_plan_approval", true, digest, false]);
+  await assert.rejects(report(app, holder, { ...held, state: "running" }), code("stale_claim"));
+  held.fence = (await claimJob(app, holder, spec.repository))!.fence;
+  assert.equal(held.fence, 3);
+  await assert.rejects(report(app, holder, { ...held, state: "running" }), code("mac_approval_required"));
+  // Neither an approval of an earlier plan nor one from another Mac counts under this fence.
+  await admin.query(`INSERT INTO threadflo_hq.worker_events(goal, fence, seq, worker, kind, details) VALUES
+    ($1, 3, 90, $2, 'mac_approved', $4), ($1, 3, 91, $3, 'mac_approved', $5)`,
+    [goal, holder.id, bystander.id, { planSha256: draftDigest }, { planSha256: digest }]);
+  await assert.rejects(report(app, holder, { ...held, state: "running" }), code("mac_approval_required"));
+  assert.equal((await stateOf(goal)).macApproved, false);
+  assert.deepEqual(await report(app, holder, { ...held, state: "running", events: [approves(digest)] }), { state: "running", recorded: 1 });
+  const ran = await stateOf(goal);
+  assert.deepEqual([ran.state, ran.parked, ran.macApproved, ran.macApprovedBy, ran.approvedBy, ran.proposedByName],
+    ["running", false, true, holder.id, cofounder, holder.name]);
+  assert.ok(ran.approvedAt instanceof Date && ran.macApprovedAt instanceof Date);
 
   // Events append once, even when a batch is retried.
   const events = [{ seq: 0, kind: "task.started", details: { task: "one" } }, { seq: 1, kind: "check.passed", details: { check: "types" } }];
@@ -134,7 +213,7 @@ test("Postgres enrols Macs, leases each job to one of them and rejects stale fen
   assert.equal((await report(app, holder, { ...held, events: [...events, { seq: 2, kind: "model.usage" }] })).recorded, 1);
   await assert.rejects(report(app, holder, { ...held, events: [{ seq: 3, kind: "leak", details: { token: `sk-${"a".repeat(30)}` } }] }), code("invalid_command", 400));
   await assert.rejects(report(app, bystander, { ...held, events }), code("stale_claim"));
-  assert.deepEqual((await workerOverview(app, goal)).events.map(event => [event.seq, event.kind, event.worker]),
+  assert.deepEqual((await workerOverview(app, goal)).events.filter(event => event.kind !== "mac_approved").map(event => [event.seq, event.kind, event.worker]),
     [[0, "task.started", holder.id], [1, "check.passed", holder.id], [2, "model.usage", holder.id]]);
 
   // The candidate is recorded once, releases the lease and waits for a founder.
@@ -195,6 +274,66 @@ test("Postgres enrols Macs, leases each job to one of them and rejects stale fen
   await assert.rejects(report(app, mac, { goal: failed, fence: 1, state: "failed", reason: "Not A Code" }), code("invalid_command", 400));
   await report(app, mac, { goal: failed, fence: 1, state: "failed", reason: "baseline_unavailable" });
   assert.equal((await stateOf(failed)).reason, "baseline_unavailable");
+
+  // A founder may open an approved plan to any Mac. The Mac that takes it still confirms it there.
+  const propose = async (device: WorkerDevice, approve = true) => {
+    const id = await queue();
+    assert.equal((await claimJob(app, device, spec.repository))!.goal, id);
+    await report(app, device, { goal: id, fence: 1, state: "awaiting_plan_approval", plan });
+    if (approve) await founderControl(app, founder, { action: "approve_plan", goal: id, planSha256: digest });
+    return id;
+  };
+  const shared = await propose(mac);
+  assert.equal(await claimJob(app, macB, spec.repository), null);
+  assert.deepEqual(await founderControl(app, cofounder, { action: "release_to_any_mac", goal: shared }), { state: "awaiting_plan_approval", control: null });
+  assert.equal((await stateOf(shared)).anyDevice, true);
+  const taken = (await claimJob(app, macB, spec.repository))!;
+  assert.deepEqual([taken.goal, taken.fence, taken.state], [shared, 2, "awaiting_plan_approval"]);
+  assert.deepEqual(taken.plan, plan);
+  await assert.rejects(founderControl(app, founder, { action: "release_to_any_mac", goal: shared }), code("invalid_transition"));
+  await assert.rejects(report(app, mac, { goal: shared, fence: 2, events: [approves(digest)] }), code("stale_claim"));
+  await assert.rejects(report(app, macB, { goal: shared, fence: 2, state: "running" }), code("mac_approval_required"));
+  await report(app, macB, { goal: shared, fence: 2, state: "running", events: [approves(digest)] });
+  const sharedJob = await stateOf(shared);
+  assert.deepEqual([sharedJob.proposedByName, sharedJob.macApprovedBy], ["Mac A", macB.id]);
+
+  // A stalled job is released by a founder: back to the queue, same packet, no plan and no approvals.
+  await assert.rejects(founderControl(app, founder, { action: "release_stalled", goal: shared }), code("invalid_transition"));
+  await lapse(shared);
+  assert.equal((await stateOf(shared)).state, "stalled");
+  assert.equal(await claimJob(app, mac, spec.repository), null);
+  await assert.rejects(founderControl(app, founder, { action: "release_to_any_mac", goal: shared }), code("invalid_transition"));
+  assert.deepEqual(await founderControl(app, founder, { action: "release_stalled", goal: shared }), { state: "queued", control: null });
+  const released = (await workerOverview(app, shared)).jobs.find(job => job.goal === shared);
+  assert.deepEqual([released.worker, released.plan, released.planSha256, released.approvedPlanSha256, released.approvedBy, released.proposedBy,
+    released.anyDevice, released.stalledAt, released.fence], [null, null, null, null, null, null, false, null, 2]);
+  const again = (await claimJob(app, mac, spec.repository))!;
+  assert.deepEqual([again.goal, again.fence, again.state, again.plan, again.planSha256], [shared, 3, "claimed", null, null]);
+  assert.deepEqual(again.packet.spec, spec);
+  await assert.rejects(heartbeat(app, macB, { goal: shared, fence: 2 }), code("stale_claim"));
+  await assert.rejects(report(app, mac, { goal: shared, fence: 3, state: "running" }), code("approval_required"));
+  await report(app, mac, { goal: shared, fence: 3, state: "failed", reason: "synthetic_end" });
+
+  // A parked job has no Mac to ask, so pause and cancel take effect at once. A Mac's approval never replaces the founder's.
+  const held2 = await propose(mac, false);
+  assert.deepEqual(await founderControl(app, founder, { action: "pause", goal: held2 }), { state: "paused", control: null });
+  assert.deepEqual(await founderControl(app, founder, { action: "resume", goal: held2 }), { state: "queued", control: null });
+  const resumed = (await claimJob(app, macB, spec.repository))!;
+  assert.deepEqual([resumed.goal, resumed.fence, resumed.state, resumed.planSha256, resumed.approvedPlanSha256], [held2, 2, "claimed", digest, null]);
+  assert.equal((await report(app, macB, { goal: held2, fence: 2, events: [approves(digest)] })).recorded, 1);
+  await assert.rejects(report(app, macB, { goal: held2, fence: 2, state: "running" }), code("approval_required"));
+  await report(app, macB, { goal: held2, fence: 2, state: "awaiting_plan_approval", plan });
+  assert.deepEqual(await founderControl(app, founder, { action: "cancel", goal: held2 }), { state: "cancelled", control: null });
+  assert.equal(await claimJob(app, macB, spec.repository), null);
+
+  // A pause requested while a Mac was only showing the plan takes effect when that Mac's lease lapses.
+  const shown = await propose(mac);
+  assert.equal((await claimJob(app, mac, spec.repository))!.fence, 2);
+  assert.deepEqual(await founderControl(app, founder, { action: "pause", goal: shown }), { state: "awaiting_plan_approval", control: "pause" });
+  await lapse(shown);
+  const stopped = await stateOf(shown);
+  assert.deepEqual([stopped.state, stopped.control, stopped.worker, stopped.stalledAt], ["paused", null, null, null]);
+  await founderControl(app, founder, { action: "cancel", goal: shown });
 
   // Revoking a Mac ends its tokens at once. Its held job stalls when the lease runs out.
   const last = await queue();

@@ -87,23 +87,89 @@ All routes require a worker access token (see Security) and reject a fence or at
 - **Brain sync:** stays local-only, as in #133.
 - **Execution policy:** the model, sandbox, policies, checks and review rules from phases 2–4 are unchanged. Only where the state lives and who can approve changes.
 
+## Decisions (founders, 19 December 2026)
+
+5. **Two approvals before anything runs.** A founder approves the exact plan in HQ, by digest, and a person confirms the same plan on the Mac that will run it. Neither replaces the other.
+6. **The Mac client is the existing menu-bar app.** It plans locally, then waits for approval. The wait can last hours and the Mac can be asleep.
+
 ## Built so far: the phase 1 queue
 
-Storage, device tokens, leases and the worker API exist. No Mac companion, no HQ screens and no delivery yet. Nothing in this code starts an agent or runs a command.
+Storage, device tokens, leases, the approval wait and the worker API exist. No Mac companion, no HQ screens and no delivery yet. Nothing in this code starts an agent or runs a command.
 
 - **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
 - **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
-- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs, jobs and one job's events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume` and `cancel`.
+- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`.
 - **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
-- **Tests:** `scripts/hq-worker-tests.ts`, against a throwaway local Postgres 16 (`THREADFLO_HQ_TEST_SOCKET`).
+- **Tests:** `npm run test:hq-worker` (`scripts/hq-worker-tests.ts`) and `npm run test:hosted-hq` (`scripts/hosted-hq-tests.ts`, `scripts/hosted-hq-chatgpt-tests.ts`). Neither is part of `test:fast`. Both need a throwaway local Postgres 16 that listens only on a unix socket, on port 56771, in a directory named `/tmp/threadflo-hq-pg.<letters or digits>`. Set `THREADFLO_HQ_TEST_SOCKET` to that directory and `PGUSER` to the cluster's superuser. Use a fresh cluster for each command: each one installs the schema itself. They refuse any other address.
 
-Choices made where the design left room:
+### The approval wait
+
+1. A Mac claims a queued job and plans. It reports `awaiting_plan_approval` with the plan. The server computes the plan digest and **parks** the job: no holder, no lease. A parked job cannot stall, however long the wait. The Mac's fence stops being a claim. Until the job is claimed again it is good for two things only: `heartbeat` (which returns the parked job's state and digests with `parked: true`) and replacing the plan.
+2. A founder approves the digest in HQ while the job is parked. The Mac that proposed the plan may replace it while it is parked. A changed plan clears the founder's approval.
+3. Once approved, the job is claimable again. `claim` returns it with a **new fence**, its state (`awaiting_plan_approval`), the stored `plan`, `planSha256` and `approvedPlanSha256`. Only the Mac that proposed the plan can claim it, because the plan was made against that Mac's checkout. A founder can open it to any enrolled Mac with `release_to_any_mac`.
+4. The Mac shows the plan, recomputes the digest and compares it with both digests. When a person confirms, it reports the event `mac_approved` with `{ "planSha256": "<digest>" }`, then reports `running`.
+5. `running` is refused unless both hold: `approvedPlanSha256` equals `planSha256` (else `approval_required`), and a `mac_approved` event for that digest exists from the holding Mac under the current fence (else `mac_approval_required`). A new plan or a new fence makes earlier Mac approvals worthless. The event row records which Mac approved.
+6. If the Mac's lease lapses between claiming the approved plan and reporting `running`, nothing has run, so the job parks again instead of stalling. The founder's approval stays. The Mac claims again, gets a new fence and confirms again.
+
+### Job states
+
+| From | To | Who | Needs |
+| --- | --- | --- | --- |
+| (none) | `queued` | Founder `queue` | A current handoff the founder can read. |
+| `queued` | `claimed` | Mac `claim` | Same repository. New fence, 90 s lease. |
+| `claimed` | `discovery` | Holding Mac | Fence. |
+| `claimed`, `discovery`, `awaiting_plan_approval` | `awaiting_plan_approval`, parked | Holding Mac, or the proposer of the parked plan | A plan. Lease and holder are dropped. Approval is cleared unless the digest is unchanged. |
+| parked | parked, approved | Founder `approve_plan` | The current `planSha256`. |
+| parked | parked, open to any Mac | Founder `release_to_any_mac` | Parked. |
+| parked, approved | `awaiting_plan_approval`, held | Mac `claim` | The proposing Mac, or any Mac once released. New fence. |
+| `awaiting_plan_approval` held, or `claimed` | `running` | Holding Mac | Founder approval of the current digest and `mac_approved` for it under this fence. |
+| `awaiting_plan_approval` held | parked | Lease lapse | A pending pause or cancel takes effect instead. |
+| `running` | `candidate_ready` | Holding Mac | Fence. |
+| `running`, `candidate_ready` | `awaiting_delivery` | Holding Mac `result` | Both digests equal, no pending control. |
+| Any held state | `paused`, `cancelled` | Holding Mac | Only to acknowledge a founder's `pause` or `cancel`. |
+| Any held state | `failed` | Holding Mac | A reason code. |
+| Any held state except held `awaiting_plan_approval` | `stalled` | Lease lapse | |
+| `queued`, parked | `paused` | Founder `pause` | At once: no Mac holds it. |
+| `paused` | `queued` | Founder `resume` | Plan and founder approval are kept. Any Mac may claim it, and still needs its own `mac_approved`. |
+| `queued`, `paused`, `stalled`, `awaiting_delivery`, parked | `cancelled` | Founder `cancel` | At once. |
+| `stalled` | `claimed` | The same Mac `claim` | Within 10 minutes. New fence. |
+| `stalled` | `queued` | Founder `release_stalled` | Clears the holder, the plan and the founder's approval. The packet and the fence are unchanged, and the next claim gets a new fence. |
+
+"Held" means a Mac has the lease. "Parked" means `awaiting_plan_approval` with no holder. `failed` and `cancelled` are final. `awaiting_delivery` waits for delivery, which is not built.
+
+Errors a Mac should expect: `stale_claim` (the fence is not a current claim; claim again), `approval_required`, `mac_approval_required`, `stale_plan` (a `mac_approved` or `approve_plan` for a digest that is not the current plan), `control_pending` (acknowledge the pause or cancel first), `invalid_transition`, `invalid_command`.
+
+### The plan digest
+
+`planSha256` is `contractDigest(spec, plan)` from `scripts/engineering-control-plane/phase4/contracts.mjs`. `spec` is `packet.spec` exactly as `claim` returns it. `plan` is the plan exactly as the Mac sent it. In plain Node, with both values as parsed by `JSON.parse`:
+
+```js
+const { createHash } = require("node:crypto");
+const planSha256 = createHash("sha256").update(JSON.stringify({ spec, plan }), "utf8").digest("hex");
+```
+
+To reimplement it elsewhere, produce these exact bytes and take the lowercase hex SHA-256:
+
+1. One object with two members, `spec` then `plan`, written as JSON with no whitespace anywhere.
+2. **Keys are not sorted.** Object members keep the order in which they appear in the JSON text. One exception follows JavaScript: keys that are canonical array indexes (`"0"` to `"4294967294"`, no sign, no leading zero) come first, in ascending numeric order. A repeated key keeps its first position and its last value. Do not use such keys in a plan.
+3. Arrays keep their order. `true`, `false` and `null` are written as such.
+4. Strings are written in double quotes. Escape `"` as `\"`, `\` as `\\`, and U+0008, U+000C, U+000A, U+000D, U+0009 as `\b`, `\f`, `\n`, `\r`, `\t`. Write every other character below U+0020, and any unpaired surrogate, as `\u` plus four lowercase hex digits. Write everything else literally, including `/`, U+007F, U+2028, U+2029 and all non-ASCII text. No Unicode normalisation.
+5. Numbers are written as the shortest decimal that reads back to the same IEEE 754 double, as JavaScript does: `1.0` is `1`, `-0` is `0`, `1e21` is `1e+21`, `0.000001` stays, `0.0000001` is `1e-7`. Plans should hold strings, not numbers.
+6. Encode the text as UTF-8 and hash it.
+
+Because key order matters, the Mac must hash the plan object it sent, or the `plan` that `claim` returns, without rebuilding or re-sorting it. The server stores the packet and the plan as `json` (not `jsonb`), which keeps the text as written. A plan value that JSON cannot carry (`undefined`, a function, `NaN`) is dropped or changed in transit, so build the plan from JSON-safe values only.
+
+Test vectors are in `scripts/fixtures/hq-worker-digest-vectors.json`. Each case has `spec`, `plan`, the exact `canonical` text and its `sha256`. `scripts/hq-worker-tests.ts` checks `contractDigest` against every one.
+
+### Choices made where the design left room
 
 1. Goal state for queued work lives on the job row, not in the ledger snapshot. The snapshot is read once, when a founder queues a handoff, and its pinned packet is copied to the job. Worker calls never lock or rewrite the 8 MiB ledger.
 2. A handoff is queued only when a founder asks. Creating a handoff does not queue it.
 3. The fence is the only claim token the server checks. Attempt numbers stay on the Mac.
-4. The server computes the plan digest (`contractDigest`) from the plan the worker reports. A founder approves that digest. A changed plan clears the approval.
-5. Pause and cancel are requests while a Mac holds the job. The Mac acknowledges them. A job no Mac holds changes at once.
-6. A stalled job can be cancelled, or reclaimed by the same Mac within 10 minutes. Release to another Mac is phase 2, so until then a job stalled for longer can only be cancelled.
-7. Delivery authorization and the mirrored delivery receipt are not built. A job stops at awaiting delivery.
-8. A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ.
+4. The server computes the plan digest from the plan the worker reports, and returns it in the report's reply. A founder approves that digest. A changed plan clears the approval.
+5. Pause and cancel are requests while a Mac holds the job. The Mac acknowledges them. A job no Mac holds, including a parked one, changes at once.
+6. A stalled job can be cancelled, reclaimed by the same Mac within 10 minutes, or released by a founder to the queue. Release starts the work over: the lapsed Mac may have left work half done, so its plan and approvals are not carried to the next Mac.
+7. A revoked Mac cannot claim. A plan it proposed stays parked until a founder opens it to any Mac or cancels it.
+8. The Mac's approval is an event, not a column: it is append-only, tied to a fence and a device, and visible in the job's history. A `mac_approved` for any digest other than the current plan is refused, not recorded.
+9. Delivery authorization and the mirrored delivery receipt are not built. A job stops at awaiting delivery.
+10. A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ. Plans are readable by those founders. Packets are never returned to founders by this API.
