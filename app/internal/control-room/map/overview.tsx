@@ -20,7 +20,9 @@ import { detailUrl, partLabel } from "./journey-model";
 import { sessionHref } from "./scoped-sessions";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
+import { approvalRows, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue } from "./hq-work";
 import styles from "./overview.module.css";
+import work from "./hq-work.module.css";
 
 const kindName = { goal: "Goal wording", decision: "Decision", assessment: "Goal assessment", thread: "" };
 const queueName = { approvals: "Needs you", threads: "Running now" };
@@ -230,6 +232,9 @@ export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews
   const visible = new Set(snapshot.registry.components.map(item => item.id));
   const { today } = snapshot;
   const updates = today ? sinceLastVisit(today.entries, reviews.feed, visible, today.since) : [];
+  const founder = Boolean(snapshot.notesAllowed && snapshot.author);
+  // Plans waiting for a founder join "Needs you". The snapshot refresh re-reads the queue; nothing else polls it.
+  const queue = useWorkerQueue(founder, null, snapshot);
   return <div className={styles.surface}>
     <div className={styles.body}>
       <header><h1>Today</h1>
@@ -238,7 +243,7 @@ export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews
             : updates.length ? " This is your first visit, so the latest updates are shown." : " This is your first visit.")}</p></header>
       {snapshot.notesAllowed && snapshot.author ? <>
         <InboxQueue key={"approvals:" + snapshot.author} section="approvals" viewer={snapshot.author} onAccessChanged={onAccessChanged}
-          extra={engineeringReviews(snapshot)} />
+          extra={[...approvalRows(snapshot, queue, styles.row, styles.action), ...engineeringReviews(snapshot)]} />
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
       </> : founderOnly("approval requests and active threads")}
       {today ? <Updates rows={updates} reviews={reviews} /> : <RepositoryChanges reviews={reviews} visible={visible} />}
@@ -261,12 +266,27 @@ export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews
   </div>;
 }
 
-export function Work({ snapshot, reviews }: { reviews: Reviews; snapshot: MapSnapshot }) {
-  return <div className={styles.surface}>
+export function Work({ snapshot, reviews, job, macs }: { reviews: Reviews; snapshot: MapSnapshot; job?: string | null; macs?: boolean }) {
+  // Jobs and Macs are founder-only, like the work queue. The founder API checks again on every request.
+  const founder = Boolean(snapshot.notesAllowed && snapshot.author);
+  const queue = useWorkerQueue(founder && !job && !macs, null, snapshot);
+  if (founder && job) return <JobPage key={job} snapshot={snapshot} goal={job} tick={snapshot} />;
+  if (founder && macs) return <MacsPage tick={snapshot} />;
+  return <div className={`${styles.surface} ${work.hq}`}>
     <div className={styles.body}>
-      <header><h1>Work</h1><p>Open reviews, sessions, notes and engineering goals, by map item.</p></header>
-      {snapshot.notesAllowed && snapshot.author ? <WorkQueue snapshot={snapshot} feed={reviews.feed} /> : founderOnly("the work queue")}
+      <header className={work.head}>
+        <div><h1>Work</h1><p>HQ jobs, open reviews, sessions, notes and engineering goals.</p></div>
+        {founder && <Link className={work.btn} href={macsUrl} prefetch={false}><Glyph name="monitor" />Macs</Link>}
+      </header>
+      {founder ? <>
+        <HqJobs snapshot={snapshot} queue={queue} />
+        <WorkQueue snapshot={snapshot} feed={reviews.feed} />
+      </> : founderOnly(job || macs ? "HQ jobs and Macs" : "the work queue")}
       <AuditIndex visible={new Set(snapshot.registry.components.map(item => item.id))} />
     </div>
+    {founder && <aside className={styles.rail}>
+      <HowWorkMoves />
+      <MacsCard queue={queue} />
+    </aside>}
   </div>;
 }

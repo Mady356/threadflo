@@ -94,13 +94,24 @@ All routes require a worker access token (see Security) and reject a fence or at
 
 ## Built so far: the phase 1 queue
 
-Storage, device tokens, leases, the approval wait and the worker API exist. The Mac client exists in `hq-mac/` (see "The Mac client" below); its Swift part has not been compiled. No HQ screens and no delivery yet. Nothing in the server code starts an agent or runs a command.
+Storage, device tokens, leases, the approval wait and the worker API exist. The Mac client exists in `hq-mac/` (see "The Mac client" below); its Swift part has not been compiled. The HQ Work screens exist (see "HQ screens" below). No delivery yet. Nothing in the server code starts an agent or runs a command.
 
 - **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
 - **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
 - **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`.
 - **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
 - **Tests:** `npm run test:hq-worker` (`scripts/hq-worker-tests.ts`) and `npm run test:hosted-hq` (`scripts/hosted-hq-tests.ts`, `scripts/hosted-hq-chatgpt-tests.ts`). Neither is part of `test:fast`. Both need a throwaway local Postgres 16 that listens only on a unix socket, on port 56771, in a directory named `/tmp/threadflo-hq-pg.<letters or digits>`. Set `THREADFLO_HQ_TEST_SOCKET` to that directory and `PGUSER` to the cluster's superuser. Use a fresh cluster for each command: each one installs the schema itself. They refuse any other address.
+
+### HQ screens
+
+Figma page 13, frames 51 (Work), 54 (Review the plan), 55 (Waiting for the Mac) and 56 (Macs). Founder-only, like the rest of Work. They read only the founder API: one `GET` when the page opens and one each time the workspace snapshot refreshes (every 60 seconds), and no other polling.
+
+- **Work** (`?area=work`): "HQ jobs" at the top, newest first, then the existing work queue and architecture review. A **Macs** button opens the Macs page. Today's "Needs you" lists jobs whose plan waits for a founder.
+- **Job** (`?area=work&job=<goal>`): the steps Prompt · Plan · Approved in HQ · Confirmed on Mac · Run · Report, the plan's tasks, files and checks, its limits, the full plan fingerprint, approvals, the result's receipt and the job's history. **Approve plan** sends the fingerprint shown on the page and appears only beside it. Cancel and both releases ask first.
+- **Macs** (`?area=work&macs=1`): enrol with a one-time code shown only on screen with its countdown, and revoke a Mac after a confirmation.
+- When the founder API answers 404 (not the hosted HQ) or 503 (no signing secret, no worker tables, or the database is unreachable), the screens say "The Mac queue isn't set up on this HQ yet." The rest of Work is unaffected.
+- The API returns no prompt text for a job. A job's title comes from the engineering goal when this HQ can read it, then from the plan's `Goal:` line on the job page, else "Job" and the start of its id.
+- Labels and the plan reader are pure helpers in `lib/living-map/hq-work.ts`, tested by `scripts/hq-work-tests.ts` (part of `test:atlas`).
 
 ### The approval wait
 

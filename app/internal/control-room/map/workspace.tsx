@@ -209,7 +209,7 @@ export function LivingMapWorkspace() {
         detail={journey ? component?.id : undefined} fixture={data?.designFixture} snapshot={data}>
         {notice}
         {data && (inbox ? <Today reviews={reviews} snapshot={data} onAccessChanged={onAccessChanged} />
-          : work ? <Work reviews={reviews} snapshot={data} />
+          : work ? <Work reviews={reviews} snapshot={data} job={params.get("job")} macs={params.get("macs") === "1"} />
           : <>
             <JourneyMap selection={selection} snapshot={data} detail={journey ? journey.id : undefined} />
             {journey && component && <JourneyDetail key={JSON.stringify([component.id, data.author])}
