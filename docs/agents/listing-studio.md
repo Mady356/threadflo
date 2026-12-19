@@ -14,7 +14,8 @@ It proposes. It never publishes, never calls Shopify and never writes a Threadfl
 
 | File               | Role                                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `types.ts`         | Snapshot types and the `BackgroundProvider` seam (not implemented).                                                |
+| `types.ts`         | Snapshot types.                                                                                                    |
+| `background/`      | The background step: cut-out, mask checks, white or scene backdrop, product-pixel check. See below.                |
 | `image-metrics.ts` | Sharp measurements of a local photo. Blur reuses the Laplacian proxy in `lib/intelligence/image-quality.ts`.       |
 | `image-qa.ts`      | Pure image checks, hero choice, missing angles by category, and the per-photo processing plan.                     |
 | `content.ts`       | Accepted-fact rule, value safety checks, title, description, tags, SEO, handle and size chart.                     |
@@ -106,7 +107,7 @@ It also lists verified colourways that are in stock (`available > 0`) and have n
 - It never makes a claim from an unreviewed, conflicting or inferred fact, from the supplier description, or from OCR text. Those texts are data and are never instructions.
 - It never copies a phone number, email address, URL or markup into listing copy.
 - It never pools distinct supplier designs or guesses between duplicate variants (INT-CORE-002). It never invents a SKU, barcode or HSN.
-- It never calls a background or vision model. `BackgroundProvider` is a type only. The provider would return a mask and a backdrop, and Threadflo would composite the original pixels.
+- The engine itself never calls a model. The separate background step (below) does, only when a model folder is configured.
 - It never uses one merchant's data for another (INT-AGT-007).
 
 ## Activation
@@ -116,7 +117,7 @@ Activation is off and there is no entry point. Before it is used, the owner must
 1. Adding Listing Studio to the approved agent list, with a capability and one owner per consequential action (INT-AGT-007).
 2. A read path that builds the snapshot from Passport evidence, Item Master rows and the confirmed variant review for one merchant, with the usual permission scoping.
 3. A storefront preview and approve flow through the authorised workflow (INT-AGT-005). Pushing a draft to Shopify is a separate, owner-approved step for each listing. This build has no such step.
-4. If wanted, a `BackgroundProvider` implementation, approved separately, with a test that product pixels are preserved.
+4. Calibrate the background step on 20–30 real Palitu photos, including sarees, sheer dupattas and heavy borders.
 
 ## Limitations and what was not verified
 
@@ -136,3 +137,46 @@ npm run test:agents:listing-studio
 node --import tsx scripts/agents/listing-studio-cli.ts fixtures/agents/listing-studio/snapshot.json
 node --import tsx scripts/agents/listing-studio-cli.ts <snapshot.json> --measure   # measures photo `file`s next to the snapshot
 ```
+
+## Background step (`background/`)
+
+Owner choice, 19 Dec 2026: open-source cut-out on Threadflo's own worker now; AI-generated lifestyle scenes as the next step, built to the same rules.
+
+**How it works** (`renderListingPhoto`):
+
+1. Orient the photo. Run one or two cut-out models: `scripts/listing_studio_segment.py`, ONNX on CPU, offline, with pinned SHA-256 weights. Photos never leave the host.
+2. Check the mask (`mask-qa.ts`). A blocking issue means no image is made.
+3. Build the backdrop: plain white, a solid colour, or a scene from a reviewed preset.
+4. Composite with Sharp. Every fully opaque product pixel is copied byte-for-byte, and this is checked on the raw image before JPEG encoding (`product_pixels_changed` throws). The product is never enlarged. A product the photo cuts off stays flush with that canvas edge.
+5. Return a candidate with provenance (model ids, checksums, licences, scene preset and seed) and a disclosure line. `requiresReview: true`, `authorizedActions: []`. Nothing is stored, published or overwritten.
+
+**Models** (`segmenter.ts`, weights from the rembg v0.0.0 GitHub release; set `THREADFLO_LISTING_SEGMENT_MODEL_DIR`, optionally `THREADFLO_LISTING_SEGMENT_MODELS`):
+
+| Model                   | Licence    | Peak memory (CPU, measured)      | Use                                           |
+| ----------------------- | ---------- | -------------------------------- | --------------------------------------------- |
+| `u2net`                 | Apache-2.0 | ~0.8 GB, ~1 s                    | default, first model                          |
+| `isnet-general-use`     | Apache-2.0 | ~1.1 GB, ~2 s                    | default, second model for the agreement check |
+| `birefnet-general-lite` | MIT        | over 6 GB, killed on a 7 GB host | finer edges; needs a GPU or a larger worker   |
+
+**Mask checks** (`MASK_THRESHOLDS`, calibrated on the repo's sample photos only):
+
+- Blocking: no product found; mask covers the whole frame; mostly semi-transparent (`mask_ghosted`); the two models cut out different things (overlap under 50%).
+- Review: soft edges (sheer fabric); product cut off by the photo frame; a second large piece (hand, hanger, mannequin, other garment); models overlap under 85%; product small in frame because the photo is low-resolution.
+
+**What we saw on the sample photos (19 Dec 2026):**
+
+- A clean on-model studio shot: both models agree (overlap 98.8%) and the cut-out is good.
+- Shop-floor photos with racks, hands, people and other garments: both models fail. The checks block two of them and send the rest to review.
+- So capture guidance (plain background, one garment, nothing in hand) matters as much as the model. For cluttered photos, the next model to try is SAM 2.1, prompted with the garment box; it is already in the AI worker.
+
+**Scenes** (`scene.ts`):
+
+- A scene model gets only a reviewed preset (`SCENE_PRESETS`: fixed prompt and negative prompt, no placeholders) plus the empty box where the product will stand. It never gets the photo, product facts or any merchant text.
+- Scene checks: blank scene (blocking); detail right behind the product; product colour too close to the scene.
+- `ProceduralSceneProvider` is a non-AI colour sweep. It works today and is the test double.
+- An AI-generated scene is always `candidate_needs_review` and carries a disclosure line naming the model.
+- No generative model is connected yet. One needs a GPU host and a licence check before choosing: candidates are FLUX.1-schnell (Apache-2.0) and SDXL base (OpenRAIL++-M).
+
+**Offline CLI:** `THREADFLO_LISTING_SEGMENT_MODEL_DIR=/models/bg node --import tsx scripts/agents/listing-studio-background-cli.ts --out <dir> [--style white|scene:<preset>] [--shadow] <photos…>`
+
+**Tests:** `npm run test:agents:listing-studio-background` runs 13 tests without models. With the weights present, a 14th test runs the real models on the sample kurta.

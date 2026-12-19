@@ -118,18 +118,5 @@ export type StaffConfirm = {
   scope?: string;
 };
 
-/** Typed seam for a later background model. Not implemented in this version, and never called by the engine.
- * The provider sees the photo only to return a mask; it never returns product pixels. Threadflo composites the
- * original pixels over the backdrop locally with Sharp, as the Creative pipeline does (lib/intelligence/creative/render.ts). */
-export interface BackgroundProvider {
-  readonly id: string;
-  segment(
-    photo: Buffer,
-  ): Promise<{ width: number; height: number; mask: Uint8Array }>;
-  backdrop(brief: {
-    style: "studio_white" | "lifestyle_scene";
-    width: number;
-    height: number;
-    category: string;
-  }): Promise<Buffer>;
-}
+/* The background step (cut-out, mask checks, backdrop or scene, product-pixel check) lives in ./background and
+ * runs separately from this pure engine; see renderListingPhoto(). */

@@ -295,7 +295,7 @@ export function studioProduct(
     {
       kind: "owner_decision",
       code: "background_provider",
-      text: "Background changes are planned only; no background model is connected.",
+      text: "Background candidates come from the separate background step (open-source cut-out on Threadflo's worker, white or reviewed scene presets); each candidate needs staff review before use.",
       blocking: false,
     },
     {

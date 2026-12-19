@@ -40,6 +40,7 @@ export const SUITES = [
   { name: 'cash-import-format', area: 'Cash agent courier/bank import', cmd: nodeTest('scripts/cash-import-format.test.mjs'), requires: ['scripts/cash-import-format.test.mjs'] },
   { name: 'cash-reconciliation-v2', area: 'Cash agent settlement matching', cmd: nodeTest('scripts/cash-reconciliation-v2.test.mjs'), requires: ['scripts/cash-reconciliation-v2.test.mjs'] },
   { name: 'agent-listing-studio', area: 'Listing Studio agent (draft Shopify listings, propose only)', cmd: npm('test:agents:listing-studio'), script: 'test:agents:listing-studio' },
+  { name: 'agent-listing-studio-background', area: 'Listing Studio background step (cut-out checks, product pixels preserved)', cmd: npm('test:agents:listing-studio-background'), script: 'test:agents:listing-studio-background' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

@@ -185,6 +185,7 @@
     "test:intelligence:v4": "node --import tsx scripts/intelligence-v4-unit-tests.ts && node --import tsx scripts/intelligence-eval.ts",
     "test:intelligence:explore": "node --import tsx scripts/intelligence-explore-tests.ts",
     "test:agents:listing-studio": "node --import tsx --test scripts/agents/listing-studio.test.ts",
+    "test:agents:listing-studio-background": "node --import tsx --test scripts/agents/listing-studio-background.test.ts",
     "test:intelligence:v4:db": "node --import tsx scripts/intelligence-v4-tests.ts",
     "test:intelligence:v4:e2e": "node --import tsx scripts/intelligence-v4-browser-seed.ts && PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test -c playwright.intelligence.config.ts",
     "dev:intelligence-test": "node scripts/dev-intelligence-test.mjs",
