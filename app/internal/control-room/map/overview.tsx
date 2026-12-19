@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { Play } from "lucide-react";
 import { atlas, ROOT_ID } from "@/lib/living-map/atlas";
 import { mapRoute } from "@/lib/living-map/component-workspace";
 import { journeyEvidence } from "@/lib/living-map/journey-evidence";
 import { JOURNEYS } from "@/lib/living-map/journeys";
+import { nextUp, sinceLastVisit, type Update } from "@/lib/living-map/today";
 import type { InboxItem, InboxPage, InboxSection } from "@/lib/living-map/shared-knowledge";
 import { formatTime } from "../control-room-model";
 import { goalHref } from "../goals/workspace-location";
@@ -13,7 +15,8 @@ import { explorerHref } from "./atlas-page";
 import { goalScale } from "./directory";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
-import { RepositoryChanges, type Reviews } from "./github-changes";
+import { ChangeIcon, RepositoryChanges, type Reviews } from "./github-changes";
+import { detailUrl, partLabel } from "./journey-model";
 import { sessionHref } from "./scoped-sessions";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
@@ -142,22 +145,109 @@ function Glance({ snapshot }: { snapshot: MapSnapshot }) {
   </section>;
 }
 
+const clock = (value: string) => new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+// "today at 18:40", "yesterday at 18:40" or "on 12 December at 18:40", in the reader's own time zone.
+function visitTime(value: string) {
+  const date = new Date(value);
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86_400_000);
+  return (days === 0 ? "today" : days === 1 ? "yesterday" : "on " + date.toLocaleDateString("en-GB", { day: "numeric", month: "long" }))
+    + " at " + clock(value);
+}
+const shortTime = (value: string) => visitTime(value).replace(/^(today at|on) /, "");
+const updateIcon: Record<string, string> = { note: "notebook-tabs", session: "messages-square", output: "file-check-2",
+  decision: "circle-help", approval: "check-check", handoff: "send", assignment: "bot" };
+
+// The co-founder's ledger entries and GitHub's pull request updates, merged. Hidden when nothing changed.
+function Updates({ rows, reviews }: { rows: Update[]; reviews: Reviews }) {
+  const [all, setAll] = useState(false);
+  const { feed } = reviews;
+  if (!rows.length) return null;
+  const day = new Date(feed.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  return <section className={styles.section} aria-label="Since you were last here">
+    <h2>Since you were last here<small>{rows.length === 1 ? "1 update" : rows.length + " updates"}</small></h2>
+    {feed.source !== "github" && <p>{feed.source === "snapshot" ? "Pull requests come from the saved review of " + day + ". Automatic GitHub checks are off."
+      : "GitHub could not be reached. Pull requests are as of " + day + "."}</p>}
+    {(all ? rows : rows.slice(0, 8)).map(row => {
+      const body = <>
+        {row.kind === "pull" ? <ChangeIcon state={row.state ?? ""} /> : <Glyph name={updateIcon[row.kind]} />}
+        <span><strong>{row.title}</strong>
+          <small>{row.detail} · <time dateTime={row.at}>{shortTime(row.at)}</time></small></span>
+        <Glyph name={row.kind === "pull" ? "arrow-up-right" : "chevron-right"} />
+      </>;
+      return row.kind === "pull"
+        ? <a key={row.id} className={styles.row} data-update={row.state} href={row.href} target="_blank" rel="noreferrer">{body}</a>
+        : <Link key={row.id} className={styles.row} data-update={row.kind} href={row.href} prefetch={false}>{body}</Link>;
+    })}
+    {rows.length > 8 && <button type="button" aria-expanded={all} onClick={() => setAll(value => !value)}>
+      {all ? "Show fewer" : "Show all " + rows.length}</button>}
+  </section>;
+}
+
+function NextUp({ snapshot, visible }: { snapshot: MapSnapshot; visible: ReadonlySet<string> }) {
+  const rows = nextUp(snapshot.today?.entries ?? [], visible, snapshot.assessments);
+  if (!rows.length) return null;
+  return <section className={styles.section} aria-label="Next up">
+    <h2>Next up<small>{rows.some(row => row.recent) ? "From recent work, then the App modules" : "From the App modules"}</small></h2>
+    {rows.map(({ id, entry, check }) => {
+      const active = snapshot.activity?.[id]?.latest;
+      return <div key={id} className={styles.next}>
+        <span><small>{entry.name} · {partLabel(entry)} · next check</small><strong>{check}</strong></span>
+        <Link className={styles.action} href={sessionHref(id, active?.id ?? "new") + "&explore=1"} prefetch={false}>
+          <Play size={14} aria-hidden="true" />{active ? "Resume session" : "Start work"}</Link>
+      </div>;
+    })}
+  </section>;
+}
+
+// Only a recorded observation describes a connection, as on the item's own page.
+function Integrations({ visible }: { visible: ReadonlySet<string> }) {
+  const rows = JOURNEYS.integrations.kids.map(id => JOURNEYS[id]).filter(entry => visible.has(entry.componentId));
+  if (!rows.length) return null;
+  return <section className={styles.card} aria-label="Integrations">
+    <h2>Integrations</h2>
+    <dl className={styles.pairs}>{rows.map(entry => <div key={entry.id}>
+      <dt><Link href={detailUrl(entry)} prefetch={false}>{entry.name}</Link></dt>
+      <dd>{atlas[entry.componentId]?.connection?.[0][1] ?? "Not checked"}</dd>
+    </div>)}</dl>
+  </section>;
+}
+
+function Founders({ snapshot }: { snapshot: MapSnapshot }) {
+  const founders = snapshot.today?.founders;
+  if (!founders?.length) return null;
+  return <section className={styles.card} aria-label="Founders">
+    <h2>Founders</h2>
+    <dl className={styles.pairs}>{founders.map((founder, index) => <div key={index}>
+      <dt>{founder.name}</dt>
+      <dd data-here={founder.self || undefined}>{founder.self || !founder.seen ? "Here now"
+        : "Last here " + shortTime(founder.seen)}</dd>
+    </div>)}</dl>
+  </section>;
+}
+
 export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews; snapshot: MapSnapshot; onAccessChanged: () => void }) {
   const goal = snapshot.itemGoals?.[ROOT_ID]?.text ?? atlas[ROOT_ID].goal;
   const visible = new Set(snapshot.registry.components.map(item => item.id));
+  const { today } = snapshot;
+  const updates = today ? sinceLastVisit(today.entries, reviews.feed, visible, today.since) : [];
   return <div className={styles.surface}>
     <div className={styles.body}>
       <header><h1>Today</h1>
-        <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></header>
+        <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}.
+          {today && (today.since ? " You were last here " + visitTime(today.since) + "."
+            : updates.length ? " This is your first visit, so the latest updates are shown." : " This is your first visit.")}</p></header>
       {snapshot.notesAllowed && snapshot.author ? <>
         <InboxQueue key={"approvals:" + snapshot.author} section="approvals" viewer={snapshot.author} onAccessChanged={onAccessChanged}
           extra={engineeringReviews(snapshot)} />
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
       </> : founderOnly("approval requests and active threads")}
-      <RepositoryChanges reviews={reviews} visible={visible} title="Since you were last here" />
+      {today ? <Updates rows={updates} reviews={reviews} /> : <RepositoryChanges reviews={reviews} visible={visible} />}
+      {snapshot.notesAllowed && <NextUp snapshot={snapshot} visible={visible} />}
     </div>
     <aside className={styles.rail}>
       <Glance snapshot={snapshot} />
+      <Integrations visible={visible} />
+      <Founders snapshot={snapshot} />
       <section className={styles.card} aria-label="Threadflo goal">
         <h2>Threadflo goal</h2>
         <p>{goal}</p>

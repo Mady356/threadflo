@@ -85,7 +85,9 @@ export function LivingMapWorkspace() {
       setData(null);
       setLoadState("loading");
     }
-    if (!inbox || document.visibilityState === "visible") fetch("/api/internal/living-map/workspace", { cache: "no-store", signal: request.signal }).then(async response => {
+    // Opening Today records the founder's visit, once. Every other load, and each refresh below, only reads.
+    const visit = inbox ? { method: "POST", headers: { "content-type": "application/json" }, body: "{}" } : {};
+    if (!inbox || document.visibilityState === "visible") fetch("/api/internal/living-map/workspace", { ...visit, cache: "no-store", signal: request.signal }).then(async response => {
       if (!response.ok) throw new Error(response.status === 404 ? "denied" : "unavailable");
       const result = await response.json();
       if (!request.signal.aborted) { setData(result); setLoadState("ready"); }
@@ -124,7 +126,8 @@ export function LivingMapWorkspace() {
         const next: MapSnapshot = await res.json();
         if (controller.signal.aborted) return;
         if (next.author !== viewer || !next.notesAllowed) return onAccessChanged();
-        setData(next);
+        // "Since you were last here" stays measured from the visit that opened the page.
+        setData(previous => previous?.today && next.today ? { ...next, today: { ...next.today, since: previous.today.since } } : next);
         setLoadState("ready");
       } catch {
         if (!controller.signal.aborted) setLoadState("unavailable");
@@ -203,7 +206,7 @@ export function LivingMapWorkspace() {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
       <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : "map"}
-        detail={journey ? component?.id : undefined} fixture={data?.designFixture}>
+        detail={journey ? component?.id : undefined} fixture={data?.designFixture} snapshot={data}>
         {notice}
         {data && (inbox ? <Today reviews={reviews} snapshot={data} onAccessChanged={onAccessChanged} />
           : work ? <Work reviews={reviews} snapshot={data} />

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "audit:atlas": "node --import tsx scripts/atlas-audit.mjs",
-    "test:atlas": "node --import tsx --test scripts/atlas-domain-tests.ts scripts/atlas-index-tests.ts scripts/atlas-capture-tests.ts scripts/atlas-inbox-tests.ts scripts/journey-navigation-tests.ts scripts/journey-links-tests.ts scripts/purchase-audit-tests.ts scripts/map-audit-tests.ts scripts/founder-activity-tests.ts scripts/journey-notes-tests.ts scripts/github-read-tests.ts scripts/github-changes-tests.ts",
+    "test:atlas": "node --import tsx --test scripts/atlas-domain-tests.ts scripts/atlas-index-tests.ts scripts/atlas-capture-tests.ts scripts/atlas-inbox-tests.ts scripts/journey-navigation-tests.ts scripts/journey-links-tests.ts scripts/purchase-audit-tests.ts scripts/map-audit-tests.ts scripts/founder-activity-tests.ts scripts/today-feed-tests.ts scripts/journey-notes-tests.ts scripts/github-read-tests.ts scripts/github-changes-tests.ts",
     "test:intelligence:acceptance": "node --test scripts/intelligence-acceptance/acceptance.test.mjs",
     "eval:intelligence:acceptance": "node scripts/intelligence-acceptance/run.mjs",
     "test:production:amendments:connected": "node --import tsx scripts/production-amendment-connected-tests.ts && node scripts/production-amendment-browser-tests.cjs && node --import tsx scripts/production-amendment-boundary-tests.ts && node --import tsx scripts/production-amendment-reissue-tests.ts",

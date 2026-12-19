@@ -1,4 +1,5 @@
 import { mapHref, mapRoute } from "@/lib/living-map/component-workspace";
+import { GRAPH_EDGES } from "@/lib/living-map/graph";
 import { JOURNEYS, journeyByComponent, journeyParents, type Journey } from "@/lib/living-map/journeys";
 
 // The five parts of the Map, in tab order. Keys are journey roots. The bare map
@@ -51,4 +52,39 @@ export function journeyState(directory: string | null, selected: string | null) 
   const branch = item && !standsAlone(item) ? JOURNEYS[journeyParents[item.id]] : item;
   const focus = branch && journeyParents[branch.id] ? branch : JOURNEYS[directories[group].initial];
   return { group, focus, parent: JOURNEYS[journeyParents[focus.id]] };
+}
+
+const singular: Record<MapDirectory, string> = { modules: "App", intelligence: "Intelligence", agents: "Agent", tech: "Technology", integrations: "Integration" };
+// The part an item lives in. App items also name their module.
+export function partLabel(item: Journey) {
+  const [part, branch] = pathFor(item.id);
+  const name = singular[directoryFor(item.id)];
+  return part === "modules" && branch && branch !== item.id ? name + " · " + JOURNEYS[branch].name : name;
+}
+
+// [user, provider] pairs between map items. The graph decides first. A shortcut
+// to an item in another branch then counts once: a technology or integration is
+// used by what it points at, and anything else depends on what it points at.
+const uses: [string, string][] = [];
+const paired = (a: string, b: string) => uses.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+for (const edge of GRAPH_EDGES) {
+  const from = journeyByComponent[edge.from], to = journeyByComponent[edge.to];
+  if (from && to && (edge.kind === "depends_on" || edge.kind === "reads_from") && !paired(from.id, to.id)) uses.push([from.id, to.id]);
+}
+for (const owner of Object.values(JOURNEYS)) {
+  const provides = ["tech", "integrations"].includes(directoryFor(owner.id));
+  for (const kid of owner.kids) {
+    if (journeyParents[kid] === owner.id || !owner.componentId || paired(owner.id, kid)) continue;
+    uses.push(provides ? [kid, owner.id] : [owner.id, kid]);
+  }
+}
+// An item answers for everything inside it, so its steps' links count as its own.
+export function dependencies(entry: Journey) {
+  const own = (id: string) => pathFor(id).includes(entry.id);
+  const outside = (id: string) => !own(id) && !pathFor(entry.id).includes(id);
+  const pick = (ids: string[]) => Array.from(new Set(ids)).map(id => JOURNEYS[id]);
+  return {
+    dependsOn: pick(uses.filter(([user, provider]) => own(user) && outside(provider)).map(pair => pair[1])),
+    usedBy: pick(uses.filter(([user, provider]) => own(provider) && outside(user)).map(pair => pair[0])),
+  };
 }

@@ -1,4 +1,5 @@
 import type { FounderActivity } from "@/lib/living-map/founder-activity";
+import type { FounderToday } from "@/lib/living-map/founder-feed";
 import type { Component, ComponentOrigin, ComponentRegistry } from "@/lib/living-map/component-workspace";
 import type { ComponentGoal, ComponentWork } from "@/lib/living-map/component-workspace-server";
 
@@ -7,6 +8,7 @@ import type { ApprovedAssessment, ItemGoal } from "@/lib/living-map/scoped-sessi
 export type MapSnapshot = {
   registry: ComponentRegistry;
   activity?: FounderActivity;
+  today?: FounderToday;
   checkedAt?: string;
   notesAllowed: boolean;
   designFixture?: boolean;

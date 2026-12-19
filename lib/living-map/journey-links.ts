@@ -80,14 +80,20 @@ const reviews = {
   89: ["Review stock recommendations before posting", "Draft"],
   90: ["Track order handoffs and exceptions", "Draft"],
   92: ["Reconcile bank statements and courier payments", "Draft"],
+  93: ["Inspect social search results", "Draft"],
+  96: ["Review external intelligence as a founder", "Draft"],
+  97: ["Look up a PIN code and its district", "Draft"],
   98: ["Check overlapping courier remittances", "Draft"],
+  99: ["Separate buyer signals from noise", "Draft"],
   100: ["Recover interrupted saves", "Draft"],
+  101: ["Score agents on 20 owner questions", "Draft"],
   102: ["Receive stock by colourway", "Draft"],
   103: ["Faster catalogue search", "Draft"],
   104: ["Verify a cap match against reference photos", "Draft"],
   106: ["Staging walkthrough", "Draft"],
   107: ["Test storefront changes in a local preview", "Draft"],
   108: ["Verify storefront variants", "Draft"],
+  109: ["Capture and compare competitor listings", "Draft"],
   110: ["Combine merchant pilot changes", "Draft"],
   111: ["Restore catalogue photos", "Merged"],
   112: ["Confirm Shopify variant mappings", "Draft"],
@@ -96,6 +102,7 @@ const reviews = {
   117: ["Load the full purchase catalogue", "Merged"],
   119: ["Offline storefront reasoning study", "Draft"],
   124: ["Consolidate and test the pilot candidate", "Draft"],
+  125: ["Answer merchant questions from records and outside evidence", "Draft"],
   126: ["Check storefront answers against their evidence", "Draft"],
   127: ["Check business dates and concurrent posting", "Draft"],
 } satisfies Record<number, [string, State]>;
@@ -109,6 +116,13 @@ const direct: Record<string, (keyof typeof reviews)[]> = {
   whatsapp: [88], help: [79], stock: [89], ops: [90], cash: [92, 98], ads: [84],
   storefront: [108, 107, 119, 126], invoice: [21], scanner: [75], vision: [115, 104],
   match: [104], attributes: [115],
+  // The second HQ linked these, in its order. It also linked #116 and #123, which
+  // changed after the saved review and so have no pinned revision here. #119 and
+  // #126 stay with Storefront alone, so a follow-up to either still has one owner.
+  external: [96, 109, 97, 99], competitors: [109], geography: [97], signals: [93, 99, 96], comms: [88],
+  decisions: [125], reorder: [125], assortment: [125, 109], categories: [115, 104],
+  datasync: [65, 100], coordination: [101], models: [115],
+  tally: [65], shopify: [112],
 };
 
 export function journeyPullRequests(entry: Journey): PullRequest[] {

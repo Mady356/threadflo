@@ -54,7 +54,14 @@
 .top a:hover, .parts a:hover, .focus a:hover, .tools summary:hover { text-decoration: none; }
 .top > nav a:hover, .focus a:hover, .tools a:hover, .tools summary:hover { background: var(--hq-hover); }
 .top > nav a[aria-current] { color: var(--hq-accent); background: var(--hq-soft); }
-.shell .top details.tools { flex: none; position: relative; margin-left: auto; padding: 0; border: 0; }
+.aside { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.people { display: flex; margin: 0; padding: 0; list-style: none; }
+.people li {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--hq-soft);
+  color: var(--hq-accent); box-shadow: 0 0 0 2px var(--hq-paper); font-size: 12px; font-weight: 700;
+}
+.people li + li { margin: 0 0 0 -6px; }
+.shell .top details.tools { flex: none; position: relative; padding: 0; border: 0; }
 .tools summary {
   display: flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--hq-rule); border-radius: 9px;
   font-size: 13px; font-weight: 600; color: var(--hq-muted); white-space: nowrap; cursor: pointer; list-style: none;
