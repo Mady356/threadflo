@@ -6,7 +6,7 @@ import {existsSync,readFileSync,writeFileSync,renameSync,unlinkSync} from 'node:
 import {join} from 'node:path';
 
 export const component='technology:agents';
-export const providers=['codex','cursor','claude'];
+export const providers=['codex','cursor','claude','gemini'];
 export const request='HQ V1 · Mac verification only. If claimed elsewhere, report blocked. Do not inspect files, run commands or start any other work.';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export function challenge(){

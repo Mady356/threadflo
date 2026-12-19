@@ -1,13 +1,14 @@
 import {SITE_FEATURES,retired,siteCall} from './site.mjs';
 import {ledger,components} from './ledger.mjs';
-import {worker} from './worker.mjs';
+import {worker,team,participants} from './worker.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
 import {createInterface} from 'node:readline';
 import {join} from 'node:path';
 import {homedir} from 'node:os';
-import {existsSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
+import {write} from './handoff.mjs';
 import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
 process.umask(0o077);
@@ -42,6 +43,10 @@ let jobs;
 const objectives=coordinator({dir,root,repo:process.cwd(),call:sessions.call,local,receipts:()=>checks.last(),
  notify:state=>{send({objectiveState:state});jobs?.progress(state)}});
 const retries=recovery({dir,root,repo:process.cwd(),local,receipts:()=>checks.last(),notify:state=>send({objectiveState:state})});
+// Which agents build, review and plan HQ jobs on this Mac. A person picks it in the
+// menu while HQ jobs are paused. HQ cannot change it: it only sees it in the plan.
+const teamFile=join(dir,'hq-team.json');
+let crew=(()=>{try{return team(JSON.parse(readFileSync(teamFile,'utf8')))}catch{return team(null)}})();
 // The on-Mac approval. Swift shows the existing V5 dialog with this exact text.
 let asked=0,confirmed=false;
 const asks=new Map();
@@ -50,14 +55,19 @@ function confirm(request,signal){
   const id=++asked,{plan,limits}=request;
   asks.set(id,ok=>{asks.delete(id);if(ok)confirmed=true;resolve(ok)});
   signal?.addEventListener('abort',()=>{if(asks.delete(id)){send({confirmCancel:id});resolve(false)}});
-  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,text:[request.preview,
+  const planned=plan.origin==='planned';
+  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,text:[
+   ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
+    '\nProse goal from HQ\n\n'+plan.prose,'']:[]),
+   request.preview,
    '\nFiles\n'+request.files.join('\n'),
-   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes',
+   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes'+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':''),
    '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
  });
 }
 const locks=['objective-pending.json','pending.json','verification-pending.json','review-pending.json'];
-jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:()=>checks.last(),agents:()=>ready,
+jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:()=>checks.last(),agents:()=>ready,team:()=>crew,
+ planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState})});
 let lease='null';
 setInterval(()=>{
@@ -148,7 +158,7 @@ async function loop(){
   else if(!accepting){state=idle;delay=60000}
   else if(!enrolled){state='Not enrolled · HQ jobs unavailable';delay=60000}
   else{
-   if(Date.now()>=nextProbe){ready=local.probe(['claude','codex']);nextProbe=Date.now()+300000}
+   if(Date.now()>=nextProbe){ready=local.probe(participants(crew));nextProbe=Date.now()+300000}
    confirmed=false;
    state=await jobs.tick();
    // A person confirmed a job in this tick: release the menu, as an objective does when it ends.
@@ -160,7 +170,7 @@ async function loop(){
   state=[401,403].includes(e.status)?'Enrol this Mac in HQ':'HQ unreachable · retrying';
   delay=20000;
  }finally{
-  send({state,ready,base,checks:checks.last()});
+  send({state,ready,base,checks:checks.last(),team:crew});
   running=false;timer=setTimeout(loop,delay);
  }
 }
@@ -178,6 +188,14 @@ lines.on('line',line=>{
  }
  else if(objectiveMode)return;
  else if(msg.verify)void verify(msg.verify,msg.id);
+ else if(msg.hqTeam){
+  // Only while HQ jobs are paused and no job is held or waiting: a plan already
+  // sent names its agents, and its digest would no longer match.
+  const next=team(msg.hqTeam);
+  if(JSON.stringify(next)!==JSON.stringify({builders:msg.hqTeam.builders,planner:msg.hqTeam.planner}))send({teamOutcome:'Choose two or three different builders and a planner.',team:crew});
+  else if(accepting||jobs.phase!=='idle'||objectiveMode||verifying)send({teamOutcome:'Pause HQ jobs and let the current job finish first.',team:crew});
+  else{crew=next;write(teamFile,crew);nextProbe=0;send({teamOutcome:'HQ job agents saved.',team:crew})}
+ }
  else if(typeof msg.accepting==='boolean'){
   // The one switch a person sets: whether this Mac takes jobs from the HQ worker queue.
   // Nothing in this message can name work, an agent, a grant or a standing allowance.

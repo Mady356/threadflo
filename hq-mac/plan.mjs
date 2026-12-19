@@ -56,7 +56,7 @@ export function route(plan,policy){
   must(plan.routing.length===plan.tasks.length,'Missing approved routing.');
   return plan.tasks.map((t,i)=>{
    const {builder,reviewer}=plan.routing[i];
-   must(['claude','codex'].includes(builder)&&['claude','codex','cursor'].includes(reviewer)&&builder!==reviewer&&allowed(builder)&&allowed(reviewer),'Check independent builder and reviewer availability.');
+   must(['claude','codex','gemini'].includes(builder)&&['claude','codex','gemini','cursor'].includes(reviewer)&&builder!==reviewer&&allowed(builder)&&allowed(reviewer),'Check independent builder and reviewer availability.');
    return {...t,builder,reviewer,v3:true,v4:true};
   });
  }

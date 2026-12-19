@@ -18,7 +18,10 @@ let idleState = "Ready · HQ jobs paused"
 let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]
 let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]
 let keychainService = "in.threadflo.hq.companion.worker"
-let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac"]
+let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac"]
+// Who builds, reviews and plans HQ jobs on this Mac. Node keeps the choice and checks it.
+let builderChoices: [(title:String, builders:[String])] = [("Claude Code and Codex",["claude","codex"]), ("Claude Code, Codex and Gemini",["claude","codex","gemini"]), ("Gemini and Codex",["gemini","codex"]), ("Gemini and Claude Code",["gemini","claude"])]
+let plannerChoices: [(title:String, planner:String)] = [("Codex (read only)","codex"), ("Claude Code (read only)","claude"), ("Gemini (read only)","gemini")]
 let defaults = UserDefaults.standard
 let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Threadflo HQ")
 
@@ -75,6 +78,8 @@ final class App: NSObject, NSApplicationDelegate {
     var lease: (goal:String, fence:Int)?
     var beatTimer: Timer?
     var confirmID: Int?
+    var team: (builders:[String], planner:String) = (["claude","codex"],"codex")
+    var teamItems = [NSMenuItem]()
     let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.httpCookieStorage = nil
@@ -153,11 +158,39 @@ final class App: NSObject, NSApplicationDelegate {
         _ = option("Check now", #selector(check))
         menu.addItem(.separator())
         menu.addItem(verificationStatus)
-        for key in ["codex","cursor","claude"] {
+        for key in ["codex","cursor","claude","gemini"] {
             let entry = option("Verify " + (labels[key] ?? key), #selector(verifyAgent(_:)))
             entry.representedObject = key
             verificationItems[key] = entry
         }
+        // HQ job agents: builders and reviewers in turn, and the read-only planner for prose goals.
+        let agentsItem = NSMenuItem(title:"HQ job agents", action:nil, keyEquivalent:"")
+        let agentsMenu = NSMenu()
+        agentsMenu.autoenablesItems = false
+        let buildHeading = NSMenuItem(title:"Build and review, in turn", action:nil, keyEquivalent:"")
+        buildHeading.isEnabled = false
+        agentsMenu.addItem(buildHeading)
+        for choice in builderChoices {
+            let entry = NSMenuItem(title:choice.title, action:#selector(chooseBuilders(_:)), keyEquivalent:"")
+            entry.target = self
+            entry.representedObject = choice.builders
+            agentsMenu.addItem(entry)
+            teamItems.append(entry)
+        }
+        agentsMenu.addItem(.separator())
+        let planHeading = NSMenuItem(title:"Plan prose goals with", action:nil, keyEquivalent:"")
+        planHeading.isEnabled = false
+        agentsMenu.addItem(planHeading)
+        for choice in plannerChoices {
+            let entry = NSMenuItem(title:choice.title, action:#selector(choosePlanner(_:)), keyEquivalent:"")
+            entry.target = self
+            entry.representedObject = choice.planner
+            agentsMenu.addItem(entry)
+            teamItems.append(entry)
+        }
+        agentsItem.submenu = agentsMenu
+        menu.addItem(agentsItem)
+        showTeam()
         menu.addItem(.separator())
         _ = option("Show session folders", #selector(folders))
         _ = option("Forget this Mac’s enrolment…", #selector(disconnect))
@@ -300,7 +333,7 @@ final class App: NSObject, NSApplicationDelegate {
         guard baseURL != nil, device != nil else { explain("Enrol this Mac in HQ first."); return }
         let alert = NSAlert()
         alert.messageText = "Accept HQ jobs on this Mac?"
-        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. Planning reads committed files and starts no agent. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. A run uses your Claude Code and Codex accounts. Patches stay on this Mac."
+        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start in a throwaway clone. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. A run uses the accounts chosen under HQ job agents. Patches stay on this Mac."
         alert.addButton(withTitle:"Accept jobs")
         alert.addButton(withTitle:"Cancel")
         NSApp.activate(ignoringOtherApps:true)
@@ -366,9 +399,10 @@ final class App: NSObject, NSApplicationDelegate {
               let count = request["count"] as? Int, (1...4).contains(count) else {
             send(["confirmReply":["id":id,"ok":false] as [String:Any]]); return
         }
+        let planned = request["planned"] as? Bool == true
         let alert = NSAlert()
         alert.messageText = "Run the plan a founder approved in HQ?"
-        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. Claude Code and Codex can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task, 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
+        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task, 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
         alert.accessoryView = detailBox("Plan digest (SHA-256). It must match the digest shown in HQ.\n" + digest + "\nHQ job " + goal + "\n\n" + text, height:305, footer:0)
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:"Run approved plan")
@@ -664,6 +698,9 @@ final class App: NSObject, NSApplicationDelegate {
         if p == "cursor" {
             alert.informativeText += " Cursor will list models first and trust only a new, empty temporary folder for this check. Ask mode and sandbox stay on."
         }
+        if p == "gemini" {
+            alert.informativeText += " Gemini runs with no tools in a new, empty temporary folder, inside its macOS sandbox, with the separate HQ settings in ~/.gemini-threadflo-hq. A failed sign-in check means: sign in to Gemini with Google first."
+        }
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:"Run check")
         guard alert.runModal() == .alertSecondButtonReturn else {return}
@@ -671,6 +708,28 @@ final class App: NSObject, NSApplicationDelegate {
         activeCheck = (p,id)
         verificationStatus.title = "Checking " + name + "…"
         send(["verify":p,"id":id])
+    }
+    // Saved by Node only while HQ jobs are paused and no job is held or waiting for approval.
+    @objc func chooseBuilders(_ sender:NSMenuItem){
+        guard let builders = sender.representedObject as? [String] else { return }
+        sendTeam(builders, team.planner)
+    }
+    @objc func choosePlanner(_ sender:NSMenuItem){
+        guard let planner = sender.representedObject as? String else { return }
+        sendTeam(team.builders, planner)
+    }
+    func sendTeam(_ builders:[String], _ planner:String){
+        guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish or stop the current work first."); return }
+        guard child != nil, !accepting, state.title == idleState else {
+            explain("Choose Pause HQ jobs, then wait for " + idleState + ".");return
+        }
+        send(["hqTeam":["builders":builders,"planner":planner] as [String:Any]])
+    }
+    func showTeam(){
+        for entry in teamItems {
+            if let builders = entry.representedObject as? [String] { entry.state = builders == team.builders ? .on : .off }
+            else if let planner = entry.representedObject as? String { entry.state = planner == team.planner ? .on : .off }
+        }
     }
     @objc func disconnect(){
         guard !objectiveBusy, lease == nil else { explain("Finish or stop the current work first."); return }
@@ -820,6 +879,14 @@ final class App: NSObject, NSApplicationDelegate {
                 continue
             }
             if msg["paused"] as? Bool == true { accepting = false; defaults.set(false,forKey:"acceptHQJobs"); acceptItem?.state = .off }
+            if let t = msg["team"] as? [String:Any], let builders = t["builders"] as? [String], let planner = t["planner"] as? String {
+                team = (builders, planner)
+                showTeam()
+            }
+            if let note = msg["teamOutcome"] as? String {
+                perform(#selector(explainLater(_:)), with:note as NSString, afterDelay:0, inModes:[.common])
+                continue
+            }
             if let results = msg["checks"] as? [String:Any] {
                 for (key,entry) in verificationItems {
                     let row = results[key] as? [String:Any]

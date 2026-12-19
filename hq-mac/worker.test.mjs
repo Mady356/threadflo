@@ -10,7 +10,8 @@ import {execFileSync,spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {planDigest,canonical,sha256} from './digest.mjs';
-import {worker,packetPlan,receipt,screened,Refuse,format} from './worker.mjs';
+import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam} from './worker.mjs';
+import {planPrompt} from './planning.mjs';
 import {ledger,components} from './ledger.mjs';
 import {SITE_FEATURES} from './site.mjs';
 import {coordinator} from './objective.mjs';
@@ -107,9 +108,9 @@ function mac(t,h,options={}){
  mkdirSync(dir);mkdirSync(root);
  t.after(()=>rmSync(top,{recursive:true,force:true}));
  const m={dir,root,clock:1_000_000,prepared:[],starts:[],stops:0,dialogs:[],answer:true,states:[],beats:3,complete:true,revision:base,
-  receipts:{claude:{status:'Passed'},codex:{status:'Passed'}}};
+  receipts:{claude:{status:'Passed'},codex:{status:'Passed'}},planned:[],routings:[]};
  m.objectives={
-  async prepare(text){m.prepared.push(text);return {token:randomUUID(),preview:'PREVIEW '+text.split('\n')[1],jobs:components(text).map(component=>({id:randomUUID(),component,request:'REQUEST '+component})),count:text.split('\n---\n').length}},
+  async prepare(text,planId,routing){m.prepared.push(text);m.routings.push(routing);return {token:randomUUID(),preview:'PREVIEW '+text.split('\n')[1],jobs:components(text).map(component=>({id:randomUUID(),component,request:'REQUEST '+component})),count:text.split('\n---\n').length}},
   defer(){},
   stop(){m.stops++},
   async start(token,repairs,run){
@@ -127,7 +128,9 @@ function mac(t,h,options={}){
  m.make=()=>worker({dir,root,repository,call:h.call,objectives:m.objectives,
   confirm:async request=>{m.dialogs.push(request);return typeof m.answer==='function'?m.answer(request):m.answer},
   local:{revision:()=>m.revision,hasSpace:()=>true},receipts:()=>m.receipts,evidence:()=>m.evidence,
-  notify:s=>m.states.push(s),now:()=>m.clock,pause:async ms=>{m.clock+=ms},parkedMs:60000,confirmMs:5000,...options});
+  notify:s=>m.states.push(s),now:()=>m.clock,pause:async ms=>{m.clock+=ms},parkedMs:60000,confirmMs:5000,
+  // The planner stands in for the read-only planning start. m.plan answers it.
+  planner:async(request,context)=>{m.planned.push(request);return m.plan?m.plan(request,context):{error:'No planner on this stand-in Mac'}},...options});
  m.w=m.make();
  // claim and plan, founder approval in HQ, then the parked wait notices it.
  m.through=async(j,approve=true)=>{
@@ -202,6 +205,8 @@ test('happy path: founder approval in HQ, then the same digest confirmed on the 
  assert.equal(c.receipt.tests.cases,3);
  assert.equal(existsSync(join(m.dir,'worker-job.json')),false);
  assert.equal(m.w.phase,'idle');
+ // A founder's own V5 objective is never sent to a planner.
+ assert.equal(m.planned.length,0);assert.equal(j.plan.origin,undefined);
 });
 
 test('nothing runs while the founder has not approved in HQ',async t=>{
@@ -415,15 +420,17 @@ const legacy={plain:'synthetic request',v2:'HQ V2: draft\nsynthetic request',v2r
  v5component:'HQ V5: component\nGoal: synthetic request\nFiles: hq-checks/x.mjs\nChecks: static',v1:'HQ V1 · Mac verification only. If claimed elsewhere, report blocked. Do not inspect files, run commands or start any other work.'};
 test('a plain, V2, V3 or V4 request from the server cannot start a run',async t=>{
  for(const [name,text] of Object.entries(legacy)){
+  // Plain prose goes to the read-only planner (none on this stand-in Mac). Retired formats never do.
+  const prose=name==='plain';
   const h=hq(),m=mac(t,h),j=h.queue(packetFor(text));
   await m.w.tick();
-  assert.equal(j.state,'failed',name);assert.equal(j.reason,'packet_unsupported',name);
+  assert.equal(j.state,'failed',name);assert.equal(j.reason,prose?'planning_failed':'packet_unsupported',name);
   assert.equal(m.prepared.length,0,name);assert.equal(m.starts.length,0,name);assert.equal(m.dialogs.length,0,name);
   // Even carrying a founder-approved digest, a retired shape is refused before the dialog.
   const g=hq(),n=mac(t,g),plan={format,objective:text,tasks:[]},p=packetFor(text);
   const k=g.queue(p,{state:'awaiting_plan_approval',parked:true,plan,planSha256:planDigest(p.spec,plan),approvedPlanSha256:planDigest(p.spec,plan)});
   await n.w.tick();
-  assert.equal(k.reason,'packet_unsupported',name);assert.equal(n.starts.length,0,name);assert.equal(n.dialogs.length,0,name);
+  assert.equal(k.reason,prose?'plan_unavailable':'packet_unsupported',name);assert.equal(n.starts.length,0,name);assert.equal(n.dialogs.length,0,name);
  }
  // Replies in the retired site's shapes are not work at all.
  for(const reply of [{rows:[{id:randomUUID(),provider:'claude'}]},{request:{id:randomUUID(),goal:'x',component:'module:sales'}},{selected:{id:randomUUID(),text:drill}},{}]){
@@ -543,7 +550,7 @@ const a=process.argv.slice(2),fs=require('fs'),bin='${bin}';
 if(a.includes('--help'))console.log('cursor --ignore-user-config --ephemeral --disable --sandbox --print --mode --setting-sources --strict-mcp-config --tools --permission-mode --no-session-persistence --output-format --disallowedTools');
 else if(a.includes('status')&&bin==='claude')console.log(JSON.stringify({configDirectory:process.env.CLAUDE_CONFIG_DIR,loggedIn:true,apiProvider:'firstParty',authMethod:'claude.ai'}));
 else if(a.includes('status'))console.log('Logged in using ChatGPT');
-else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',bin+'\\n');process.exit(9)}`,{mode:0o700});
+else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',[bin,...a].join(' ')+'\\n');process.exit(9)}`,{mode:0o700});
  }
  const proc=spawn(process.execPath,[fileURLToPath(new URL('./service.mjs',import.meta.url))],{cwd:home,env,stdio:['pipe','pipe','inherit']});
  t.after(()=>{proc.kill('SIGKILL');rmSync(home,{recursive:true,force:true})});
@@ -580,7 +587,12 @@ else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',bin+'\\n');process.exit(9)}`
  send({accepting:true,enrolled:true,enabled:['claude','codex'],handoffs:true,v3:grant});
  await empty;
  assert.equal(claims,total);
- assert.deepEqual(failed,Object.values(legacy).map(()=>['failed','packet_unsupported']));
+ // Plain prose starts one read-only planner (the default, Codex). It fails here, and nothing else starts.
+ assert.deepEqual(failed,Object.keys(legacy).map(name=>['failed',name==='plain'?'planning_failed':'packet_unsupported']));
+ const launched=readFileSync(join(home,'LAUNCHED'),'utf8').trim().split('\n');
+ assert.equal(launched.length,1);
+ assert.match(launched[0],/^codex exec --ignore-user-config --disable hooks --ephemeral --sandbox read-only --json -o .+\/plan-[0-9a-f-]{36}\/answer\.txt -$/);
+ rmSync(join(home,'LAUNCHED'));
  // Only the four worker routes are ever requested, and never with a credential.
  assert.ok(seen.filter(m=>m.n).every(m=>['claim','heartbeat','report','result'].includes(m.route)&&typeof m.payload==='string'));
  assert.ok(!seen.some(m=>m.confirm||m.objectiveOffer||m.loopJob));
@@ -621,7 +633,177 @@ test('Swift and installer source: one transport, six routes, no site, no retired
   assert.ok(swift.includes('"'+menu),menu);
  const parts=install.match(/for part in ([^;]+);/)[1].split(' ');
  for(const part of parts)assert.ok(existsSync(new URL(part+'.mjs',import.meta.url)),part);
- for(const part of ['service','site','ledger','digest','worker'])assert.ok(parts.includes(part),part);
+ for(const part of ['service','site','ledger','digest','worker','planning','gemini'])assert.ok(parts.includes(part),part);
+ // Gemini mirrors the other agents: a Verify item, and the per-Mac choice of HQ job agents.
+ assert.ok(swift.includes('"gemini":"Gemini on Mac"')&&swift.includes('for key in ["codex","cursor","claude","gemini"]'));
+ for(const text of ['"HQ job agents"','"hqTeam"','("Gemini and Codex",["gemini","codex"])','("Gemini (read only)","gemini")','request["planned"]'])assert.ok(swift.includes(text),text);
+ assert.ok(!swift.includes('Planning reads committed files and starts no agent'));
+ assert.ok(install.includes('command -v gemini'));
  assert.ok(!parts.includes('queue')&&!parts.includes('flow'));
  assert.ok(install.includes('-framework Security')&&!install.includes('WebKit'));
+});
+
+// Gemini as a builder and reviewer. The Mac's own choice of agents, never HQ's.
+test('Gemini builds and reviews in turn, never its own work, and the plan names every agent through both approvals',async t=>{
+ const env={base,repository};
+ for(const builders of [['claude','codex','gemini'],['gemini','codex'],['gemini','claude']]){
+  const plan=packetPlan(packetFor(drill),{...env,team:{builders,planner:'codex'}});
+  plan.tasks.forEach((task,k)=>{
+   assert.equal(task.builder,builders[k%builders.length]);assert.equal(task.reviewer,builders[(k+1)%builders.length]);
+   assert.notEqual(task.builder,task.reviewer);
+  });
+ }
+ // The default is exactly what compile() assigns, so existing plans and digests are unchanged.
+ assert.deepEqual(packetPlan(packetFor(drill),{...env,team:defaultTeam}),packetPlan(packetFor(drill),env));
+ for(const bad of [{builders:['gemini'],planner:'codex'},{builders:['gemini','gemini'],planner:'codex'},{builders:['cursor','codex'],planner:'codex'},
+  {builders:['claude','codex'],planner:'cursor'},{builders:['claude','codex','gemini','claude'],planner:'codex'},{builders:'gemini,codex',planner:'codex'},null])
+  assert.deepEqual(team(bad),defaultTeam,JSON.stringify(bad));
+ const crew={builders:['gemini','codex'],planner:'gemini'},ready=()=>({claude:'ready',codex:'ready',gemini:'ready'});
+ // Not verified on this Mac: no claim at all.
+ const g=hq(),n=mac(t,g,{team:()=>crew,agents:ready});g.queue(packetFor(drill));
+ assert.match(await n.w.tick(),/HQ jobs paused · verify gemini, codex first/);assert.equal(g.calls.length,0);
+ const h=hq(),m=mac(t,h,{team:()=>crew,agents:ready}),j=h.queue(packetFor(drill));
+ m.receipts.gemini={status:'Passed'};
+ assert.match(await m.through(j),/result recorded/);
+ assert.deepEqual(j.plan.tasks.map(x=>[x.builder,x.reviewer]),[['gemini','codex'],['codex','gemini'],['gemini','codex']]);
+ assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
+ assert.deepEqual(m.dialogs[0].plan,j.plan);
+ // The runner gets exactly the plan's builder and reviewer for every task.
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
+ // A different choice on this Mac after the founder approved: the plan no longer matches, nothing runs.
+ const k=hq(),o=mac(t,k,{team:()=>o.crew,agents:ready}),l=k.queue(packetFor(drill));
+ o.receipts.gemini={status:'Passed'};o.crew=crew;
+ await o.w.tick();k.approve(l);o.crew={builders:['claude','codex','gemini'],planner:'codex'};o.clock+=61000;
+ await o.w.tick();
+ assert.equal(l.reason,'plan_mismatch');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
+});
+
+// The planning step. A prose goal becomes a V5 objective through one read-only
+// planner start, and the result goes through compile() and both approvals.
+const prose='Make the cap inventory available and reserved counts and the purchase pending count correct.';
+const answer=async(m,text)=>{m.plan=async(request,{heartbeat})=>{m.clock+=25000;await heartbeat();return {text:typeof text==='function'?text(request):text}}};
+const journal=m=>JSON.parse(readFileSync(join(m.dir,'worker-job.json'),'utf8'));
+
+test('a prose goal is planned once, read only, approved in HQ with its provenance, confirmed on the Mac and run',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose));
+ answer(m,'```\n'+drill+'\n```');
+ assert.match(await m.w.tick(),/waiting for a founder/);
+ assert.equal(m.planned.length,1);
+ const [request]=m.planned;
+ assert.equal(request.provider,'codex');assert.equal(request.base,base);
+ assert.equal(request.prompt,planPrompt({prose,components:['module:inventory','module:purchase'],base}));
+ assert.ok(request.prompt.endsWith(JSON.stringify(prose)));
+ // The lease was kept while the planner worked.
+ assert.ok(h.sent('heartbeat').some(b=>b.fence===1));
+ // The plan says where it came from and holds the exact V5 text that will run.
+ assert.equal(j.plan.origin,'planned');assert.equal(j.plan.prose,prose);assert.equal(j.plan.planner,'codex');
+ assert.equal(j.plan.objective,drill.trim());assert.equal(j.plan.limits.planningStarts,'1');
+ assert.deepEqual(j.plan,wire(plannedPlan(j.packet,{base,repository},{text:drill.trim(),provider:'codex'})));
+ assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));
+ assert.deepEqual(journal(m).plans,[{goal:j.goal,baseline:base,planSha256:j.planSha256,text:drill.trim(),provider:'codex'}]);
+ assert.equal(m.starts.length,0);assert.equal(m.dialogs.length,0);
+ // Approved: the re-claim rebuilds the plan from the journal. The planner is not asked again.
+ h.approve(j);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);
+ assert.equal(m.planned.length,1);
+ assert.deepEqual(m.dialogs[0].plan,j.plan);assert.equal(m.dialogs[0].planSha256,j.planSha256);
+ assert.equal(m.prepared.at(-1),drill.trim());
+ assert.equal(j.state,'awaiting_delivery');assert.equal(m.starts.length,1);
+ assert.deepEqual(j.events.filter(e=>e.kind==='mac_approved').map(e=>e.details.planSha256),[j.planSha256]);
+ // The plan's text is dropped when its job ends.
+ assert.equal(existsSync(join(m.dir,'worker-job.json')),false);
+ // After a restart the journal is still used, and the planner still runs once.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(prose));
+ answer(n,drill);
+ await n.w.tick();g.approve(k);
+ n.w=n.make();n.clock+=61000;
+ assert.match(await n.w.tick(),/result recorded/);
+ assert.equal(n.planned.length,1);assert.equal(k.state,'awaiting_delivery');
+});
+
+test('an approved prose plan without its journal is plan_unavailable: never planned again',async t=>{
+ // This Mac lost its journal (a reinstall).
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose));
+ answer(m,drill);
+ await m.w.tick();
+ rmSync(join(m.dir,'worker-job.json'));m.w=m.make();h.approve(j);
+ await m.w.tick();
+ assert.equal(j.state,'failed');assert.equal(j.reason,'plan_unavailable');
+ assert.equal(m.planned.length,1);assert.equal(m.dialogs.length,0);assert.equal(m.starts.length,0);
+ // Another Mac, after a founder released the plan to any Mac.
+ const g=hq(),n=mac(t,g),o=mac(t,g),k=g.queue(packetFor(prose));
+ answer(n,drill);answer(o,drill);
+ await n.w.tick();g.approve(k);
+ await o.w.tick();
+ assert.equal(k.reason,'plan_unavailable');
+ assert.equal(o.planned.length,0);assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
+ // A journal entry for another baseline or digest does not count.
+ const e=hq(),q=mac(t,e),l=e.queue(packetFor(prose));
+ answer(q,drill);
+ await q.w.tick();
+ const saved=journal(q);saved.plans[0].planSha256='0'.repeat(64);writeFileSync(join(q.dir,'worker-job.json'),JSON.stringify(saved));
+ q.w=q.make();e.approve(l);q.clock+=61000;
+ await q.w.tick();
+ assert.equal(l.reason,'plan_unavailable');assert.equal(q.planned.length,1);
+});
+
+test('a planned objective that fails compile, the scope or the screens is plan_rejected and never retried',async t=>{
+ const secret='sk-'+'a'.repeat(30);
+ const cases={
+  hidden:drill.replace('hq-checks/available-v5.mjs','.env'),
+  command:drill.replace('Checks: {"fn":"available"','Checks: npm test\n{"fn":"available"'),
+  scope:drill.replace('Component: module:purchase','Component: module:sales'),
+  prose:'Here is the plan you asked for:\n'+drill,
+  empty:'',
+  large:drill+' '+'x'.repeat(6000),
+  path:drill.replace('No imports.','No imports. See /Users/founder/notes.'),
+  key:drill.replace('No imports.','No imports. Token '+secret+'.'),
+  credential:drill.replace('No imports.','No imports. api_key = "abcdefghijklmnop".'),
+  mail:drill.replace('No imports.','No imports. Ask someone@example.invalid.')};
+ for(const [name,text] of Object.entries(cases)){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose));
+  answer(m,text);
+  assert.match(await m.w.tick(),/plan rejected/,name);
+  assert.equal(j.state,'failed',name);assert.equal(j.reason,'plan_rejected',name);
+  assert.equal(m.planned.length,1,name);assert.equal(m.prepared.length,0,name);assert.equal(j.plan,null,name);
+  // Never retried: the next tick has nothing to do.
+  assert.equal(await m.w.tick(),'Waiting for HQ jobs',name);assert.equal(m.planned.length,1,name);
+  const sent=JSON.stringify(h.calls);
+  assert.ok(!sent.includes(secret)&&!sent.includes('/Users/')&&!sent.includes('abcdefghijklmnop')&&!sent.includes('someone@'),name);
+  assert.equal(existsSync(join(m.dir,'worker-job.json')),false,name);
+ }
+ // A planner error, and a planner that answers nothing, are planning_failed.
+ for(const reply of [{error:'CLI exited with code 1'},null,{text:42}]){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose));
+  m.plan=async()=>reply;
+  await m.w.tick();
+  assert.equal(j.reason,'planning_failed');assert.equal(m.planned.length,1);
+ }
+ // A packet the Mac cannot run is refused before any planner starts.
+ for(const [packet,reason] of [[packetFor(prose,'2'.repeat(40)),'baseline_mismatch'],[packetFor(prose,base,['bad component']),'component_out_of_scope'],
+  [packetFor('line\u0007bell'),'packet_invalid'],[{...packetFor(prose),spec:{...packetFor(prose).spec,repository:'https://example.com/x.git'}},'repository_mismatch']]){
+  const h=hq(),m=mac(t,h),j=h.queue(packet);
+  answer(m,drill);
+  await m.w.tick();
+  assert.equal(j.reason,reason);assert.equal(m.planned.length,0,reason);
+ }
+});
+
+test('a pause or cancel while the planner works stops it, and the chosen planner is the one asked',async t=>{
+ for(const [control,state] of [['pause','paused'],['cancel','cancelled']]){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose));
+  let aborted=null;
+  m.plan=async(request,{signal,heartbeat})=>{j.control=control;m.clock+=25000;try{await heartbeat()}catch{}aborted=signal.aborted;return {text:drill}};
+  assert.match(await m.w.tick(),new RegExp(state+' by a founder'));
+  assert.equal(aborted,true);assert.equal(j.state,state);assert.equal(j.plan,null);
+  assert.equal(h.sent('report').some(r=>r.state==='awaiting_plan_approval'),false);
+ }
+ const crew={builders:['gemini','claude'],planner:'gemini'};
+ const h=hq(),m=mac(t,h,{team:()=>crew,agents:()=>({claude:'ready',codex:'ready',gemini:'ready'})}),j=h.queue(packetFor(prose));
+ m.receipts.gemini={status:'Passed'};
+ answer(m,drill);
+ await m.w.tick();
+ assert.equal(m.planned[0].provider,'gemini');assert.equal(j.plan.planner,'gemini');
+ assert.deepEqual(j.plan.tasks.map(x=>[x.builder,x.reviewer]),[['gemini','claude'],['claude','gemini'],['gemini','claude']]);
 });

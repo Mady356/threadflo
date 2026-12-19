@@ -9,7 +9,7 @@ import {existsSync,writeFileSync,readFileSync,renameSync,lstatSync,realpathSync,
 export const tag='HQ V2: ';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const hash=/^[a-f0-9]{64}$/;
-const allowed=['claude','codex','cursor'];
+const allowed=['claude','codex','cursor','gemini'];
 const secret=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{24,}|AKIA[A-Z0-9]{16})|(?:password|api[_-]?key|secret|access[_-]?token)\s*[:=]\s*["'][^"'\n]{12,}["'])/i;
 export class Stop extends Error{}
 function requireThat(ok,msg){if(!ok)throw new Stop(msg)}
@@ -74,7 +74,7 @@ function cleanBase(dest,base){
 export const sensitive=value=>secret.test(value);
 export function safePath(name){
  requireThat(name&&name.length<512&&!/[\x00-\x1f\\]/.test(name)&&!name.startsWith('/')&&
- !name.split('/').some(p=>/^(?:\.{1,2}|\.git|\.gitattributes|\.gitmodules|\.gitconfig|\.env(?:\..*)?|\.ssh|\.npmrc|\.netrc|\.cursor|\.claude|\.codex|\.grok|\.vscode|\.mcp\.json|agents\.md|claude\.md|credentials.*|secrets?\..*|id_rsa|.*\.(?:pem|p12|pfx|key|dump|sqlite|db|csv))$/i.test(p)),
+ !name.split('/').some(p=>/^(?:\.{1,2}|\.git|\.gitattributes|\.gitmodules|\.gitconfig|\.env(?:\..*)?|\.ssh|\.npmrc|\.netrc|\.cursor|\.claude|\.codex|\.gemini|\.grok|\.vscode|\.mcp\.json|agents\.md|claude\.md|gemini\.md|credentials.*|secrets?\..*|id_rsa|.*\.(?:pem|p12|pfx|key|dump|sqlite|db|csv))$/i.test(p)),
  'Sensitive file or agent configuration in changes. Inspect the draft locally.');
 }
 function names(text){
@@ -141,7 +141,7 @@ export function loadDraft(root,id,sha,component,base){
  requireThat(lstatSync(path).isDirectory(),'Invalid draft location.');
  const m=JSON.parse(localFile(join(path,'draft.json'),65536));
  requireThat(m.schema===2&&m.id===id&&fingerprint(m)===sha&&m.component===component&&m.base===base&&
-  ['codex','claude'].includes(m.builder)&&Array.isArray(m.files),'Wrong component, patch or starting commit.');
+  ['codex','claude','gemini'].includes(m.builder)&&Array.isArray(m.files),'Wrong component, patch or starting commit.');
  requireThat(digest(localFile(join(path,'draft.patch'),maxBytes))===m.sha256,'Patch checksum mismatch.');
  return m;
 }

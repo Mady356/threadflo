@@ -154,7 +154,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   must(now()<s.deadline,'Objective time limit reached.');
   must(local.revision()===s.plan.base,'Installed commit changed.');
   must(local.hasSpace(),'Low disk space.');
-  must((s.plan.providers||enabled).every(x=>receipts()[x]?.status==='Passed'),'Verify Claude and Codex first.');
+  must((s.plan.providers||enabled).every(x=>receipts()[x]?.status==='Passed'),'Verify '+(s.plan.providers||enabled).join(', ')+' first.');
  }
  async function inspectPlan(plan){
   const map=await call({op:'ratings'});
@@ -179,8 +179,10 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   ticket=null;stopped=false;clearToStart();
   const plan=compile(text,local.revision());
   if(routing){
-   must(Array.isArray(routing)&&routing.length===plan.count,'Incomplete workforce plan.');
-   plan.groups.forEach(g=>g.tasks.forEach((t,i)=>Object.assign(t,routing[g.offset+i])));
+   // A builder and a different reviewer for every task. Cursor only reviews.
+   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini'].includes(r?.builder)&&
+    ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer),'Incomplete workforce plan.');
+   plan.groups.forEach(g=>g.tasks.forEach((t,i)=>Object.assign(t,{builder:routing[g.offset+i].builder,reviewer:routing[g.offset+i].reviewer})));
    plan.providers=[...new Set(routing.flatMap(r=>[r.builder,r.reviewer]))];
   }
   check({plan,deadline:Infinity});

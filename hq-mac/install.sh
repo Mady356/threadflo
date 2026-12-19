@@ -13,6 +13,12 @@ hq="${1:-}"
 command -v node >/dev/null || fail "Install Node.js 22.13 or newer first."
 node -e 'if(parseInt(process.versions.node)<22||!require("node:module").stripTypeScriptTypes)process.exit(1)' || fail "Update Node.js to 22.13+ or newer."
 xcrun --find swiftc >/dev/null || fail "Install Apple's Command Line Tools first with xcode-select --install"
+# Claude Code and Codex are the default HQ job agents. Gemini is optional. Not run here.
+if command -v gemini >/dev/null; then
+  echo "Gemini CLI found at $(command -v gemini). To use it: HQ job agents in the HQ menu, then Verify Gemini on Mac."
+else
+  echo "Gemini CLI not found (optional). To use Gemini for HQ jobs: npm install -g @google/gemini-cli, then run this installer again."
+fi
 # Reuse an intact installation only if both the path and branch still match.
 prior="$HOME/Library/Application Support/Threadflo HQ/config.json"
 prior_hq=""
@@ -53,7 +59,7 @@ contents="$stage/$bundle/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 echo "Building Threadflo HQ..."
 xcrun swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -framework Cocoa -framework Security "$src/main.swift" -o "$contents/MacOS/HQ"
-for part in service site ledger digest worker agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
+for part in service site ledger digest worker planning gemini agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
  node --check "$src/$part.mjs"
  cp "$src/$part.mjs" "$contents/Resources/"
 done

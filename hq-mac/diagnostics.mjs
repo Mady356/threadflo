@@ -4,6 +4,7 @@ export function classify(detail,code){
  for(const [pattern,label] of [
   [/workspace trust|trust (this|the) (folder|workspace)|--trust\b|untrusted workspace/i,'Workspace trust required'],
   [/unauthorized|unauthenticated|invalid api key|login required|not logged|please log in|\b401\b/i,'Check CLI login'],
+  [/auth(?:entication)? (?:method|type)|re-authenticate|sign in with google|login with google/i,'Check CLI login'],
   [/payment required|billing|credit balance|usage limit|out of credits|rate limit|\b(402|429)\b/i,'Check usage limits'],
   [/certificate|tls handshake|ssl error|self.signed|unable to verify the first/i,'TLS connection failed'],
   [/ENOTFOUND|ETIMEDOUT|EAI_AGAIN|ECONN|network error|connection failed|fetch failed|unable to fetch|socket hang up/i,'Network or account lookup failed'],

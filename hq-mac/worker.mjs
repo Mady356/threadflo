@@ -11,6 +11,7 @@ import {planDigest,sha256} from './digest.mjs';
 import {compile} from './objective.mjs';
 import {Stop,write} from './handoff.mjs';
 import {privateText,bundle,valid} from './sync.mjs';
+import {plannerProviders,plannableComponents,planPrompt,extract,planLimits} from './planning.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -29,18 +30,31 @@ export class Refuse extends Error{
 }
 const label=c=>c.mode==='cases'?c.fn+' · '+c.rows.length+' cases':c.mode;
 
+// Which agents build and review HQ jobs on this Mac, and which one plans a prose
+// goal. Chosen by a person in the menu, never by HQ. Task k of a plan is built by
+// builders[k] and reviewed by the next one in the list, so the reviewer always
+// differs from the builder. The default matches compile(): Claude Code, then Codex.
+export const jobBuilders=['claude','codex','gemini'];
+export const defaultTeam={builders:['claude','codex'],planner:'codex'};
+export function team(value){
+ const b=value?.builders,p=value?.planner;
+ return Array.isArray(b)&&b.length>=2&&b.length<=3&&new Set(b).size===b.length&&b.every(x=>jobBuilders.includes(x))&&plannerProviders.includes(p)
+  ?{builders:[...b],planner:p}:{builders:[...defaultTeam.builders],planner:defaultTeam.planner};
+}
+const isDefault=t=>t.builders.join()===defaultTeam.builders.join();
+// The agents a job can start on this Mac: its builders and reviewers, and its planner.
+export const participants=t=>[...new Set([...t.builders,t.planner])];
+
 // Packet to plan. A packet is {goal, spec, knowledge}. spec comes from intake()
 // in scripts/engineering-control-plane/phase4/contracts.mjs: objective, priority,
 // baseline, repository, ref, policy, budget and digests. It names no files and no
-// checks, and this app can only run exact files with fixed checks. So the one
-// packet this Mac can run is one whose objective IS a V5 objective, as a founder
-// would paste it from the clipboard. Anything else is refused with a reason code.
-// Nothing is guessed: no files, checks or components are invented here.
-export function packetPlan(packet,{base,repository}){
- const spec=packet?.spec;
- if(!spec||typeof spec!=='object'||Array.isArray(spec))throw new Refuse('packet_invalid');
- if(spec.repository!==repository)throw new Refuse('repository_mismatch');
- if(typeof spec.baseline!=='string'||spec.baseline!==base)throw new Refuse('baseline_mismatch');
+// checks, and this app can only run exact files with fixed checks. So a packet
+// maps to a plan here only when its objective IS a V5 objective, as a founder
+// would paste it from the clipboard. A prose objective first goes through the
+// planning step (plannedPlan below). Anything else is refused with a reason code.
+// Nothing is guessed here: no files, checks or components are invented.
+export function packetPlan(packet,{base,repository,team:chosen=defaultTeam}){
+ const spec=identity(packet,{base,repository});
  const text=spec.objective;
  if(typeof text!=='string'||!text.startsWith(header))throw new Refuse('packet_unsupported');
  let c;
@@ -48,13 +62,43 @@ export function packetPlan(packet,{base,repository}){
  // The handoff pins the Living Map components the session covers. Stay inside them.
  const pinned=packet.knowledge?.pinned?.components;
  if(!Array.isArray(pinned)||!c.groups.every(g=>pinned.includes(g.component)))throw new Refuse('component_out_of_scope');
+ const {builders}=team(chosen);
  const tasks=c.groups.flatMap(g=>g.tasks.map(t=>({component:g.component,order:g.independent?'independent':'ordered',
   files:t.files,checks:label(t.checks),builder:t.builder,reviewer:t.reviewer,instructions:t.task.split('\n').slice(1).join('\n')})));
+ tasks.forEach((t,k)=>{t.builder=builders[k%builders.length];t.reviewer=builders[(k+1)%builders.length]});
  // Strings only: the digest is over JSON text, and numbers invite drift.
  return {format,base:c.base,key:c.key,goal:c.goal,objective:text,tasks,
   limits:{sessions:String(c.groups.length),tasks:String(c.count),starts:String(c.count*2),maxStarts:String(c.count*6),corrections:'2',minutes:'45'},
   boundary:'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.'};
 }
+// Prose is what a founder types in HQ. Text in any HQ format other than a V5
+// objective is not prose and is refused as before, without a planner.
+export const isProse=spec=>typeof spec?.objective==='string'&&!/^\s*HQ\s*V\d/i.test(spec.objective);
+function identity(packet,{base,repository}){
+ const spec=packet?.spec;
+ if(!spec||typeof spec!=='object'||Array.isArray(spec))throw new Refuse('packet_invalid');
+ if(spec.repository!==repository)throw new Refuse('repository_mismatch');
+ if(typeof spec.baseline!=='string'||spec.baseline!==base)throw new Refuse('baseline_mismatch');
+ return spec;
+}
+// A plan made on this Mac from a prose goal. The V5 text the planner proposed goes
+// through packetPlan() exactly as a founder's own objective would. The plan says
+// where it came from: origin, the founder's prose, the planner and one planning start.
+export function plannedPlan(packet,env,{text,provider}){
+ const spec=identity(packet,env);
+ if(!isProse(spec))throw new Refuse('packet_invalid');
+ if(!plannerProviders.includes(provider))throw new Refuse('planner_unavailable');
+ let p;
+ try{p=packetPlan({...packet,spec:{...spec,objective:text}},env)}
+ catch(e){
+  if(e instanceof Refuse&&['packet_unsupported','objective_rejected','component_out_of_scope'].includes(e.reason))throw new Refuse('plan_rejected',e.reason+(e.detail?' · '+e.detail:''));
+  throw e;
+ }
+ return {format:p.format,origin:'planned',prose:spec.objective,planner:provider,base:p.base,key:p.key,goal:p.goal,objective:p.objective,tasks:p.tasks,
+  limits:{...p.limits,planningStarts:'1'},boundary:p.boundary};
+}
+const plannedEntry=p=>p&&valid(p.goal)&&/^[a-f0-9]{40}$/.test(p.baseline)&&digest.test(p.planSha256)&&typeof p.text==='string'&&
+ p.text.length<=planLimits.chars&&plannerProviders.includes(p.provider);
 
 // The candidate HQ records: digests, ids, paths, verdicts and a test summary.
 // Read from the verified local records only. No patch text.
@@ -92,31 +136,39 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle}){
  return {artifactSha256,verificationKey,verdict:cases>0&&staticOnly===0?'ready':'human_review',receipt:body};
 }
 
+/** @type {(request:{provider:string,prompt:string,base:string},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{text?:string,error?:string}|null>} */
+const noPlanner=async()=>({error:'No planner on this Mac'});
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,
  pending=()=>false,allow=()=>{},notify=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
  const file=join(dir,'worker-job.json');
  // The only state kept between ticks: which claim this Mac holds or waits on.
- let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0;
- try{job=JSON.parse(readFileSync(file,'utf8'))}catch(e){if(e.code!=='ENOENT')job=null}
+ let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null;
+ // Plans made here from prose goals, kept until their job ends, so an approved
+ // plan is rebuilt from the same V5 text and the planner never runs twice.
+ let plans=[];
+ try{const {plans:saved,...rest}=JSON.parse(readFileSync(file,'utf8'));job=rest;plans=Array.isArray(saved)?saved.filter(plannedEntry).slice(-8):[]}catch{job=null}
  if(job&&!(valid(job.goal)&&Number.isSafeInteger(job.fence)&&Number.isSafeInteger(job.seq)))job=null;
- function save(next){job=next;if(next)write(file,next);else rmSync(file,{force:true})}
+ function save(next){job=next;if(next||plans.length)write(file,{...(next||{}),plans});else rmSync(file,{force:true})}
+ function remember(entry){plans=[...plans.filter(p=>p.goal!==entry.goal),entry].slice(-8);save(job)}
+ const current=()=>team(chosen());
  const claim=()=>({goal:job.goal,fence:job.fence});
  const seq=()=>{const n=job.seq;save({...job,seq:n+1});return n};
  const report=body=>call('report',{...claim(),...body});
  const say=text=>{notify(text);return text};
  function unready(){
   try{if(!/^[a-f0-9]{40}$/.test(local.revision()))return 'check the installed branch'}catch{return 'check the installed branch'}
-  const r=receipts(),a=agents();
-  if(!['claude','codex'].every(p=>r[p]?.status==='Passed'))return 'verify Claude and Codex first';
-  if(!['claude','codex'].every(p=>a[p]==='ready'))return 'check both CLI logins';
+  const r=receipts(),a=agents(),need=participants(current());
+  if(!need.every(p=>r[p]?.status==='Passed'))return 'verify '+need.join(', ')+' first';
+  if(!need.every(p=>a[p]==='ready'))return 'check the CLI logins';
   if(!local.hasSpace())return 'low disk space';
   if(pending())return 'finish pending local work first';
   return '';
  }
  // Stop the run through the app's own stop path. Never restarted from here.
- function stopNow(why){if(halt)return;halt=why;objectives.stop()}
+ function stopNow(why){if(halt)return;halt=why;objectives.stop();planning?.abort()}
  // A heartbeat answer, from this module or from the Swift background timer.
  function observe(reply,key){
   if(!job||!['held','running'].includes(job.phase))return;
@@ -144,12 +196,15 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    try{await report({state:'failed',reason,...(text?{events:[{seq:seq(),kind:'failed',details:{reason,detail:text}}]}:{})});break}
    catch(e){if(e.code||attempt)break;await pause(1500)}
   }
+  if(held)plans=plans.filter(p=>p.goal!==held.goal);
   save(null);
   return say('HQ job stopped · '+reason.replaceAll('_',' '));
  }
  async function acknowledge(control){
   const state=control==='cancel'?'cancelled':'paused';
   try{await report({state,events:[{seq:seq(),kind:'stopped',details:{control}}]})}catch{}
+  // A paused job keeps its plan and can come back to this Mac. A cancelled one cannot.
+  if(control==='cancel')plans=plans.filter(p=>p.goal!==job.goal);
   save(null);
   return say('HQ job '+state+' by a founder');
  }
@@ -171,16 +226,52 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(e instanceof Stop)return ['preflight_failed',e.message];
   return ['planning_failed',''];
  }
- async function derive(packet){
-  const plan=packetPlan(packet,{base:local.revision(),repository});
+ async function derive(packet,planned){
+  const env={base:local.revision(),repository,team:current()};
+  const plan=planned?plannedPlan(packet,env,planned):packetPlan(packet,env);
   allow(plan.tasks.map(t=>t.component));
   // The app's own preflight: scope, pending work, verified agents, earlier receipt.
-  return {plan,offer:await objectives.prepare(plan.objective)};
+  // The plan's own builder and reviewer for each task are the ones that run.
+  const routing=isDefault(current())?undefined:plan.tasks.map(({builder,reviewer})=>({builder,reviewer}));
+  return {plan,offer:await objectives.prepare(plan.objective,undefined,routing)};
+ }
+ // One read-only planning start for a prose goal. Nothing it returns runs until
+ // it passes compile() and both approvals. A rejected plan is never retried.
+ async function planProse(packet){
+  const spec=identity(packet,{base:local.revision(),repository});
+  const prose=spec.objective;
+  if(typeof prose!=='string'||!prose.trim()||prose.length>2000||/[\x00-\x09\x0b-\x1f\x7f]/.test(prose))throw new Refuse('packet_invalid');
+  const components=plannableComponents(packet.knowledge?.pinned?.components);
+  if(!components.length)throw new Refuse('component_out_of_scope');
+  const provider=current().planner;
+  if(!plannerProviders.includes(provider))throw new Refuse('planner_unavailable');
+  say('HQ job · planning with '+provider+' (read only)');
+  planning=new AbortController();
+  let reply;
+  try{
+   reply=await planner({provider,prompt:planPrompt({prose,components,base:spec.baseline}),base:spec.baseline},
+    {signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
+  }catch{reply=null}
+  finally{planning=null}
+  if(halt)return null;
+  if(!reply||typeof reply.text!=='string')throw new Refuse('planning_failed',typeof reply?.error==='string'?reply.error:'');
+  const x=extract(reply.text);
+  if(x.error)throw new Refuse('plan_rejected',x.error);
+  if(unsafe(x.text))throw new Refuse('plan_rejected','private text in the proposed objective');
+  return {text:x.text,provider};
  }
  async function propose(j){
-  let plan;
-  try{({plan}=await derive(j.packet))}catch(e){return fail(...refusal(e))}
+  let plan,planned=null;
+  try{
+   if(isProse(j.packet?.spec)){
+    planned=await planProse(j.packet);
+    if(halt)return halted();
+   }
+   ({plan}=await derive(j.packet,planned));
+  }catch(e){return fail(...refusal(e))}
   const mine=planDigest(j.packet.spec,plan);
+  // Kept before HQ sees the plan, so an approval can always be matched to its text.
+  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,provider:planned.provider});
   let reply;
   try{reply=await report({state:'awaiting_plan_approval',plan,events:[{seq:seq(),kind:'plan_proposed',details:{planSha256:mine}}]})}
   catch(e){
@@ -218,9 +309,15 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   try{mine=planDigest(j.packet?.spec,j.plan)}catch{}
   if(!digest.test(mine)||mine!==j.planSha256||mine!==j.approvedPlanSha256)return fail('digest_mismatch');
   save({...job,planSha256:mine});
-  let plan,offer;
+  let plan,offer,planned=null;
+  // A plan made here from prose is rebuilt from the text kept when it was made.
+  // Never planned again: another Mac, or a reinstall, cannot run it.
+  if(isProse(j.packet?.spec)){
+   planned=plans.find(p=>p.goal===j.goal&&p.baseline===j.packet?.spec?.baseline&&p.planSha256===mine)||null;
+   if(!planned)return fail('plan_unavailable');
+  }
   try{
-   ({plan,offer}=await derive(j.packet));
+   ({plan,offer}=await derive(j.packet,planned));
    // The approved plan must be exactly what this checkout derives from the packet.
    if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
    objectives.defer(offer.token,now()+confirmMs+120000);
@@ -265,6 +362,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   for(let attempt=0;;attempt++){
    try{
     await call('result',{...claim(),candidate});
+    plans=plans.filter(p=>p.goal!==j.goal);
     save(null);
     return say('HQ job · result recorded · patches kept on this Mac');
    }catch(e){
