@@ -1,0 +1,40 @@
+{
+  "note": "Synthetic. Headers are invented aliases in the style of Indian bank statements and courier exports, not verified provider formats. Names, phones and emails are fake placeholders.",
+  "input": {
+    "sourceId": "courier:synthetic-allocation",
+    "kind": "courier_cod_allocation_report",
+    "accounts": {
+      "bank": "Synthetic INR current account",
+      "provider": "Synthetic courier"
+    },
+    "csv": "AWB,Allocation ID,Remittance Ref,COD Amount,Deductions,Payout Amount,Payout Status,Payout Date,UTR,Courier Zone\n900000000201,SYN-PAY-21,SYN-REM-21,800.00,15.00,785.00,Paid,10-11-2026,SYN-UTR-21,North",
+    "approvedMapping": {
+      "sourceId": "courier:synthetic-allocation",
+      "kind": "courier_cod_allocation_report",
+      "headers": [
+        "Allocation ID",
+        "AWB",
+        "Remittance ID",
+        "COD Amount",
+        "Deductions",
+        "Payout Amount",
+        "Payout Status",
+        "Payout Date",
+        "UTR"
+      ],
+      "fields": {
+        "Allocation ID": "Allocation ID",
+        "AWB Number": "AWB",
+        "Remittance Number": "Remittance ID",
+        "COD Amount": "COD Amount",
+        "Deductions": "Deductions",
+        "Remittance Amount": "Payout Amount",
+        "Status": "Payout Status",
+        "Processed Date": "Payout Date",
+        "Bank Transaction ID": "UTR"
+      },
+      "approvedBy": "synthetic-owner",
+      "approvedAt": "2026-11-20T10:00:00+05:30"
+    }
+  }
+}

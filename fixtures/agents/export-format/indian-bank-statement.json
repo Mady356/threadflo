@@ -1,0 +1,13 @@
+{
+  "note": "Synthetic. Headers are invented aliases in the style of Indian bank statements and courier exports, not verified provider formats. Names, phones and emails are fake placeholders.",
+  "input": {
+    "sourceId": "bank:synthetic-current-account",
+    "kind": "bank_statement",
+    "previewRows": 5,
+    "accounts": {
+      "bank": "Synthetic INR current account",
+      "provider": "Synthetic courier"
+    },
+    "csv": "Value Dt,Narration,Cheque/Ref No,UTR No.,Dr Amount,Cr Amount,Closing Balance\n05-Nov-2026,NEFT CR SYNTHETIC COURIER PAYOUT FAKE PERSON,SYN-CHQ-0001,SYN-UTR-9001,,\"1,23,456.50\",\"2,23,456.50\"\n06-Nov-2026,UPI DR SYNTHETIC SUPPLIER,SYN-CHQ-0002,,\"5,000.00\",,\"2,18,456.50\"\n07-Nov-2026,NEFT CR SYNTHETIC COURIER PAYOUT,SYN-CHQ-0003,SYN-UTR-9002,,₹ 980.00 Cr,\"2,19,436.50\"\n08-Nov-2026,IMPS CR SYNTHETIC,SYN-CHQ-0004,SYN-UTR-9003,,12.345,\"2,19,448.85\""
+  }
+}
