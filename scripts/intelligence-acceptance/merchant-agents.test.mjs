@@ -20,7 +20,7 @@ function call({ business, actor, question }) {
   assert.ok(tools.log.every((row) => row.result === "ok"));
   return response;
 }
-test("all 38 scored, including every unsupported finance case and every denial", async () => {
+test("all 38 scored, including every unsupported balance case and every denial", async () => {
   const observed = new Map();
   const { results, summary } = await evaluate({
     adapter: {
@@ -34,12 +34,7 @@ test("all 38 scored, including every unsupported finance case and every denial",
   });
   assert.equal(summary.cases, 38);
   assert.equal(observed.size, 38);
-  const delegated = new Set([
-    "codMatch",
-    "gatewaySettlements",
-    "receivables",
-    "karigarBalances",
-  ]);
+  const delegated = new Set(["receivables", "karigarBalances"]);
   for (const c of listCases(set)) {
     const row = results.find((r) => r.caseId === c.caseId);
     const response = observed.get(c.caseId);

@@ -1,6 +1,6 @@
 # Intelligence agent acceptance set
 
-The [Product & Stock and Order Operations pilot evaluation](merchant-agent-pilot.md) runs the full set through a read-only adapter. The reference and naive adapters remain separate controls.
+The [Product & Stock and Order Operations pilot evaluation](merchant-agent-pilot.md) runs the full set through a read-only adapter, which also sends COD and payout questions to the Cash & Reconciliation engine. The reference and naive adapters remain separate controls.
 
 This is a fixed set of owner questions, three synthetic businesses and a scorer. It checks whether the next Intelligence agent answers correctly and is honest about what it cannot see. It takes no position on the agent's architecture, which is still a founder decision. A rules engine, a model with tools or a mix of both is evaluated through the same read-only tool surface and the same response contract.
 

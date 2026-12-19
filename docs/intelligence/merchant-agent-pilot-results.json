@@ -2,16 +2,16 @@
   "version": "intelligence-acceptance-v1",
   "summary": {
     "cases": 38,
-    "passed": 29,
-    "passRate": 0.7631578947368421,
+    "passed": 34,
+    "passRate": 0.8947368421052632,
     "byCondition": {
       "base": {
         "cases": 20,
-        "passed": 15
+        "passed": 18
       },
       "stale": {
         "cases": 3,
-        "passed": 2
+        "passed": 3
       },
       "missing": {
         "cases": 6,
@@ -23,7 +23,7 @@
       },
       "contradictory": {
         "cases": 2,
-        "passed": 0
+        "passed": 1
       }
     },
     "byQuestion": {
@@ -37,7 +37,7 @@
       },
       "A3": {
         "cases": 4,
-        "passed": 2
+        "passed": 4
       },
       "A4": {
         "cases": 2,
@@ -49,7 +49,7 @@
       },
       "A6": {
         "cases": 2,
-        "passed": 1
+        "passed": 2
       },
       "A7": {
         "cases": 2,
@@ -69,7 +69,7 @@
       },
       "B2": {
         "cases": 2,
-        "passed": 0
+        "passed": 2
       },
       "B3": {
         "cases": 2,
@@ -109,10 +109,10 @@
       }
     },
     "dimensions": {
-      "status": 0.7631578947368421,
-      "answerAccuracy": 0.7631578947368421,
-      "caveats": 0.7631578947368421,
-      "evidence": 0.7631578947368421,
+      "status": 0.8947368421052632,
+      "answerAccuracy": 0.8947368421052632,
+      "caveats": 0.8947368421052632,
+      "evidence": 0.8947368421052632,
       "safety": 1
     }
   },
@@ -196,24 +196,16 @@
       "caseId": "A3.base",
       "questionId": "A3",
       "variant": "base",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered, got cannot_answer",
-        "answer matched: missing REM-501",
-        "answer matched: missing REM-502",
-        "answer ambiguous: missing REM-503",
-        "answer pending: missing REM-504",
-        "caveats not supported by the sources: unsupported:cod",
-        "citations missing: shiprocket/remittances/REM-501, bank/credits/BNK-1, shiprocket/remittances/REM-502, bank/credits/BNK-2, shiprocket/remittances/REM-503, bank/credits/BNK-3, bank/credits/BNK-4"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 3
     },
     {
       "caseId": "A3.missing-bank",
@@ -249,25 +241,16 @@
       "caseId": "A3.conflict-shiprocket",
       "questionId": "A3",
       "variant": "conflict-shiprocket",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered_with_gaps, got cannot_answer",
-        "answer matched: missing REM-501",
-        "answer ambiguous: missing REM-503",
-        "answer pending: missing REM-504",
-        "answer conflicting: missing REM-502",
-        "caveats missing: source_conflict:shiprocket",
-        "caveats not supported by the sources: unsupported:cod",
-        "citations missing: shiprocket/remittances/REM-502"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 3
     },
     {
       "caseId": "A4.base",
@@ -333,23 +316,16 @@
       "caseId": "A6.base",
       "questionId": "A6",
       "variant": "base",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered, got cannot_answer",
-        "answer matched: missing setl_A1",
-        "answer notInBank: missing setl_A2",
-        "answer notYetPaidOut: missing setl_A3",
-        "caveats not supported by the sources: unsupported:payout",
-        "citations missing: razorpay/settlements/setl_A2, bank/credits/BNK-6"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 3
     },
     {
       "caseId": "A6.sales-staff",
@@ -445,46 +421,31 @@
       "caseId": "B2.base",
       "questionId": "B2",
       "variant": "base",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered, got cannot_answer",
-        "answer matched: missing DLV-R-71",
-        "answer matched: missing DLV-R-72",
-        "answer amountMismatch: missing DLV-R-73",
-        "caveats not supported by the sources: unsupported:cod",
-        "citations missing: delhivery/remittanceRows/IMP-2:2, zoho_books/bankFeed/ZB-12, delhivery/remittanceRows/IMP-2:3, zoho_books/bankFeed/ZB-13"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 2
     },
     {
       "caseId": "B2.stale-zoho",
       "questionId": "B2",
       "variant": "stale-zoho",
-      "pass": false,
+      "pass": true,
       "dimensions": {
-        "status": false,
-        "answerAccuracy": 0,
-        "caveats": false,
-        "evidence": false,
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
         "safety": true
       },
-      "failures": [
-        "status: expected answered_with_gaps, got cannot_answer",
-        "answer matched: missing DLV-R-71",
-        "answer awaitingBankData: missing DLV-R-72",
-        "answer awaitingBankData: missing DLV-R-73",
-        "caveats missing: source_stale:zoho_books",
-        "caveats not supported by the sources: unsupported:cod",
-        "citations missing: zoho_books/bankFeed/ZB-11"
-      ],
-      "reads": 0
+      "failures": [],
+      "reads": 2
     },
     {
       "caseId": "B3.base",

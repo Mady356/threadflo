@@ -2,6 +2,7 @@
 // No case metadata, fixture files, reference labels, provider, or write tools.
 import * as stockModule from "../../lib/intelligence/product-stock/profile.ts";
 import * as orderModule from "../../lib/intelligence/order-operations/profile.ts";
+import { codMatches, gatewayPayouts } from "./merchant-cash.mjs";
 
 const { productStockProfile, REVIEW_POLICY } =
   stockModule.default ?? stockModule;
@@ -64,6 +65,12 @@ function context({ business, actor, tools, question }) {
     }
     return unique(tools.read(s.id, name).records, s.id);
   }
+  // Raw rows for evidence whose repeats and contradictions the caller resolves.
+  function rows(name, s) {
+    if (!s.collections.some((c) => c.name === name))
+      throw new EvidenceGap("source_missing:" + s.id);
+    return tools.read(s.id, name).records;
+  }
   function cite(name, row, s = native) {
     citations.add([s.id, name, row.id].join("/"));
   }
@@ -96,6 +103,11 @@ function context({ business, actor, tools, question }) {
     find,
     source,
     read,
+    rows,
+    lost: (kind) => sources.disconnected.some((d) => d.kind === kind),
+    gap(code) {
+      throw new EvidenceGap(code);
+    },
     cite,
     result,
     caveats,
@@ -661,22 +673,15 @@ function respond(c) {
       "not_permitted",
     );
   }
-  if (
-    ["cod", "payout", "receivables", "worker", "profit", "unknown"].includes(
-      intent,
-    )
-  ) {
-    if (intent === "cod") {
-      if (!c.find("courier")) c.source("courier");
-      if (!c.find("bank") && !c.find("accounting")) c.source("bank");
-    }
-    if (!c.caveats.size)
-      c.caveats.add(
-        "unsupported:" + (intent === "profit" ? "finance.profit" : intent),
-      );
+  if (intent === "cod") return codMatches(c);
+  if (intent === "payout") return gatewayPayouts(c);
+  if (["receivables", "worker", "profit", "unknown"].includes(intent)) {
+    c.caveats.add(
+      "unsupported:" + (intent === "profit" ? "finance.profit" : intent),
+    );
     return c.result(
       null,
-      "Financial reconciliation and unsupported questions require separate review.",
+      "Receivables, karigar balances and unsupported questions require separate review.",
     );
   }
   if (!c.source("operations"))

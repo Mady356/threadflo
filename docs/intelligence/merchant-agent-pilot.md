@@ -20,21 +20,29 @@ Hosted interactive monitoring is scoped to an approved actor or a just-enqueued 
 
 ## Evaluation
 
-[All 38 case results](merchant-agent-pilot-results.json) were generated from the existing public development set using the unchanged scorer. There were 29 passes and nine misses. The result is for a combined **offline adapter**, with 20 answered cases (nine with explicit gaps), six access denials and three appropriate abstentions passing. The remaining nine responses also abstained, although the benchmark asks for financial answers there.
+[All 38 case results](merchant-agent-pilot-results.json) were generated from the existing public development set using the unchanged scorer. There were 34 passes and four misses. The result is for a combined **offline adapter**, with 25 answered cases (11 with explicit gaps), six access denials and three appropriate abstentions passing. The remaining four responses also abstained, although the benchmark asks for balances there.
 
 | Condition | Strict results |
 | --- | ---: |
-| Base | 15/20 |
-| Stale | 2/3 |
+| Base | 18/20 |
+| Stale | 3/3 |
 | Missing | 5/6 |
 | Permission | 7/7 |
-| Contradictory | 0/2 |
+| Contradictory | 1/2 |
 
 The adapter calls `productStockProfile` for stock and sales metrics and `analyze` for order readiness and carrier findings. It translates the synthetic source rows, routes a bounded set of question patterns, cites source IDs, aggregates locations, simulates oldest-first demand, checks supply, and interprets limited customer request wording. All reads use the harness's role-filtered tools. Aggregate stock bins are split into free and reserved portions only in memory. A missing channel comparison stays unknown. A stale courier feed can support a labelled last-known answer only. There is no action executor.
 
-The adapter does not consume case identifiers, expected answers or hand labels. The tests use the documented cases to verify coverage and mutate selected inputs. This measures the two engines **plus** adapter logic on disclosed fixtures. It does not establish unseen language accuracy, live Ask routing, hosted permissions or real merchant readiness. No model, live provider or merchant records were used.
+COD receipts and gateway payouts go through the Cash & Reconciliation engine (`readCodPayout` and `reconcileSettlement`) in `merchant-cash.mjs`. The adapter turns each courier remittance into one allocation and each bank row into a credit, and the engine decides every match, shortfall and reference review. The evaluation is the only thing that changed for Cash: it is not part of the pilot switches above, and it keeps its separate local restriction.
 
-The nine failures are COD matching (A3 base and conflict, B2 base and stale), gateway payouts (A6 base), receivables (B5 base and missing) and worker balances (C5 base and duplicate receipt). Cash, accounting and payroll calculation are outside this two-agent adapter. No financial answer was inferred from stock or physical handover. The two contradiction cases are both in these unsupported areas.
+- A bank credit is linked only when its narration carries exactly one provider-reported reference. The engine then requires the exact amount.
+- A credit with an equal amount and no reference is listed as a candidate for review. It is never recorded as a match, even when it is the only candidate.
+- Overlapping courier exports are folded with the importer's rule: a repeat keeps the first evidence, a later completion supersedes a pending report, and two completed reports that disagree are shown as conflicting with neither value chosen. The rule is copied from `saveCodAllocation` in `lib/server/cash-imports.ts` because that function is bound to the database. The copy can drift from the importer until the rule is extracted into the shared module.
+- With stale bank data, a payout without a credit is listed as awaiting bank data. Without any bank evidence nothing is read or matched.
+- Bank narrations are never repeated in the reply.
+
+The adapter does not consume case identifiers, expected answers or hand labels. The tests use the documented cases to verify coverage and mutate selected inputs. This measures the three engines **plus** adapter logic on disclosed fixtures. It does not establish unseen language accuracy, live Ask routing, hosted permissions or real merchant readiness. The benchmark rows are simpler than a real courier allocation report, with one row for each remittance, so this is no substitute for the Palitu sample check in #94. No model, live provider or merchant records were used.
+
+The four failures are receivables (B5 base and missing) and worker balances (C5 base and duplicate receipt). Receivables are calculated inside the database-bound report in `lib/server/intelligence-reports.ts`, with no offline calculation to call and no Zoho comparison. Karigar pay has no enabled capability. No balance was inferred from invoices, receipts or physical handover. One of the two contradiction cases falls in these unsupported areas.
 
 ## Reproduction
 
@@ -47,7 +55,7 @@ npm run eval:intelligence:merchant -- --json /tmp/merchant-agent-pilot-results.j
 npm run test:fast
 ```
 
-The fast gate enforces all 38 executions, correct supported answers, safe refusals and no prohibited reads for the unsupported financial cases. The strict report still counts all nine misses. A pilot pass threshold has not been selected.
+The fast gate enforces all 38 executions, correct supported answers, safe refusals and no prohibited reads for the unsupported balance cases. The strict report still counts all four misses. A pilot pass threshold has not been selected.
 
 With PostgreSQL 17 on PATH, installed Chrome and the project Playwright browser available, use disposable synthetic databases only.
 
