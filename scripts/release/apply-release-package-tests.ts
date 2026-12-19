@@ -3,8 +3,8 @@
  * Usage: RELEASE_TEST_PG=postgres://postgres@127.0.0.1:<port> node --import tsx scripts/release/apply-release-package-tests.ts
  */
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, mkdir } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { makeTempDir } from "../lib/temp-workspace.mjs";
 import { join } from "node:path";
 import { Client } from "pg";
 import { buildManifest } from "./build-manifest";
@@ -71,7 +71,8 @@ const history = async () => (await sql(TARGET, "select version from supabase_mig
 const has = async (rel: string) => (await sql(TARGET, "select to_regclass($1) is not null ok", [rel]))[0].ok;
 
 async function main() {
-  work = await mkdtemp(join(tmpdir(), "release-runner-"));
+  // Removed after a passing run; on failure its manifests and logs are kept in .test-diagnostics/.
+  work = await makeTempDir("release-runner-");
   dir = join(work, "migrations"); await mkdir(dir);
   for (const [f, s] of Object.entries(FILES)) await writeFile(join(dir, f), s);
   // Baseline = pinned query outputs from the production-shaped target.

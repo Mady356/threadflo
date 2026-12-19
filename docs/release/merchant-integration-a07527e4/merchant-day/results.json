@@ -1,0 +1,465 @@
+{
+  "started": "2026-12-12T14:04:42.935Z",
+  "base": "http://127.0.0.1:3283",
+  "expected": {
+    "onHand": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "onHandTotal": 14,
+    "soldUnits": 3,
+    "returnedUnits": 1,
+    "netUnits": 2,
+    "saleValue": 1497,
+    "returnValue": 499,
+    "netValue": 998,
+    "purchaseValue": 3360,
+    "exportRows": 3
+  },
+  "steps": [
+    {
+      "name": "register a new cap business and verify email",
+      "via": "ui",
+      "ok": true,
+      "ms": 1222
+    },
+    {
+      "name": "start with no connected apps",
+      "via": "database",
+      "ok": true,
+      "ms": 40,
+      "detail": {
+        "accounting_connections": 0,
+        "bridge_connections": 0,
+        "erp_connections": 0,
+        "meta_ads_connections": 0,
+        "comms_connections": 0
+      }
+    },
+    {
+      "name": "import the supplier",
+      "via": "ui",
+      "ok": true,
+      "ms": 1707,
+      "detail": [
+        "2. Synthetic Headwear Mill",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "a one-file catalogue with design and colourways needs two passes",
+      "via": "ui",
+      "ok": true,
+      "ms": 1196,
+      "detail": {
+        "review": [
+          "2. Trail Cap",
+          "Ready to import",
+          "3. Trail Cap Olive",
+          "Needs correction",
+          "Parent code must identify one active design in this branch.",
+          "4. Trail Cap Rust",
+          "Needs correction",
+          "Parent code must identify one active design in this branch."
+        ],
+        "pickerAfterLeaving": true
+      }
+    },
+    {
+      "name": "import the cap design linked to the supplier article",
+      "via": "ui",
+      "ok": true,
+      "ms": 1334,
+      "detail": [
+        "2. Trail Cap",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "import the two colourways",
+      "via": "ui",
+      "ok": true,
+      "ms": 1297,
+      "detail": [
+        "2. Trail Cap Olive",
+        "Ready to import",
+        "3. Trail Cap Rust",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "catalogue holds one design and two colourway variants",
+      "via": "database",
+      "ok": true,
+      "ms": 12,
+      "detail": {
+        "design": "2151565b-4e21-4c15-9d73-56f44ff2364d",
+        "title": "Trail Cap",
+        "colourways": {
+          "Olive": "febb392a-894d-4c7b-965b-1ff04cc05a70",
+          "Rust": "4c05d6e5-3771-4b5c-92c1-68f3c7e4d3bb"
+        },
+        "prices": {
+          "Olive": 499,
+          "Rust": 499
+        }
+      }
+    },
+    {
+      "name": "save business GST registration",
+      "via": "form-endpoint",
+      "ok": true,
+      "ms": 149
+    },
+    {
+      "name": "approve the cap tax review for each catalogue record",
+      "via": "form-endpoint",
+      "ok": true,
+      "ms": 230
+    },
+    {
+      "name": "receive 10 Olive and 6 Rust caps on one purchase",
+      "via": "ui",
+      "ok": true,
+      "ms": 4036,
+      "detail": {
+        "failures": []
+      }
+    },
+    {
+      "name": "each colourway owns its received stock; the design holds none",
+      "via": "database",
+      "ok": true,
+      "ms": 11,
+      "detail": {
+        "byColour": {
+          "Olive": {
+            "owned": 10,
+            "onDesign": 0,
+            "ledger": 10
+          },
+          "Rust": {
+            "owned": 6,
+            "onDesign": 0,
+            "ledger": 6
+          }
+        },
+        "unassigned": 0,
+        "total": 16,
+        "review": 0
+      }
+    },
+    {
+      "name": "sell three Olive caps from the Olive card at the configured ₹499",
+      "via": "ui",
+      "ok": true,
+      "ms": 3533,
+      "detail": {
+        "invoice": "TF/2627/0000001",
+        "total": 1497
+      }
+    },
+    {
+      "name": "raise the Trail Cap catalogue price to ₹549 before the return",
+      "via": "database",
+      "ok": true,
+      "ms": 28
+    },
+    {
+      "name": "return one Olive cap as saleable; the refund uses the ₹499 it was sold at",
+      "via": "ui",
+      "ok": true,
+      "ms": 2699
+    },
+    {
+      "name": "restore the ₹499 catalogue price",
+      "via": "database",
+      "ok": true,
+      "ms": 46
+    },
+    {
+      "name": "sign out from More",
+      "via": "ui",
+      "ok": true,
+      "ms": 1698
+    },
+    {
+      "name": "sign in on a fresh browser",
+      "via": "ui",
+      "ok": true,
+      "ms": 382
+    },
+    {
+      "name": "database ledger reconciles 8 Olive and 6 Rust to the receipt, sale and return",
+      "via": "database",
+      "ok": true,
+      "ms": 24,
+      "detail": {
+        "ledger": {
+          "byColour": {
+            "Olive": {
+              "owned": 8,
+              "onDesign": 0,
+              "ledger": 8
+            },
+            "Rust": {
+              "owned": 6,
+              "onDesign": 0,
+              "ledger": 6
+            }
+          },
+          "unassigned": 0,
+          "total": 14,
+          "review": 0
+        },
+        "movements": {
+          "Olive": {
+            "inward": 10,
+            "sale": 3,
+            "return": 1,
+            "adjustment": 0
+          },
+          "Rust": {
+            "inward": 6,
+            "sale": 0,
+            "return": 0,
+            "adjustment": 0
+          }
+        },
+        "money": {
+          "sale": 1497,
+          "lineRate": 499,
+          "refund": 499,
+          "net": 998
+        }
+      }
+    },
+    {
+      "name": "Sales colourway cards, design detail and Items all show 8 Olive, 6 Rust, 14 total",
+      "via": "ui",
+      "ok": true,
+      "ms": 3697,
+      "detail": {
+        "ledger": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "cards": {
+          "Olive": "available",
+          "Rust": "available"
+        },
+        "cardDetail": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "designDetail": {
+          "Olive": 8,
+          "Rust": 6,
+          "total": 14
+        },
+        "items": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "itemsTotal": 14,
+        "itemsUnassigned": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "staff can pick either colourway directly and see ₹499 without typing",
+      "via": "ui",
+      "ok": true,
+      "ms": 4271,
+      "detail": {
+        "Olive": 499,
+        "Rust": 499
+      }
+    },
+    {
+      "name": "read the Sales invoice list after the return",
+      "via": "ui",
+      "ok": true,
+      "ms": 1040,
+      "detail": [
+        "TF/2627/0000001 · Walk-in",
+        "3 pcs · 12 Dec · Returned ₹499 · Settled · Cash",
+        "₹1,497"
+      ]
+    },
+    {
+      "name": "exported catalogue lists the designs and colourways, without quantities",
+      "via": "ui",
+      "ok": true,
+      "ms": 985,
+      "detail": {
+        "header": "\"Product ID\",\"Design ID\",\"Identity\",\"Branch ID\",\"Branch\",\"Name\",\"Category\",\"Status\",\"Product type\",\"Code\",\"Retained aliases (JSON)\",\"Supplier article code\",\"Catalogue barcode\",\"Fabric\",\"Colour\",\"Size\",\"Occasion\",\"HSN reference\",\"Unit\",\"Default retail (INR, GST included)\",\"Default wholesale (INR)\",\"Default cost (INR)\",\"Linked legacy master ID\"",
+        "rows": 3,
+        "quantityColumn": false
+      }
+    },
+    {
+      "name": "import Ridge Cap at ₹599 with Sand at ₹649 and Slate without its own price",
+      "via": "ui",
+      "ok": true,
+      "ms": 2552,
+      "detail": {
+        "design": "c13b4e3b-1b8a-44dd-940a-251db7ccdfe7",
+        "title": "Ridge Cap",
+        "colourways": {
+          "Sand": "65163e93-d681-4c15-8caa-26d3cadaacca",
+          "Slate": "794b97b0-8c81-47ed-ba25-9f8b8b186776"
+        },
+        "prices": {
+          "Sand": 649,
+          "Slate": null
+        }
+      }
+    },
+    {
+      "name": "receive 2 Sand and 2 Slate Ridge Caps",
+      "via": "ui",
+      "ok": true,
+      "ms": 3837,
+      "detail": {
+        "failures": []
+      }
+    },
+    {
+      "name": "checkout prices Sand at its own ₹649 and Slate at the design's ₹599",
+      "via": "ui",
+      "ok": true,
+      "ms": 4310,
+      "detail": {
+        "Sand": 649,
+        "Slate": 599
+      }
+    },
+    {
+      "name": "import Field Beanie at ₹349 with no colourways",
+      "via": "ui",
+      "ok": true,
+      "ms": 1242
+    },
+    {
+      "name": "receive 2 Charcoal Field Beanies as individually labelled pieces",
+      "via": "ui",
+      "ok": true,
+      "ms": 3132,
+      "detail": {
+        "failures": []
+      }
+    },
+    {
+      "name": "the beanies are serialized pieces with their own barcodes",
+      "via": "database",
+      "ok": true,
+      "ms": 8,
+      "detail": {
+        "id": "b481f121-f42c-48d3-925c-9c4c227679eb",
+        "barcode": "UF-b481f121-f42c-48d3-925c-9c4c227679eb",
+        "quantity": 1,
+        "status": "in_stock",
+        "metadata": {
+          "unit": "pcs",
+          "pieceSize": "",
+          "purchaseId": "703d87b7-969a-41d7-8fe6-8b3940d7c2f1",
+          "finalizedAt": "2026-12-12T14:05:27.708629+00:00",
+          "pieceColour": "Charcoal",
+          "pieceRevision": 0,
+          "purchaseLineId": "ae62ea62-420c-4ce0-aae2-a17dfd9381fc",
+          "receiptPartition": "77b56b3b-619b-46c4-ac73-4061e8c7b9ff",
+          "physicalIdentityVersion": 1
+        }
+      }
+    },
+    {
+      "name": "scan one beanie's barcode and sell it at ₹349",
+      "via": "ui",
+      "ok": true,
+      "ms": 2577,
+      "detail": {
+        "invoice": "TF/2627/0000002",
+        "total": 349
+      }
+    },
+    {
+      "name": "return the scanned beanie to sellable stock",
+      "via": "ui",
+      "ok": true,
+      "ms": 1445
+    },
+    {
+      "name": "the returned beanie keeps its barcode and is sellable on the design",
+      "via": "database",
+      "ok": true,
+      "ms": 13,
+      "detail": {
+        "rows": 3,
+        "onShelf": {
+          "barcode": "UF-b481f121-f42c-48d3-925c-9c4c227679eb",
+          "product_id": "bff2ce5a-5f49-4f5a-a65a-9041f5494390",
+          "status": "in_stock",
+          "quantity": 1
+        }
+      }
+    }
+  ],
+  "findings": [],
+  "surfaces": {
+    "11-after": {
+      "ledger": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "cards": {
+        "Olive": "available",
+        "Rust": "available"
+      },
+      "cardDetail": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "designDetail": {
+        "Olive": 8,
+        "Rust": 6,
+        "total": 14
+      },
+      "items": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "itemsTotal": 14,
+      "itemsUnassigned": null,
+      "problems": []
+    },
+    "day": {
+      "ledger": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "cards": {
+        "Olive": "available",
+        "Rust": "available"
+      },
+      "cardDetail": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "designDetail": {
+        "Olive": 8,
+        "Rust": 6,
+        "total": 14
+      },
+      "items": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "itemsTotal": 14,
+      "itemsUnassigned": null,
+      "problems": []
+    }
+  },
+  "pageErrors": [],
+  "finished": "2026-12-12T14:05:31.915Z"
+}

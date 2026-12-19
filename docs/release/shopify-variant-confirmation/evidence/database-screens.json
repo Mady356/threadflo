@@ -1,0 +1,1143 @@
+{
+  "initial": {
+    "accounts": [
+      "gid://shopify/Shop/9301"
+    ],
+    "account": "gid://shopify/Shop/9301",
+    "review": {
+      "account": "gid://shopify/Shop/9301",
+      "items": [
+        {
+          "variant": "gid://shopify/ProductVariant/3031",
+          "productTitle": "Beanie",
+          "options": {
+            "title": "Default Title"
+          },
+          "sku": "BEANIE-01",
+          "inventoryItemId": "gid://shopify/InventoryItem/3031",
+          "fingerprint": "e6cc44274d74c14728fd1e9f9050fe8c",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000311",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000311",
+              "design": "Beanie",
+              "colour": "Charcoal",
+              "size": null,
+              "sku": "BEANIE-01",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "options_and_sku_agree"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "high",
+          "section": "ready"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3011",
+          "productTitle": "Trail Cap",
+          "options": {
+            "color": "Olive"
+          },
+          "sku": "TRAIL-OLV",
+          "inventoryItemId": "gid://shopify/InventoryItem/3011",
+          "fingerprint": "7d0a356d5e28724bf957395c58360b57",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000111",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000111",
+              "design": "Trail Cap",
+              "colour": "Olive",
+              "size": null,
+              "sku": "TRAIL-OLV",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "options_and_sku_agree"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "high",
+          "section": "ready"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3012",
+          "productTitle": "Trail Cap",
+          "options": {
+            "colour": "rust"
+          },
+          "sku": "TRAIL-RST",
+          "inventoryItemId": "gid://shopify/InventoryItem/3012",
+          "fingerprint": "2a3a4f558cb86ea5b899be0f391c3cfd",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000112",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000112",
+              "design": "Trail Cap",
+              "colour": "Rust",
+              "size": null,
+              "sku": "TRAIL-RST",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "options_and_sku_agree"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "high",
+          "section": "ready"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3021",
+          "productTitle": "Ridge Cap",
+          "options": {
+            "size": "M",
+            "color": "Olive"
+          },
+          "sku": "RIDGE-OLV-M",
+          "inventoryItemId": "gid://shopify/InventoryItem/3021",
+          "fingerprint": "53fee3b833bf7ef6db6f242f624777cd",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000211",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000211",
+              "design": "Ridge Cap",
+              "colour": "Olive",
+              "size": "M",
+              "sku": "TF-0211",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "design_and_options_match"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "medium",
+          "section": "check"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3022",
+          "productTitle": "Ridge Cap",
+          "options": {
+            "size": "L",
+            "color": "Olive"
+          },
+          "sku": "RIDGE-OLV-L",
+          "inventoryItemId": "gid://shopify/InventoryItem/3022",
+          "fingerprint": "622ed2f6be4b4fcc9bb5fd1c105bf319",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000212",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000212",
+              "design": "Ridge Cap",
+              "colour": "Olive",
+              "size": "L",
+              "sku": "TF-0212",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "design_and_options_match"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "medium",
+          "section": "check"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3041",
+          "productTitle": "Pocket Tee",
+          "options": {
+            "color": "Teal"
+          },
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/3041",
+          "fingerprint": "2ebdbd677822dd6bd5229278dbce2d77",
+          "revision": 0,
+          "current": null,
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000411",
+              "design": "Pocket Tee",
+              "colour": "Teal",
+              "size": null,
+              "sku": "TF-0411",
+              "archived": false
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000412",
+              "design": "Pocket Tee",
+              "colour": " teal",
+              "size": null,
+              "sku": "TF-0412",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "more_than_one_threadflo_variant"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": null,
+          "section": "ambiguous"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3051",
+          "productTitle": "Sports socks",
+          "options": {
+            "title": "Default Title"
+          },
+          "sku": "SOCK-01",
+          "inventoryItemId": "gid://shopify/InventoryItem/3051",
+          "fingerprint": "97afb437be2f5ba1b7e787448c9644b8",
+          "revision": 0,
+          "current": null,
+          "suggestion": null,
+          "candidates": [],
+          "reasons": [
+            "no_threadflo_design_named_like_this_product"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": null,
+          "section": "mismatch"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3013",
+          "productTitle": "Trail Cap",
+          "options": {
+            "color": "Sand"
+          },
+          "sku": "TRAIL-SND",
+          "inventoryItemId": "gid://shopify/InventoryItem/3013",
+          "fingerprint": "8da44a212a3207c4983ffaf1905c30c8",
+          "revision": 0,
+          "current": null,
+          "suggestion": null,
+          "candidates": [],
+          "reasons": [
+            "sku_names_an_archived_variant"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": null,
+          "section": "mismatch"
+        }
+      ],
+      "counts": {
+        "ready": 3,
+        "check": 2,
+        "ambiguous": 1,
+        "mismatch": 2,
+        "changed": 0,
+        "deleted": 0,
+        "confirmed": 0,
+        "rejected": 0
+      },
+      "removedUnmapped": 0
+    },
+    "authority": [],
+    "catalogue": [
+      {
+        "id": "00000000-0000-4000-8000-000000000311",
+        "design": "Beanie",
+        "colour": "Charcoal",
+        "size": null,
+        "sku": "BEANIE-01"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000411",
+        "design": "Pocket Tee",
+        "colour": "Teal",
+        "size": null,
+        "sku": "TF-0411"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000412",
+        "design": "Pocket Tee",
+        "colour": " teal",
+        "size": null,
+        "sku": "TF-0412"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000211",
+        "design": "Ridge Cap",
+        "colour": "Olive",
+        "size": "M",
+        "sku": "TF-0211"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000212",
+        "design": "Ridge Cap",
+        "colour": "Olive",
+        "size": "L",
+        "sku": "TF-0212"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000111",
+        "design": "Trail Cap",
+        "colour": "Olive",
+        "size": null,
+        "sku": "TRAIL-OLV"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000112",
+        "design": "Trail Cap",
+        "colour": "Rust",
+        "size": null,
+        "sku": "TRAIL-RST"
+      }
+    ]
+  },
+  "after_shopify_change": {
+    "accounts": [
+      "gid://shopify/Shop/9301"
+    ],
+    "account": "gid://shopify/Shop/9301",
+    "review": {
+      "account": "gid://shopify/Shop/9301",
+      "items": [
+        {
+          "variant": "gid://shopify/ProductVariant/3013",
+          "productTitle": "Trail Cap 2.0",
+          "options": {
+            "color": "Sand"
+          },
+          "sku": "TRAIL-SND",
+          "inventoryItemId": "gid://shopify/InventoryItem/3013",
+          "fingerprint": "8da44a212a3207c4983ffaf1905c30c8",
+          "revision": 0,
+          "current": null,
+          "suggestion": null,
+          "candidates": [],
+          "reasons": [
+            "no_threadflo_design_named_like_this_product",
+            "sku_names_an_archived_variant"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": null,
+          "section": "mismatch"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3012",
+          "productTitle": "Trail Cap 2.0",
+          "options": {
+            "colour": "Brick"
+          },
+          "sku": "TRAIL-RST",
+          "inventoryItemId": "gid://shopify/InventoryItem/3012",
+          "fingerprint": "a0ee4fa66979c8bf3cb0bd0b5994eda9",
+          "revision": 1,
+          "current": "00000000-0000-4000-8000-000000000112",
+          "suggestion": "00000000-0000-4000-8000-000000000112",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000112",
+              "design": "Trail Cap",
+              "colour": "Rust",
+              "size": null,
+              "sku": "TRAIL-RST",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "changed_in_shopify_after_confirmation",
+            "options_and_sku_agree",
+            "no_threadflo_design_named_like_this_product"
+          ],
+          "change": {
+            "before": {
+              "sku": "TRAIL-RST",
+              "options": {
+                "colour": "rust"
+              },
+              "inventoryItemId": "gid://shopify/InventoryItem/3012"
+            },
+            "after": {
+              "sku": "TRAIL-RST",
+              "options": {
+                "colour": "Brick"
+              },
+              "inventoryItemId": "gid://shopify/InventoryItem/3012"
+            }
+          },
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.058555+00:00",
+              "id": 10,
+              "action": "shopify_changed",
+              "detail": {
+                "after": {
+                  "sku": "TRAIL-RST",
+                  "options": {
+                    "colour": "Brick"
+                  },
+                  "inventoryItemId": "gid://shopify/InventoryItem/3012"
+                },
+                "before": {
+                  "sku": "TRAIL-RST",
+                  "options": {
+                    "colour": "rust"
+                  },
+                  "inventoryItemId": "gid://shopify/InventoryItem/3012"
+                }
+              },
+              "variant": "gid://shopify/ProductVariant/3012",
+              "toProduct": null,
+              "fromProduct": "00000000-0000-4000-8000-000000000112"
+            },
+            {
+              "at": "2026-12-12T07:14:32.050896+00:00",
+              "id": 9,
+              "action": "shopify_renamed",
+              "detail": {
+                "after": "Trail Cap 2.0",
+                "before": "Trail Cap"
+              },
+              "variant": "gid://shopify/ProductVariant/3012",
+              "toProduct": null,
+              "fromProduct": "00000000-0000-4000-8000-000000000112"
+            },
+            {
+              "at": "2026-12-12T07:14:32.003037+00:00",
+              "id": 3,
+              "action": "confirm",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/3012",
+              "toProduct": "00000000-0000-4000-8000-000000000112",
+              "fromProduct": null
+            }
+          ],
+          "renamed": true,
+          "confidence": null,
+          "section": "changed"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3031",
+          "productTitle": "Beanie",
+          "options": {
+            "title": "Default Title"
+          },
+          "sku": "BEANIE-01",
+          "inventoryItemId": "gid://shopify/InventoryItem/3031",
+          "fingerprint": "e6cc44274d74c14728fd1e9f9050fe8c",
+          "revision": 1,
+          "current": "00000000-0000-4000-8000-000000000311",
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000311",
+              "design": "Beanie",
+              "colour": "Charcoal",
+              "size": null,
+              "sku": "BEANIE-01",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "owner_confirmed"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.003037+00:00",
+              "id": 1,
+              "action": "confirm",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/3031",
+              "toProduct": "00000000-0000-4000-8000-000000000311",
+              "fromProduct": null
+            }
+          ],
+          "renamed": false,
+          "confidence": null,
+          "section": "confirmed"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3041",
+          "productTitle": "Pocket Tee",
+          "options": {
+            "color": "Teal"
+          },
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/3041",
+          "fingerprint": "2ebdbd677822dd6bd5229278dbce2d77",
+          "revision": 1,
+          "current": "00000000-0000-4000-8000-000000000412",
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000412",
+              "design": "Pocket Tee",
+              "colour": " teal",
+              "size": null,
+              "sku": "TF-0412",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "owner_confirmed"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.033597+00:00",
+              "id": 6,
+              "action": "confirm",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/3041",
+              "toProduct": "00000000-0000-4000-8000-000000000412",
+              "fromProduct": null
+            }
+          ],
+          "renamed": false,
+          "confidence": null,
+          "section": "confirmed"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3021",
+          "productTitle": "Ridge Cap",
+          "options": {
+            "size": "M",
+            "color": "Olive"
+          },
+          "sku": "RIDGE-OLV-M",
+          "inventoryItemId": "gid://shopify/InventoryItem/3021",
+          "fingerprint": "53fee3b833bf7ef6db6f242f624777cd",
+          "revision": 1,
+          "current": "00000000-0000-4000-8000-000000000211",
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000211",
+              "design": "Ridge Cap",
+              "colour": "Olive",
+              "size": "M",
+              "sku": "TF-0211",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "owner_confirmed"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.028633+00:00",
+              "id": 4,
+              "action": "confirm",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/3021",
+              "toProduct": "00000000-0000-4000-8000-000000000211",
+              "fromProduct": null
+            }
+          ],
+          "renamed": false,
+          "confidence": null,
+          "section": "confirmed"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3022",
+          "productTitle": "Ridge Cap",
+          "options": {
+            "size": "L",
+            "color": "Olive"
+          },
+          "sku": "RIDGE-OLV-L",
+          "inventoryItemId": "gid://shopify/InventoryItem/3022",
+          "fingerprint": "622ed2f6be4b4fcc9bb5fd1c105bf319",
+          "revision": 1,
+          "current": "00000000-0000-4000-8000-000000000212",
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000212",
+              "design": "Ridge Cap",
+              "colour": "Olive",
+              "size": "L",
+              "sku": "TF-0212",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "owner_confirmed"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.028633+00:00",
+              "id": 5,
+              "action": "confirm",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/3022",
+              "toProduct": "00000000-0000-4000-8000-000000000212",
+              "fromProduct": null
+            }
+          ],
+          "renamed": false,
+          "confidence": null,
+          "section": "confirmed"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3011",
+          "productTitle": "Trail Cap 2.0",
+          "options": {
+            "color": "Olive"
+          },
+          "sku": "TRAIL-OLV",
+          "inventoryItemId": "gid://shopify/InventoryItem/3011",
+          "fingerprint": "7d0a356d5e28724bf957395c58360b57",
+          "revision": 1,
+          "current": "00000000-0000-4000-8000-000000000111",
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000111",
+              "design": "Trail Cap",
+              "colour": "Olive",
+              "size": null,
+              "sku": "TRAIL-OLV",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "owner_confirmed"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.050896+00:00",
+              "id": 8,
+              "action": "shopify_renamed",
+              "detail": {
+                "after": "Trail Cap 2.0",
+                "before": "Trail Cap"
+              },
+              "variant": "gid://shopify/ProductVariant/3011",
+              "toProduct": null,
+              "fromProduct": "00000000-0000-4000-8000-000000000111"
+            },
+            {
+              "at": "2026-12-12T07:14:32.003037+00:00",
+              "id": 2,
+              "action": "confirm",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/3011",
+              "toProduct": "00000000-0000-4000-8000-000000000111",
+              "fromProduct": null
+            }
+          ],
+          "renamed": true,
+          "confidence": null,
+          "section": "confirmed"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3051",
+          "productTitle": "Sports socks",
+          "options": {
+            "title": "Default Title"
+          },
+          "sku": "SOCK-01",
+          "inventoryItemId": "gid://shopify/InventoryItem/3051",
+          "fingerprint": "97afb437be2f5ba1b7e787448c9644b8",
+          "revision": 1,
+          "current": null,
+          "suggestion": null,
+          "candidates": [],
+          "reasons": [
+            "owner_rejected"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.039424+00:00",
+              "id": 7,
+              "action": "reject",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/3051",
+              "toProduct": null,
+              "fromProduct": null
+            }
+          ],
+          "renamed": false,
+          "confidence": null,
+          "section": "rejected"
+        }
+      ],
+      "counts": {
+        "ready": 0,
+        "check": 0,
+        "ambiguous": 0,
+        "mismatch": 1,
+        "changed": 1,
+        "deleted": 0,
+        "confirmed": 5,
+        "rejected": 1
+      },
+      "removedUnmapped": 0
+    },
+    "authority": [
+      {
+        "id": "ef51a51b-1f32-4457-919d-ddbf4dad3c4a",
+        "from": "2026-12-12T07:14:31.992748+00:00",
+        "role": "primary",
+        "source": "provider_account",
+        "account": "gid://shopify/Shop/9301",
+        "location": null,
+        "maxAgeMs": null,
+        "provider": "shopify"
+      }
+    ],
+    "catalogue": [
+      {
+        "id": "00000000-0000-4000-8000-000000000311",
+        "design": "Beanie",
+        "colour": "Charcoal",
+        "size": null,
+        "sku": "BEANIE-01"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000411",
+        "design": "Pocket Tee",
+        "colour": "Teal",
+        "size": null,
+        "sku": "TF-0411"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000412",
+        "design": "Pocket Tee",
+        "colour": " teal",
+        "size": null,
+        "sku": "TF-0412"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000211",
+        "design": "Ridge Cap",
+        "colour": "Olive",
+        "size": "M",
+        "sku": "TF-0211"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000212",
+        "design": "Ridge Cap",
+        "colour": "Olive",
+        "size": "L",
+        "sku": "TF-0212"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000111",
+        "design": "Trail Cap",
+        "colour": "Olive",
+        "size": null,
+        "sku": "TRAIL-OLV"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000112",
+        "design": "Trail Cap",
+        "colour": "Rust",
+        "size": null,
+        "sku": "TRAIL-RST"
+      }
+    ]
+  },
+  "second_shop_edge_cases": {
+    "accounts": [
+      "gid://shopify/Shop/9301",
+      "gid://shopify/Shop/9302"
+    ],
+    "account": "gid://shopify/Shop/9302",
+    "review": {
+      "account": "gid://shopify/Shop/9302",
+      "items": [
+        {
+          "variant": "gid://shopify/ProductVariant/3011-B",
+          "productTitle": "Trail Cap",
+          "options": {
+            "color": "Olive"
+          },
+          "sku": "TRAIL-OLV",
+          "inventoryItemId": "gid://shopify/InventoryItem/3011-B",
+          "fingerprint": "70244da3d99e77d7f5652768e14f8f7a",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000111",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000111",
+              "design": "Trail Cap",
+              "colour": "Olive",
+              "size": null,
+              "sku": "TRAIL-OLV",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "options_and_sku_agree"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "high",
+          "section": "ready"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/3012-B",
+          "productTitle": "Trail Cap",
+          "options": {
+            "colour": "rust"
+          },
+          "sku": "TRAIL-RST",
+          "inventoryItemId": "gid://shopify/InventoryItem/3012-B",
+          "fingerprint": "901ec6fbccc50e084f23307a26693956",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000112",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000112",
+              "design": "Trail Cap",
+              "colour": "Rust",
+              "size": null,
+              "sku": "TRAIL-RST",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "options_and_sku_agree"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "high",
+          "section": "ready"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/8002",
+          "productTitle": "Ridge Cap",
+          "options": {
+            "size": "L",
+            "color": "Olive"
+          },
+          "sku": "DUP-1",
+          "inventoryItemId": "gid://shopify/InventoryItem/8002",
+          "fingerprint": "0421f1b21684d0a7b2a3a12a8620b5dc",
+          "revision": 0,
+          "current": null,
+          "suggestion": "00000000-0000-4000-8000-000000000212",
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000212",
+              "design": "Ridge Cap",
+              "colour": "Olive",
+              "size": "L",
+              "sku": "TF-0212",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "design_and_options_match",
+            "sku_repeated_in_shop"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": "medium",
+          "section": "check"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/8006",
+          "productTitle": "Trail Cap",
+          "options": {
+            "color": "Olive"
+          },
+          "sku": "BEANIE-01",
+          "inventoryItemId": "gid://shopify/InventoryItem/8006",
+          "fingerprint": "ec4aef95f6615cf596ae5839596789c8",
+          "revision": 0,
+          "current": null,
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000111",
+              "design": "Trail Cap",
+              "colour": "Olive",
+              "size": null,
+              "sku": "TRAIL-OLV",
+              "archived": false
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000311",
+              "design": "Beanie",
+              "colour": "Charcoal",
+              "size": null,
+              "sku": "BEANIE-01",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "sku_and_options_disagree"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": null,
+          "section": "ambiguous"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/8005",
+          "productTitle": null,
+          "options": {},
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/8005",
+          "fingerprint": "562b104dd31f1f0e64a67b1cee1ddb8d",
+          "revision": 0,
+          "current": null,
+          "suggestion": null,
+          "candidates": [],
+          "reasons": [
+            "no_threadflo_design_named_like_this_product"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": null,
+          "section": "mismatch"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/8004",
+          "productTitle": "Pocket Tee",
+          "options": {
+            "size": "M",
+            "color": "Teal"
+          },
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/8004",
+          "fingerprint": "749de0de6fad8cdbc46d7f28b201bc1a",
+          "revision": 0,
+          "current": null,
+          "suggestion": null,
+          "candidates": [],
+          "reasons": [
+            "no_active_threadflo_variant"
+          ],
+          "change": null,
+          "history": [],
+          "renamed": false,
+          "confidence": null,
+          "section": "mismatch"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/8001",
+          "productTitle": "Ridge Cap",
+          "options": {
+            "size": "M",
+            "color": "Olive"
+          },
+          "sku": "DUP-1",
+          "inventoryItemId": "gid://shopify/InventoryItem/8001",
+          "fingerprint": "a994688e494c6088b555f793f3cbef70",
+          "revision": 1,
+          "current": "00000000-0000-4000-8000-000000000211",
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000211",
+              "design": "Ridge Cap",
+              "colour": "Olive",
+              "size": "M",
+              "sku": "TF-0211",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "owner_confirmed"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.135322+00:00",
+              "id": 16,
+              "action": "confirm",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/8001",
+              "toProduct": "00000000-0000-4000-8000-000000000211",
+              "fromProduct": null
+            }
+          ],
+          "renamed": false,
+          "confidence": null,
+          "section": "confirmed"
+        },
+        {
+          "variant": "gid://shopify/ProductVariant/8003",
+          "productTitle": "Ridge Cap",
+          "options": {
+            "color": "Olive"
+          },
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/8003",
+          "fingerprint": "13a16575ff16dd170708d21d48370fc3",
+          "revision": 1,
+          "current": null,
+          "suggestion": null,
+          "candidates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000212",
+              "design": "Ridge Cap",
+              "colour": "Olive",
+              "size": "L",
+              "sku": "TF-0212",
+              "archived": false
+            }
+          ],
+          "reasons": [
+            "owner_rejected"
+          ],
+          "change": null,
+          "history": [
+            {
+              "at": "2026-12-12T07:14:32.160017+00:00",
+              "id": 17,
+              "action": "reject",
+              "detail": {
+                "reason": null
+              },
+              "variant": "gid://shopify/ProductVariant/8003",
+              "toProduct": null,
+              "fromProduct": null
+            }
+          ],
+          "renamed": false,
+          "confidence": null,
+          "section": "rejected"
+        }
+      ],
+      "counts": {
+        "ready": 2,
+        "check": 1,
+        "ambiguous": 1,
+        "mismatch": 2,
+        "changed": 0,
+        "deleted": 0,
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "removedUnmapped": 0
+    },
+    "authority": [
+      {
+        "id": "50c25261-57cb-4f2b-9c44-8aae3425e6aa",
+        "from": "2026-12-12T07:14:32.196158+00:00",
+        "role": "primary",
+        "source": "threadflo",
+        "account": null,
+        "location": null,
+        "maxAgeMs": null,
+        "provider": null
+      },
+      {
+        "id": "9a1e0d20-d3b8-4518-bfff-8d1003ba5ddb",
+        "from": "2026-12-12T07:14:32.201394+00:00",
+        "role": "primary",
+        "source": "provider_account",
+        "account": "gid://shopify/Shop/9301",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "maxAgeMs": null,
+        "provider": "shopify"
+      }
+    ],
+    "catalogue": [
+      {
+        "id": "00000000-0000-4000-8000-000000000311",
+        "design": "Beanie",
+        "colour": "Charcoal",
+        "size": null,
+        "sku": "BEANIE-01"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000411",
+        "design": "Pocket Tee",
+        "colour": "Teal",
+        "size": null,
+        "sku": "TF-0411"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000412",
+        "design": "Pocket Tee",
+        "colour": " teal",
+        "size": null,
+        "sku": "TF-0412"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000211",
+        "design": "Ridge Cap",
+        "colour": "Olive",
+        "size": "M",
+        "sku": "TF-0211"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000212",
+        "design": "Ridge Cap",
+        "colour": "Olive",
+        "size": "L",
+        "sku": "TF-0212"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000111",
+        "design": "Trail Cap",
+        "colour": "Olive",
+        "size": null,
+        "sku": "TRAIL-OLV"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000112",
+        "design": "Trail Cap",
+        "colour": "Rust",
+        "size": null,
+        "sku": "TRAIL-RST"
+      }
+    ]
+  }
+}

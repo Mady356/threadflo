@@ -11,9 +11,6 @@
   padding: 12px 20px max(20px, env(safe-area-inset-bottom));
 }
 
-.tf-app .tf-import-task .tf-footer .tf-button {
-  min-height: 48px;
-}
 
 .tf-import-file {
   display: grid;

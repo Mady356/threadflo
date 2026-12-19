@@ -1,0 +1,248 @@
+{
+  "schema": "threadflo.competitor-study/v1",
+  "id": "caps-bonkers-webcode",
+  "category": "cap",
+  "merchant": {
+    "label": "Bonkers Corner (public stand-in for Palitu)",
+    "real_business": true,
+    "note": "Palitu has no public storefront; Bonkers Corner is a small Indian D2C apparel brand on Shopify selling a ₹500–1,000 cotton cap with COD."
+  },
+  "decision": "What, if anything, should the Webcode Cap page change so a shopper comparing spider caps around ₹800 chooses it?",
+  "reference_pin": "400001",
+  "collected_by": "Claude (Threadflo thread 5)",
+  "anchor": {
+    "listing_id": "bonkerscorner.com/products/webcode-cap",
+    "label": "Bonkers Corner",
+    "capture": "caps/bonkers-webcode-cap.json",
+    "descriptor": {
+      "category": "cap",
+      "attributes": [
+        "type:baseball-cap",
+        "motif:spider-man",
+        "colour:black",
+        "material:cotton",
+        "closure:adjustable"
+      ],
+      "price": 799,
+      "use_cases": [
+        "everyday",
+        "fan-merchandise"
+      ],
+      "positioning": "mid",
+      "channels": [
+        "own_store"
+      ],
+      "ships_in_india": true,
+      "audience": "adult-unisex",
+      "evidence_source": "listing"
+    },
+    "why": "Merchant product under study."
+  },
+  "candidates": [
+    {
+      "listing_id": "bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "label": "Bewakoof",
+      "capture": "caps/bewakoof-spidey-stealth-cap.json",
+      "descriptor": {
+        "category": "cap",
+        "attributes": [
+          "type:baseball-cap",
+          "motif:spider-man",
+          "colour:black",
+          "material:suede",
+          "closure:adjustable"
+        ],
+        "price": 799,
+        "use_cases": [
+          "everyday",
+          "fan-merchandise"
+        ],
+        "positioning": "mid",
+        "channels": [
+          "own_store",
+          "marketplace"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-unisex",
+        "evidence_source": "listing"
+      },
+      "why": "Same price, black, spider logo, curved brim; licensed Marvel co-brand."
+    },
+    {
+      "listing_id": "thesouledstore.com/product/spider-man-webline-cap",
+      "label": "The Souled Store",
+      "capture": "caps/souled-store-webline-cap.json",
+      "descriptor": {
+        "category": "cap",
+        "attributes": [
+          "type:baseball-cap",
+          "motif:spider-man",
+          "colour:red-blue",
+          "material:cotton",
+          "closure:adjustable"
+        ],
+        "price": 999,
+        "use_cases": [
+          "everyday",
+          "fan-merchandise"
+        ],
+        "positioning": "mid",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-unisex",
+        "evidence_source": "listing"
+      },
+      "why": "Same theme and fabric from the best-known Indian fandom D2C brand; ₹200 more, different colour."
+    },
+    {
+      "listing_id": "myntra.com/caps/byford+by+pantaloons/byford-by-pantaloons-men-spider-man-embroidered-cotton-baseball-cap/28685664/buy",
+      "label": "BYFORD by Pantaloons (Myntra)",
+      "capture": null,
+      "capture_failure": "Myntra navigation was denied by the built-in browser on the automated retry. Fields come from the analyst's earlier manual read (see analyst checks).",
+      "descriptor": {
+        "category": "cap",
+        "attributes": [
+          "type:baseball-cap",
+          "motif:spider-man",
+          "colour:blue-red",
+          "material:cotton"
+        ],
+        "price": 349,
+        "use_cases": [
+          "everyday",
+          "fan-merchandise"
+        ],
+        "positioning": "value",
+        "channels": [
+          "marketplace"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-men",
+        "evidence_source": "listing"
+      },
+      "why": "Marketplace price alternative with the same motif at under half the price."
+    }
+  ],
+  "rejected_matches": [
+    {
+      "label": "Google result: \"Bewakoof spidey cap — Free 15-day returns\"",
+      "url": null,
+      "reason": "Search snippet contradicted the listing (page says NO RETURNS). Snippets are never used as evidence."
+    }
+  ],
+  "analyst_checks": [
+    {
+      "listing_id": "bonkerscorner.com/products/webcode-cap",
+      "kind": "photo_review",
+      "checked_at": "2026-12-11T21:05:00Z",
+      "method": "Opened the size-chart link on the product page.",
+      "observed": "The size-chart popup opened empty. The page says only \"Free Size\" and \"Fits true to size\".",
+      "override": {
+        "theme": "sizing",
+        "answer": "not_stated",
+        "reason": "size chart opens empty (analyst check)"
+      }
+    },
+    {
+      "listing_id": "bonkerscorner.com/products/webcode-cap",
+      "kind": "delivery_at_pin",
+      "checked_at": "2026-12-11T21:05:00Z",
+      "method": "Entered PIN 400001 on the product page.",
+      "observed": "Estimated delivery 14–15 Dec; flagship store pickup 7 km away; shipping ₹50 prepaid or ₹90 COD."
+    },
+    {
+      "listing_id": "bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "kind": "delivery_at_pin",
+      "checked_at": "2026-12-11T21:10:00Z",
+      "method": "PIN 400001 (remembered by the site from an earlier entry).",
+      "observed": "\"Expected delivery by tomorrow\" (13 Dec); COD available."
+    },
+    {
+      "listing_id": "thesouledstore.com/product/spider-man-webline-cap",
+      "kind": "delivery_at_pin",
+      "checked_at": "2026-12-11T21:15:00Z",
+      "method": "Entered PIN 400001.",
+      "observed": "\"Delivery by today 9 pm\" (12 Dec)."
+    },
+    {
+      "listing_id": "myntra.com/caps/byford+by+pantaloons/byford-by-pantaloons-men-spider-man-embroidered-cotton-baseball-cap/28685664/buy",
+      "kind": "other",
+      "checked_at": "2026-12-11T21:20:00Z",
+      "method": "Manual read of the Myntra listing, then PIN 400001.",
+      "observed": "₹349 (MRP ₹699), 4 left, circumference 54.9 cm. \"Easy 7 days returns and exchanges\" shown before the PIN was entered and not after; no delivery date shown."
+    },
+    {
+      "listing_id": "bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "kind": "review_sample",
+      "checked_at": "2026-12-11T21:12:00Z",
+      "method": "Myntra verified-buyer reviews of the same Bewakoof cap: default first page plus the 1–3★ filter. The Myntra review URL was not retained; the listing link is the Bewakoof page.",
+      "observed": "147 ratings (4.5★), 27 written reviews; 12 read. The 1–3★ filter showed one 3★ rating with no text. Reviews mostly mention look and quality.",
+      "sample": {
+        "available": 27,
+        "reviewed": 12,
+        "themes": {
+          "sizing": {
+            "positive": 2,
+            "negative": 0
+          }
+        },
+        "source_url": "https://www.bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap"
+      }
+    }
+  ],
+  "collection_log": [
+    {
+      "listing_id": "bonkerscorner.com/products/webcode-cap",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null
+    },
+    {
+      "listing_id": "bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null,
+      "note": "Not Shopify, no JSON-LD: price, stock and images come from page text only."
+    },
+    {
+      "listing_id": "thesouledstore.com/product/spider-man-webline-cap",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null,
+      "note": "Price rendered late; capture waits up to 4 s."
+    },
+    {
+      "listing_id": "myntra.com/caps/byford+by+pantaloons/byford-by-pantaloons-men-spider-man-embroidered-cotton-baseball-cap/28685664/buy",
+      "provider": "browser-capture",
+      "status": "failed",
+      "seconds": null,
+      "note": "Navigation denied by the browser."
+    },
+    {
+      "listing_id": "amazon.in",
+      "provider": "browser-capture",
+      "status": "failed",
+      "seconds": null,
+      "note": "Amazon.in is blocked in the built-in browser; no Amazon candidate could be considered."
+    }
+  ],
+  "hypothesis": {
+    "theme": "sizing",
+    "statement": "Stating the cap's real head-size range, closure and crown depth on the page (and fixing the empty size chart) will make more fit-unsure shoppers add it to cart, because none of these caps can be returned and two of three peers give measurements.",
+    "basis": [
+      "Anchor: \"Free Size\", size chart opens empty",
+      "Bewakoof: circumference 54 cm, front height 16.5 cm, visor 7 cm",
+      "Souled Store: standard sizing 52–60 cm, adjustable straps",
+      "All three D2C caps are non-returnable"
+    ],
+    "counter_evidence": [
+      "2 of 12 Myntra reviews of the Bewakoof cap mention fit and both are positive; the 1–3★ filter shows no fit complaints",
+      "BYFORD costs less than half and showed 7-day returns: price may matter more than fit"
+    ],
+    "test": "Measure a real unit; add one line (e.g. \"Fits 54–60 cm, adjustable strap, crown 16 cm\") and one back/inside photo to the Webcode Cap for 3–4 weeks; leave a similar cap unchanged.",
+    "measure": "Add-to-cart per 100 product-page sessions, and fit/size questions per 100 sessions",
+    "comparison": "Changed cap vs its own previous 4 weeks and vs the unchanged control cap; roll out at ≥15% relative lift with ≥1,000 sessions per cap"
+  }
+}

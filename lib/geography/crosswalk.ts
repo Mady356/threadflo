@@ -112,6 +112,23 @@ export function makeCrosswalk(census: CensusImport) {
     byCompact.set(k, [...(byCompact.get(k) ?? []), d]);
   }
   const cache = new Map<string, DistrictJoin>();
+  // 2011 districts that later lost area to a new district: "STATE|PARENT" → children.
+  const carvedOut = new Map<string, string[]>();
+  for (const [k, parent] of Object.entries(SPLIT_FROM)) {
+    const [state, child] = k.split("|");
+    for (const s of STATE_TO_2011[state] ?? [state]) {
+      const key = `${s}|${normalizePlace(parent)}`;
+      carvedOut.set(key, [...(carvedOut.get(key) ?? []), child]);
+    }
+  }
+  const shrunk = (j: DistrictJoin): DistrictJoin => {
+    const children = j.to ? carvedOut.get(`${j.to.state}|${normalizePlace(j.to.name)}`) : undefined;
+    if (!children || (j.method !== "exact_name" && j.method !== "renamed" && j.method !== "compact_name")) return j;
+    return {
+      ...j, confidence: j.confidence === "high" ? "medium" : j.confidence,
+      notes: [...j.notes, `2011 figures for ${j.to!.name} also cover ${children.join(", ")}, carved out since; counts such as households overstate today's district.`],
+    };
+  };
 
   return function join(district: string, state: string): DistrictJoin {
     const D = normalizePlace(district), S = normalizePlace(state);
@@ -139,6 +156,7 @@ export function makeCrosswalk(census: CensusImport) {
       from: { district: D, state: S }, to: null, method: "unmatched", confidence: "none",
       notes: [...notes, exact.length > 1 ? "Several 2011 districts share this name." : "No 2011 district with this name; likely renamed or created after 2011."],
     };
+    result = shrunk(result);
     cache.set(cacheKey, result);
     return result;
   };

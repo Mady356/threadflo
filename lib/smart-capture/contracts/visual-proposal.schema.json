@@ -200,7 +200,65 @@
             "collar.type",
             "sleeve.length",
             "sleeve.style",
-            "closure.type"
+            "closure.type",
+            "cap.headwear_type",
+            "cap.style",
+            "cap.crown.structure",
+            "cap.crown.profile",
+            "cap.crown.shape",
+            "cap.panel_count",
+            "cap.visor.shape",
+            "cap.visor.length",
+            "cap.back.construction",
+            "cap.closure",
+            "cap.eyelets",
+            "cap.top_button",
+            "cap.construction.details",
+            "cap.sweatband",
+            "cap.colour.primary",
+            "cap.colour.secondary",
+            "cap.colour.crown",
+            "cap.colour.visor",
+            "cap.colour.artwork",
+            "cap.colour.distribution",
+            "cap.colour.contrast",
+            "cap.colour.saturation",
+            "cap.colour.palette",
+            "cap.pattern",
+            "cap.texture",
+            "cap.finish",
+            "cap.decoration.presence",
+            "cap.decoration.type",
+            "cap.decoration.technique",
+            "cap.decoration.placement",
+            "cap.decoration.coverage",
+            "cap.decoration.typography",
+            "cap.decoration.visible_text",
+            "cap.decoration.text_treatment",
+            "cap.decoration.composition",
+            "cap.decoration.complexity",
+            "cap.decoration.theme",
+            "cap.decoration.branding_prominence",
+            "cap.decoration.instances",
+            "cap.aesthetic.styles",
+            "cap.aesthetic.mood",
+            "cap.aesthetic.design_language",
+            "cap.aesthetic.density",
+            "cap.aesthetic.styling",
+            "cap.material.composition",
+            "cap.material.name",
+            "cap.size.label",
+            "cap.fit",
+            "cap.head_circumference_cm",
+            "cap.brand",
+            "cap.collection",
+            "cap.manufacturer",
+            "cap.country_of_origin",
+            "cap.official_colourway",
+            "cap.performance",
+            "cap.care",
+            "cap.dimensions_cm",
+            "cap.certifications"
           ]
         },
         "availability": {
@@ -1217,6 +1275,2744 @@
               }
             }
           ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.headwear_type"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "baseball_cap",
+                      "bucket_hat",
+                      "visor",
+                      "beanie",
+                      "flat_cap",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.style"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "classic_baseball",
+                        "dad",
+                        "trucker",
+                        "camper",
+                        "cycling",
+                        "military",
+                        "sport",
+                        "fashion",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.crown.structure"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "structured",
+                      "unstructured",
+                      "partly_structured"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.crown.profile"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "mid",
+                      "high"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.crown.shape"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "rounded",
+                      "boxy",
+                      "pinched_front",
+                      "dome",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.panel_count"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.visor.shape"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "flat",
+                          "curved",
+                          "short_bill",
+                          "none",
+                          "other"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "flat",
+                          "curved",
+                          "none",
+                          "other"
+                        ]
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.visor.length"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "short",
+                      "regular",
+                      "long"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.back.construction"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "closed_fabric",
+                          "open_fabric",
+                          "mesh",
+                          "mixed",
+                          "other"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "closed_fabric",
+                            "open_fabric",
+                            "mesh",
+                            "mixed",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.closure"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "plastic_snap",
+                        "fabric_strap",
+                        "metal_buckle",
+                        "hook_and_loop",
+                        "elastic",
+                        "drawcord",
+                        "zip",
+                        "closed_no_adjuster",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.eyelets"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "embroidered",
+                        "metal",
+                        "perforations",
+                        "none_visible",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.top_button"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "present",
+                      "absent"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.construction.details"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "piping",
+                        "contrast_stitching",
+                        "quilted",
+                        "rope_trim",
+                        "ear_flaps",
+                        "pocket",
+                        "reflective_trim",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.sweatband"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "fabric",
+                      "mesh",
+                      "padded",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.primary"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "black",
+                      "white",
+                      "grey",
+                      "ivory",
+                      "beige",
+                      "brown",
+                      "red",
+                      "maroon",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "olive",
+                      "teal",
+                      "blue",
+                      "navy",
+                      "purple",
+                      "pink",
+                      "multicolour",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.secondary"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "black",
+                      "white",
+                      "grey",
+                      "ivory",
+                      "beige",
+                      "brown",
+                      "red",
+                      "maroon",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "olive",
+                      "teal",
+                      "blue",
+                      "navy",
+                      "purple",
+                      "pink",
+                      "multicolour",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.crown"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "black",
+                      "white",
+                      "grey",
+                      "ivory",
+                      "beige",
+                      "brown",
+                      "red",
+                      "maroon",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "olive",
+                      "teal",
+                      "blue",
+                      "navy",
+                      "purple",
+                      "pink",
+                      "multicolour",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.visor"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "black",
+                      "white",
+                      "grey",
+                      "ivory",
+                      "beige",
+                      "brown",
+                      "red",
+                      "maroon",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "olive",
+                      "teal",
+                      "blue",
+                      "navy",
+                      "purple",
+                      "pink",
+                      "multicolour",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.artwork"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "black",
+                      "white",
+                      "grey",
+                      "ivory",
+                      "beige",
+                      "brown",
+                      "red",
+                      "maroon",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "olive",
+                      "teal",
+                      "blue",
+                      "navy",
+                      "purple",
+                      "pink",
+                      "multicolour",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.distribution"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "solid_field",
+                          "two_tone",
+                          "colour_blocked",
+                          "gradient",
+                          "multicolour_pattern",
+                          "other"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "solid_field",
+                            "two_tone",
+                            "colour_blocked",
+                            "gradient",
+                            "multicolour_pattern",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.contrast"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.saturation"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "muted",
+                      "medium",
+                      "vivid"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.colour.palette"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "object",
+                    "minProperties": 1
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.pattern"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "solid",
+                        "camouflage",
+                        "stripes",
+                        "checks",
+                        "floral",
+                        "animal",
+                        "geometric",
+                        "all_over_graphic",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.texture"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "smooth",
+                        "twill_like",
+                        "ribbed",
+                        "corduroy_like",
+                        "denim_like",
+                        "mesh",
+                        "knit_like",
+                        "suede_like",
+                        "fleece_like",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.finish"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "washed_look",
+                        "faded_look",
+                        "distressed",
+                        "frayed",
+                        "acid_wash_look",
+                        "coated_look",
+                        "plain",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.presence"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "present",
+                      "absent_on_visible_region"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.type"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "wordmark",
+                        "letter",
+                        "emblem",
+                        "illustration",
+                        "photograph_print",
+                        "abstract",
+                        "character",
+                        "number",
+                        "badge",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.technique"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "flat_embroidery",
+                            "raised_embroidery",
+                            "print",
+                            "woven_patch",
+                            "embroidered_patch",
+                            "leather_like_patch",
+                            "rubber_like_patch",
+                            "metal_badge",
+                            "applique",
+                            "rhinestones",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "embroidery_unspecified",
+                            "flat_embroidery",
+                            "raised_embroidery",
+                            "print",
+                            "woven_patch",
+                            "embroidered_patch",
+                            "leather_like_patch",
+                            "rubber_like_patch",
+                            "metal_badge",
+                            "applique",
+                            "rhinestones",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.placement"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "front",
+                            "rear",
+                            "left_side",
+                            "right_side",
+                            "visor_top",
+                            "visor_under",
+                            "top",
+                            "all_over",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "front",
+                            "rear",
+                            "side_unspecified",
+                            "left_side",
+                            "right_side",
+                            "visor_top",
+                            "visor_under",
+                            "top",
+                            "all_over",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.coverage"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "small",
+                      "medium",
+                      "large",
+                      "all_over"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.typography"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "serif",
+                        "sans_serif",
+                        "script",
+                        "blackletter",
+                        "handwritten",
+                        "block",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.visible_text"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.text_treatment"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "arched",
+                        "straight",
+                        "stacked",
+                        "outline",
+                        "filled",
+                        "shadow",
+                        "gradient",
+                        "distressed",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.composition"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "centered",
+                        "offset",
+                        "symmetrical",
+                        "asymmetrical",
+                        "scattered",
+                        "layered",
+                        "all_over",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.complexity"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "minimal",
+                      "moderate",
+                      "complex"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.theme"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "sports",
+                        "music",
+                        "nature",
+                        "animals",
+                        "travel",
+                        "automotive",
+                        "political",
+                        "slogan",
+                        "abstract",
+                        "pop_culture",
+                        "heritage",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.branding_prominence"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "none_visible",
+                      "subtle",
+                      "moderate",
+                      "prominent"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.decoration.instances"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "minItems": 1,
+                    "maxItems": 24,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.aesthetic.styles"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "minimal",
+                        "streetwear",
+                        "vintage",
+                        "sport",
+                        "outdoor",
+                        "workwear",
+                        "preppy",
+                        "playful",
+                        "statement",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.aesthetic.mood"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quiet",
+                        "bold",
+                        "playful",
+                        "rugged",
+                        "technical",
+                        "nostalgic",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.aesthetic.design_language"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "typographic",
+                        "graphic",
+                        "heritage",
+                        "technical",
+                        "organic",
+                        "geometric",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.aesthetic.density"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "sparse",
+                      "medium",
+                      "dense"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "cap.aesthetic.styling"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "casual",
+                        "athletic",
+                        "outdoor",
+                        "occasion",
+                        "workwear",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "enum": [
+                      "visual_inference"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "enum": [
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -1290,7 +4086,8 @@
                 "bottom",
                 "jacket",
                 "fabric",
-                "unknown"
+                "unknown",
+                "cap"
               ]
             },
             "evidence_ids": {

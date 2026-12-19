@@ -3,6 +3,7 @@ import { captureDB } from "./smart-capture";
 // Server configuration is shared by web and worker. Consent is collected per submitted photo.
 export function capMatchEnabled(businessId: string, entityId: string) {
   return Boolean(
+    process.env.THREADFLO_CAP_COMPARISON_EXPERIMENT === '1' &&
     businessId &&
     entityId &&
     process.env.THREADFLO_CAP_MATCH_BUSINESS_ID === businessId &&
@@ -20,6 +21,7 @@ export async function capWorkerReady(businessId: string, entityId: string) {
   const { data, error } = await captureDB()
     .from("product_worker_heartbeats")
     .select("capabilities")
+    .is("capabilities->>classificationScope", null)
     .gte("last_seen", new Date(Date.now() - 90_000).toISOString());
   const scope = capScopeId(businessId, entityId);
   return (

@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -918,7 +919,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                                 {job.reference} · {job.process}
                               </strong>
                               <small>
-                                {job.status} · {job.createdAt.slice(0, 10)}
+                                {job.status} · {businessDateOf(job.createdAt)}
                               </small>
                             </span>
                             <span aria-hidden="true">›</span>

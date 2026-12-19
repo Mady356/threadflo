@@ -1,0 +1,79 @@
+suite	case	entry point	result
+palitu-merchant-day	register a new cap business and verify email	ui	Pass
+palitu-merchant-day	start with no connected apps	database	Pass
+palitu-merchant-day	import the supplier	ui	Pass
+palitu-merchant-day	a one-file catalogue with design and colourways needs two passes	ui	Pass
+palitu-merchant-day	import the cap design linked to the supplier article	ui	Pass
+palitu-merchant-day	import the two colourways	ui	Pass
+palitu-merchant-day	catalogue holds one design and two colourway variants	database	Pass
+palitu-merchant-day	save business GST registration	form-endpoint	Pass
+palitu-merchant-day	approve the cap tax review for each catalogue record	form-endpoint	Pass
+palitu-merchant-day	receive 10 Olive and 6 Rust caps on one purchase	ui	Pass
+palitu-merchant-day	each colourway owns its received stock; the design holds none	database	Pass
+palitu-merchant-day	sell three Olive caps from the Olive card at the configured ₹499	ui	Pass
+palitu-merchant-day	raise the Trail Cap catalogue price to ₹549 before the return	database	Pass
+palitu-merchant-day	return one Olive cap as saleable; the refund uses the ₹499 it was sold at	ui	Pass
+palitu-merchant-day	restore the ₹499 catalogue price	database	Pass
+palitu-merchant-day	sign out from More	ui	Pass
+palitu-merchant-day	sign in on a fresh browser	ui	Pass
+palitu-merchant-day	database ledger reconciles 8 Olive and 6 Rust to the receipt, sale and return	database	Pass
+palitu-merchant-day	Sales colourway cards, design detail and Items all show 8 Olive, 6 Rust, 14 total	ui	Pass
+palitu-merchant-day	staff can pick either colourway directly and see ₹499 without typing	ui	Pass
+palitu-merchant-day	read the Sales invoice list after the return	ui	Pass
+palitu-merchant-day	exported catalogue lists the designs and colourways, without quantities	ui	Pass
+palitu-merchant-day	import Ridge Cap at ₹599 with Sand at ₹649 and Slate without its own price	ui	Pass
+palitu-merchant-day	receive 2 Sand and 2 Slate Ridge Caps	ui	Pass
+palitu-merchant-day	checkout prices Sand at its own ₹649 and Slate at the design's ₹599	ui	Pass
+palitu-merchant-day	import Field Beanie at ₹349 with no colourways	ui	Pass
+palitu-merchant-day	receive 2 Charcoal Field Beanies as individually labelled pieces	ui	Pass
+palitu-merchant-day	the beanies are serialized pieces with their own barcodes	database	Pass
+palitu-merchant-day	scan one beanie's barcode and sell it at ₹349	ui	Pass
+palitu-merchant-day	return the scanned beanie to sellable stock	ui	Pass
+palitu-merchant-day	the returned beanie keeps its barcode and is sellable on the design	database	Pass
+interruption-safety	purchase: double tap Confirm purchase	connected fixture	Pass
+interruption-safety	purchase: connection drops before the server commits, then retry	connected fixture	Pass
+interruption-safety	purchase: response lost after commit, then retry	connected fixture	Pass
+interruption-safety	purchase: refresh after submit, then reopen and confirm again	connected fixture	Pass
+interruption-safety	purchase: same draft posted from two tabs at once	connected fixture	Pass
+interruption-safety	sale: double tap Finalize invoice	connected fixture	Pass
+interruption-safety	sale: connection drops before the server commits, then retry	connected fixture	Pass
+interruption-safety	sale: response lost after commit, then check status	connected fixture	Pass
+interruption-safety	sale: refresh after submit	connected fixture	Pass
+interruption-safety	sale: same sale finalized from two tabs at once	connected fixture	Pass
+interruption-safety	sale: one piece sold in two different sales at once	connected fixture	Pass
+interruption-safety	sales list: a returned invoice says so	connected fixture	Pass
+interruption-safety	production: double tap Record receipt	connected fixture	Pass
+interruption-safety	production: response lost after commit	connected fixture	Pass
+interruption-safety	production: connection drops before the server saves	connected fixture	Pass
+interruption-safety	production: refresh after submit	connected fixture	Pass
+interruption-safety	production: second employee records a job already received on another screen	connected fixture	Pass
+interruption-safety	production scan: camera blocked, label of a piece back from the karigar opens that exact piece	connected fixture	Pass
+interruption-safety	production scan: no camera API, typed job slip opens that job	connected fixture	Pass
+interruption-safety	diagnostics: every posting attempt is traceable by operation ID	connected fixture	Pass
+interruption-safety	fresh session: stock, payments and jobs match the hand count	connected fixture	Pass
+merchant-csv-acceptance	no Windows installer is served without an approved release	connected fixture	Pass
+merchant-csv-acceptance	registration, Mailpit verification, business and default branch	connected fixture	Pass
+merchant-csv-acceptance	merchant creates godown through workspace	connected fixture	Pass
+merchant-csv-acceptance	item review and PostgreSQL persistence preserve UTF-8, code, HSN, attributes and INR	connected fixture	Pass
+merchant-csv-acceptance	partial result and spreadsheet-safe correction download	connected fixture	Pass
+merchant-csv-acceptance	lost confirmation recovered from original durable ID after reload	connected fixture	Pass
+merchant-csv-acceptance	supplier and customer persisted in their canonical masters	connected fixture	Pass
+merchant-csv-acceptance	concurrent distinct import IDs, same-ID replay and identity conflict	connected fixture	Pass
+merchant-csv-acceptance	fresh authenticated session sees Masters, Purchase and Sales, with no stock or accounting writes	connected fixture	Pass
+merchant-csv-acceptance	cross-business reads and exports denied	connected fixture	Pass
+merchant-csv-acceptance	staff accepts invitation through Supabase local test OTP	connected fixture	Pass
+merchant-csv-acceptance	joined Sales staff can use Sales but cannot import, read the owner's import or export	connected fixture	Pass
+merchant-csv-acceptance	staff switches between two accepted invitations with old branch access denied	connected fixture	Pass
+merchant-csv-acceptance	already-open export includes the item saved after the screen opened	connected fixture	Pass
+merchant-csv-acceptance	authoritative CSV beyond the 1,000-row cap matches PostgreSQL IDs	connected fixture	Pass
+merchant-csv-acceptance	imported design retains its explicit supplier article mapping	connected fixture	Pass
+merchant-csv-acceptance	branch GST registration and default godown saved through Business details	connected fixture	Pass
+merchant-csv-acceptance	first purchase posts and receives three physical pieces against the imported item	connected fixture	Pass
+merchant-csv-acceptance	first sale issues a real invoice and records cash payment	connected fixture	Pass
+merchant-csv-acceptance	return date guards, concurrent acknowledgement retries and single persisted credit	connected fixture	Pass
+merchant-csv-acceptance	return creates the recorded return and store-credit resolution	connected fixture	Pass
+merchant-csv-acceptance	first Production issue and receipt reuse the received physical piece	connected fixture	Pass
+merchant-csv-acceptance	logout denies the durable read	connected fixture	Pass
+merchant-csv-acceptance	Mailpit password recovery and login after reset	connected fixture	Pass
+merchant-csv-acceptance	browser page errors	connected fixture	Pass
+v3-item-directory scan	Purchased barcode review, cart add, selection cleared on label change or cancellation, duplicate refused and original stock preserved	authenticated browser and PostgreSQL	Pass

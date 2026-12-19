@@ -451,9 +451,13 @@ store.media = [
     await expect(
       page.getByRole("heading", { name: "Settings", exact: true }),
     ).toBeVisible();
-    // Settings overview 2965:38559 has two operational record rows.
+    // The owner fixture can import records and install the merchant PWA.
     const settings = page.locator('[data-figma-node="2965:38559"] .more-body');
-    await expect(settings.getByRole("link")).toHaveCount(2);
+    await expect(settings.getByRole("link")).toHaveCount(4);
+    await expect(settings.getByRole("link", { name: /Import \/ export/ }))
+      .toHaveAttribute("href", "/more/import-export");
+    await expect(settings.getByRole("link", { name: /Install threadflo/ }))
+      .toHaveAttribute("href", "/more/settings/install");
     await expect(settings.getByRole("link", { name: /Business details/ }))
       .toHaveAttribute("href", "/more/settings/business");
     await expect(
@@ -471,15 +475,15 @@ store.media = [
     const account = page.getByRole("dialog", { name: "Account" });
     for (const name of [
       "Users and permissions",
-      "Team invitations",
+      "Team & businesses",
       "Audit log",
       "Documents and numbering",
       "Intelligence",
       "Threadflo Bridge",
       "Return approvals",
-      "Log out",
     ])
       await expect(account.getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(account.getByRole("button", { name: "Log out", exact: true })).toBeVisible();
     await shot("account");
 
     await page.goto(base + "/sales");
@@ -592,7 +596,7 @@ store.media = [
       sessionStorage.setItem("fidelity-logging-out", "1"),
     );
     await page.getByRole("button", { name: "Account and administration" }).click();
-    await page.getByRole("link", { name: "Log out", exact: true }).click();
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
     await expect(page).toHaveURL(/\/login/, { timeout: 45000 });
     assert.equal(
       await page.evaluate(() =>

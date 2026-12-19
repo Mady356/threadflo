@@ -362,7 +362,9 @@ const nativeFrames = JSON.parse(
         );
         const header = await task.locator("> .tf-task-header").boundingBox(),
           footer = await task.locator("> footer").boundingBox();
-        assert.equal(header.y, 0);
+        const environment = page.locator(".tf-environment");
+        const banner = await environment.isVisible() ? await environment.boundingBox() : null;
+        assert.equal(header.y, banner ? banner.y + banner.height : 0);
         const issuedReview = node === "2957:28805";
         assert.equal(header.height, issuedReview ? 81 : 76);
         const dockHeight = issuedReview ? 128 : 123;

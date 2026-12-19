@@ -61,7 +61,8 @@ async function main() {
     );
     assert.deepEqual(
       cohorts.map((r: any) => r.retailPreset),
-      [null, 1100, 1000],
+      [1050, 1100, 1000],
+      "an unpriced receipt inherits the fixture catalogue rate; explicit receipt prices win",
     );
     assert(!/cost_price|912345/.test(JSON.stringify(pieces.body)));
     const catalogue = await request(
@@ -72,7 +73,7 @@ async function main() {
     const item = catalogue.body.items[0];
     assert(item);
     assert(item.variants.some((v: any) => v.price === 1100));
-    assert(item.variants.some((v: any) => v.price === null));
+    assert(item.variants.some((v: any) => v.price === 1050));
     const key = randomUUID(),
       now = new Date().toISOString(),
       lineId = randomUUID();

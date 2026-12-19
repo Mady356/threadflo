@@ -91,8 +91,9 @@ assert.throws(
 );
 assert.equal(
   custodyDate(saved.events[0].at),
-  "22 Nov",
-  "Use source UTC date, not device day",
+  "23 Nov",
+  // 23:59 UTC on 22 Nov is 05:29 IST on 23 Nov: the business day, on any device (12 Dec 2026 decision).
+  "Use the business (India) day, not the UTC or device day",
 );
 const request = {
   entity,

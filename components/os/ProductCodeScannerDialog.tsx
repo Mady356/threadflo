@@ -5,6 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   lookupLabel,
+  handOffResolution,
   type Resolution,
   type ScanWorkflow,
 } from "@/lib/scanner/identity";
@@ -248,6 +249,7 @@ function ScannerSession({
     const result = await lookupLabel(workflow, entity, input, signal);
     if (result.kind !== "match") return resolutionPanel(result, input, lookup);
     const r = result.record;
+    if (r.kind !== "job") handOffResolution(workflow, entity, input, result);
     const path =
       r.kind === "job"
         ? "/production?" + new URLSearchParams({ entity, job: r.id })

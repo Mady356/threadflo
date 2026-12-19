@@ -153,6 +153,13 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
   params.set('sort',f.sort||'name');params.set('channel',String(visit.document.h.sale_type||'Retail'));
   const key = params.toString();
   const cacheKey = entity && location ? `sales-catalogue:${scope}:${key}` : "";
+  // Facets describe the branch's whole catalogue, not the search, so a search
+  // reuses the ones this location already returned and the server describes
+  // only matching products (5.5 s at 10,000 products otherwise, #130).
+  const held = useRef<{ place: string; facets: FacetOptions } | null>(null);
+  const place = `${entity}|${location}`;
+  const skipFacets = Boolean(f.query.trim()) && held.current?.place === place;
+  const request = skipFacets ? `${key}&facets=0` : key;
   const [page, setPage] = useState<{ key: string; data: Page } | null>(null);
   const [loading, setLoading] = useState(false), [more, setMore] = useState(false), [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -163,16 +170,20 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
     const controller = new AbortController();
     const cached = readCache<Page>(cacheKey);
     if (cached) setPage({ key, data: cached });
+    if (cached?.facets) held.current = { place, facets: cached.facets };
     setLoading(!cached);
     setError("");
     // Debounce typing only; opening the form, filters and location changes load at once.
     const typing = typed.current !== f.query;
     typed.current = f.query;
     const timer = setTimeout(() => {
-      void getJSON<Page>(`/api/sales/catalogue?${key}`, controller.signal)
+      void getJSON<Page>(`/api/sales/catalogue?${request}`, controller.signal)
         .then((data) => {
-          writeCache(cacheKey, data);
-          setPage({ key, data });
+          if (data.facets) held.current = { place, facets: data.facets };
+          const known = held.current;
+          const page = data.facets || !known || known.place !== place ? data : { ...data, facets: known.facets };
+          writeCache(cacheKey, page);
+          setPage({ key, data: page });
         })
         .catch((e) => {
           if (controller.signal.aborted) return;
@@ -187,6 +198,8 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
       clearTimeout(timer);
       controller.abort();
     };
+    // `request` follows `key`; whether facets are held must not refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, cacheKey, entity, location, f.query, attempt]);
 
   const current = page?.key === key ? page.data : null;

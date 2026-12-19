@@ -1,0 +1,255 @@
+{
+  "schema": "threadflo.competitor-study/v1",
+  "id": "sarees-suta-sonchampa",
+  "category": "saree",
+  "merchant": {
+    "label": "Suta (public D2C saree brand)",
+    "real_business": true
+  },
+  "decision": "What, if anything, should the Sonchampa plain pink mul cotton saree page change to justify its price against other plain mul cotton sarees?",
+  "reference_pin": null,
+  "collected_by": "Claude (Threadflo thread 5)",
+  "anchor": {
+    "listing_id": "suta.in/products/sonchampa",
+    "label": "Suta",
+    "capture": "sarees/suta-sonchampa.json",
+    "descriptor": {
+      "category": "saree",
+      "attributes": [
+        "fabric:mul-cotton",
+        "colour:pink",
+        "pattern:plain",
+        "blouse:not-included"
+      ],
+      "price": 5000,
+      "use_cases": [
+        "everyday",
+        "office"
+      ],
+      "positioning": "premium",
+      "channels": [
+        "own_store"
+      ],
+      "ships_in_india": true,
+      "audience": "adult-women",
+      "evidence_source": "listing"
+    },
+    "why": "Merchant product under study."
+  },
+  "candidates": [
+    {
+      "listing_id": "mayinindia.com/products/plain-pink-mul-cotton-saree-peony",
+      "label": "MAYIN",
+      "capture": "sarees/mayin-peony.json",
+      "descriptor": {
+        "category": "saree",
+        "attributes": [
+          "fabric:mul-cotton",
+          "colour:pink",
+          "pattern:plain",
+          "blouse:not-included"
+        ],
+        "price": 2548.5,
+        "use_cases": [
+          "everyday",
+          "office"
+        ],
+        "positioning": "mid",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-women",
+        "evidence_source": "listing"
+      },
+      "why": "Same fabric, colour, pattern and blouse terms; handloom D2C brand at half the price."
+    },
+    {
+      "listing_id": "teejh.com/products/teejh-taffy-mulmul-pink-cotton-saree",
+      "label": "Teejh",
+      "capture": "sarees/teejh-taffy.json",
+      "descriptor": {
+        "category": "saree",
+        "attributes": [
+          "fabric:mul-cotton",
+          "colour:pink",
+          "pattern:plain",
+          "blouse:included"
+        ],
+        "price": 2299,
+        "use_cases": [
+          "everyday",
+          "office",
+          "festive"
+        ],
+        "positioning": "mid",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-women",
+        "evidence_source": "listing"
+      },
+      "why": "Plain pink mulmul with tasselled pallu, sold as everyday and workwear; includes a blouse piece."
+    },
+    {
+      "listing_id": "chidiyaa.com/products/pink-blockprinted-cotton-mul-saree-gul",
+      "label": "Chidiyaa",
+      "capture": "sarees/chidiyaa-pink-gul.json",
+      "descriptor": {
+        "category": "saree",
+        "attributes": [
+          "fabric:mul-cotton",
+          "colour:pink",
+          "pattern:block-print"
+        ],
+        "price": 4600,
+        "use_cases": [
+          "everyday"
+        ],
+        "positioning": "premium",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-women",
+        "evidence_source": "listing"
+      },
+      "why": "Same fabric, colour and premium artisan positioning at a similar price; block-printed rather than plain."
+    },
+    {
+      "listing_id": "houseofaaradhya.com/products/checked-pattern-pink-and-white-mul-cotton-saree",
+      "label": "House of Aaradhya",
+      "capture": "sarees/aaradhya-checked-pink.json",
+      "descriptor": {
+        "category": "saree",
+        "attributes": [
+          "fabric:mul-cotton",
+          "colour:pink",
+          "pattern:checked",
+          "blouse:not-included"
+        ],
+        "price": 1199,
+        "use_cases": [
+          "everyday"
+        ],
+        "positioning": "value",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-women",
+        "evidence_source": "listing"
+      },
+      "why": "Top search result for \"pink mul cotton saree\"; same fabric and colour."
+    },
+    {
+      "listing_id": "ivikta.com/pink-handloom-cotton-saree",
+      "label": "Ivikta",
+      "capture": null,
+      "capture_failure": "Not a Shopify store; the guessed product URL returned 404 and the category page rendered blank in the browser.",
+      "descriptor": {
+        "category": "saree",
+        "attributes": [
+          "fabric:cotton",
+          "colour:pink"
+        ],
+        "price": 3999,
+        "use_cases": [
+          "everyday"
+        ],
+        "positioning": "premium",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-women",
+        "evidence_source": "snippet_only"
+      },
+      "why": "Google snippet: pink handloom cotton saree ₹3,999."
+    }
+  ],
+  "rejected_matches": [
+    {
+      "label": "The Mul Cotton Studio plain mul saree, ₹739",
+      "url": null,
+      "reason": "Price is 15% of the anchor: a commodity price floor, not a substitute for a ₹5,000 saree."
+    },
+    {
+      "label": "Pothys pink silk sarees, ₹10,000–15,000",
+      "url": null,
+      "reason": "Wrong fabric (silk) and an occasion-wear use case; matched only on colour."
+    }
+  ],
+  "analyst_checks": [
+    {
+      "listing_id": "suta.in/products/sonchampa",
+      "kind": "other",
+      "checked_at": "2026-12-11T21:20:30Z",
+      "method": "Read the product page as shown, without opening site-wide policy pages.",
+      "observed": "The page says \"Easy Return and Exchange.\" with no terms. Length (5.5 m) and \"without blouse piece\" appear only in store tags, not in visible text. \"Be the first to write a review\".",
+      "override": {
+        "theme": "sizing",
+        "answer": "not_stated",
+        "reason": "length and blouse terms only in hidden store tags"
+      }
+    }
+  ],
+  "collection_log": [
+    {
+      "listing_id": "suta.in/products/sonchampa",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null,
+      "note": "First attempt threw (document.body null right after navigation); retry succeeded."
+    },
+    {
+      "listing_id": "mayinindia.com/products/plain-pink-mul-cotton-saree-peony",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null
+    },
+    {
+      "listing_id": "teejh.com/products/teejh-taffy-mulmul-pink-cotton-saree",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null
+    },
+    {
+      "listing_id": "chidiyaa.com/products/pink-blockprinted-cotton-mul-saree-gul",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": 4.9,
+      "note": "Found through the store's own search endpoint (search/suggest.json)."
+    },
+    {
+      "listing_id": "houseofaaradhya.com/products/checked-pattern-pink-and-white-mul-cotton-saree",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null
+    },
+    {
+      "listing_id": "ivikta.com/pink-handloom-cotton-saree",
+      "provider": "browser-capture",
+      "status": "failed",
+      "seconds": null
+    }
+  ],
+  "hypothesis": {
+    "theme": "returns",
+    "statement": "At about twice the price of comparable plain mul sarees, Sonchampa's page gives fewer reasons to trust the purchase: return terms are a slogan, length and blouse terms are hidden, and there are no reviews. Stating the return window and conditions, length, width and blouse terms on the page should lift add-to-cart among first-time visitors.",
+    "basis": [
+      "Suta: \"Easy Return and Exchange.\" without terms; 0 reviews; length only in a tag",
+      "MAYIN (₹2,548): 7-day returns and exchanges stated; length 5.5 m, width 45 in; 116 reviews at 4.91★; 18 photos",
+      "Teejh (₹2,299): 7-day return policy stated (with an unboxing-video condition)",
+      "Chidiyaa (₹4,600): returns within 48 hours for store credit, stated on the page"
+    ],
+    "counter_evidence": [
+      "Suta is an established brand with stores; premium shoppers may rely on the brand rather than the page",
+      "Chidiyaa, the closest premium peer, offers weaker returns than Suta might, so stating terms may not differentiate"
+    ],
+    "test": "Add a three-line 'Before you buy' block (return window and conditions, 5.5 m × width, blouse not included) to Sonchampa and two other plain mul sarees for 4 weeks; keep three similar sarees unchanged.",
+    "measure": "Add-to-cart per 100 product-page sessions for first-time visitors; returns-related chat or email questions per 100 orders",
+    "comparison": "Changed sarees vs unchanged sarees over the same 4 weeks"
+  }
+}

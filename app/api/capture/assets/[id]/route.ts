@@ -6,6 +6,7 @@ import {captureError} from '@/lib/server/capture-http';
 import {EVIDENCE_BUCKET} from '@/lib/server/vision-storage';
 import type {CaptureAsset} from '@/lib/smart-capture/validation';
 import sharp from 'sharp';
+import {imageTag,revalidatedImage} from '@/lib/server/private-image-cache';
 export const runtime='nodejs';
 type Context={params:Promise<{id:string}>};
 export async function POST(request:Request,{params}:Context){try{const row=await finishCapture(await captureActor(request),(await params).id);return NextResponse.json({id:row.id,pageId:row.page_id,version:row.version,status:row.status,metadata:row.metadata});}catch(e){return captureError(e);}}
@@ -22,11 +23,17 @@ export async function GET(request:Request,{params}:Context){try{
  if(row.status!=='stored'||!meta)throw Error('Original is not verified yet');
  // Private thumbnails follow the same storage policy as their originals.
  if(purpose==='thumbnail'&&meta.original.mime_type.startsWith('image/')){
-  const headers={'Cache-Control':'private, no-store','Vary':'Cookie, Authorization','Content-Type':derivative?.file.mime_type||'image/jpeg','X-Content-Type-Options':'nosniff'};
-  const stored=await captureDB().storage.from(EVIDENCE_BUCKET).download(key);if(stored.error||!stored.data)throw Error('Not stored');
-  const bytes=Buffer.from(await stored.data.arrayBuffer());
-  const thumbnail=derivative?bytes:await sharp(bytes,{limitInputPixels:60_000_000}).rotate().resize({width:480,height:480,fit:'inside',withoutEnlargement:true}).jpeg({quality:85}).toBuffer();
-  return new Response(new Uint8Array(thumbnail),{headers});
+  const contentType=derivative?.file.mime_type||'image/jpeg';
+  const load=async()=>{
+   const stored=await captureDB().storage.from(EVIDENCE_BUCKET).download(key);if(stored.error||!stored.data)throw Error('Not stored');
+   const bytes=Buffer.from(await stored.data.arrayBuffer());
+   return new Uint8Array(derivative?bytes:await sharp(bytes,{limitInputPixels:60_000_000}).rotate().resize({width:480,height:480,fit:'inside',withoutEnlargement:true}).jpeg({quality:85}).toBuffer());
+  };
+  // Product photo thumbnails may stay in the viewer's browser and are
+  // revalidated on every view (owner decision, 18 Dec 2026). Invoices and other
+  // captures keep no-store.
+  if(row.mode==='product')return revalidatedImage(request,imageTag('capture',row.id,row.version,derivative?.derivative_id||'source'),contentType,load);
+  return new Response(await load(),{headers:{'Cache-Control':'private, no-store','Vary':'Cookie, Authorization','Content-Type':contentType,'X-Content-Type-Options':'nosniff'}});
  }
  // Large originals must not be proxied through a serverless response-body cap.
  // Authorization still occurs here; the private object token lasts one minute.

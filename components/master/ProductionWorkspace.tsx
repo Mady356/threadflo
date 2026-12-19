@@ -1,4 +1,5 @@
 "use client";
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import {businessNamingParts} from '@/lib/threadflo/item-naming';
 
 import Link from "next/link";
@@ -62,7 +63,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     slipPrefix: "SW",
     slipNo: "",
     entryYear: "26-27",
-    issueDate: new Date().toISOString().slice(0, 10),
+    issueDate: businessToday(),
     partyId: firstKarigar?.id || "",
     godownId: firstLocation?.id || "",
     inventoryAccount: "Jobber Stock / WIP",
@@ -86,8 +87,8 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     receivePrefix: "SWR",
     receiveNo: "",
     entryYear: "26-27",
-    accountingDate: new Date().toISOString().slice(0, 10),
-    alternativeDate: new Date().toISOString().slice(0, 10),
+    accountingDate: businessToday(),
+    alternativeDate: businessToday(),
     issueSlipId: firstIssueSlip?.id || "",
     godownId: firstLocation?.id || "",
     jobAccount: "Tailoring Charges",
@@ -113,7 +114,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     transferPrefix: "GWT",
     transferNo: "",
     entryYear: "26-27",
-    transferDate: new Date().toISOString().slice(0, 10),
+    transferDate: businessToday(),
     itemCode: firstProduct?.id || "",
     fromLocationId: firstProduct?.current_location_id || "",
     toLocationId: firstLocation?.id || "",

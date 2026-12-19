@@ -1,5 +1,6 @@
 "use client";
 
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useEffect, useMemo, useState } from "react";
 import { ShareSheet, type ShareAdapter } from "@/components/share/ShareSheet";
 import {
@@ -35,7 +36,7 @@ export function JobIssueSlip({
     [];
   const [selection, setSelection] = useState(["slip"]);
   const [sharing, setSharing] = useState<ShareAdapter | null>(null);
-  const date = job.issueDate || job.createdAt.slice(0, 10);
+  const date = job.issueDate || businessDateOf(job.createdAt);
   const dateLabel = new Date(date + "T12:00:00").toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",

@@ -15,7 +15,7 @@ const {
   locations,
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/aftercare";
+  out = process.env.SALES_AFTERCARE_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/aftercare";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 (async () => {

@@ -1,13 +1,8 @@
+import { businessToday } from "./business-calendar";
 import { cents, type SalePayment } from "./sales-visit";
 
 /** Merchant accounting calendar, independent of the browser/server timezone. */
-export const collectionToday = () =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+export const collectionToday = (timeZone?: string | null) => businessToday(timeZone);
 
 /** Collections are actual received amounts, not cash tender/change or credit. */
 export function collectionAllocation(payments: SalePayment[], due: number) {

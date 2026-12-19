@@ -10,7 +10,18 @@ export function surfaceMapping(result:Decomposition,profile:ClothingProfile,asse
  if(!component)throw Error('Unknown source component');
  if(asset?.component_ids.length!==1)return {proposal:validateVisual({schema_version:'1.0.0',category_suggestion:null,evidence:[],observations:[],requested_views:[]},[assetId],profile),diagnostics:[]};
  const evidence:VisualProposal['evidence']=[],observations:VisualProposal['observations']=[],diagnostics:MappingDiagnostic[]=[];
- const addEvidence=(target:string,wording:string)=>{const region=result.regions.find(r=>r.id===target),id=`surface-e${evidence.length}`;evidence.push({evidence_id:id,kind:'image_region',asset_id:assetId,page_number:null,bbox:region?.bboxNormalized||null,description:`${wording}; visual pixels only; surface-v1 run ${result.pipelineRun.id}; source region ${target}; unreviewed.`});return id;};
+ const orientation = result.image.exif.orientation;
+ const canLocalize = orientation == null || orientation === 1;
+ const addEvidence = (target: string, wording: string) => {
+  const region = result.regions.find(r => r.id === target);
+  const id = `surface-e${evidence.length}`;
+  evidence.push({
+   evidence_id: id, kind: 'image_region', asset_id: assetId, page_number: null,
+   bbox: canLocalize && region ? region.bboxNormalized : null,
+   description: `${wording}; visual pixels only; surface-v1 run ${result.pipelineRun.id}; source region ${target}; unreviewed.`,
+  });
+  return id;
+ };
  const add=(key:string,value:unknown,targetIds:string[],wording:string,regionId:string|null=null)=>{
   const definition=registry.attributes.find(a=>a.key===key);if(!definition||!definition.categories.includes(component.category))return;
   const ids=targetIds.map(id=>addEvidence(id,wording));
@@ -35,7 +46,7 @@ export function surfaceMapping(result:Decomposition,profile:ClothingProfile,asse
  if(values.size===1){const c=categories[0].role.split(':')[1];if(c!=='unknown'&&Object.hasOwn(registry.category_regions,c)){category={category:c as NonNullable<typeof category>['category'],confidence_band:'low',evidence_ids:[addEvidence(result.image.id,'Possible category from visual appearance')]};diagnostics.push({attribute:'category',value:c,reason:'CATEGORY_SUGGESTION',detail:'Explicit confirmation required'});}}
  for(const h of analysis.hypotheses.filter(h=>h.role.startsWith('role:'))){
   const region=result.regions.find(r=>r.id===h.targetId);
-  const neckline=h.role==='role:neckline_region'&&region&&region.kind!=='surface'&&region.bboxNormalized.y<.55;
+  const neckline=canLocalize&&h.role==='role:neckline_region'&&region&&region.kind!=='surface'&&region.bboxNormalized.y<.55;
   const slot=component.region_slots.find(r=>r.kind==='neckline');
   if(neckline&&slot&&component.category!=='unknown'){
    if(!observations.some(o=>o.attribute_key==='work.appearance'&&o.target.region_id===slot.region_id))add('work.appearance',['other'],[h.targetId],`Possible neckline decoration: category ${component.category} + upper-image region + ${h.id}. New suggestion only.`,slot.region_id);

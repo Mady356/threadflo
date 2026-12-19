@@ -1,0 +1,141 @@
+{
+    "schema": "threadflo.listing-capture/v1",
+    "url": "https://chidiyaa.com/products/pink-blockprinted-cotton-mul-saree-gul",
+    "host": "chidiyaa.com",
+    "captured_at": "2026-12-11T21:36:25.130Z",
+    "sections_opened": 11,
+    "title": "Buy Pink Blockprinted Cotton Mul Saree Gul",
+    "jsonld": [
+        {
+            "name": "Pink Blockprinted Cotton Mul Saree Gul",
+            "brand": "Chidiyaa",
+            "sku": "CHSRSS1",
+            "color": null,
+            "material": null,
+            "image_count": 1,
+            "offers": [
+                {
+                    "price": 4600,
+                    "currency": "INR",
+                    "availability": "InStock",
+                    "sku": "CHSRSS1",
+                    "name": "Default Title"
+                }
+            ],
+            "rating": {
+                "value": 4.8,
+                "count": 5
+            }
+        }
+    ],
+    "shopify": {
+        "handle": "pink-blockprinted-cotton-mul-saree-gul",
+        "title": "Pink Blockprinted Cotton Mul Saree Gul",
+        "vendor": "Chidiyaa",
+        "type": "Handprinted Cotton Sarees",
+        "tags": [
+            "12_01",
+            "20%",
+            "bestselling",
+            "Black20%",
+            "BS_Saree",
+            "Colour_Pink",
+            "Cotton Sarees",
+            "Fabric_Cotton",
+            "Meta",
+            "MoonSaleSareeCotton",
+            "mulmul",
+            "None-Sale",
+            "Occasion_Dailywear",
+            "Offer_20 Percent",
+            "Saree - 20%",
+            "SMS20"
+        ],
+        "price": 4600,
+        "mrp": 4600,
+        "options": [
+            {
+                "name": "Title",
+                "values": [
+                    "Default Title"
+                ]
+            }
+        ],
+        "variants": [
+            {
+                "id": "48278057353437",
+                "title": "Default Title",
+                "price": 4600,
+                "mrp": 4600,
+                "available": true
+            }
+        ],
+        "images": [
+            "img_7699.jpg",
+            "img_7743.jpg",
+            "CopyofAddasubheading-2024-06-20T160725.105.jpg",
+            "CopyofAddasubheading-2024-06-20T150540.525_cc90c389-60b4-4ad4-9725-287b97c7636e.jpg",
+            "img_7763.jpg",
+            "img_7713.jpg"
+        ],
+        "created_at": "2020-06-30T18:56:05+05:30",
+        "published_at": "2026-05-27T13:19:04+05:30"
+    },
+    "text": {
+        "price": [
+            "FLAT 10% OFF ON FIRST ORDER | USE CODE : HELLO10",
+            "\u20b9 4,600",
+            "Get 10% off on first order",
+            "Get 15% off on order above 8999",
+            "Total price:\u20b9 9,200"
+        ],
+        "delivery": [
+            "SHIPPING DETAILS",
+            "made-to-order dispatch",
+            "Thoughtful tailoring and a quality check before every dispatch.",
+            "Shipping Policy",
+            "ARTISAN LED | FREE SHIPPING"
+        ],
+        "returns": [
+            "RETURN & EXCHANGE POLICY",
+            "Easy exchange & quick support",
+            "Exchange / Refund Policy",
+            "Return & Exchange Request",
+            "We accept returns of non-sale items that are unused, unwashed, undamaged, and with all original tags attached, if you reach out to us within 48 hours of delivery. These returns will be eligible for store credit, so you can take your time choosing something that speaks to you.",
+            "A few gentle reminders: Because each creation involves hours of thoughtful work, we do not offer refunds, except in cases of fulfillment errors\u2014like missing items or an incorrect shipment.",
+            "We\u2019re able to process only one return or exchange request per order, so please choose thoughtfully.",
+            "PRODUCTS FROM LOVE DESPITE COLLECTION ARE NOT ELIGIBLE FOR RETURN/EXCHANGE"
+        ],
+        "sizing": [
+            "SIZE & FIT",
+            "Matching blouse fabric included",
+            "Sizes XS\u20136XL across styles",
+            "Limited size range"
+        ],
+        "material": [
+            "Pink Blockprinted Cotton Mul Saree Gul",
+            "MATERIAL:",
+            "100% Cotton",
+            "FABRIC CARE",
+            "Emrace, memories, growth and new beginnings while celebrating life in our blockprinted cotton mul saree."
+        ],
+        "stock": [],
+        "rating": [
+            "average rating",
+            "Customer Reviews",
+            "5 reviews",
+            "Write a review"
+        ]
+    },
+    "collapsed_text": {
+        "delivery": [
+            "Shipping Details"
+        ],
+        "returns": [
+            "Return & Exchange Policy"
+        ],
+        "sizing": [
+            "Size & Fit"
+        ]
+    }
+}

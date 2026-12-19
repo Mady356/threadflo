@@ -40,6 +40,8 @@ export function ManualClothingDetail({
   const attributes = vocabulary.attributes.filter(
     (a) =>
       (a.categories as string[]).includes(component.category) &&
+      a.value_type !== 'structured' &&
+      (!('ownership' in a) || a.ownership !== 'variant' || Boolean(profile.subject.variant_id)) &&
       (a.region_kinds === null ||
         (region
           ? (a.region_kinds as string[]).includes(

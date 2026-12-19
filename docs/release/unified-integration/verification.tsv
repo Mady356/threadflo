@@ -1,0 +1,200 @@
+package test entry	result	scope
+test:accounting	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:atlas	Pass	Fast suite, 18/18 including TypeScript and atlas audit.
+test:branch-facts	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:branding	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:bridge	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:bridge:claim-postgres	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:bridge:device-db	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:canonical	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:cap-design-pilot	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:capture-v2	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:communication-lab	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:communications	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:competitor-intelligence	Pass	Deterministic or synthetic local fixture.
+test:competitor-pipeline	Pass	Deterministic or synthetic local fixture.
+test:control-room	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:customer-accounts:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:demo-oracle	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:demo-seed-meta	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:design-fidelity	Pass	Reran after centralizing contextual action styles; includes final-redesign checks.
+test:design-fidelity:browser	Pass	Operational browser flow passed on loopback, including Settings, owner account access and sign-out.
+test:design-review	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:e2e	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:e2e:smoke	Unverified	No independent run recorded on this candidate.
+test:engineering-context	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:external-intelligence	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:external-intelligence:db	Unverified	No independent run recorded on this candidate.
+test:external-intelligence:e2e	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:external-intelligence:signal	Pass	Deterministic or synthetic local fixture.
+test:fast	Pass	Fast suite, 18/18 including TypeScript and atlas audit.
+test:final-redesign	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:final-redesign:browser	Pass	Development browser suite passed.
+test:garment-integration	Pass	Rotated image geometry, multiple colour families, accepted-value preservation and cross-tenant denial passed.
+test:garment-kurta	Pass	Verified SAM, DINO and semantic checkpoint manifests. Offline MPS inference on the synthetic kurta completed.
+test:garment-leases	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:geography	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:gst-compliance	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:implementation-browser	Pass	Current-screen Chromium fixture passed custom order save/reload/exact retry, cancellation, owner held-return approval pagination and replay.
+test:implementation-package	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:integration:migrations	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:integration:operational	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:intelligence	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:intelligence:acceptance	Pass	Deterministic or synthetic local fixture.
+test:intelligence:explore	Pass	Native disposable PostgreSQL database suite.
+test:intelligence:v4	Pass	Fast suite, 18/18 including TypeScript and atlas audit.
+test:intelligence:v4:db	Pass	Native disposable PostgreSQL database suite.
+test:intelligence:v4:e2e	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:inventory	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:invoice-worker	Pass	Reran against a full-schema clone with --full-schema, including interruption and cross-tenant denial.
+test:jev-design-match	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:latency	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:living-map	Pass	Fast suite, 18/18 including TypeScript and atlas audit.
+test:living-map-db	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:living-map-metric-reads	Pass	Fast suite, 18/18 including TypeScript and atlas audit.
+test:more	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:more:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:more:catalogue	Pass	Native disposable PostgreSQL database suite.
+test:more:schema	Pass	Native disposable PostgreSQL database suite.
+test:observability	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:observability-db	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:ocr:auth	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:ops-security	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:owner	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:performance-fixes	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:persistent-intelligence	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:product-ops	Failed	Proposed P02 receipt/tracking SQL expects older effective function bodies. Requires a fresh design and replay against canonical colourway inventory before activation.
+test:production	Pass	Native disposable PostgreSQL database suite.
+test:production:amendments:connected	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:production:amendments:sequential	Unverified	No independent run recorded on this candidate.
+test:production:completion-browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:production:completion-reads	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:production:contracts	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:production:e2e	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:production:planning	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:production:workers	Pass	Native disposable PostgreSQL database suite.
+test:provider-normalizers	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:purchase-source	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:release:preflight	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:release:runner	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:ci	Pass	GitHub Actions ran the full --checks acceptance command on draft PR #124.
+test:research:collection	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:connect	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:connect-enforcement	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:egress	Partial	6/7 passed. Docker network acceptance unavailable.
+test:research:integration	Pass	Included in the successful GitHub research acceptance command with --checks.
+test:research:meta-ads	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:oauth-security	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:pilot	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:provenance	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:provider-trials	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:tally-zoho	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:research:worker	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:retail	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:retail:browser	Pass	Development browser suite passed.
+test:retail:concurrency	Pass	Native disposable PostgreSQL database suite.
+test:reviewed-gst	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales-refunds	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales-refunds:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:catalogue	Pass	Native disposable PostgreSQL database suite.
+test:sales:connected	Pass	Executed inside test:sales:connected:native.
+test:sales:connected:native	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:e2e	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:sales:legacy	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:advance-aftercare:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:advance-management:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:advance-management:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:advance-management:live	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:sales:v2:aftercare	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:aftercare:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:attachments	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:attachments:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:cancellation	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:cancellation:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:cancellation:browser	Pass	Current-screen Chromium fixture passed both review layouts, outstanding item selection, one write across lost response and permission-denied retry, advance review, mobile geometry and recorded reload.
+test:sales:v2:collections	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:collections:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:collections:live	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:sales:v2:completion	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:custody-worker:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:delivery:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:demand-planning	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:demand-planning:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:extensions	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:fulfilment	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:fulfilment:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:fulfilment:browser	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:sales:v2:initial-advance	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:invoice-display	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:kept-corrections	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:kept-corrections:api	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:sales:v2:kept-corrections:live	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:sales:v2:live-browser	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:sales:v2:order-impact:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:order-link-guards	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:order-overview	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:production-edits	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:production-navigation	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:receipt-prices	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:receipt-prices:api	Pass	Fresh combined native Sales fixture. Catalogue fallback, piece override and stale-price rollback passed.
+test:sales:v2:receipt-render	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:records	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:refund-reference:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:registry	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:return-balance-first:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:source-lot:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:store-credit:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:worklist	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:worklist:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sales:v2:worklist:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:screen-performance	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:security:stock-db	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:share	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:sharing-v2	Pass	Fast suite, 18/18 including TypeScript and atlas audit.
+test:shopify:variants	Pass	Deterministic or synthetic local fixture.
+test:smart-capture	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:smart-capture-migrations	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:smart-capture:browser	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
+test:staging-local	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:staging-remote	Held	Hosted testing excluded from this sprint.
+test:surface	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-benchmark	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-capture-session	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-flags	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-foundation	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase2	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase3	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase3b	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase4	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase4:concurrency	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase5	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase5b	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase6	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase6b	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase7-worker	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase7-worker-db	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase7:dataset	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase7:flags	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase7:review-browser	Unverified	No independent run recorded on this candidate.
+test:vision-phase7:review-db	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-phase7:scale	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-real-schema	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision-worker-stage	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision:category	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision:category:sql	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:vision:classification:v11	Pass	Deterministic or synthetic local fixture.
+test:vision:classification:v11:sql	Pass	Deterministic or synthetic local fixture.
+test:visual-decomposition	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:visual-persistence	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:voucher-calculation	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:workflow-corrections	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:workflow-corrections:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:workspace	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:workspace-navigation	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:zoho	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
+test:zoho:db	Pass	Native disposable PostgreSQL database suite.
+test:zoho:e2e	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.

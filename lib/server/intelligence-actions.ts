@@ -1,3 +1,4 @@
+import { branchTimezone } from "@/lib/threadflo/business-calendar";
 import { randomUUID } from "node:crypto";
 import { AuthError } from "./auth";
 import { hashPayload, type OperationalActor } from "./operational/authz";
@@ -50,7 +51,7 @@ function requireProductionStore() {
 }
 async function todayIn(entity: string, businessGroupId: string) {
   const branch = (checked as (r: unknown) => any)(await db().from("company_entities").select("reporting_timezone").eq("id", entity).eq("business_group_id", businessGroupId).maybeSingle());
-  return new Intl.DateTimeFormat("en-CA", { timeZone: branch?.reporting_timezone || "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return new Intl.DateTimeFormat("en-CA", { timeZone: branchTimezone(branch), year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 async function currentJob(actor: OperationalActor, entity: string, id: string) {
   const job = (checked as (r: unknown) => any)(

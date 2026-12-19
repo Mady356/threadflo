@@ -39,6 +39,7 @@ async function check(name, run) {
     results.cases[name] = { result: "fail", seconds: (Date.now() - started) / 1000, error: message };
     results.failures.push(name + ": " + message);
     console.error("FAIL " + name + ": " + message);
+    if (process.env.THREADFLO_INTERRUPTION_VERBOSE) console.error(String(error.stack || error));
   }
   await save();
 }
@@ -154,12 +155,14 @@ function report(results) {
       "Synthetic baseball cap,CAP-01,Garment,pcs,450,27ABCDE1234F1Z5,MILL-CAP\n");
     const product = must(await admin.from("products").select("id,title,category,metadata").eq("id", item.id).single());
     const profile = await post("/api/products/" + product.id + "/tax-profile", {
-      id: randomUUID(), effectiveFrom: date, status: "approved", hsn: "620442", category: product.category,
+      id: randomUUID(), effectiveFrom: [date, new Date().toISOString().slice(0, 10)].sort()[0], status: "approved", hsn: "620442", category: product.category,
       description: "Synthetic woven cotton cap", form: "finished garment", construction: "woven", fibre: "cotton",
       rule: "apparel", treatment: "standard", source: "manual", reference: "Synthetic fixture",
       evidence: "Reviewed synthetic source document for local interruption tests.",
     });
     const ledger = { purchases: [], purchasedQty: 0, sales: [], soldPieces: 0, jobs: [], atWorker: 0, events: [] };
+    // The exact request body of one committed operation per module, sent again later to prove a replay is recognised.
+    const committedBodies = {};
     results.fixture = { business: "Synthetic Cap Counter", product: "CAP-01", candidate: process.env.THREADFLO_CANDIDATE_SHA || null };
 
     const pieces = async () => (await db.query(
@@ -186,9 +189,29 @@ function report(results) {
     }
     const delta = (after, before) => Object.fromEntries(Object.entries(after).map(([k, v]) => [k, v - before[k]]).filter(([, v]) => v));
     // The sentences a member of staff actually reads, in order, from a captured screen.
-    const said = text => [...new Set((String(text).match(/Checking your session[^.]*\.|Failed to fetch|Retry with this same purchase[^.]*\.|Result uncertain[^.]*\.|Do not issue a second invoice\.|A previous operation needs reconciliation[^.]*\.|No completed operation found[^.]*\.|Retry uses the same operation ID\.|Original operation confirmed saved\.|Check (?:saved result|invoice status|save status)|Retry (?:same operation|identical request)/g) || []))].map(t => /^(Check|Retry) /.test(t) && !t.endsWith(".") ? "[" + t + "]" : "\u201c" + t + "\u201d").join(" ");
-    const visibleText = async page => (await page.locator("[role=alert], [role=status], .wf-preview-error, .tf-invoice-safeguard, .pe-error")
-      .allInnerTexts()).map(t => t.replace(/\s+/g, " ").trim()).filter(Boolean).join(" | ").slice(0, 400);
+    const said = text => [...new Set(String(text).split(/\n|(?<=[.…])\s+/).map(t => t.trim())
+      .filter(t => t.length < 220 && /fetch|retry|saved|recorded|received|uncertain|invoice status|second invoice|reconciliation|same operation|connection|nothing|checking whether/i.test(t)))]
+      .map(t => "\u201c" + t + "\u201d").join(" ");
+    // Only text a person can see: inside the viewport and not covered by another layer.
+    // Hidden elements (display:none, behind a full-screen sheet) do not count.
+    const visibleText = page => page.evaluate(() => {
+      const out = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent.replace(/\s+/g, " ").trim();
+        if (!text) continue;
+        const range = document.createRange(); range.selectNodeContents(node);
+        const rect = [...range.getClientRects()].find(r => r.width > 0 && r.height > 0);
+        if (!rect || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) continue;
+        const x = Math.min(innerWidth - 1, Math.max(0, rect.left + Math.min(rect.width, 8) / 2));
+        const y = Math.min(innerHeight - 1, Math.max(0, rect.top + rect.height / 2));
+        const top = document.elementFromPoint(x, y);
+        if (!top || !(top === node.parentElement || node.parentElement.contains(top) || top.contains(node.parentElement))) continue;
+        if (getComputedStyle(node.parentElement).visibility === "hidden" || Number(getComputedStyle(node.parentElement).opacity) === 0) continue;
+        out.push(text);
+      }
+      return out.join("\n");
+    });
 
     async function purchaseDraft(bill, qty) {
       const document = {
@@ -238,32 +261,42 @@ function report(results) {
       assert.deepEqual(await unitsFor(rows[0].id), { n: 4, q: 4 });
       ledger.purchasedQty += 4; ledger.purchases.push(bill);
       ledger.events.push({ step: "Purchase " + bill, quantity: 4 });
+      committedBodies.purchase = seen[0].postDataJSON();
       return { requests: seen.length, purchases: rows.length, receivedQuantity: 4 };
     });
+
+    async function waitVisible(page, pattern, timeout = 20_000) {
+      const end = Date.now() + timeout;
+      let text = "";
+      while (Date.now() < end) {
+        text = await visibleText(page).catch(() => "");
+        if (pattern.test(text)) return text;
+        await sleep(250);
+      }
+      throw new Error("Not visible: " + pattern + " | screen: " + text.replace(/\n/g, " ").slice(0, 400));
+    }
 
     await check("purchase: connection drops before the server commits, then retry", async () => {
       const bill = "INT-PRE-" + randomUUID().slice(0, 6);
       const draft = await purchaseDraft(bill, 3);
       const { page } = owner;
-      let reached = 0;
-      page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/purchase-invoices/share-post") reached++; });
+      let sent = 0;
+      page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/purchase-invoices/share-post") sent++; });
       await page.route("**/api/purchase-invoices/share-post", route => route.abort("connectionreset"), { times: 1 });
       const before = await effects();
       const { confirm } = await openPurchaseReview(page, draft.id);
       await confirm.click();
-      await page.getByText(/Retry with this same purchase|Posting response unavailable|Could not/i).first().waitFor();
-      await sleep(1000);
-      const staffSaw = said(await visibleText(page));
-      const reachedBefore = reached;
+      // Staff must see the outcome on the screen where they pressed Confirm purchase.
+      const screen = await waitVisible(page, /not recorded|could not check|fetch|retry/i);
+      const staffSaw = said(screen);
+      const sentBefore = sent;
       await shot(page, "purchase-precommit-failed");
-      const failed = delta(await effects(), before);
-      assert.deepEqual(failed, {}, "nothing posted, no stock, movement or payment from the dropped attempt");
+      assert.deepEqual(delta(await effects(), before), {}, "nothing posted, no stock, movement or payment from the dropped attempt");
       assert.equal((await purchasesFor(bill)).length, 0);
+      assert.match(screen, /Not recorded/, "the screen says the purchase was not recorded");
       // Reopen the workflow: the draft must still be there.
       await page.reload();
-      const reopen = page.getByRole("button", { name: "Review purchase entry", exact: true });
-      await reopen.waitFor();
-      const reopened = (await page.locator("body").innerText()).includes(bill) ? "draft reopened with its invoice number" : "draft reopened";
+      await page.getByRole("button", { name: "Review purchase entry", exact: true }).waitFor();
       await shot(page, "purchase-precommit-reopened");
       const { confirm: again } = await openPurchaseReview(page, draft.id);
       await again.click();
@@ -277,8 +310,8 @@ function report(results) {
       ledger.purchasedQty += 3; ledger.purchases.push(bill);
       ledger.events.push({ step: "Purchase " + bill + " (pre-commit drop, retried)", quantity: 3 });
       return { table: { action: "Purchase receipt", failure: "Connection dropped before the server received Confirm purchase",
-        staffSaw, beforeRetry: "No purchase, stock, movement or payment (" + reachedBefore + " request sent, dropped before the server); " + reopened,
-        afterRetry: "1 purchase, 3 pieces in stock", retryClear: "Yes: told to retry the same purchase" },
+        staffSaw, beforeRetry: "Nothing posted: no purchase, stock, movement or payment (" + sentBefore + " request, dropped before the server); draft reopens after refresh",
+        afterRetry: "1 purchase, 3 pieces in stock", retryClear: "Yes: told it was not recorded and to confirm again" },
         changesAfterRetry: after };
     });
 
@@ -286,37 +319,43 @@ function report(results) {
       const bill = "INT-LOST-" + randomUUID().slice(0, 6);
       const draft = await purchaseDraft(bill, 3);
       const { page } = owner;
-      let committed = 0;
+      let committed = 0, sent = 0;
+      page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/purchase-invoices/share-post") sent++; });
       await page.route("**/api/purchase-invoices/share-post", async route => {
         const response = await route.fetch();
         committed = response.status();
         await route.abort("connectionreset");
       }, { times: 1 });
       const before = await effects();
-      const { preview, confirm } = await openPurchaseReview(page, draft.id);
+      const { confirm } = await openPurchaseReview(page, draft.id);
       await confirm.click();
-      await page.getByText(/Retry with this same purchase|Posting response unavailable|Could not/i).first().waitFor();
+      for (let i = 0; i < 120 && !committed; i++) await sleep(250);
       assert.equal(committed, 200, "server committed before the response was dropped");
-      await sleep(1000);
-      await shot(page, "purchase-lost-response");
-      const staffSaw = said(await visibleText(page));
       const committedState = delta(await effects(), before);
-      assert.equal(committedState.postedPurchases, 1, "already recorded before any retry");
+      assert.equal(committedState.postedPurchases, 1, "already recorded before anything else happens");
       assert.equal(committedState.stockUnits, 3);
-      const visibleConfirm = await preview.getByRole("button", { name: "Confirm purchase", exact: true }).count();
-      if (visibleConfirm) await preview.getByRole("button", { name: "Confirm purchase", exact: true }).click();
-      else await openPurchaseReview(page, draft.id).then(view => view.confirm.click());
-      await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+      // Expected: the app checks the saved purchase itself and opens it, no second Confirm.
+      let staffSaw = "", recovered = false;
+      try {
+        await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor({ timeout: 15_000 });
+        staffSaw = said(await visibleText(page)) || "“Purchase recorded”";
+        recovered = true;
+      } catch {
+        staffSaw = said(await visibleText(page));
+      }
+      await shot(page, "purchase-lost-response");
+      assert(recovered, "the recorded purchase opened without a retry. Screen: " + staffSaw);
+      assert.equal(sent, 1, "no second Confirm purchase was needed");
       const rows = await purchasesFor(bill);
       assert.equal(rows.length, 1, "one purchase");
       assert.deepEqual(await unitsFor(rows[0].id), { n: 3, q: 3 });
       ledger.purchasedQty += 3; ledger.purchases.push(bill);
-      ledger.events.push({ step: "Purchase " + bill + " (reply lost, retried)", quantity: 3 });
+      ledger.events.push({ step: "Purchase " + bill + " (reply lost, found automatically)", quantity: 3 });
       const after = delta(await effects(), before);
-      assert.deepEqual(after, committedState, "the retry added nothing");
+      assert.deepEqual(after, committedState, "nothing was added after the commit");
       return { table: { action: "Purchase receipt", failure: "Server committed; reply lost",
-        staffSaw, beforeRetry: "1 purchase, 3 pieces already in stock", afterRetry: "Still 1 purchase, 3 pieces; retry returned the original",
-        retryClear: "Told to retry, which is safe, but the screen is identical to the drop before commit, so staff cannot tell the purchase is already recorded" }, changesAfterRetry: after };
+        staffSaw, beforeRetry: "1 purchase, 3 pieces already in stock", afterRetry: "No retry needed: the app read the saved purchase and opened it; still 1 purchase",
+        retryClear: "Yes: no retry asked for" }, changesAfterRetry: after };
     });
 
     await check("purchase: refresh after submit, then reopen and confirm again", async () => {
@@ -381,18 +420,18 @@ function report(results) {
 
     // ---------------- Sale ----------------
     // Ordinary stock for Sales and Production, posted once without interruption.
-    const setup = await post("/api/purchase-invoices/share-post", { document: await purchaseDraft("INT-STOCK-" + randomUUID().slice(0, 6), 12) });
+    const setup = await post("/api/purchase-invoices/share-post", { document: await purchaseDraft("INT-STOCK-" + randomUUID().slice(0, 6), 15) });
     assert.equal(setup.stage, "posted");
-    ledger.purchasedQty += 12;
-    ledger.events.push({ step: "Stock purchase for Sales and Production", quantity: 12 });
+    ledger.purchasedQty += 15;
+    ledger.events.push({ step: "Stock purchase for Sales and Production", quantity: 15 });
     let available = (await pieces()).filter(row => row.metadata?.purchaseId === setup.purchaseId);
     const takePiece = () => { const piece = available.shift(); assert(piece, "a purchased piece for this case"); return piece; };
-    async function saleVisit(piece, rate = 450) {
+    async function saleVisit(piece, rate = 450, on = date) {
       const id = randomUUID(), time = new Date().toISOString();
       const visit = {
         id, revision: 0, status: "active", createdAt: time, updatedAt: time, operator: me.id,
         document: { id, form: "si", conf: {}, history: [],
-          h: { date, acc_date: date, company_entity_id: branch, godown: location, tax_inclusive: true, supply_mode: "pickup",
+          h: { date: on, acc_date: on, company_entity_id: branch, godown: location, tax_inclusive: true, supply_mode: "pickup",
             sale_type: "Retail", party: customer, customer_name: "Synthetic Buyer", customer_context: "staff", mobile: "9876501234",
             retail_workflow_version: 1, gst_reviewed: true, seller_gstin: "27AAACF1234A1Z3" },
           lines: [{ id: randomUUID(), pid: product.id, name: product.title, code: "CAP-01", qty: 1, unit: "pcs", rate,
@@ -457,6 +496,7 @@ function report(results) {
       const piece = takePiece(), id = await saleVisit(piece);
       const { page } = owner;
       const seen = confirms(page, id);
+      page.on("request", r => { if (!committedBodies.sale && r.method() === "POST" && new URL(r.url()).pathname === "/api/sales/visits" && r.postDataJSON()?.id === id && r.postDataJSON()?.action === "confirm") committedBodies.sale = r.postDataJSON(); });
       const finalize = await openFinalize(page, id);
       await finalize.evaluate(button => { button.click(); button.click(); });
       await page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor();
@@ -630,6 +670,63 @@ function report(results) {
       return { statuses: statuses.sort(), outcomes: outcomes.map(o => o.status) };
     });
 
+    // Between midnight and 05:30 in India the UTC date is still the previous day. Returns now use India's
+    // business day, so a same-day return in that window is checked as accepted; the case below then uses a
+    // date both clocks accept.
+    const utcToday = new Date().toISOString().slice(0, 10);
+    await check("sales list: a returned invoice says so", async () => {
+      const returnPayload = (sold, on) => ({
+        id: sold.id, revision: sold.revision, eventId: randomUUID(), action: "return",
+        payload: { location, accountingDate: on, outcome: "Store credit",
+          returnAllocation: { version: 1, dueBefore: 0, returnValue: 450, balanceReduction: 0, excess: 450 },
+          lines: [{ id: sold.lines[0].id, quantity: 1, condition: "Sellable", disposition: "Back to sale", checked: true }] },
+      });
+      let earlyMorningReturn = null;
+      if (utcToday < date) {
+        const early = takePiece(), earlyId = await saleVisit(early);
+        await (await openFinalize(owner.page, earlyId)).click();
+        await owner.page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor();
+        const earlySale = await json(await owner.request.get(base + "/api/sales/visits?" + new URLSearchParams({ id: earlyId })));
+        if (earlySale.status === "confirmed") {
+          const r = await owner.request.post(base + "/api/sales/visits", { data: returnPayload(earlySale, date) });
+          earlyMorningReturn = { indiaDate: date, serverUtcDate: utcToday, status: r.status(), message: (await r.json().catch(() => ({}))).error };
+          // Every dated Sales action uses India's business day (20261212100000 and collectionToday()),
+          // so a same-day return before 05:30 IST must now be accepted and the cap is back on sale.
+          assert(r.ok(), "same-day return before 05:30 IST is accepted: " + r.status() + " " + earlyMorningReturn.message);
+          ledger.events.push({ step: "Sale " + earlySale.invoice_number + " returned the same India day before 05:30 IST", quantity: 0 });
+        } else available.unshift(early);
+      }
+      const piece = takePiece(), id = await saleVisit(piece, 450, utcToday < date ? utcToday : date);
+      const { page } = owner;
+      const finalize = await openFinalize(page, id);
+      await finalize.click();
+      await page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor();
+      const sold = await json(await owner.request.get(base + "/api/sales/visits?" + new URLSearchParams({ id })));
+      assert.equal(sold.status, "confirmed");
+      await page.goto(base + "/sales/history");
+      const row = page.locator(".sales-v2-index-row", { hasText: sold.invoice_number }).first();
+      await row.waitFor();
+      const beforeReturn = (await row.innerText()).replace(/\s+/g, " ");
+      const accountingBefore = (await db.query("select count(*)::int n from accounting_transactions where transaction_type='return' and related_entity_type='sales_return'")).rows[0].n;
+      const onSale = async () => (await db.query("select coalesce(sum(quantity),0)::int q from inventory_units where product_id=$1 and status='in_stock'", [product.id])).rows[0].q;
+      const onSaleBefore = await onSale();
+      const returned = await post("/api/sales/visits", returnPayload({ ...sold, id }, utcToday < date ? utcToday : date));
+      assert.equal(Number(returned.returned), 450);
+      await page.goto(base + "/sales/history");
+      const after = page.locator(".sales-v2-index-row", { hasText: sold.invoice_number }).first();
+      await after.waitFor();
+      const afterReturn = (await after.innerText()).replace(/\s+/g, " ");
+      await shot(page, "sales-list-returned");
+      assert.match(afterReturn, /Returned ₹\s?450/, "the list row shows the return");
+      assert.doesNotMatch(beforeReturn, /Returned/);
+      const onSaleAfter = await onSale();
+      assert.equal(onSaleAfter - onSaleBefore, 1, "the returned cap is back on sale");
+      const accountingAfter = (await db.query("select count(*)::int n from accounting_transactions where transaction_type='return' and related_entity_type='sales_return'")).rows[0].n;
+      assert.equal(accountingAfter - accountingBefore, 1, "one return entry in the accounts");
+      ledger.events.push({ step: "Sale " + sold.invoice_number + " then returned to stock", quantity: 0 });
+      return { beforeReturn, afterReturn, capsOnSale: { beforeReturn: onSaleBefore, afterReturn: onSaleAfter }, accountingRows: { beforeReturn: accountingBefore, afterReturn: accountingAfter }, earlyMorningReturn };
+    });
+
 
     // ---------------- Production receive ----------------
     const worker = randomUUID();
@@ -686,13 +783,14 @@ function report(results) {
       ledger.events.push({ step: "Job " + job.reference + " issued and received back", quantity: 0 });
       return result;
     }
-    const bodyText = async page => (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 500);
+    const bodyText = async page => (await visibleText(page)).replace(/\n/g, " ").slice(0, 500);
 
     await check("production: double tap Record receipt", async () => {
       const piece = takePiece(), job = await issuedJob(piece);
       const { page } = owner;
       const seen = receiveCalls(page, job);
       const statuses = [];
+      page.on("request", r => { if (!committedBodies.production && r.method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.postDataJSON()?.command?.id === job.id && r.postDataJSON()?.command?.action === "receive") committedBodies.production = r.postDataJSON(); });
       page.on("response", r => { if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.request().postDataJSON()?.command?.action === "receive") statuses.push(r.status()); });
       const { record } = await openReceive(page, job);
       await record.evaluate(button => { button.click(); button.click(); });
@@ -704,7 +802,11 @@ function report(results) {
       return { receiveRequests: seen.length, statuses, screen: await bodyText(page), ...outcome };
     });
 
-    await check("production: response lost after commit, then retry", async () => {
+    // Only buttons on the sheet staff are looking at, not copies inside closed sheets.
+    const shownButton = (page, name) => page.locator("button:visible").filter({ hasText: new RegExp("^\\s*" + name + "\\s*$") });
+    const uncertainButtons = async page => (await shownButton(page, "Check save status").count()) + (await shownButton(page, "Retry identical request").count());
+
+    await check("production: response lost after commit", async () => {
       const piece = takePiece(), job = await issuedJob(piece);
       const { page } = owner;
       const seen = receiveCalls(page, job);
@@ -719,22 +821,51 @@ function report(results) {
       await record.click();
       for (let i = 0; i < 120 && !committed; i++) await sleep(250);
       assert.equal(committed, 200);
-      await sleep(2000);
+      // No button pressed: the screen must settle by itself.
+      for (let i = 0; i < 40 && (await page.getByText("Checking whether it saved", { exact: false }).count()); i++) await sleep(250);
+      await sleep(1500);
+      await page.unroute("**/api/production/workspace");
       await shot(page, "production-lost-response");
       const shown = await bodyText(page);
-      const buttons = (await page.getByRole("button").allInnerTexts()).map(t => t.replace(/\s+/g, " ").trim()).filter(Boolean);
-      await page.getByRole("dialog").getByRole("button", { name: "Check save status", exact: true }).click();
-      await sleep(2500);
-      await page.unroute("**/api/production/workspace");
-      await shot(page, "production-lost-response-resolved");
+      assert.equal(await uncertainButtons(page), 0, "no retry or check buttons left for staff: " + shown);
+      assert.doesNotMatch(shown, /Failed to fetch|Outcome uncertain/);
       const outcome = await jobOutcome(job, piece);
-      assert.equal(outcome.receipts, 1, "one receipt record");
-      assert.equal(outcome.status, "completed");
+      assert.equal(seen.length, 1, "nothing was resent");
       return { table: { action: "Production receive", failure: "Server committed; reply lost",
-        staffSaw: said(shown + " " + buttons.join(" ")),
-        beforeRetry: "1 receipt recorded, cap back in stock", afterRetry: "After [Check save status]: " + said(await bodyText(page)) + " Still 1 receipt",
-        retryClear: "Partly: buttons are right, but \"Failed to fetch\" does not say the receipt may already be saved" },
-        receiveRequests: seen.length, distinct: new Set(seen).size, screen: shown, buttons, ...outcome };
+        staffSaw: said(shown) || "Receipt screen closed, job shows received",
+        beforeRetry: "1 receipt recorded, cap back in stock", afterRetry: "No retry needed: the app checked the operation ID by itself. Still 1 receipt",
+        retryClear: "Yes" },
+        receiveRequests: seen.length, screen: shown, ...outcome };
+    });
+
+    await check("production: connection drops before the server saves", async () => {
+      const piece = takePiece(), job = await issuedJob(piece);
+      const { page } = owner;
+      const seen = receiveCalls(page, job);
+      let dropped = 0;
+      await page.route("**/api/production/workspace", async route => {
+        const c = route.request().method() === "POST" ? route.request().postDataJSON()?.command : null;
+        if (c?.action !== "receive" || dropped) return route.fallback();
+        dropped = 1;
+        await route.abort("internetdisconnected");
+      });
+      const { record } = await openReceive(page, job);
+      await record.click();
+      const shown = await waitVisible(page, /Not saved\. Nothing from this attempt was recorded/);
+      await shot(page, "production-pre-commit");
+      assert.equal(await receiptsFor(job.id), 0, "nothing recorded before retry");
+      await page.unroute("**/api/production/workspace");
+      // The workspace behind the sheet repeats the banner; staff press the one on the open sheet.
+      await page.getByRole("dialog").last().locator("button:visible").filter({ hasText: /^\s*Retry identical request\s*$/ }).first().click();
+      for (let i = 0; i < 40 && (await uncertainButtons(page)); i++) await sleep(250);
+      await sleep(1500);
+      const after = await bodyText(page);
+      const outcome = await jobOutcome(job, piece);
+      assert.equal(new Set(seen).size, 1, "the retry reused the original operation");
+      return { table: { action: "Production receive", failure: "Connection dropped before the server saved",
+        staffSaw: said(shown), beforeRetry: "0 receipts, cap still at the karigar",
+        afterRetry: "After [Retry identical request]: 1 receipt, same operation ID", retryClear: "Yes" },
+        receiveRequests: seen.length, distinct: new Set(seen).size, screen: shown, after, ...outcome };
     });
 
     await check("production: refresh after submit", async () => {
@@ -758,20 +889,20 @@ function report(results) {
       await page.reload();
       release();
       await page.unroute("**/api/production/workspace");
-      await sleep(4000);
+      for (let i = 0; i < 40; i++) { await sleep(250); if (!(await page.getByText("Checking whether it saved", { exact: false }).count()) && i > 8) break; }
+      await sleep(1500);
       await shot(page, "production-after-refresh");
       const shown = await bodyText(page);
-      // Staff choose the riskier button: resend the original operation.
-      await page.getByRole("button", { name: "Retry identical request", exact: true }).first().click();
-      await sleep(2500);
-      const after = await bodyText(page);
+      assert.equal(await uncertainButtons(page), 0, "reopen settled by itself: " + shown);
       const outcome = await jobOutcome(job, piece);
-      assert.equal(outcome.receipts, 1, "one receipt record");
-      assert.equal(new Set(seen).size, 1, "the retry reused the original operation");
-      return { receiveRequests: seen.length, screen: shown, after, ...outcome };
+      assert.equal(seen.length, 1, "nothing was resent");
+      return { table: { action: "Production receive", failure: "Page refreshed while saving",
+        staffSaw: said(shown) || "Job shows received", beforeRetry: "1 receipt recorded",
+        afterRetry: "No retry needed: checked on reopen. Still 1 receipt", retryClear: "Yes" },
+        receiveRequests: seen.length, screen: shown, ...outcome };
     });
 
-    await check("production: same job received from two tabs at once", async () => {
+    await check("production: second employee records a job already received on another screen", async () => {
       const piece = takePiece(), job = await issuedJob(piece);
       const second = await owner.context.newPage();
       const [a, b] = [await openReceive(owner.page, job), await openReceive(second, job)];
@@ -779,18 +910,54 @@ function report(results) {
       for (const page of [owner.page, second]) page.on("response", r => {
         if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.request().postDataJSON()?.command?.action === "receive") statuses.push(r.status());
       });
-      await Promise.all([a.record.click(), b.record.click()]);
-      for (let i = 0; i < 60 && statuses.length < 2; i++) await sleep(250);
-      await sleep(1500);
-      const secondTab = await bodyText(second);
+      await a.record.click();
+      for (let i = 0; i < 60 && statuses.length < 1; i++) await sleep(250);
+      assert.deepEqual(statuses, [200]);
+      // The second screen still shows the job as waiting to be received.
+      await b.record.click();
+      const told = await waitVisible(second, /Already received on another screen/);
+      await shot(second, "production-second-screen");
       await second.close();
       const outcome = await jobOutcome(job, piece);
       assert.equal(outcome.receipts, 1, "one receipt record");
-      return { statuses, secondTab, ...outcome };
+      assert.deepEqual(statuses, [200, 409]);
+      return { statuses, secondScreenSaw: said(told), ...outcome };
     });
 
 
     // ---------------- Production scanner without a camera ----------------
+    // The earlier "60-second receipt" reports: two screens press Record receipt for the same job at the same
+    // moment. Each screen must show an outcome (recorded, or already received elsewhere) well within 20 s.
+    await check("production: same job received from two screens at the same moment", async () => {
+      const runs = Number(process.env.THREADFLO_TWO_SCREEN_RUNS || 3);
+      const extra = await post("/api/purchase-invoices/share-post", { document: await purchaseDraft("INT-2SCR-" + randomUUID().slice(0, 6), runs) });
+      ledger.purchasedQty += runs; ledger.purchases.push(extra.billNo || extra.document?.h?.bill_no || ""); ledger.purchases.pop();
+      ledger.events.push({ step: "Purchase " + runs + " for simultaneous two-screen receipts", quantity: runs });
+      available.push(...(await pieces()).filter(row => row.metadata?.purchaseId === extra.purchaseId));
+      const attempts = [];
+      for (let run = 0; run < runs; run++) {
+        const piece = takePiece(), job = await issuedJob(piece);
+        const second = await owner.context.newPage();
+        const [a, b] = [await openReceive(owner.page, job), await openReceive(second, job)];
+        const statuses = [], started = Date.now();
+        for (const page of [owner.page, second]) page.on("response", r => {
+          if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.request().postDataJSON()?.command?.action === "receive") statuses.push(r.status());
+        });
+        await Promise.all([a.record.click(), b.record.click()]);
+        const outcome = /Receipt recorded\.|Already received on another screen|changed on another screen|Not recorded|Outcome uncertain|could not confirm/i;
+        const seen = await Promise.all([owner.page, second].map(page => waitVisible(page, outcome, 20_000)
+          .then(text => ({ seconds: (Date.now() - started) / 1000, said: said(text) || text.replace(/\n/g, " ").slice(0, 160) }),
+            error => ({ seconds: null, said: String(error.message).slice(0, 300) }))));
+        await shot(second, "production-two-screens-" + run);
+        await second.close();
+        const result = await jobOutcome(job, piece);
+        attempts.push({ statuses: statuses.sort(), screens: seen, receipts: result.receipts });
+        assert(seen.every(s => s.seconds !== null), "both screens show an outcome within 20 s: " + JSON.stringify(seen));
+        await owner.page.goto(base + "/production?entity=" + branch);
+      }
+      return { runs, attempts };
+    });
+
     async function scanWithoutCamera(mode, code) {
       const client = await session({ permissions: [] });
       await client.context.addInitScript(mode => {
@@ -856,6 +1023,405 @@ function report(results) {
       await shot(page, "production-scan-no-camera-job");
       await client.context.close();
       return { cameraState, opened: job.reference };
+    });
+
+
+    // ---------------- Merchant reliability (V4) ----------------
+    // A second product, so the CAP-01 hand count above is untouched. Every case records what staff were told
+    // and the stock, invoice, payment and accounting rows it produced, then a CAP-02 hand count reconciles them.
+    const relItem = (await importRows("items", "Name,Code,Category,Unit,Price,Supplier GSTIN,Supplier article code\n" +
+      "Synthetic trucker cap,CAP-02,Garment,pcs,450,27ABCDE1234F1Z5,MILL-TRK\n"))[0];
+    const rel = must(await admin.from("products").select("id,title,category,metadata").eq("id", relItem.id).single());
+    const relProfile = await post("/api/products/" + rel.id + "/tax-profile", {
+      id: randomUUID(), effectiveFrom: [date, new Date().toISOString().slice(0, 10)].sort()[0], status: "approved", hsn: "620442", category: rel.category,
+      description: "Synthetic woven cotton trucker cap", form: "finished garment", construction: "woven", fibre: "cotton",
+      rule: "apparel", treatment: "standard", source: "manual", reference: "Synthetic fixture",
+      evidence: "Reviewed synthetic source document for local reliability tests.",
+    });
+    const relLedger = { purchased: 0, sold: 0, returnedToSale: 0, heldDamaged: 0, paid: 0, refunded: 0, sales: [], events: [] };
+    async function relPurchase(bill, qty) {
+      const document = {
+        id: randomUUID(), form: "pe", conf: {}, history: [],
+        h: { item_identity_version: 3, purchase_receiving_version: 1, company_entity_id: branch, godown: location,
+          party: supplier, supplier_name: "Synthetic Cap Mill", purchase_supplier_state: "matched", bill_no: bill, date,
+          purchase_manual_entry: true, physical_receipt_confirmed: true, tax_treatment: "cgst_sgst", reverse: false },
+        lines: [{ id: randomUUID(), pid: rel.id, selectedProductId: rel.id, name: rel.title, code: "CAP-02",
+          supplierCode: "MILL-TRK", category: rel.category, qty, receivedQty: qty, unit: "pcs", rate: 200, gst: 5, hsn: "620442",
+          receiptPartitions: JSON.stringify([{ id: "receiving", colour: "Olive", size: "Free", quantity: qty, location }]) }],
+      };
+      return (await post("/api/purchase-invoices/identity", { document })).document;
+    }
+    const relPieces = async () => (await db.query(
+      "select id,barcode,quantity,status,metadata from inventory_units where product_id=$1 and status='in_stock' order by created_at,id", [rel.id])).rows;
+    const relStock = async () => (await db.query("select coalesce(sum(quantity),0)::int q from inventory_units where product_id=$1 and status='in_stock'", [rel.id])).rows[0].q;
+    async function relVisit(lines, rate = 450, payments) {
+      const id = randomUUID(), time = new Date().toISOString();
+      const visit = {
+        id, revision: 0, status: "active", createdAt: time, updatedAt: time, operator: me.id,
+        document: { id, form: "si", conf: {}, history: [],
+          h: { date, acc_date: date, company_entity_id: branch, godown: location, tax_inclusive: true, supply_mode: "pickup",
+            sale_type: "Retail", party: customer, customer_name: "Synthetic Buyer", customer_context: "staff", mobile: "9876501234",
+            retail_workflow_version: 1, gst_reviewed: true, seller_gstin: "27AAACF1234A1Z3" },
+          lines: lines.map(piece => ({ id: randomUUID(), pid: rel.id, name: rel.title, code: "CAP-02", qty: 1, unit: "pcs", rate,
+            stockId: piece.id, stockBarcode: piece.barcode, stockRevision: Number(piece.metadata?.pieceRevision || 0),
+            pieceColour: piece.metadata?.pieceColour, priceKnown: true, tax_profile: JSON.stringify(relProfile?.profile || relProfile),
+            handover: "Take now", handoverExplicit: true })) },
+        context: { buyingFor: "", age: "", occasion: "", budget: "" }, reactions: {}, requests: [],
+        filters: { query: "", category: "", occasion: "", liked: false, maxPrice: "" }, view: "bill", scroll: 0,
+        payments: payments || [{ id: randomUUID(), mode: "Cash", amount: rate * lines.length }], credits: [], noPurchaseReason: "",
+      };
+      await post("/api/sales/visits", { id, revision: 0, eventId: randomUUID(), action: "save", document: visit, payload: {} });
+      return visit;
+    }
+    const readVisit = (id, reader = owner.request) => reader.get(base + "/api/sales/visits?" + new URLSearchParams({ id })).then(json);
+    async function confirmVisit(visit, reader = owner.request, eventId = randomUUID()) {
+      const saved = await readVisit(visit.id, reader);
+      const response = await reader.post(base + "/api/sales/visits", { timeout: 120_000,
+        data: { id: visit.id, revision: saved.revision, eventId, action: "confirm", document: { ...visit, revision: saved.revision }, payload: {} } });
+      const body = await response.json().catch(() => ({}));
+      return { status: response.status(), body, error: body.error };
+    }
+    const visitEffects = async id => (await db.query(`select
+        (select count(*) from sales_receipts r where r.visit_id=$1)::int receipts,
+        (select count(*) from accounting_transactions a where a.related_entity_id=$1)::int accounting`, [id])).rows[0];
+
+    await check("reliability: two purchase receipts for the same cap posted at the same moment", async () => {
+      const before = await effects(), stockBefore = await relStock();
+      const [a, b] = [await relPurchase("REL-A-" + randomUUID().slice(0, 6), 4), await relPurchase("REL-B-" + randomUUID().slice(0, 6), 3)];
+      const started = Date.now();
+      const responses = await Promise.all([a, b].map(document => owner.request.post(base + "/api/purchase-invoices/share-post", { data: { document }, timeout: 120_000 })));
+      const statuses = responses.map(r => r.status()), seconds = (Date.now() - started) / 1000;
+      assert.deepEqual(statuses, [200, 200], "both receipts recorded");
+      const change = delta(await effects(), before);
+      assert.equal(change.postedPurchases, 2);
+      assert.equal(await relStock() - stockBefore, 7, "7 pieces added, none lost or doubled");
+      relLedger.purchased += 7; relLedger.events.push({ step: "Two receipts at once (4 + 3)", quantity: 7 });
+      return { statuses, seconds, change };
+    });
+
+    await check("reliability: the same purchase sent twice (duplicate submission) is recorded once", async () => {
+      const document = await relPurchase("REL-DUP-" + randomUUID().slice(0, 6), 2);
+      const before = await effects();
+      const responses = await Promise.all([1, 2].map(() => owner.request.post(base + "/api/purchase-invoices/share-post", { data: { document }, timeout: 120_000 })));
+      const later = await owner.request.post(base + "/api/purchase-invoices/share-post", { data: { document }, timeout: 120_000 });
+      const change = delta(await effects(), before);
+      assert.equal(change.postedPurchases, 1, "one purchase");
+      assert.equal(change.stockUnits, 2);
+      relLedger.purchased += 2; relLedger.events.push({ step: "Duplicate purchase submission", quantity: 2 });
+      return { statuses: [...responses.map(r => r.status()), later.status()], change };
+    });
+
+    await check("reliability: two employees sell the last piece at the same moment", async () => {
+      // Sell everything but one piece first, so the race is for the genuinely last piece.
+      const all = await relPieces();
+      const keep = all.pop();
+      const bulk = await relVisit(all);
+      const sold = await confirmVisit(bulk);
+      assert.equal(sold.status, 200, "bulk sale " + sold.error);
+      relLedger.sold += all.length; relLedger.paid += 450 * all.length; relLedger.sales.push(bulk.id);
+      relLedger.events.push({ step: "Sold " + all.length + " pieces", quantity: -all.length });
+      const second = await session();
+      await login(second, email, password);
+      const [mine, theirs] = [await relVisit([keep]), await relVisit([keep], 450, undefined)];
+      const before = await effects();
+      const results = await Promise.all([confirmVisit(mine), confirmVisit(theirs, second.request)]);
+      await second.context.close();
+      const winners = results.filter(r => r.status === 200).length;
+      assert.equal(winners, 1, "exactly one sale gets the last piece: " + JSON.stringify(results.map(r => [r.status, r.error])));
+      const loser = results.find(r => r.status !== 200);
+      assert.equal(await relStock(), 0, "no negative or phantom stock");
+      const change = delta(await effects(), before);
+      assert.equal(change.confirmedSales, 1); assert.equal(change.salesReceipts, 1);
+      const lost = [mine, theirs][results.indexOf(loser)];
+      const draft = await readVisit(lost.id);
+      assert.equal(draft.status, "active", "the refused sale stays a draft");
+      assert.deepEqual(await visitEffects(lost.id), { receipts: 0, accounting: 0 }, "no payment or accounting for the refused sale");
+      relLedger.sold += 1; relLedger.paid += 450; relLedger.sales.push([mine, theirs][results.indexOf(results.find(r => r.status === 200))].id);
+      relLedger.events.push({ step: "Last piece raced by two employees (one sold)", quantity: -1 });
+      return { statuses: results.map(r => r.status), loserMessage: loser.error, change };
+    });
+
+    await check("reliability: a stale draft reopened after its piece was sold elsewhere", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-STALE-" + randomUUID().slice(0, 6), 1) });
+      relLedger.purchased += 1; relLedger.events.push({ step: "Purchase 1 for the stale-draft case", quantity: 1 });
+      const [piece] = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const stale = await relVisit([piece]);
+      const other = await relVisit([piece]);
+      assert.equal((await confirmVisit(other)).status, 200);
+      relLedger.sold += 1; relLedger.paid += 450; relLedger.sales.push(other.id); relLedger.events.push({ step: "Piece sold on another visit", quantity: -1 });
+      const before = await effects();
+      const retry = await confirmVisit(stale);
+      assert.notEqual(retry.status, 200, "the stale draft cannot sell the same piece");
+      assert.deepEqual(delta(await effects(), before), {}, "nothing posted");
+      assert.equal((await readVisit(stale.id)).status, "active", "the stale draft is kept for the employee to change");
+      // UI: what the employee sees when they reopen the stale draft and try to finalize.
+      let screen = "";
+      try {
+        const finalize = await openFinalize(owner.page, stale.id);
+        await finalize.click();
+        await sleep(4000);
+        screen = await visibleText(owner.page);
+        await shot(owner.page, "reliability-stale-draft");
+      } catch (error) { screen = "could not reach Finalize: " + String(error.message).split("Call log:")[0].slice(0, 300); }
+      assert.deepEqual(delta(await effects(), before), {}, "nothing posted from the UI either");
+      return { apiStatus: retry.status, apiMessage: retry.error, staffSaw: screen.replace(/\n/g, " ").slice(0, 600) };
+    });
+
+    await check("reliability: failed or invalid payment records nothing", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-PAY-" + randomUUID().slice(0, 6), 1) });
+      relLedger.purchased += 1; relLedger.events.push({ step: "Purchase 1 for the payment case", quantity: 1 });
+      const [piece] = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const outcomes = {};
+      for (const [name, payments] of [
+        ["more than the invoice", [{ id: randomUUID(), mode: "Cash", amount: 900 }]],
+        ["negative amount", [{ id: randomUUID(), mode: "UPI", amount: -450 }]],
+        ["unknown payment mode", [{ id: randomUUID(), mode: "Cheque?", amount: 450 }]],
+      ]) {
+        const before = await effects();
+        let visit;
+        try { visit = await relVisit([piece], 450, payments); }
+        catch (error) {
+          // Refused when the draft is saved: nothing can reach checkout.
+          outcomes[name] = { refusedAt: "save", message: String(error.message).split("Call log:")[0].slice(0, 200), change: delta(await effects(), before) };
+          assert.deepEqual(outcomes[name].change, {}, name + ": a refused save posts nothing");
+          continue;
+        }
+        const result = await confirmVisit(visit);
+        const change = delta(await effects(), before);
+        outcomes[name] = { refusedAt: result.status === 200 ? null : "checkout", status: result.status, message: result.error, change };
+        if (result.status === 200) { relLedger.sold += 1; relLedger.paid += 450; relLedger.sales.push(visit.id); relLedger.events.push({ step: "Sale accepted with " + name, quantity: -1 }); }
+        else assert.deepEqual(change, {}, name + ": a refused checkout posts nothing");
+        await owner.request.post(base + "/api/sales/visits", { data: { id: visit.id, revision: (await readVisit(visit.id)).revision, eventId: randomUUID(), action: "discard", document: { ...visit, revision: (await readVisit(visit.id)).revision }, payload: {} } }).catch(() => undefined);
+      }
+      return { outcomes };
+    });
+
+    await check("reliability: price changed by the owner while a sale was open", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-PRICE-" + randomUUID().slice(0, 6), 2) });
+      relLedger.purchased += 2; relLedger.events.push({ step: "Purchase 2 for the price case", quantity: 2 });
+      const fresh = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const visit = await relVisit([fresh[0]], 450);
+      const row = must(await admin.from("products").select("metadata").eq("id", rel.id).single());
+      must(await admin.from("products").update({ metadata: { ...row.metadata, gst_inclusive_retail_rate: 500 } }).eq("id", rel.id));
+      const result = await confirmVisit(visit);
+      const sold = result.status === 200 ? await readVisit(visit.id) : null;
+      if (sold) { relLedger.sold += 1; relLedger.paid += Number(sold.paid); relLedger.sales.push(visit.id); relLedger.events.push({ step: "Sold at the cart price after a price change", quantity: -1 }); }
+      // Return after the price change: the refund must be what was paid, not the new price.
+      let returned = null;
+      if (sold) {
+        const r = await owner.request.post(base + "/api/sales/visits", { data: {
+          id: sold.id, revision: sold.revision, eventId: randomUUID(), action: "return",
+          payload: { location, accountingDate: date, outcome: "Store credit",
+            returnAllocation: { version: 1, dueBefore: 0, returnValue: Number(sold.paid), balanceReduction: 0, excess: Number(sold.paid) },
+            lines: [{ id: sold.lines[0].id, quantity: 1, condition: "Sellable", disposition: "Back to sale", checked: true }] } } });
+        returned = { status: r.status(), body: await r.json().catch(() => ({})) };
+        assert(r.ok(), "return after price change: " + JSON.stringify(returned.body).slice(0, 300));
+        assert.equal(Number(returned.body.returned), Number(sold.paid), "refund value is what the customer paid, not the new price");
+        relLedger.returnedToSale += 1; relLedger.refunded += Number(sold.paid);
+        relLedger.events.push({ step: "Returned after the price change (₹" + sold.paid + " credited)", quantity: 1 });
+      }
+      must(await admin.from("products").update({ metadata: row.metadata }).eq("id", rel.id));
+      return { ownerConfirm: { status: result.status, message: result.error, paid: sold?.paid, lineRate: sold?.lines?.[0]?.rate },
+        returnAfterPriceChange: returned && { status: returned.status, credited: returned.body.returned } };
+    });
+
+    await check("reliability: partial return of a two-piece sale, one piece damaged", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-PART-" + randomUUID().slice(0, 6), 2) });
+      relLedger.purchased += 2; relLedger.events.push({ step: "Purchase 2 for the partial-return case", quantity: 2 });
+      const fresh = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const visit = await relVisit(fresh, 450);
+      assert.equal((await confirmVisit(visit)).status, 200);
+      relLedger.sold += 2; relLedger.paid += 900; relLedger.sales.push(visit.id); relLedger.events.push({ step: "Sold 2", quantity: -2 });
+      const sold = await readVisit(visit.id);
+      const stockBefore = await relStock(), before = await effects();
+      const r = await owner.request.post(base + "/api/sales/visits", { data: {
+        id: sold.id, revision: sold.revision, eventId: randomUUID(), action: "return",
+        payload: { location, accountingDate: date, outcome: "Store credit",
+          returnAllocation: { version: 1, dueBefore: 0, returnValue: 450, balanceReduction: 0, excess: 450 },
+          lines: [{ id: sold.lines[0].id, quantity: 1, condition: "Damaged", disposition: "Hold for check", checked: true }] } } });
+      const body = await r.json().catch(() => ({}));
+      assert(r.ok(), "partial damaged return: " + JSON.stringify(body).slice(0, 300));
+      assert.equal(Number(body.returned), 450, "one piece credited");
+      assert.equal(await relStock(), stockBefore, "a damaged piece held for check is not back on sale");
+      const held = (await db.query("select status, count(*)::int n from inventory_units where product_id=$1 and status not in ('in_stock','sold','archived') group by status", [rel.id])).rows;
+      relLedger.heldDamaged += 1; relLedger.refunded += 450;
+      relLedger.events.push({ step: "1 of 2 returned damaged, held for check", quantity: 0 });
+      const after = await readVisit(sold.id);
+      return { returned: Number(body.returned), invoiceAfter: { status: after.status, paid: after.paid, returned: after.returned }, heldStatuses: held, change: delta(await effects(), before) };
+    });
+
+    await check("reliability: issuing the same piece to two karigar jobs at once", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-JOB-" + randomUUID().slice(0, 6), 1) });
+      relLedger.purchased += 1; relLedger.events.push({ step: "Purchase 1 for the worker-conflict case", quantity: 1 });
+      const [piece] = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const draftJob = async () => {
+        const job = blankJob(randomUUID(), branch, new Date().toISOString());
+        Object.assign(job, { worker, source: location, process: "Embroidery", inputs: [{ id: randomUUID(), stockId: piece.id, productId: rel.id, name: rel.title, code: "CAP-02",
+          unit: "pcs", quantity: 1, used: 0, unused: 0, scrap: 0, loss: 0 }], rate: { status: "agreed", rate: 20, basis: "accepted", due: "acceptance", approved: 0, version: 1 } });
+        return (await command(job.id, 0, "save", {}, job)).job;
+      };
+      const [a, b] = [await draftJob(), await draftJob()];
+      const issue = job => owner.request.post(base + "/api/production/workspace", { timeout: 120_000,
+        data: { entity: branch, command: { id: job.id, revision: job.revision, action: "issue", payload: {}, operationId: randomUUID() } } })
+        .then(async r => ({ status: r.status(), error: (await r.json().catch(() => ({}))).error }));
+      const started = Date.now();
+      const results = await Promise.all([issue(a), issue(b)].map(p => p.then(r => ({ ...r, seconds: (Date.now() - started) / 1000 }))));
+      const issued = results.filter(r => r.status === 200).length;
+      const unit = (await db.query("select status, quantity from inventory_units where id=$1", [piece.id])).rows[0];
+      const atWorker = (await db.query("select coalesce(sum(quantity),0)::int q from inventory_units where product_id=$1 and status='in_production'", [rel.id])).rows[0].q;
+      assert.equal(issued, 1, "one job gets the piece: " + JSON.stringify(results));
+      const refused = results.find(r => r.status !== 200);
+      assert.equal(refused.status, 409, "the second job is told about the conflict, not a gateway timeout: " + JSON.stringify(refused));
+      assert(refused.seconds < 10, "the refused issue answers within 10 s, not after the 60 s gateway timeout (" + refused.seconds + " s)");
+      assert.equal(atWorker, 1, "exactly one piece with the karigar");
+      relLedger.atWorker = 1; relLedger.events.push({ step: "Piece issued to one of two racing jobs", quantity: -1 });
+      return { statuses: results.map(r => r.status), seconds: results.map(r => r.seconds), refusedMessage: refused.error, piece: unit };
+    });
+
+    await check("reliability: sign-in expired just before Finalize invoice", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-AUTH-" + randomUUID().slice(0, 6), 1) });
+      relLedger.purchased += 1; relLedger.events.push({ step: "Purchase 1 for the expired sign-in case", quantity: 1 });
+      const [piece] = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const visit = await relVisit([piece]);
+      const employee = await session();
+      await login(employee, email, password);
+      const finalize = await openFinalize(employee.page, visit.id);
+      await employee.context.clearCookies();
+      const before = await effects();
+      let status = 0;
+      employee.page.on("response", r => { if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/sales/visits") status = r.status(); });
+      await finalize.click();
+      for (let i = 0; i < 60 && !status; i++) await sleep(250);
+      await sleep(2500);
+      const staffSaw = (await visibleText(employee.page)).replace(/\n/g, " ").slice(0, 600);
+      await shot(employee.page, "reliability-expired-signin");
+      assert.deepEqual(delta(await effects(), before), {}, "nothing posted without a session");
+      assert.equal((await readVisit(visit.id)).status, "active", "draft kept");
+      await employee.context.close();
+      // Signing in again and confirming records it once.
+      assert.equal((await confirmVisit(visit)).status, 200);
+      relLedger.sold += 1; relLedger.paid += 450; relLedger.sales.push(visit.id); relLedger.events.push({ step: "Sold after signing in again", quantity: -1 });
+      return { status, staffSaw };
+    });
+
+    await check("reliability: browser closed while Finalize invoice was in flight", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-KILL-" + randomUUID().slice(0, 6), 1) });
+      relLedger.purchased += 1; relLedger.events.push({ step: "Purchase 1 for the closed-browser case", quantity: 1 });
+      const [piece] = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const visit = await relVisit([piece]);
+      const employee = await session();
+      await login(employee, email, password);
+      const finalize = await openFinalize(employee.page, visit.id);
+      let sent = false;
+      employee.page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/sales/visits" && r.postDataJSON()?.action === "confirm") sent = true; });
+      await finalize.click();
+      for (let i = 0; i < 40 && !sent; i++) await sleep(50);
+      await employee.context.close(); // the phone's browser is killed mid-request
+      await sleep(4000);
+      const state = await readVisit(visit.id);
+      const reopened = await session();
+      await login(reopened, email, password);
+      await reopened.page.goto(base + "/sales?visit=" + visit.id);
+      await sleep(4000);
+      const staffSaw = (await visibleText(reopened.page)).replace(/\n/g, " ").slice(0, 600);
+      await shot(reopened.page, "reliability-browser-closed-reopened");
+      if (state.status !== "confirmed") assert.equal((await confirmVisit(visit, reopened.request)).status, 200);
+      await reopened.context.close();
+      const final = await readVisit(visit.id);
+      assert.equal(final.status, "confirmed");
+      assert.deepEqual(await visitEffects(visit.id), { receipts: 1, accounting: (await visitEffects(visit.id)).accounting }, "one payment");
+      relLedger.sold += 1; relLedger.paid += 450; relLedger.sales.push(visit.id); relLedger.events.push({ step: "Sold after the browser was closed mid-request", quantity: -1 });
+      return { serverStateAfterClose: state.status, requestSent: sent, staffSawOnReopen: staffSaw };
+    });
+
+    await check("reliability: one piece moved to two godowns and sold at the same moment", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-MOVE-" + randomUUID().slice(0, 6), 1) });
+      relLedger.purchased += 1; relLedger.events.push({ step: "Purchase 1 for the transfer race", quantity: 1 });
+      const [piece] = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const godowns = [];
+      for (const name of ["Synthetic back godown", "Synthetic second shop"]) {
+        const id = randomUUID();
+        must(await admin.from("inventory_locations").insert({ id, company_entity_id: branch, business_group_id: group, name, location_type: "godown" }));
+        godowns.push(id);
+      }
+      const at = new Date().toISOString();
+      const transfer = to => ({ id: randomUUID(), entity: branch, reference: "TR-REL-" + randomUUID().slice(0, 4), revision: 0, status: "draft", from: location, to, date,
+        lines: [{ id: randomUUID(), stockId: piece.id, productId: rel.id, name: rel.title, code: "CAP-02", unit: "pcs", quantity: 1, received: 0 }],
+        createdBy: me.id, createdAt: at, updatedAt: at });
+      const move = document => owner.request.post(base + "/api/production/transfers", { timeout: 120_000,
+        data: { entity: branch, operation: randomUUID(), action: "receive_now", document } })
+        .then(async r => ({ kind: "transfer", status: r.status(), error: (await r.json().catch(() => ({}))).error }));
+      const sale = await relVisit([piece]);
+      const sell = confirmVisit(sale).then(r => ({ kind: "sale", status: r.status, error: r.error }));
+      const started = Date.now();
+      const results = (await Promise.all([move(transfer(godowns[0])), move(transfer(godowns[1])), sell]))
+        .map(r => ({ ...r, seconds: (Date.now() - started) / 1000 }));
+      const winners = results.filter(r => r.status === 200);
+      const rows = (await db.query("select location_id, status, sum(quantity)::int q from inventory_units where product_id=$1 and (id=$2 or metadata->>'transferredFrom'=$2::text or barcode=$3) group by 1,2", [rel.id, piece.id, piece.barcode])).rows;
+      const inStockAnywhere = (await db.query("select coalesce(sum(quantity),0)::int q from inventory_units where product_id=$1 and status='in_stock' and barcode=$2", [rel.id, piece.barcode])).rows[0].q;
+      assert.equal(winners.length, 1, "exactly one of the two moves and the sale takes the piece: " + JSON.stringify(results));
+      assert(results.every(r => r.status !== 503 && r.seconds < 15), "every refused attempt answers quickly: " + JSON.stringify(results));
+      if (winners[0].kind === "sale") {
+        assert.equal(inStockAnywhere, 0, "sold piece is in no godown");
+        relLedger.sold += 1; relLedger.paid += 450; relLedger.sales.push(sale.id); relLedger.events.push({ step: "Transfer race: sold", quantity: -1 });
+      } else {
+        assert.equal(inStockAnywhere, 1, "moved piece is in exactly one godown");
+        relLedger.events.push({ step: "Transfer race: moved to one godown", quantity: 0 });
+      }
+      return { results, winner: winners[0].kind, pieceRows: rows };
+    });
+
+    await check("reliability: CAP-02 stock, cash and accounting reconcile", async () => {
+      const expected = relLedger.purchased - relLedger.sold + relLedger.returnedToSale - (relLedger.atWorker || 0);
+      const inStock = await relStock();
+      const byStatus = Object.fromEntries((await db.query("select status, sum(quantity)::int q from inventory_units where product_id=$1 group by status order by status", [rel.id])).rows.map(r => [r.status, r.q]));
+      let paid = 0, credited = 0, confirmed = 0;
+      for (const id of [...new Set(relLedger.sales)]) {
+        const v = await readVisit(id);
+        if (v.status === "confirmed" || Number(v.returned) > 0) { confirmed++; paid += Number(v.paid); credited += Number(v.returned || 0); }
+      }
+      // Accounting rows hang off the issued sale entry (and its returns), not the visit.
+      const accounting = Object.fromEntries((await db.query(`select a.transaction_type, sum(a.amount)::float total from accounting_transactions a
+        where a.related_entity_id in (select v.sale_id from sales_visits v where v.id = any($1::uuid[]))
+           or a.related_entity_id in (select r.id from sales_returns r join sales_visits v on v.sale_id = r.sale_id where v.id = any($1::uuid[]))
+        group by 1 order by 1`, [[...new Set(relLedger.sales)]]).catch(async () => db.query(`select a.transaction_type, sum(a.amount)::float total
+        from accounting_transactions a where a.related_entity_id in (select v.sale_id from sales_visits v where v.id = any($1::uuid[])) group by 1`, [[...new Set(relLedger.sales)]]))).rows
+        .map(r => [r.transaction_type, r.total]));
+      assert.equal(inStock, expected, "CAP-02 database stock equals the hand count");
+      assert.equal(relLedger.events.reduce((s, e) => s + e.quantity, 0), expected, "the trace adds up");
+      // An invoice's paid amount is net of credit given back on a return.
+      assert.equal(paid + credited, relLedger.paid, "cash received equals what was sold");
+      assert.equal(credited, relLedger.refunded, "credit given equals what was returned");
+      assert.equal(accounting.sale, relLedger.paid, "sale entries in the accounts equal the invoices issued");
+      assert.equal(accounting.payment, relLedger.paid, "payment entries in the accounts equal the cash received");
+      assert.equal(accounting.return, relLedger.refunded, "return entries in the accounts equal the credit given");
+      return { expected, inStock, byStatus, invoices: confirmed, paid, credited, accounting, trace: relLedger.events };
+    });
+
+    // ---------------- Diagnostics a founder can read ----------------
+    await check("diagnostics: every posting attempt is traceable by operation ID", async () => {
+      const replays = {
+        purchase: ["/api/purchase-invoices/share-post", committedBodies.purchase, b => b.document?.id || b.id],
+        sale: ["/api/sales/visits", committedBodies.sale, b => b.eventId],
+        production: ["/api/production/workspace", committedBodies.production, b => b.command.operationId],
+      };
+      const traced = {};
+      for (const [module, [path, body, op]] of Object.entries(replays)) {
+        assert(body, module + " body captured");
+        const before = await effects();
+        const response = await owner.request.post(base + path, { data: body, timeout: 120_000 });
+        assert(response.ok() || response.status() === 409, module + " replay answered " + response.status());
+        assert.deepEqual(delta(await effects(), before), {}, module + " replay changed nothing");
+        await sleep(1500);
+        const rows = (await db.query("select name, status, metadata->>'kind' kind, metadata->>'phase' phase, error_code from ops_events where operation_id=$1 order by occurred_at", [op(body)])).rows;
+        traced[module] = { operationId: op(body), replayStatus: response.status(), rows: rows.map(r => [r.name, r.kind, r.status, r.phase, r.error_code].filter(Boolean).join(" ")) };
+        assert(rows.some(r => r.kind === "first"), module + " first commit recorded");
+        assert(rows.some(r => r.kind === "replay"), module + " replay recorded");
+      }
+      const refused = (await db.query("select name, count(*)::int n from ops_events where metadata->>'kind'='refused' group by name order by name")).rows;
+      const totals = (await db.query("select name, metadata->>'kind' kind, count(*)::int n from ops_events where metadata->>'kind' in ('first','replay','refused') group by 1,2 order by 1,2")).rows;
+      assert(refused.some(r => r.name === "sale.failed"), "the refused second sale of one piece is recorded");
+      return { traced, refused, totals };
     });
 
     // ---------------- Fresh signed-in session ----------------

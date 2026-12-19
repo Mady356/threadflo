@@ -906,3 +906,60 @@ body:has(.tf-approved){background:#f6f4f2}
   text-align: left;
 }
 .tf-app .sales-v2-overview-footer:has(a:last-child) > .tf-button { margin: 0; min-height: 48px; }
+
+.sv-actions .tf-button,
+.sv-choices .tf-button {
+  min-height: var(--tf-touch);
+}
+
+.tf-pwa-panel .tf-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+}
+
+.tf-pwa-panel .tf-button.tf-primary {
+  color: white;
+  border-color: var(--tf-primary);
+  background: var(--tf-primary);
+}
+
+.tf-app .tf-import-task .tf-footer .tf-button {
+  min-height: 48px;
+}
+
+.label-scanner .tf-button,
+.label-scanner .tf-btn,
+.label-scanner .label-camera button,
+.label-result button,
+.label-entry button,
+.scan-record footer button,
+.scan-record .label-result a {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font: 500 14px/20px var(--tf-font);
+  text-align: center;
+}
+
+.label-result button,
+.label-camera button,
+.label-entry button,
+.scan-record footer button {
+  background: var(--scan-soft);
+  color: #1a1a2e;
+}
+
+.label-scanner .label-camera button,
+.label-scanner .label-result .tf-primary {
+  background: var(--tf-primary, #8da0c3);
+  color: #17182b;
+}
+
+.label-result .tf-button.label-scan-next {
+  background: white;
+  color: var(--tf-ink);
+}

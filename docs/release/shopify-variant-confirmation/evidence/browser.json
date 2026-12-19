@@ -1,0 +1,13 @@
+{
+  "ranAt": "2026-12-12T07:17:18.489Z",
+  "device": "Pixel 7 (Playwright)",
+  "synthetic": true,
+  "passed": [
+    "suggestions show in sections, with a bulk action for the high-confidence ones only",
+    "bulk confirm sends the three high-confidence items with their fingerprints and one operation id",
+    "a save with no answer keeps its operation id, so the retry cannot apply twice",
+    "ambiguous items list both Threadflo choices; Choose item opens a searchable sheet",
+    "after a Shopify change: the changed item is flagged and confirmed ones are folded away",
+    "second shop: conflicting SKUs, duplicate colours and missing attributes are never bulk-confirmable"
+  ]
+}

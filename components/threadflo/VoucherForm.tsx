@@ -40,6 +40,7 @@ import { draftSyncMessage, syncDraft, writeLocalDraft } from "@/lib/threadflo/dr
 import { purchasePhotos } from '@/lib/threadflo/purchase-photo-outbox';
 import { validPurchaseBranch } from '@/lib/threadflo/purchase-branch';
 import { hasPurchaseContent } from '@/lib/threadflo/purchase-journey';
+import { useRecordFallback } from '@/lib/threadflo/record-fallback';
 
 type SheetState = "products" | "scan" | "source" | "share" | "discard" | "newParty" | "editBlocked" | {line:number} | {setup:number} | {photo:number;step:"camera"|"analyzing"|"review"} | null;
 function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoicePayload>){
@@ -52,13 +53,17 @@ function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoi
  return Math.abs(withOverall-source)+1<Math.abs(withoutOverall-source)?reported:0;
 }
 export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:string}) {
- const s=useOSStore(),auth=useAuth(),access=useOSAccess(),router=useRouter(),query=useSearchParams();
+ const live=useOSStore(),auth=useAuth(),access=useOSAccess(),router=useRouter(),query=useSearchParams();
+ // Records outside the device's working set are read from the server and laid over the store.
+ const liveDocuments=useMemo(()=>recordDocuments(live),[live]);
+ const record=useRecordFallback(live,recordId,!recordId||liveDocuments.some(d=>d.recordId===recordId||d.id===recordId));
+ const s=record.store;
  // Purchase Entry reads business data only through this source. New and draft
  // purchases can use the bounded server source (per-device switch); records keep the store.
  const [serverSource]=useState(()=>formKey==='pe'&&!recordId&&serverPurchaseSourceEnabled());
  const storeSrc=useMemo(()=>storePurchaseSource(s),[s]),serverSrc=useServerPurchaseSource(serverSource);
  const src=serverSource?serverSrc:storeSrc;
- const documents=useMemo(()=>recordDocuments(s),[s]);
+ const documents=useMemo(()=>s===live?liveDocuments:recordDocuments(s),[s,live,liveDocuments]);
  const [doc,setDoc]=useState<VoucherDocument|null>(null),[saved,setSaved]=useState(false),[tab,setTab]=useState(0),[sheet,setSheet]=useState<SheetState>(null),[search,setSearch]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(""),[newName,setNewName]=useState(""),[masters,setMasters]=useState<Record<string,DurableMaster>>({});
  const [pendingCapture,setPendingCapture]=useState<Record<string,unknown>|null>(null);
  const [duplicateInvoices,setDuplicateInvoices]=useState<DuplicateInvoice[]>([]);
@@ -198,7 +203,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  if(formKey==='pe'&&!recordId&&purchaseId&&!query.get('source')&&!localSavedAt.current&&!draftReady&&!edited.current)return <Screen title="Purchase" back="/purchase" detail><p role="status">Opening saved purchase…</p></Screen>;
  if(!doc&&s.operationalLoadError)return <Screen title="Records unavailable" back="/" detail><Empty title="Could not load records">{s.operationalLoadError}</Empty><Button onClick={s.retryOperationalLoad}>Retry loading</Button></Screen>;
  if(!doc&&formKey==='pe'&&src.ready&&src.branchesLoaded&&!src.isSyntheticDemo&&(!validPurchaseBranch(src.activeEntityId)||!src.entities.some(e=>e.id===src.activeEntityId)))return <Screen title="Select purchase branch" back="/purchase" detail><p>Choose a branch before starting this purchase.</p><select aria-label="Purchase branch" value="" onChange={e=>src.setActiveEntityId(e.target.value)}><option value="">Choose branch</option>{src.entities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select><Button onClick={src.retry}>Reload branches</Button></Screen>;
- if(!doc)return <Screen title={recordId?"Record":"Loading…"} back="/" detail><Empty title={recordId?(s.operationalHydrated?"Record not found":"Finding record…"):"Opening form…"}>{recordId&&s.operationalHydrated?"This record is unavailable in the current branch. Check the link or switch branches.":null}</Empty></Screen>;
+ if(!doc)return <Screen title={recordId?"Record":"Loading…"} back="/" detail><Empty title={recordId?(!s.operationalHydrated||record.state==="loading"?"Finding record…":record.state==="error"?"Couldn’t load this record":"Record not found"):"Opening form…"}>{recordId&&s.operationalHydrated&&record.state==="error"?<>Check the connection and try again. <button type="button" className="tf-link" onClick={record.retry}>Try again</button></>:recordId&&s.operationalHydrated&&record.state!=="loading"?"This record is unavailable in the current branch. Check the link or switch branches.":null}</Empty></Screen>;
  const f=F[doc.form],ro=Boolean(doc.confirmed),tabName=f.tabs[tab],inter=isInterstate(s,doc),totals=calculate(doc,inter),party=s.parties.find(p=>p.id===doc.h.party);
  const allowed=getOperationalForm(FORM_KEYS[doc.form]).allowed_functions.some(k=>access.functionAccess.includes(k));
  if(!allowed)return <Screen title={f.name} back="/" detail><Alert title="This form is not available for your role" tone="watch">Your permissions control the forms and records you can open.</Alert></Screen>;
@@ -273,6 +278,17 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   }catch(e){setError(e instanceof Error?e.message:"Could not save. Your draft is retained.");}
   finally{saving.current=false;setBusy(false);}
  }
+ /** The posted purchase for this draft, null when nothing is posted, 'unknown' when it cannot be read. */
+ async function postedPurchase(draftId:string):Promise<VoucherDocument|null|'unknown'>{
+  try{
+   await new Promise(resolve=>setTimeout(resolve,1200));
+   const response=await fetch(`/api/purchase-invoices/lifecycle?id=${encodeURIComponent(draftId)}`,{cache:'no-store'});
+   if(response.status===404)return null;
+   if(!response.ok)return 'unknown';
+   const body=await response.json() as {document?:VoucherDocument;stage?:string};
+   return body.stage==='posted'&&body.document?body.document:null;
+  }catch{return 'unknown';}
+ }
  async function sharePostInvoice():Promise<VoucherDocument|null>{
   if(!doc||saving.current)return null;
   if(doc.confirmed)return doc;
@@ -286,11 +302,19 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    const outgoing=stripTransientPhotos(doc,src.businessId);
    if(Number(outgoing.h.item_identity_version)===2)Object.assign(outgoing.h,{prepared_by:src.userName,received_at_name:src.locationName(String(outgoing.h.godown||''))});
    writeLocalDraft(localStorage,draftKey,{savedAt:Date.now(),doc:outgoing});
-   const response=await fetch('/api/purchase-invoices/share-post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:outgoing})});
-   const result=await readJsonResponse(response);
-   if(!response.ok&&Array.isArray(result.duplicates)&&result.duplicates.length){setDuplicateInvoices(result.duplicates as DuplicateInvoice[]);return null;}
-   if(!response.ok||!result.document)throw Error(typeof result.error==='string'?result.error:'Could not confirm posting. Your draft is retained.');
+   let response:Response|null=null,result:Record<string,unknown>={};
+   try{response=await fetch('/api/purchase-invoices/share-post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:outgoing})});result=await readJsonResponse(response);}catch{response=null;}
+   if(response&&!response.ok&&Array.isArray(result.duplicates)&&result.duplicates.length){setDuplicateInvoices(result.duplicates as DuplicateInvoice[]);return null;}
+   // No usable answer: read the saved purchase before telling staff anything.
+   let recovered=false;
+   if(!response||response.status>=500||(response.ok&&!result.document)){
+    const saved=await postedPurchase(String(outgoing.h.purchase_draft_id||outgoing.id));
+    if(saved==='unknown'){setError('Connection lost. We could not check whether this purchase was recorded. Press Confirm purchase again: if it was already recorded, the same purchase opens and nothing is added.');return null;}
+    if(!saved){setError('Not recorded. Nothing from this attempt was saved and your draft is kept. Press Confirm purchase to record it.');return null;}
+    result={document:saved};recovered=true;
+   }else if(!response.ok||!result.document)throw Error(typeof result.error==='string'?result.error:'Could not confirm posting. Your draft is retained.');
    const posted=result.document as VoucherDocument;
+   if(recovered)setToast('Already recorded before the connection dropped. Nothing was added twice.');
    setDoc(posted);keepDraft.current=false;clearDraft();
    // Keep a local recovery pointer until the user leaves, including after a
    // share-sheet/browser restart. It is never treated as another new purchase.

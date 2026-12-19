@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "concurrentProcesses": 16,
+  "atomicReservations": 4,
+  "checks": [
+    "duplicates",
+    "cross-job ceiling",
+    "crash restart",
+    "cache reuse",
+    "raw checkpoint",
+    "usage settlement",
+    "uncertain holds",
+    "402 holds",
+    "evidence-backed reconciliation",
+    "immutable funding"
+  ]
+}

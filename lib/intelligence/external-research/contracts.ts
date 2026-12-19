@@ -143,6 +143,8 @@ export type ReviewedFinding = {
     verdict: Verdict;
     reason: string;
     rule_outcome: string;
+    /** customer_demand, competitive_observation or none: never a measured outcome. */
+    basis: "customer_demand" | "competitive_observation" | "none";
     reviewed_at: string;
   };
   evidence: { run: string; item: string; url: string; source: string; evidence_type: EvidenceType; collected_at: string; published_at: string | null }[];

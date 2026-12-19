@@ -1,0 +1,22 @@
+{
+  "directory": "threadflo-cap-visual-v11-20261212",
+  "archive": "threadflo-cap-visual-v11-20261212-evidence.zip",
+  "archiveSha256": "8731a2e45400b0552486e970f4c3d116dca95dba192b9d83872e9da0197532d9",
+  "archiveBytes": 315533425,
+  "checksumFile": "SHA256SUMS",
+  "privacy": "Public photos and synthetic records only; no API key. Private account observation remains inside the locally restricted evidence bundle.",
+  "runpodUsd": 0,
+  "provider": "TypeSafe",
+  "model": "jev-1.14.0",
+  "finalStorageAudit": {
+    "beforeAllocatedBytes": 71608090624,
+    "afterEvidencePackagingAllocatedBytes": 64166940672,
+    "netReductionBytes": 7441149952,
+    "beforeGiB": 66.6902,
+    "afterGiB": 59.7601,
+    "netReductionGiB": 6.9301,
+    "removedBuildOutputs": 21,
+    "note": "Six named roots, measured allocated footprint including the new unique evidence directory and ZIP. Directory sums can double-count shared files; actual APFS free-space change and unrelated other projects were not measured.",
+    "recoveryDatabasesAndRequiredWeights": "preserved"
+  }
+}

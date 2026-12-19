@@ -1,3 +1,4 @@
+import { branchTimezone } from "@/lib/threadflo/business-calendar";
 import { randomUUID } from "node:crypto";
 import { intelligenceDB } from "./intelligence-database";
 import { scope, checked } from "./intelligence-workspace";
@@ -81,7 +82,7 @@ export async function calculateReport(
         .maybeSingle(),
     );
   if (!branch) throw new AuthError("This branch or record type is not available for your role.", 403);
-  const timezone = branch.reporting_timezone || "UTC",
+  const timezone = branchTimezone(branch),
     asOf = now.toISOString(),
     bounds = resolvePeriod(definition, new Date(asOf), timezone),
     warnings: string[] = [],
@@ -89,7 +90,7 @@ export async function calculateReport(
   if(input&&typeof input==='object'&&!('version' in input)&&(input as {from?:unknown}).from!==undefined)warnings.push('Legacy definition executed with recorded-v2 counting rules. Historical answers are unchanged; review How we counted before updating the saved definition.');
   if (!branch.reporting_timezone)
     warnings.push(
-      "Business reporting timezone is not configured. Date bounds use UTC.",
+      "Business reporting timezone is not configured. Date bounds use India time (Asia/Kolkata).",
     );
   if (definition.location) {
     const location = checked(

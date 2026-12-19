@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf, businessToday } from "@/lib/threadflo/business-calendar";
 import {useBusinessNamingRule} from '@/lib/threadflo/use-business-naming';
 import {businessNamingParts} from '@/lib/threadflo/item-naming';
 import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -969,6 +970,8 @@ function useBuildStore() {
     if (!result.ok || !result.data) {
       throw new Error(result.error || "Failed to refresh operational data from server.");
     }
+    if (result.requestSeq < appliedSnapshotSeq.current) return result;
+    appliedSnapshotSeq.current = result.requestSeq;
     setOperationalSnapshotComplete(result.complete !== false);
     applyOperationalSnapshot(result.data);
     void writeLargeCache(`snapshot:v2:${hydrationScope}`, { data: result.data, complete: result.complete !== false });
@@ -976,6 +979,9 @@ function useBuildStore() {
   };
 
   const lastHydratedAt = useRef(0);
+  const appliedSnapshotSeq = useRef(0);
+  const currentHydrationScope = useRef(hydrationScope);
+  currentHydrationScope.current = hydrationScope;
   const snapshotCacheApplied = useRef(false);
   useEffect(() => {
     if (!isServerBackedClient()) {
@@ -1003,8 +1009,14 @@ function useBuildStore() {
       if (lastHydratedAt.current && Date.now() - lastHydratedAt.current < 60000) return;
       try {
         const result = await hydrateOperationalFromServer(hydrationScope);
-        if (cancelled) return;
+        // Moving to another screen re-runs this effect but keeps the same account. A snapshot
+        // for this account that arrives afterwards is still applied, rather than discarded and
+        // downloaded again by the next screen. A different account never receives it.
+        if (cancelled && currentHydrationScope.current !== hydrationScope) return;
         if (!result.ok || !result.data) { lastHydratedAt.current = 0; setOperationalLoadError("Your records could not be loaded. Check your connection and retry."); return; }
+        // A refresh after a commit may already have applied a newer snapshot.
+        if (result.requestSeq < appliedSnapshotSeq.current) return;
+        appliedSnapshotSeq.current = result.requestSeq;
         lastHydratedAt.current = Date.now();
         setOperationalLoadError("");
         setOperationalSnapshotComplete(result.complete !== false);
@@ -1018,11 +1030,16 @@ function useBuildStore() {
       }
     };
     // Screen-specific homes load their own bounded data first. Warm the snapshot once
-    // they are idle so the forms opened from them do not wait for it.
+    // they are idle so the forms opened from them do not wait for it. The first idle moment
+    // comes while the home's own requests are still in flight, so wait for those first:
+    // the snapshot download and its processing otherwise delayed the first Sales results.
     const browser = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const deferred = screenSpecific && !isDemoClient();
-    const idleId = deferred ? browser.requestIdleCallback?.(() => void apply(), { timeout: 3000 }) : undefined;
-    const timerId = deferred && idleId === undefined ? window.setTimeout(() => void apply(), 1500) : undefined;
+    let idleId: number | undefined;
+    const timerId = deferred ? window.setTimeout(() => {
+      idleId = browser.requestIdleCallback?.(() => void apply(), { timeout: 3000 });
+      if (idleId === undefined) void apply();
+    }, 2000) : undefined;
     if (!deferred) void apply();
     const onFocus = () => { void apply(); };
     window.addEventListener("focus", onFocus);
@@ -1548,7 +1565,7 @@ function useBuildStore() {
       search_enabled: false,
       scan_enabled: false,
       status: "active",
-      joined_or_added_date: created_at.slice(0, 10),
+      joined_or_added_date: businessDateOf(created_at),
       notes: profile.notes,
       payment_terms: ["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(profile.party_type) ? "Settlement after receive and owner approval." : profile.party_type === "supplier" ? "As per purchase invoice and agreed credit days." : null,
       supplier_code: supplierCode || null,
@@ -1689,7 +1706,7 @@ function useBuildStore() {
       search_enabled: true,
       scan_enabled: ["owner", "admin", "warehouse", "production_manager", "salesperson", "designer"].includes(user.role),
       status: "active",
-      joined_or_added_date: created_at.slice(0, 10),
+      joined_or_added_date: businessDateOf(created_at),
       notes: `${user.name} uses the ${user.role.replaceAll("_", " ")} workspace.`,
       payment_terms: null,
       metadata: { source: "staff_form" },
@@ -1785,7 +1802,7 @@ function useBuildStore() {
   const createPurchaseDraft = () => {
     if (liveBusiness) throw Error('Start a purchase from Purchase → Enter manually or upload the supplier invoice.');
     const mediaId = addPhotoEvidence({ entity_type: "purchase_entry", entity_id: null, purpose: "invoice", uploaded_by: "u-warehouse", notes: "Invoice evidence created from purchase draft" });
-    const pur: T.PurchaseEntry = { id: id("pur"), company_entity_id: defaultEntity.id, supplier_id: "party-supplier", invoice_number: "NEW-DRAFT", invoice_date: new Date().toISOString().slice(0, 10), gstin_supplier: "07AAACR1111A1Z5", gstin_buyer: defaultEntity.gstin, hsn_summary: { "5407": 12 }, subtotal: 12000, tax_total: 1440, total: 13440, status: "pending_review", source_media_id: mediaId, raw_ocr_payload: {}, created_by: activeUser.id, created_at: new Date().toISOString() };
+    const pur: T.PurchaseEntry = { id: id("pur"), company_entity_id: defaultEntity.id, supplier_id: "party-supplier", invoice_number: "NEW-DRAFT", invoice_date: businessToday(), gstin_supplier: "07AAACR1111A1Z5", gstin_buyer: defaultEntity.gstin, hsn_summary: { "5407": 12 }, subtotal: 12000, tax_total: 1440, total: 13440, status: "pending_review", source_media_id: mediaId, raw_ocr_payload: {}, created_by: activeUser.id, created_at: new Date().toISOString() };
     const category = "saree";
     const productId = createProductId(products, defaultEntity.id, category, category);
     const codes = productCodesFromId(productId);
@@ -1814,7 +1831,7 @@ function useBuildStore() {
         quantity: line.quantity,
         rate: line.rate,
         sellingPrice: Math.round(line.rate * 1.6),
-        receivedDate: pur.invoice_date || created_at.slice(0, 10),
+        receivedDate: pur.invoice_date || businessDateOf(created_at),
         createdAt: created_at,
         sku: line.internal_code || line.supplier_code || id("SKU"),
         barcode: line.internal_code || null,
@@ -1844,7 +1861,7 @@ function useBuildStore() {
       if (!line) return p;
       return { ...p, status: "in_stock", current_entity_id: pur.company_entity_id, current_location_id: line.location_id || defaultStockLocation.id, updated_at: created_at };
     }));
-    setAccounting((x) => [{ id: id("acct"), company_entity_id: pur.company_entity_id, transaction_type: "purchase", related_entity_type: "purchase_entry", related_entity_id: pur.id, transaction_date: pur.invoice_date || created_at.slice(0, 10), debit_account: "Stock", credit_account: "Supplier", amount: pur.total, gst_fields: { gstin_supplier: pur.gstin_supplier, gstin_buyer: pur.gstin_buyer, hsn_summary: pur.hsn_summary, taxable_value: pur.subtotal, tax_total: pur.tax_total, total: pur.total }, export_status: "not_exported", created_at }, ...x]);
+    setAccounting((x) => [{ id: id("acct"), company_entity_id: pur.company_entity_id, transaction_type: "purchase", related_entity_type: "purchase_entry", related_entity_id: pur.id, transaction_date: pur.invoice_date || businessDateOf(created_at), debit_account: "Stock", credit_account: "Supplier", amount: pur.total, gst_fields: { gstin_supplier: pur.gstin_supplier, gstin_buyer: pur.gstin_buyer, hsn_summary: pur.hsn_summary, taxable_value: pur.subtotal, tax_total: pur.tax_total, total: pur.total }, export_status: "not_exported", created_at }, ...x]);
     logEvent({ entity_type: "purchase_entry", entity_id: pur.id, event_type: "purchase_confirmed", actor_user_id: "u-warehouse", source: "inward", raw_payload: pur, normalized_payload: { status: "confirmed" }, notes: "Purchase confirmed, inventory and accounting created" });
   };
 
@@ -1960,7 +1977,7 @@ function useBuildStore() {
         quantity,
         rate,
         sellingPrice: rate ? Math.round(rate * 1.6) : null,
-        receivedDate: input.invoice_date || created_at.slice(0, 10),
+        receivedDate: input.invoice_date || businessDateOf(created_at),
         createdAt: created_at,
         sku: getProductDisplayCode(existingProduct) || codes.palkiSku || codes.internalCode,
         barcode: getProductBarcodeValue(existingProduct) || codes.barcode,
@@ -2024,7 +2041,7 @@ function useBuildStore() {
       company_entity_id: companyEntityId,
       supplier_id: input.supplier_id,
       invoice_number: input.invoice_number || `PE-${Date.now()}`,
-      invoice_date: input.invoice_date || created_at.slice(0, 10),
+      invoice_date: input.invoice_date || businessDateOf(created_at),
       gstin_supplier: input.gstin_supplier || supplier?.gstin || null,
       gstin_buyer: input.gstin_buyer || companyEntities.find((entity) => entity.id === companyEntityId)?.gstin || null,
       hsn_summary,
@@ -2054,7 +2071,7 @@ function useBuildStore() {
       transaction_type: "purchase",
       related_entity_type: "purchase_entry",
       related_entity_id: purchaseId,
-      transaction_date: purchase.invoice_date || created_at.slice(0, 10),
+      transaction_date: purchase.invoice_date || businessDateOf(created_at),
       debit_account: "Stock",
       credit_account: supplier?.name || "Supplier",
       amount: total,
@@ -2279,7 +2296,7 @@ function useBuildStore() {
       company_entity_id: defaultEntity.id,
       supplier_id: supplierId,
       invoice_number: `INW-${Date.now()}`,
-      invoice_date: created_at.slice(0, 10),
+      invoice_date: businessDateOf(created_at),
       gstin_supplier: parties.find((p) => p.id === supplierId)?.gstin || null,
       gstin_buyer: defaultEntity.gstin,
       hsn_summary: { needs_review: true },
@@ -2370,7 +2387,7 @@ function useBuildStore() {
       transaction_type: "purchase",
       related_entity_type: "purchase_entry",
       related_entity_id: purchaseId,
-      transaction_date: purchase.invoice_date || created_at.slice(0, 10),
+      transaction_date: purchase.invoice_date || businessDateOf(created_at),
       debit_account: "Stock",
       credit_account: "Supplier",
       amount: purchase.total,
@@ -2789,7 +2806,7 @@ function useBuildStore() {
     setProducts((x) => x.map((p) => p.id === productId ? { ...p, current_entity_id: toEntity, current_location_id: toLocation, status: nextStatus, palki_sku: p.palki_sku, updated_at: mov.created_at } : p));
     setInventoryUnits((x) => x.map((u) => u.product_id === productId ? { ...u, company_entity_id: toEntity, location_id: toLocation, status: movement_type === "write_off" ? "written_off" : movement_type === "sale" ? "sold" : "transferred" } : u));
     setProductVersions((x) => soldVersion ? [soldVersion, ...x] : x.map((version) => version.id === currentVersion?.id ? { ...version, location: toLocation } : version));
-    if (movement_type === "inter_entity_sale") setAccounting((x) => [{ id: id("acct"), company_entity_id: toEntity, transaction_type: "inter_entity_sale", related_entity_type: "inventory_movement", related_entity_id: mov.id, transaction_date: mov.created_at.slice(0, 10), amount: 0, gst_fields: { warning: "Transfer price pending owner confirmation" }, export_status: "not_exported", created_at: mov.created_at }, ...x]);
+    if (movement_type === "inter_entity_sale") setAccounting((x) => [{ id: id("acct"), company_entity_id: toEntity, transaction_type: "inter_entity_sale", related_entity_type: "inventory_movement", related_entity_id: mov.id, transaction_date: businessDateOf(mov.created_at), amount: 0, gst_fields: { warning: "Transfer price pending owner confirmation" }, export_status: "not_exported", created_at: mov.created_at }, ...x]);
     logEvent({ entity_type: "inventory_movement", entity_id: mov.id, event_type: movement_type === "sale" ? "sale_recorded" : "inventory_moved", actor_user_id: activeUser.id, source: "inventory", raw_payload: mov, normalized_payload: { movement_type, lineage_retained: true, product_version_id: soldVersion?.id || currentVersion?.id || null }, notes: `Inventory moved: ${movement_type}` });
   };
 
@@ -3028,7 +3045,7 @@ function useBuildStore() {
             status: "in_stock",
             cost_price: rate,
             selling_price: rate ? Math.round(rate * 1.6) : null,
-            received_date: input.invoice_date || created_at.slice(0, 10),
+            received_date: input.invoice_date || businessDateOf(created_at),
             created_at,
           });
           newMovements.push({
@@ -3130,7 +3147,7 @@ function useBuildStore() {
       company_entity_id: defaultEntity.id,
       supplier_id: supplierId,
       invoice_number: input.invoice_number?.trim() || `INV-${Date.now()}`,
-      invoice_date: input.invoice_date || created_at.slice(0, 10),
+      invoice_date: input.invoice_date || businessDateOf(created_at),
       gstin_supplier: input.gstin_supplier || supplier?.gstin || createdSupplier?.gstin || null,
       gstin_buyer: defaultEntity.gstin,
       hsn_summary: purchaseLinesFromInvoice.reduce<Record<string, number>>((summary, line) => {
@@ -3168,7 +3185,7 @@ function useBuildStore() {
       transaction_type: "purchase",
       related_entity_type: "purchase_entry",
       related_entity_id: purchase.id,
-      transaction_date: purchase.invoice_date || created_at.slice(0, 10),
+      transaction_date: purchase.invoice_date || businessDateOf(created_at),
       debit_account: "Stock",
       credit_account: supplier?.name || createdSupplier?.name || "Supplier",
       amount: total,
@@ -3337,7 +3354,7 @@ function useBuildStore() {
       company_entity_id: product.current_entity_id || defaultEntity.id,
       supplier_id: supplierId,
       invoice_number: input.invoice_number?.trim() || `PENDING-${Date.now()}`,
-      invoice_date: input.invoice_date || created_at.slice(0, 10),
+      invoice_date: input.invoice_date || businessDateOf(created_at),
       gstin_supplier: supplier?.gstin || null,
       gstin_buyer: defaultEntity.gstin,
       hsn_summary: { [input.hsn_code || "needs_review"]: gstRate },
@@ -3379,7 +3396,7 @@ function useBuildStore() {
       transaction_type: "purchase",
       related_entity_type: "purchase_entry",
       related_entity_id: purchase.id,
-      transaction_date: purchase.invoice_date || created_at.slice(0, 10),
+      transaction_date: purchase.invoice_date || businessDateOf(created_at),
       debit_account: "Stock",
       credit_account: supplier?.name || "Supplier",
       amount: total,
@@ -3471,7 +3488,7 @@ function useBuildStore() {
       transaction_type: "return",
       related_entity_type: "purchase_return",
       related_entity_id: returnRow.id,
-      transaction_date: created_at.slice(0, 10),
+      transaction_date: businessDateOf(created_at),
       debit_account: parties.find((party) => party.id === supplierId)?.name || "Supplier",
       credit_account: "Purchase Return / Stock",
       amount: total,
@@ -3527,7 +3544,7 @@ function useBuildStore() {
       instructions: job.instructions_text || "Work as instructed. Return with slip and product photo.",
       expected_return_date: job.due_date,
       issued_by: activeUser.id,
-      issue_date: created_at.slice(0, 10),
+      issue_date: businessDateOf(created_at),
       printable_url: `/print/job-issue/${job.id}`,
       created_at,
     };
@@ -3624,7 +3641,7 @@ function useBuildStore() {
       instructions: input.instructions,
       expected_return_date: input.expected_return_date || null,
       issued_by: activeUser.id,
-      issue_date: created_at.slice(0, 10),
+      issue_date: businessDateOf(created_at),
       printable_url: `/print/job-issue/${job.id}`,
       created_at,
       design_intent: input.design_intent || input.instructions,
@@ -3788,7 +3805,7 @@ function useBuildStore() {
           job_id: job.id,
           issue_slip_id: slip.id,
           received_by: activeUser.id,
-          received_date: new Date().toISOString().slice(0, 10),
+          received_date: businessToday(),
           quantity_received: input?.quantity_received ?? slip.quantity ?? 1,
           quantity_rejected: input?.quantity_rejected ?? 0,
           quality_status: input?.quality_status || "needs_review",
@@ -3847,7 +3864,7 @@ function useBuildStore() {
       transaction_type: "cost_entry",
       related_entity_type: "job_receive_record",
       related_entity_id: "pending",
-      transaction_date: created_at.slice(0, 10),
+      transaction_date: businessDateOf(created_at),
       debit_account: "WIP / Jobwork Cost",
       credit_account: parties.find((party) => party.id === job.assigned_party_id)?.name || "External Party",
       amount: input.owner_agreed_rate,
@@ -3860,7 +3877,7 @@ function useBuildStore() {
       job_id: job.id,
       issue_slip_id: slip.id,
       received_by: activeUser.id,
-      received_date: created_at.slice(0, 10),
+      received_date: businessDateOf(created_at),
       quantity_received: Number.isFinite(input.quantity_received) && input.quantity_received > 0 ? input.quantity_received : 1,
       quantity_rejected: Number.isFinite(input.quantity_rejected) ? input.quantity_rejected : 0,
       returned_slip_media_id: slipMediaId,
@@ -4266,12 +4283,12 @@ function useBuildStore() {
     if (!periodStart || !periodEnd) throw new Error("Tax Return requires a reporting period.");
     const created_at = new Date().toISOString();
     const purchaseRows = purchases.filter((purchase) => {
-      const date = purchase.invoice_date || purchase.created_at.slice(0, 10);
+      const date = purchase.invoice_date || businessDateOf(purchase.created_at);
       return date >= periodStart && date <= periodEnd;
     });
     const salesRows = saleEntries.filter((sale) => sale.sale_date >= periodStart && sale.sale_date <= periodEnd);
-    const purchaseReturnRows = purchaseReturns.filter((row) => row.created_at.slice(0, 10) >= periodStart && row.created_at.slice(0, 10) <= periodEnd);
-    const salesReturnRows = salesReturns.filter((row) => row.created_at.slice(0, 10) >= periodStart && row.created_at.slice(0, 10) <= periodEnd);
+    const purchaseReturnRows = purchaseReturns.filter((row) => businessDateOf(row.created_at) >= periodStart && businessDateOf(row.created_at) <= periodEnd);
+    const salesReturnRows = salesReturns.filter((row) => businessDateOf(row.created_at) >= periodStart && businessDateOf(row.created_at) <= periodEnd);
     const purchaseTaxable = purchaseRows.reduce((sum, row) => sum + Number(row.subtotal || 0), 0);
     const purchaseTax = purchaseRows.reduce((sum, row) => sum + Number(row.tax_total || 0), 0);
     const salesTaxable = salesRows.reduce((sum, row) => sum + Number(row.subtotal || 0), 0);
@@ -4379,9 +4396,9 @@ function useBuildStore() {
       price_band: `Rs ${finalRate.toLocaleString("en-IN")}`,
     };
     const photoId = createWorkflowMedia(input.photo, "product_photo", "finished_goods_tag", "pending", finishedProduct.id);
-    const unit: T.InventoryUnit = { id: id("unit"), product_id: finishedProduct.id, company_entity_id: finishedProduct.current_entity_id, location_id: input.location_id, sku: businessProductCode, barcode: businessProductCode, quantity: 1, status: "in_stock", cost_price: totalCost, selling_price: finalRate, received_date: created_at.slice(0, 10), created_at };
+    const unit: T.InventoryUnit = { id: id("unit"), product_id: finishedProduct.id, company_entity_id: finishedProduct.current_entity_id, location_id: input.location_id, sku: businessProductCode, barcode: businessProductCode, quantity: 1, status: "in_stock", cost_price: totalCost, selling_price: finalRate, received_date: businessDateOf(created_at), created_at };
     const movement: T.InventoryMovement = { id: id("mov"), product_id: finishedProduct.id, from_entity_id: source.current_entity_id, to_entity_id: finishedProduct.current_entity_id, from_location_id: source.current_location_id || null, to_location_id: input.location_id, movement_type: "job_receive", quantity: 1, reason: `Finished goods tagged from ${source.id}`, authorized_by: activeUser.id, related_document_id: null, created_at };
-    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: finishedProduct.current_entity_id, transaction_type: "cost_entry", related_entity_type: "finished_goods_tag", related_entity_id: "pending", transaction_date: created_at.slice(0, 10), debit_account: "Finished Goods Stock", credit_account: "WIP / Production Cost", amount: totalCost, gst_fields: { source_product_id: source.id, finished_product_id: finishedProduct.id, fabric_cost: input.fabric_cost, karigar_cost: input.karigar_cost, dyeing_cost: input.dyeing_cost, finishing_cost: input.finishing_cost, overhead_cost: input.overhead_cost, total_cost: totalCost, final_rate: finalRate, markup_amount: finalRate - totalCost }, export_status: "not_exported", created_at };
+    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: finishedProduct.current_entity_id, transaction_type: "cost_entry", related_entity_type: "finished_goods_tag", related_entity_id: "pending", transaction_date: businessDateOf(created_at), debit_account: "Finished Goods Stock", credit_account: "WIP / Production Cost", amount: totalCost, gst_fields: { source_product_id: source.id, finished_product_id: finishedProduct.id, fabric_cost: input.fabric_cost, karigar_cost: input.karigar_cost, dyeing_cost: input.dyeing_cost, finishing_cost: input.finishing_cost, overhead_cost: input.overhead_cost, total_cost: totalCost, final_rate: finalRate, markup_amount: finalRate - totalCost }, export_status: "not_exported", created_at };
     const printItem = queuePrint({ document_type: "barcode_label", document_id: finishedProduct.id, printable_url: `/print/barcode/${finishedProduct.id}`, copies: 1, notes: "Finished goods barcode ready to print" });
     const tag: T.FinishedGoodsTag = { id: id("fgt"), source_product_id: source.id, finished_product_id: finishedProduct.id, stock_unit_id: unit.id, location_id: input.location_id, fabric_cost: input.fabric_cost, karigar_cost: input.karigar_cost, dyeing_cost: input.dyeing_cost, finishing_cost: input.finishing_cost, overhead_cost: input.overhead_cost, total_cost: totalCost, markup_amount: finalRate - totalCost, final_rate: finalRate, photo_media_id: photoId, accounting_id: accountingRow.id, print_queue_id: printItem.id, approved_by: activeUser.id, created_at, notes: input.notes || "Finished goods tagged after owner pricing approval" };
     const sourceVersion = getCurrentProductVersion(source.id);
@@ -4466,7 +4483,7 @@ function useBuildStore() {
     };
     const unit: T.InventoryUnit = existingUnit
       ? { ...existingUnit, location_id: input.location_id, company_entity_id: product.current_entity_id || defaultEntity.id, sku: businessProductCode, barcode: existingUnit?.barcode || issuedBarcode, status: "in_stock", selling_price: input.final_rate }
-      : { id: id("unit"), product_id: product.id, company_entity_id: product.current_entity_id || defaultEntity.id, location_id: input.location_id, sku: businessProductCode, barcode: issuedBarcode, quantity: readyVersion.quantity, status: "in_stock", cost_price: totalCost || null, selling_price: input.final_rate, received_date: created_at.slice(0, 10), created_at };
+      : { id: id("unit"), product_id: product.id, company_entity_id: product.current_entity_id || defaultEntity.id, location_id: input.location_id, sku: businessProductCode, barcode: issuedBarcode, quantity: readyVersion.quantity, status: "in_stock", cost_price: totalCost || null, selling_price: input.final_rate, received_date: businessDateOf(created_at), created_at };
     const movement: T.InventoryMovement = {
       id: id("mov"),
       product_id: product.id,
@@ -4487,7 +4504,7 @@ function useBuildStore() {
       transaction_type: "cost_entry",
       related_entity_type: "finished_goods_tag",
       related_entity_id: "pending",
-      transaction_date: created_at.slice(0, 10),
+      transaction_date: businessDateOf(created_at),
       debit_account: "Finished Goods Stock",
       credit_account: "WIP / Production Cost",
       amount: totalCost,
@@ -4638,7 +4655,7 @@ function useBuildStore() {
       transaction_type: "return",
       related_entity_type: "purchase_return",
       related_entity_id: returnRow.id,
-      transaction_date: created_at.slice(0, 10),
+      transaction_date: businessDateOf(created_at),
       debit_account: supplier?.name || "Supplier",
       credit_account: "Purchase Return / Stock",
       amount: total,
@@ -4786,7 +4803,7 @@ function useBuildStore() {
       transaction_type: "debit_note",
       related_entity_type: "debit_note",
       related_entity_id: note.id,
-      transaction_date: created_at.slice(0, 10),
+      transaction_date: businessDateOf(created_at),
       debit_account: supplier?.name || "Supplier",
       credit_account: "Purchase Adjustment",
       amount: total,
@@ -4930,7 +4947,7 @@ function useBuildStore() {
         entity_id: defaultEntity.id,
         access_level: "relationship_record",
         status: "active",
-        joined_or_added_date: created_at.slice(0, 10),
+        joined_or_added_date: businessDateOf(created_at),
         notes: customer.notes,
         payment_terms: null,
         metadata: { source: "customer_passport" },
@@ -5117,7 +5134,7 @@ function useBuildStore() {
       customer_passport_id: passport.id,
       salesperson_id: activeUser.id,
       invoice_number: `SALE-${Date.now()}`,
-      sale_date: created_at.slice(0, 10),
+      sale_date: businessDateOf(created_at),
       subtotal: input.sale_price,
       discount_total: input.discount,
       tax_total: tax,
@@ -5260,7 +5277,7 @@ function useBuildStore() {
       entity_id: saleEntries[0]?.company_entity_id || defaultEntity.id,
       access_level: "relationship_record",
       status: "active",
-      joined_or_added_date: created_at.slice(0, 10),
+      joined_or_added_date: businessDateOf(created_at),
       notes: customer.notes,
       payment_terms: null,
       metadata: { source: "sale_entry", occasion: input.occasion || null },
@@ -5318,7 +5335,7 @@ function useBuildStore() {
           company_entity_id: saleEntity,
           customer_name: customer.name,
           invoice_number: `SALE-${Date.now()}`,
-          sale_date: input.sale_date || created_at.slice(0, 10),
+          sale_date: input.sale_date || businessDateOf(created_at),
           total,
           default_location_id: saleLocation,
           lines: lineRows.map((line) => ({
@@ -5351,7 +5368,7 @@ function useBuildStore() {
     }
     if (!existingCustomerPassport) setCustomerPassports((current) => [saleCustomerPassport, ...current]);
     const mediaId = createWorkflowMedia(input.note_media, "customer_fitting", "sale_entry", "pending", lineRows[0]?.product_id);
-    const sale: T.SaleEntry = { id: id("sale"), company_entity_id: saleEntity, customer_id: customer.id, customer_passport_id: saleCustomerPassport.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: input.sale_date || created_at.slice(0, 10), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", discount_approval_status: discountTotal > 0 ? "requested" : "not_required", discount_approved_by: null, discount_approved_at: null, created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
+    const sale: T.SaleEntry = { id: id("sale"), company_entity_id: saleEntity, customer_id: customer.id, customer_passport_id: saleCustomerPassport.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: input.sale_date || businessDateOf(created_at), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", discount_approval_status: discountTotal > 0 ? "requested" : "not_required", discount_approved_by: null, discount_approved_at: null, created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
     lineRows.forEach((line) => { line.sale_entry_id = sale.id; });
     const accountingSale: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "sale", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: customer.name, credit_account: "Sales", amount: total, gst_fields: { taxable_value: subtotal - discountTotal + Number(adjustment?.charges || 0), tax_total: taxTotal, total, e_invoice_required: true, e_way_bill_required: sale.e_way_bill_required, channel: input.sale_channel, line_count: lineRows.length }, export_status: "not_exported", created_at };
     const paymentRow: T.AccountingTransaction | null = input.payment_amount > 0 ? { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "payment", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: input.payment_mode || "Cash/Bank", credit_account: customer.name, amount: input.payment_amount, gst_fields: { payment_mode: input.payment_mode, sale_total: total, balance: total - input.payment_amount }, export_status: "not_exported", created_at } : null;
@@ -5487,7 +5504,7 @@ function useBuildStore() {
 
     const mediaId = createWorkflowMedia(input.media, "other", "sales_return", "pending", product.id);
     const ret: T.SalesReturn = { id: id("sret"), sale_id: sale.id, product_id: product.id, customer_id: sale.customer_id || null, reason: input.reason, condition: input.condition, refund_amount: input.refund_amount, quantity, status: "posted", source_media_id: mediaId, created_at };
-    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "return", related_entity_type: "sales_return", related_entity_id: ret.id, transaction_date: created_at.slice(0, 10), debit_account: "Sales Return", credit_account: sale.customer_name || "Customer", amount: input.refund_amount, gst_fields: { original_sale_id: sale.id, product_id: product.id, reason: input.reason, condition: input.condition, original_quantity: originalQty, previously_returned: priorReturned, remaining_returnable: returnable - quantity, quantity }, export_status: "not_exported", created_at };
+    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "return", related_entity_type: "sales_return", related_entity_id: ret.id, transaction_date: businessDateOf(created_at), debit_account: "Sales Return", credit_account: sale.customer_name || "Customer", amount: input.refund_amount, gst_fields: { original_sale_id: sale.id, product_id: product.id, reason: input.reason, condition: input.condition, original_quantity: originalQty, previously_returned: priorReturned, remaining_returnable: returnable - quantity, quantity }, export_status: "not_exported", created_at };
     ret.accounting_id = accountingRow.id;
     setMedia((current) => current.map((item) => item.id === mediaId ? { ...item, entity_id: ret.id } : item));
     setSalesReturns((current) => [ret, ...current]);

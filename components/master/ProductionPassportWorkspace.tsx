@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf, businessDaysFromToday, businessToday } from "@/lib/threadflo/business-calendar";
 import {businessNamingParts} from '@/lib/threadflo/item-naming';
 
 import Link from "next/link";
@@ -158,7 +159,7 @@ function getProductionSnapshots(s: OSStore): ProductionSnapshot[] {
       locationName: s.locations.find((location) => location.id === locationId)?.name || "Location pending",
       supplierName: s.parties.find((party) => party.id === product.supplier_id)?.name || "Supplier pending",
       invoiceStatus: invoice ? invoice.status === "pending_review" ? "Needs Review" : invoice.status === "confirmed" ? "Confirmed" : "Invoice Linked" : "Invoice Pending",
-      isOverdue: Boolean(activeJob?.due_date && activeJob.due_date < new Date().toISOString().slice(0, 10)),
+      isOverdue: Boolean(activeJob?.due_date && activeJob.due_date < businessToday()),
       daysInStage: dayCount(activeJob?.created_at || currentVersion?.created_at || product.updated_at),
     };
   });
@@ -692,7 +693,7 @@ function HistoryPanel({ item }: { item: ProductionSnapshot }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold">Version {version.version_number} · {formatStatusLabel(version.stage)}</p>
-                <p className={`mt-1 text-sm font-medium ${version.id === item.currentVersion?.id ? "text-white/60" : "text-ink/50"}`}>{version.quantity} {version.unit} · {version.created_at.slice(0, 10)}</p>
+                <p className={`mt-1 text-sm font-medium ${version.id === item.currentVersion?.id ? "text-white/60" : "text-ink/50"}`}>{version.quantity} {version.unit} · {businessDateOf(version.created_at)}</p>
               </div>
               {version.id === item.currentVersion?.id && <StatusBadge value="current" />}
             </div>
@@ -795,7 +796,7 @@ function IssueAction({
   const [form, setForm] = useState({
     partyId: defaultParty?.id || "",
     stage: defaultJobStage,
-    expectedReturn: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+    expectedReturn: businessDaysFromToday(7),
     instructions: defaultInstructions,
   });
   const [status, setStatus] = useState("");

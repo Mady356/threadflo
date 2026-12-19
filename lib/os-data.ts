@@ -1,3 +1,4 @@
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import type * as T from "@/lib/os-types";
 import { productCodesFromId, seedProductId } from "@/lib/product-ids";
 
@@ -279,7 +280,7 @@ export const personProfiles: T.PersonProfile[] = [
     entity_id: null,
     access_level: party.party_type === "customer" ? "relationship_record" : "external_profile",
     status: "active" as const,
-    joined_or_added_date: party.created_at.slice(0, 10),
+    joined_or_added_date: businessDateOf(party.created_at),
     notes: party.notes,
     payment_terms: ["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(party.party_type) ? "Settlement after receive and owner approval." : null,
     metadata: { source: "seed_external_party", party_type: party.party_type },
@@ -318,7 +319,7 @@ export const personAssignments: T.PersonAssignment[] = [
     linked_entity_id: job.id,
     assignment_type: job.stage,
     status: job.status,
-    start_date: job.created_at.slice(0, 10),
+    start_date: businessDateOf(job.created_at),
     due_date: job.due_date || null,
     completed_at: job.completed_at || null,
     created_at: job.created_at,
@@ -330,7 +331,7 @@ export const personAssignments: T.PersonAssignment[] = [
     linked_entity_id: purchase.id,
     assignment_type: "supplier_purchase",
     status: purchase.status,
-    start_date: purchase.created_at.slice(0, 10),
+    start_date: businessDateOf(purchase.created_at),
     due_date: null,
     completed_at: purchase.status === "confirmed" ? purchase.created_at : null,
     created_at: purchase.created_at,
@@ -354,7 +355,7 @@ export const personAssignments: T.PersonAssignment[] = [
     linked_entity_id: movement.id,
     assignment_type: movement.movement_type,
     status: "completed",
-    start_date: movement.created_at.slice(0, 10),
+    start_date: businessDateOf(movement.created_at),
     due_date: null,
     completed_at: movement.created_at,
     created_at: movement.created_at,

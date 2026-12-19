@@ -12,9 +12,9 @@ const read = (p: string) => readFileSync(p, "utf8");
 const source = JSON.parse(read(`${F}/census2011/source.json`)) as DatasetSource;
 const census = importCensus2011(source, read(`${F}/census2011/pca-total.slice.csv`), read(`${F}/census2011/hlpca-total.slice.csv`), read(`${F}/census2011/a1-area.slice.csv`));
 
-// Census 2011 importer: official A-1 values for the fixture districts
-assert.equal(census.report.districts, 6);
-assert.equal(census.report.withAssets, 6);
+// Census 2011 importer: official A-1 values for the fixture districts (17 in the slice, 6 with A-1 area)
+assert.equal(census.report.districts, 17);
+assert.equal(census.report.withAssets, 17);
 assert.equal(census.report.withArea, 6);
 const mumbai = census.districts["census2011:27-519"], barmer = census.districts["census2011:08-115"];
 assert.deepEqual([mumbai.name, mumbai.households, mumbai.population, mumbai.areaSqKm], ["Mumbai", 674339, 3085411, 157]);
@@ -39,7 +39,9 @@ const palghar = join("PALGHAR", "MAHARASHTRA");
 assert.deepEqual([palghar.method, palghar.confidence, palghar.to?.name], ["parent_district", "low", "Thane"]);
 const balotra = join("BALOTRA", "RAJASTHAN");
 assert.deepEqual([balotra.method, balotra.to?.name], ["parent_district", "Barmer"]);
-assert.equal(join("BENGALURU URBAN", "KARNATAKA").method, "unmatched", "outside the fixture slice");
+const blr = join("BENGALURU URBAN", "KARNATAKA");
+assert.deepEqual([blr.method, blr.confidence, blr.to?.name], ["renamed", "high", "Bangalore"]);
+assert.equal(join("KALABURAGI", "KARNATAKA").method, "unmatched", "outside the fixture slice");
 assert.equal(join("", "MAHARASHTRA").confidence, "none");
 assert.equal(join("BARMER", "GUJARAT").method, "unmatched", "a name in the wrong state does not match");
 
@@ -82,7 +84,9 @@ const pinSource = JSON.parse(read(`${F}/india-pin-directory.synthetic.source.jso
 const directory = importPinDirectory(read(`${F}/india-pin-directory.synthetic.csv`), pinSource);
 const climates = new Map([["43003", mumbaiC], ["42435", barmerC]]);
 const profile = areaProfile({ district: "BARMER", state: "RAJASTHAN", directory, census, join, stations, climates });
-assert.equal(profile.demographics?.confidence, "high");
+assert.equal(profile.demographics?.confidence, "medium", "Balotra was carved out of Barmer after 2011, so 2011 Barmer is larger than today's");
+assert.ok(join("BARMER", "RAJASTHAN").notes.some((n) => /also cover BALOTRA/.test(n)));
+assert.equal(join("MUMBAI", "MAHARASHTRA").confidence, "high", "no district carved out of Mumbai");
 assert.equal(profile.climate?.value.station, "BARMER");
 assert.match(profile.demographics!.source, /verified against official A-1/);
 assert.match(profile.householdAssets!.source, /not yet checked/);
@@ -100,8 +104,8 @@ assert.deepEqual(activity[0].variants, { Black: 34, Beige: 14, Olive: 12 });
 assert.throws(() => parseActivityCsv("pin,orders\n400001,-1\n"), /whole number/);
 const { rows, unjoined, coverage } = buildAreaRows(activity, directory, join);
 assert.equal(coverage.orders, 287);
-assert.equal(coverage.joinedOrders, 271);
-assert.deepEqual(unjoined.map((u) => [u.pin, u.reason]), [["400070", "PIN spans districts"], ["560103", "District BENGALURU URBAN has no 2011 match"]]);
+assert.equal(coverage.joinedOrders, 287 - unjoined.reduce((s, u) => s + u.orders, 0));
+assert.deepEqual(unjoined.map((u) => [u.pin, u.reason]), [["400070", "PIN spans districts"]]);
 for (const r of rows) assert.deepEqual(Object.keys(r).sort(), ["join", "key", "label", "observed", "public"]);
 const thane = rows.find((r) => r.label.startsWith("Thane"))!;
 assert.equal(thane.join.confidence, "low", "a Palghar PIN folded into Thane lowers the row's confidence");
@@ -115,8 +119,8 @@ const rto = returnToOriginReview(rows);
 assert.match(rto.areas.find((a) => a.label.startsWith("Barmer"))!.reading, /above the merchant's overall rate/);
 assert.match(rto.areas.find((a) => a.label.startsWith("Jaisalmer"))!.reading, /fewer than 20/);
 const research = researchPriority(rows);
-assert.equal(research[0].label.startsWith("Thane"), true);
-assert.match(research[0].caveat, /parent district/);
+assert.deepEqual(research.slice(0, 2).map((r) => r.label.split(",")[0]), ["Bangalore", "Thane"]);
+assert.match(research[1].caveat, /parent district/);
 
 // Committed demo output matches the code
 const committed = JSON.parse(read(`${F}/context-demo.synthetic.json`));

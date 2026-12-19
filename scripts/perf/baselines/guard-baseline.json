@@ -1,0 +1,157 @@
+{
+  "schema": "threadflo.perf-guard.v1",
+  "mode": "reporting",
+  "gate": "off",
+  "network": "in-process; ordinary and constrained profiles stay on scripts/perf/run-mobile-timings.sh",
+  "cpuThrottle": "none here; the manual browser script uses 4x CPU",
+  "memoryGrowthBytes": 1945808,
+  "journeys": [
+    {
+      "name": "cold-catalogue-build",
+      "samples": 30,
+      "p50": 0.29,
+      "p95": 0.57,
+      "p99": null,
+      "stdev": 0.18,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 0,
+      "bytes": 0,
+      "note": "rebuilds 2,000 products; Next.js cold start stays on the manual browser script"
+    },
+    {
+      "name": "warm-catalogue-read",
+      "samples": 30,
+      "p50": 0,
+      "p95": 0,
+      "p99": null,
+      "stdev": 0,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 0,
+      "bytes": 0
+    },
+    {
+      "name": "module-navigation",
+      "samples": 30,
+      "p50": 0,
+      "p95": 0.01,
+      "p99": null,
+      "stdev": 0.01,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 5,
+      "repeats": 5
+    },
+    {
+      "name": "product-search",
+      "samples": 30,
+      "p50": 0.12,
+      "p95": 0.3,
+      "p99": null,
+      "stdev": 0.05,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1,
+      "bytes": 113
+    },
+    {
+      "name": "barcode-lookup",
+      "samples": 30,
+      "p50": 0.02,
+      "p95": 0.04,
+      "p99": null,
+      "stdev": 0.01,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1
+    },
+    {
+      "name": "sale-add",
+      "samples": 30,
+      "p50": 0,
+      "p95": 0.01,
+      "p99": null,
+      "stdev": 0,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1
+    },
+    {
+      "name": "purchase-entry",
+      "samples": 30,
+      "p50": 0,
+      "p95": 0.01,
+      "p99": null,
+      "stdev": 0.01,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1
+    },
+    {
+      "name": "production-issue",
+      "samples": 30,
+      "p50": 0,
+      "p95": 0.01,
+      "p99": null,
+      "stdev": 0.01,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1
+    },
+    {
+      "name": "production-receipt",
+      "samples": 30,
+      "p50": 0,
+      "p95": 0.03,
+      "p99": null,
+      "stdev": 0.02,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1
+    },
+    {
+      "name": "customer-lookup",
+      "samples": 30,
+      "p50": 0.01,
+      "p95": 0.03,
+      "p99": null,
+      "stdev": 0.16,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1
+    },
+    {
+      "name": "image-descriptors",
+      "samples": 30,
+      "p50": 0,
+      "p95": 0.01,
+      "p99": null,
+      "stdev": 0.01,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 50,
+      "bytes": 6400
+    },
+    {
+      "name": "draft-reopen",
+      "samples": 30,
+      "p50": 0.01,
+      "p95": 0.02,
+      "p99": null,
+      "stdev": 0.01,
+      "tail": "p99 withheld: fewer than 100 samples",
+      "requests": 1
+    }
+  ],
+  "publishedBrowserComparison": {
+    "source": "docs/performance/v3-20261212/p50-p95-ordinary.md",
+    "samples": 5,
+    "reliableTail": false,
+    "purchaseColdP50": {
+      "beforeMs": 2180,
+      "afterMs": 2460,
+      "change": "+13%"
+    },
+    "purchaseServerRepeatP50": {
+      "beforeMs": 2520,
+      "afterMs": 2940,
+      "change": "+16%"
+    },
+    "salesAddColdP50": {
+      "beforeMs": 2130,
+      "afterMs": 2120,
+      "change": "-1%"
+    },
+    "recommendation": "Do not treat the purchase increase as a confirmed regression. Five browser samples cannot support p95 or p99. Re-run scripts/perf/run-mobile-timings.sh with at least 30 visits before changing purchase code."
+  }
+}

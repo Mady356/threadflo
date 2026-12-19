@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "migration": "local only, not applied hosted",
+  "concurrentProcesses": 16,
+  "reservations": 4,
+  "checks": [
+    "aggregate ceiling",
+    "cross-tenant denial",
+    "anon denial",
+    "direct service-role mutation denied",
+    "durable checkpoint",
+    "exact usage settlement",
+    "terminal immutability",
+    "uncertain dispatch hold",
+    "evidence-backed reconciliation",
+    "duplicate reconciliation denied",
+    "processing-grant profile scope"
+  ]
+}

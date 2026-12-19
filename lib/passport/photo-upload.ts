@@ -48,15 +48,16 @@ export async function uploadProductPhoto(row: PurchasePhoto, io = defaults) {
       if (!saved.asset) {
         if (!saved.file)
           throw Error("Original photo unavailable on this device.");
-        await persist({
-          asset: await io.upload(saved.file, saved.target, undefined, {
+        const started=performance.now(),startedAt=new Date().toISOString();
+        const asset=await io.upload(saved.file, saved.target, undefined, {
             checkpoint: saved.uploadCheckpoint,
             onCheckpoint: async (uploadCheckpoint) =>
               persist({ uploadCheckpoint }),
-          }),
-        });
+          });
+        await persist({asset,photoTimings:[...(saved.photoTimings||[]),{stage:"upload",startedAt,finishedAt:new Date().toISOString(),elapsedMs:performance.now()-started}].slice(-12) as PurchasePhoto["photoTimings"]});
       }
       if (!saved.productPhoto!.runId) {
+        const started=performance.now(),startedAt=new Date().toISOString();
         const result = await io.request(
           `/api/capture/assets/${saved.asset!.id}/finalize`,
           {
@@ -76,6 +77,7 @@ export async function uploadProductPhoto(row: PurchasePhoto, io = defaults) {
             "Photo attachment was not confirmed. Retry the retained original.",
           );
         await persist({
+          photoTimings:[...(saved.photoTimings||[]),{stage:"attach_and_enqueue",startedAt,finishedAt:new Date().toISOString(),elapsedMs:performance.now()-started}].slice(-12) as PurchasePhoto["photoTimings"],
           productPhoto: {
             ...saved.productPhoto!,
             profileId: result.profileId,
@@ -101,4 +103,9 @@ export async function uploadProductPhoto(row: PurchasePhoto, io = defaults) {
     }
   });
   return (await io.read(row.scope)).find((r) => r.id === row.id) || row;
+}
+
+/** First status observation on this exact local photo/run, separate from model inference and upload. */
+export async function noteProductResultObserved(scope:string,runId:string){
+ const rows=await purchasePhotos(scope);for(const row of rows){if(row.productPhoto?.runId!==runId||row.photoTimings?.some(t=>t.stage==='result_status_observed'))continue;const at=new Date().toISOString();await storePurchasePhoto({...row,photoTimings:[...(row.photoTimings||[]),{stage:'result_status_observed',startedAt:new Date(row.createdAt).toISOString(),finishedAt:at,elapsedMs:Date.now()-row.createdAt}]});}
 }

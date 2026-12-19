@@ -26,7 +26,7 @@ env.local.staging
 
 # Local vision experiments (weights, SAM checkout, Python env)
 models/
-external/
+/external/
 .venv-vision/
 
 # Durable local visual workflow (photographs, jobs, corrections). Not a hosted database.
@@ -88,6 +88,18 @@ public/design-review-assets/pdf.min.mjs
 # External Intelligence local demo database
 .tmp/external-intelligence-pg/
 .cache/geography/
+scripts/.competitor-pipeline.bundle.js
+.cache/geography/
+# Storage hygiene (scripts/storage-audit.mjs)
+.DS_Store
+.storage-quarantine/
+blob-report/
+__pycache__/
+*.pyc
+.eslintcache
+# Evidence archives kept out of the tree; restore with scripts/restore-evidence-archives.mjs
+docs/implementation/evidence/purchase/*/tests/execution-bundle.tar.gz
+.test-diagnostics/
 
 # Local build output of hq-mac/build-engine.sh
 hq-mac/hq-engine

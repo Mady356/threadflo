@@ -1,4 +1,5 @@
 "use client";
+import { businessDateOf, businessToday } from "@/lib/threadflo/business-calendar";
 import {safeMoreReturn} from "@/lib/threadflo/more-stock";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
@@ -962,7 +963,7 @@ export function ProductionWorkspace({
                   <span>
                     Move {m.operationId.slice(0, 8)}
                     <small>
-                      {m.recordedAt.slice(0, 10)} ·{" "}
+                      {businessDateOf(m.recordedAt)} ·{" "}
                       {location(m.event.payload.from)} →{" "}
                       {location(m.event.payload.to)}
                     </small>
@@ -1195,7 +1196,7 @@ export function ProductionWorkspace({
           </p>
           <small>
             {job.completedAt
-              ? `Finished ${job.completedAt.slice(0, 10)} · due was ${job.due || "not set"}`
+              ? `Finished ${businessDateOf(job.completedAt)} · due was ${job.due || "not set"}`
               : job.due
                 ? `Due ${job.due}`
                 : "No date set"}
@@ -2065,7 +2066,7 @@ function RateEditor({
     [payment, setPayment] = useState({
       amount: "",
       method: "Cash",
-      date: new Date().toISOString().slice(0, 10),
+      date: businessToday(),
       reference: "",
     });
   return (

@@ -1,0 +1,4 @@
+# Paths that may be added or changed even though scripts/check-tracked-storage.mjs
+# would flag them. One path or glob per line, with the reason after "#".
+# Keep this short: prefer storing large evidence outside git (release asset,
+# Drive folder) and committing a manifest with its checksum instead.

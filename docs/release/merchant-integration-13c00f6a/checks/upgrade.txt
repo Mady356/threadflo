@@ -1,0 +1,8 @@
+ordering: 213 candidate migrations unchanged; added in order: 20261211090000_scanner_current_piece_label.sql, 20261211100000_colourway_stock_ownership.sql, 20261211113000_merchant_accounting_calendar.sql, 20261212090000_variant_inventory_reconciliation.sql
+PASS fresh install: 217 migrations
+applied 20261211090000_scanner_current_piece_label.sql
+applied 20261211100000_colourway_stock_ownership.sql
+applied 20261211113000_merchant_accounting_calendar.sql
+applied 20261212090000_variant_inventory_reconciliation.sql
+PASS upgrade: Olive 9, Rust 6 reassigned, colourway inflows and design outflows reconcile with units; 5 on design held for review (2 rows); total 20 unchanged; barcode kept; repeat call moved 0
+PASS schema parity: 5023 functions, columns, triggers, indexes and policies identical after fresh install and upgrade

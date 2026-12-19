@@ -1,0 +1,5 @@
+ordering: 213 and 223 baselines byte-identical; 10 staged; added in order: 20261212090000_variant_inventory_reconciliation.sql, 20261212100000_merchant_accounting_calendar_all_actions.sql
+PASS fresh install: 225 migrations
+PASS 213 -> 223 -> branch: Olive 9, Rust 6; units byte-identical across the added migrations; 8 historical movements kept; 3 design outflows (15 units) added once; on-hand equals movements for design and colourways; repeat moved 0
+PASS 223 -> branch
+PASS schema parity: 5281 functions, columns, triggers, indexes and policies identical (fresh, 213 upgrade, 223 upgrade); calendar functions and ACLs identical

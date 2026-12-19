@@ -275,7 +275,7 @@ async function main() {
               [original, patch],
             ),
             (error) =>
-              error.code === "40001" &&
+              ["PT409", "40001"].includes(error.code) &&
               /issued_instructions_locked/.test(error.message),
           );
         } finally {

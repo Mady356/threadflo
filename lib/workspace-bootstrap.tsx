@@ -13,6 +13,29 @@ export type Bootstrap = {
 type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiveEntityId: (id: string) => void; retry: () => void; refresh: () => void };
 const Context = createContext<Value | null>(null);
 
+type BootstrapResponse = { ok: boolean; status: number; body: any };
+const readBootstrap = () => fetch("/api/workspace/bootstrap", { cache: "no-store", credentials: "include" })
+  .then(async (response): Promise<BootstrapResponse> => ({ ok: response.ok, status: response.status, body: await response.json() }));
+/**
+ * A signed-in page load asks for its workspace while the session check is still running,
+ * instead of after it. Nothing is shown from this answer until the session check has
+ * identified the user, and it is used only if the server answered for that same user and
+ * business. Any other answer, including a refused one, is dropped and asked again as before.
+ */
+let early: { at: number; response: Promise<BootstrapResponse | null> } | null = null;
+if (typeof window !== "undefined") {
+  try {
+    const signedIn = /(?:^|;\s*)sb-[^=;]*-auth-token/.test(document.cookie);
+    const authPage = /^\/(?:login|signup|auth|join|logout|legal|welcome)(?:\/|$)/.test(window.location.pathname);
+    if (signedIn && !authPage) early = { at: Date.now(), response: readBootstrap().catch(() => null) };
+  } catch { /* Cookies may be unavailable. */ }
+}
+function takeEarlyBootstrap() {
+  const taken = early;
+  early = null;
+  return taken && Date.now() - taken.at < 15000 ? taken.response : null;
+}
+
 export function WorkspaceBootstrapProvider({ children }: { children: React.ReactNode }) {
   const auth=useAuth();
   return <AccountBootstrapProvider key={`${auth.user?.id || ''}:${auth.user?.businessId || ''}`}>{children}</AccountBootstrapProvider>;
@@ -38,9 +61,12 @@ function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
     if (auth.status !== "authenticated" || !userId || !businessId) return;
     let live = true;
     setError("");
-    void fetch("/api/workspace/bootstrap", { cache: "no-store", credentials: "include" })
+    const handed = attempt === 0 && verifyScope ? takeEarlyBootstrap() : null;
+    void (handed
+      ? handed.then((answer) => answer?.ok && answer.body?.user?.id === userId && answer.body?.business?.id === businessId ? answer : readBootstrap())
+      : readBootstrap())
       .then(async (response) => {
-        const body = await response.json();
+        const body = response.body;
         if (!response.ok) {
           // Revoked access must not leave a cached workspace on screen.
           if (live && (response.status === 401 || response.status === 403)) setData(null);
