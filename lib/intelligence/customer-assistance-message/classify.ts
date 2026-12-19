@@ -17,7 +17,7 @@ import {
 import type {
   CatalogueItem,
   Category,
-  InboxMessage,
+  PastedMessage,
   MessageAnalysis,
   ProductReference,
   Topic,
@@ -217,9 +217,11 @@ function choose(
 }
 
 export function classifyMessage(
-  message: InboxMessage,
+  message: PastedMessage,
   cat: CatalogueIndex,
-): Omit<MessageAnalysis, "duplicateOf"> {
+  /** A product is open, so "this" or "it" can refer to it. */
+  productOpen = false,
+): MessageAnalysis {
   const t = normalise(message.text);
   const toks = tokens(t);
   const instructions = instructionRules(t);
@@ -231,6 +233,7 @@ export function classifyMessage(
   ];
   const references = extractReferences(toks, cat);
   const productHint =
+    productOpen ||
     references.length > 0 ||
     toks.some(
       (w) => GARMENT_NOUNS.has(singular(w)) || cat.titleWords.has(singular(w)),
@@ -253,7 +256,7 @@ export function classifyMessage(
     topics.push("availability");
   return {
     messageId: message.id,
-    citation: `${message.channel}/messages/${message.id}`,
+    citation: `pasted/messages/${message.id}`,
     category: decided.category,
     rules,
     candidates: decided.category === "unclear" ? [...found].sort() : [],

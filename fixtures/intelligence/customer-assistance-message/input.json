@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "businessId": "biz-mehr-looms",
+  "asOf": "2026-12-10T12:00:00Z",
+  "actor": {
+    "salesAccess": true
+  },
+  "message": {
+    "text": "Can I get rust + mustard dupatta, 2 each? What fabric is it?",
+    "pastedAt": "2026-12-10T11:58:00Z"
+  },
+  "record": null,
+  "catalogue": {
+    "asOf": "2026-12-10T09:00:00Z",
+    "items": [
+      {
+        "sku": "ML-KUR-IND-M",
+        "title": "Block-print Kurta",
+        "colour": "Indigo",
+        "size": "M",
+        "colourAliases": [
+          "neela"
+        ],
+        "available": 3
+      },
+      {
+        "sku": "ML-KUR-IND-L",
+        "title": "Block-print Kurta",
+        "colour": "Indigo",
+        "size": "L",
+        "colourAliases": [
+          "neela"
+        ],
+        "available": 0
+      },
+      {
+        "sku": "ML-KUR-BLK-M",
+        "title": "Block-print Kurta",
+        "colour": "Black",
+        "size": "M",
+        "available": 5
+      },
+      {
+        "sku": "ML-KUR-BLK-L",
+        "title": "Block-print Kurta",
+        "colour": "Black",
+        "size": "L",
+        "available": 2
+      },
+      {
+        "sku": "ML-DUP-RST",
+        "title": "Chanderi Dupatta",
+        "colour": "Rust",
+        "size": "Free size",
+        "available": 1
+      },
+      {
+        "sku": "ML-DUP-MUS",
+        "title": "Chanderi Dupatta",
+        "colour": "Mustard",
+        "size": "Free size",
+        "available": 8
+      },
+      {
+        "sku": "ML-DUP-OLV",
+        "title": "Chanderi Dupatta",
+        "colour": "Olive",
+        "size": "Free size",
+        "available": null
+      }
+    ]
+  },
+  "knownOrders": [
+    "SO-1001",
+    "SO-1002",
+    "SO-1042"
+  ],
+  "facts": [
+    {
+      "sku": "ML-DUP-RST",
+      "attribute": "materials.fabric_name",
+      "value": "Chanderi silk-cotton",
+      "basis": "supplier_declared",
+      "observationId": "obs-rst-fabric",
+      "reviewId": "rev-1"
+    },
+    {
+      "sku": "ML-DUP-RST",
+      "attribute": "care.instructions",
+      "value": "Dry clean only",
+      "basis": "label_declared",
+      "observationId": "obs-rst-care",
+      "reviewId": "rev-2"
+    },
+    {
+      "sku": "ML-DUP-MUS",
+      "attribute": "materials.fabric_name",
+      "value": "Pure silk",
+      "basis": "supplier_declared",
+      "observationId": "obs-mus-fabric",
+      "reviewId": null
+    },
+    {
+      "sku": "ML-KUR-BLK-M",
+      "attribute": "colour.primary",
+      "value": "Black",
+      "basis": "staff_observed",
+      "observationId": "obs-blk-a",
+      "reviewId": "rev-3"
+    },
+    {
+      "sku": "ML-KUR-BLK-M",
+      "attribute": "colour.primary",
+      "value": "Charcoal",
+      "basis": "staff_observed",
+      "observationId": "obs-blk-b",
+      "reviewId": "rev-4"
+    }
+  ]
+}
