@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { componentRegistry, readComponentWork, workspaceOrigin } from "@/lib/living-map/component-workspace-server";
 import { founderActivity, type FounderActivity } from "@/lib/living-map/founder-activity";
-import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
 import { publishedAssessments, publishedItemGoals } from "@/lib/living-map/scoped-session-service";
-import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
+import { withEngineeringLedger } from "@/lib/living-map/engineering-ledger";
 import { requireOperatorUser } from "@/lib/observability/access";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { engineeringResponseHeaders as headers } from "@/lib/observability/engineering-http";
+
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -21,18 +23,16 @@ export async function GET() {
   let activity: FounderActivity | undefined;
   if (founder) {
     try {
-      const { store } = openState(process.env.THREADFLO_ENGINEERING_STATE_DIR, SharedKnowledge);
-      try {
-        assessments = publishedAssessments(store as SharedKnowledge, { id: founder.id, founder: true }, registry);
-        itemGoals = publishedItemGoals(store as SharedKnowledge);
+      await withEngineeringLedger(false, store => {
+        assessments = publishedAssessments(store, { id: founder.id, founder: true }, registry);
+        itemGoals = publishedItemGoals(store);
         try {
-          activity = founderActivity(store as SharedKnowledge, { id: founder.id, founder: true }, registry.components.map(c => c.id));
+          activity = founderActivity(store, { id: founder.id, founder: true }, registry.components.map(c => c.id));
         } catch {
           // A failed summary must not erase the approval inbox or imply an empty queue.
           activity = undefined;
         }
-      }
-      finally { store.close(); }
+      });
     } catch { return NextResponse.json({ error: "knowledge_unavailable" }, { status: 503, headers }); }
   }
   return NextResponse.json({

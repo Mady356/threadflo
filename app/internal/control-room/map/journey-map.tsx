@@ -84,7 +84,7 @@ export function JourneyShell({ selection, overview, detail, children, fixture }:
     <div className={styles.room}>
       <header className={styles.top}>
         <nav aria-label="Component path">
-          <Link href={detailUrl(JOURNEYS.modules)} prefetch={false}>Threadflo</Link>
+          <Link href={detailUrl(JOURNEYS.modules)} prefetch={false}>Living Map</Link>
           {overview ? <span><Glyph name="chevron-right" /><strong>Overview</strong></span> : crumbs}
           {item?.id === "modules" && <span><Glyph name="chevron-right" /><strong>Product goal</strong></span>}
           {fixture && <span>Sample data</span>}

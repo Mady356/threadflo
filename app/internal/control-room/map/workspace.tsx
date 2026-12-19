@@ -99,7 +99,10 @@ export function LivingMapWorkspace() {
 
   // A refresh replaces the snapshot without remounting any draft editor.
   // The session view owns its own version and never receives polling writes.
-  const monitoring = Boolean(data?.author && !session && (inbox || params.get("explore") === "1"));
+  // The page 10 explorer is the default view of a component. The earlier V2 shell
+  // is reached explicitly through Tools → Component index (catalog=1) or explore=0.
+  const explore = params.get("explore") !== "0" && params.get("catalog") !== "1";
+  const monitoring = Boolean(data?.author && !session && (inbox || (explore && requestedId)));
   const viewer = data?.author;
   useEffect(() => {
     if (!monitoring) return;
@@ -173,7 +176,7 @@ export function LivingMapWorkspace() {
   const manage = notes && params.get("manage") === "notes";
   const map = area.id === "map" && !savedSession && !manage;
   const exploring = map && !session && view === "overview" && !group && component && Object.hasOwn(atlas, component.id) &&
-    params.get("explore") === "1";
+    explore;
   const pathway = component && exploring ? trail(component.id) : [];
   const title = savedSession ? "Scoped session / " + (component ? areaName(component) : "Living Map") :
     manage ? "Notes & decisions" : map ? "Living Map / " + directoryInfo.name : area.id === "relationships" ? area.subtitle : area.name;
@@ -256,7 +259,7 @@ export function LivingMapWorkspace() {
         </header>}
         {notice}
         {data && (savedSession ? component && data.notesAllowed
-          ? <ScopedSessionPanel key={savedSession + ":" + component.id + ":" + data.author} selection={savedSession} selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} />
+          ? <ScopedSessionPanel key={savedSession + ":" + component.id + ":" + data.author} selection={savedSession} selected={component} components={nodes} focus={focus} backToMap={explore} />
           : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>
           : area.id === "designs" || area.id === "audit" ? <AtlasIndex key={area.id + requestedId} mode={area.id} component={requestedId ?? undefined} snapshot={data} />
           : area.id === "connections" ? <FounderReadiness />
@@ -296,7 +299,7 @@ export function LivingMapWorkspace() {
                   {requestedId && !component && <p role="status">This component is unavailable. Choose a registered item below.</p>}
                   {choices.length ? <div className={styles.directoryGrid}>
                     {choices.map(item => <DirectoryCard key={item.id} item={item} selected={item.id === component?.id} fixture={data.designFixture} approved={data.assessments?.[item.id]}
-                      open={() => { setQuery(""); setSearchOpen(false); go(explorerHref(item.id) + "&catalog=1"); window.scrollTo(0, 0); }} />)}
+                      open={() => { setQuery(""); setSearchOpen(false); go(explorerHref(item.id)); window.scrollTo(0, 0); }} />)}
                   </div> : <p className={styles.notice}>No areas or components match this search.</p>}
                 </div>
                 <div className={styles.directoryTools}>
@@ -324,7 +327,7 @@ export function LivingMapWorkspace() {
               browseAll={() => browse()} browseMembers={() => select(component.id, "overview", component.id)} />}
             {notes && <KnowledgeDialog key={"knowledge:" + notes.id} item={notes} enabled={data.notesAllowed} close={() => select(notes.id)} />}
             {session === "new" && component && data.notesAllowed &&
-              <ScopedSessionPanel agents={data.activity?.[component.id]?.agents} revised={Boolean(data.itemGoals?.[component.id]?.revision)} key={"new:" + component.id + ":" + focus + ":" + data.author} selection="new" selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} close={() => params.get("explore") === "1" ? go(explorerHref(component.id)) : select(component.id)} />}
+              <ScopedSessionPanel agents={data.activity?.[component.id]?.agents} revised={Boolean(data.itemGoals?.[component.id]?.revision)} key={"new:" + component.id + ":" + focus + ":" + data.author} selection="new" selected={component} components={nodes} focus={focus} backToMap={explore} close={() => explore ? go(explorerHref(component.id)) : select(component.id)} />}
             {guide && <GoalProgressGuide close={() => setGuide(false)} />}
           </div>)}
       </div>

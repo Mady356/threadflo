@@ -8,6 +8,7 @@
       "main": false,
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
+      "claude/hq-one-shared-ledger": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,

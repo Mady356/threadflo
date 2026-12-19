@@ -5,6 +5,7 @@
  */
 
 export const AUTH_CALLBACK_PATH = "/auth/callback";
+export const FOUNDER_INVITE_PATH = "/auth/founder-invite";
 export const PASSWORD_RESET_PATH = "/auth/reset-password";
 export const ORGANIZATION_RECOVERY_PATH = "/auth/recovery";
 export const PRODUCTION_SITE_URL = "https://app.threadflo.in";
@@ -20,6 +21,7 @@ export const PUBLIC_AUTH_PAGES = [
   "/signup",
   "/logout",
   AUTH_CALLBACK_PATH,
+  FOUNDER_INVITE_PATH,
   PASSWORD_RESET_PATH,
   ORGANIZATION_RECOVERY_PATH,
 ] as const;

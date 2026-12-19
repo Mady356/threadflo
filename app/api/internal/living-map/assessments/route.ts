@@ -1,6 +1,9 @@
 import { livingMapJson, withOperator } from "@/lib/living-map/http";
 import { assessSubject, recentAssessments } from "@/lib/living-map/sources";
 
+// The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
+export const preferredRegion = "iad1";
+
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
 import { localOriginRevision, supportsOriginExecution } from "@/lib/observability/engineering-origin";
 import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { currentBaseline, git, gitEnv, repository, safeGit } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
@@ -17,7 +18,8 @@ export function componentRegistry() {
       local = { root, revision };
     } catch { /* An unpinned checkout still serves registry descriptions. */ }
   }
-  const build = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
+  const manualHqBuild = hostedHqConfig() ? process.env.THREADFLO_HQ_SOURCE_SHA : undefined;
+  const build = process.env.VERCEL_GIT_COMMIT_SHA ?? manualHqBuild ?? "";
   const revision = local?.revision ?? (sha.test(build) ? build : null);
   const ancestry = new Map<string, boolean>();
   const changes = new Map<string, Set<string> | null>();

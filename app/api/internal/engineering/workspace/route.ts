@@ -8,6 +8,9 @@ import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
 import { followUpFor, WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state.mjs";
 
+import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
+import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -47,7 +50,7 @@ function currentRecord(key: OriginKey) {
   }
 }
 
-function goalView(store: WorkspaceStore, id: string, pin: ReturnType<typeof selection>, actor: string) {
+function goalView(store: WorkspaceStore, id: string, pin: ReturnType<typeof selection> | undefined, actor: string) {
   if (!store.canReadKnowledgeHandoff(id, actor)) throw new Error("unknown_goal");
   const goal = store.viewWorkspace(id, pin);
   const current = goal.origin ? currentRecord(goal.origin.captured) : null;
@@ -60,6 +63,19 @@ export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id");
   if (id !== null && !engineeringGoalId.test(id)) return reply({ error: "invalid_command" }, 400);
   try {
+    if (hostedHqConfig()) {
+      const parameters = req.nextUrl.searchParams;
+      if ([...parameters.keys()].some(key => key !== "id") || parameters.getAll("id").length > 1) {
+        return reply({ error: "scope_unsupported" }, 409);
+      }
+      return await withHostedLedger(false, (_ledger, store) => {
+        if (id && !store.knowledgeHandoff(id)) return reply({ error: "unknown_goal" }, 404);
+        const overview = store.overviewWorkspace(null, undefined);
+        const goals = overview.goals.filter(item => store.knowledgeHandoff(item.id) && store.canReadKnowledgeHandoff(item.id, founder.id));
+        const selected = id ? goalView(store, id, undefined, founder.id) : null;
+        return reply({ ...overview, goals, selected, online: false });
+      });
+    }
     if (req.nextUrl.searchParams.has("patch")) {
       if (!id) return reply({ error: "invalid_command" }, 400);
       return reply(withWorkspace(store => {
@@ -88,6 +104,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const founder = await requireEngineeringFounder();
   if (!founder) return reply({ error: "not_found" }, 404);
+  if (hostedHqConfig()) return reply({ error: "scope_unsupported" }, 409);
   if (!sameOriginEngineeringCommand(req, founder.origin)) {
     return reply({ error: "origin_denied" }, 403);
   }

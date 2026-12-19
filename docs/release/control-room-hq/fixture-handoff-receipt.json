@@ -1,0 +1,43 @@
+{
+  "fixture": true,
+  "session": "a58f8277-4278-4641-a813-33c1a7aa8ffc",
+  "handoff": "87ed49d2-9c33-454e-b17c-cfda6ccfc8df",
+  "founderApprovalRecordedAt": "2026-12-11T06:52:17.643Z",
+  "result": "exact match",
+  "exactFields": [
+    "decision",
+    "revision",
+    "score",
+    "rationale",
+    "evidence",
+    "milestone"
+  ],
+  "readback": {
+    "decision": "f71c3106-0c8c-419f-84f3-58496346ab74",
+    "revision": "884af76cb8d20870c9536766a49fb21d74eed3392b3c38fc4b6fd37e7329c87d",
+    "score": 2,
+    "rationale": "All three synthetic examples matched their labels. VM-01 and VM-03 were same-design pairs, and VM-02 was a different-design pair. This is limited evidence from three illustrative pairs. Performance on the rest of the labeled set is still unknown.",
+    "evidence": [
+      "https://github.com/Mady356/threadflo/blob/5058b06d34edc0315275d47b11a8ffb41ca60b1f/docs/release/control-room-v2-assessment/synthetic-fixture.md#visual-matching"
+    ],
+    "milestone": "Evaluate the remaining labeled cap-photo pairs and report missed matches and false matches separately."
+  },
+  "connector": {
+    "client": "codex-cli 0.174.0-alpha.17",
+    "thread": "01a26729-0fcc-7bd2-93f4-1a68976087bd",
+    "ephemeral": true,
+    "sandbox": "read-only",
+    "tool": "read_goal",
+    "discovered": [
+      "read_goal",
+      "read_session"
+    ],
+    "read": [
+      "model:visual-matching"
+    ],
+    "write": [],
+    "outOfScopeRead": "not_found",
+    "executionAuthority": false,
+    "modelTurns": 0
+  }
+}
