@@ -45,7 +45,7 @@ export const SUITES = [
   { name: 'agents-books-posting', area: 'Books Posting agent (accounting outbox safety)', cmd: npm('test:agents:books-posting'), script: 'test:agents:books-posting' },
   { name: 'agents-export-format', area: 'Export Format agent: CSV column mapping proposals (read-only)', cmd: npm('test:agents:export-format'), script: 'test:agents:export-format' },
   { name: 'agents-mapping-linking', area: 'Mapping & Linking agent: variant batches and link review (read-only)', cmd: npm('test:agents:mapping-linking'), script: 'test:agents:mapping-linking' },
-  { name: 'agents-customer-inbox', area: 'Customer Inbox agent (read-only message triage and drafts)', cmd: npm('test:agents:customer-inbox'), script: 'test:agents:customer-inbox' },
+  { name: 'customer-assistance-message', area: 'Customer Assistance helper for one pasted message (staff-first, unsent drafts)', cmd: npm('test:intelligence:customer-message'), script: 'test:intelligence:customer-message' },
   // HQ Control Room agents (read/propose only; synthetic fixtures).
   { name: 'release-steward', area: 'HQ release ledger: deployed SHA, pending migrations, gate evidence', cmd: npm('test:agents:release-steward'), script: 'test:agents:release-steward' },
   { name: 'stack-librarian', area: 'HQ pull request stacks and since-last-visit diff', cmd: npm('test:agents:stack-librarian'), script: 'test:agents:stack-librarian' },
