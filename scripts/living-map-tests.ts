@@ -104,7 +104,11 @@ async function main() {
     const ids = new Set(GRAPH_NODES.map((node) => node.id));
     for (const id of ["module:purchase", "module:production", "module:sales", "module:masters", "module:inventory", "module:intelligence",
       "module:vision", "module:bridge", "module:accounting", "module:observability", "workflow:purchase.inward", "workflow:sales.sale",
-      "workflow:production.job-issue", "step:invoice.processing", "capability:action.production-due-date", "infra:outcome-assessments"]) {
+      "workflow:production.job-issue", "step:invoice.processing", "capability:action.production-due-date", "infra:outcome-assessments",
+      // The second HQ's saved records refer to these twelve. The four after them are the new outside systems.
+      "technology:models", "technology:sync", "technology:agents", "intelligence:external", "intelligence:competitors", "intelligence:geography",
+      "intelligence:signals", "intelligence:communications", "intelligence:decisions", "intelligence:reorder", "intelligence:assortment",
+      "intelligence:categories", "integration:tally", "integration:shopify", "integration:razorpay", "integration:whatsapp"]) {
       assert.ok(ids.has(id), `missing stable id ${id}`);
     }
   });
@@ -130,6 +134,17 @@ async function main() {
     assert.ok(codes(base, [...belongs, belongs[0]]).includes("duplicate_edge"));
     assert.ok(codes([...base, base[1]], belongs).includes("duplicate_node"));
     assert.ok(codes(base, [belongs[0]]).includes("orphan_node"));
+    // The two later kinds: intelligence needs a home, shared technology does not, and neither may write records.
+    const later: GraphNode[] = [
+      { id: "technology:delta", kind: "technology", name: "D", summary: "", status: "implemented", evidence: { code: ["x"] } },
+      { id: "intelligence:epsilon", kind: "intelligence", name: "E", summary: "", status: "implemented", evidence: { code: ["x"] } },
+    ];
+    const home: GraphEdge = { from: "intelligence:epsilon", kind: "belongs_to", to: "module:alpha" };
+    assert.deepEqual(codes([...base, ...later], [...belongs, home, { from: "intelligence:epsilon", kind: "depends_on", to: "technology:delta" }]), []);
+    assert.ok(codes([...base, ...later], belongs).includes("orphan_node"));
+    assert.ok(codes([...base, ...later], [...belongs, home, { from: "technology:delta", kind: "writes_to", to: "entity:beta" }]).includes("invalid_relationship"));
+    assert.ok(codes([...base, ...later], [...belongs, home, { from: "entity:beta", kind: "belongs_to", to: "technology:delta" }]).includes("invalid_relationship"));
+    assert.ok(codes([...base, { ...later[0], id: "tech:delta" }], belongs).includes("bad_id"));
     assert.ok(codes([...base, { ...base[1], id: "module:wrong" }], belongs).includes("kind_prefix_mismatch"));
     assert.ok(codes([...base, { ...base[1], id: "entity:Bad Id" }], belongs).includes("bad_id"));
     assert.ok(codes([{ ...base[0] }, { ...base[1], status: "partial" }, base[2]], belongs).includes("missing_gap"));

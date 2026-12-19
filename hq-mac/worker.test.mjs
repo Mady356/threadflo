@@ -1,0 +1,627 @@
+// Offline. An in-process stand-in for the HQ worker API, an injected Mac dialog
+// and an injected runner. No network, no real CLIs.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {randomUUID} from 'node:crypto';
+import {execFileSync,spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
+import {fileURLToPath} from 'node:url';
+import {planDigest,canonical,sha256} from './digest.mjs';
+import {worker,packetPlan,receipt,screened,Refuse,format} from './worker.mjs';
+import {ledger,components} from './ledger.mjs';
+import {SITE_FEATURES} from './site.mjs';
+import {coordinator} from './objective.mjs';
+import {batch} from './batch.mjs';
+import {verifier} from './checks.mjs';
+
+const drill=readFileSync(new URL('./drill.txt',import.meta.url),'utf8');
+const tiny=drill.split('\n---\n')[0];
+const repository='https://github.com/Mady356/threadflo.git';
+const base='1'.repeat(40);
+const marker='SYNTHETIC-PATCH-BODY';
+const packetFor=(objective,baseline=base,pinned=['module:inventory','module:purchase'])=>({goal:randomUUID(),
+ spec:{objective,priority:'normal',baseline,repository,ref:baseline,policy:'offline-internal-v1',
+  budget:{turns:0,turnMs:0,wallMs:0,reservePerTurn:0,reportedTokens:0},knowledgeDigest:'a'.repeat(64)},
+ knowledge:{session:randomUUID(),version:1,pinned:{schemaVersion:1,repository:baseline,registry:1,components:pinned,decisions:[],findings:[],evidence:[],constraints:[],verification:[]},notes:[]}});
+const wire=value=>JSON.parse(JSON.stringify(value));
+
+// The server rules this client depends on, as lib/living-map/hq-worker.ts states them.
+function hq(){
+ const h={jobs:[],calls:[],down:false};
+ const refuse=(code,status=409)=>Object.assign(Error(code),{code,status});
+ h.queue=(packet,extra={})=>{
+  const j={goal:packet.goal,fence:0,state:'queued',packet,control:null,plan:null,planSha256:null,approvedPlanSha256:null,held:false,parked:false,events:[],candidate:null,reason:null,...extra};
+  h.jobs.push(j);return j;
+ };
+ h.approve=j=>{assert.ok(j.parked);j.approvedPlanSha256=j.planSha256};
+ h.sent=route=>h.calls.filter(c=>c[0]===route).map(c=>c[1]);
+ h.call=async(route,body)=>{
+  h.calls.push([route,wire(body)]);
+  if(h.down)throw Object.assign(Error('unreachable'),{status:0});
+  if(route==='claim'){
+   assert.equal(body.repository,repository);
+   const j=h.jobs.find(x=>x.state==='queued'||x.state==='awaiting_plan_approval'&&x.parked&&(x.force||x.approvedPlanSha256===x.planSha256));
+   if(!j)return {job:null};
+   j.fence++;j.held=true;j.parked=false;if(j.state==='queued')j.state='claimed';
+   return wire({job:{goal:j.goal,fence:j.fence,state:j.state,packet:j.packet,control:j.control,plan:j.plan,planSha256:j.planSha256,approvedPlanSha256:j.approvedPlanSha256,leaseExpiresAt:'2030-01-01T00:00:00.000Z'}});
+  }
+  const j=h.jobs.find(x=>x.goal===body.goal&&x.fence===body.fence);
+  const parked=j?.parked&&j.state==='awaiting_plan_approval';
+  if(!j||!(j.held||parked))throw refuse('stale_claim');
+  const view=()=>({state:j.state,parked:!j.held,control:j.control,planSha256:j.planSha256,approvedPlanSha256:j.approvedPlanSha256,leaseExpiresAt:null});
+  if(route==='heartbeat')return view();
+  if(route==='report'){
+   const park=body.state==='awaiting_plan_approval';
+   if(parked&&!park)throw refuse('stale_claim');
+   let recorded=0;
+   for(const e of body.events||[]){
+    assert.ok(Number.isSafeInteger(e.seq)&&/^[a-z][a-z0-9_.-]{0,63}$/.test(e.kind));
+    assert.ok(JSON.stringify(e.details??{}).length<=4096);
+    if(e.kind==='mac_approved'){
+     assert.deepEqual(Object.keys(e.details),['planSha256']);
+     if(parked)throw refuse('stale_claim');
+     if(e.details.planSha256!==j.planSha256)throw refuse('stale_plan');
+    }
+    if(!j.events.some(x=>x.fence===j.fence&&x.seq===e.seq)){j.events.push({...wire(e),fence:j.fence});recorded++}
+   }
+   if(body.state===undefined)return {state:j.state,recorded};
+   const next=body.state,acknowledged=j.control==='pause'?'paused':j.control==='cancel'?'cancelled':null;
+   if(next!=='failed'&&next!==acknowledged&&(acknowledged||['paused','cancelled'].includes(next)))throw refuse(acknowledged?'control_pending':'invalid_transition');
+   if(next==='running'){
+    if(!['claimed','awaiting_plan_approval'].includes(j.state))throw refuse('invalid_transition');
+    if(!j.planSha256||j.planSha256!==j.approvedPlanSha256)throw refuse('approval_required');
+    if(!j.events.some(e=>e.fence===j.fence&&e.kind==='mac_approved'&&e.details.planSha256===j.planSha256))throw refuse('mac_approval_required');
+   }
+   if(next==='failed'){assert.match(body.reason,/^[a-z][a-z0-9_]{0,63}$/);j.reason=body.reason}
+   if(park){
+    const text=JSON.stringify(body.plan);
+    if(text.length>16000)throw refuse('invalid_command',400);
+    const d=planDigest(j.packet.spec,JSON.parse(text));
+    if(d!==j.approvedPlanSha256)j.approvedPlanSha256=null;
+    Object.assign(j,{plan:JSON.parse(text),planSha256:d,held:false,parked:true,state:next});
+    return {state:next,recorded,parked:true,planSha256:h.wrongDigest?'0'.repeat(64):d};
+   }
+   j.state=next;
+   if(['paused','cancelled','failed'].includes(next)){j.held=false;j.control=null}
+   return {state:next,recorded};
+  }
+  if(route==='result'){
+   assert.deepEqual(Object.keys(body.candidate).sort(),['artifactSha256','receipt','verdict','verificationKey']);
+   if(!['running','candidate_ready'].includes(j.state))throw refuse('invalid_transition');
+   if(j.control)throw refuse('control_pending');
+   assert.ok(JSON.stringify(body.candidate.receipt).length<=16000);
+   Object.assign(j,{state:'awaiting_delivery',candidate:wire(body.candidate),held:false});
+   return {state:'awaiting_delivery'};
+  }
+  throw refuse('not_found',404);
+ };
+ return h;
+}
+
+// A Mac with an injected runner. The runner stands in for objectives.prepare/start.
+function mac(t,h,options={}){
+ const top=mkdtempSync(join(tmpdir(),'hq worker ')),dir=join(top,'private'),root=join(top,'sessions');
+ mkdirSync(dir);mkdirSync(root);
+ t.after(()=>rmSync(top,{recursive:true,force:true}));
+ const m={dir,root,clock:1_000_000,prepared:[],starts:[],stops:0,dialogs:[],answer:true,states:[],beats:3,complete:true,revision:base,
+  receipts:{claude:{status:'Passed'},codex:{status:'Passed'}}};
+ m.objectives={
+  async prepare(text){m.prepared.push(text);return {token:randomUUID(),preview:'PREVIEW '+text.split('\n')[1],jobs:components(text).map(component=>({id:randomUUID(),component,request:'REQUEST '+component})),count:text.split('\n---\n').length}},
+  defer(){},
+  stop(){m.stops++},
+  async start(token,repairs,run){
+   m.starts.push({token,repairs,run});
+   for(let i=0;i<m.beats;i++){m.clock+=25000;await m.during?.(i);await run.heartbeat({})}
+   const id=randomUUID(),session=randomUUID();
+   if(!m.complete)return {complete:false,id,message:'Stopped · A shared check stopped the objective.',starts:2};
+   const patch='diff --git a/hq-checks/a.mjs b/hq-checks/a.mjs\n+'+marker+'\n',place=join(root,session,'task-1','round-0');
+   mkdirSync(place,{recursive:true});writeFileSync(join(place,'draft.patch'),patch);
+   mkdirSync(join(root,'objective-'+id));
+   writeFileSync(join(root,'objective-'+id,'objective.json'),JSON.stringify({id,status:'Founder review',plan:{base},combined:{tree:'c'.repeat(40)}}));
+   m.evidence=[{session,component:'module:inventory',state:'review',cases:m.cases??3,staticOnly:m.staticOnly??0,rounds:[{task:1,round:0,files:['hq-checks/a.mjs'],builder:'claude',reviewer:'codex',verdict:'pass',tests:'passed',sha256:sha256(patch)}]}];
+   return {complete:true,id,message:'Founder review',starts:2};
+  }};
+ m.make=()=>worker({dir,root,repository,call:h.call,objectives:m.objectives,
+  confirm:async request=>{m.dialogs.push(request);return typeof m.answer==='function'?m.answer(request):m.answer},
+  local:{revision:()=>m.revision,hasSpace:()=>true},receipts:()=>m.receipts,evidence:()=>m.evidence,
+  notify:s=>m.states.push(s),now:()=>m.clock,pause:async ms=>{m.clock+=ms},parkedMs:60000,confirmMs:5000,...options});
+ m.w=m.make();
+ // claim and plan, founder approval in HQ, then the parked wait notices it.
+ m.through=async(j,approve=true)=>{
+  await m.w.tick();
+  if(approve)h.approve(j);
+  m.clock+=61000;
+  return m.w.tick();
+ };
+ return m;
+}
+
+test('the digest equals every documented vector',()=>{
+ const vectors=JSON.parse(readFileSync(new URL('../scripts/fixtures/hq-worker-digest-vectors.json',import.meta.url),'utf8'));
+ assert.ok(vectors.length>=6);
+ for(const {name,spec,plan,canonical:text,sha256:expected} of vectors){
+  assert.equal(canonical(spec,plan),text,name);
+  assert.equal(planDigest(spec,plan),expected,name);
+ }
+ assert.notEqual(vectors[0].sha256,vectors[1].sha256);
+});
+
+test('a packet maps to a plan only when its objective is a V5 objective inside the pinned scope',()=>{
+ const env={base,repository};
+ const plan=packetPlan(packetFor(drill),env);
+ assert.equal(plan.format,format);
+ assert.equal(plan.objective,drill);
+ assert.deepEqual(plan.tasks.map(t=>t.files[0]),['hq-checks/available-v5.mjs','hq-checks/reserved-v5.mjs','hq-checks/pending-v5.mjs']);
+ assert.deepEqual(plan.tasks.map(t=>[t.component,t.builder,t.reviewer]),[['module:inventory','claude','codex'],['module:inventory','codex','claude'],['module:purchase','claude','codex']]);
+ assert.deepEqual(plan.limits,{sessions:'2',tasks:'3',starts:'6',maxStarts:'18',corrections:'2',minutes:'45'});
+ // Deterministic, and JSON-safe strings only, so the digest survives the round trip.
+ assert.deepEqual(wire(plan),packetPlan(packetFor(drill),env));
+ assert.ok(!/:\d|:true|:false|:null/.test(JSON.stringify(plan).replace(/"(?:[^"\\]|\\.)*"/g,'""')));
+ const reason=(packet,e=env)=>{try{packetPlan(packet,e)}catch(x){assert.ok(x instanceof Refuse);return x.reason}return 'accepted'};
+ assert.equal(reason(packetFor('Make inventory search faster for merchants.')),'packet_unsupported');
+ assert.equal(reason(packetFor(drill,'2'.repeat(40))),'baseline_mismatch');
+ assert.equal(reason({...packetFor(drill),spec:{...packetFor(drill).spec,repository:'https://example.com/other.git'}}),'repository_mismatch');
+ assert.equal(reason(packetFor(drill,base,['module:inventory'])),'component_out_of_scope');
+ assert.equal(reason({...packetFor(drill),knowledge:{session:randomUUID()}}),'component_out_of_scope');
+ assert.equal(reason(packetFor(drill.replace('available-v5.mjs','.env'))),'objective_rejected');
+ assert.equal(reason(packetFor(drill.replace('Checks:','Checks: npm test\n'))),'objective_rejected');
+ assert.equal(reason({goal:randomUUID()}),'packet_invalid');
+});
+
+test('happy path: founder approval in HQ, then the same digest confirmed on the Mac, then one run',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(drill));
+ assert.match(await m.w.tick(),/waiting for a founder/);
+ assert.equal(j.state,'awaiting_plan_approval');assert.equal(j.parked,true);
+ assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));
+ assert.equal(m.starts.length,0);assert.equal(m.dialogs.length,0);
+ h.approve(j);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);
+ const [dialog]=m.dialogs;
+ assert.equal(dialog.planSha256,j.planSha256);assert.equal(dialog.goal,j.goal);
+ assert.deepEqual(dialog.plan,j.plan);
+ assert.deepEqual(dialog.files,['hq-checks/available-v5.mjs','hq-checks/reserved-v5.mjs','hq-checks/pending-v5.mjs']);
+ assert.equal(dialog.limits.maxStarts,'18');
+ assert.equal(m.starts.length,1);assert.equal(m.starts[0].repairs,true);assert.equal(m.starts[0].run.maxRepairs,2);
+ assert.equal(j.state,'awaiting_delivery');assert.equal(j.fence,2);
+ // mac_approved is its own report under the new fence, recorded, and comes before running.
+ const reports=h.sent('report').filter(r=>r.fence===2);
+ assert.deepEqual(reports[0].events.map(e=>[e.kind,e.details]),[['mac_approved',{planSha256:j.planSha256}]]);
+ assert.equal(reports[0].state,undefined);assert.equal(reports[1].state,'running');
+ const seqs=j.events.filter(e=>e.fence===2).map(e=>e.seq);
+ assert.equal(new Set(seqs).size,seqs.length);
+ // Heartbeats at least every 30 s while the run holds the lease.
+ assert.ok(h.sent('heartbeat').filter(b=>b.fence===2).length>=m.beats);
+ const c=j.candidate;
+ assert.equal(c.verdict,'ready');assert.match(c.artifactSha256,/^[0-9a-f]{64}$/);assert.match(c.verificationKey,/^[0-9a-f]{64}$/);
+ assert.equal(c.artifactSha256,c.receipt.patches[0].sha256);
+ assert.equal(c.receipt.planSha256,j.planSha256);
+ assert.match(c.receipt.patches[0].path,/^~\/Threadflo-HQ-sessions\/[0-9a-f-]{36}\/task-1\/round-0\/draft\.patch$/);
+ assert.equal(c.receipt.tests.cases,3);
+ assert.equal(existsSync(join(m.dir,'worker-job.json')),false);
+ assert.equal(m.w.phase,'idle');
+});
+
+test('nothing runs while the founder has not approved in HQ',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(drill));
+ await m.w.tick();
+ for(let i=0;i<5;i++){m.clock+=61000;assert.match(await m.w.tick(),/waiting for a founder/)}
+ assert.equal(m.dialogs.length,0);assert.equal(m.starts.length,0);assert.equal(j.fence,1);
+ assert.equal(h.sent('claim').length,1);
+ // The server refuses a run without the founder approval, and without this Mac's own confirmation.
+ const k=h.queue(packetFor(tiny)),held=(await h.call('claim',{repository})).job;
+ await assert.rejects(h.call('report',{goal:k.goal,fence:held.fence,state:'running'}),{code:'approval_required'});
+});
+
+test('a digest that does not match the local recompute refuses before any dialog',async t=>{
+ const cases={
+  plan:j=>{j.plan={...j.plan,objective:j.plan.objective.replace('available','anything')}},
+  reordered:j=>{const {format:f,...rest}=j.plan;j.plan={...rest,format:f}},
+  spec:j=>{j.packet={...j.packet,spec:{...j.packet.spec,priority:'high'}}},
+  approved:j=>{j.approvedPlanSha256='0'.repeat(64)},
+  unapproved:j=>{j.approvedPlanSha256=null},
+  both:j=>{j.planSha256=j.approvedPlanSha256='f'.repeat(64)}};
+ for(const [name,tamper] of Object.entries(cases)){
+  // A faulty or hostile HQ hands this Mac an "approved" plan its digests do not cover.
+  const h=hq(),m=mac(t,h),p=packetFor(tiny),plan=packetPlan(p,{base,repository}),d=planDigest(p.spec,plan);
+  const j=h.queue(p,{state:'awaiting_plan_approval',parked:true,force:true,plan,planSha256:d,approvedPlanSha256:d});
+  tamper(j);
+  assert.match(await m.w.tick(),/digest mismatch/,name);
+  assert.equal(j.state,'failed',name);assert.equal(j.reason,'digest_mismatch',name);
+  assert.equal(m.dialogs.length,0,name);assert.equal(m.starts.length,0,name);assert.equal(m.prepared.length,0,name);
+  assert.equal(j.events.some(e=>e.kind==='mac_approved'),false,name);
+ }
+ // A plan replaced while this Mac waited is not the plan it proposed: the wait ends.
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ await m.w.tick();h.approve(j);j.planSha256=j.approvedPlanSha256='e'.repeat(64);
+ m.clock+=61000;
+ assert.match(await m.w.tick(),/no longer waiting/);
+ assert.equal(m.dialogs.length,0);
+});
+
+test('a plan the server hashed differently is not waited on',async t=>{
+ const h=hq(),m=mac(t,h);h.queue(packetFor(tiny));h.wrongDigest=true;
+ assert.match(await m.w.tick(),/digest mismatch/);
+ assert.equal(m.w.phase,'idle');
+});
+
+test('an approved plan that this checkout no longer derives is refused',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ await m.w.tick();h.approve(j);
+ m.revision='3'.repeat(40);m.clock+=61000;
+ await m.w.tick();
+ assert.equal(j.reason,'baseline_mismatch');assert.equal(m.dialogs.length,0);assert.equal(m.starts.length,0);
+ // Same digest, but a plan this Mac would not derive from the packet.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(tiny));
+ await n.w.tick();
+ k.plan={...k.plan,limits:{...k.plan.limits,maxStarts:'99'}};k.planSha256=planDigest(k.packet.spec,k.plan);g.approve(k);
+ n.clock+=61000;
+ assert.match(await n.w.tick(),/no longer waiting/);
+ await n.w.tick();
+ assert.equal(k.reason,'plan_mismatch');assert.equal(n.dialogs.length,0);assert.equal(n.starts.length,0);
+});
+
+test('a no, a closed dialog or a timeout on the Mac fails the job and runs nothing',async t=>{
+ for(const answer of [false,undefined,'yes',()=>{throw Error('closed')},()=>new Promise(()=>{})]){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+  m.answer=answer;
+  assert.match(await m.through(j),/mac declined/);
+  assert.equal(j.state,'failed');assert.equal(j.reason,'mac_declined');
+  assert.equal(m.dialogs.length,1);assert.equal(m.starts.length,0);
+  assert.equal(j.events.some(e=>e.kind==='mac_approved'),false);
+  assert.equal(h.sent('report').some(r=>r.state==='running'),false);
+ }
+});
+
+test('a stale claim stops at once and nothing more is reported',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ m.during=i=>{if(i===1){j.fence=9;j.held=false}};
+ assert.match(await m.through(j),/claim lost/);
+ assert.equal(m.stops,1);
+ const after=h.calls.slice(h.calls.findLastIndex(c=>c[0]==='heartbeat')+1);
+ assert.deepEqual(after,[]);
+ assert.equal(h.sent('result').length,0);assert.equal(m.w.phase,'idle');
+ // Lost while the dialog was open: the dialog closes as a no and nothing is reported.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(tiny));
+ let closed=false;
+ n.make=()=>worker({dir:n.dir,root:n.root,repository,call:g.call,objectives:n.objectives,local:{revision:()=>base,hasSpace:()=>true},receipts:()=>n.receipts,
+  now:()=>n.clock,pause:async ms=>{n.clock+=ms*30},confirmMs:600000,
+  confirm:(request,signal)=>new Promise(()=>{signal.addEventListener('abort',()=>{closed=true});k.fence=7;k.held=false})});
+ n.w=n.make();
+ assert.match(await n.through(k),/claim lost/);
+ assert.equal(closed,true);assert.equal(n.starts.length,0);
+ assert.equal(g.sent('report').filter(r=>r.fence===2).length,0);
+});
+
+test('a founder pause or cancel stops the run and is acknowledged',async t=>{
+ for(const [control,state] of [['pause','paused'],['cancel','cancelled']]){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+  m.during=i=>{if(i===1)j.control=control};
+  assert.match(await m.through(j),new RegExp(state+' by a founder'));
+  assert.equal(m.stops,1);assert.equal(j.state,state);assert.equal(j.control,null);
+  assert.equal(h.sent('result').length,0);
+  assert.equal(h.sent('report').at(-1).state,state);
+ }
+ // Already requested when the job is claimed: acknowledged before any planning.
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny),{control:'cancel'});
+ await m.w.tick();
+ assert.equal(j.state,'cancelled');assert.equal(m.prepared.length,0);
+ // Requested while the dialog is open: acknowledged, nothing runs.
+ const g=hq(),n=mac(t,g,{confirmMs:600000}),k=g.queue(packetFor(tiny));
+ n.answer=()=>{k.control='pause';return new Promise(()=>{})};
+ await n.through(k);
+ assert.equal(k.state,'paused');assert.equal(n.starts.length,0);
+});
+
+test('the parked wait survives long gaps and a restart, and polls at a low rate',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ await m.w.tick();
+ for(let i=0;i<20;i++){m.clock+=1000;await m.w.tick()}
+ assert.equal(h.sent('heartbeat').length,0);
+ // Asleep for nine hours, HQ unreachable on wake, then a new process.
+ m.clock+=9*3600000;h.down=true;
+ await assert.rejects(m.w.tick());
+ h.down=false;m.w=m.make();
+ assert.equal(m.w.phase,'waiting');
+ assert.match(await m.w.tick(),/waiting for a founder/);
+ assert.equal(h.sent('heartbeat').length,2);
+ m.clock+=30*3600000;h.approve(j);
+ assert.match(await m.w.tick(),/result recorded/);
+ assert.equal(j.state,'awaiting_delivery');assert.equal(m.starts.length,1);
+ // Paused or cancelled while parked: the wait ends quietly. Nothing ran, nothing is reported.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(tiny));
+ await n.w.tick();k.state='paused';n.clock+=61000;
+ assert.match(await n.w.tick(),/no longer waiting/);
+ assert.equal(n.w.phase,'idle');assert.equal(n.starts.length,0);
+ // Resumed and approved later: the claim alone carries everything needed.
+ k.state='awaiting_plan_approval';g.approve(k);
+ assert.match(await n.w.tick(),/result recorded/);
+});
+
+test('no patch text, path on this Mac or secret reaches HQ in a result or an event',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ const w=m.make();m.w=w;
+ m.during=()=>{w.progress('V5 · 1/1 · 1/3 done');m.clock+=20000;w.progress('reading /Users/founder/repo');m.clock+=20000;w.progress('token sk-'+'a'.repeat(30));m.clock+=20000;w.progress('x'.repeat(900))};
+ await m.through(j);
+ await new Promise(r=>setImmediate(r));
+ assert.equal(j.state,'awaiting_delivery');
+ const sent=JSON.stringify(h.calls);
+ assert.ok(readFileSync(join(m.root,j.candidate.receipt.patches[0].session,'task-1','round-0','draft.patch'),'utf8').includes(marker));
+ assert.ok(!sent.includes(marker));assert.ok(!sent.includes('diff --git'));
+ assert.ok(!sent.includes(m.root)&&!sent.includes('/Users/')&&!sent.includes('sk-aaaa'));
+ assert.equal(Object.hasOwn(j.candidate.receipt.patches[0],'patch'),false);
+ const progress=j.events.filter(e=>e.kind==='progress');
+ assert.ok(progress.length>=1);
+ assert.ok(progress.every(e=>e.details.text.length<=160));
+ // A file name that trips HQ's screen is withheld, not sent.
+ m.evidence[0].rounds[0].files=['app/home/page.ts'];
+ const r=receipt({root:m.root,id:j.candidate.receipt.objective,spec:j.packet.spec,planSha256:j.planSha256,evidence:()=>m.evidence});
+ assert.match(r.receipt.patches[0].files[0],/^withheld [0-9a-f]{12}$/);
+ assert.equal(screened('ok\u202e text'),'ok  text');assert.equal(screened('mail someone@example.invalid'),'');
+});
+
+test('static-only work asks for human review, and an incomplete run records no result',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ m.cases=0;m.staticOnly=1;await m.through(j);
+ assert.equal(j.candidate.verdict,'human_review');
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(tiny));
+ n.complete=false;
+ assert.match(await n.through(k),/run incomplete/);
+ assert.equal(k.state,'failed');assert.equal(k.reason,'run_incomplete');assert.equal(g.sent('result').length,0);
+});
+
+test('one job at a time, and no claim while this Mac is not ready',async t=>{
+ const h=hq(),m=mac(t,h),a=h.queue(packetFor(tiny)),b=h.queue(packetFor(drill));
+ await m.w.tick();
+ for(let i=0;i<3;i++){m.clock+=61000;await m.w.tick()}
+ assert.equal(b.state,'queued');assert.equal(h.sent('claim').length,1);
+ const both=[];
+ m.during=async()=>{both.push(await m.w.tick())};
+ h.approve(a);m.clock+=61000;await m.w.tick();
+ assert.ok(both.length&&both.every(s=>s==='HQ job · busy'));
+ assert.equal(b.state,'queued');
+ for(const unready of [m=>{m.receipts={claude:{status:'Passed'}}},m=>{m.revision='';},m=>{m.blocked=true}]){
+  const g=hq(),n=mac(t,g,{pending:()=>n.blocked===true});g.queue(packetFor(tiny));
+  unready(n);
+  assert.match(await n.w.tick(),/HQ jobs paused/);assert.equal(g.calls.length,0);
+ }
+});
+
+test('HQ unreachable during a run stops it: no work continues that cannot be reported',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ m.beats=6;m.during=i=>{if(i===1)h.down=true};
+ await m.through(j);
+ assert.equal(m.stops,1);assert.equal(h.sent('result').length,0);assert.equal(m.w.phase,'idle');
+});
+
+test('a run interrupted by a restart is reported failed and never resumed',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ m.objectives.start=()=>new Promise(()=>{});
+ void m.through(j);
+ for(let i=0;i<50&&m.w.phase!=='running';i++)await new Promise(r=>setImmediate(r));
+ assert.equal(m.w.phase,'running');
+ const again=mac(t,h);rmSync(again.dir,{recursive:true});again.dir=m.dir;
+ const w=worker({dir:m.dir,root:m.root,repository,call:h.call,objectives:again.objectives,confirm:async()=>true,local:{revision:()=>base,hasSpace:()=>true},receipts:()=>m.receipts,now:()=>m.clock});
+ await w.tick();
+ assert.equal(j.state,'failed');assert.equal(j.reason,'interrupted');assert.equal(again.starts.length,0);
+});
+
+// Server-supplied work in any of the retired shapes cannot start a run.
+const legacy={plain:'synthetic request',v2:'HQ V2: draft\nsynthetic request',v2review:'HQ V2: review with codex\nsynthetic request',
+ v3:'HQ V3: review with codex\nFiles: hq-checks/x.mjs\nChecks: static\nsynthetic request',v3drill:'HQ V3: receipt drill with codex',
+ v4:'HQ V4: batch\nGoal: synthetic request\nFiles: hq-checks/x.mjs\nChecks: static',v4investigate:'HQ V4: investigate\nGoal: synthetic request\nFiles: hq-checks/x.mjs\nChecks: static',
+ v5component:'HQ V5: component\nGoal: synthetic request\nFiles: hq-checks/x.mjs\nChecks: static',v1:'HQ V1 · Mac verification only. If claimed elsewhere, report blocked. Do not inspect files, run commands or start any other work.'};
+test('a plain, V2, V3 or V4 request from the server cannot start a run',async t=>{
+ for(const [name,text] of Object.entries(legacy)){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(text));
+  await m.w.tick();
+  assert.equal(j.state,'failed',name);assert.equal(j.reason,'packet_unsupported',name);
+  assert.equal(m.prepared.length,0,name);assert.equal(m.starts.length,0,name);assert.equal(m.dialogs.length,0,name);
+  // Even carrying a founder-approved digest, a retired shape is refused before the dialog.
+  const g=hq(),n=mac(t,g),plan={format,objective:text,tasks:[]},p=packetFor(text);
+  const k=g.queue(p,{state:'awaiting_plan_approval',parked:true,plan,planSha256:planDigest(p.spec,plan),approvedPlanSha256:planDigest(p.spec,plan)});
+  await n.w.tick();
+  assert.equal(k.reason,'packet_unsupported',name);assert.equal(n.starts.length,0,name);assert.equal(n.dialogs.length,0,name);
+ }
+ // Replies in the retired site's shapes are not work at all.
+ for(const reply of [{rows:[{id:randomUUID(),provider:'claude'}]},{request:{id:randomUUID(),goal:'x',component:'module:sales'}},{selected:{id:randomUUID(),text:drill}},{}]){
+  const h=hq(),m=mac(t,h);h.call=async()=>reply;
+  assert.equal(await m.w.tick(),'Waiting for HQ jobs');
+  assert.equal(m.starts.length,0);assert.equal(m.prepared.length,0);
+ }
+ const sources=Object.fromEntries(['service.mjs','agents.mjs','worker.mjs'].map(f=>[f,readFileSync(new URL(f,import.meta.url),'utf8')]));
+ assert.equal(SITE_FEATURES,false);
+ assert.equal(existsSync(new URL('queue.mjs',import.meta.url)),false);assert.equal(existsSync(new URL('flow.mjs',import.meta.url)),false);
+ for(const gone of ["op:'pickup'",'handoffs','cancelV3','msg.v3','msg.enabled','local.work(','./queue.mjs','./flow.mjs'])assert.ok(!sources['service.mjs'].includes(gone),gone);
+ assert.ok(sources['agents.mjs'].includes("if(options?.plan?.v4!==true)throw Error('Unsupported request')"));
+ assert.ok(sources['agents.mjs'].includes('if(step?.v4!==true||'));
+});
+
+test('the local ledger answers verification and objective sessions without a site',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'hq ledger '));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ let clock=Date.now();
+ const file=join(dir,'local-sessions.json'),l=ledger({file,now:()=>clock}),runs=[];
+ const v=verifier({dir,call:l.call,preflight:()=>({base,cli:'1.2.3'}),now:()=>clock,run:async(p,prompt)=>{
+  runs.push(p);const [o,r,b]=prompt.match(/ordered (\d+) caps, received (\d+) and returned (\d+)/).slice(1).map(Number);
+  return {text:prompt.match(/line (\w+)/)[1]+' AVAILABLE='+(r-b)+' PENDING='+(o-r)};
+ }});
+ assert.equal(await v.start('claude',randomUUID()),'Passed');
+ assert.equal(await v.start('codex',randomUUID()),'Passed');
+ assert.deepEqual(runs,['claude','codex']);
+ assert.equal(v.last().claude.status,'Passed');
+ assert.deepEqual((await l.call({op:'pickup'})).rows,[]);
+ // Objective sessions: exact brief, one claim, readback, and no reuse.
+ l.expect(components(drill));
+ assert.deepEqual((await l.call({op:'ratings'})).map(r=>r.component),['module:inventory','module:purchase']);
+ const id=randomUUID(),claim=randomUUID(),request='HQ V5: component\nGoal: x';
+ await l.call({op:'brief',id,component:'module:inventory',provider:'claude',request});
+ await assert.rejects(l.call({op:'brief',id,component:'module:inventory',provider:'claude',request}),{status:409});
+ assert.deepEqual((await l.call({op:'records',component:'module:inventory',objectiveCheck:true})).sessions,[{state:'assigned',phase:'queued'}]);
+ assert.equal((await l.call({op:'claim',id,claim,provider:'claude'})).instructions,request);
+ await assert.rejects(l.call({op:'claim',id,claim:randomUUID(),provider:'claude'}),{status:409});
+ await assert.rejects(l.call({op:'progress',id,claim:randomUUID(),phase:'testing',summary:''}),{status:409});
+ assert.deepEqual(await l.call({op:'progress',id,claim,phase:'testing',summary:''}),{id,phase:'testing'});
+ assert.equal((await l.call({op:'progress',id,claim,phase:'review',summary:'done'})).state,'review');
+ const again=ledger({file,now:()=>clock});
+ assert.deepEqual((await again.call({op:'records',component:'module:inventory',dependency:true,checkId:id})).sessions,[{id,state:'review',agent:'mac',phase:'review',provider:'claude',result:'done',request}]);
+ // An assignment left open by a crash stops blocking its component after a day.
+ const open=randomUUID();await again.call({op:'brief',id:open,component:'module:purchase',provider:'claude',request});
+ clock+=86400001;
+ assert.deepEqual((await again.call({op:'records',component:'module:purchase',objectiveCheck:true})).sessions,[{state:'assigned',phase:'expired'}]);
+ await assert.rejects(again.call({op:'macSync'}),{status:403});
+});
+
+// The whole path through the app's real planner, runner, checks and saved evidence, with
+// fake agent processes. Needs the local check engine (bash build-engine.sh).
+const engine=existsSync(new URL('./hq-engine',import.meta.url));
+test('both approvals through the real objective runner, with a local receipt',{skip:!engine&&'hq-engine not built'},async t=>{
+ const top=mkdtempSync(join(tmpdir(),'hq worker run ')),repo=join(top,'repo'),dir=join(top,'private'),root=join(top,'sessions');
+ for(const d of [repo,dir,root])mkdirSync(d);
+ t.after(()=>rmSync(top,{recursive:true,force:true}));
+ const git=(...args)=>execFileSync('git',args,{cwd:repo,env:{PATH:process.env.PATH,HOME:top},encoding:'utf8'}).trim();
+ git('init','-q','-b','main');writeFileSync(join(repo,'README.md'),'fixture');
+ git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');
+ const head=git('rev-parse','HEAD'),starts=[],receipts={claude:{status:'Passed'},codex:{status:'Passed'}};
+ let stamp=Date.now();
+ const local={revision:()=>head,hasSpace:()=>true,probe:()=>({claude:'ready',codex:'ready'}),
+  linked:(brief,b,options)=>batch({...options,brief,base:b,repo,root,revision:local.revision,preflight:()=>({base:b,cli:'fake'}),stop(j){j.stopped=true},now:()=>stamp,
+   launch(b2,v,step){const j={b:b2,step,phase:'working',spawned:stamp,usage:{input:10,output:3}};starts.push(j);return j}})};
+ const wait=async()=>{
+  stamp+=300;
+  for(const j of starts.filter(x=>x.phase==='working')){
+   const {b,step}=j;j.exited=stamp;j.phase='review';
+   if(step.review){j.report=JSON.stringify({sha256:b.sha256,verdict:'pass',summary:'Checked the file',findings:[]});continue}
+   mkdirSync(join(step.dest,'hq-checks'),{recursive:true});
+   writeFileSync(join(step.dest,b.allowedFiles[0]),'export function '+b.checks.fn+'(a,b){return a-b}\n');
+   j.report='CHANGED\nCompleted.';
+  }
+ };
+ const sessions=ledger({file:join(dir,'local-sessions.json'),now:()=>stamp});
+ const objectives=coordinator({dir,repo,root,call:sessions.call,local,receipts:()=>receipts,notify:()=>{},now:()=>stamp,wait});
+ const h=hq(),dialogs=[],j=h.queue(packetFor(drill,head));
+ const w=worker({dir,root,repository,call:h.call,objectives,local,receipts:()=>receipts,allow:list=>sessions.expect(list),now:()=>stamp,
+  pause:async ms=>{stamp+=ms},confirm:async request=>{dialogs.push(request);return true}});
+ await w.tick();
+ assert.equal(j.state,'awaiting_plan_approval');assert.equal(starts.length,0);
+ h.approve(j);stamp+=61000;
+ assert.match(await w.tick(),/result recorded/);
+ assert.equal(starts.length,6);assert.equal(dialogs.length,1);
+ assert.match(dialogs[0].preview,/2 HQ sessions · 3 tasks/);
+ assert.equal(dialogs[0].requests.length,2);
+ const c=j.candidate;
+ assert.equal(c.verdict,'ready');assert.equal(c.receipt.tests.cases,9);assert.equal(c.receipt.patches.length,3);
+ const bytes=c.receipt.patches.map(p=>readFileSync(join(root,p.path.replace('~/Threadflo-HQ-sessions/',''))));
+ assert.equal(c.artifactSha256,sha256(Buffer.concat(bytes)));
+ assert.deepEqual(c.receipt.patches.map(p=>p.sha256),bytes.map(b=>sha256(b)));
+ assert.ok(!JSON.stringify(h.calls).includes('export function'));
+ assert.equal(git('status','--porcelain'),'');
+ assert.ok(readdirSync(root).some(f=>f.startsWith('objective-')));
+ // The same objective cannot be run twice on this commit, even if HQ queues it again.
+ const k=h.queue(packetFor(drill,head));
+ await w.tick();
+ assert.equal(k.state,'failed');assert.equal(k.reason,'preflight_failed');assert.equal(starts.length,6);
+});
+
+// The real service process, a fresh fixture checkout and simulated CLIs that record any
+// attempt to do work. Messages and replies in every retired shape start nothing.
+test('service pipe: retired grants and server-supplied requests never reach a CLI',{timeout:60000},async t=>{
+ const home=mkdtempSync(join(tmpdir(),'hq service-'));
+ const env={HOME:home,PATH:home+':'+process.env.PATH,HQ_BRANCH:'fixture'};
+ const git=(...args)=>execFileSync('git',args,{cwd:home,env,encoding:'utf8'}).trim();
+ git('init','-q','-b','fixture');git('remote','add','origin',repository);
+ writeFileSync(join(home,'example.txt'),'base');
+ git('add','example.txt');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture');
+ const head=git('rev-parse','HEAD'),app=join(home,'Library/Application Support/Threadflo HQ');
+ mkdirSync(app,{recursive:true});mkdirSync(join(home,'.claude-threadflo-hq'),{mode:0o700});
+ writeFileSync(join(app,'verification.json'),JSON.stringify(['claude','codex'].map(provider=>({id:randomUUID(),provider,base:head,cli:'1.0.0',started:Date.now()-1000,finished:Date.now(),status:'Passed'}))));
+ for(const bin of ['claude','cursor-agent','codex']){
+  writeFileSync(join(home,bin),`#!/usr/bin/env node
+const a=process.argv.slice(2),fs=require('fs'),bin='${bin}';
+if(a.includes('--help'))console.log('cursor --ignore-user-config --ephemeral --disable --sandbox --print --mode --setting-sources --strict-mcp-config --tools --permission-mode --no-session-persistence --output-format --disallowedTools');
+else if(a.includes('status')&&bin==='claude')console.log(JSON.stringify({configDirectory:process.env.CLAUDE_CONFIG_DIR,loggedIn:true,apiProvider:'firstParty',authMethod:'claude.ai'}));
+else if(a.includes('status'))console.log('Logged in using ChatGPT');
+else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',bin+'\\n');process.exit(9)}`,{mode:0o700});
+ }
+ const proc=spawn(process.execPath,[fileURLToPath(new URL('./service.mjs',import.meta.url))],{cwd:home,env,stdio:['pipe','pipe','inherit']});
+ t.after(()=>{proc.kill('SIGKILL');rmSync(home,{recursive:true,force:true})});
+ const send=x=>proc.stdin.write(JSON.stringify(x)+'\n');
+ const seen=[],failed=[];
+ const grant={token:randomUUID(),limit:2,batch:true,tasks:3,cursor:true};
+ // What 9.0.0 sent to arm pickup, V2 handoffs and a V3 or V4 allowance. None of it is read now.
+ send({enabled:['claude','cursor','codex'],handoffs:true,privateSync:true,operations:true,v3:grant});
+ send({enabled:['claude','codex'],v3:{...grant,batch:false}});
+ await new Promise(r=>setTimeout(r,700));
+ assert.deepEqual(seen,[]);
+ const spec=objective=>({objective,priority:'normal',baseline:head,repository,ref:head,policy:'offline-internal-v1'});
+ const queue=[
+  {rows:[{id:randomUUID(),provider:'claude',instructions:legacy.plain,expires:new Date(Date.now()+60000).toISOString()}]},
+  {id:randomUUID(),provider:'claude',component:'module:sales',instructions:legacy.v4,expires:new Date(Date.now()+60000).toISOString()},
+  ...Object.values(legacy).map(text=>({job:{goal:randomUUID(),fence:1,state:'claimed',control:null,plan:null,planSha256:null,approvedPlanSha256:null,
+   packet:{goal:randomUUID(),spec:spec(text),knowledge:{session:randomUUID(),pinned:{components:['module:sales']}}}}}))];
+ const total=queue.length;
+ let claims=0,drained;
+ const answers=[],empty=new Promise(r=>{drained=r});
+ createInterface({input:proc.stdout}).on('line',line=>{
+  const msg=JSON.parse(line);seen.push(msg);
+  if(msg.objectiveEnd)answers.push(msg.objectiveEnd);
+  if(!msg.n)return;
+  const body=JSON.parse(msg.payload);
+  if(msg.route==='claim'){
+   assert.deepEqual(body,{repository});
+   if(!queue.length){drained();send({n:msg.n,status:200,data:{job:null}});return}
+   claims++;send({n:msg.n,status:200,data:queue.shift()});
+  }else if(msg.route==='report'){
+   failed.push([body.state,body.reason]);send({n:msg.n,status:200,data:{state:body.state,recorded:(body.events||[]).length}});
+  }else send({n:msg.n,status:409,data:{error:'stale_claim'}});
+ });
+ send({accepting:true,enrolled:true,enabled:['claude','codex'],handoffs:true,v3:grant});
+ await empty;
+ assert.equal(claims,total);
+ assert.deepEqual(failed,Object.values(legacy).map(()=>['failed','packet_unsupported']));
+ // Only the four worker routes are ever requested, and never with a credential.
+ assert.ok(seen.filter(m=>m.n).every(m=>['claim','heartbeat','report','result'].includes(m.route)&&typeof m.payload==='string'));
+ assert.ok(!seen.some(m=>m.confirm||m.objectiveOffer||m.loopJob));
+ assert.ok(!JSON.stringify(seen).match(/deviceSecret|accessToken|Bearer/));
+ assert.equal(existsSync(join(home,'LAUNCHED')),false);
+ assert.deepEqual(readdirSync(join(home,'Threadflo-HQ-sessions')),[]);
+ assert.equal(readFileSync(join(home,'example.txt'),'utf8'),'base');
+ // The site features are off, cleanly: a refusal, not a half-run.
+ send({accepting:false,enrolled:true});
+ await new Promise(r=>setTimeout(r,300));
+ for(const m of [{loopPreview:true},{deskPreview:true},{planPreview:true},{loopStart:randomUUID()},{deskStart:randomUUID(),repairs:false}]){
+  send(m);
+  for(let i=0;i<300&&!answers.length;i++)await new Promise(r=>setTimeout(r,50));
+  assert.match(answers.shift()??'',/retired HQ site/,JSON.stringify(m));
+ }
+ assert.equal(existsSync(join(home,'LAUNCHED')),false);
+});
+
+// main.swift cannot be compiled here. These are text checks only: they catch a retired
+// path coming back, not a build error.
+test('Swift and installer source: one transport, six routes, no site, no retired grants',()=>{
+ const swift=readFileSync(new URL('main.swift',import.meta.url),'utf8'),install=readFileSync(new URL('install.sh',import.meta.url),'utf8');
+ const service=readFileSync(new URL('service.mjs',import.meta.url),'utf8');
+ assert.ok(!/chatgpt\.site|WKWebView|import WebKit|callAsyncJavaScript|WKWebsiteDataStore/.test(swift));
+ for(const gone of ['Allow V2 handoffs','Allow one V3 session','Allow one V4 batch','Copy V2 request','Copy V3 request','Copy V4 request','Stop V4 or V3','Open HQ / Sign in','Open Operations','Open planner in HQ','armToken','"handoffs"','"v3"','"enabled"','"cancelV3"'])
+  assert.ok(!swift.includes(gone),gone);
+ assert.ok(swift.includes('let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]'));
+ assert.ok(swift.includes('let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]'));
+ assert.ok(swift.includes('url.scheme == "https", url.host == base.host'));
+ assert.ok(swift.includes('let siteFeatures = false'));
+ assert.ok(swift.includes('guard nodeRoutes.contains(route)'));
+ // Both sides agree on the idle state the menu waits for.
+ assert.ok(swift.includes('let idleState = "'+service.match(/const idle='([^']+)'/)[1]+'"'));
+ // The device secret is sent to the token route only, and no reply from enrol or token is written to Node.
+ assert.equal(swift.split('deviceSecret').length-1,4);
+ assert.ok(!/emit\([^)]*(secret|access|token)/i.test(swift));
+ for(const menu of ['Accept HQ jobs on this Mac','Enrol this Mac…','Open HQ','Review V5 objective from clipboard…','Preview V5 drill…','Continue saved batch…','Review saved patches only…','Verify '])
+  assert.ok(swift.includes('"'+menu),menu);
+ const parts=install.match(/for part in ([^;]+);/)[1].split(' ');
+ for(const part of parts)assert.ok(existsSync(new URL(part+'.mjs',import.meta.url)),part);
+ for(const part of ['service','site','ledger','digest','worker'])assert.ok(parts.includes(part),part);
+ assert.ok(!parts.includes('queue')&&!parts.includes('flow'));
+ assert.ok(install.includes('-framework Security')&&!install.includes('WebKit'));
+});
