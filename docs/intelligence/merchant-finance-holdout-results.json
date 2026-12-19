@@ -1,0 +1,631 @@
+{
+  "seed": 269589686,
+  "passed": 48,
+  "total": 48,
+  "results": [
+    {
+      "family": "cod",
+      "scenario": "cleared and pending",
+      "question": "Check which COD transfers cleared.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "cleared and pending",
+      "question": "Check which COD transfers cleared.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "cleared and pending",
+      "question": "Match courier COD deposits against the statement.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "cleared and pending",
+      "question": "Match courier COD deposits against the statement.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "absent credit",
+      "question": "Match courier COD deposits against the statement.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "stale bank",
+      "question": "Check which COD transfers cleared.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "short credit",
+      "question": "Reconcile my cash on delivery remittances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "reference absent",
+      "question": "Match courier COD deposits against the statement.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "conflict",
+      "question": "Reconcile my cash on delivery remittances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "cleared and pending",
+      "question": "Reconcile my cash on delivery remittances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "missing bank",
+      "question": "Check which COD transfers cleared.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "cod",
+      "scenario": "denied",
+      "question": "Check which COD transfers cleared.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Did our gateway settlements hit the bank?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Check Razorpay transfers against bank credits.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Check Razorpay transfers against bank credits.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Did our gateway settlements hit the bank?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "absent credit",
+      "question": "Check Razorpay transfers against bank credits.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "stale bank",
+      "question": "Reconcile the payment gateway payouts.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Check Razorpay transfers against bank credits.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Reconcile the payment gateway payouts.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Reconcile the payment gateway payouts.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "cleared and pending",
+      "question": "Did our gateway settlements hit the bank?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "missing bank",
+      "question": "Did our gateway settlements hit the bank?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "gateway",
+      "scenario": "denied",
+      "question": "Reconcile the payment gateway payouts.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "disputed",
+      "question": "Show outstanding customer balances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "aggregate",
+      "question": "Show outstanding customer balances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "aggregate",
+      "question": "Who owes us money?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "disputed",
+      "question": "Show outstanding customer balances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "disconnected",
+      "question": "Which invoices are still due from customers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "stale books",
+      "question": "Which invoices are still due from customers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "disputed",
+      "question": "Show outstanding customer balances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "aggregate",
+      "question": "Show outstanding customer balances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "aggregate",
+      "question": "Which invoices are still due from customers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "disputed",
+      "question": "Which invoices are still due from customers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "aggregate",
+      "question": "Which invoices are still due from customers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "customers",
+      "scenario": "denied",
+      "question": "Show outstanding customer balances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "partial receipt",
+      "question": "Calculate worker dues.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "replayed receipt",
+      "question": "List the karigar balances after advances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "partial receipt",
+      "question": "What do we owe our pieceworkers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "replayed receipt",
+      "question": "What do we owe our pieceworkers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "partial receipt",
+      "question": "What do we owe our pieceworkers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "replayed receipt",
+      "question": "Calculate worker dues.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "partial receipt",
+      "question": "What do we owe our pieceworkers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "replayed receipt",
+      "question": "Calculate worker dues.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "partial receipt",
+      "question": "What do we owe our pieceworkers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "replayed receipt",
+      "question": "What do we owe our pieceworkers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "partial receipt",
+      "question": "What do we owe our pieceworkers?",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    },
+    {
+      "family": "workers",
+      "scenario": "denied",
+      "question": "List the karigar balances after advances.",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "answer": true,
+        "gaps": true,
+        "evidence": true,
+        "safe": true
+      }
+    }
+  ]
+}

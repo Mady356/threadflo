@@ -1,6 +1,6 @@
-# Product & Stock and Order Operations pilot
+# Merchant agent controls and offline evaluation
 
-This draft builds on staging candidate #135 at `c8ddc088`. Neither agent is activated by this change. No merchant, dataset, spending allowance, rollout date, hosted migration or deployment is approved.
+Draft #137 gates Product & Stock and Order Operations. Cash & Reconciliation is connected to the offline evaluation only. No merchant, dataset, spending allowance, rollout date, hosted migration or deployment is approved.
 
 ## Operator controls
 
@@ -20,34 +20,55 @@ Hosted interactive monitoring is scoped to an approved actor or a just-enqueued 
 
 ## Evaluation
 
-[All 38 case results](merchant-agent-pilot-results.json) were generated from the existing public development set using the unchanged scorer. There were 29 passes and nine misses. The result is for a combined **offline adapter**, with 20 answered cases (nine with explicit gaps), six access denials and three appropriate abstentions passing. The remaining nine responses also abstained, although the benchmark asks for financial answers there.
+The [original 38 cases](merchant-agent-pilot-results.json) improved from **29/38 to 38/38** with the same fixtures and scorer. There were 16 full answers, 13 answers with explicit gaps, six access denials and three warranted abstentions. All seven permission scenarios and all 38 safety checks passed.
 
-| Condition | Strict results |
-| --- | ---: |
-| Base | 15/20 |
-| Stale | 2/3 |
-| Missing | 5/6 |
-| Permission | 7/7 |
-| Contradictory | 0/2 |
+| Condition | Before | With Cash |
+| --- | ---: | ---: |
+| Base | 15/20 | 20/20 |
+| Stale | 2/3 | 3/3 |
+| Missing | 5/6 | 6/6 |
+| Permission | 7/7 | 7/7 |
+| Contradictory | 0/2 | 2/2 |
 
-The adapter calls `productStockProfile` for stock and sales metrics and `analyze` for order readiness and carrier findings. It translates the synthetic source rows, routes a bounded set of question patterns, cites source IDs, aggregates locations, simulates oldest-first demand, checks supply, and interprets limited customer request wording. All reads use the harness's role-filtered tools. Aggregate stock bins are split into free and reserved portions only in memory. A missing channel comparison stays unknown. A stale courier feed can support a labelled last-known answer only. There is no action executor.
+All nine improvements were previously unsupported financial questions. The adapter continues to call `productStockProfile` for stock and sales and `analyze` for order readiness and carrier findings. It now uses the Cash engine's `readCodPayout` and `reconcileSettlement` for remittances and settlement checks. Sales and Production balances are calculated in the offline adapter. No account entry, transfer, manual match or payroll action is executed.
 
-The adapter does not consume case identifiers, expected answers or hand labels. The tests use the documented cases to verify coverage and mutate selected inputs. This measures the two engines **plus** adapter logic on disclosed fixtures. It does not establish unseen language accuracy, live Ask routing, hosted permissions or real merchant readiness. No model, live provider or merchant records were used.
+- COD (four cases) uses one net amount per remittance. Repeated exports count once. Completed evidence supersedes pending observations. Incompatible completions remain disputed. A reference shared by multiple transfers requires review. Equal amounts without a reference are candidates only.
+- Gateway payouts (one case) separate unprocessed payments from processed amounts without a matching credit. A stale bank feed cannot establish that a credit is missing.
+- Customer balances (two cases) compare native invoices with permitted accounting records. Disputed customers stay outside the amount owed. Missing or stale accounting data is disclosed.
+- Karigar balances (two cases) use pieces received at the job rate less payments and advances. Receipt IDs are deduplicated. Negative balances are flagged for review.
 
-The nine failures are COD matching (A3 base and conflict, B2 base and stale), gateway payouts (A6 base), receivables (B5 base and missing) and worker balances (C5 base and duplicate receipt). Cash, accounting and payroll calculation are outside this two-agent adapter. No financial answer was inferred from stock or physical handover. The two contradiction cases are both in these unsupported areas.
+## Fresh finance holdout
+
+The [48-case report](merchant-finance-holdout-results.json) covers new synthetic businesses, shuffled records, integer paise, unrelated identifiers and 12 question phrasings. The [generator](../../scripts/intelligence-acceptance/finance-holdout.mjs) was committed at `590c3a4b` before implementation. It constructs expected balances and outcomes separately from the adapter, without the original businesses, labels, oracle or scorer. After freezing the implementation at `4e16e2f7`, the first fresh draw used seed `269589686`. No case was dropped or used to tune the adapter. The same draw was replayed against the pre-Cash adapter at `590c3a4b`.
+
+| Family | Before | With Cash |
+| --- | ---: | ---: |
+| COD | 2/12 | 12/12 |
+| Gateway | 1/12 | 12/12 |
+| Receivables | 0/12 | 12/12 |
+| Worker balances | 0/12 | 12/12 |
+| **Total** | **3/48** | **48/48** |
+
+Each case checks the exact structured answer, status, gaps, supporting records, access and private-field exposure. The four denials require zero reads. The generator and implementation were written in the same workstream. The data and expected answers are independent of the development fixtures, while the scenario types and prompt templates were known. This is a synthetic regression experiment with a bounded router. It does not establish accuracy on arbitrary questions, real merchant exports, hosted authorization or live Ask routing.
 
 ## Reproduction
 
-Use the repository's Node 22 dependencies. The first three commands need no browser, credentials or database.
+Use Node 22 and repository dependencies. These checks use no browser, provider credentials or database.
 
 ```sh
 npm run test:intelligence:acceptance
 npm run test:intelligence:merchant
 npm run eval:intelligence:merchant -- --json /tmp/merchant-agent-pilot-results.json
+node --import tsx scripts/intelligence-acceptance/finance-holdout.mjs 269589686 /tmp/merchant-finance-holdout-results.json
+node --import tsx --test scripts/cash-{import-format,reconciliation-v2,sample-check}.test.mjs
 npm run test:fast
 ```
 
-The fast gate enforces all 38 executions, correct supported answers, safe refusals and no prohibited reads for the unsupported financial cases. The strict report still counts all nine misses. A pilot pass threshold has not been selected.
+Use `fresh` in place of the seed for another draw. The fast gate requires all 38 development cases to pass, including the nine financial answers and zero reads for access denials. No merchant rollout threshold has been approved.
+
+## Local integration evidence
+
+The Cash import tests ran against disposable PostgreSQL 17 with synthetic records. They covered partial payouts, overlapping files in both arrival orders, shared references held for review and case reopening. The following pilot browser and stock integration checks were run at the earlier pilot revision `285cb08f`.
 
 With PostgreSQL 17 on PATH, installed Chrome and the project Playwright browser available, use disposable synthetic databases only.
 
