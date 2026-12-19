@@ -37,6 +37,7 @@ export const SUITES = [
   { name: 'product-stock-forecast', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-forecast-tests.ts'), requires: ['scripts/product-stock-forecast-tests.ts'] },
   { name: 'product-stock-v2', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-v2-tests.ts'), requires: ['scripts/product-stock-v2-tests.ts'] },
   { name: 'product-stock-v3', area: 'Product & Stock agent posting safety', cmd: tsx('scripts/product-stock-v3-tests.ts'), requires: ['scripts/product-stock-v3-tests.ts'] },
+  { name: 'agents-gst-compliance', area: 'GST & compliance agent (GSTR-1 review draft, checks, Tally comparison)', cmd: npm('test:agents:gst-compliance'), script: 'test:agents:gst-compliance' },
   { name: 'cash-import-format', area: 'Cash agent courier/bank import', cmd: nodeTest('scripts/cash-import-format.test.mjs'), requires: ['scripts/cash-import-format.test.mjs'] },
   { name: 'cash-reconciliation-v2', area: 'Cash agent settlement matching', cmd: nodeTest('scripts/cash-reconciliation-v2.test.mjs'), requires: ['scripts/cash-reconciliation-v2.test.mjs'] },
   // CI selection policy itself.

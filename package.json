@@ -167,6 +167,7 @@
     "test:garment-integration": "node --import tsx scripts/garment-integration-tests.ts",
     "test:garment-kurta": "node --import tsx scripts/garment-kurta-local.ts",
     "test:intelligence": "tsx scripts/intelligence-tests.ts",
+    "test:agents:gst-compliance": "node --import tsx --test scripts/agents/gst-compliance.test.ts",
     "demo:external-intelligence": "node scripts/external-intelligence-demo.mjs",
     "demo:competitor-intelligence": "node scripts/external-intelligence-demo.mjs --competitor-studies",
     "test:competitor-intelligence": "node --import tsx --test scripts/competitor-intelligence.test.ts",
