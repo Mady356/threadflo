@@ -12,6 +12,8 @@ import {compile} from './objective.mjs';
 import {Stop,write} from './handoff.mjs';
 import {privateText,bundle,valid} from './sync.mjs';
 import {plannerProviders,plannableComponents,planPrompt,extract,planLimits} from './planning.mjs';
+import {defaultModel,validModel,localLimits,repairsFor} from './local.mjs';
+import {exhaustedEvent} from './exhaustion.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -34,16 +36,22 @@ const label=c=>c.mode==='cases'?c.fn+' · '+c.rows.length+' cases':c.mode;
 // goal. Chosen by a person in the menu, never by HQ. Task k of a plan is built by
 // builders[k] and reviewed by the next one in the list, so the reviewer always
 // differs from the builder. The default matches compile(): Claude Code, then Codex.
+// localSimple: the local model (Ollama, localModel) builds the tasks whose
+// difficulty is simple, and a subscription agent from builders reviews each of
+// them. Off by default; it cannot be switched on before Verify Local passes.
 export const jobBuilders=['claude','codex','gemini'];
-export const defaultTeam={builders:['claude','codex'],planner:'codex'};
+export const defaultTeam={builders:['claude','codex'],planner:'codex',localSimple:false,localModel:defaultModel};
 export function team(value){
  const b=value?.builders,p=value?.planner;
- return Array.isArray(b)&&b.length>=2&&b.length<=3&&new Set(b).size===b.length&&b.every(x=>jobBuilders.includes(x))&&plannerProviders.includes(p)
-  ?{builders:[...b],planner:p}:{builders:[...defaultTeam.builders],planner:defaultTeam.planner};
+ const ok=Array.isArray(b)&&b.length>=2&&b.length<=3&&new Set(b).size===b.length&&b.every(x=>jobBuilders.includes(x))&&plannerProviders.includes(p);
+ return {builders:ok?[...b]:[...defaultTeam.builders],planner:ok?p:defaultTeam.planner,
+  localSimple:value?.localSimple===true,localModel:validModel(value?.localModel)?value.localModel:defaultModel};
 }
-const isDefault=t=>t.builders.join()===defaultTeam.builders.join();
-// The agents a job can start on this Mac: its builders and reviewers, and its planner.
-export const participants=t=>[...new Set([...t.builders,t.planner])];
+const isDefault=t=>t.builders.join()===defaultTeam.builders.join()&&!t.localSimple;
+// The agents a job can start on this Mac: its builders and reviewers, its planner and the local model.
+export const participants=t=>[...new Set([...t.builders,t.planner,...(t.localSimple?['local']:[])])];
+// Which subscriptions a plan was made around, as the plan records them.
+const listed=v=>Array.isArray(v)&&v.every(p=>jobBuilders.includes(p))?[...new Set(v)].sort():[];
 
 // Packet to plan. A packet is {goal, spec, knowledge}. spec comes from intake()
 // in scripts/engineering-control-plane/phase4/contracts.mjs: objective, priority,
@@ -53,7 +61,7 @@ export const participants=t=>[...new Set([...t.builders,t.planner])];
 // would paste it from the clipboard. A prose objective first goes through the
 // planning step (plannedPlan below). Anything else is refused with a reason code.
 // Nothing is guessed here: no files, checks or components are invented.
-export function packetPlan(packet,{base,repository,team:chosen=defaultTeam}){
+export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unavailable=[]}){
  const spec=identity(packet,{base,repository});
  const text=spec.objective;
  if(typeof text!=='string'||!text.startsWith(header))throw new Refuse('packet_unsupported');
@@ -62,14 +70,31 @@ export function packetPlan(packet,{base,repository,team:chosen=defaultTeam}){
  // The handoff pins the Living Map components the session covers. Stay inside them.
  const pinned=packet.knowledge?.pinned?.components;
  if(!Array.isArray(pinned)||!c.groups.every(g=>pinned.includes(g.component)))throw new Refuse('component_out_of_scope');
- const {builders}=team(chosen);
- const tasks=c.groups.flatMap(g=>g.tasks.map(t=>({component:g.component,order:g.independent?'independent':'ordered',
-  files:t.files,checks:label(t.checks),builder:t.builder,reviewer:t.reviewer,instructions:t.task.split('\n').slice(1).join('\n')})));
- tasks.forEach((t,k)=>{t.builder=builders[k%builders.length];t.reviewer=builders[(k+1)%builders.length]});
+ const t=team(chosen);
+ // Subscriptions out of tokens on this Mac are left out. The plan names who works,
+ // so a founder approves exactly that, and the runner never switches agents.
+ const out=listed(unavailable).filter(p=>t.builders.includes(p));
+ const subs=t.builders.filter(p=>!out.includes(p));
+ const tasks=c.groups.flatMap(g=>g.tasks.map(x=>({component:g.component,order:g.independent?'independent':'ordered',
+  files:x.files,checks:label(x.checks),difficulty:x.difficulty,builder:x.builder,reviewer:x.reviewer,instructions:x.task.split('\n').slice(1).join('\n')})));
+ let local=false;
+ tasks.forEach((x,k)=>{
+  if(t.localSimple&&x.difficulty==='simple'){
+   // Built by the local model, always reviewed by a subscription agent.
+   if(!subs.length)throw new Refuse('subscriptions_exhausted');
+   x.builder='local';x.reviewer=subs[k%subs.length];local=true;return;
+  }
+  // A hard task needs two different subscription agents. The local model never stands in.
+  if(subs.length<2)throw new Refuse('subscriptions_exhausted');
+  x.builder=subs[k%subs.length];x.reviewer=subs[(k+1)%subs.length];
+ });
+ const maxStarts=tasks.reduce((n,x)=>n+2+2*repairsFor(x.builder,2),0);
  // Strings only: the digest is over JSON text, and numbers invite drift.
  return {format,base:c.base,key:c.key,goal:c.goal,objective:text,tasks,
-  limits:{sessions:String(c.groups.length),tasks:String(c.count),starts:String(c.count*2),maxStarts:String(c.count*6),corrections:'2',minutes:'45'},
-  boundary:'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.'};
+  limits:{sessions:String(c.groups.length),tasks:String(c.count),starts:String(c.count*2),maxStarts:String(maxStarts),corrections:'2',minutes:'45',
+   ...(local?{localCorrections:String(localLimits.corrections),localMinutes:String(localLimits.minutes)}:{})},
+  boundary:'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
+  ...(local?{localModel:t.localModel}:{}),...(out.length?{unavailable:out}:{})};
 }
 // Prose is what a founder types in HQ. Text in any HQ format other than a V5
 // objective is not prose and is refused as before, without a planner.
@@ -94,8 +119,9 @@ export function plannedPlan(packet,env,{text,provider}){
   if(e instanceof Refuse&&['packet_unsupported','objective_rejected','component_out_of_scope'].includes(e.reason))throw new Refuse('plan_rejected',e.reason+(e.detail?' · '+e.detail:''));
   throw e;
  }
- return {format:p.format,origin:'planned',prose:spec.objective,planner:provider,base:p.base,key:p.key,goal:p.goal,objective:p.objective,tasks:p.tasks,
-  limits:{...p.limits,planningStarts:'1'},boundary:p.boundary};
+ const {format:f,base,key,goal,objective,tasks,limits,boundary,...rest}=p;
+ return {format:f,origin:'planned',prose:spec.objective,planner:provider,base,key,goal,objective,tasks,
+  limits:{...limits,planningStarts:'1'},boundary,...rest};
 }
 const plannedEntry=p=>p&&valid(p.goal)&&/^[a-f0-9]{40}$/.test(p.baseline)&&digest.test(p.planSha256)&&typeof p.text==='string'&&
  p.text.length<=planLimits.chars&&plannerProviders.includes(p.provider);
@@ -139,13 +165,13 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle}){
 /** @type {(request:{provider:string,prompt:string,base:string},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{text?:string,error?:string}|null>} */
 const noPlanner=async()=>({error:'No planner on this Mac'});
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
- team:chosen=()=>defaultTeam,planner=noPlanner,
+ team:chosen=()=>defaultTeam,planner=noPlanner,usage=()=>({}),
  pending=()=>false,allow=()=>{},notify=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
  const file=join(dir,'worker-job.json');
  // The only state kept between ticks: which claim this Mac holds or waits on.
- let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null;
+ let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null,spent=null;
  // Plans made here from prose goals, kept until their job ends, so an approved
  // plan is rebuilt from the same V5 text and the planner never runs twice.
  let plans=[];
@@ -154,6 +180,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  function save(next){job=next;if(next||plans.length)write(file,{...(next||{}),plans});else rmSync(file,{force:true})}
  function remember(entry){plans=[...plans.filter(p=>p.goal!==entry.goal),entry].slice(-8);save(job)}
  const current=()=>team(chosen());
+ // Subscriptions out of tokens on this Mac, sorted. From hq-usage.json, never from HQ.
+ const exhausted=()=>{try{return listed(Object.keys(usage()||{}))}catch{return []}};
  const claim=()=>({goal:job.goal,fence:job.fence});
  const seq=()=>{const n=job.seq;save({...job,seq:n+1});return n};
  const report=body=>call('report',{...claim(),...body});
@@ -163,6 +191,9 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   const r=receipts(),a=agents(),need=participants(current());
   if(!need.every(p=>r[p]?.status==='Passed'))return 'verify '+need.join(', ')+' first';
   if(!need.every(p=>a[p]==='ready'))return 'check the CLI logins';
+  // Nothing could plan or review. Leave jobs queued rather than fail them.
+  const out=exhausted();
+  if(current().builders.every(p=>out.includes(p)))return 'every subscription is out of tokens';
   if(!local.hasSpace())return 'low disk space';
   if(pending())return 'finish pending local work first';
   return '';
@@ -190,10 +221,11 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    else if(now()-lastOk>graceMs)stopNow('unreachable');
   }
  }
- async function fail(reason,detail=''){
+ async function fail(reason,detail='',extra=[]){
   const text=screened(detail),held=job;
+  const events=()=>[...extra.map(e=>({seq:seq(),...e})),...(text?[{seq:seq(),kind:'failed',details:{reason,detail:text}}]:[])];
   for(let attempt=0;held&&attempt<2;attempt++){
-   try{await report({state:'failed',reason,...(text?{events:[{seq:seq(),kind:'failed',details:{reason,detail:text}}]}:{})});break}
+   try{const list=events();await report({state:'failed',reason,...(list.length?{events:list}:{})});break}
    catch(e){if(e.code||attempt)break;await pause(1500)}
   }
   if(held)plans=plans.filter(p=>p.goal!==held.goal);
@@ -213,6 +245,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   // A stale claim means another fence owns the job. Stop and say nothing more to HQ.
   if(why==='stale'){save(null);return say('HQ job · claim lost · stopped')}
   if(why==='pause'||why==='cancel')return acknowledge(why);
+  // A subscription ran out of tokens. The task stops; no other agent takes it over.
+  if(why==='exhausted'){const e=spent;spent=null;return fail('provider_exhausted','',[spentEvent(e)])}
   return fail(why==='mac'?'stopped_on_mac':'hq_unreachable');
  }
  // HQ refused a step. Find out why from a fresh heartbeat and stop accordingly.
@@ -221,18 +255,20 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(e.code==='control_pending'){await beat(true);if(halt)return halted()}
   return fail(['approval_required','mac_approval_required','stale_plan','invalid_transition'].includes(e.code)?e.code:'hq_refused');
  }
+ // The one event HQ gets about it: provider and reset time, no CLI text.
+ const spentEvent=e=>({kind:'provider_exhausted',details:exhaustedEvent(e)});
  function refusal(e){
   if(e instanceof Refuse)return [e.reason,e.detail];
   if(e instanceof Stop)return ['preflight_failed',e.message];
   return ['planning_failed',''];
  }
- async function derive(packet,planned){
-  const env={base:local.revision(),repository,team:current()};
+ async function derive(packet,planned,unavailable){
+  const env={base:local.revision(),repository,team:current(),unavailable};
   const plan=planned?plannedPlan(packet,env,planned):packetPlan(packet,env);
   allow(plan.tasks.map(t=>t.component));
   // The app's own preflight: scope, pending work, verified agents, earlier receipt.
   // The plan's own builder and reviewer for each task are the ones that run.
-  const routing=isDefault(current())?undefined:plan.tasks.map(({builder,reviewer})=>({builder,reviewer}));
+  const routing=isDefault(current())&&!plan.unavailable?undefined:plan.tasks.map(({builder,reviewer})=>({builder,reviewer}));
   return {plan,offer:await objectives.prepare(plan.objective,undefined,routing)};
  }
  // One read-only planning start for a prose goal. Nothing it returns runs until
@@ -243,8 +279,15 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(typeof prose!=='string'||!prose.trim()||prose.length>2000||/[\x00-\x09\x0b-\x1f\x7f]/.test(prose))throw new Refuse('packet_invalid');
   const components=plannableComponents(packet.knowledge?.pinned?.components);
   if(!components.length)throw new Refuse('component_out_of_scope');
-  const provider=current().planner;
+  let provider=current().planner;
   if(!plannerProviders.includes(provider))throw new Refuse('planner_unavailable');
+  // The chosen planner is out of tokens: plan with another verified subscription on this Mac.
+  const out=exhausted();
+  if(out.includes(provider)){
+   const r=receipts(),a=agents();
+   provider=current().builders.find(p=>plannerProviders.includes(p)&&!out.includes(p)&&r[p]?.status==='Passed'&&a[p]==='ready');
+   if(!provider)throw new Refuse('subscriptions_exhausted');
+  }
   say('HQ job · planning with '+provider+' (read only)');
   planning=new AbortController();
   let reply;
@@ -253,6 +296,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
     {signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
   }catch{reply=null}
   finally{planning=null}
+  // The planner ran out of tokens. Reported once; the job is not planned again.
+  if(!halt&&reply?.exhausted?.provider===provider){spent=reply.exhausted;halt='exhausted'}
   if(halt)return null;
   if(!reply||typeof reply.text!=='string')throw new Refuse('planning_failed',typeof reply?.error==='string'?reply.error:'');
   const x=extract(reply.text);
@@ -267,7 +312,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
     planned=await planProse(j.packet);
     if(halt)return halted();
    }
-   ({plan}=await derive(j.packet,planned));
+   ({plan}=await derive(j.packet,planned,exhausted()));
   }catch(e){return fail(...refusal(e))}
   const mine=planDigest(j.packet.spec,plan);
   // Kept before HQ sees the plan, so an approval can always be matched to its text.
@@ -317,11 +362,16 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    if(!planned)return fail('plan_unavailable');
   }
   try{
-   ({plan,offer}=await derive(j.packet,planned));
+   // Derived around the same subscriptions the plan names as unavailable, so a
+   // reset since then does not change it.
+   ({plan,offer}=await derive(j.packet,planned,listed(j.plan?.unavailable)));
    // The approved plan must be exactly what this checkout derives from the packet.
    if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
    objectives.defer(offer.token,now()+confirmMs+120000);
   }catch(e){return fail(...refusal(e))}
+  // An agent the plan names ran out of tokens since. Never switched: a new plan needs new approvals.
+  const now_=usage()||{},hit=plan.tasks.flatMap(t=>[t.builder,t.reviewer]).find(p=>Object.hasOwn(now_,p));
+  if(hit)return fail('provider_exhausted','',[spentEvent({provider:hit,until:now_[hit]?.until})]);
   say('HQ job · confirm the plan on this Mac');
   let yes=false,waiting=true;
   const closing=new AbortController();
@@ -408,6 +458,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  }
  return {tick,beat,observe,progress,
   stop(){if(job&&['held','running'].includes(job.phase))stopNow('mac')},
+  // A CLI this job started reported its subscription out of tokens. Stop the task.
+  exhausted(entry){if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted')}},
   get lease(){return job&&['held','running'].includes(job.phase)&&!halt?claim():null},
   get phase(){return job?.phase||'idle'},get busy(){return active}};
 }

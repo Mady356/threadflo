@@ -6,7 +6,8 @@ import {existsSync,readFileSync,writeFileSync,renameSync,unlinkSync} from 'node:
 import {join} from 'node:path';
 
 export const component='technology:agents';
-export const providers=['codex','cursor','claude','gemini'];
+// local: the local model (Ollama through the Codex CLI), checked like the others.
+export const providers=['codex','cursor','claude','gemini','local'];
 export const request='HQ V1 · Mac verification only. If claimed elsewhere, report blocked. Do not inspect files, run commands or start any other work.';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export function challenge(){
@@ -64,11 +65,14 @@ export function verifier({dir,call,preflight,run,now=Date.now,notify=()=>{}}){
  async function start(provider,id){
   if(!providers.includes(provider)||!uuid.test(id))return 'Invalid check';
   if(busy||existsSync(path)||existsSync(join(dir,'pending.json')))return 'Finish the pending session first';
-  if(entries.some(e=>e.id===id||e.provider===provider&&now()-e.started<86400000))return 'One check per agent per 24 hours';
+  // Once a day per agent. For the local model, once a day per model: a newly chosen model can be checked at once.
+  const recent=e=>e.provider===provider&&now()-e.started<86400000;
+  if(entries.some(e=>e.id===id||provider!=='local'&&recent(e)))return 'One check per agent per 24 hours';
   busy=true;
   try{
    const info=preflight(provider);
    if(info.error)return info.error;
+   if(provider==='local'&&entries.some(e=>recent(e)&&e.cli===info.cli))return 'One check per agent per 24 hours';
    if((await call({op:'pickup'})).rows.some(r=>r.provider===provider))return 'Agent already has queued work';
    const v={id,provider,claim:randomUUID(),base:info.base,cli:info.cli,started:now()};
    persist(path,v);

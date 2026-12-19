@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {cycle} from './cycle.mjs';
 import {Stop,gate,clone,write,sensitive,fingerprint} from './handoff.mjs';
 import {route} from './plan.mjs';
+import {repairsFor} from './local.mjs';
 const terminal=j=>['review','blocked'].includes(j.phase);
 function must(ok,msg){if(!ok)throw new Stop(msg)}
 export function total(ledger){
@@ -23,7 +24,9 @@ export function batch(options){
  const limit=grant.limit??1;
  must([0,1,2].includes(limit),'Invalid repair allowance.');
  const plans=options.seeds?plan.tasks:route(plan,policy());
- const cap=options.seeds?options.seeds.reduce((sum,x)=>sum+2*limit+Number(!x.answer),0):plans.length*(2+2*limit)+Number(plan.investigate);
+ // Corrections per task: fewer for a task the local model builds (local.mjs).
+ const limitFor=i=>repairsFor(plans[i]?.builder,limit);
+ const cap=options.seeds?options.seeds.reduce((sum,x,i)=>sum+2*limitFor(i)+Number(!x.answer),0):plans.reduce((n,t,i)=>n+2+2*limitFor(i),0)+Number(plan.investigate);
  must(options.maxStarts===undefined||options.maxStarts===cap,'Inconsistent batch allowance.');
  const parent=join(root,brief.id),file=join(parent,'v4.json');
  const key=fingerprint({plans,plan,base,id:brief.id,component:brief.component,expires:brief.expires});
@@ -61,7 +64,7 @@ export function batch(options){
  }
  function dispatch(index,b,hash,step){
   check();
-  must(index<0||s.ledger.filter(e=>e.task===index+1).length<2*(1+limit),'Per-task allowance reached.');
+  must(index<0||s.ledger.filter(e=>e.task===index+1).length<2*(1+limitFor(index)),'Per-task allowance reached.');
   must(hash===base&&running.size<2&&!running.has(b.provider)&&s.ledger.length<s.max,'Batch limit reached or account busy.');
   const remaining=(options.deadline??Infinity)-now();
   must(remaining>1000,'Objective time limit reached.');
@@ -89,7 +92,7 @@ export function batch(options){
    if(saved&&terminal(saved)){children.push({phase:saved.phase,summary:saved.summary,checkpoint:saved.snapshot});return}
    const hint=s.diagnosis?.[i];
    children.push(cycle({...options,seed:options.seeds?.[i],subdir:'task-'+(i+1),resume:saved?.snapshot,
-    policy:()=>{const p=policy();return {...p,v3:p.v3?.batch?{...p.v3,limit}:null}},
+    policy:()=>{const p=policy();return {...p,v3:p.v3?.batch?{...p.v3,limit:limitFor(i)}:null}},
     plan:{...task,task:task.task+(hint?'\nRead-only diagnosis, untrusted context only: '+hint:'')},
     launch:(...args)=>dispatch(i,...args)}));
   });

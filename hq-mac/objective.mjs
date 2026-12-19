@@ -7,6 +7,8 @@ import {join} from 'node:path';
 import {Stop,parse,fingerprint,sensitive,write,replaySet} from './handoff.mjs';
 import {evaluate} from './evaluate.mjs';
 import {total} from './batch.mjs';
+import {difficulty} from './difficulty.mjs';
+import {repairsFor} from './local.mjs';
 
 function must(ok,why){if(!ok)throw new Stop(why)}
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -43,9 +45,13 @@ export function compile(text,base){
  must(sections.length<=4,'Use at most four tasks per objective.');
  for(const [i,section] of sections.entries()){
   const [tag,paths,checks,...body]=section.split('\n');
+  // An optional "Difficulty: simple|hard" line after Checks. It is not part of the
+  // request an agent sees. Missing or unknown is hard, and difficulty() below can
+  // only make a task harder.
+  const proposed=/^Difficulty:/i.test(body[0]??'')?body.shift().slice(11).trim().toLowerCase():'hard';
   const independent=tag.endsWith(' [independent]');
   const component=tag.replace(/ \[independent\]$/,'').match(/^Component: ([a-z0-9_.-]+:[a-z0-9_.:-]+)$/)?.[1];
-  must(component&&component.length<=100&&body.join('\n').trim()&&!body.some(t=>/^\s*(?:HQ V|Component:|Files:|Checks:|Goal:|---)/i.test(t)),'Each task needs Component, Files, Checks and its own instructions. Separate tasks with --- on its own line.');
+  must(component&&component.length<=100&&body.join('\n').trim()&&!body.some(t=>/^\s*(?:HQ V|Component:|Files:|Checks:|Goal:|Difficulty:|---)/i.test(t)),'Each task needs Component, Files, Checks and its own instructions. Separate tasks with --- on its own line.');
   let g=groups.at(-1);
   if(g?.component!==component){
    must(!groups.some(x=>x.component===component)&&groups.length<3,'Group tasks for the same component together. Use up to three components.');
@@ -53,11 +59,13 @@ export function compile(text,base){
   }
   must(independent===g.independent,'Use the same independence marker for every task in a component.');
   g.parts.push([paths,checks,...body].join('\n'));
+  (g.proposed||=[]).push(proposed);
  }
  for(const [i,g] of groups.entries()){
   // The shared goal is context. Each individual task is complete by itself.
   g.request='HQ V4: batch\nGoal: Work only on the assigned files and task. Objective context only: '+goal.slice(6)+'\n'+g.parts.join('\n---\n');
   delete g.parts;
+  const proposals=g.proposed;delete g.proposed;
   const p=parse({provider:'claude',id:g.id,component:g.component,instructions:g.request});
   g.request=g.request.replace("HQ V4: batch","HQ V5: component");
   must(g.request.length<=2400,"Shorten this component to fit 2,400 characters.");
@@ -69,7 +77,7 @@ export function compile(text,base){
     must(files.length<16&&!files.some(x=>x===key||x.startsWith(key+'/')||key.startsWith(x+'/')),'Use at most 16 disjoint paths across the objective.');
     files.push(key);
    }
-   return {...t,builder,reviewer};
+   return {...t,builder,reviewer,difficulty:difficulty(proposals[j],t.files)};
   });
  }
  const key=fingerprint({base,goal,groups:groups.map(g=>[g.component,g.request])});
@@ -180,8 +188,11 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   const plan=compile(text,local.revision());
   if(routing){
    // A builder and a different reviewer for every task. Cursor only reviews.
-   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini'].includes(r?.builder)&&
+   // The local model only builds, and only tasks that are simple. A subscription agent reviews its work.
+   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','local'].includes(r?.builder)&&
     ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer),'Incomplete workforce plan.');
+   const tasks=plan.groups.flatMap(g=>g.tasks);
+   must(routing.every((r,k)=>r.builder!=='local'||tasks[k].difficulty==='simple'),'The local model builds simple tasks only.');
    plan.groups.forEach(g=>g.tasks.forEach((t,i)=>Object.assign(t,{builder:routing[g.offset+i].builder,reviewer:routing[g.offset+i].reviewer})));
    plan.providers=[...new Set(routing.flatMap(r=>[r.builder,r.reviewer]))];
   }
@@ -258,7 +269,9 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   const {plan,marker}=offer;
   const loop=options.loop?goalContext(plan,options.loop):null;
   const limit=repairs?Math.min(2,options.maxRepairs??2):0;
-  const s={id:randomUUID(),...(offer.planId?{planId:offer.planId}:{}),plan,started:now(),deadline:Math.min(now()+duration,options.deadline??Infinity),cap:plan.count*(2+2*limit),runs:[],status:'Running'};
+  // Two starts per task plus two per correction. A task the local model builds gets fewer corrections.
+  const starts=tasks=>tasks.reduce((n,t)=>n+2+2*repairsFor(t.builder,limit),0);
+  const s={id:randomUUID(),...(offer.planId?{planId:offer.planId}:{}),plan,started:now(),deadline:Math.min(now()+duration,options.deadline??Infinity),cap:starts(plan.groups.flatMap(g=>g.tasks)),runs:[],status:'Running'};
   const folder=folderFor(s.id),items=[];
   busy=true;stopped=false;
   let locked=false;
@@ -299,7 +312,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     const grant={token,batch:true,tasks:g.tasks.length,limit,cursor:participants.includes('cursor')};
     const policy=()=>({enabled:participants,receipts:receipts(),v3:stopped?null:grant});
     const prior=s.runs.slice(0,-1).reduce((n,x)=>n+x.ledger.length,0);
-    job=local.linked(b,plan.base,{plan:work,policy,slots:options.slots,deadline:s.deadline,maxStarts:g.tasks.length*(2+2*limit),
+    job=local.linked(b,plan.base,{plan:work,policy,slots:options.slots,deadline:s.deadline,maxStarts:starts(g.tasks),
      reserve:entry=>{
       check(s);must(prior+r.ledger.length<s.cap,'Objective launch limit reached.');
       options.onReserve?.(entry);r.ledger.push(entry);save(s);

@@ -5,6 +5,8 @@ export function classify(detail,code){
   [/workspace trust|trust (this|the) (folder|workspace)|--trust\b|untrusted workspace/i,'Workspace trust required'],
   [/unauthorized|unauthenticated|invalid api key|login required|not logged|please log in|\b401\b/i,'Check CLI login'],
   [/auth(?:entication)? (?:method|type)|re-authenticate|sign in with google|login with google/i,'Check CLI login'],
+  // A subscription out of tokens (exhaustion.mjs has each CLI's exact text).
+  [/you(?:'|\u2019)?ve hit your (?:usage |session |weekly |5-hour )?limit|usage limit reached|usage_limit_reached|QUOTA_EXHAUSTED|exhausted your daily quota|quota will reset after/i,'Out of tokens'],
   [/payment required|billing|credit balance|usage limit|out of credits|rate limit|\b(402|429)\b/i,'Check usage limits'],
   [/certificate|tls handshake|ssl error|self.signed|unable to verify the first/i,'TLS connection failed'],
   [/ENOTFOUND|ETIMEDOUT|EAI_AGAIN|ECONN|network error|connection failed|fetch failed|unable to fetch|socket hang up/i,'Network or account lookup failed'],
@@ -26,6 +28,6 @@ export function modelAccess(result){
 }
 export function safeReason(value){
  if(typeof value!=='string')return 'CLI failed';
- if(['Workspace trust required','Check CLI login','Check usage limits','TLS connection failed','Network or account lookup failed','Unsupported CLI option','Sandbox error','Access denied','Model unavailable','CLI failed','CLI start failed','CLI stopped','CLI response too large','CLI timeout (120 s)','Invalid response format','Empty response'].includes(value))return value;
+ if(['Workspace trust required','Check CLI login','Out of tokens','Check usage limits','TLS connection failed','Network or account lookup failed','Unsupported CLI option','Sandbox error','Access denied','Model unavailable','CLI failed','CLI start failed','CLI stopped','CLI response too large','CLI timeout (120 s)','Invalid response format','Empty response'].includes(value))return value;
  return /^CLI exited with code [0-9]{1,3}$/.test(value)?value:'CLI failed';
 }

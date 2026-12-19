@@ -807,3 +807,97 @@ test('a pause or cancel while the planner works stops it, and the chosen planner
  assert.equal(m.planned[0].provider,'gemini');assert.equal(j.plan.planner,'gemini');
  assert.deepEqual(j.plan.tasks.map(x=>[x.builder,x.reviewer]),[['gemini','claude'],['claude','gemini'],['gemini','claude']]);
 });
+
+// The local model and subscriptions that run out of tokens. The plan names who
+// builds and reviews every task; both approvals cover exactly that; nothing switches.
+const simpleDrill=drill.trim().replace(/^(Checks: .*)$/gm,'$1\nDifficulty: simple');
+const mixedDrill=simpleDrill.replace('Difficulty: simple\n','');
+const withLocal={builders:['claude','codex'],planner:'codex',localSimple:true,localModel:'qwen2.5-coder:32b'};
+const allReady=()=>({claude:'ready',codex:'ready',gemini:'ready',local:'ready'});
+
+test('local builds simple tasks, a subscription reviews them, and both approvals round-trip the exact plan',async t=>{
+ // Not verified: Local is one of this Mac's agents now, so nothing is claimed.
+ const g=hq(),n=mac(t,g,{team:()=>withLocal,agents:allReady});g.queue(packetFor(mixedDrill));
+ assert.match(await n.w.tick(),/verify claude, codex, local first/);assert.equal(g.calls.length,0);
+ const h=hq(),m=mac(t,h,{team:()=>withLocal,agents:allReady}),j=h.queue(packetFor(mixedDrill));
+ m.receipts.local={status:'Passed'};
+ assert.match(await m.through(j),/result recorded/);
+ assert.deepEqual(j.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['hard','claude','codex'],['simple','local','codex'],['simple','local','claude']]);
+ assert.equal(j.plan.localModel,'qwen2.5-coder:32b');
+ assert.deepEqual([j.plan.limits.localCorrections,j.plan.limits.localMinutes,j.plan.limits.maxStarts],['1','10','14']);
+ assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
+ assert.deepEqual(m.dialogs[0].plan,j.plan);assert.equal(m.dialogs[0].planSha256,j.planSha256);
+ assert.deepEqual(j.events.filter(e=>e.kind==='mac_approved').map(e=>e.details.planSha256),[j.planSha256]);
+ // The runner gets exactly the plan's builder and reviewer for every task, local included.
+ assert.equal(m.routings.length,2);
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
+ // The local model never reviews, in any plan this Mac makes.
+ assert.ok(j.plan.tasks.every(x=>x.reviewer!=='local'));
+});
+
+test('planning avoids subscriptions that are out of tokens, and fails plainly when none is left for a hard task',async t=>{
+ const three={builders:['claude','codex','gemini'],planner:'codex',localSimple:false,localModel:'qwen2.5-coder:32b'};
+ // Codex is out: Claude Code plans instead, and the plan names Claude Code and Gemini only.
+ const h=hq(),m=mac(t,h,{team:()=>three,agents:allReady,usage:()=>({codex:{until:null}})}),j=h.queue(packetFor(prose));
+ m.receipts.gemini={status:'Passed'};answer(m,drill);
+ assert.match(await m.w.tick(),/waiting for a founder/);
+ assert.equal(m.planned[0].provider,'claude');assert.equal(j.plan.planner,'claude');
+ assert.deepEqual(j.plan.tasks.map(x=>[x.builder,x.reviewer]),[['claude','gemini'],['gemini','claude'],['claude','gemini']]);
+ assert.deepEqual(j.plan.unavailable,['codex']);
+ // Codex resets before the approval: the approved plan is still exactly the same, and runs as approved.
+ const k=hq(),o=mac(t,k,{team:()=>three,agents:allReady,usage:()=>o.out}),l=k.queue(packetFor(drill));
+ o.receipts.gemini={status:'Passed'};o.out={codex:{until:null}};
+ await o.w.tick();
+ assert.deepEqual(l.plan.unavailable,['codex']);
+ k.approve(l);o.out={};o.clock+=61000;
+ assert.match(await o.w.tick(),/result recorded/);
+ assert.deepEqual(o.routings.at(-1),l.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ assert.ok(!o.routings.at(-1).some(r=>r.builder==='codex'||r.reviewer==='codex'));
+ // Two agents, one out of tokens: a hard task has no independent reviewer. No silent fallback to the local model.
+ for(const crew of [defaultTeam,withLocal]){
+  const e=hq(),q=mac(t,e,{team:()=>crew,agents:allReady,usage:()=>({codex:{until:Date.now()+3600000}})}),x=e.queue(packetFor(mixedDrill));
+  q.receipts.local={status:'Passed'};
+  assert.match(await q.w.tick(),/subscriptions exhausted/);
+  assert.equal(x.state,'failed');assert.equal(x.reason,'subscriptions_exhausted');assert.equal(x.plan,null);
+  assert.equal(q.prepared.length,0);assert.equal(q.starts.length,0);
+ }
+ // A prose goal whose planner and the other builder are out: Gemini, the one left, plans; the hard tasks cannot be routed.
+ const p=hq(),r=mac(t,p,{team:()=>three,agents:allReady,usage:()=>({codex:{until:null},claude:{until:null}})}),y=p.queue(packetFor(prose));
+ r.receipts.gemini={status:'Passed'};answer(r,drill);
+ await r.w.tick();
+ assert.equal(r.planned[0].provider,'gemini');assert.equal(y.reason,'subscriptions_exhausted');assert.equal(y.plan,null);
+ // Every subscription out: this Mac does not claim at all. The job waits in the queue.
+ const s=hq(),u=mac(t,s,{usage:()=>({codex:{until:null},claude:{until:null}})}),z=s.queue(packetFor(drill));
+ assert.match(await u.w.tick(),/HQ jobs paused · every subscription is out of tokens/);
+ assert.equal(z.state,'queued');assert.equal(s.calls.length,0);
+});
+
+test('out of tokens during a run stops that task with provider_exhausted, and no other agent takes over',async t=>{
+ const h=hq(),m=mac(t,h,{team:()=>withLocal,agents:allReady}),j=h.queue(packetFor(mixedDrill));
+ m.receipts.local={status:'Passed'};
+ const until=m.clock+2*3600000;
+ m.during=async i=>{if(i===1)m.w.exhausted({provider:'claude',until})};
+ assert.match(await m.through(j),/provider exhausted/);
+ assert.equal(j.state,'failed');assert.equal(j.reason,'provider_exhausted');
+ assert.equal(m.stops,1);assert.equal(m.starts.length,1);
+ // One event: the provider and when it resets, nothing else.
+ const spent=j.events.filter(e=>e.kind==='provider_exhausted');
+ assert.deepEqual(spent.map(e=>e.details),[{provider:'claude',until:new Date(until).toISOString()}]);
+ // The plan stayed as approved: no new plan, no new routing, no new run.
+ assert.equal(h.sent('report').filter(r=>r.state==='awaiting_plan_approval').length,1);
+ assert.equal(m.routings.length,2);assert.equal(await m.w.tick(),'Waiting for HQ jobs');assert.equal(m.starts.length,1);
+ // The planner running out of tokens: the same, before any plan is sent.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(prose));
+ n.plan=async()=>({error:'Out of tokens',exhausted:{provider:'codex'}});
+ await n.w.tick();
+ assert.equal(k.reason,'provider_exhausted');assert.equal(k.plan,null);
+ assert.deepEqual(k.events.filter(e=>e.kind==='provider_exhausted').map(e=>e.details),[{provider:'codex'}]);
+ // An approved plan whose agent ran out of tokens since: refused before the dialog. A new plan needs new approvals.
+ const e=hq(),o=mac(t,e,{usage:()=>o.out}),l=e.queue(packetFor(drill));
+ o.out={};
+ await o.w.tick();e.approve(l);o.out={codex:{until:null}};o.clock+=61000;
+ await o.w.tick();
+ assert.equal(l.reason,'provider_exhausted');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
+ assert.deepEqual(l.events.filter(x=>x.kind==='provider_exhausted').map(x=>x.details),[{provider:'codex'}]);
+});

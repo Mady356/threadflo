@@ -11,6 +11,8 @@ import {existsSync,readFileSync} from 'node:fs';
 import {write} from './handoff.mjs';
 import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
+import {usageBook} from './exhaustion.mjs';
+import {validModel} from './local.mjs';
 process.umask(0o077);
 // The repository every packet must name. agents.mjs already refuses any other checkout.
 const repository='https://github.com/Mady356/threadflo.git';
@@ -40,13 +42,21 @@ function rpc(route,body){
 const sessions=ledger({file:join(dir,'local-sessions.json')});
 const checks=verifier({dir,call:sessions.call,preflight:local.preflight,run:local.verifyCLI,notify:checking=>send({checking})});
 let jobs;
-const objectives=coordinator({dir,root,repo:process.cwd(),call:sessions.call,local,receipts:()=>checks.last(),
+// Verify Local records the model it checked (preflight's cli: "<codex version> · <model>").
+// A check of another model does not count for the one chosen now.
+const localVerified=(entry,model)=>entry?.status==='Passed'&&typeof entry.cli==='string'&&entry.cli.endsWith(' · '+model);
+const verified=()=>{const r=checks.last();return {...r,local:localVerified(r.local,crew.localModel)?r.local:undefined}};
+const objectives=coordinator({dir,root,repo:process.cwd(),call:sessions.call,local,receipts:verified,
  notify:state=>{send({objectiveState:state});jobs?.progress(state)}});
-const retries=recovery({dir,root,repo:process.cwd(),local,receipts:()=>checks.last(),notify:state=>send({objectiveState:state})});
+const retries=recovery({dir,root,repo:process.cwd(),local,receipts:verified,notify:state=>send({objectiveState:state})});
 // Which agents build, review and plan HQ jobs on this Mac. A person picks it in the
 // menu while HQ jobs are paused. HQ cannot change it: it only sees it in the plan.
 const teamFile=join(dir,'hq-team.json');
 let crew=(()=>{try{return team(JSON.parse(readFileSync(teamFile,'utf8')))}catch{return team(null)}})();
+local.setLocalModel(crew.localModel);
+// Subscriptions out of tokens on this Mac (hq-usage.json): provider and reset time only.
+const book=usageBook({file:join(dir,'hq-usage.json')});
+local.watchExhaustion(entry=>{book.record(entry);jobs?.exhausted(entry);send({usage:book.lines()})});
 // The on-Mac approval. Swift shows the existing V5 dialog with this exact text.
 let asked=0,confirmed=false;
 const asks=new Map();
@@ -56,17 +66,21 @@ function confirm(request,signal){
   asks.set(id,ok=>{asks.delete(id);if(ok)confirmed=true;resolve(ok)});
   signal?.addEventListener('abort',()=>{if(asks.delete(id)){send({confirmCancel:id});resolve(false)}});
   const planned=plan.origin==='planned';
+  const agent=id=>id==='local'?'Local model ('+plan.localModel+')':({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id;
   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,text:[
    ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
     '\nProse goal from HQ\n\n'+plan.prose,'']:[]),
    request.preview,
+   '\nWho works on each task\n'+plan.tasks.map((t,k)=>'Task '+(k+1)+' · '+(t.difficulty||'hard')+' · built by '+agent(t.builder)+' · reviewed by '+agent(t.reviewer)).join('\n')+
+    (plan.unavailable?'\nPlanned around: '+plan.unavailable.map(agent).join(', ')+' out of tokens':''),
    '\nFiles\n'+request.files.join('\n'),
-   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes'+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':''),
+   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes'+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':'')+
+    (limits.localCorrections?' · local-model tasks: '+limits.localCorrections+' correction, '+limits.localMinutes+' minutes per start':''),
    '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
  });
 }
 const locks=['objective-pending.json','pending.json','verification-pending.json','review-pending.json'];
-jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:()=>checks.last(),agents:()=>ready,team:()=>crew,
+jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:verified,agents:()=>ready,team:()=>crew,usage:()=>book.active(),
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState})});
 let lease='null';
@@ -131,6 +145,8 @@ async function verify(provider,id){
   while(running&&!exiting)await new Promise(resolve=>setTimeout(resolve,100));
   if(exiting||accepting)return;
   outcome=await checks.start(provider,id);
+  // A passing check shows the subscription answers again.
+  if(outcome==='Passed')book.clear(provider);
  }catch{outcome=checks.pending()?'Check interrupted. It will be settled without another run.':'Check failed. Confirm sign-in, disk space and branch.'}
  finally{
   verifying=false;send({outcome,checks:checks.last()});nextProbe=0;void loop();
@@ -170,7 +186,7 @@ async function loop(){
   state=[401,403].includes(e.status)?'Enrol this Mac in HQ':'HQ unreachable · retrying';
   delay=20000;
  }finally{
-  send({state,ready,base,checks:checks.last(),team:crew});
+  send({state,ready,base,checks:checks.last(),team:crew,usage:book.lines()});
   running=false;timer=setTimeout(loop,delay);
  }
 }
@@ -191,10 +207,14 @@ lines.on('line',line=>{
  else if(msg.hqTeam){
   // Only while HQ jobs are paused and no job is held or waiting: a plan already
   // sent names its agents, and its digest would no longer match.
-  const next=team(msg.hqTeam);
-  if(JSON.stringify(next)!==JSON.stringify({builders:msg.hqTeam.builders,planner:msg.hqTeam.planner}))send({teamOutcome:'Choose two or three different builders and a planner.',team:crew});
+  const next=team(msg.hqTeam),asked=msg.hqTeam||{};
+  if(JSON.stringify(next)!==JSON.stringify({builders:asked.builders,planner:asked.planner,localSimple:asked.localSimple,localModel:asked.localModel}))
+   send({teamOutcome:validModel(asked.localModel)?'Choose two or three different builders and a planner.':'Use a plain model tag such as qwen2.5-coder:32b.',team:crew});
   else if(accepting||jobs.phase!=='idle'||objectiveMode||verifying)send({teamOutcome:'Pause HQ jobs and let the current job finish first.',team:crew});
-  else{crew=next;write(teamFile,crew);nextProbe=0;send({teamOutcome:'HQ job agents saved.',team:crew})}
+  // The local model takes simple tasks only after Verify Local passed for that exact model.
+  else if(next.localSimple&&!localVerified(checks.last().local,next.localModel))
+   send({teamOutcome:'Verify Local on Mac with '+next.localModel+' first.',team:crew});
+  else{crew=next;write(teamFile,crew);local.setLocalModel(crew.localModel);nextProbe=0;send({teamOutcome:'HQ job agents saved.',team:crew})}
  }
  else if(typeof msg.accepting==='boolean'){
   // The one switch a person sets: whether this Mac takes jobs from the HQ worker queue.

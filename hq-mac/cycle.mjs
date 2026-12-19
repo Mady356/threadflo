@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {clone,prepareReview,assertUnchanged,placeDiff,capture,write,Stop,fingerprint,gate,sensitive} from './handoff.mjs';
 import {recordReview,reviewBrief,sources,inlinePatch,loopContext,loopReview} from './review.mjs';
 import {evaluate} from './evaluate.mjs';
+import {startMinutes} from './local.mjs';
 
 const VERSION=3, duration=45*60000;
 function ensure(ok,message){if(!ok)throw new Stop(message)}
@@ -86,7 +87,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   log(step);
   active=launch({provider,id:brief.id,component:brief.component,...details},base,
    {prepared:true,review:step==='reviewing',folder:dir,dest,bin:result.bin,v3:true,v4:!!plan.v4,
-   timeout:Math.min(15*60000,s.started+duration-now(),Date.parse(brief.expires)-now())});
+   timeout:Math.min(startMinutes(provider)*60000,s.started+duration-now(),Date.parse(brief.expires)-now())});
   active.version=result.cli;
  }
  function build(){

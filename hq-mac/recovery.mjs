@@ -45,7 +45,7 @@ export function inspect(root,dir,id,base,repair=false){
   const source=directory(parent,'task-'+task,'round-'+row.number);
   const m=read(join(source,'draft.json'),65536);
   must(m.schema===2&&m.id===id&&m.base===base&&fingerprint(m)===row.digest&&m.sha256===row.sha256&&m.tree===row.tree&&/^[a-f0-9]{40}$/.test(m.tree)&&(v.outcome.includes('Round '+row.number+' · '+m.sha256)||v.outcome.includes('Round '+row.number+' of '+c.snapshot.limit+' corrections · '+m.sha256)),'Draft identity, commit or digest changed.');
-  must(['claude','codex','gemini'].includes(m.builder)&&typeof m.component==='string'&&/^[\w.:-]{1,100}$/.test(m.component)&&typeof m.requested==='string'&&m.requested.length>0&&m.requested.length<=6000,'Invalid draft scope.');
+  must(['claude','codex','gemini','local'].includes(m.builder)&&typeof m.component==='string'&&/^[\w.:-]{1,100}$/.test(m.component)&&typeof m.requested==='string'&&m.requested.length>0&&m.requested.length<=6000,'Invalid draft scope.');
   safeText(Buffer.from(m.requested));
   must(Array.isArray(m.files)&&m.files.length>0&&m.files.length<=16&&fingerprint(m.files)===fingerprint(row.files),'Changed files differ from the draft.');
   for(const p of m.files){safePath(p);must(/^[A-Za-z0-9_@()[\].\/-]+$/.test(p)&&p.split('/').every(x=>x&&!x.startsWith('.')),'Invalid saved file path.')}

@@ -38,7 +38,7 @@ export function ledger({file,now=Date.now}){
   }
   if(!uuid.test(b.id))throw refuse(403);
   if(b.op==='brief'){
-   if(find(b.id)||!name.test(b.component)||typeof b.request!=='string'||!['claude','codex','cursor','gemini'].includes(b.provider))throw refuse(409);
+   if(find(b.id)||!name.test(b.component)||typeof b.request!=='string'||!['claude','codex','cursor','gemini','local'].includes(b.provider))throw refuse(409);
    rows.push({id:b.id,component:b.component,provider:b.provider,request:b.request,state:'assigned',phase:'queued',created:now()});save();
    return {id:b.id,provider:b.provider};
   }
