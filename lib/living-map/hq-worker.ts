@@ -376,6 +376,19 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
   });
 }
 
+/**
+ * A job's title, from the prompt stored in its packet: the first non-empty line once any `HQ V5: objective` header is
+ * skipped, without a `Goal:` prefix, at most 120 characters. Only this line leaves the server, never the packet.
+ */
+export function workerJobTitle(objective: unknown): string | null {
+  if (typeof objective !== "string") return null;
+  const line = objective.split(/\r?\n/).map(text => text.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, " ").trim())
+    .find(text => text && !/^hq\s*v5:\s*objective$/i.test(text));
+  const title = (line ?? "").replace(/^goal:\s*/i, "").trim();
+  if (!title) return null;
+  return title.length > 120 ? title.slice(0, 119).trimEnd() + "…" : title;
+}
+
 /** What a founder sees: enrolled Macs, jobs without their packets, and the plan and recent progress of one job. */
 export async function workerOverview(db: Pool, goal: string | null) {
   if (goal !== null && !agentId.test(goal)) throw new WorkerError("invalid_command", 400);
@@ -388,7 +401,8 @@ export async function workerOverview(db: Pool, goal: string | null) {
         j.plan_sha256 AS "planSha256", j.approved_plan_sha256 AS "approvedPlanSha256", j.approved_by AS "approvedBy",
         j.approved_at AS "approvedAt", j.proposed_by AS "proposedBy", p.name AS "proposedByName", j.any_device AS "anyDevice",
         m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt",
-        j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt"
+        j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt",
+        j.packet->'spec'->>'objective' AS objective
       FROM ${jobs} j LEFT JOIN threadflo_hq.worker_devices p ON p.id=j.proposed_by
       LEFT JOIN LATERAL (SELECT e.worker, e.at FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
         AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
@@ -396,5 +410,7 @@ export async function workerOverview(db: Pool, goal: string | null) {
     goal ? db.query(`SELECT id::int AS id, fence::int AS fence, seq, worker, kind, details, at FROM threadflo_hq.worker_events
       WHERE goal=$1 ORDER BY id DESC LIMIT 200`, [goal]) : { rows: [] },
   ]);
-  return { devices: devices.rows, jobs: queue.rows, events: events.rows.reverse() };
+  // The prompt is read only to make the title. It is not returned.
+  const titled = queue.rows.map(({ objective, ...job }) => ({ ...job, title: workerJobTitle(objective) }));
+  return { devices: devices.rows, jobs: titled, events: events.rows.reverse() };
 }

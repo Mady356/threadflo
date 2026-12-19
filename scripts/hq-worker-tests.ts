@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { Pool } from "pg";
 import { authenticateWorker, claimJob, createEnrolment, enrolDevice, exchangeDeviceSecret, founderControl, heartbeat,
-  issueWorkerToken, queueJob, recordResult, report, revokeDevice, verifyWorkerToken, workerOverview,
+  issueWorkerToken, queueJob, recordResult, report, revokeDevice, verifyWorkerToken, workerJobTitle, workerOverview,
   type WorkerDevice } from "../lib/living-map/hq-worker";
 import { contractDigest } from "./engineering-control-plane/phase4/contracts.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -34,6 +34,17 @@ test("worker tokens are signed, versioned and short-lived", () => {
   process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = "short";
   assert.throws(() => issueWorkerToken(device), code("workspace_unavailable", 503));
   process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = secret;
+});
+
+test("a job's title is the first line of its prompt, without the V5 header or Goal prefix", () => {
+  assert.equal(workerJobTitle("HQ V5: objective\nGoal: Receive 28 of 30 pieces\nComponent: module:inventory"), "Receive 28 of 30 pieces");
+  assert.equal(workerJobTitle("\n\n  Make inventory search faster for merchants.\nMore detail"), "Make inventory search faster for merchants.");
+  assert.equal(workerJobTitle("Goal: only a goal line"), "only a goal line");
+  assert.equal(workerJobTitle("hq v5: OBJECTIVE\r\n\r\nGoal:   Spaced"), "Spaced");
+  assert.equal(workerJobTitle("Tab\tand\u202eoverride"), "Tab and override");
+  const long = workerJobTitle("x".repeat(500))!;
+  assert.equal(long.length, 120); assert.ok(long.endsWith("…"));
+  for (const nothing of [null, undefined, 42, "", "  \n ", "HQ V5: objective", "HQ V5: objective\nGoal:"]) assert.equal(workerJobTitle(nothing), null);
 });
 
 test("the plan digest matches the documented vectors", async () => {
@@ -407,7 +418,7 @@ test("the Mac client proposes, waits for both approvals, runs once and records a
   const dir = join(top, "private"), root = join(top, "sessions");
   mkdirSync(dir); mkdirSync(root);
   const mac = { clock: Date.now(), starts: 0, dialogs: [] as { planSha256: string }[], answer: true, during: null as null | (() => Promise<unknown>),
-    evidence: [] as unknown[] };
+    evidence: [] as unknown[], planned: 0 };
   const patch = "diff --git a/hq-checks/available-v5.mjs b/hq-checks/available-v5.mjs\n+SYNTHETIC\n";
   const objectives = {
     prepare: async () => ({ token: randomUUID(), preview: "Synthetic preview", jobs: [{ id: randomUUID(), component: "module:inventory", request: "Synthetic request" }], count: 1 }),
@@ -428,7 +439,9 @@ test("the Mac client proposes, waits for both approvals, runs once and records a
   const client = macWorker({ dir, root, repository, call, objectives,
     confirm: async (request: { planSha256: string }) => { mac.dialogs.push(request); return mac.answer; },
     local: { revision: () => baseline, hasSpace: () => true }, receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" } }),
-    evidence: () => mac.evidence, now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; } });
+    evidence: () => mac.evidence, now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; },
+    // The read-only planning start for a prose goal, standing in for the agent. It proposes the V5 objective.
+    planner: async () => { mac.planned++; return { text: objective }; } });
   const queue = async (text = objective) => {
     const goal = randomUUID();
     const spec = { objective: text, priority: "normal", baseline, repository, ref: baseline, policy: "offline-internal-v1" };
@@ -443,6 +456,9 @@ test("the Mac client proposes, waits for both approvals, runs once and records a
   await client.tick();
   const parked = await view(first);
   assert.deepEqual([parked.state, parked.parked, parked.proposedBy], ["awaiting_plan_approval", true, device.id]);
+  // The title comes from the stored prompt. The packet and the prompt never leave the server.
+  assert.equal(parked.title, "Verify independent cap inventory and purchase calculations on synthetic values.");
+  for (const listed of (await workerOverview(app, null)).jobs) assert.ok(!("packet" in listed) && !("objective" in listed) && !("spec" in listed));
   assert.equal(parked.planSha256, planDigest((await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [first])).rows[0].packet.spec, parked.plan));
   await later(); await later();
   assert.deepEqual([mac.starts, mac.dialogs.length], [0, 0]);
@@ -469,14 +485,25 @@ test("the Mac client proposes, waits for both approvals, runs once and records a
   await client.tick();
   assert.deepEqual([(await view(second)).state, mac.starts, mac.dialogs.length], ["awaiting_delivery", 3, 3]);
 
-  // Declined on the Mac: failed, nothing run. A prose handoff: failed before any plan.
+  // Declined on the Mac: failed, nothing run.
   const third = await queue();
   await client.tick();
   await founderControl(app, founder, { action: "approve_plan", goal: third, planSha256: (await view(third)).planSha256 });
   mac.answer = false;
   await later();
   assert.deepEqual([(await view(third)).state, (await view(third)).reason, mac.starts], ["failed", "mac_declined", 3]);
+  // A prose handoff: planned once on the Mac, stored with its provenance, approved, confirmed, run.
+  mac.answer = true;
   const prose = await queue("Make inventory search faster for merchants.");
   await client.tick();
-  assert.deepEqual([(await view(prose)).state, (await view(prose)).reason, mac.starts], ["failed", "packet_unsupported", 3]);
+  const proposed = await view(prose);
+  assert.deepEqual([proposed.state, proposed.parked, proposed.title, mac.planned], ["awaiting_plan_approval", true, "Make inventory search faster for merchants.", 1]);
+  assert.deepEqual([proposed.plan.origin, proposed.plan.prose, proposed.plan.planner, proposed.plan.objective, proposed.plan.limits.planningStarts],
+    ["planned", "Make inventory search faster for merchants.", "codex", objective, "1"]);
+  assert.equal(proposed.planSha256, planDigest((await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [prose])).rows[0].packet.spec, proposed.plan));
+  await founderControl(app, founder, { action: "approve_plan", goal: prose, planSha256: proposed.planSha256 });
+  await later();
+  const ran = await view(prose);
+  assert.deepEqual([ran.state, ran.macApproved, mac.starts, mac.planned], ["awaiting_delivery", true, 4, 1]);
+  assert.equal(mac.dialogs.at(-1)!.planSha256, proposed.planSha256);
 });
