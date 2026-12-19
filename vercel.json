@@ -6,6 +6,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "claude/evaluation-steward-findings-triage": false,
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
       "claude/hq-one-shared-ledger": false,
