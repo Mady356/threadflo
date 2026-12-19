@@ -94,7 +94,7 @@ All routes require a worker access token (see Security) and reject a fence or at
 
 ## Built so far: the phase 1 queue
 
-Storage, device tokens, leases, the approval wait and the worker API exist. No Mac companion, no HQ screens and no delivery yet. Nothing in this code starts an agent or runs a command.
+Storage, device tokens, leases, the approval wait and the worker API exist. The Mac client exists in `hq-mac/` (see "The Mac client" below); its Swift part has not been compiled. No HQ screens and no delivery yet. Nothing in the server code starts an agent or runs a command.
 
 - **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
 - **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
@@ -161,6 +161,38 @@ To reimplement it elsewhere, produce these exact bytes and take the lowercase he
 Because key order matters, the Mac must hash the plan object it sent, or the `plan` that `claim` returns, without rebuilding or re-sorting it. The server stores the packet and the plan as `json` (not `jsonb`), which keeps the text as written. A plan value that JSON cannot carry (`undefined`, a function, `NaN`) is dropped or changed in transit, so build the plan from JSON-safe values only.
 
 Test vectors are in `scripts/fixtures/hq-worker-digest-vectors.json`. Each case has `spec`, `plan`, the exact `canonical` text and its `sha256`. `scripts/hq-worker-tests.ts` checks `contractDigest` against every one.
+
+### The Mac client
+
+`hq-mac/` is the founders' menu-bar app (Threadflo HQ 9.0.0, imported unmodified in its own commit) changed to use this queue. `hq-mac/README-REPO.md` has the install and enrol steps. `npm run test:hq-mac` runs its offline tests.
+
+**What a packet holds.** A packet is `{ goal, spec, knowledge }`. `spec` is what `intake()` in `contracts.mjs` builds: `objective` (text, 850 characters at most), `priority`, `baseline` (a commit), `repository`, `ref`, `policy`, `budget`, and `knowledgeDigest` (and `originDigest` when linked). `knowledge.pinned.components` lists the Living Map components the session covers. A packet names no files and no checks.
+
+**What the Mac can run.** The app runs only exact files with fixed checks (its V5 objective format). So the Mac maps a packet to a plan only when `spec.objective` is itself a V5 objective (`HQ V5: objective`, a `Goal:` line, then `Component:`, `Files:`, `Checks:` and instructions for each task), `spec.baseline` is the commit installed on that Mac, `spec.repository` is this repository, and every component is in `knowledge.pinned.components`. The objective goes through the app's own `compile()` rules (16 paths at most, no hidden or credential files, fixed check kinds, 2,400 characters for each component). Anything else is reported `failed` with a reason code: `packet_unsupported` (a prose objective), `baseline_mismatch`, `repository_mismatch`, `component_out_of_scope`, `objective_rejected`, `preflight_failed`. Nothing is guessed. A handoff whose objective is ordinary prose, which is what HQ creates today, cannot run on a Mac yet.
+
+**The plan.** `{ format, base, key, goal, objective, tasks, limits, boundary }`, strings only. `tasks` lists each component, files, check, builder, reviewer and instructions. `limits` gives sessions, tasks, starts, the most starts with corrections, two corrections for each task and 45 minutes. When the approved plan comes back, the Mac derives the plan from the packet again and refuses unless the two are equal.
+
+**The flow** (`hq-mac/worker.mjs`):
+
+1. The Mac claims only when a person switched on **Accept HQ jobs on this Mac**, Claude Code and Codex are verified and signed in, and no local work is pending. One job at a time.
+2. `claimed`: it derives the plan, runs the app's preflight, and reports the plan. The job parks. A packet it cannot run is reported `failed`.
+3. Parked: it asks `heartbeat` once a minute. This survives sleep and restarts. If the answer is `stale_claim` (paused, cancelled, or taken by another Mac) it stops waiting and reports nothing.
+4. Approved: it claims again, recomputes the digest from `packet.spec` and the returned `plan`, and reports `failed` with `digest_mismatch` unless it equals both `planSha256` and `approvedPlanSha256`.
+5. It shows the dialog on the Mac: the plan, files, limits, the exact objective text and the digest. No, a closed dialog, or 30 minutes without an answer is `failed` with `mac_declined`. Nothing runs.
+6. On yes it reports `mac_approved`, checks that it was recorded, then reports `running`.
+7. It runs the plan through the app's existing objective runner, in throwaway clones under `~/Threadflo-HQ-sessions` with the remote removed.
+8. It heartbeats every 20 seconds, from both the Node process and the Swift app. A founder's pause or cancel stops the run and is acknowledged. `stale_claim` stops the run with no further report. If HQ cannot be reached for 75 seconds the run stops.
+9. It posts `result`: `artifactSha256` (SHA-256 of the saved patch files, concatenated in order), a verification key, a verdict (`ready` when behaviour checks ran on every patch, else `human_review`) and a receipt of ids, file paths, verdicts, test counts and patch digests. Patch text stays on the Mac.
+
+A run that was interrupted is reported `failed` with `interrupted` and never repeated: the app keeps one receipt for each objective on each commit.
+
+**Removed from the app.** Work no longer arrives from the retired site. The plain queue auto-run, the standing "Allow V2 handoffs" switch, "Allow one V3 session…", "Allow one V4 batch…" and the provider pickup toggles are gone, with `queue.mjs` and `flow.mjs`. A CLI starts only as a step of an approved batch.
+
+**Disabled.** Features that needed site-only routes are off behind `SITE_FEATURES` in `hq-mac/site.mjs` (`siteFeatures` in `main.swift`): continuous discovery, the work queue, loops, release candidates, the planner and private sync. Their menu items are not built.
+
+**Kept, and now local.** V5 objectives from the clipboard and the drill, saved-batch review and continuation, and "Verify agents". Their session records live in a file on the Mac (`ledger.mjs`), not on a site. A clipboard objective's component names are no longer checked against the Living Map.
+
+**Not compiled.** `main.swift` was edited without a Swift compiler: the `URLSession` transport, the keychain item, enrolment, token refresh, the heartbeat timer, the approval dialog and the new menu. `install.sh` was not run. Both need a first build and a check on a Mac before use.
 
 ### Choices made where the design left room
 
