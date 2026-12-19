@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "audit:atlas": "node --import tsx scripts/atlas-audit.mjs",
+    "test:agents:connection-health": "node --import tsx --test scripts/agents/connection-health.test.ts",
+    "test:agents:books-posting": "node --import tsx --test scripts/agents/books-posting.test.ts",
     "test:atlas": "node --import tsx --test scripts/atlas-domain-tests.ts scripts/atlas-index-tests.ts scripts/atlas-capture-tests.ts scripts/atlas-inbox-tests.ts scripts/journey-navigation-tests.ts scripts/journey-links-tests.ts scripts/purchase-audit-tests.ts scripts/map-audit-tests.ts scripts/founder-activity-tests.ts scripts/journey-notes-tests.ts scripts/github-read-tests.ts scripts/github-changes-tests.ts",
     "test:intelligence:acceptance": "node --test scripts/intelligence-acceptance/acceptance.test.mjs",
     "eval:intelligence:acceptance": "node scripts/intelligence-acceptance/run.mjs",

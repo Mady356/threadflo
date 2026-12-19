@@ -5,6 +5,7 @@
   ],
   "git": {
     "deploymentEnabled": {
+      "claude/connection-health-books-posting-agents": false,
       "main": false,
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
