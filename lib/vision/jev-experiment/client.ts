@@ -53,22 +53,7 @@ export async function compareImages(input: CompareRequest, options: { fetchImpl?
   if (!input.authorizedExternalProcessing) return blank("Image is not authorized for external processing.");
   if (process.env.THREADFLO_JEV_EXPERIMENT !== "1" || !process.env.TYPESAFE_API_KEY) return blank("Jev calls are off. Set THREADFLO_JEV_EXPERIMENT=1 and TYPESAFE_API_KEY.");
   if ((options.spentUsd ?? 0) >= (options.maxUsd ?? 1)) return blank("Experiment cost limit reached.");
-  const left = randomUUID();
-  const right = randomUUID();
-  const body = {
-    model: MODEL_ID,
-    state: { reference: left, candidate: right, requested_change: input.requestedChange },
-    assets: {
-      [left]: { type: "image", format: input.left.format, data_base64: input.left.bytes.toString("base64") },
-      [right]: { type: "image", format: input.right.format, data_base64: input.right.bytes.toString("base64") },
-    },
-    questions: {
-      ...Object.fromEntries(Object.entries(NOUL_QUESTIONS).map(([id, instructions]) => [id, { type: "noul", instructions: `${instructions} Reference is \`reference\`. Candidate is \`candidate\`.` }])),
-      relationship: { type: "choice", instructions: "Which visual relationship holds between `reference` and `candidate`? This is not a product identity.", criteria: RELATIONSHIP_CRITERIA },
-      motif_present: { type: "noul", instructions: "Is a distinct embroidered motif visible in `candidate`?" },
-      motif_box: { type: "box", instructions: "the distinct embroidered motif in `candidate`" },
-    },
-  };
+  const body = buildJevRequest(input);
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeout = options.timeoutMs ?? 30_000;
   let response: Response;
@@ -120,5 +105,25 @@ export function parseJevResponse(payload: { model?: string; answers?: Record<str
     promptVersion: PROMPT_VERSION, modelRequested: MODEL_ID, modelReported: payload.model ?? null, relationship, judgments,
     choiceConfidence: confidence, probabilities: answers.relationship?.probabilities ?? null, box, boxUsed: false, abstained: relationship === "insufficient_evidence",
     latencyMs, inputTokens, outputTokens: payload.usage?.output_tokens ?? 0, costUsd: inputTokens * PRICE_PER_TOKEN, error: null,
+  };
+}
+
+/** Builds a pixel-pair request for offline freezing and transport inspection. */
+export function buildJevRequest(input: CompareRequest) {
+  const left = randomUUID();
+  const right = randomUUID();
+  return {
+    model: MODEL_ID,
+    state: { reference: left, candidate: right, requested_change: input.requestedChange },
+    assets: {
+      [left]: { type: "image", format: input.left.format, data_base64: input.left.bytes.toString("base64") },
+      [right]: { type: "image", format: input.right.format, data_base64: input.right.bytes.toString("base64") },
+    },
+    questions: {
+      ...Object.fromEntries(Object.entries(NOUL_QUESTIONS).map(([id, instructions]) => [id, { type: "noul", instructions: `${instructions} Reference is \`reference\`. Candidate is \`candidate\`.` }])),
+      relationship: { type: "choice", instructions: "Which visual relationship holds between `reference` and `candidate`? This is not a product identity.", criteria: RELATIONSHIP_CRITERIA },
+      motif_present: { type: "noul", instructions: "Is a distinct embroidered motif visible in `candidate`?" },
+      motif_box: { type: "box", instructions: "the distinct embroidered motif in `candidate`" },
+    },
   };
 }
