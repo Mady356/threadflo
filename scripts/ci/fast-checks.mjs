@@ -52,6 +52,9 @@ export const SUITES = [
   // HQ agents (read/propose only).
   { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
   { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
+  // HQ agents (first versions, synthetic fixtures only).
+  { name: 'agents-handoff-worker', area: 'HQ handoff queue: leases, fencing, replay', cmd: npm('test:agents:handoff-worker'), script: 'test:agents:handoff-worker' },
+  { name: 'agents-brain-keeper', area: 'HQ decision citations and Brain update drafts', cmd: npm('test:agents:brain-keeper'), script: 'test:agents:brain-keeper' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
