@@ -15,4 +15,9 @@ if command -v gemini >/dev/null; then
   echo "  GEMINI_CLI_HOME=\"\$HOME/.gemini-threadflo-hq\" gemini"
   echo "choose Sign in with Google, then type /quit. Do not use an API key."
 fi
+# The local model (optional, free, runs on this Mac): Ollama, reached only on 127.0.0.1.
+# Nothing here installs or downloads it. To use it for simple HQ tasks:
+echo "Local model (optional): brew install ollama, then: ollama pull qwen2.5-coder:32b"
+echo "  and start it: brew services start ollama   (or run: ollama serve)"
+echo "  then in the HQ menu: HQ job agents > Model, Verify Local on Mac, Local model builds simple tasks."
 exec bash "$src/install.sh"

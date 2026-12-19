@@ -19,6 +19,12 @@ if command -v gemini >/dev/null; then
 else
   echo "Gemini CLI not found (optional). To use Gemini for HQ jobs: npm install -g @google/gemini-cli, then run this installer again."
 fi
+# The local model is optional too: Ollama on this Mac, through the Codex CLI. Not installed or started here.
+if command -v ollama >/dev/null; then
+  echo "Ollama found. To use a local model for simple HQ tasks: ollama pull <model>, then Verify Local on Mac."
+else
+  echo "Ollama not found (optional). For a free local model on simple tasks: brew install ollama, ollama pull qwen2.5-coder:32b, brew services start ollama."
+fi
 # Reuse an intact installation only if both the path and branch still match.
 prior="$HOME/Library/Application Support/Threadflo HQ/config.json"
 prior_hq=""

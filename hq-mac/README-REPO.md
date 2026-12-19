@@ -28,7 +28,7 @@ You need macOS 14 or newer, Node.js 22.13 or newer, Apple's Command Line Tools, 
 2. In the HQ menu choose **Enrol this Mac…**, enter the code and a name.
 3. The menu shows "Enrolled · your-hq-address".
 4. Optional: under **HQ job agents**, choose who builds and reviews (for example **Gemini and Codex**) and who plans prose goals.
-5. Verify every agent you chose: **Verify Codex on Mac**, **Verify Claude Code**, **Verify Gemini on Mac**. Each runs one small synthetic check, once a day at most.
+5. Verify every agent you chose: **Verify Codex on Mac**, **Verify Claude Code**, **Verify Gemini on Mac**, and **Verify Local on Mac** if you use the local model. Each runs one small synthetic check, once a day at most (the local model: once a day per model).
 6. Choose **Accept HQ jobs on this Mac**.
 
 To stop taking jobs, choose **Pause HQ jobs**. To remove the key, choose **Forget this Mac's enrolment…** and revoke the Mac in HQ.
@@ -56,7 +56,27 @@ Under **HQ job agents** a person chooses, on this Mac only:
 - **Build and review, in turn**: Claude Code and Codex (default), Claude Code, Codex and Gemini, Gemini and Codex, or Gemini and Claude Code. Task 1 is built by the first and reviewed by the second, task 2 by the second and reviewed by the next, and so on. A reviewer is never the builder. Cursor still only reviews and is not offered here.
 - **Plan prose goals with**: Codex, Claude Code or Gemini, all read only.
 
+- **Local model (Ollama on this Mac)**: **Local model builds simple tasks** (off by default) and **Model: …** (a plain Ollama tag, default `qwen2.5-coder:32b`). See "The local model" below.
+
 The plan names the builder and reviewer of every task, so a founder sees them in HQ and the Mac dialog shows them again. The choice can change only while HQ jobs are paused and no job is held or waiting for approval. HQ cannot change it. Every agent chosen must pass its Verify check before this Mac claims jobs.
+
+## The local model
+
+A free model on this Mac for tasks that need little thinking. The subscriptions still do everything hard and review everything the local model writes.
+
+- **Set up** (not done by the installer): `brew install ollama`, `ollama pull qwen2.5-coder:32b` (or another model your Mac's memory can hold), then `brew services start ollama` or `ollama serve`. In the HQ menu: **HQ job agents › Model: …** if you pulled another model, **Verify Local on Mac**, then **Local model builds simple tasks**. The switch refuses until Verify Local has passed for that exact model.
+- **How it runs.** Through the Codex CLI (inspected: 0.179.0) with `--oss --local-provider ollama -m <model>`, keeping Codex's sandbox: `--sandbox workspace-write` with `sandbox_workspace_write.network_access=false` for a build, `--ignore-user-config`, `--ephemeral`, hooks off. `CODEX_OSS_BASE_URL` is `http://127.0.0.1:11434/v1`: loopback only. Codex's sandbox covers the commands the model asks to run, not Codex's own request to the model, so the model is reached on loopback while those commands still have no network at all (loopback included). No OpenAI sign-in is used.
+- **Nothing is downloaded during a job.** Codex pulls a model that Ollama does not have. The app asks Ollama (`GET http://127.0.0.1:11434/api/tags`) before every local start and never starts Codex for a model that is not already pulled.
+- **Difficulty.** Every task in a plan says `Difficulty: simple` or `hard`. Simple is only a copy or text change, a rename, a small fix in one file, tests for code that exists, or a first-pass review. Missing or unknown is hard. The Mac also forces hard when a task has more than two files or any path about money, prices, stock, tax, sign-in or access, migrations or schema, server routes, or build and deployment settings (`difficulty.mjs`).
+- **Who does what.** With the switch on, simple tasks are built by the local model and reviewed by a subscription agent from your builders. Hard tasks go to two subscription agents as before. The local model never reviews and never plans. The plan says so per task, so HQ shows "Local model (<model>) · reviewed by <agent>".
+- **Smaller limits.** A local-built task gets one correction (not two) and 10 minutes per start (not 15). The plan's limits say so (`localCorrections`, `localMinutes`).
+
+## When a subscription runs out of tokens
+
+- The app recognises each CLI's own usage-limit message (Codex "You've hit your usage limit … try again at …", Claude Code "You've hit your limit · resets …", Gemini "Your quota will reset after …" and `QUOTA_EXHAUSTED`), only after the CLI failed. A plain rate limit or Google's own capacity error is not counted.
+- It keeps `{provider, until}` in `hq-usage.json` on this Mac and shows it in the menu, for example "Claude Code · out of tokens until 18:30". Without a reset time it waits an hour, then lets the next start find out. A passing Verify clears it.
+- **Planning** leaves out subscriptions that are out of tokens, uses another verified planner if the chosen one is out, and names the subscriptions it planned around in the plan. If no two subscriptions are left for a hard task, the job fails with `subscriptions_exhausted`. The local model never stands in for a hard task. If every subscription is out, the Mac stops claiming jobs until one resets.
+- **During a run**, or after approval and before the run, the task stops and the job fails with `provider_exhausted`. HQ gets one event, `provider_exhausted`, with the provider and the reset time only. The builder is never switched after approval: queue the job again for a new plan and new approvals.
 
 ## Gemini on this Mac
 
@@ -84,7 +104,7 @@ Inspected against `@google/gemini-cli` 0.74.1. The app's settings and flags are 
 
 - **Review V5 objective from clipboard…** and **Preview V5 drill…**
 - **Continue saved batch…** and **Review saved patches only…**
-- **Verify** for each agent, including **Verify Gemini on Mac**. The check is recorded on this Mac.
+- **Verify** for each agent, including **Verify Gemini on Mac** and **Verify Local on Mac** (Ollama answers on 127.0.0.1, the model is pulled, one synthetic question through Codex on that model, read only, in an empty temporary folder). The check is recorded on this Mac.
 
 ## Switched off
 
@@ -92,5 +112,5 @@ Continuous discovery, the work queue, loops, release candidates, the planner and
 
 ## Tests
 
-- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, and Gemini's settings and argv with simulated CLIs. Offline, no real CLIs.
+- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, Gemini's settings and argv, the local model, difficulty and out-of-tokens handling, with simulated CLIs and a simulated Ollama on loopback. Offline, no real CLIs.
 - `npm run test:hq-mac:bundled`: every test in this folder. The app's own tests need the check engine: run `bash hq-mac/build-engine.sh` on a Mac first.

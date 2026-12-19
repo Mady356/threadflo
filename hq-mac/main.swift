@@ -18,10 +18,12 @@ let idleState = "Ready · HQ jobs paused"
 let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]
 let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]
 let keychainService = "in.threadflo.hq.companion.worker"
-let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac"]
+let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac", "local":"Local on Mac"]
 // Who builds, reviews and plans HQ jobs on this Mac. Node keeps the choice and checks it.
 let builderChoices: [(title:String, builders:[String])] = [("Claude Code and Codex",["claude","codex"]), ("Claude Code, Codex and Gemini",["claude","codex","gemini"]), ("Gemini and Codex",["gemini","codex"]), ("Gemini and Claude Code",["gemini","claude"])]
 let plannerChoices: [(title:String, planner:String)] = [("Codex (read only)","codex"), ("Claude Code (read only)","claude"), ("Gemini (read only)","gemini")]
+// The local model (Ollama on this Mac) is a plain model tag, as local.mjs `modelTag` checks again.
+let localModelPattern = "^[a-z0-9][a-z0-9._:-]{0,63}$"
 let defaults = UserDefaults.standard
 let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Threadflo HQ")
 
@@ -78,8 +80,12 @@ final class App: NSObject, NSApplicationDelegate {
     var lease: (goal:String, fence:Int)?
     var beatTimer: Timer?
     var confirmID: Int?
-    var team: (builders:[String], planner:String) = (["claude","codex"],"codex")
+    var team: (builders:[String], planner:String, localSimple:Bool, localModel:String) = (["claude","codex"],"codex",false,"qwen2.5-coder:32b")
     var teamItems = [NSMenuItem]()
+    var localSimpleItem: NSMenuItem?
+    var localModelItem: NSMenuItem?
+    // "Claude Code · out of tokens until 18:30", one disabled line each, below the Verify items.
+    var usageItems = [NSMenuItem]()
     let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.httpCookieStorage = nil
@@ -158,7 +164,7 @@ final class App: NSObject, NSApplicationDelegate {
         _ = option("Check now", #selector(check))
         menu.addItem(.separator())
         menu.addItem(verificationStatus)
-        for key in ["codex","cursor","claude","gemini"] {
+        for key in ["codex","cursor","claude","gemini","local"] {
             let entry = option("Verify " + (labels[key] ?? key), #selector(verifyAgent(_:)))
             entry.representedObject = key
             verificationItems[key] = entry
@@ -188,6 +194,19 @@ final class App: NSObject, NSApplicationDelegate {
             agentsMenu.addItem(entry)
             teamItems.append(entry)
         }
+        // The local model builds simple tasks only, and a subscription agent reviews each one. Off until Verify Local passes.
+        agentsMenu.addItem(.separator())
+        let localHeading = NSMenuItem(title:"Local model (Ollama on this Mac)", action:nil, keyEquivalent:"")
+        localHeading.isEnabled = false
+        agentsMenu.addItem(localHeading)
+        let simpleEntry = NSMenuItem(title:"Local model builds simple tasks", action:#selector(toggleLocalSimple), keyEquivalent:"")
+        simpleEntry.target = self
+        agentsMenu.addItem(simpleEntry)
+        localSimpleItem = simpleEntry
+        let modelEntry = NSMenuItem(title:"Model: " + team.localModel + "…", action:#selector(chooseLocalModel), keyEquivalent:"")
+        modelEntry.target = self
+        agentsMenu.addItem(modelEntry)
+        localModelItem = modelEntry
         agentsItem.submenu = agentsMenu
         menu.addItem(agentsItem)
         showTeam()
@@ -701,6 +720,9 @@ final class App: NSObject, NSApplicationDelegate {
         if p == "gemini" {
             alert.informativeText += " Gemini runs with no tools in a new, empty temporary folder, inside its macOS sandbox, with the separate HQ settings in ~/.gemini-threadflo-hq. A failed sign-in check means: sign in to Gemini with Google first."
         }
+        if p == "local" {
+            alert.informativeText = "Checks that Ollama answers on 127.0.0.1, that " + team.localModel + " is already pulled, and runs one synthetic question through Codex on that model, read only, in a new, empty temporary folder. Nothing is downloaded and nothing is sent to HQ. Free: it runs on this Mac."
+        }
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:"Run check")
         guard alert.runModal() == .alertSecondButtonReturn else {return}
@@ -712,23 +734,59 @@ final class App: NSObject, NSApplicationDelegate {
     // Saved by Node only while HQ jobs are paused and no job is held or waiting for approval.
     @objc func chooseBuilders(_ sender:NSMenuItem){
         guard let builders = sender.representedObject as? [String] else { return }
-        sendTeam(builders, team.planner)
+        sendTeam(builders, team.planner, team.localSimple, team.localModel)
     }
     @objc func choosePlanner(_ sender:NSMenuItem){
         guard let planner = sender.representedObject as? String else { return }
-        sendTeam(team.builders, planner)
+        sendTeam(team.builders, planner, team.localSimple, team.localModel)
     }
-    func sendTeam(_ builders:[String], _ planner:String){
+    // Node refuses "on" until Verify Local passed for this model.
+    @objc func toggleLocalSimple(){
+        sendTeam(team.builders, team.planner, !team.localSimple, team.localModel)
+    }
+    @objc func chooseLocalModel(){
+        let alert = NSAlert()
+        alert.messageText = "Local model for simple tasks"
+        alert.informativeText = "An Ollama model tag already pulled on this Mac, such as qwen2.5-coder:32b. Lowercase letters, digits, dots, dashes, underscores and colons only. Run Verify Local on Mac after changing it."
+        let field = NSTextField(frame:NSRect(x:0, y:0, width:280, height:24))
+        field.stringValue = team.localModel
+        alert.accessoryView = field
+        alert.addButton(withTitle:"Save")
+        alert.addButton(withTitle:"Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let tag = field.stringValue.trimmingCharacters(in:.whitespaces)
+        guard tag.range(of:localModelPattern, options:.regularExpression) != nil, !tag.contains("..") else {
+            explain("Use a plain model tag such as qwen2.5-coder:32b."); return
+        }
+        // A new model starts switched off. Verify Local on Mac checks the new one.
+        sendTeam(team.builders, team.planner, tag == team.localModel ? team.localSimple : false, tag)
+    }
+    func sendTeam(_ builders:[String], _ planner:String, _ localSimple:Bool, _ localModel:String){
         guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish or stop the current work first."); return }
         guard child != nil, !accepting, state.title == idleState else {
             explain("Choose Pause HQ jobs, then wait for " + idleState + ".");return
         }
-        send(["hqTeam":["builders":builders,"planner":planner] as [String:Any]])
+        send(["hqTeam":["builders":builders,"planner":planner,"localSimple":localSimple,"localModel":localModel] as [String:Any]])
     }
     func showTeam(){
         for entry in teamItems {
             if let builders = entry.representedObject as? [String] { entry.state = builders == team.builders ? .on : .off }
             else if let planner = entry.representedObject as? String { entry.state = planner == team.planner ? .on : .off }
+        }
+        localSimpleItem?.state = team.localSimple ? .on : .off
+        localModelItem?.title = "Model: " + team.localModel + "…"
+    }
+    // Rebuilt from each state message. Disabled lines: they only inform.
+    func showUsage(_ lines:[String]){
+        for entry in usageItems { menu.removeItem(entry) }
+        usageItems.removeAll()
+        var at = menu.index(of:verificationStatus) + 1
+        for line in lines.prefix(4) {
+            let entry = NSMenuItem(title:line, action:nil, keyEquivalent:"")
+            entry.isEnabled = false
+            menu.insertItem(entry, at:at)
+            usageItems.append(entry)
+            at += 1
         }
     }
     @objc func disconnect(){
@@ -880,9 +938,12 @@ final class App: NSObject, NSApplicationDelegate {
             }
             if msg["paused"] as? Bool == true { accepting = false; defaults.set(false,forKey:"acceptHQJobs"); acceptItem?.state = .off }
             if let t = msg["team"] as? [String:Any], let builders = t["builders"] as? [String], let planner = t["planner"] as? String {
-                team = (builders, planner)
+                let model = t["localModel"] as? String ?? team.localModel
+                team = (builders, planner, t["localSimple"] as? Bool ?? false,
+                        model.range(of:localModelPattern, options:.regularExpression) != nil ? model : team.localModel)
                 showTeam()
             }
+            if let lines = msg["usage"] as? [String] { showUsage(lines) }
             if let note = msg["teamOutcome"] as? String {
                 perform(#selector(explainLater(_:)), with:note as NSString, afterDelay:0, inModes:[.common])
                 continue

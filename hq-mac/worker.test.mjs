@@ -635,7 +635,13 @@ test('Swift and installer source: one transport, six routes, no site, no retired
  for(const part of parts)assert.ok(existsSync(new URL(part+'.mjs',import.meta.url)),part);
  for(const part of ['service','site','ledger','digest','worker','planning','gemini'])assert.ok(parts.includes(part),part);
  // Gemini mirrors the other agents: a Verify item, and the per-Mac choice of HQ job agents.
- assert.ok(swift.includes('"gemini":"Gemini on Mac"')&&swift.includes('for key in ["codex","cursor","claude","gemini"]'));
+ assert.ok(swift.includes('"gemini":"Gemini on Mac"')&&swift.includes('for key in ["codex","cursor","claude","gemini","local"]'));
+ // The local model: Verify Local on Mac, the on/off switch and model tag under HQ job agents, and the out-of-tokens lines.
+ assert.ok(swift.includes('"local":"Local on Mac"'));
+ for(const text of ['"Local model builds simple tasks"','"localSimple":localSimple','"localModel":localModel','msg["usage"] as? [String]','showUsage(lines)'])assert.ok(swift.includes(text),text);
+ // The menu checks the tag with the same pattern as local.mjs.
+ assert.ok(swift.includes('let localModelPattern = "'+readFileSync(new URL('local.mjs',import.meta.url),'utf8').match(/export const modelTag=\/(.+)\/;/)[1]+'"'));
+ for(const part of ['local','exhaustion','difficulty'])assert.ok(parts.includes(part),part);
  for(const text of ['"HQ job agents"','"hqTeam"','("Gemini and Codex",["gemini","codex"])','("Gemini (read only)","gemini")','request["planned"]'])assert.ok(swift.includes(text),text);
  assert.ok(!swift.includes('Planning reads committed files and starts no agent'));
  assert.ok(install.includes('command -v gemini'));
