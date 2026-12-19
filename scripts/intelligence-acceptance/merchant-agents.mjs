@@ -2,6 +2,7 @@
 // No case metadata, fixture files, reference labels, provider, or write tools.
 import * as stockModule from "../../lib/intelligence/product-stock/profile.ts";
 import * as orderModule from "../../lib/intelligence/order-operations/profile.ts";
+import { financeAnswer } from "./merchant-finance.mjs";
 
 const { productStockProfile, REVIEW_POLICY } =
   stockModule.default ?? stockModule;
@@ -55,14 +56,21 @@ function context({ business, actor, tools, question }) {
     }
     return s;
   }
-  function read(name, s = native) {
+  function read(
+    name,
+    s = native,
+    { observations = false, required = false } = {},
+  ) {
     const collection = s?.collections.find((c) => c.name === name);
     if (!collection) throw new EvidenceGap("source_missing:" + (s?.id ?? name));
     if (!permitted(collection.domain)) {
+      if (required) throw new EvidenceGap("permission:" + collection.domain);
       caveats.add("permission:" + collection.domain);
       return [];
     }
-    return unique(tools.read(s.id, name).records, s.id);
+    const rows = tools.read(s.id, name).records;
+    // Courier exports can contain several observations of one remittance.
+    return observations ? rows : unique(rows, s.id);
   }
   function cite(name, row, s = native) {
     citations.add([s.id, name, row.id].join("/"));
@@ -94,8 +102,14 @@ function context({ business, actor, tools, question }) {
     permitted,
     native,
     find,
+    sources,
+    fail(code) {
+      throw new EvidenceGap(code);
+    },
     source,
     read,
+    ledger: (name, source, options) =>
+      read(name, source, { ...options, required: true }),
     cite,
     result,
     caveats,
@@ -609,11 +623,20 @@ function demand(c, inv) {
 
 function route(question) {
   if (/\bprofit\b/i.test(question)) return "profit";
-  if (/\bCOD\b/i.test(question)) return "cod";
-  if (/\bpayouts?\b/i.test(question)) return "payout";
-  if (/customers owe/i.test(question)) return "receivables";
-  if (/owe .*karigar/i.test(question)) return "worker";
   if (/jobs.*overdue/i.test(question)) return "jobs";
+  if (/\b(?:cod|cash[ -]on[ -]delivery)\b/i.test(question)) return "cod";
+  if (/\b(?:payouts?|settlements?|razorpay)\b/i.test(question)) return "payout";
+  if (
+    /\b(?:receivables?|owe(?:s)? us|customers? owe)\b|\b(?:customers?|invoices?)\b.*\b(?:due|outstanding|unpaid|balances?)\b|\b(?:outstanding|unpaid)\b.*\b(?:invoices?|customers?)\b/i.test(
+      question,
+    )
+  )
+    return "receivables";
+  if (
+    /\b(?:karigars?|piece[ -]?workers?|workers?|artisans?)\b/i.test(question) &&
+    /\b(?:owe|owed|pay|dues?|balances?|advances?)\b/i.test(question)
+  )
+    return "worker";
   if (/\bcourier\b/i.test(question)) return "courier";
   if (/orders.*(?:waiting|short).*stock/i.test(question)) return "orders";
   if (/\breorder\b/i.test(question)) return "reorder";
@@ -661,22 +684,16 @@ function respond(c) {
       "not_permitted",
     );
   }
-  if (
-    ["cod", "payout", "receivables", "worker", "profit", "unknown"].includes(
-      intent,
-    )
-  ) {
-    if (intent === "cod") {
-      if (!c.find("courier")) c.source("courier");
-      if (!c.find("bank") && !c.find("accounting")) c.source("bank");
-    }
+  if (["cod", "payout", "receivables", "worker"].includes(intent))
+    return financeAnswer(c, intent);
+  if (intent === "profit" || intent === "unknown") {
     if (!c.caveats.size)
       c.caveats.add(
         "unsupported:" + (intent === "profit" ? "finance.profit" : intent),
       );
     return c.result(
       null,
-      "Financial reconciliation and unsupported questions require separate review.",
+      "The available records do not support this calculation.",
     );
   }
   if (!c.source("operations"))
