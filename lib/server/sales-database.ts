@@ -238,6 +238,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
           "sales_manual_alterations_version",
           "retail_colour_command",
           "retail_stock_rows",
+          "sales_catalogue_stock_summary",
           "retail_stock_rows_v2",
           "retail_sales_version",
           "retail_customer_version",

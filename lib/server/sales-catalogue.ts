@@ -153,6 +153,32 @@ async function rowsIn(
   return parts.flat();
 }
 
+/**
+ * Stock rows grouped by every field the filter, price and facet rules read,
+ * with quantities summed (migration 20261213030000). Used to filter, count and
+ * list facets; the returned page is rebuilt from its own rows. Null when the
+ * function is unavailable, so callers read the rows as before.
+ */
+async function stockSummary(actor: OperationalActor, ids: string[]): Promise<Row[] | null> {
+  if (!ids.length) return [];
+  const db = salesDatabase();
+  try {
+    const parts = await mapLimit(
+      Array.from({ length: Math.ceil(ids.length / SUMMARY_CHUNK) }, (_, i) => ids.slice(i * SUMMARY_CHUNK, (i + 1) * SUMMARY_CHUNK)),
+      PARALLEL,
+      async (part) => {
+        const { data, error } = await db.rpc("sales_catalogue_stock_summary", { p_group: actor.businessGroupId, p_products: part });
+        if (error || !Array.isArray(data)) throw error || Error("summary");
+        return data as Row[];
+      },
+    );
+    return parts.flat();
+  } catch {
+    return null;
+  }
+}
+const SUMMARY_CHUNK = 2000;
+
 /** Same sellable-unit rule as confirm: in stock, not reserved, no condition hold. */
 const sellable = saleableUnit;
 
@@ -374,15 +400,44 @@ async function withPhotos(
   });
 }
 
-/** Builds sale lines and availability for one page of products. */
+/** Tax preview and line fields for one product, as confirm validates them. */
+function taxFields(profiles: Map<string, any>, p: Row, date: string) {
+  const profile = profileAt(profiles.get(p.item_master_id || p.id) || [], date);
+  // Sales previews only need the approved classification attributes.
+  const preview = profile && {
+    ...profile,
+    evidence: profile.status === "approved" ? "Reviewed" : "",
+    reviewedBy: undefined,
+  };
+  return {
+    hsn: preview?.status === "approved" ? preview.hsn : "",
+    tax_profile: preview
+      ? JSON.stringify(preview satisfies TaxProfile)
+      : undefined,
+    taxReviewRequired: !preview || preview.status !== "approved",
+  };
+}
+
+const salesToday = () =>
+  new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+/**
+ * Builds sale lines and availability for one page of products. With
+ * `tax: false` the tax profiles are not read and the tax fields are left
+ * unreviewed; browse uses that to filter and count, then adds the real tax
+ * fields to the returned page only (withTaxFields).
+ */
 async function describe(
   actor: OperationalActor,
   products: Row[],
   location: string,
   masters: Map<string, Row>,
-  date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
+  date = salesToday(),
   permittedLocations?: Set<string>,
   catalogue: Row[] = products,
+  tax = true,
+  /** Grouped stock for these products and their colourways (stockSummary), instead of their rows. */
+  summary?: Row[],
 ) {
   if (!products.length) return [];
   const ids = products.map((p) => p.id as string);
@@ -391,14 +446,18 @@ async function describe(
     (family.children.get(p.id) || []).map((c) => c.id as string),
   );
   const [units, profiles] = await Promise.all([
-    rowsIn("inventory_units", "*", "product_id", [
-      ...new Set([...ids, ...colourwayIds]),
-    ]),
-    loadTaxProfiles(
-      actor.businessGroupId,
-      products.map((p) => p.item_master_id || p.id),
-      date,
-    ),
+    summary
+      ? Promise.resolve(summary)
+      : rowsIn("inventory_units", "*", "product_id", [
+          ...new Set([...ids, ...colourwayIds]),
+        ]),
+    tax
+      ? loadTaxProfiles(
+          actor.businessGroupId,
+          products.map((p) => p.item_master_id || p.id),
+          date,
+        )
+      : Promise.resolve(new Map()),
   ]);
   // One pass over the fetched units (from #103) instead of a filter per product,
   // shared by the design card and its colourway cards (from #102).
@@ -456,16 +515,7 @@ async function describe(
       : own;
     const { here, elsewhere, reserved } = totals;
     const atLocation = own.atLocation;
-    const profile = profileAt(
-      profiles.get(p.item_master_id || p.id) || [],
-      date,
-    );
-    // Sales previews only need the approved classification attributes.
-    const preview = profile && {
-      ...profile,
-      evidence: profile.status === "approved" ? "Reviewed" : "",
-      reviewedBy: undefined,
-    };
+    const taxed = taxFields(profiles, p, date);
     const variantFacts = (row: Row, rowMaster: Row | undefined, u: Row | null, parent?: Row, parentMaster?: Row) => {
       const facts = actualVariantFacts(
         {
@@ -517,11 +567,9 @@ async function describe(
           (master?.wholesale_rate ?? p.wholesale_rate) == null
             ? null
             : Number(master?.wholesale_rate ?? p.wholesale_rate),
-        hsn: preview?.status === "approved" ? preview.hsn : "",
-        tax_profile: preview
-          ? JSON.stringify(preview satisfies TaxProfile)
-          : undefined,
-        taxReviewRequired: !preview || preview.status !== "approved",
+        hsn: taxed.hsn,
+        tax_profile: taxed.tax_profile,
+        taxReviewRequired: taxed.taxReviewRequired,
         variant: [
           actualVariantFacts(p, master).colour,
           actualVariantFacts(p, master).size,
@@ -548,6 +596,26 @@ async function describe(
   });
 }
 
+/** Real tax fields for the returned page, read for those products only. */
+async function withTaxFields(
+  actor: OperationalActor,
+  items: CatalogueItem[],
+  rows: Map<string, Row>,
+) {
+  if (!items.length) return items;
+  const date = salesToday();
+  const products = items.map((item) => rows.get(item.product.id as string)!);
+  const profiles = await loadTaxProfiles(
+    actor.businessGroupId,
+    products.map((p) => p.item_master_id || p.id),
+    date,
+  );
+  return items.map((item, i) => ({
+    ...item,
+    line: { ...item.line, ...taxFields(profiles, products[i], date) },
+  }));
+}
+
 const byTitle = (a: Row, b: Row) =>
   String(a.title || "").localeCompare(String(b.title || "")) ||
   String(a.id).localeCompare(String(b.id));
@@ -559,6 +627,9 @@ export async function salesCataloguePage(
     location: string;
     filters: CatalogueFilters;
     offset: number;
+    /** False when the caller already holds this branch's facets (a search
+     * keystroke): only matching products are then described. */
+    facets?: boolean;
   },
 ) {
   const place = await assertSellingLocation(input.entity, input.location);
@@ -611,23 +682,54 @@ export async function salesCataloguePage(
       );
     })
     .sort(byTitle);
-  // Evaluate real variants, source stock and channel prices BEFORE pagination.
-  const described: CatalogueItem[] = (
-    await mapLimit(chunks(all), PARALLEL, (part) =>
-      describe(actor, part, input.location, masters, undefined, permitted, all),
-    )
-  ).flat();
   const ids = new Set(matches.map((p) => p.id));
-  const filtered = filterCatalogueCandidates(
-    described.filter((item) => ids.has(item.product.id)),
-    f,
-    input.location,
-    f.channel,
-  );
+  // Facets list every variant in the branch's catalogue, so the first page
+  // describes every product; later pages and searches that already hold the
+  // facets describe only the matches. Tax profiles are read for the returned
+  // page only: filters, totals and facets never use them.
+  const withFacets = !input.offset && input.facets !== false;
+  const pool = withFacets ? all : all.filter((p) => ids.has(p.id));
+  const family = familiesOf(all);
+  const stockIds = (rows: Row[]) => [
+    ...new Set(rows.flatMap((p) => [p.id as string, ...(family.children.get(p.id) || []).map((c) => c.id as string)])),
+  ];
+  // Filter, count and list facets from grouped stock (one row per distinct
+  // stock fact instead of every piece); without the summary, read the rows.
+  const summary = await stockSummary(actor, stockIds(pool));
+  const summaryOf = summary && new Map<string, Row[]>();
+  for (const u of summary || []) {
+    const list = summaryOf!.get(u.product_id);
+    if (list) list.push(u);
+    else summaryOf!.set(u.product_id, [u]);
+  }
+  const describeAll = (rows: Row[], grouped: boolean) =>
+    mapLimit(chunks(rows), PARALLEL, (part) =>
+      describe(actor, part, input.location, masters, undefined, permitted, all, false,
+        grouped && summaryOf ? stockIds(part).flatMap((id) => summaryOf.get(id) || []) : undefined),
+    ).then((parts) => parts.flat());
+  // Evaluate real variants, source stock and channel prices BEFORE pagination.
+  let described: CatalogueItem[] = await describeAll(pool, true);
+  const filter = (rows: CatalogueItem[]) =>
+    filterCatalogueCandidates(rows.filter((item) => ids.has(item.product.id)), f, input.location, f.channel);
+  let filtered = filter(described);
+  let page = filtered.slice(input.offset, input.offset + CATALOGUE_PAGE);
+  if (summary) {
+    // The page itself is built from its products' own stock rows, as before.
+    // Grouping cannot change which products match or their order; if it ever
+    // did, the whole catalogue is read from its rows instead.
+    const byId = new Map(all.map((p) => [p.id as string, p]));
+    const exact = filter(await describeAll(page.map((item) => byId.get(item.product.id as string)!), false));
+    if (exact.length === page.length && exact.every((item, i) => item.product.id === page[i].product.id)) page = exact;
+    else {
+      described = await describeAll(pool, false);
+      filtered = filter(described);
+      page = filtered.slice(input.offset, input.offset + CATALOGUE_PAGE);
+    }
+  }
   const items = await withPhotos(
     actor,
     input.entity,
-    filtered.slice(input.offset, input.offset + CATALOGUE_PAGE),
+    await withTaxFields(actor, page, new Map(all.map((p) => [p.id as string, p]))),
   );
   const next =
     input.offset + CATALOGUE_PAGE < filtered.length
@@ -639,9 +741,9 @@ export async function salesCataloguePage(
     catalogueSize: all.length,
     next,
     items,
-    facets: input.offset
-      ? undefined
-      : variantOptions(described.flatMap((item) => item.variants || [])),
+    facets: withFacets
+      ? variantOptions(described.flatMap((item) => item.variants || []))
+      : undefined,
     categories: input.offset
       ? undefined
       : Array.from(new Set(all.map((p) => p.category).filter(Boolean))).sort(),
