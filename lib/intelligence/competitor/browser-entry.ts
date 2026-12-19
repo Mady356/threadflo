@@ -34,15 +34,17 @@ function robotsSummary(): RobotsLog {
 
 function rawEnv(opts: { delayMs?: number } = {}): SourceEnv {
   const delay = opts.delayMs ?? 250;
-  const get = async (url: string) => {
+  // Ask for exactly what is wanted. A Shopify product URL answers with JSON, not the page,
+  // when the Accept header lists application/json first.
+  const get = async (url: string, accept: string) => {
     await sleep(delay); // polite: one request at a time per call site, never a burst
-    const r = await fetch(url, { credentials: "omit", headers: { accept: "application/json,text/html" } });
+    const r = await fetch(url, { credentials: "omit", headers: { accept } });
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     return r;
   };
   return {
-    fetchJSON: async (u) => (await get(u)).json(),
-    fetchText: async (u) => (await get(u)).text(),
+    fetchJSON: async (u) => (await get(u, "application/json")).json(),
+    fetchText: async (u) => (await get(u, "text/html,text/plain;q=0.9,*/*;q=0.5")).text(),
     parseHTML: (html) => new DOMParser().parseFromString(html, "text/html"),
     sampleColour: (src) =>
       new Promise((resolve) => {

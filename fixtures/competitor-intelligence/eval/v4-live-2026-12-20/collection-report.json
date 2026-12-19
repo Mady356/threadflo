@@ -1,0 +1,2046 @@
+{
+ "schema": "threadflo.competitor-collection-report/v1",
+ "evidence_class": "observed",
+ "started_at": "2026-12-19T23:01:26.089Z",
+ "finished_at": "2026-12-19T23:14:03.224Z",
+ "user_agent": "ThreadfloResearch/0.1 (low-volume competitor research; honours robots.txt)",
+ "gap_ms": 600,
+ "catalogue_pages": 2,
+ "registry": {
+  "schema": "threadflo.competitor-registry/v1",
+  "updated_at": "2026-12-19",
+  "stores": [
+   {
+    "host": "www.bonkerscorner.com",
+    "label": "Bonkers Corner",
+    "categories": [
+     "accessory",
+     "cap",
+     "hoodie",
+     "jacket",
+     "jeans",
+     "polo",
+     "shirt",
+     "t-shirt",
+     "top",
+     "track-pants",
+     "trousers"
+    ],
+    "tiers": {
+     "cap": "mid",
+     "hoodie": "mid",
+     "jacket": "mid",
+     "jeans": "mid",
+     "polo": "mid",
+     "shirt": "mid",
+     "t-shirt": "mid",
+     "track-pants": "mid",
+     "trousers": "mid"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "suta.in",
+    "label": "Suta",
+    "categories": [
+     "co-ord-set",
+     "saree",
+     "saree-blouse"
+    ],
+    "tiers": {
+     "co-ord-set": "premium",
+     "saree": "premium",
+     "saree-blouse": "premium"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "bluorng.com",
+    "label": "Bluorng",
+    "categories": [
+     "cap",
+     "handbag",
+     "hoodie",
+     "jacket",
+     "shirt",
+     "t-shirt",
+     "top",
+     "trousers",
+     "wallet"
+    ],
+    "tiers": {
+     "cap": "premium",
+     "handbag": "premium",
+     "hoodie": "premium",
+     "shirt": "premium",
+     "t-shirt": "premium",
+     "top": "premium",
+     "trousers": "premium"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "almostgods.com",
+    "label": "Almost Gods",
+    "categories": [
+     "cap",
+     "dress",
+     "hoodie",
+     "jacket",
+     "polo",
+     "scarf-stole",
+     "shirt",
+     "t-shirt",
+     "top",
+     "track-pants",
+     "trousers"
+    ],
+    "tiers": {
+     "cap": "premium",
+     "dress": "premium",
+     "hoodie": "premium",
+     "jacket": "premium",
+     "polo": "premium",
+     "shirt": "premium",
+     "t-shirt": "premium",
+     "top": "premium",
+     "track-pants": "premium",
+     "trousers": "premium"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "chidiyaa.com",
+    "label": "Chidiyaa",
+    "categories": [
+     "dress",
+     "kurta",
+     "kurta-set",
+     "saree",
+     "saree-blouse",
+     "scarf-stole",
+     "shirt",
+     "t-shirt",
+     "top"
+    ],
+    "tiers": {
+     "dress": "mid",
+     "kurta": "mid",
+     "kurta-set": "mid",
+     "saree": "premium",
+     "saree-blouse": "mid",
+     "scarf-stole": "mid",
+     "shirt": "mid",
+     "t-shirt": "mid",
+     "top": "mid"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "houseofaaradhya.com",
+    "label": "House Of Aaradhya",
+    "categories": [
+     "saree"
+    ],
+    "tiers": {
+     "saree": "value"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "mayinindia.com",
+    "label": "MAYIN India",
+    "categories": [
+     "saree"
+    ],
+    "tiers": {
+     "saree": "mid"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "thehouseofrare.com",
+    "label": "The House of Rare",
+    "categories": [
+     "cap",
+     "dress",
+     "hoodie",
+     "jacket",
+     "jeans",
+     "polo",
+     "shirt",
+     "sneakers",
+     "t-shirt",
+     "top",
+     "track-pants",
+     "trousers"
+    ],
+    "tiers": {
+     "cap": "premium",
+     "dress": "mid",
+     "hoodie": "mid",
+     "jacket": "mid",
+     "jeans": "value",
+     "polo": "mid",
+     "shirt": "mid",
+     "sneakers": "mid",
+     "t-shirt": "mid",
+     "top": "mid",
+     "track-pants": "premium",
+     "trousers": "mid"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.urbanmonkey.com",
+    "label": "Urban Monkey",
+    "categories": [
+     "backpack",
+     "cap",
+     "handbag",
+     "hoodie",
+     "jacket",
+     "jeans",
+     "polo",
+     "shirt",
+     "sunglasses",
+     "t-shirt",
+     "trousers",
+     "wallet",
+     "watch"
+    ],
+    "audience": "adult-men",
+    "tiers": {
+     "cap": "mid",
+     "handbag": "mid",
+     "hoodie": "mid",
+     "jacket": "mid",
+     "jeans": "mid",
+     "shirt": "mid",
+     "sunglasses": "value",
+     "t-shirt": "mid",
+     "trousers": "mid",
+     "wallet": "mid"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.jaywalking.in",
+    "label": "Jaywalking",
+    "categories": [
+     "hoodie",
+     "jacket",
+     "jeans",
+     "polo",
+     "scarf-stole",
+     "shirt",
+     "t-shirt",
+     "top",
+     "tote-bag",
+     "track-pants",
+     "trousers"
+    ],
+    "tiers": {
+     "hoodie": "premium",
+     "jacket": "premium",
+     "jeans": "premium",
+     "scarf-stole": "mid",
+     "shirt": "premium",
+     "t-shirt": "premium",
+     "top": "premium",
+     "tote-bag": "premium",
+     "track-pants": "premium",
+     "trousers": "premium"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.teejh.com",
+    "label": "Teejh",
+    "categories": [
+     "anklet",
+     "bracelet",
+     "earrings",
+     "hair-accessory",
+     "necklace",
+     "potli-clutch",
+     "ring",
+     "saree",
+     "scarf-stole"
+    ],
+    "tiers": {
+     "anklet": "mid",
+     "bracelet": "mid",
+     "earrings": "value",
+     "necklace": "mid",
+     "potli-clutch": "mid",
+     "ring": "value",
+     "saree": "mid"
+    },
+    "found_via": "seed list (fixtures)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "okhai.org",
+    "label": "Okhai",
+    "categories": [
+     "backpack",
+     "bracelet",
+     "earrings",
+     "handbag",
+     "kurta",
+     "kurta-set",
+     "necklace",
+     "ring",
+     "scarf-stole",
+     "top"
+    ],
+    "audience": "adult-women",
+    "tiers": {
+     "bracelet": "mid",
+     "earrings": "mid",
+     "kurta": "mid",
+     "necklace": "mid",
+     "ring": "value",
+     "scarf-stole": "mid",
+     "top": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.libas.in",
+    "label": "Libas",
+    "categories": [
+     "bracelet",
+     "co-ord-set",
+     "earrings",
+     "kurta-set",
+     "ring",
+     "saree",
+     "shirt",
+     "top",
+     "trousers"
+    ],
+    "tiers": {
+     "earrings": "value",
+     "kurta-set": "mid",
+     "ring": "value",
+     "saree": "premium",
+     "shirt": "mid",
+     "top": "mid",
+     "trousers": "value"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "bunaai.com",
+    "label": "Bunaai",
+    "categories": [
+     "co-ord-set",
+     "dress",
+     "jacket",
+     "jumpsuit",
+     "kurta",
+     "kurta-set",
+     "saree",
+     "scarf-stole",
+     "shirt",
+     "top",
+     "trousers"
+    ],
+    "tiers": {
+     "co-ord-set": "premium",
+     "dress": "premium",
+     "jacket": "premium",
+     "jumpsuit": "premium",
+     "kurta": "premium",
+     "kurta-set": "premium",
+     "shirt": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.aachho.com",
+    "label": "Aachho",
+    "categories": [
+     "co-ord-set",
+     "flats",
+     "jacket",
+     "kurta",
+     "kurta-set",
+     "saree",
+     "shirt"
+    ],
+    "tiers": {
+     "flats": "value",
+     "jacket": "mid",
+     "kurta": "mid",
+     "kurta-set": "mid",
+     "saree": "premium",
+     "shirt": "value"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.jaipurkurti.com",
+    "label": "Jaipur Kurti",
+    "categories": [
+     "co-ord-set",
+     "jacket",
+     "kurta",
+     "kurta-set",
+     "saree"
+    ],
+    "audience": "adult-women",
+    "tiers": {
+     "co-ord-set": "mid",
+     "jacket": "value",
+     "kurta": "mid",
+     "kurta-set": "value",
+     "saree": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.peachmode.com",
+    "label": "Peachmode",
+    "categories": [
+     "dress",
+     "kurta",
+     "kurta-set",
+     "saree",
+     "top"
+    ],
+    "tiers": {
+     "dress": "mid",
+     "kurta-set": "mid",
+     "saree": "value",
+     "top": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.janasya.com",
+    "label": "Janasya",
+    "categories": [
+     "co-ord-set",
+     "dress",
+     "kurta",
+     "kurta-set",
+     "scarf-stole",
+     "top"
+    ],
+    "audience": "adult-women",
+    "tiers": {
+     "co-ord-set": "mid",
+     "dress": "value",
+     "kurta": "mid",
+     "kurta-set": "value",
+     "scarf-stole": "mid",
+     "top": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "rustorange.com",
+    "label": "Rustorange",
+    "categories": [
+     "co-ord-set",
+     "dress",
+     "jacket",
+     "kurta",
+     "kurta-set",
+     "scarf-stole",
+     "shirt",
+     "top"
+    ],
+    "tiers": {
+     "co-ord-set": "mid",
+     "dress": "value",
+     "jacket": "mid",
+     "kurta": "mid",
+     "kurta-set": "mid",
+     "scarf-stole": "mid",
+     "shirt": "mid",
+     "top": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "theindianethnicco.com",
+    "label": "The Indian Ethnic Co.",
+    "categories": [
+     "co-ord-set",
+     "dress",
+     "kurta",
+     "kurta-set",
+     "saree",
+     "scarf-stole",
+     "top"
+    ],
+    "tiers": {
+     "co-ord-set": "premium",
+     "dress": "premium",
+     "kurta": "premium",
+     "kurta-set": "premium",
+     "saree": "premium",
+     "scarf-stole": "mid",
+     "top": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "shopmulmul.com",
+    "label": "Mulmul",
+    "categories": [
+     "accessory",
+     "bracelet",
+     "co-ord-set",
+     "earrings",
+     "ethnic-footwear",
+     "handbag",
+     "heels",
+     "kurta",
+     "kurta-set",
+     "necklace",
+     "potli-clutch",
+     "ring",
+     "saree",
+     "shoes",
+     "table-linen"
+    ],
+    "tiers": {
+     "accessory": "premium",
+     "bracelet": "premium",
+     "co-ord-set": "premium",
+     "earrings": "premium",
+     "ethnic-footwear": "premium",
+     "handbag": "premium",
+     "heels": "premium",
+     "kurta": "premium",
+     "kurta-set": "premium",
+     "necklace": "premium",
+     "potli-clutch": "premium",
+     "ring": "premium",
+     "saree": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.faridagupta.com",
+    "label": "Farida Gupta",
+    "categories": [
+     "co-ord-set",
+     "dress",
+     "kurta",
+     "scarf-stole",
+     "top",
+     "trousers"
+    ],
+    "audience": "adult-women",
+    "tiers": {
+     "co-ord-set": "mid",
+     "dress": "mid",
+     "kurta": "mid",
+     "scarf-stole": "mid",
+     "trousers": "value"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.houseofmasaba.com",
+    "label": "House of Masaba",
+    "categories": [
+     "co-ord-set",
+     "dress",
+     "hoodie",
+     "jacket",
+     "kurta",
+     "kurta-set",
+     "necklace",
+     "saree",
+     "shirt"
+    ],
+    "tiers": {
+     "co-ord-set": "premium",
+     "dress": "premium",
+     "hoodie": "premium",
+     "jacket": "premium",
+     "kurta": "premium",
+     "kurta-set": "premium",
+     "necklace": "premium",
+     "saree": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.prathaa.in",
+    "label": "Prathaa",
+    "categories": [
+     "co-ord-set",
+     "dress",
+     "jacket",
+     "jumpsuit",
+     "kurta",
+     "saree",
+     "saree-blouse",
+     "scarf-stole",
+     "shirt",
+     "top",
+     "trousers"
+    ],
+    "tiers": {
+     "co-ord-set": "premium",
+     "dress": "premium",
+     "jacket": "mid",
+     "saree": "premium",
+     "saree-blouse": "premium",
+     "scarf-stole": "premium",
+     "shirt": "premium",
+     "top": "premium",
+     "trousers": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "dressfolk.com",
+    "label": "Dressfolk",
+    "categories": [
+     "dress",
+     "saree",
+     "saree-blouse",
+     "shirt",
+     "top"
+    ],
+    "tiers": {
+     "dress": "premium",
+     "saree": "premium",
+     "saree-blouse": "premium",
+     "shirt": "premium",
+     "top": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "hutsandlooms.com",
+    "label": "Huts and Looms",
+    "categories": [
+     "jacket",
+     "kurta",
+     "kurta-set",
+     "saree",
+     "saree-blouse"
+    ],
+    "tiers": {
+     "kurta": "premium",
+     "kurta-set": "premium",
+     "saree": "mid",
+     "saree-blouse": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.lashkaraa.in",
+    "label": "Lashkaraa",
+    "categories": [
+     "kurta",
+     "kurta-set",
+     "saree"
+    ],
+    "tiers": {
+     "kurta": "premium",
+     "kurta-set": "premium",
+     "saree": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.pinklay.com",
+    "label": "Pinklay",
+    "categories": [
+     "bedsheet",
+     "co-ord-set",
+     "cushion-cover",
+     "dress",
+     "jacket",
+     "kurta",
+     "kurta-set",
+     "quilt",
+     "rug",
+     "shirt",
+     "top",
+     "towel",
+     "trousers"
+    ],
+    "tiers": {
+     "bedsheet": "mid",
+     "co-ord-set": "mid",
+     "cushion-cover": "mid",
+     "dress": "value",
+     "jacket": "mid",
+     "kurta": "mid",
+     "quilt": "mid",
+     "shirt": "mid",
+     "towel": "mid",
+     "trousers": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.taruni.in",
+    "label": "Taruni",
+    "categories": [
+     "co-ord-set",
+     "kurta",
+     "kurta-set"
+    ],
+    "audience": "adult-women",
+    "tiers": {
+     "co-ord-set": "premium",
+     "kurta": "mid",
+     "kurta-set": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.thebearhouse.com",
+    "label": "The Bear House",
+    "categories": [
+     "bag",
+     "belt",
+     "cap",
+     "hoodie",
+     "jacket",
+     "jeans",
+     "necklace",
+     "polo",
+     "shirt",
+     "t-shirt",
+     "trousers"
+    ],
+    "tiers": {
+     "bag": "mid",
+     "belt": "mid",
+     "cap": "mid",
+     "hoodie": "mid",
+     "jacket": "mid",
+     "jeans": "mid",
+     "necklace": "value",
+     "polo": "mid",
+     "shirt": "mid",
+     "t-shirt": "mid",
+     "trousers": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.andamen.com",
+    "label": "Andamen",
+    "categories": [
+     "hoodie",
+     "jacket",
+     "jeans",
+     "polo",
+     "shirt",
+     "track-pants",
+     "trousers"
+    ],
+    "tiers": {
+     "hoodie": "mid",
+     "jacket": "mid",
+     "jeans": "premium",
+     "polo": "mid",
+     "shirt": "premium",
+     "track-pants": "premium",
+     "trousers": "premium"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.snitch.co.in",
+    "label": "Snitch",
+    "categories": [
+     "cap",
+     "hoodie",
+     "jacket",
+     "jeans",
+     "polo",
+     "shirt",
+     "shoes",
+     "sneakers",
+     "t-shirt",
+     "track-pants",
+     "trousers"
+    ],
+    "tiers": {
+     "cap": "mid",
+     "hoodie": "mid",
+     "jacket": "mid",
+     "jeans": "mid",
+     "polo": "mid",
+     "shirt": "mid",
+     "shoes": "mid",
+     "sneakers": "value",
+     "t-shirt": "mid",
+     "trousers": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.powerlook.in",
+    "label": "Powerlook",
+    "categories": [
+     "co-ord-set",
+     "jacket",
+     "jeans",
+     "polo",
+     "shirt",
+     "shoes",
+     "t-shirt",
+     "track-pants",
+     "trousers"
+    ],
+    "audience": "adult-men",
+    "tiers": {
+     "jeans": "mid",
+     "polo": "mid",
+     "shirt": "mid",
+     "shoes": "mid",
+     "t-shirt": "mid",
+     "track-pants": "mid",
+     "trousers": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.veirdo.in",
+    "label": "Veirdo",
+    "categories": [
+     "hoodie",
+     "jacket",
+     "polo",
+     "shirt",
+     "t-shirt",
+     "track-pants"
+    ],
+    "tiers": {
+     "hoodie": "value",
+     "jacket": "value",
+     "polo": "value",
+     "shirt": "value",
+     "t-shirt": "value",
+     "track-pants": "value"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   },
+   {
+    "host": "www.wrogn.com",
+    "label": "Wrogn",
+    "categories": [
+     "hoodie",
+     "jacket",
+     "jeans",
+     "polo",
+     "shirt",
+     "shoes",
+     "sneakers",
+     "t-shirt",
+     "top",
+     "track-pants",
+     "trousers"
+    ],
+    "tiers": {
+     "hoodie": "value",
+     "jacket": "mid",
+     "jeans": "value",
+     "polo": "mid",
+     "shirt": "mid",
+     "shoes": "value",
+     "sneakers": "value",
+     "t-shirt": "value",
+     "top": "mid",
+     "track-pants": "mid",
+     "trousers": "mid"
+    },
+    "found_via": "candidate list (seed-candidates-2026-12-20.json)",
+    "verified": {
+     "country": "IN",
+     "currency": "INR",
+     "checked_at": "2026-12-19T23:37:57.727Z"
+    }
+   }
+  ]
+ },
+ "excluded": [
+  {
+   "host": "www.gulaabojaipur.com",
+   "reason": "Not readable as a public Shopify store (robots.txt disallows https://www.gulaabojaipur.com/meta.json (robots.txt could n)."
+  },
+  {
+   "host": "www.karagiri.com",
+   "reason": "Not readable as a public Shopify store (401 https://www.karagiri.com/products.json?limit=250)."
+  },
+  {
+   "host": "www.saaki.co",
+   "reason": "Not readable as a public Shopify store (robots.txt disallows https://www.saaki.co/meta.json (Disallow: /))."
+  },
+  {
+   "host": "www.beatitude.in",
+   "reason": "Not readable as a public Shopify store (robots.txt disallows https://www.beatitude.in/meta.json (Disallow: /))."
+  },
+  {
+   "host": "truebrowns.com",
+   "reason": "Not readable as a public Shopify store (404 https://truebrowns.com/meta.json)."
+  },
+  {
+   "host": "www.theloom.in",
+   "reason": "Not readable as a public Shopify store (404 https://www.theloom.in/meta.json)."
+  },
+  {
+   "host": "www.indya.com",
+   "reason": "Not readable as a public Shopify store (robots.txt disallows https://www.indya.com/meta.json (robots.txt could not be re)."
+  },
+  {
+   "host": "www.koskii.com",
+   "reason": "Not readable as a public Shopify store (404 https://www.koskii.com/meta.json)."
+  },
+  {
+   "host": "www.bombayshirts.com",
+   "reason": "Not readable as a public Shopify store (404 https://www.bombayshirts.com/meta.json)."
+  },
+  {
+   "host": "www.breakbounce.in",
+   "reason": "Not readable as a public Shopify store (robots.txt disallows https://www.breakbounce.in/meta.json (robots.txt could not )."
+  }
+ ],
+ "robots": {
+  "agent": "ThreadfloResearch",
+  "hosts": {
+   "www.bonkerscorner.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 81
+   },
+   "suta.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 63
+   },
+   "bluorng.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "almostgods.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 44
+   },
+   "chidiyaa.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "houseofaaradhya.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "mayinindia.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 39
+   },
+   "thehouseofrare.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.urbanmonkey.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.jaywalking.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.teejh.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "okhai.org": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.libas.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 114
+   },
+   "bunaai.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 16
+   },
+   "www.aachho.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.gulaabojaipur.com": {
+    "status": "unreadable",
+    "group": null,
+    "crawl_delay_s": null,
+    "rules": 0
+   },
+   "www.jaipurkurti.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.karagiri.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.peachmode.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.janasya.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "rustorange.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "theindianethnicco.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "shopmulmul.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.faridagupta.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.houseofmasaba.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.saaki.co": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 1
+   },
+   "www.prathaa.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 1
+   },
+   "www.beatitude.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 1
+   },
+   "dressfolk.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "hutsandlooms.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "truebrowns.com": {
+    "status": "none",
+    "group": null,
+    "crawl_delay_s": null,
+    "rules": 0
+   },
+   "www.theloom.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 16
+   },
+   "www.lashkaraa.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.pinklay.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.indya.com": {
+    "status": "unreadable",
+    "group": null,
+    "crawl_delay_s": null,
+    "rules": 0
+   },
+   "www.koskii.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 16
+   },
+   "www.taruni.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 102
+   },
+   "www.thebearhouse.com": {
+    "status": "rules",
+    "group": null,
+    "crawl_delay_s": null,
+    "rules": 0
+   },
+   "www.bombayshirts.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": 1,
+    "rules": 8
+   },
+   "www.andamen.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.snitch.co.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 66
+   },
+   "www.powerlook.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 70
+   },
+   "www.veirdo.in": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 65
+   },
+   "www.breakbounce.in": {
+    "status": "unreadable",
+    "group": null,
+    "crawl_delay_s": null,
+    "rules": 0
+   },
+   "www.wrogn.com": {
+    "status": "rules",
+    "group": "*",
+    "crawl_delay_s": null,
+    "rules": 46
+   }
+  },
+  "skipped": [
+   {
+    "url": "https://www.gulaabojaipur.com/meta.json",
+    "rule": "robots.txt could not be read"
+   },
+   {
+    "url": "https://www.saaki.co/meta.json",
+    "rule": "Disallow: /"
+   },
+   {
+    "url": "https://www.beatitude.in/meta.json",
+    "rule": "Disallow: /"
+   },
+   {
+    "url": "https://www.indya.com/meta.json",
+    "rule": "robots.txt could not be read"
+   },
+   {
+    "url": "https://www.breakbounce.in/meta.json",
+    "rule": "robots.txt could not be read"
+   },
+   {
+    "url": "https://www.bonkerscorner.com/products.json?limit=250&page=2",
+    "rule": "Disallow: /*&page="
+   },
+   {
+    "url": "https://almostgods.com/policies/refund-policy",
+    "rule": "Disallow: /policies/"
+   },
+   {
+    "url": "https://almostgods.com/policies/shipping-policy",
+    "rule": "Disallow: /policies/"
+   },
+   {
+    "url": "https://mayinindia.com/policies/refund-policy",
+    "rule": "Disallow: /policies/"
+   },
+   {
+    "url": "https://mayinindia.com/policies/shipping-policy",
+    "rule": "Disallow: /policies/"
+   },
+   {
+    "url": "https://www.libas.in/policies/refund-policy",
+    "rule": "Disallow: /policies/"
+   },
+   {
+    "url": "https://www.libas.in/policies/shipping-policy",
+    "rule": "Disallow: /policies/"
+   },
+   {
+    "url": "https://www.taruni.in/policies/refund-policy",
+    "rule": "Disallow: */policies/"
+   },
+   {
+    "url": "https://www.taruni.in/policies/shipping-policy",
+    "rule": "Disallow: */policies/"
+   },
+   {
+    "url": "https://www.wrogn.com/policies/refund-policy",
+    "rule": "Disallow: /policies/"
+   },
+   {
+    "url": "https://www.wrogn.com/policies/shipping-policy",
+    "rule": "Disallow: /policies/"
+   }
+  ]
+ },
+ "snapshots": [
+  {
+   "host": "www.bonkerscorner.com",
+   "observed_at": "2026-12-19T23:03:20.973Z",
+   "products": 250,
+   "complete": false,
+   "failures": [
+    "robots: later catalogue pages not read (robots.txt disallows https://www.bonkerscorner.com/products.json?limit=250&page=2 (Disallow: /*&page=))"
+   ],
+   "stored": "stored"
+  },
+  {
+   "host": "suta.in",
+   "observed_at": "2026-12-19T23:03:23.000Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "bluorng.com",
+   "observed_at": "2026-12-19T23:03:25.954Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "almostgods.com",
+   "observed_at": "2026-12-19T23:03:29.199Z",
+   "products": 415,
+   "complete": true,
+   "failures": [
+    "refund policy: robots.txt disallows https://almostgods.com/policies/refund-policy (Disallow: /policies/)",
+    "shipping policy: robots.txt disallows https://almostgods.com/policies/shipping-policy (Disallow: /policies/)"
+   ],
+   "stored": "stored"
+  },
+  {
+   "host": "chidiyaa.com",
+   "observed_at": "2026-12-19T23:03:30.743Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "houseofaaradhya.com",
+   "observed_at": "2026-12-19T23:03:33.952Z",
+   "products": 115,
+   "complete": true,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "mayinindia.com",
+   "observed_at": "2026-12-19T23:03:35.963Z",
+   "products": 217,
+   "complete": true,
+   "failures": [
+    "refund policy: robots.txt disallows https://mayinindia.com/policies/refund-policy (Disallow: /policies/)",
+    "shipping policy: robots.txt disallows https://mayinindia.com/policies/shipping-policy (Disallow: /policies/)"
+   ],
+   "stored": "stored"
+  },
+  {
+   "host": "thehouseofrare.com",
+   "observed_at": "2026-12-19T23:03:36.548Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.urbanmonkey.com",
+   "observed_at": "2026-12-19T23:03:39.715Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.jaywalking.in",
+   "observed_at": "2026-12-19T23:03:43.177Z",
+   "products": 174,
+   "complete": true,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.teejh.com",
+   "observed_at": "2026-12-19T23:03:45.185Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "okhai.org",
+   "observed_at": "2026-12-19T23:03:48.304Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.libas.in",
+   "observed_at": "2026-12-19T23:03:51.527Z",
+   "products": 500,
+   "complete": false,
+   "failures": [
+    "refund policy: robots.txt disallows https://www.libas.in/policies/refund-policy (Disallow: /policies/)",
+    "shipping policy: robots.txt disallows https://www.libas.in/policies/shipping-policy (Disallow: /policies/)"
+   ],
+   "stored": "stored"
+  },
+  {
+   "host": "bunaai.com",
+   "observed_at": "2026-12-19T23:03:53.118Z",
+   "products": 269,
+   "complete": true,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.aachho.com",
+   "observed_at": "2026-12-19T23:03:55.847Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.jaipurkurti.com",
+   "observed_at": "2026-12-19T23:03:58.979Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.peachmode.com",
+   "observed_at": "2026-12-19T23:04:01.953Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.janasya.com",
+   "observed_at": "2026-12-19T23:04:05.207Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "rustorange.com",
+   "observed_at": "2026-12-19T23:04:08.273Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "theindianethnicco.com",
+   "observed_at": "2026-12-19T23:04:11.732Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "shopmulmul.com",
+   "observed_at": "2026-12-19T23:04:15.454Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.faridagupta.com",
+   "observed_at": "2026-12-19T23:04:19.548Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.houseofmasaba.com",
+   "observed_at": "2026-12-19T23:04:22.670Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.prathaa.in",
+   "observed_at": "2026-12-19T23:04:25.640Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "dressfolk.com",
+   "observed_at": "2026-12-19T23:04:29.145Z",
+   "products": 488,
+   "complete": true,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "hutsandlooms.com",
+   "observed_at": "2026-12-19T23:04:32.260Z",
+   "products": 435,
+   "complete": true,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.lashkaraa.in",
+   "observed_at": "2026-12-19T23:04:35.429Z",
+   "products": 500,
+   "complete": false,
+   "failures": [
+    "refund policy: 404 https://www.lashkaraa.in/policies/refund-policy",
+    "shipping policy: 404 https://www.lashkaraa.in/policies/shipping-policy"
+   ],
+   "stored": "stored"
+  },
+  {
+   "host": "www.pinklay.com",
+   "observed_at": "2026-12-19T23:04:38.499Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.taruni.in",
+   "observed_at": "2026-12-19T23:04:41.840Z",
+   "products": 500,
+   "complete": false,
+   "failures": [
+    "refund policy: robots.txt disallows https://www.taruni.in/policies/refund-policy (Disallow: */policies/)",
+    "shipping policy: robots.txt disallows https://www.taruni.in/policies/shipping-policy (Disallow: */policies/)"
+   ],
+   "stored": "stored"
+  },
+  {
+   "host": "www.thebearhouse.com",
+   "observed_at": "2026-12-19T23:04:43.456Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.andamen.com",
+   "observed_at": "2026-12-19T23:04:47.167Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.snitch.co.in",
+   "observed_at": "2026-12-19T23:04:50.268Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.powerlook.in",
+   "observed_at": "2026-12-19T23:04:53.649Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.veirdo.in",
+   "observed_at": "2026-12-19T23:04:56.855Z",
+   "products": 500,
+   "complete": false,
+   "failures": [],
+   "stored": "stored"
+  },
+  {
+   "host": "www.wrogn.com",
+   "observed_at": "2026-12-19T23:05:00.033Z",
+   "products": 500,
+   "complete": false,
+   "failures": [
+    "refund policy: robots.txt disallows https://www.wrogn.com/policies/refund-policy (Disallow: /policies/)",
+    "shipping policy: robots.txt disallows https://www.wrogn.com/policies/shipping-policy (Disallow: /policies/)"
+   ],
+   "stored": "stored"
+  }
+ ],
+ "evaluation": {
+  "anchors": 24,
+  "failed": 1,
+  "items": 338,
+  "competitors": 88,
+  "run_key": "v4.live-2026-12-20",
+  "started_at": "2026-12-19T23:37:57.727Z",
+  "finished_at": "2026-12-19T23:50:24.327Z",
+  "requests": 482,
+  "note": "The evaluation ran four times on 20 December as fixes landed (curtain/drape rule, JSON-LD ProductGroup offers, Accept headers); one pass was cut off by a time limit. Only the last pass is stored. Snapshots are from the first pass."
+ },
+ "requests": {
+  "total": 532,
+  "by_host": {
+   "www.bonkerscorner.com": {
+    "requests": 13,
+    "bytes": 2195985,
+    "errors": 0
+   },
+   "suta.in": {
+    "requests": 18,
+    "bytes": 2175118,
+    "errors": 0
+   },
+   "bluorng.com": {
+    "requests": 8,
+    "bytes": 7412058,
+    "errors": 0
+   },
+   "almostgods.com": {
+    "requests": 10,
+    "bytes": 2751687,
+    "errors": 6
+   },
+   "chidiyaa.com": {
+    "requests": 26,
+    "bytes": 3051162,
+    "errors": 0
+   },
+   "houseofaaradhya.com": {
+    "requests": 9,
+    "bytes": 321288,
+    "errors": 0
+   },
+   "mayinindia.com": {
+    "requests": 9,
+    "bytes": 1234062,
+    "errors": 0
+   },
+   "thehouseofrare.com": {
+    "requests": 20,
+    "bytes": 3738011,
+    "errors": 0
+   },
+   "www.urbanmonkey.com": {
+    "requests": 8,
+    "bytes": 2523606,
+    "errors": 0
+   },
+   "www.jaywalking.in": {
+    "requests": 15,
+    "bytes": 1434037,
+    "errors": 0
+   },
+   "www.teejh.com": {
+    "requests": 10,
+    "bytes": 3088789,
+    "errors": 0
+   },
+   "okhai.org": {
+    "requests": 12,
+    "bytes": 1540060,
+    "errors": 0
+   },
+   "www.libas.in": {
+    "requests": 20,
+    "bytes": 2390619,
+    "errors": 0
+   },
+   "bunaai.com": {
+    "requests": 20,
+    "bytes": 1911136,
+    "errors": 0
+   },
+   "www.aachho.com": {
+    "requests": 16,
+    "bytes": 2732059,
+    "errors": 0
+   },
+   "www.gulaabojaipur.com": {
+    "requests": 1,
+    "bytes": 12,
+    "errors": 1
+   },
+   "www.jaipurkurti.com": {
+    "requests": 16,
+    "bytes": 1983930,
+    "errors": 0
+   },
+   "www.karagiri.com": {
+    "requests": 3,
+    "bytes": 4279,
+    "errors": 1
+   },
+   "www.peachmode.com": {
+    "requests": 14,
+    "bytes": 1995839,
+    "errors": 0
+   },
+   "www.janasya.com": {
+    "requests": 10,
+    "bytes": 3141682,
+    "errors": 0
+   },
+   "rustorange.com": {
+    "requests": 20,
+    "bytes": 4010936,
+    "errors": 0
+   },
+   "theindianethnicco.com": {
+    "requests": 18,
+    "bytes": 3898184,
+    "errors": 0
+   },
+   "shopmulmul.com": {
+    "requests": 16,
+    "bytes": 14269208,
+    "errors": 0
+   },
+   "www.faridagupta.com": {
+    "requests": 14,
+    "bytes": 2726252,
+    "errors": 0
+   },
+   "www.houseofmasaba.com": {
+    "requests": 16,
+    "bytes": 2333562,
+    "errors": 0
+   },
+   "www.saaki.co": {
+    "requests": 1,
+    "bytes": 70,
+    "errors": 0
+   },
+   "www.prathaa.in": {
+    "requests": 18,
+    "bytes": 4599421,
+    "errors": 0
+   },
+   "www.beatitude.in": {
+    "requests": 1,
+    "bytes": 70,
+    "errors": 0
+   },
+   "dressfolk.com": {
+    "requests": 16,
+    "bytes": 2821154,
+    "errors": 0
+   },
+   "hutsandlooms.com": {
+    "requests": 18,
+    "bytes": 1957038,
+    "errors": 0
+   },
+   "truebrowns.com": {
+    "requests": 2,
+    "bytes": 0,
+    "errors": 2
+   },
+   "www.theloom.in": {
+    "requests": 2,
+    "bytes": 1007,
+    "errors": 1
+   },
+   "www.lashkaraa.in": {
+    "requests": 14,
+    "bytes": 1482308,
+    "errors": 2
+   },
+   "www.pinklay.com": {
+    "requests": 10,
+    "bytes": 2962907,
+    "errors": 0
+   },
+   "www.indya.com": {
+    "requests": 1,
+    "bytes": 12,
+    "errors": 1
+   },
+   "www.koskii.com": {
+    "requests": 2,
+    "bytes": 280875,
+    "errors": 1
+   },
+   "www.taruni.in": {
+    "requests": 16,
+    "bytes": 3089983,
+    "errors": 0
+   },
+   "www.thebearhouse.com": {
+    "requests": 16,
+    "bytes": 3423754,
+    "errors": 0
+   },
+   "www.bombayshirts.com": {
+    "requests": 2,
+    "bytes": 234123,
+    "errors": 1
+   },
+   "www.andamen.com": {
+    "requests": 12,
+    "bytes": 3102694,
+    "errors": 0
+   },
+   "www.snitch.co.in": {
+    "requests": 18,
+    "bytes": 3301661,
+    "errors": 0
+   },
+   "www.powerlook.in": {
+    "requests": 14,
+    "bytes": 3135099,
+    "errors": 0
+   },
+   "www.veirdo.in": {
+    "requests": 12,
+    "bytes": 3970907,
+    "errors": 0
+   },
+   "www.breakbounce.in": {
+    "requests": 1,
+    "bytes": 12,
+    "errors": 1
+   },
+   "www.wrogn.com": {
+    "requests": 14,
+    "bytes": 2341601,
+    "errors": 0
+   }
+  },
+  "non_2xx": [
+   {
+    "url": "https://www.gulaabojaipur.com/robots.txt",
+    "status": 599
+   },
+   {
+    "url": "https://www.karagiri.com/products.json?limit=250",
+    "status": 401
+   },
+   {
+    "url": "https://truebrowns.com/robots.txt",
+    "status": 404
+   },
+   {
+    "url": "https://truebrowns.com/meta.json",
+    "status": 404
+   },
+   {
+    "url": "https://www.theloom.in/meta.json",
+    "status": 404
+   },
+   {
+    "url": "https://www.indya.com/robots.txt",
+    "status": 599
+   },
+   {
+    "url": "https://www.koskii.com/meta.json",
+    "status": 404
+   },
+   {
+    "url": "https://www.bombayshirts.com/meta.json",
+    "status": 404
+   },
+   {
+    "url": "https://www.breakbounce.in/robots.txt",
+    "status": 599
+   },
+   {
+    "url": "https://www.lashkaraa.in/policies/refund-policy",
+    "status": 404
+   },
+   {
+    "url": "https://www.lashkaraa.in/policies/shipping-policy",
+    "status": 404
+   },
+   {
+    "url": "https://almostgods.com/products/pleated-sweatpants.js",
+    "status": 404
+   },
+   {
+    "url": "https://almostgods.com/products/pleated-sweatpants",
+    "status": 404
+   },
+   {
+    "url": "https://almostgods.com/products/alpha-cross-chain-link-tee-in-brown.js",
+    "status": 404
+   },
+   {
+    "url": "https://almostgods.com/products/alpha-cross-chain-link-tee-in-brown",
+    "status": 404
+   },
+   {
+    "url": "https://almostgods.com/products/debris-relaxed-polo.js",
+    "status": 404
+   },
+   {
+    "url": "https://almostgods.com/products/debris-relaxed-polo",
+    "status": 404
+   }
+  ],
+  "passes": {
+   "registry_snapshots_and_first_evaluation": 532,
+   "evaluation_rerun_cut_off": "about 250 (not logged)",
+   "evaluation_rerun_2": 482,
+   "evaluation_final": 482
+  },
+  "total_all_passes_approx": 1746
+ }
+}

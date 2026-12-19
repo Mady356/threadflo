@@ -44,7 +44,7 @@ const WEIGHT: Record<AttributeSource, number> = { tag: 0.9, option: 0.9, jsonld:
 const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
   category: [
     // Things a store sells that are not products a shopper compares: gift cards, wrapping, add-ons, samples.
-    ["non-product", /\b(e-?)?gift ?cards?|gift ?vouchers?|gift ?wrap(ping)?|shipping protection|order protection|insurance|customi[sz]ation|personali[sz]ation charges?|add-?ons?|swatch(es)?|fabric samples?|test product|do not (buy|delete)\b/i],
+    ["non-product", /\b(e-?)?gift ?cards?|gift ?vouchers?|gift ?wrap(ping)?|shipping protection|order protection|insurance|customi[sz]ation|personali[sz]ation charges?|add-?ons?|swatch(es)?|fabric samples?|test product|do not (buy|delete)|mystery (box|bag|pack|bundle)e?s?|surprise (box|bag)e?s?|lucky (dip|box)|blind box(es)?\b/i],
     // Accessories that name the product they go with ("cap sweat liner", "bag charm") are not that product.
     ["accessory", /\bsweat ?(guard|liner)s?|cap liners?|bag charms?|charms?|key ?chains?|key ?rings?|shoe ?laces?|shoe care|shoe cleaner|insoles?\b/i],
     ["saree-blouse", /\b(saree )?blouse\b(?! piece)/i],
@@ -87,7 +87,7 @@ const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
     // Home furnishings.
     ["bedsheet", /\bbed ?sheets?|bedding sets?|fitted sheets?|bed ?spreads?|bed ?covers?\b/i],
     ["quilt", /\bquilts?|dohars?|comforters?|razais?|duvets?( covers?)?\b/i],
-    ["curtain", /\bcurtains?|drapes?\b/i],
+    ["curtain", /\bcurtains?\b|\bdrapes\b|\bdrape (panel|curtain|rod)s?\b/i], // "drape" alone is also a garment word ("drape skirt", "pre-draped saree")
     ["table-linen", /\btable ?(runners?|cloths?|covers?|linen|mats?)|place ?mats?|napkins?\b/i],
     ["rug", /\brugs?|dhurries?|durries?|carpets?|door ?mats?\b/i],
     ["towel", /\b(bath |hand )?towels?\b/i],
@@ -170,7 +170,10 @@ const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
     ["free-size", /\bfree ?size|one ?size\b/i],
   ],
   audience: [
-    ["kids", /\bkids?|for (boys|girls)|infants?|toddlers?|bab(y|ies)|new-?borns?|onesies?|rompers?|\d{1,2} ?-? ?\d{1,2} ?(y|yrs?|years?|m|months?)\b/i],
+    // An age range ("2-3 Y", "6 to 12 months") means children's clothing. It must be a real range in years or
+    // months: garment measurements such as "0.28 m" or "length 27 m" are not ages, and sizes given as "6-12 M"
+    // are read from the size option (KIDS_SIZE), not from free text.
+    ["kids", /\bkids?\b|\bfor (boys|girls)\b|\binfants?\b|\btoddlers?\b|\bbab(y|ies)\b|\bnew-?borns?\b|\bonesies?\b|\brompers?\b|(?<![\d.])\d{1,2} ?(-|to) ?\d{1,2} ?(y|yrs?|years?|mos?|months?)\b/i],
     ["unisex", /\bunisex\b/i],
     ["women", /\bwom[ae]n'?s?|ladies|female\b/i],
     ["men", /\bmen'?s?\b|\bmale\b/i],

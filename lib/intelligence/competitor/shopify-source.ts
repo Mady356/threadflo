@@ -156,6 +156,18 @@ export function pageLines(doc: Document): { visible: string[]; collapsed: string
   return { visible, collapsed };
 }
 
+/**
+ * Every offer a JSON-LD product node carries. Shopify themes now publish a
+ * ProductGroup whose prices sit on each `hasVariant` product, not on the
+ * group itself, so both places are read. Nested AggregateOffer lists are flattened.
+ */
+export function offersOf(node: Record<string, unknown>): Record<string, unknown>[] {
+  const list = (v: unknown) => ([] as Record<string, unknown>[]).concat((v as never) ?? []).filter((o) => o && typeof o === "object");
+  const own = list(node.offers);
+  const fromVariants = list(node.hasVariant).flatMap((v) => list(v.offers));
+  return [...own, ...fromVariants].flatMap((o) => (o.offers ? list(o.offers) : [o]));
+}
+
 function jsonld(doc: Document): ListingCapture["jsonld"] {
   const nodes = [...doc.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => {
     try {
@@ -169,7 +181,7 @@ function jsonld(doc: Document): ListingCapture["jsonld"] {
     .filter((n: Record<string, unknown>) => /Product/i.test([].concat((n["@type"] as never) ?? []).join(",")))
     .slice(0, 3)
     .map((n: Record<string, unknown>) => {
-      const offers = ([] as Record<string, unknown>[]).concat((n.offers as never) ?? []).flatMap((o) => (o && o.offers ? ([] as Record<string, unknown>[]).concat(o.offers as never) : [o]));
+      const offers = offersOf(n);
       const rating = n.aggregateRating as Record<string, unknown> | undefined;
       const brand = n.brand as string | { name?: string } | undefined;
       return {

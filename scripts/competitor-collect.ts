@@ -9,7 +9,7 @@
  *
  *   node scripts/external-intelligence-local-db.mjs
  *   NODE_USE_ENV_PROXY=1 THREADFLO_INTELLIGENCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55441/threadflo_intelligence_20261001 \
- *     node --import tsx scripts/competitor-collect.ts --out .tmp/competitor-collect [--anchors 12] [--pages 2] [--skip-snapshots] [--skip-eval] [--run-key v4.live-YYYY-MM-DD]
+ *     node --import tsx scripts/competitor-collect.ts --out .tmp/competitor-collect [--seeds candidates.json] [--anchors 12] [--pages 2] [--skip-snapshots] [--skip-eval] [--run-key v4.live-YYYY-MM-DD]
  *
  * Steps: build the registry from the observed seed hosts, store one snapshot
  * per store, then (unless --skip-eval) run the V4 evaluation over a spread of
@@ -47,7 +47,14 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   execFileSync("npm", ["run", "-s", "build:competitor-browser"], { stdio: "pipe" });
   const bundle = readFileSync("scripts/.competitor-pipeline.bundle.js", "utf8");
-  const seed = JSON.parse(readFileSync(OBSERVED_REGISTRY, "utf8")) as RegistryCheck;
+  const observed = JSON.parse(readFileSync(OBSERVED_REGISTRY, "utf8")) as RegistryCheck;
+  // Seeds: the stores already observed, plus any candidate list given with --seeds ({ stores: [{ host, label }] }).
+  const seedFile = arg("seeds");
+  const candidates = seedFile ? (JSON.parse(readFileSync(seedFile, "utf8")).stores as { host: string; label: string }[]) : [];
+  const seeds: { host: string; label: string; found_via: string }[] = [
+    ...observed.stores.map((s) => ({ host: s.host, label: s.label, found_via: "seed list (fixtures)" })),
+    ...candidates.filter((c) => !observed.stores.some((s) => s.host === c.host)).map((c) => ({ host: c.host, label: c.label, found_via: `candidate list (${seedFile!.split("/").pop()})` })),
+  ];
   const started_at = new Date().toISOString();
 
   // Network: one request at a time per host, spaced, cached for the run.
@@ -55,7 +62,7 @@ async function main() {
   const lastAt = new Map<string, number>();
   const queue = new Map<string, Promise<unknown>>();
   const log: { url: string; status: number; bytes: number; ms: number }[] = [];
-  const get = (url: string) => {
+  const get = (url: string, accept: string) => {
     const hit = cache.get(url);
     if (hit) return Promise.resolve(hit);
     const host = new URL(url).host;
@@ -66,7 +73,7 @@ async function main() {
       const t0 = Date.now();
       let res: { status: number; type: string; body: Buffer };
       try {
-        const r = await fetch(url, { headers: { "user-agent": USER_AGENT, accept: "application/json,text/html,text/plain" }, redirect: "follow", signal: AbortSignal.timeout(45_000) });
+        const r = await fetch(url, { headers: { "user-agent": USER_AGENT, accept }, redirect: "follow", signal: AbortSignal.timeout(45_000) });
         res = { status: r.status, type: r.headers.get("content-type") ?? "text/plain", body: Buffer.from(await r.arrayBuffer()) };
       } catch (e) {
         res = { status: 599, type: "text/plain", body: Buffer.from(String((e as Error)?.message ?? e)) };
@@ -87,7 +94,7 @@ async function main() {
       const url = route.request().url();
       if (new URL(url).host === "collector.invalid") return route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>collector</body></html>" });
       if (route.request().resourceType() === "image") return route.abort(); // colour sampling is not part of this run
-      const r = await get(url);
+      const r = await get(url, route.request().headers()["accept"] ?? "*/*"); // the bundle says whether it wants JSON or the page
       return route.fulfill({ status: r.status, headers: { "access-control-allow-origin": "*", "content-type": r.type }, body: r.body });
     });
     await page.goto("https://collector.invalid/");
@@ -98,7 +105,7 @@ async function main() {
     // 1. Registry from the observed seed hosts.
     const built = await call<{ registry: StoreRegistry; excluded: { host: string; reason: string }[] }>(
       "buildRegistry",
-      seed.stores.map((s) => ({ host: s.host, label: s.label, found_via: "seed list (fixtures)" })),
+      seeds,
       started_at,
       1,
     );
@@ -108,7 +115,7 @@ async function main() {
       await upsertStore(s, { ...(r ? { robots: { ...r, checked_at: started_at } } : {}), status: "active" });
     }
     for (const x of built.excluded) {
-      const s = seed.stores.find((y) => y.host === x.host)!;
+      const s = seeds.find((y) => y.host === x.host)!;
       await upsertStore({ host: x.host, label: s.label, categories: [] }, { status: "excluded", status_reason: x.reason.slice(0, 500) });
     }
     console.log(`registry: ${built.registry.stores.length} active, ${built.excluded.length} excluded`);

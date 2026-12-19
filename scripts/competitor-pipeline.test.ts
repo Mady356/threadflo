@@ -99,7 +99,9 @@ async function withPage<T>(fn: (page: import("playwright").Page) => Promise<T>, 
       const m = u.pathname.match(/^\/products\/([^/.]+)(\.js)?$/);
       const p = m && s.products.find((x) => x.handle === m[1]);
       if (!p) return route.fulfill({ status: 404, headers: cors, body: "" });
-      return m![2] ? route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify(json(p, true)) }) : route.fulfill({ status: 200, headers: cors, contentType: "text/html", body: html(p) });
+      // Like Shopify, a product URL answers with JSON instead of the page when the request prefers JSON.
+      const prefersJSON = /^\s*application\/json/.test(route.request().headers()["accept"] ?? "");
+      return m![2] || prefersJSON ? route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify(json(p, true)) }) : route.fulfill({ status: 200, headers: cors, contentType: "text/html", body: html(p) });
     });
     await page.goto("https://anchor.test/");
     await page.addScriptTag({ content: readFileSync(bundle, "utf8") });
@@ -244,6 +246,23 @@ test("static HTML reads leave unseen sections unknown, not missing", async () =>
 test("audience and colour from tags", () => {
   assert.notEqual(extractAttributes({ title: "It Girl Contour Shirt" }).audience.value, "kids");
   assert.equal(extractAttributes({ title: "Cotton Tee", tags: ["Girls"] }).audience.value, "kids");
+  // A mystery box is not a product to compare, whatever category tags it carries (it was picked as a "shirt" anchor on the 18 Dec live run).
+  for (const title of ["Women's Mystery Box Tier I", "Mystery Box Tier II", "Surprise Bag", "Lucky Dip"])
+    assert.equal(extractAttributes({ title, tags: ["Black Friday", "Category: Mystery Box", "Category: Shirts", "Category: Sweatshirts"] }).category.value, "non-product", title);
+  // "Drape" is a garment word; only drapes and curtains are home furnishing.
+  assert.notEqual(extractAttributes({ title: "Gulab Rosette Drape Skirt Set" }).category.value, "curtain");
+  assert.equal(extractAttributes({ title: "Pre-Draped Saree" }).category.value, "saree");
+  assert.equal(extractAttributes({ title: "Linen Drapes" }).category.value, "curtain");
+  // Measurements in a size chart or a saree description are not ages (found on the 18 Dec live run: two adult stores profiled as kids).
+  for (const description of [
+    "Details Collection: Gul Type: Padded Fabric: Artifical Silk Shoulder Length: 0.28 m (28 cm) Blouse Length: 0.37 m (36.83 cm)",
+    "SIZE GUIDE SIZE CHART SIZE CHEST SHOULDER LENGTH XXS 40\" 19.5\" 26.5\" XS 42\" 20.5\" 27\" S 44\" 21\" 27.5\" M 46\" 21.5\" 28\" L 48\"",
+    "Saree length 5.5 m with a 0.8 m blouse piece. Width 44 m.",
+    "Model is 5 ft 8 and wears size 28 M. Ships in 3-5 days. 12 months of wear tested.",
+  ])
+    assert.notEqual(extractAttributes({ title: "Printed Cotton Saree", description }).audience.value, "kids", description.slice(0, 40));
+  for (const description of ["Sizes 2-3 Y and 4-5 Y available.", "For ages 6 to 12 months.", "A soft romper for everyday wear."])
+    assert.equal(extractAttributes({ title: "Printed Cotton Set", description }).audience.value, "kids", description);
   assert.equal(extractAttributes({ title: "JAMAY-GY", product_type: "Trousers", tags: ["Grey", "Black Friday"] }).colour.value, "grey");
 });
 
