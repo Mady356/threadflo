@@ -44,6 +44,8 @@ const reasons: Record<string, string> = {
   plan_unavailable: "the Mac no longer has the plan it made",
   planner_unavailable: "the Mac has no agent chosen to plan",
   plan_rejected_by_hq: "HQ refused the plan",
+  subscriptions_exhausted: "the subscriptions on the Mac were out of tokens for a hard task",
+  provider_exhausted: "an agent in the plan ran out of tokens",
   digest_mismatch: "the plan fingerprint did not match",
   plan_mismatch: "the Mac derived a different plan",
   mac_declined: "it was declined on the Mac",
@@ -113,12 +115,18 @@ export function jobTitle(objective: string | null | undefined, goal: string) {
   return first ? (first.length > 140 ? first.slice(0, 139) + "…" : first) : "Job " + goal.slice(0, 8);
 }
 
-export type PlanTask = { component: string; order: string; files: string[]; checks: string; builder: string; reviewer: string; instructions: string };
-export type PlanLimits = { sessions: string; tasks: string; starts: string; maxStarts: string; corrections: string; minutes: string };
+export type PlanTask = { component: string; order: string; files: string[]; checks: string; difficulty: string; builder: string; reviewer: string; instructions: string };
+/** localCorrections and localMinutes are present when the local model builds a task. */
+export type PlanLimits = { sessions: string; tasks: string; starts: string; maxStarts: string; corrections: string; minutes: string;
+  localCorrections: string; localMinutes: string };
 /** A plan the Mac made from a prose goal: the goal, the agent that planned it and its one read-only start. */
 export type PlanOrigin = { prose: string; planner: string; planningStarts: string };
 export type KnownPlan = { kind: "plan"; format: string; base: string; key: string; goal: string; objective: string;
-  tasks: PlanTask[]; limits: PlanLimits; boundary: string; planned: PlanOrigin | null };
+  tasks: PlanTask[]; limits: PlanLimits; boundary: string; planned: PlanOrigin | null;
+  /** The Ollama model that builds the simple tasks, when the plan uses it. */
+  localModel: string;
+  /** Subscriptions the Mac planned around because they were out of tokens. */
+  unavailable: string[] };
 export type Pair = { key: string; value: string };
 export type FallbackPlan = { kind: "fallback"; pairs: Pair[] };
 
@@ -157,11 +165,14 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       kind: "plan", format: plan.format, base: text(plan.base), key: text(plan.key), goal: text(plan.goal), objective: text(plan.objective),
       boundary: text(plan.boundary),
       tasks: (plan.tasks as Record<string, unknown>[]).map(task => ({ component: text(task.component), order: text(task.order),
-        files: task.files as string[], checks: text(task.checks), builder: text(task.builder), reviewer: text(task.reviewer),
-        instructions: text(task.instructions) })),
+        files: task.files as string[], checks: text(task.checks), difficulty: text(task.difficulty), builder: text(task.builder),
+        reviewer: text(task.reviewer), instructions: text(task.instructions) })),
       limits: { sessions: text(limits.sessions), tasks: text(limits.tasks), starts: text(limits.starts), maxStarts: text(limits.maxStarts),
-        corrections: text(limits.corrections), minutes: text(limits.minutes) },
+        corrections: text(limits.corrections), minutes: text(limits.minutes), localCorrections: text(limits.localCorrections),
+        localMinutes: text(limits.localMinutes) },
       planned: plan.origin === "planned" ? { prose: text(plan.prose), planner: text(plan.planner), planningStarts: text(limits.planningStarts) } : null,
+      localModel: text(plan.localModel),
+      unavailable: Array.isArray(plan.unavailable) ? plan.unavailable.filter((item): item is string => typeof item === "string") : [],
     };
   }
   return { kind: "fallback", pairs: flatten(plan) };
@@ -180,9 +191,37 @@ const errors: Record<string, string> = {
   not_found: "The Mac queue isn't set up on this HQ yet.",
   workspace_unavailable: "The Mac queue isn't available right now. Try again in a moment.",
 };
-const agentNames: Record<string, string> = { codex: "Codex", claude: "Claude Code", gemini: "Gemini", cursor: "Cursor" };
+const agentNames: Record<string, string> = { codex: "Codex", claude: "Claude Code", gemini: "Gemini", cursor: "Cursor", local: "Local model" };
 /** "Codex", "Gemini" and so on. Unknown names are shown as sent. */
 export const agentName = (id: string) => Object.hasOwn(agentNames, id) ? agentNames[id] : id || "an agent";
+/** Who builds and reviews a task: "Local model (qwen2.5-coder:32b) · reviewed by Codex", or "Built by Claude Code · reviewed by Codex". */
+export function taskAgents(task: Pick<PlanTask, "builder" | "reviewer">, plan: Pick<KnownPlan, "localModel">) {
+  const reviewer = agentName(task.reviewer);
+  return task.builder === "local" ? `Local model (${plan.localModel || "model not named"}) · reviewed by ${reviewer}`
+    : `Built by ${agentName(task.builder)} · reviewed by ${reviewer}`;
+}
+/** "Simple" or "Hard". A plan from before difficulty existed says nothing. */
+export const difficultyLabel = (value: string) => value === "simple" ? "Simple" : value === "hard" ? "Hard" : "";
+
+const exhaustedReasons = ["subscriptions_exhausted", "provider_exhausted"];
+/**
+ * A small note for Today and Work when a job failed in the last day because the subscriptions on a Mac ran out of
+ * tokens. Null when none did.
+ */
+export function exhaustionNote(jobs: Pick<WorkerJobView, "state" | "reason" | "updatedAt">[], now = Date.now()) {
+  const count = jobs.filter(job => job.state === "failed" && exhaustedReasons.includes(job.reason ?? "") &&
+    now - Date.parse(job.updatedAt) < 86_400_000).length;
+  if (!count) return null;
+  return (count === 1 ? "1 HQ job" : count + " HQ jobs") + " stopped because the subscriptions on a Mac ran out of tokens. "
+    + "Queue " + (count === 1 ? "it" : "them") + " again after they reset: the Mac makes a new plan, which needs new approvals.";
+}
+/** The detail of a provider_exhausted event: "Claude Code · until 18:30". */
+export function exhaustedDetail(details: Record<string, unknown>, clock: (value: string) => string) {
+  const who = typeof details.provider === "string" ? agentName(details.provider) : "An agent";
+  const until = typeof details.until === "string" && !Number.isNaN(Date.parse(details.until)) ? " · until " + clock(details.until) : "";
+  return who + until;
+}
+
 /** "Planned on Advik's Mac by Gemini from the prose goal". */
 export const plannedLine = (mac: string, planner: string) => `Planned on ${mac} by ${agentName(planner)} from the prose goal`;
 

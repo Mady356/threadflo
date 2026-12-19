@@ -507,3 +507,97 @@ test("the Mac client proposes, waits for both approvals, runs once and records a
   assert.deepEqual([ran.state, ran.macApproved, mac.starts, mac.planned], ["awaiting_delivery", true, 4, 1]);
   assert.equal(mac.dialogs.at(-1)!.planSha256, proposed.planSha256);
 });
+
+// The local model and an out-of-tokens subscription, through the real queue. The plan names the local model as the
+// builder of a simple task with a subscription reviewer; both approvals cover that exact plan. A subscription that runs
+// out of tokens mid-run fails the job with provider_exhausted and one event naming the provider and its reset time.
+test("a plan with a local-model task round-trips both approvals, and running out of tokens is reported plainly", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  const top = mkdtempSync(join(tmpdir(), "hq-mac-local-"));
+  t.after(async () => { await app.end(); await admin.end(); rmSync(top, { recursive: true, force: true }); });
+  const founder = randomUUID();
+  const repository = "https://github.com/Mady356/threadflo.git";
+  const baseline = "1".repeat(40);
+  const drill = readFileSync(new URL("../hq-mac/drill.txt", import.meta.url), "utf8").trim();
+  // The first task stays hard; the other two are simple.
+  const objective = drill.replace(/^(Checks: .*)$/gm, "$1\nDifficulty: simple").replace("Difficulty: simple\n", "");
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, founder)).code, name: "Local Mac" });
+  const device = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+  const call = async (route: string, body: Record<string, unknown>) => {
+    const input = wire(body);
+    if (route === "claim") return wire({ job: await claimJob(app, device, input.repository) });
+    if (route === "heartbeat") return wire(await heartbeat(app, device, input));
+    if (route === "report") return wire(await report(app, device, input));
+    if (route === "result") return wire(await recordResult(app, device, input));
+    throw new Error("unknown route");
+  };
+  const dir = join(top, "private"), root = join(top, "sessions");
+  mkdirSync(dir); mkdirSync(root);
+  const mac = { clock: Date.now(), starts: 0, routings: [] as unknown[], during: null as null | (() => void) };
+  const patch = "diff --git a/hq-checks/available-v5.mjs b/hq-checks/available-v5.mjs\n+SYNTHETIC\n";
+  let client: { tick: () => Promise<string>; exhausted: (entry: { provider: string; until?: number }) => void };
+  const objectives = {
+    prepare: async (_text: string, _id: unknown, routing: unknown) => { mac.routings.push(routing);
+      return { token: randomUUID(), preview: "Synthetic preview", jobs: [{ id: randomUUID(), component: "module:inventory", request: "Synthetic request" }], count: 3 }; },
+    defer() {}, stop() {},
+    async start(_token: string, _repairs: boolean, run: { heartbeat: (s: object) => Promise<void> }) {
+      mac.starts++;
+      for (let beat = 0; beat < 2; beat++) { mac.clock += 25_000; mac.during?.(); await run.heartbeat({}); }
+      const id = randomUUID(), session = randomUUID(), place = join(root, session, "task-1", "round-0");
+      mkdirSync(place, { recursive: true }); writeFileSync(join(place, "draft.patch"), patch);
+      mkdirSync(join(root, `objective-${id}`));
+      writeFileSync(join(root, `objective-${id}`, "objective.json"), JSON.stringify({ id, status: "Founder review", plan: { base: baseline }, combined: { tree: "c".repeat(40) } }));
+      evidence = [{ session, component: "module:inventory", state: "review", cases: 3, staticOnly: 0, rounds: [{ task: 1, round: 0,
+        files: ["hq-checks/available-v5.mjs"], builder: "local", reviewer: "codex", verdict: "pass", tests: "passed",
+        sha256: createHash("sha256").update(patch).digest("hex") }] }];
+      return { complete: true, id, message: "Founder review", starts: 4 };
+    },
+  };
+  let evidence: unknown[] = [];
+  client = macWorker({ dir, root, repository, call, objectives, confirm: async () => true,
+    local: { revision: () => baseline, hasSpace: () => true },
+    receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" }, local: { status: "Passed" } }),
+    agents: () => ({ claude: "ready", codex: "ready", local: "ready" }),
+    team: () => ({ builders: ["claude", "codex"], planner: "codex", localSimple: true, localModel: "qwen2.5-coder:32b" }),
+    evidence: () => evidence, now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; } });
+  const queue = async () => {
+    const goal = randomUUID();
+    const spec = { objective, priority: "normal", baseline, repository, ref: baseline, policy: "offline-internal-v1" };
+    await queueJob(app, founder, goal, { goal, spec, knowledge: { session: randomUUID(), pinned: { components: ["module:inventory", "module:purchase"] } } });
+    return goal;
+  };
+  const view = async (goal: string) => (await workerOverview(app, goal)).jobs.find(job => job.goal === goal);
+  const later = async () => { mac.clock += 61_000; return client.tick(); };
+
+  const first = await queue();
+  await client.tick();
+  const parked = await view(first);
+  assert.deepEqual(parked.plan.tasks.map((task: { difficulty: string; builder: string; reviewer: string }) => [task.difficulty, task.builder, task.reviewer]),
+    [["hard", "claude", "codex"], ["simple", "local", "codex"], ["simple", "local", "claude"]]);
+  assert.deepEqual([parked.plan.localModel, parked.plan.limits.localCorrections, parked.plan.limits.maxStarts], ["qwen2.5-coder:32b", "1", "14"]);
+  // The server's digest of the stored plan is the Mac's digest of the plan it sent.
+  const spec = (await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [first])).rows[0].packet.spec;
+  assert.equal(parked.planSha256, planDigest(spec, parked.plan));
+  await founderControl(app, founder, { action: "approve_plan", goal: first, planSha256: parked.planSha256 });
+  await later();
+  const done = await view(first);
+  assert.deepEqual([done.state, done.macApproved, mac.starts], ["awaiting_delivery", true, 1]);
+  assert.deepEqual(mac.routings.at(-1), parked.plan.tasks.map((task: { builder: string; reviewer: string }) => ({ builder: task.builder, reviewer: task.reviewer })));
+
+  // Codex runs out of tokens during the run: the job fails, one event says who and until when, nothing else runs.
+  const second = await queue();
+  await client.tick();
+  await founderControl(app, founder, { action: "approve_plan", goal: second, planSha256: (await view(second)).planSha256 });
+  const until = mac.clock + 3_600_000;
+  mac.during = () => { mac.during = null; client.exhausted({ provider: "codex", until }); };
+  await later();
+  const stopped = await workerOverview(app, second);
+  const job = stopped.jobs.find(item => item.goal === second);
+  assert.deepEqual([job.state, job.reason, mac.starts], ["failed", "provider_exhausted", 2]);
+  assert.deepEqual(stopped.events.filter(event => event.kind === "provider_exhausted").map(event => event.details),
+    [{ provider: "codex", until: new Date(until).toISOString() }]);
+});

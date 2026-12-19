@@ -20,7 +20,7 @@ import { detailUrl, partLabel } from "./journey-model";
 import { sessionHref } from "./scoped-sessions";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
-import { approvalRows, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue } from "./hq-work";
+import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue } from "./hq-work";
 import styles from "./overview.module.css";
 import work from "./hq-work.module.css";
 
@@ -244,6 +244,7 @@ export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews
       {snapshot.notesAllowed && snapshot.author ? <>
         <InboxQueue key={"approvals:" + snapshot.author} section="approvals" viewer={snapshot.author} onAccessChanged={onAccessChanged}
           extra={[...approvalRows(snapshot, queue, styles.row, styles.action), ...engineeringReviews(snapshot)]} />
+        <ExhaustedNote queue={queue} />
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
       </> : founderOnly("approval requests and active threads")}
       {today ? <Updates rows={updates} reviews={reviews} /> : <RepositoryChanges reviews={reviews} visible={visible} />}

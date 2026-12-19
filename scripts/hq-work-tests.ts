@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  agentName, countdown, errorText, flatten, formatCode, isLeased, jobStatus, jobStep, jobTitle, needsApproval, plannedLine, readPlan,
-  reasonText, titleFor, type WorkerJobView,
+  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustionNote, flatten, formatCode, isLeased, jobStatus, jobStep, jobTitle,
+  needsApproval, plannedLine, readPlan, reasonText, taskAgents, titleFor, type WorkerJobView,
 } from "../lib/living-map/hq-work";
 
 const a = "a".repeat(64), b = "b".repeat(64);
@@ -154,4 +154,42 @@ test("errors, reasons, codes and countdowns read plainly", () => {
   assert.equal(countdown("2026-12-19T10:09:30Z", now), "10 min");
   assert.equal(countdown("2026-12-19T10:01:05Z", now), "1:05");
   assert.equal(countdown("2026-12-19T09:59:00Z", now), "Expired");
+});
+
+test("difficulty and the local model are shown per task, with the subscription reviewer", () => {
+  const plan = readPlan({ ...known, tasks: [
+    { ...known.tasks[0], difficulty: "hard", builder: "claude", reviewer: "codex" },
+    { ...known.tasks[0], files: ["lib/copy.ts"], difficulty: "simple", builder: "local", reviewer: "gemini" }],
+  limits: { ...known.limits, localCorrections: "1", localMinutes: "10" }, localModel: "qwen2.5-coder:32b", unavailable: ["codex", 4] });
+  assert.equal(plan?.kind, "plan");
+  if (plan?.kind !== "plan") return;
+  assert.deepEqual(plan.tasks.map(task => [difficultyLabel(task.difficulty), taskAgents(task, plan)]), [
+    ["Hard", "Built by Claude Code · reviewed by Codex"],
+    ["Simple", "Local model (qwen2.5-coder:32b) · reviewed by Gemini"]]);
+  assert.deepEqual([plan.limits.localCorrections, plan.limits.localMinutes, plan.localModel], ["1", "10", "qwen2.5-coder:32b"]);
+  assert.deepEqual(plan.unavailable, ["codex"]);
+  // A plan from before difficulty and the local model existed reads as before.
+  const old = readPlan(known);
+  assert.equal(old?.kind === "plan" && [difficultyLabel(old.tasks[0].difficulty), old.localModel, old.unavailable.length, old.limits.localCorrections].join("|"), "||0|");
+  assert.equal(old?.kind === "plan" && taskAgents(old.tasks[0], old), "Built by Codex · reviewed by Claude Code");
+  assert.equal(taskAgents({ builder: "local", reviewer: "claude" }, { localModel: "" }), "Local model (model not named) · reviewed by Claude Code");
+  assert.equal(agentName("local"), "Local model");
+  assert.equal(difficultyLabel("trivial"), "");
+});
+
+test("jobs that stop for exhausted subscriptions read plainly, and Today and Work get a small note", () => {
+  assert.equal(label({ state: "failed", reason: "subscriptions_exhausted" }), "Failed · the subscriptions on the Mac were out of tokens for a hard task");
+  assert.equal(label({ state: "failed", reason: "provider_exhausted" }), "Failed · an agent in the plan ran out of tokens");
+  const now = Date.parse("2026-12-19T12:00:00Z");
+  const failed = (reason: string, updatedAt = "2026-12-19T11:00:00.000Z") => job({ state: "failed", reason, updatedAt });
+  assert.equal(exhaustionNote([failed("mac_declined"), job({ state: "running" })], now), null);
+  assert.equal(exhaustionNote([failed("provider_exhausted"), failed("mac_declined")], now),
+    "1 HQ job stopped because the subscriptions on a Mac ran out of tokens. Queue it again after they reset: the Mac makes a new plan, which needs new approvals.");
+  assert.match(exhaustionNote([failed("provider_exhausted"), failed("subscriptions_exhausted")], now) ?? "", /^2 HQ jobs stopped .* Queue them again/);
+  // Only the last day.
+  assert.equal(exhaustionNote([failed("provider_exhausted", "2026-12-18T11:00:00.000Z")], now), null);
+  const clock = (value: string) => value.slice(11, 16);
+  assert.equal(exhaustedDetail({ provider: "claude", until: "2026-12-19T18:30:00.000Z" }, clock), "Claude Code · until 18:30");
+  assert.equal(exhaustedDetail({ provider: "codex" }, clock), "Codex");
+  assert.equal(exhaustedDetail({ until: "soon" }, clock), "An agent");
 });

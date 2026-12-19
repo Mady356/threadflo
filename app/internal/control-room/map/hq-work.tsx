@@ -5,8 +5,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { CircleCheck, Clock3, Monitor, Play, Plus } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
-  countdown, errorText, flatten, formatCode, isApproved, isDigest, isLeased, isOnline, jobStatus, jobStep,
-  needsApproval, plannedLine, readPlan, reasonText, relativeTime, steps, titleFor, type KnownPlan, type Pair, type WorkerDeviceView,
+  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustionNote, flatten, formatCode, isApproved, isDigest, isLeased, isOnline,
+  jobStatus, jobStep, needsApproval, plannedLine, readPlan, reasonText, relativeTime, steps, taskAgents, titleFor, type KnownPlan, type Pair,
+  type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
 import { Glyph } from "./journey-icon";
@@ -96,6 +97,7 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
   if (status === "loading") return null;
   return <section className={base.section} aria-label="HQ jobs">
     <h2>HQ jobs{data && data.jobs.length > 0 && <small>{data.jobs.length === 1 ? "1 job" : data.jobs.length + " jobs"}</small>}</h2>
+    {data && <ExhaustedNote queue={queue} />}
     {status === "unset" ? notSetUp : status === "failed" || !data ? <div role="status" className={styles.calm}>
       <p>Couldn’t load HQ jobs.</p>
       <button type="button" className={styles.btn} onClick={queue.reload}>Retry</button>
@@ -113,6 +115,12 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
         </Link>;
       })}
   </section>;
+}
+
+/** Today and Work: a job failed in the last day because a Mac's subscriptions ran out of tokens. */
+export function ExhaustedNote({ queue }: { queue: Queue }) {
+  const note = queue.status === "ready" && queue.data ? exhaustionNote(queue.data.jobs) : null;
+  return note ? <p className={styles.notice} data-tone="warn" data-exhausted role="status">{note}</p> : null;
 }
 
 /** The Macs card in the Work rail. */
@@ -233,10 +241,12 @@ function Tasks({ plan }: { plan: KnownPlan }) {
         <strong>{index + 1} · {atlas[task.component]?.name ?? task.component}</strong>
         <small>{task.files.join(" · ") || "No files named"}</small>
         <small>Checks: {task.checks || "none named"}{task.order === "ordered" ? " · runs in order" : ""}</small>
-        <small>Built by {task.builder || "?"} · reviewed by {task.reviewer || "?"}</small>
+        {difficultyLabel(task.difficulty) && <small data-difficulty={task.difficulty}>Difficulty: {difficultyLabel(task.difficulty)}</small>}
+        <small data-builder={task.builder}>{taskAgents(task, plan)}</small>
         {task.instructions && <details className={styles.more}><summary>Instructions</summary><pre>{task.instructions}</pre></details>}
       </div>
     </div>)}
+    {plan.unavailable.length > 0 && <p className={styles.note} data-unavailable>Planned around {plan.unavailable.map(agentName).join(" and ")}: out of tokens on the Mac.</p>}
     {plan.boundary && <p className={styles.note}>{plan.boundary}</p>}
   </section>;
 }
@@ -254,7 +264,9 @@ function Limits({ plan }: { plan: KnownPlan }) {
   const { limits } = plan;
   const rows: [string, string][] = [["Agent starts", limits.starts], ["Most starts with corrections", limits.maxStarts],
     ["Sessions", limits.sessions], ["Tasks", limits.tasks], ["Time limit", limits.minutes && limits.minutes + " min"],
-    ["Corrections", limits.corrections && limits.corrections + " per task"], ["Output", "Local patch"]];
+    ["Corrections", limits.corrections && limits.corrections + " per task"],
+    ["Local model tasks", limits.localCorrections && limits.localCorrections + " correction · " + limits.localMinutes + " min per start"],
+    ["Output", "Local patch"]];
   return <section className={base.card} aria-label="Limits">
     <h2>Limits</h2>
     <dl className={base.pairs}>{rows.filter(([, value]) => value).map(([key, value]) =>
@@ -263,7 +275,7 @@ function Limits({ plan }: { plan: KnownPlan }) {
 }
 
 const eventName: Record<string, string> = { plan_proposed: "Plan proposed", mac_approved: "Confirmed on the Mac",
-  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress" };
+  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", provider_exhausted: "Out of tokens" };
 function History({ events, devices }: { events: WorkerEventView[]; devices: WorkerDeviceView[] }) {
   const [all, setAll] = useState(false);
   if (!events.length) return null;
@@ -276,7 +288,8 @@ function History({ events, devices }: { events: WorkerEventView[]; devices: Work
         : event.kind === "failed" && typeof details.reason === "string" ? reasonText(details.reason)
           : event.kind === "stopped" && typeof details.control === "string" ? "after a founder’s " + details.control
             : (event.kind === "mac_approved" || event.kind === "plan_proposed") && typeof details.planSha256 === "string"
-              ? "fingerprint " + details.planSha256.slice(0, 12) : "";
+              ? "fingerprint " + details.planSha256.slice(0, 12)
+              : event.kind === "provider_exhausted" ? exhaustedDetail(details, value => clock(value)) : "";
       return <li key={event.id}><span>{eventName[event.kind] ?? event.kind.replaceAll("_", " ")}{detail && " · " + detail}</span>
         <small>{deviceName(devices, event.worker)} · {day(event.at)} {clock(event.at)}</small></li>;
     })}</ul>
