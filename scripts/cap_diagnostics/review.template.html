@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cap visual comparison review</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#18202b}
+main{max-width:1120px;margin:auto;padding:24px}header{border-bottom:1px solid #d8dde4;padding-bottom:20px}
+h1{font-size:28px;line-height:1.2}h2{font-size:20px}p{max-width:80ch}
+input,select,button,textarea{font:inherit;padding:10px;border:1px solid #bac2ce;border-radius:6px;background:white}
+button{cursor:pointer}label{display:block;margin:12px 0}input[type=text]{width:min(100%,420px)}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}article{margin:28px 0;padding:20px;background:white;border:1px solid #d8dde4;border-radius:10px}
+.pictures{display:grid;grid-template-columns:1fr 1fr;gap:20px}.image-box{position:relative;line-height:0}
+canvas{max-width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;border:1px solid #d8dde4}
+small{display:block;font-size:13px;line-height:1.5;color:#536173;margin-top:8px}
+select{max-width:100%;width:540px}textarea{width:100%;height:70px}.coords{font-size:13px;min-height:24px}
+a{color:#175bbc}#status{padding:8px}footer{border-top:1px solid #d8dde4;padding-top:16px}
+@media(max-width:600px){main{padding:16px}.pictures{grid-template-columns:1fr}article{padding:14px}h1{font-size:24px}}
+</style>
+<main>
+<header>
+<h1>Cap visual comparison review</h1>
+<p>Judge only what these photographs show. A matching word or colour alone does not establish the same decoration. Select insufficient evidence when a view hides the detail.</p>
+<p>The page shows anonymous pairs without rankings or proposed answers. Work independently, then export your labels. A second reviewer uses a separate browser or clears this reviewer’s work. Conflicting judgments need adjudication.</p>
+<label>Your reviewer identifier <input id="reviewer" type="text" autocomplete="off"></label>
+<label><input id="independent" type="checkbox"> I reviewed these photos independently of model results and another reviewer’s labels.</label>
+<div class="toolbar"><button id="export">Export review JSON</button><span id="status" role="status">No review exported</span></div>
+</header>
+<section id="pairs"></section>
+<footer>Draw a box around visible decoration by dragging on an image. Multiple boxes are supported. Coordinates refer to the displayed file’s full upright pixel dimensions. Open the full image for detail. Public source credits are supplied separately in ATTRIBUTION.txt.</footer>
+</main>
+<script id="review-data" type="application/json">__DATA__</script>
+<script>
+const packet=JSON.parse(document.getElementById('review-data').textContent);
+const storageKey='cap-blind-review-'+packet.packet;
+const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+let reviews=saved.reviews||{};
+document.getElementById('reviewer').value=saved.reviewer||'';
+const labels=[
+ ['same_visual_design','Same visual design'],
+ ['apparent_same_decoration_across_colors','Apparent same decoration across colours'],
+ ['different_decoration','Different decoration'],
+ ['insufficient_evidence','Insufficient evidence']
+];
+function store(){
+ localStorage.setItem(storageKey,JSON.stringify({reviewer:document.getElementById('reviewer').value,reviews}));
+}
+for(const pair of packet.pairs){
+ const state=reviews[pair.id]||{label:null,note:'',left:[],right:[]};reviews[pair.id]=state;
+ const article=document.createElement('article');
+ const title=document.createElement('h2');title.textContent=pair.id;article.append(title);
+ const pictures=document.createElement('div');pictures.className='pictures';article.append(pictures);
+ for(const side of ['left','right']){
+  const box=document.createElement('div');
+  const link=document.createElement('a');link.href=pair[side].file;link.target='_blank';link.textContent=side==='left'?'Open left image':'Open right image';
+  const canvas=document.createElement('canvas');canvas.setAttribute('aria-label',pair.id+' '+side+' decoration region');
+  canvas.setAttribute('role','img');
+  const detail=document.createElement('small');detail.textContent=pair[side].resolutionNote;
+  const coords=document.createElement('p');coords.className='coords';
+  const clear=document.createElement('button');clear.textContent='Clear '+side+' boxes';clear.type='button';
+  const image=new Image();let start=null,end=null;
+  function redraw(){
+   const context=canvas.getContext('2d');context.clearRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+   context.strokeStyle='#eb331b';context.lineWidth=2;
+   for(const b of state[side])context.strokeRect(b[0]/image.naturalWidth*canvas.width,b[1]/image.naturalHeight*canvas.height,(b[2]-b[0])/image.naturalWidth*canvas.width,(b[3]-b[1])/image.naturalHeight*canvas.height);
+   if(start&&end)context.strokeRect(start[0],start[1],end[0]-start[0],end[1]-start[1]);
+   coords.textContent=state[side].map(b=>'['+b.join(', ')+']').join(' · ')||'No decoration box recorded';
+  }
+  function point(event){const r=canvas.getBoundingClientRect();return [
+   Math.max(0,Math.min(canvas.width,(event.clientX-r.left)/r.width*canvas.width)),
+   Math.max(0,Math.min(canvas.height,(event.clientY-r.top)/r.height*canvas.height))];}
+  image.onload=()=>{canvas.width=Math.round(460*image.naturalWidth/Math.max(image.naturalWidth,image.naturalHeight));canvas.height=Math.round(460*image.naturalHeight/Math.max(image.naturalWidth,image.naturalHeight));redraw();};
+  image.src=pair[side].file;
+  canvas.onpointerdown=e=>{start=point(e);end=start;canvas.setPointerCapture(e.pointerId);};
+  canvas.onpointermove=e=>{if(!start)return;end=point(e);redraw();};
+  canvas.onpointerup=e=>{
+   if(!start)return;end=point(e);
+   if(Math.abs(end[0]-start[0])>3&&Math.abs(end[1]-start[1])>3)state[side].push([
+    Math.round(Math.min(start[0],end[0])/canvas.width*image.naturalWidth),Math.round(Math.min(start[1],end[1])/canvas.height*image.naturalHeight),
+    Math.round(Math.max(start[0],end[0])/canvas.width*image.naturalWidth),Math.round(Math.max(start[1],end[1])/canvas.height*image.naturalHeight)]);
+   start=null;end=null;store();redraw();
+  };
+  canvas.onpointercancel=()=>{start=null;end=null;redraw();};
+  clear.onclick=()=>{state[side]=[];store();redraw();};
+  box.append(link,canvas,detail,coords,clear);pictures.append(box);
+ }
+ const field=document.createElement('label');field.textContent='Pair judgment ';
+ const select=document.createElement('select');select.setAttribute('aria-label',pair.id+' judgment');
+ const empty=document.createElement('option');empty.value='';empty.textContent='Choose a judgment';select.append(empty);
+ for(const [value,label] of labels){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}
+ select.value=state.label||'';select.onchange=()=>{state.label=select.value||null;store();};field.append(select);article.append(field);
+ const note=document.createElement('textarea');note.placeholder='Visible evidence, uncertainty, or reason';note.setAttribute('aria-label',pair.id+' evidence note');note.value=state.note;note.oninput=()=>{state.note=note.value;store();};article.append(note);
+ document.getElementById('pairs').append(article);
+}
+document.getElementById('reviewer').oninput=store;
+document.getElementById('export').onclick=()=>{
+ const reviewer=document.getElementById('reviewer').value.trim();
+ const status=document.getElementById('status');
+ if(!reviewer||!document.getElementById('independent').checked){status.textContent='Enter a reviewer identifier and confirm independent review.';return;}
+ const rows=packet.pairs.map(pair=>({pairId:pair.id,...reviews[pair.id],leftImage:pair.left.file,rightImage:pair.right.file}));
+ const blob=new Blob([JSON.stringify({schema:'cap-independent-review-v1',packet:packet.packet,reviewer,
+  provenance:'human_independent_blind_self_attested',exportedAt:new Date().toISOString(),rows},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cap-review-'+reviewer.replace(/[^a-zA-Z0-9_-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ status.textContent='Exported '+rows.filter(r=>r.label).length+' of '+rows.length+' pair judgments.';
+};
+</script>
+</html>
