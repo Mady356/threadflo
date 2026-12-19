@@ -7,6 +7,8 @@
     "test:atlas": "node --import tsx --test scripts/atlas-domain-tests.ts scripts/atlas-index-tests.ts scripts/atlas-capture-tests.ts scripts/atlas-inbox-tests.ts scripts/journey-navigation-tests.ts scripts/journey-links-tests.ts scripts/purchase-audit-tests.ts scripts/map-audit-tests.ts scripts/founder-activity-tests.ts scripts/journey-notes-tests.ts scripts/github-read-tests.ts scripts/github-changes-tests.ts",
     "test:intelligence:acceptance": "node --test scripts/intelligence-acceptance/acceptance.test.mjs",
     "eval:intelligence:acceptance": "node scripts/intelligence-acceptance/run.mjs",
+    "test:agents:export-format": "node --import tsx --test lib/agents/integrations/export-format/export-format.test.ts",
+    "test:agents:mapping-linking": "node --import tsx --test lib/agents/integrations/mapping-linking/mapping-linking.test.ts",
     "test:shopify:variants": "node --import tsx scripts/provider-normalizers/shopify-variant-mapping-tests.mts && node --import tsx scripts/provider-normalizers/shopify-variant-confirmation-db-tests.mts",
     "test:shopify:observations": "node --import tsx scripts/provider-normalizers/shopify-observation-sync-tests.mts",
     "test:shopify:sync-runs": "node --import tsx scripts/provider-normalizers/shopify-sync-run-db-tests.mts",

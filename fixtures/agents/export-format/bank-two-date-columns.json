@@ -1,0 +1,12 @@
+{
+  "note": "Synthetic. Headers are invented aliases in the style of Indian bank statements and courier exports, not verified provider formats. Names, phones and emails are fake placeholders.",
+  "input": {
+    "sourceId": "bank:synthetic-two-dates",
+    "kind": "bank_statement",
+    "accounts": {
+      "bank": "Synthetic INR current account",
+      "provider": "Synthetic courier"
+    },
+    "csv": "Txn Date,Value Date,Narration,Txn Ref No,UTR,Debit,Credit,Balance\n05/11/2026,06/11/2026,NEFT CR SYNTHETIC,SYN-TXN-1,SYN-UTR-1,,500.00,\"10,500.00\""
+  }
+}
