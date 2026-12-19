@@ -284,7 +284,9 @@
     "test:storage-audit": "node scripts/storage-audit-tests.mjs",
     "evidence:restore": "node scripts/restore-evidence-archives.mjs",
     "storage:health": "node scripts/storage-audit.mjs --health",
-    "test:temp-workspace": "node scripts/temp-workspace-tests.mjs"
+    "test:temp-workspace": "node scripts/temp-workspace-tests.mjs",
+    "test:agents:connection-health": "node --import tsx --test scripts/agents/connection-health.test.ts",
+    "test:agents:books-posting": "node --import tsx --test scripts/agents/books-posting.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

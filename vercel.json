@@ -5,6 +5,7 @@
   ],
   "git": {
     "deploymentEnabled": {
+      "claude/connection-health-books-posting-agents": false,
       "main": false,
       "codex/merchant-agent-pilot-1219": false,
       "claude/finance-adapter-mutation-tests": false,
