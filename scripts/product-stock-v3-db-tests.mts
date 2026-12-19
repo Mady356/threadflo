@@ -21,6 +21,8 @@ const clock = (n = 0) => new Date(Date.now() + n);
 const today = clock().toISOString().slice(0, 10);
 const yesterday = dateAdd(today, -1);
 const cluster = await startCluster("threadflo_intelligence_redesign_test");
+process.env.THREADFLO_AGENT_PILOT_BUSINESS_ID = owner.businessId;
+process.env.THREADFLO_PRODUCT_STOCK_PILOT = "1";
 if (typeof cluster === "string") throw new Error(cluster);
 const { client } = cluster;
 process.env.THREADFLO_INTELLIGENCE_TEST_DATABASE_URL = `postgresql://postgres@127.0.0.1:${cluster.port}/threadflo_intelligence_redesign_test`;

@@ -34,6 +34,8 @@ const clock = (days: number) => new Date(dateAdd(today, days) + "T15:30:00.000Z"
 const active = await startCluster("threadflo_intelligence_redesign_test");
 if (typeof active === "string") throw new Error(active);
 const { client, port } = active;
+process.env.THREADFLO_AGENT_PILOT_BUSINESS_ID = owner.businessId;
+process.env.THREADFLO_PRODUCT_STOCK_PILOT = "1";
 process.env.THREADFLO_INTELLIGENCE_TEST_DATABASE_URL = `postgresql://postgres@127.0.0.1:${port}/threadflo_intelligence_redesign_test`;
 process.env.INTELLIGENCE_PRODUCT_STOCK_MODEL_ENABLED = "0";
 const db = intelligenceLocalDB()!;
