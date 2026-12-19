@@ -49,6 +49,24 @@ const NEVER = [
 ];
 
 const MIGRATION_FILE = /^(\d+)_[A-Za-z0-9_.-]+\.sql$/;
+const MIGRATION_PARTS = /^(\d+)_([A-Za-z0-9_.-]+)\.sql$/;
+
+/** A history name without a leading old number: "090_sales_x" and "sales_x" match. */
+function migrationName(name: string): string {
+  return name.replace(/^\d{3}_/, "").toLowerCase();
+}
+
+/** Name → repo version across every migration list in the snapshot. */
+function repoVersionsByName(snapshot: ReleaseSnapshot): Map<string, string> {
+  const byName = new Map<string, string>();
+  for (const list of snapshot.migrations ?? [])
+    for (const file of list.files ?? []) {
+      const parts =
+        typeof file === "string" ? MIGRATION_PARTS.exec(file) : null;
+      if (parts) byName.set(migrationName(parts[2]), parts[1]);
+    }
+  return byName;
+}
 
 export function migrationVersions(files: readonly string[]): {
   versions: string[];
@@ -67,6 +85,15 @@ export function migrationVersions(files: readonly string[]): {
 /** Numbered files (001…) sort before timestamped files (2026…), as Supabase applies them. */
 function compareVersions(a: string, b: string): number {
   return a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+}
+
+function deployedShaVersions(
+  snapshot: ReleaseSnapshot,
+  sha: string | null,
+): string[] {
+  if (!sha) return [];
+  const list = (snapshot.migrations ?? []).find((m) => m.sha === sha);
+  return list ? migrationVersions(list.files ?? []).versions : [];
 }
 
 function minus(from: readonly string[], remove: readonly string[]): string[] {
@@ -323,10 +350,61 @@ function ledgerEntry(
     appliedCount: null,
   };
   let appliedVersions: string[] | null = null;
+  // History versions that stand for a repo migration of another version.
+  const matchedHistoryVersions = new Set<string>();
   if (applied && Array.isArray(applied.versions)) {
-    appliedVersions = [...new Set(applied.versions.map(String))].sort(
-      compareVersions,
-    );
+    const recorded = new Set(applied.versions.map(String));
+    // History rows recorded under another version still count by name.
+    const byName = repoVersionsByName(snapshot);
+    let byNameCount = 0;
+    const names = Array.isArray(applied.names) ? applied.names : [];
+    names.forEach((name, i) => {
+      const version =
+        typeof name === "string" ? byName.get(migrationName(name)) : undefined;
+      if (!version) return;
+      const historyVersion = String(applied.versions[i] ?? "");
+      if (historyVersion && historyVersion !== version)
+        matchedHistoryVersions.add(historyVersion);
+      if (!recorded.has(version)) {
+        recorded.add(version);
+        byNameCount++;
+      }
+    });
+    if (byNameCount)
+      caveats.push({
+        code: "applied_matched_by_name",
+        detail: `${byNameCount} migrations were recorded under another version and matched by name.`,
+      });
+    // Pre-history migrations count only with cited schema evidence.
+    const baseline = applied.baseline ?? null;
+    if (baseline) {
+      const usable =
+        typeof baseline.throughVersion === "string" &&
+        /^\d+$/.test(baseline.throughVersion) &&
+        typeof baseline.evidence === "string" &&
+        baseline.evidence.trim().length > 0;
+      if (!usable)
+        caveats.push({
+          code: "baseline_rejected",
+          detail:
+            "A baseline was given without a numeric throughVersion and cited evidence; it was ignored.",
+        });
+      else {
+        const before = recorded.size;
+        for (const version of mainVersions ?? [])
+          if (compareVersions(version, baseline.throughVersion) <= 0)
+            recorded.add(version);
+        for (const version of deployedShaVersions(snapshot, deployedSha))
+          if (compareVersions(version, baseline.throughVersion) <= 0)
+            recorded.add(version);
+        caveats.push({
+          code: "applied_by_baseline",
+          detail: `${recorded.size - before} migrations up to ${quoteData(baseline.throughVersion, 20)} have no history rows and were taken as applied from cited schema evidence (${quoteData(baseline.evidence, 120)}, ${quoteData(baseline.verifiedAt, 30)}).`,
+        });
+        evidence.push(`baseline:${quoteData(baseline.evidence, 80)}`);
+      }
+    }
+    appliedVersions = [...recorded].sort(compareVersions);
     const age = hoursBetween(applied.observedAt, snapshot.capturedAt);
     const stale = age === null || age > staleAfterHours;
     schema = {
@@ -405,7 +483,9 @@ function ledgerEntry(
 
   const appliedNotInRepo =
     appliedVersions && mainVersions
-      ? minus(appliedVersions, mainVersions)
+      ? minus(appliedVersions, mainVersions).filter(
+          (v) => !matchedHistoryVersions.has(v),
+        )
       : null;
   if (appliedNotInRepo?.length) reasons.push("applied_versions_not_in_main");
 

@@ -63,7 +63,15 @@ Off. There is no route, worker, schedule or UI. Using it for real needs founder 
 ## Limitations and what was not verified
 
 - Not run against the real repository, Vercel or Supabase. All evidence is synthetic.
-- "Applied" means what the supplied history says. The historical production analysis found effects present without history rows (001–089). Such a target shows them as pending; the operator's catalog analysis (`scripts/release/target-migration-analysis.ts`) remains the authority.
+- "Applied" means what the supplied history says, with two additions:
+  - **Name matching.** A history row recorded under another version counts when its name matches a repo migration. For example, production records `090_sales_return_owner_disposition` under `20261119065257`. Pass `appliedMigrations.names` in the same order as `versions`. Rows matched this way are not reported as drift.
+  - **Baseline.** Migrations applied before history was kept (production 001–089) count as applied only through `appliedMigrations.baseline`. The baseline needs a numeric `throughVersion` and cited schema evidence. The report then keeps an `applied_by_baseline` caveat, and a baseline without evidence is rejected. A baseline never covers a migration after `throughVersion`.
+
+  The operator's catalog analysis (`scripts/release/target-migration-analysis.ts`) remains the authority.
+
+- First run on real data, 19 December 2026 (production `hedaspnaeqwekzdeuukd`, read-only):
+  - Without these inputs, the agent wrongly reported production code ahead of its schema.
+  - With history names and a baseline through 089, backed by a probe that found the first table of 59 sampled early migrations, it reports: 0 pending, code and schema clear, `main` 6 commits ahead, and one genuine history row not in the repo (`20261126154848`, the 26 Nov atomic release bundle).
 - One schema observation per environment. Several projects deploying into one environment are assumed to share that database.
 - Ahead/behind depends on supplied comparisons; without one the relation is `unknown`.
 - Gate evidence is matched by kind and freshness only; the steward does not open or judge the referenced evidence.

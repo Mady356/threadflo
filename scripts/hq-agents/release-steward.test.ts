@@ -337,3 +337,102 @@ test("proposals pass the ledger's record_output validators unchanged", () => {
     if (input.source !== null) assert.equal(link(input.source), input.source);
   }
 });
+
+// Real production history (19 Dec 2026): 001–089 predate history rows, and
+// 090–104 were recorded under timestamp versions with their old number in the
+// name. Neither may read as missing, and neither may hide a real gap.
+const preHistory = (): ReleaseSnapshot => {
+  const s = clone();
+  const files = s.migrations!.find((m) => m.sha === MAIN)!.files;
+  const prod = env(s, "production");
+  const numbered = files.filter((f) => /^\d{3}_/.test(f));
+  const [firstHalf, secondHalf] = [numbered.slice(0, 10), numbered.slice(10)];
+  const later = migrationVersions(files).versions.filter((v) => v.length > 3);
+  prod.appliedMigrations = {
+    versions: [
+      ...secondHalf.map((_, i) => `2026111906${String(i).padStart(4, "0")}`),
+      ...later,
+    ],
+    names: [
+      ...secondHalf.map((f) => f.replace(/\.sql$/, "")),
+      ...later.map((v) => `unused_${v}`),
+    ],
+    observedAt: s.capturedAt,
+    source: "operator:migration_history",
+  };
+  void firstHalf;
+  // Production runs main here, so every gap would be code ahead of schema.
+  s.deployments.find((d) => d.environment === "production" && d.current)!.sha =
+    MAIN;
+  return s;
+};
+
+test("history rows under another version match by name; pre-history rows stay missing without a baseline", () => {
+  const production = entry(analyzeRelease(preHistory()), "production");
+  assert.deepEqual(
+    production.pendingFromMain.versions,
+    mainVersions.filter((v) => v.length === 3).slice(0, 10),
+  );
+  assert.equal(production.codeAheadOfSchema.status, "hazard");
+  assert.ok(
+    production.caveats.some((c) => c.code === "applied_matched_by_name"),
+  );
+  // Rows matched by name are not drift; an unmatched history row still is.
+  assert.deepEqual(production.appliedNotInRepo, []);
+  const extra = preHistory();
+  const p = env(extra, "production").appliedMigrations!;
+  p.versions.push("20261126154848");
+  p.names!.push("threadflo_release_bundle_atomic");
+  assert.deepEqual(
+    entry(analyzeRelease(extra), "production").appliedNotInRepo,
+    ["20261126154848"],
+  );
+});
+
+test("a baseline with cited schema evidence clears pre-history migrations and says so", () => {
+  const s = preHistory();
+  const through = mainVersions.filter((v) => v.length === 3)[9];
+  env(s, "production").appliedMigrations!.baseline = {
+    throughVersion: through,
+    evidence:
+      "read-only schema probe: first table of each early migration present",
+    verifiedAt: s.capturedAt,
+  };
+  const production = entry(analyzeRelease(s), "production");
+  assert.equal(production.pendingFromMain.count, 0);
+  assert.equal(production.codeAheadOfSchema.status, "clear");
+  const caveat = production.caveats.find(
+    (c) => c.code === "applied_by_baseline",
+  );
+  assert.ok(caveat && /10 migrations up to/.test(caveat.detail));
+  assert.ok(production.evidence.some((e) => e.startsWith("baseline:")));
+});
+
+test("a baseline never hides a migration after it, and one without evidence is ignored", () => {
+  const s = preHistory();
+  const numbered = mainVersions.filter((v) => v.length === 3);
+  const prod = env(s, "production").appliedMigrations!;
+  prod.baseline = {
+    throughVersion: numbered[9],
+    evidence: "schema probe",
+    verifiedAt: s.capturedAt,
+  };
+  const lastTimestamp = mainVersions[mainVersions.length - 1];
+  prod.versions = prod.versions.filter((v) => v !== lastTimestamp);
+  prod.names = prod.names!.filter((n) => n !== `unused_${lastTimestamp}`);
+  const gap = entry(analyzeRelease(s), "production");
+  assert.deepEqual(gap.codeAheadOfSchema.missing, [lastTimestamp]);
+  assert.equal(gap.status, "hazard");
+
+  const unsupported = preHistory();
+  unsupported.environments.find(
+    (e) => e.name === "production",
+  )!.appliedMigrations!.baseline = {
+    throughVersion: numbered[9],
+    evidence: "   ",
+    verifiedAt: unsupported.capturedAt,
+  };
+  const rejected = entry(analyzeRelease(unsupported), "production");
+  assert.equal(rejected.pendingFromMain.count, 10);
+  assert.ok(rejected.caveats.some((c) => c.code === "baseline_rejected"));
+});

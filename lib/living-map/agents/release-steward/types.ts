@@ -17,6 +17,23 @@ export type AppliedMigrations = {
   observedAt: string;
   /** Where the observation came from, e.g. "operator:schema_migrations". Data only. */
   source: string;
+  /**
+   * Names recorded in the history, in the same order as `versions`.
+   * A history row recorded under another version (for example a timestamp for an
+   * old numbered file, or "090_sales_return_owner_disposition") matches a repo
+   * migration by name.
+   */
+  names?: string[];
+  /**
+   * Migrations applied before history was kept. Versions up to and including
+   * `throughVersion` count as applied only when this cites schema evidence; the
+   * report keeps a caveat saying they were taken from the baseline.
+   */
+  baseline?: {
+    throughVersion: string;
+    evidence: string;
+    verifiedAt: string;
+  } | null;
 };
 
 export type ReleaseEnvironment = {
