@@ -1,197 +1,187 @@
-import {desk} from './operations.mjs';
-import {outbox} from './sync.mjs';
-import {planner} from './planner.mjs';
+import {SITE_FEATURES,retired,siteCall} from './site.mjs';
+import {ledger,components} from './ledger.mjs';
+import {worker} from './worker.mjs';
 import {recovery} from './recovery.mjs';
-import {autopilot} from './loops.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
 import {createInterface} from 'node:readline';
 import {join} from 'node:path';
 import {homedir} from 'node:os';
-import {queue} from './queue.mjs';
+import {existsSync} from 'node:fs';
 import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
 process.umask(0o077);
+// The repository every packet must name. agents.mjs already refuses any other checkout.
+const repository='https://github.com/Mady356/threadflo.git';
+const idle='Ready · HQ jobs paused';
+const dir=join(homedir(),'Library/Application Support/Threadflo HQ'),root=join(homedir(),'Threadflo-HQ-sessions');
 const send=value=>process.stdout.write(JSON.stringify(value)+'\n');
-let exiting=false,seq=0,waiting,enabled=[],ready={},nextProbe=0,timer,running=false;
-function rpc(body){
+let exiting=false,seq=0,ready={},nextProbe=0,timer,running=false,accepting=false,enrolled=false;
+// Network calls go to Swift, which owns the base URL, the device secret and the
+// access token. This process names one of four worker routes and a JSON body. It
+// never sees a credential. The body travels as text so key order is kept for the
+// plan digest, and Swift returns the reply bytes untouched for the same reason.
+const waiting=new Map();
+function rpc(route,body){
  return new Promise((resolve,reject)=>{
   const n=++seq;
-  const timeout=setTimeout(()=>{waiting=null;reject(Error('timeout'))},25000);
-  waiting={n,done(msg){
-   clearTimeout(timeout);waiting=null;
+  const timeout=setTimeout(()=>{waiting.delete(n);reject(Error('timeout'))},route==='claim'?40000:25000);
+  waiting.set(n,msg=>{
+   clearTimeout(timeout);waiting.delete(n);
    if(msg.status===200)resolve(msg.data);
-   else reject(Object.assign(Error('Unavailable'),{status:msg.status}));
-  }};
-  send({n,body});
+   // Only a definite answer from HQ carries a code. Anything else is "unreachable".
+   else reject(Object.assign(Error('Unavailable'),{status:msg.status,...([400,404,409].includes(msg.status)&&typeof msg.data?.error==='string'?{code:msg.data.error}:{})}));
+  });
+  send({n,route,payload:JSON.stringify(body)});
  });
 }
-const checks=verifier({
- dir:join(homedir(),'Library/Application Support/Threadflo HQ'),call:rpc,
- preflight:local.preflight,run:local.verifyCLI,notify:checking=>send({checking})
-});
-const objectives=coordinator({
- dir:join(homedir(),'Library/Application Support/Threadflo HQ'),
- root:join(homedir(),'Threadflo-HQ-sessions'),repo:process.cwd(),
- call:rpc,local,receipts:()=>checks.last(),notify:state=>send({objectiveState:state})
-});
-const retries=recovery({
- dir:join(homedir(),'Library/Application Support/Threadflo HQ'),
- root:join(homedir(),'Threadflo-HQ-sessions'),repo:process.cwd(),
- local,receipts:()=>checks.last(),notify:state=>send({objectiveState:state})
-});
-let objectiveMode=false,connected6=false,reviewPlan=null;
-const options={dir:join(homedir(),'Library/Application Support/Threadflo HQ'),root:join(homedir(),'Threadflo-HQ-sessions'),repo:process.cwd(),local,call:rpc};
-const box=outbox(options),plans=planner(options);
-const remember=ref=>{try{box.add(ref)}catch{send({syncState:'Check local archive · sync pending'})}};
-let operations7=false;
-const desk7=desk({...options,receipts:()=>checks.last(),objectives,remember,notify:objectiveState=>send({objectiveState})});
-const loops8=autopilot({...options,desk:desk7,objectives,remember,authorize:loopJob=>send({loopJob}),notice:loopNotice=>send({loopNotice})});
-async function housekeeping(){
- try{
-  if(operations7){await loops8.recover();if(!enabled.length&&!v3)await loops8.attention()}
-  box.discover();
-  const {failed,sent}=await box.flush();
-  if(!connected6)return;
-  const result=await plans.poll()||(operations7?await desk7.house():null);
-  send({syncState:failed?'Sync pending · retrying':result||(sent?'Results confirmed in HQ':'Connected · planning available'),notice:!!(result||sent)});
- }catch{send({syncState:'Sync pending · check HQ and GitHub'})}
+// Verification and V5 objectives record their sessions on this Mac. No site.
+const sessions=ledger({file:join(dir,'local-sessions.json')});
+const checks=verifier({dir,call:sessions.call,preflight:local.preflight,run:local.verifyCLI,notify:checking=>send({checking})});
+let jobs;
+const objectives=coordinator({dir,root,repo:process.cwd(),call:sessions.call,local,receipts:()=>checks.last(),
+ notify:state=>{send({objectiveState:state});jobs?.progress(state)}});
+const retries=recovery({dir,root,repo:process.cwd(),local,receipts:()=>checks.last(),notify:state=>send({objectiveState:state})});
+// The on-Mac approval. Swift shows the existing V5 dialog with this exact text.
+let asked=0,confirmed=false;
+const asks=new Map();
+function confirm(request,signal){
+ return new Promise(resolve=>{
+  const id=++asked,{plan,limits}=request;
+  asks.set(id,ok=>{asks.delete(id);if(ok)confirmed=true;resolve(ok)});
+  signal?.addEventListener('abort',()=>{if(asks.delete(id)){send({confirmCancel:id});resolve(false)}});
+  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,text:[request.preview,
+   '\nFiles\n'+request.files.join('\n'),
+   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes',
+   '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
+ });
+}
+const locks=['objective-pending.json','pending.json','verification-pending.json','review-pending.json'];
+jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:()=>checks.last(),agents:()=>ready,
+ pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState})});
+let lease='null';
+setInterval(()=>{
+ // Swift keeps the lease alive on its own timer too, for when this process is busy in Git.
+ const now=JSON.stringify(jobs.lease);
+ if(now!==lease){lease=now;send({lease:jobs.lease})}
+ void jobs.beat();
+},2000).unref();
+let objectiveMode=false,verifying=false;
+// Features of the retired site. See site.mjs.
+let site=null;
+if(SITE_FEATURES){
+ const [{desk},{outbox},{planner},{autopilot}]=await Promise.all([import('./operations.mjs'),import('./sync.mjs'),import('./planner.mjs'),import('./loops.mjs')]);
+ const options={dir,root,repo:process.cwd(),local,call:siteCall};
+ const box=outbox(options),plans=planner(options);
+ const remember=ref=>{try{box.add(ref)}catch{send({syncState:'Check local archive · sync pending'})}};
+ const desk7=desk({...options,receipts:()=>checks.last(),objectives,remember,notify:objectiveState=>send({objectiveState})});
+ const loops8=autopilot({...options,desk:desk7,objectives,remember,authorize:loopJob=>send({loopJob}),notice:loopNotice=>send({loopNotice})});
+ site={box,plans,remember,desk7,loops8};
 }
 async function handleObjective(msg){
- if(objectiveMode||verifying||exiting||enabled.length||v3){send({objectiveEnd:'Pause ordinary pickup first.'});return}
+ if(objectiveMode||verifying||exiting||accepting){send({objectiveEnd:'Pause HQ jobs first.'});return}
  objectiveMode=true;clearTimeout(timer);
  try{
   while(running&&!exiting)await new Promise(r=>setTimeout(r,60));
   clearTimeout(timer);
-  if(exiting||enabled.length||v3||checks.pending())throw new Stop('Wait for the current work to finish.');
-  if(msg.loopPreview===true||msg.loopStart){
-   if(!connected6||!operations7)throw new Stop('Enable private sync and Continuous discovery first.');
-   reviewPlan=null;
-   if(msg.loopPreview)send({objectiveOffer:await loops8.prepare()});
-   else send({objectiveEnd:await loops8.start(msg.loopStart),loopFinished:true});
-  }else if(msg.deskPreview===true||msg.deskStart){
-   if(!connected6||!operations7)throw new Stop('Enable private sync and Operations first.');
-   reviewPlan=null;
-   if(msg.deskPreview)send({objectiveOffer:{...await desk7.prepare(),desk:true}});
-   else send({objectiveEnd:await desk7.execute(msg.deskStart,msg.repairs)});
-  }else if(msg.planPreview===true){
-   if(!connected6)throw new Stop('Enable private sync first.');
-   const p=await plans.selected();
-   const offer=await objectives.prepare(p.text,p.id);
-   reviewPlan={id:p.id,token:offer.token};
-   offer.preview='V6 · '+p.scanned+' files inspected · '+p.prs+' recent PRs screened. '+p.dependency+'\n'+p.items.filter(i=>!i.blocked).map(i=>i.path+' · '+i.baseline).join('\n')+'\n\n'+offer.preview;
-   send({objectiveOffer:offer});
+  if(exiting||accepting||checks.pending()||jobs.lease)throw new Stop('Wait for the current work to finish.');
+  if(msg.loopPreview===true||msg.loopStart||msg.deskPreview===true||msg.deskStart||msg.planPreview===true){
+   if(!site)throw new Stop(retired);
+   if(msg.loopPreview)send({objectiveOffer:await site.loops8.prepare()});
+   else if(msg.loopStart)send({objectiveEnd:await site.loops8.start(msg.loopStart),loopFinished:true});
+   else if(msg.deskPreview)send({objectiveOffer:{...await site.desk7.prepare(),desk:true}});
+   else if(msg.deskStart)send({objectiveEnd:await site.desk7.execute(msg.deskStart,msg.repairs)});
+   else throw new Stop(retired);
   }else if(msg.reviewPreview!==undefined){
    send({reviewOffer:retries.prepare(msg.reviewPreview,msg.continuation===true)});
   }else if(msg.reviewStart){
    const result=await retries.run(msg.reviewStart,msg.continuation===true);
-   remember({id:result.id,type:msg.continuation?'continuation':'review'});
+   site?.remember({id:result.id,type:msg.continuation?'continuation':'review'});
    send({objectiveEnd:result.message});
   }else if(msg.objectivePreview!==undefined){
-   reviewPlan=null;const offer=await objectives.prepare(msg.objectivePreview);
-   send({objectiveOffer:offer});
+   // The founder at this Mac supplies the text and reviews the exact scope before anything starts.
+   sessions.expect(components(msg.objectivePreview));
+   send({objectiveOffer:await objectives.prepare(msg.objectivePreview)});
   }else{
-   if(reviewPlan){
-    if(!connected6||reviewPlan.token!==msg.objectiveStart||(await plans.selected()).id!==reviewPlan.id)throw new Stop('Selected plan changed. Preview again.');
-    reviewPlan=null;
-   }
    const result=await objectives.start(msg.objectiveStart,msg.repairs);
-   remember({type:'objective',id:result.id});
+   site?.remember({type:'objective',id:result.id});
    send({objectiveEnd:result.message,reportId:result.id});
   }
- }catch(e){send({loopFinished:!!(msg.loopPreview||msg.loopStart),objectiveEnd:e instanceof Stop?e.message:'Check the HQ connection and installed branch.'})}
+ }catch(e){send({loopFinished:!!(msg.loopPreview||msg.loopStart),objectiveEnd:e instanceof Stop?e.message:'Check the installed branch and the local session folders.'})}
  finally{objectiveMode=false;nextProbe=0;if(!exiting)void loop()}
 }
-let verifying=false,handoffs=false,v3=null,cancelled=false;
-const spent=new Set();
-function disarm(batch){
- if(batch)enabled=[];
- if(v3)spent.add(v3.token);
- v3=null;cancelled=false;send({disarmed:true,...(batch?{paused:true}:{})});
-}
 async function verify(provider,id){
- if(!providers.includes(provider)||enabled.length||verifying||exiting){
-  send({outcome:'Pause new sessions before checking'});return;
+ if(!providers.includes(provider)||accepting||verifying||exiting){
+  send({outcome:'Pause HQ jobs before checking'});return;
  }
  verifying=true;clearTimeout(timer);
- let outcome='Check incomplete. Inspect Agent coordination in HQ.';
+ let outcome='Check incomplete. Inspect the local verification record.';
  try{
-  // A periodic connection poll can be in flight when the menu is clicked.
+  // A periodic poll can be in flight when the menu is clicked.
   while(running&&!exiting)await new Promise(resolve=>setTimeout(resolve,100));
-  if(exiting||enabled.length)return;
+  if(exiting||accepting)return;
   outcome=await checks.start(provider,id);
- }catch{outcome=checks.pending()?'Check interrupted. Reconnecting to confirm HQ status.':'Check failed. Confirm sign-in, disk space and branch.'}
+ }catch{outcome=checks.pending()?'Check interrupted. It will be settled without another run.':'Check failed. Confirm sign-in, disk space and branch.'}
  finally{
   verifying=false;send({outcome,checks:checks.last()});nextProbe=0;void loop();
  }
 }
-const tick=queue({file:join(homedir(),'Library/Application Support/Threadflo HQ/pending.json'),call:rpc,local:{...local,
- completed:remember,stop(job){if(job?.cancel)job.cancel();else local.stop()},disarm,batchOnly:()=>!!v3?.batch,armed:four=>!!v3&&!!four===!!v3.batch&&!exiting,cancelled:()=>cancelled,
- linked(brief,base,options){
-  return local.linked(brief,base,{...options,policy:()=>({enabled,receipts:checks.last(),consent:handoffs&&!exiting,v3:exiting||cancelled?null:v3})});
- },
- work(brief,base){
- if(exiting||!enabled.includes(brief.provider))throw Error('Paused');
- return local.work(brief,base);
-}}});
+// The only source of work from HQ is the worker queue: one claimed job at a time,
+// planned here, approved by a founder in HQ and confirmed again on this Mac.
 async function loop(){
  if(exiting||running||verifying||objectiveMode)return;
  running=true;
  let state,base='',delay=9000;
  try{
   try{base=local.revision().slice(0,10)}catch{}
-  if(retries.pending){enabled=[];v3=null;send({objectiveEnd:retries.interrupted(),disarmed:true,paused:true})}
+  if(retries.pending){accepting=false;send({objectiveEnd:retries.interrupted(),paused:true})}
   if(objectives.pending){
-   enabled=[];v3=null;
+   accepting=false;
    const result=await objectives.recover();
-   send({objectiveEnd:result.message,reportId:result.id,disarmed:true,paused:true});
+   send({objectiveEnd:result.message,reportId:result.id,paused:true});
   }
   if(checks.pending()){
    const outcome=await checks.recover();
    if(outcome)send({outcome,checks:checks.last()});
   }
-  if(Date.now()>=nextProbe){
-   ready=local.probe(enabled);
-   nextProbe=Date.now()+300000;
-  }
-  const space=local.hasSpace();
-  const available=Object.fromEntries(Object.entries(ready).filter(([k])=>enabled.includes(k)&&(!v3?.batch||k==='claude')&&base&&space));
-  state=await tick(available);
-  if(connected6&&state==='Connected · idle'&&!verifying&&!objectiveMode&&!exiting)await housekeeping();
-  if(state.startsWith('V3 ·')||state.startsWith('V4 ·'))delay=3000;
-  if(state==='Connected · idle'){
-   if(!base)state='Check original branch';
-   else if(!enabled.length){state='Connected · pickup paused';delay=connected6?20000:60000}
-   else if(!space)state='Low disk space · pickup paused';
-   else if(!Object.values(available).includes('ready'))state='No agent ready';
+  if(!base)state='Check original branch';
+  else if(!accepting){state=idle;delay=60000}
+  else if(!enrolled){state='Not enrolled · HQ jobs unavailable';delay=60000}
+  else{
+   if(Date.now()>=nextProbe){ready=local.probe(['claude','codex']);nextProbe=Date.now()+300000}
+   confirmed=false;
+   state=await jobs.tick();
+   // A person confirmed a job in this tick: release the menu, as an objective does when it ends.
+   if(confirmed)send({objectiveEnd:state});
+   // The claim is a long poll, so an idle Mac asks again at once. A parked plan or an unready Mac waits.
+   delay=jobs.phase==='waiting'||state.startsWith('HQ jobs paused')?15000:1000;
   }
  }catch(e){
-  state=[401,403].includes(e.status)?'Sign in to HQ':'Disconnected · retrying';
+  state=[401,403].includes(e.status)?'Enrol this Mac in HQ':'HQ unreachable · retrying';
   delay=20000;
  }finally{
   send({state,ready,base,checks:checks.last()});
   running=false;timer=setTimeout(loop,delay);
  }
 }
-function shutdown(){if(exiting)return;exiting=true;loops8.stop();desk7.stop();objectives.stop();retries.stop();local.stopAll();setTimeout(()=>process.exit(0),4500);clearTimeout(timer);running=true}
+function shutdown(){if(exiting)return;exiting=true;jobs.stop();site?.loops8.stop();site?.desk7.stop();objectives.stop();retries.stop();local.stopAll();setTimeout(()=>process.exit(0),4500);clearTimeout(timer);running=true}
 const lines=createInterface({input:process.stdin});
 lines.on('line',line=>{
  const msg=JSON.parse(line);
- if(msg.n&&waiting?.n===msg.n)waiting.done(msg);
- else if(msg.objectiveStop){loops8.stop();desk7.stop();retries.stop();objectives.stop()}
+ if(msg.n&&waiting.has(msg.n))waiting.get(msg.n)(msg);
+ else if(msg.n)return;
+ else if(msg.beat)jobs.observe(msg.beat.status===200?msg.beat.data:{error:msg.beat.status===409?msg.beat.data?.error:'unreachable'},{goal:msg.beat.goal,fence:msg.beat.fence});
+ else if(msg.confirmReply)asks.get(msg.confirmReply.id)?.(msg.confirmReply.ok===true);
+ else if(msg.objectiveStop){jobs.stop();site?.loops8.stop();site?.desk7.stop();retries.stop();objectives.stop()}
  else if(msg.loopPreview||msg.loopStart||msg.deskPreview||msg.deskStart||msg.planPreview===true||msg.reviewPreview!==undefined||msg.reviewStart||msg.objectivePreview!==undefined||msg.objectiveStart){
   if(!objectiveMode)void handleObjective(msg);
  }
  else if(objectiveMode)return;
  else if(msg.verify)void verify(msg.verify,msg.id);
- else if(Array.isArray(msg.enabled)){
-  connected6=msg.privateSync===true;operations7=msg.operations===true;handoffs=msg.handoffs===true;
-  const arm=msg.v3;
-  if(msg.cancelV3===true){cancelled=true;if(v3)spent.add(v3.token);v3=null;local.stopCycle()}
-  else if(arm&&typeof arm.token==='string'&&/^[0-9a-f-]{36}$/i.test(arm.token)&&!spent.has(arm.token)&&[1,2,3].includes(arm.limit)){
-   v3=arm.batch===true?{...arm,limit:Math.min(2,arm.limit)}:arm;cancelled=false;
-  }else v3=null;
-  enabled=msg.enabled.filter(p=>['codex','claude','cursor'].includes(p));
+ else if(typeof msg.accepting==='boolean'){
+  // The one switch a person sets: whether this Mac takes jobs from the HQ worker queue.
+  // Nothing in this message can name work, an agent, a grant or a standing allowance.
+  accepting=msg.accepting;enrolled=msg.enrolled===true;
   nextProbe=0;clearTimeout(timer);void loop();
  }
 });

@@ -1,9 +1,10 @@
 import {environment,loginIssue,profileSafe} from './profile.mjs';
 import {batch} from './batch.mjs';
-import {cycle} from './cycle.mjs';
-import {pipeline} from './flow.mjs';
+// Only a reviewed V5 objective reaches this, as one V4-shaped component at a time.
+// The V2 pipeline and the single V3 session were started by HQ site pickup and are gone.
 export function linked(brief,base,options){
- return (options.plan.v4?batch:options.plan.v3?cycle:pipeline)({stop,...options,brief,base,repo,root:parent,revision,preflight:provider=>preflight(provider),launch:work});
+ if(options?.plan?.v4!==true)throw Error('Unsupported request');
+ return batch({stop,...options,brief,base,repo,root:parent,revision,preflight:provider=>preflight(provider),launch:work});
 }
 // Adapted from Threadflo HQ v8, commit 01329391. No server or browser pairing.
 import {classify,modelAccess} from './diagnostics.mjs';
@@ -96,7 +97,8 @@ function claudeIssue(bin){
  return loginIssue(r.stdout);
 }
 export function work(brief,base,step=null){
- if(current||(concurrent.size&&(!step?.v4||concurrent.size>=2||[...concurrent].some(j=>j.provider===brief.provider)))||!commands.has(brief.provider)||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(brief.id)||revision()!==base)throw Error('Invalid launch');
+ // Every launch is a step of an approved batch. A bare request never starts a CLI.
+ if(step?.v4!==true||current||(concurrent.size&&(!step?.v4||concurrent.size>=2||[...concurrent].some(j=>j.provider===brief.provider)))||!commands.has(brief.provider)||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(brief.id)||revision()!==base)throw Error('Invalid launch');
  if(!hasSpace())throw Error('Low disk space');
  const id=brief.id,folder=resolve(parent,id),dest=step?.dest||join(folder,'work');
  if(!step&&existsSync(folder))throw Error('Existing session folder');

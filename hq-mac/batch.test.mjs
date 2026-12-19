@@ -8,7 +8,6 @@ import {randomUUID} from 'node:crypto';
 import {batch,total} from './batch.mjs';
 import {route} from './plan.mjs';
 import {parse} from './handoff.mjs';
-import {queue} from './queue.mjs';
 import {evaluate} from './evaluate.mjs';
 
 const generic=['HQ V4: batch','Goal: Double each input independently.','Files: math.mjs','Checks: {"fn":"twice","cases":[[[2],4],[[0],0]]}','---','Files: more.mjs','Checks: {"fn":"twice","cases":[[[2],4],[[0],0]]}'].join('\n');
@@ -48,8 +47,7 @@ function fixture(t,instructions=generic,limit=1){
   if(b.op==='records')return {sessions:[{id:brief.id,state:server.last.phase,result:server.last.summary,provider:'claude',agent:'mac'}]};
   throw Error('Unexpected operation');
  }};
- const runner=()=>{const tick=queue({file,call:server.call,local});return ()=>tick(ready)};
- return {options,policy,dir,repo,agents,last,runner,server,file,local,root};
+ return {options,policy,dir,repo,agents,last,server,file,local,root};
 }
 function complete(j,code=good){
  const {b,step}=j;
@@ -80,42 +78,6 @@ test('V3 grant, oversized batch and duplicate ID cannot start another batch',t=>
  f.policy.v3.batch=true;f.policy.v3.tasks=1;assert.throws(()=>batch(f.options));
  f.policy.v3.tasks=2;batch(f.options);assert.throws(()=>batch(f.options));
  assert.equal(f.agents.length,0);
-});
-test('parallel independent drafts, opposite reviewers, single claim, lost delivery ack retries no work',async t=>{
- const f=fixture(t),tick=f.runner();
- await tick();assert.equal(f.agents.length,2);
- const [a,b]=f.agents;assert.notEqual(a.step.dest,b.step.dest);
- complete(a);await tick();assert.equal(f.agents.length,2);
- complete(b);await tick();assert.equal(f.agents.length,2);
- const next=f.runner();await next();assert.equal(f.agents.length,4);
- const [c,d]=f.agents.slice(2);
- assert.equal(c.b.provider,b.b.provider);assert.equal(d.b.provider,a.b.provider);
- complete(c);complete(d);await next();
- f.server.fail='review';await assert.rejects(next);
- await f.runner()();
- assert.equal(f.policy.v3,null);assert.equal(f.agents.length,4);
- assert.equal(f.server.actions.filter(x=>x==='claim').length,1);
- assert.match(f.server.last.summary,/48 in \/ 16 out/);
-});
-test('safe checkpoint resumes without rebuilding after rearm',async t=>{
- let tick;
- // Simulate a crash between the initial checkpoint and dispatch by restoring
- // a separately created batch whose initial ACK never arrived.
- const g=fixture(t);g.server.fail='testing';await assert.rejects(g.runner()());
- const grant=g.policy.v3;g.policy.v3=null;tick=g.runner();
- assert.match(await tick(),/re-arm/);assert.equal(g.agents.length,0);
- g.policy.v3={...grant,token:randomUUID()};await tick();assert.equal(g.agents.length,2);
-});
-test('restart with active agents blocks, revoked claim stops both children',async t=>{
- const f=fixture(t),tick=f.runner();await tick();await f.runner()();
- assert.equal(f.server.last.phase,'blocked');assert.equal(f.agents.length,2);
- const g=fixture(t),next=g.runner();g.local.stop=j=>j.cancel();await next();g.server.conflict=true;
- await next();assert.ok(g.agents.every(j=>j.stopped));assert.equal(g.policy.v3,null);
-});
-test('tampered checkpoint blocks and launches nothing',async t=>{
- const f=fixture(t);f.server.fail='testing';await assert.rejects(f.runner()());
- writeFileSync(join(f.dir,'v4.json'),'{}');await f.runner()();
- assert.equal(f.server.last.phase,'blocked');assert.equal(f.agents.length,0);
 });
 test('a failing example overrides a pass and triggers a correction only for the affected task',t=>{
  const f=fixture(t),j=batch(f.options);j.advance();

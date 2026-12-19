@@ -4,7 +4,6 @@ import {join} from 'node:path';
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {verifier,request,component,providers} from './checks.mjs';
-import {queue} from './queue.mjs';
 function harness(t){
  const dir=mkdtempSync(join(tmpdir(),'test-hq-'));
  t.after(()=>rmSync(dir,{force:true,recursive:true}));
@@ -84,14 +83,10 @@ test('interruption before or after claim is recovered without a provider call',a
   assert.equal(await verifier(input).recover(),'Blocked');assert.equal(sessions[0].state,'blocked');assert.equal(runs.length,0);
  }
 });
-test('paused queue and non-verification sessions cannot silently authorize checks',async t=>{
+test('an unknown agent cannot start a check',async t=>{
  const {input,log}=harness(t);
  const v=verifier(input);assert.equal(await v.start('bogus',crypto.randomUUID()),'Invalid check');
  assert.equal(log.length,0);
- const id=crypto.randomUUID(),provider='cursor';let launched=false;
- const tick=queue({file:join(input.dir,'pending.json'),local:{work(){launched=true},revision(){return 'base'}},
-  call:async b=>b.op==='pickup'?{rows:[{id,provider}]}:b.op==='claim'?{id,provider,instructions:request,expires:new Date(Date.now()+5000).toISOString()}:{id,state:b.phase}});
- assert.match(await tick({cursor:'ready'}),/blocked/);assert.equal(launched,false);
 });
 test('stop before queueing on usage guard or queued work',async t=>{
  const {input,log}=harness(t);
@@ -99,10 +94,6 @@ test('stop before queueing on usage guard or queued work',async t=>{
  assert.equal(await verifier(input).start('claude',crypto.randomUUID()),'Billing unknown');assert.equal(log.length,0);
  input.preflight=()=>({});input.call=()=>({rows:[{provider:'codex'}]});
  assert.match(await verifier(input).start('codex',crypto.randomUUID()),/queued work/);
-});
-test('Swift limits new requests to the exact reserved message',()=>{
- const swift=readFileSync(new URL('main.swift',import.meta.url),'utf8');
- assert.ok(swift.includes('body["request"] as? String == "'+request+'"'));
 });
 import {classify,modelAccess,safeReason} from './diagnostics.mjs';
 test('sanitizes CLI failures, distinguishes timeout, trust, login, network and exit codes',()=>{

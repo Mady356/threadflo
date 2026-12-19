@@ -41,7 +41,7 @@ contents="$stage/$bundle/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 echo "Building Threadflo HQ..."
 xcrun swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -framework Cocoa -framework WebKit "$src/main.swift" -o "$contents/MacOS/HQ"
-for part in service queue agents checks diagnostics handoff flow profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
+for part in service site ledger digest worker agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
  node --check "$src/$part.mjs"
  cp "$src/$part.mjs" "$contents/Resources/"
 done

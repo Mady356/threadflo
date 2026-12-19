@@ -7,7 +7,6 @@ import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {cycle} from './cycle.mjs';
 import {parse} from './handoff.mjs';
-import {queue} from './queue.mjs';
 import {verdict} from './contract.mjs';
 import {evaluate} from './evaluate.mjs';
 
@@ -61,8 +60,7 @@ function fixture(t,instructions=generic,limit=1){
   if(b.op==='records')return {sessions:[{id:brief.id,state:server.last.phase,result:server.last.summary,provider:'claude',agent:'mac'}]};
   throw Error('Unexpected operation');
  }};
- const runner=()=>{const tick=queue({file,call:server.call,local});return ()=>tick(ready)};
- return {options,policy,dir,repo,agents,build,review,last,runner,server,file,local,root};
+ return {options,policy,dir,repo,agents,build,review,last,server,file,local,root};
 }
 test('V3 rejects missing scope, unsafe routing, invalid cases and hidden files',()=>{
  for(const input of [drill+'\nDo something else',drill.replace('codex','claude'),'HQ V3: fix',generic.replace('math.mjs','../x.mjs'),generic.replace('math.mjs','.env'),generic.replace('math.mjs','*.mjs'),generic.replace('twice','x.y'),normal.replace('static','npm test'),normal.replace('Files: ','')])assert.throws(()=>parse(request(input)),input);
@@ -155,28 +153,6 @@ test('edited patch and reviewer changes block, no second model on patch tamper',
   assert.equal(j.phase,'blocked',j.summary);assert.equal(f.agents.length,which==='patch'?1:2);
  }
 });
-test('safe restart at lost handoff acknowledgement and exact final delivery without duplicate CLI starts',async t=>{
- const f=fixture(t),a=f.runner();
- await a();f.build();f.server.fail='testing';await assert.rejects(a(),/disconnected/);
- assert.equal(f.agents.length,1);assert.equal(JSON.parse(readFileSync(f.file)).step,'review-ready');
- f.policy.v3=null;const b=f.runner();assert.match(await b(),/re-arm/);
- f.policy.v3={token:randomUUID(),limit:1};await b();assert.equal(f.agents.length,2);
- f.review();f.server.fail='review';await assert.rejects(b(),/disconnected/);
- const c=f.runner();await c();assert.equal(f.agents.length,2);
- assert.equal(f.policy.v3,null);assert.equal(f.server.last.phase,'review');assert.ok(!existsSync(f.file));
-});
-test('active restart is never replayed, revoked claim never dispatches, cancel prevents next stage',async t=>{
- for(const which of ['restart','conflict','cancel']){
-  const f=fixture(t),a=f.runner();
-  await a();assert.equal(f.agents.length,1);
-  if(which==='restart'){await f.runner()();assert.match(f.server.last.summary,/restarted/)}
-  else{
-   f.build();if(which==='conflict')f.server.conflict=true;else f.local.cancelled=()=>true;
-   await a();
-  }
-  assert.equal(f.agents.length,1);assert.ok(!existsSync(f.file));
- }
-});
 test('isolated checks have no Node host access, static mode is labeled and syntax errors fail',t=>{
  const f=fixture(t),plan=parse(request(generic)),files=plan.files;
  const path=join(f.root,files[0]);
@@ -185,14 +161,6 @@ test('isolated checks have no Node host access, static mode is labeled and synta
  assert.match(evaluate(f.root,{files},parse(request(normal))).detail,/untested/);
  writeFileSync(path,'export function twice( {');
  assert.equal(evaluate(f.root,{files},plan).ok,false);
-});
-test('tampered checkpoint cannot start a reviewer after restart',async t=>{
- const f=fixture(t),a=f.runner();
- await a();f.build();f.server.fail='testing';await assert.rejects(a());
- const m=join(f.dir,'v3.json'),meta=JSON.parse(readFileSync(m));
- meta.calls=0;writeFileSync(m,JSON.stringify(meta));
- await f.runner()();assert.equal(f.agents.length,1);assert.equal(f.server.last.phase,'blocked');
- assert.match(f.server.last.summary,/mismatch/);
 });
 test('a duplicate ID cannot restart a verified V3 job',t=>{
  const f=fixture(t),j=cycle(f.options);

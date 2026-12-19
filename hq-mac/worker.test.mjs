@@ -6,10 +6,13 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync,readd
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
+import {fileURLToPath} from 'node:url';
 import {planDigest,canonical,sha256} from './digest.mjs';
 import {worker,packetPlan,receipt,screened,Refuse,format} from './worker.mjs';
 import {ledger,components} from './ledger.mjs';
+import {SITE_FEATURES} from './site.mjs';
 import {coordinator} from './objective.mjs';
 import {batch} from './batch.mjs';
 import {verifier} from './checks.mjs';
@@ -428,6 +431,12 @@ test('a plain, V2, V3 or V4 request from the server cannot start a run',async t=
   assert.equal(await m.w.tick(),'Waiting for HQ jobs');
   assert.equal(m.starts.length,0);assert.equal(m.prepared.length,0);
  }
+ const sources=Object.fromEntries(['service.mjs','agents.mjs','worker.mjs'].map(f=>[f,readFileSync(new URL(f,import.meta.url),'utf8')]));
+ assert.equal(SITE_FEATURES,false);
+ assert.equal(existsSync(new URL('queue.mjs',import.meta.url)),false);assert.equal(existsSync(new URL('flow.mjs',import.meta.url)),false);
+ for(const gone of ["op:'pickup'",'handoffs','cancelV3','msg.v3','msg.enabled','local.work(','./queue.mjs','./flow.mjs'])assert.ok(!sources['service.mjs'].includes(gone),gone);
+ assert.ok(sources['agents.mjs'].includes("if(options?.plan?.v4!==true)throw Error('Unsupported request')"));
+ assert.ok(sources['agents.mjs'].includes('if(step?.v4!==true||'));
 });
 
 test('the local ledger answers verification and objective sessions without a site',async t=>{
@@ -514,4 +523,78 @@ test('both approvals through the real objective runner, with a local receipt',{s
  const k=h.queue(packetFor(drill,head));
  await w.tick();
  assert.equal(k.state,'failed');assert.equal(k.reason,'preflight_failed');assert.equal(starts.length,6);
+});
+
+// The real service process, a fresh fixture checkout and simulated CLIs that record any
+// attempt to do work. Messages and replies in every retired shape start nothing.
+test('service pipe: retired grants and server-supplied requests never reach a CLI',{timeout:60000},async t=>{
+ const home=mkdtempSync(join(tmpdir(),'hq service-'));
+ const env={HOME:home,PATH:home+':'+process.env.PATH,HQ_BRANCH:'fixture'};
+ const git=(...args)=>execFileSync('git',args,{cwd:home,env,encoding:'utf8'}).trim();
+ git('init','-q','-b','fixture');git('remote','add','origin',repository);
+ writeFileSync(join(home,'example.txt'),'base');
+ git('add','example.txt');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture');
+ const head=git('rev-parse','HEAD'),app=join(home,'Library/Application Support/Threadflo HQ');
+ mkdirSync(app,{recursive:true});mkdirSync(join(home,'.claude-threadflo-hq'),{mode:0o700});
+ writeFileSync(join(app,'verification.json'),JSON.stringify(['claude','codex'].map(provider=>({id:randomUUID(),provider,base:head,cli:'1.0.0',started:Date.now()-1000,finished:Date.now(),status:'Passed'}))));
+ for(const bin of ['claude','cursor-agent','codex']){
+  writeFileSync(join(home,bin),`#!/usr/bin/env node
+const a=process.argv.slice(2),fs=require('fs'),bin='${bin}';
+if(a.includes('--help'))console.log('cursor --ignore-user-config --ephemeral --disable --sandbox --print --mode --setting-sources --strict-mcp-config --tools --permission-mode --no-session-persistence --output-format --disallowedTools');
+else if(a.includes('status')&&bin==='claude')console.log(JSON.stringify({configDirectory:process.env.CLAUDE_CONFIG_DIR,loggedIn:true,apiProvider:'firstParty',authMethod:'claude.ai'}));
+else if(a.includes('status'))console.log('Logged in using ChatGPT');
+else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',bin+'\\n');process.exit(9)}`,{mode:0o700});
+ }
+ const proc=spawn(process.execPath,[fileURLToPath(new URL('./service.mjs',import.meta.url))],{cwd:home,env,stdio:['pipe','pipe','inherit']});
+ t.after(()=>{proc.kill('SIGKILL');rmSync(home,{recursive:true,force:true})});
+ const send=x=>proc.stdin.write(JSON.stringify(x)+'\n');
+ const seen=[],failed=[];
+ const grant={token:randomUUID(),limit:2,batch:true,tasks:3,cursor:true};
+ // What 9.0.0 sent to arm pickup, V2 handoffs and a V3 or V4 allowance. None of it is read now.
+ send({enabled:['claude','cursor','codex'],handoffs:true,privateSync:true,operations:true,v3:grant});
+ send({enabled:['claude','codex'],v3:{...grant,batch:false}});
+ await new Promise(r=>setTimeout(r,700));
+ assert.deepEqual(seen,[]);
+ const spec=objective=>({objective,priority:'normal',baseline:head,repository,ref:head,policy:'offline-internal-v1'});
+ const queue=[
+  {rows:[{id:randomUUID(),provider:'claude',instructions:legacy.plain,expires:new Date(Date.now()+60000).toISOString()}]},
+  {id:randomUUID(),provider:'claude',component:'module:sales',instructions:legacy.v4,expires:new Date(Date.now()+60000).toISOString()},
+  ...Object.values(legacy).map(text=>({job:{goal:randomUUID(),fence:1,state:'claimed',control:null,plan:null,planSha256:null,approvedPlanSha256:null,
+   packet:{goal:randomUUID(),spec:spec(text),knowledge:{session:randomUUID(),pinned:{components:['module:sales']}}}}}))];
+ const total=queue.length;
+ let claims=0,drained;
+ const answers=[],empty=new Promise(r=>{drained=r});
+ createInterface({input:proc.stdout}).on('line',line=>{
+  const msg=JSON.parse(line);seen.push(msg);
+  if(msg.objectiveEnd)answers.push(msg.objectiveEnd);
+  if(!msg.n)return;
+  const body=JSON.parse(msg.payload);
+  if(msg.route==='claim'){
+   assert.deepEqual(body,{repository});
+   if(!queue.length){drained();send({n:msg.n,status:200,data:{job:null}});return}
+   claims++;send({n:msg.n,status:200,data:queue.shift()});
+  }else if(msg.route==='report'){
+   failed.push([body.state,body.reason]);send({n:msg.n,status:200,data:{state:body.state,recorded:(body.events||[]).length}});
+  }else send({n:msg.n,status:409,data:{error:'stale_claim'}});
+ });
+ send({accepting:true,enrolled:true,enabled:['claude','codex'],handoffs:true,v3:grant});
+ await empty;
+ assert.equal(claims,total);
+ assert.deepEqual(failed,Object.values(legacy).map(()=>['failed','packet_unsupported']));
+ // Only the four worker routes are ever requested, and never with a credential.
+ assert.ok(seen.filter(m=>m.n).every(m=>['claim','heartbeat','report','result'].includes(m.route)&&typeof m.payload==='string'));
+ assert.ok(!seen.some(m=>m.confirm||m.objectiveOffer||m.loopJob));
+ assert.ok(!JSON.stringify(seen).match(/deviceSecret|accessToken|Bearer/));
+ assert.equal(existsSync(join(home,'LAUNCHED')),false);
+ assert.deepEqual(readdirSync(join(home,'Threadflo-HQ-sessions')),[]);
+ assert.equal(readFileSync(join(home,'example.txt'),'utf8'),'base');
+ // The site features are off, cleanly: a refusal, not a half-run.
+ send({accepting:false,enrolled:true});
+ await new Promise(r=>setTimeout(r,300));
+ for(const m of [{loopPreview:true},{deskPreview:true},{planPreview:true},{loopStart:randomUUID()},{deskStart:randomUUID(),repairs:false}]){
+  send(m);
+  for(let i=0;i<300&&!answers.length;i++)await new Promise(r=>setTimeout(r,50));
+  assert.match(answers.shift()??'',/retired HQ site/,JSON.stringify(m));
+ }
+ assert.equal(existsSync(join(home,'LAUNCHED')),false);
 });

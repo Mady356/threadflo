@@ -131,7 +131,7 @@ export function report(s){
   usageReport(ledger)];
  for(const [i,g] of s.plan.groups.entries()){
   const r=s.runs[i];
-  lines.push('','https://threadflo-hq.advikharlalka.chatgpt.site/#'+g.component,g.id+' · '+(r?.confirmed?'HQ confirmed':r?.phase==='skipped'?'skipped':r?'unconfirmed':'not started'));
+  lines.push('','Component '+g.component,g.id+' · '+(r?.confirmed?'recorded on this Mac':r?.phase==='skipped'?'skipped':r?'unconfirmed':'not started'));
   if(r?.summary)lines.push(r.summary);
  }
  if(s.combined)lines.push('',(s.partial?'Partial replay of fully reviewed components only: ':'Last combined replay: ')+s.combined.tree,
