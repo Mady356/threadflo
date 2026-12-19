@@ -127,6 +127,8 @@
     "test:living-map": "node --import tsx scripts/living-map-tests.ts",
     "test:hosted-hq": "node --import tsx --test scripts/hosted-hq-tests.ts scripts/hosted-hq-chatgpt-tests.ts",
     "test:hq-worker": "node --import tsx --test scripts/hq-worker-tests.ts",
+    "test:hq-mac": "node --test hq-mac/worker.test.mjs",
+    "test:hq-mac:bundled": "node --test --test-concurrency=2 hq-mac/*.test.mjs",
     "test:living-map-db": "node --import tsx scripts/living-map-db-tests.ts",
     "test:living-map-metric-reads": "node --import tsx scripts/living-map-metric-reads-tests.ts",
     "founder:workspace": "node --env-file-if-exists=.env.local scripts/founder-workspace.mjs",

@@ -88,3 +88,6 @@ public/design-review-assets/pdf.min.mjs
 # External Intelligence local demo database
 .tmp/external-intelligence-pg/
 .cache/geography/
+
+# Local build output of hq-mac/build-engine.sh
+hq-mac/hq-engine
