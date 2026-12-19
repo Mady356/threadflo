@@ -10,6 +10,9 @@ async function main() {
   const db = intelligenceLocalDB();
   if (!db || process.env.THREADFLO_ORDER_OPERATIONS_FIXTURES !== "1") throw Error("Use isolated Order Operations fixtures.");
   const browserSeedOnly = process.argv.includes("--seed-only");
+  process.env.THREADFLO_AGENT_PILOT_BUSINESS_ID = owner.businessId;
+  process.env.THREADFLO_PRODUCT_STOCK_PILOT = "1";
+  process.env.THREADFLO_ORDER_OPERATIONS_PILOT = "1";
   await seedOrders(db, browserSeedOnly ? 0 : 22);
   if (browserSeedOnly) return;
   const shortageFixture = await fixtureEvidence(db, shortage);

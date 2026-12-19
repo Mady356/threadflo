@@ -49,6 +49,9 @@ Use the existing isolated loopback setup and a disposable PostgreSQL 17 cluster.
 ```sh
 export THREADFLO_INTELLIGENCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:56478/threadflo_intelligence_20261001
 export THREADFLO_ORDER_OPERATIONS_FIXTURES=1
+export THREADFLO_AGENT_PILOT_BUSINESS_ID=30000000-0000-4000-8000-000000000002
+export THREADFLO_ORDER_OPERATIONS_PILOT=1
+export THREADFLO_PRODUCT_STOCK_PILOT=1
 node --import tsx scripts/intelligence-local-db.ts
 node --import tsx scripts/order-operations-tests.ts --seed-only
 PORT=3198 npm run dev:intelligence-test

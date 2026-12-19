@@ -181,7 +181,7 @@ async function execute(phase: "reviewed_v2" | "v3") {
       await client.query("select product_stock_policy_review($1,$2,$3,'branch','*',0,$4)", [business,entity,who,{monitoring:true}]);
       const runStarted=performance.now();
       const worker=spawn(process.execPath,["--import","tsx","scripts/product-stock-worker.ts","--schedule","--batches=1"],{
-        stdio:["ignore","pipe","inherit"],env:{...process.env,THREADFLO_INTELLIGENCE_TEST_DATABASE_URL:`postgresql://postgres@127.0.0.1:${cluster.port}/threadflo_intelligence_redesign_test`,
+        stdio:["ignore","pipe","inherit"],env:{...process.env,THREADFLO_AGENT_PILOT_BUSINESS_ID:business,THREADFLO_PRODUCT_STOCK_PILOT:"1",THREADFLO_INTELLIGENCE_TEST_DATABASE_URL:`postgresql://postgres@127.0.0.1:${cluster.port}/threadflo_intelligence_redesign_test`,
           PRODUCT_STOCK_CANONICAL_DATABASE_URL:"",PRODUCT_STOCK_MONITOR_PAUSED:"0"},
       });
       let output="";

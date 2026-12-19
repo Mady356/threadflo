@@ -6,6 +6,7 @@ import { intelligenceActor, uuid } from "@/lib/server/intelligence-workspace";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { monitorProductStock, planStockInvestigation, recordCustomerObservation, readStockHandoff, respondToStockHandoff, readStockAvailability, readStockOrderReview, readStockProfile, reviewStockCase, stockCaseHistory, stockCases, stockChoices, stockSelection } from "@/lib/server/product-stock";
 
+import { configuredPilot, requirePilot, pilotUnavailable } from "@/lib/server/merchant-agent-pilot";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -13,8 +14,10 @@ const fail = (error: unknown) => error instanceof AuthError ? json({ error: erro
   : json({ error: "Product & Stock is temporarily unavailable." }, 503);
 
 export async function GET(request: Request) {
+  if (!configuredPilot().stock) return pilotUnavailable();
   try {
     const actor = await intelligenceActor();
+    requirePilot("stock", actor.businessId);
     const query = Object.fromEntries(new URL(request.url).searchParams);
     const entity = uuid(query.entity);
     if (query.view === "choices") return json(await stockChoices(actor, entity, query.location ? uuid(query.location) : undefined,
@@ -33,6 +36,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!configuredPilot().stock) return pilotUnavailable();
   try {
     const origin = request.headers.get("origin");
     if ((origin && origin !== new URL(request.url).origin) || request.headers.get("sec-fetch-site") === "cross-site")
@@ -40,6 +44,7 @@ export async function POST(request: Request) {
     if (!request.headers.get("content-type")?.startsWith("application/json"))
       throw new AuthError("A JSON request is required.", 415);
     const actor = await intelligenceActor();
+    requirePilot("stock", actor.businessId);
     const bounded = await boundedBody(request, 12000);
     const body = await bounded.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new AuthError("Invalid request.", 400);

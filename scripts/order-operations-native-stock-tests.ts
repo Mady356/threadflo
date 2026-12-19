@@ -8,6 +8,9 @@ import { stockOrderLifecycleFixture } from "./product-stock-order-lifecycle-fixt
 import { PLATFORM, migrationFiles, migrationText, startCluster } from "./security-pg17-harness";
 
 async function main() {
+  process.env.THREADFLO_AGENT_PILOT_BUSINESS_ID = owner.businessId;
+  process.env.THREADFLO_PRODUCT_STOCK_PILOT = "1";
+  process.env.THREADFLO_ORDER_OPERATIONS_PILOT = "1";
   const cluster = await startCluster("threadflo_intelligence_redesign_test");
   if (typeof cluster === "string") throw new Error(cluster);
   process.env.THREADFLO_INTELLIGENCE_TEST_DATABASE_URL = `postgresql://postgres@127.0.0.1:${cluster.port}/threadflo_intelligence_redesign_test`;
@@ -76,6 +79,14 @@ async function main() {
 
     await monitor();
     const opened = await check("Both lots short", 0, [a.stock_id,b.stock_id]);
+    // Revocation must also hide an already-open inventory case from Orders.
+    process.env.THREADFLO_PRODUCT_STOCK_PILOT = "0";
+    const restricted = await orderProfile(owner, entity, order.id);
+    assert.equal(restricted.inventory[0].state, "unknown");
+    assert.deepEqual(restricted.order.stock, []);
+    assert.ok(!(await attention(owner, entity)).cases.some(row => row.id === caseId));
+    await assert.rejects(caseDetail(owner, entity, caseId!), { status: 403 });
+    process.env.THREADFLO_PRODUCT_STOCK_PILOT = "1";
     assert.equal(opened.profile.order.allocationReviews?.[0].complete, true);
     assert.deepEqual(opened.profile.order.allocationReviews?.[0].checks.map(row => row.reasons), [["quantity_mismatch"],["quantity_mismatch"]]);
     await db.query(`insert into inventory_units(id,product_id,company_entity_id,location_id,status,quantity,sku,metadata)

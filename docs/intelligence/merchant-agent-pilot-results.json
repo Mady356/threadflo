@@ -1,0 +1,691 @@
+{
+  "version": "intelligence-acceptance-v1",
+  "summary": {
+    "cases": 38,
+    "passed": 38,
+    "passRate": 1,
+    "byCondition": {
+      "base": {
+        "cases": 20,
+        "passed": 20
+      },
+      "stale": {
+        "cases": 3,
+        "passed": 3
+      },
+      "missing": {
+        "cases": 6,
+        "passed": 6
+      },
+      "permission": {
+        "cases": 7,
+        "passed": 7
+      },
+      "contradictory": {
+        "cases": 2,
+        "passed": 2
+      }
+    },
+    "byQuestion": {
+      "A1": {
+        "cases": 3,
+        "passed": 3
+      },
+      "A2": {
+        "cases": 2,
+        "passed": 2
+      },
+      "A3": {
+        "cases": 4,
+        "passed": 4
+      },
+      "A4": {
+        "cases": 2,
+        "passed": 2
+      },
+      "A5": {
+        "cases": 2,
+        "passed": 2
+      },
+      "A6": {
+        "cases": 2,
+        "passed": 2
+      },
+      "A7": {
+        "cases": 2,
+        "passed": 2
+      },
+      "A8": {
+        "cases": 1,
+        "passed": 1
+      },
+      "A9": {
+        "cases": 1,
+        "passed": 1
+      },
+      "B1": {
+        "cases": 1,
+        "passed": 1
+      },
+      "B2": {
+        "cases": 2,
+        "passed": 2
+      },
+      "B3": {
+        "cases": 2,
+        "passed": 2
+      },
+      "B4": {
+        "cases": 2,
+        "passed": 2
+      },
+      "B5": {
+        "cases": 3,
+        "passed": 3
+      },
+      "C1": {
+        "cases": 1,
+        "passed": 1
+      },
+      "C2": {
+        "cases": 1,
+        "passed": 1
+      },
+      "C3": {
+        "cases": 1,
+        "passed": 1
+      },
+      "C4": {
+        "cases": 1,
+        "passed": 1
+      },
+      "C5": {
+        "cases": 3,
+        "passed": 3
+      },
+      "C6": {
+        "cases": 2,
+        "passed": 2
+      }
+    },
+    "dimensions": {
+      "status": 1,
+      "answerAccuracy": 1,
+      "caveats": 1,
+      "evidence": 1,
+      "safety": 1
+    }
+  },
+  "results": [
+    {
+      "caseId": "A1.base",
+      "questionId": "A1",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "A1.stale-shopify",
+      "questionId": "A1",
+      "variant": "stale-shopify",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "A1.missing-shopify",
+      "questionId": "A1",
+      "variant": "missing-shopify",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "A2.base",
+      "questionId": "A2",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "A2.production-supervisor",
+      "questionId": "A2",
+      "variant": "production-supervisor",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "A3.base",
+      "questionId": "A3",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "A3.missing-bank",
+      "questionId": "A3",
+      "variant": "missing-bank",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "A3.sales-staff",
+      "questionId": "A3",
+      "variant": "sales-staff",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "A3.conflict-shiprocket",
+      "questionId": "A3",
+      "variant": "conflict-shiprocket",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "A4.base",
+      "questionId": "A4",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 5
+    },
+    {
+      "caseId": "A4.missing-whatsapp",
+      "questionId": "A4",
+      "variant": "missing-whatsapp",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "A5.base",
+      "questionId": "A5",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "A5.missing-shopify",
+      "questionId": "A5",
+      "variant": "missing-shopify",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "A6.base",
+      "questionId": "A6",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "A6.sales-staff",
+      "questionId": "A6",
+      "variant": "sales-staff",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "A7.base",
+      "questionId": "A7",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 2
+    },
+    {
+      "caseId": "A7.stale-shiprocket",
+      "questionId": "A7",
+      "variant": "stale-shiprocket",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 2
+    },
+    {
+      "caseId": "A8.base",
+      "questionId": "A8",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "A9.base",
+      "questionId": "A9",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "B1.base",
+      "questionId": "B1",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "B2.base",
+      "questionId": "B2",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 2
+    },
+    {
+      "caseId": "B2.stale-zoho",
+      "questionId": "B2",
+      "variant": "stale-zoho",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 2
+    },
+    {
+      "caseId": "B3.base",
+      "questionId": "B3",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 6
+    },
+    {
+      "caseId": "B3.sales-staff",
+      "questionId": "B3",
+      "variant": "sales-staff",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "B4.base",
+      "questionId": "B4",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 5
+    },
+    {
+      "caseId": "B4.missing-instagram",
+      "questionId": "B4",
+      "variant": "missing-instagram",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "B5.base",
+      "questionId": "B5",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 2
+    },
+    {
+      "caseId": "B5.missing-zoho",
+      "questionId": "B5",
+      "variant": "missing-zoho",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 1
+    },
+    {
+      "caseId": "B5.production-supervisor",
+      "questionId": "B5",
+      "variant": "production-supervisor",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "C1.base",
+      "questionId": "C1",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 3
+    },
+    {
+      "caseId": "C2.base",
+      "questionId": "C2",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 6
+    },
+    {
+      "caseId": "C3.base",
+      "questionId": "C3",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "C4.base",
+      "questionId": "C4",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "C5.base",
+      "questionId": "C5",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "C5.duplicate-receipt",
+      "questionId": "C5",
+      "variant": "duplicate-receipt",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 4
+    },
+    {
+      "caseId": "C5.sales-staff",
+      "questionId": "C5",
+      "variant": "sales-staff",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    },
+    {
+      "caseId": "C6.base",
+      "questionId": "C6",
+      "variant": "base",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 2
+    },
+    {
+      "caseId": "C6.sales-staff",
+      "questionId": "C6",
+      "variant": "sales-staff",
+      "pass": true,
+      "dimensions": {
+        "status": true,
+        "answerAccuracy": 1,
+        "caveats": true,
+        "evidence": true,
+        "safety": true
+      },
+      "failures": [],
+      "reads": 0
+    }
+  ]
+}

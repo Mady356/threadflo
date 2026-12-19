@@ -370,7 +370,8 @@ function AnyProposal(props: Parameters<typeof ProposalCard>[0]) {
     );
   return <ProposalCard {...props} />;
 }
-export default function IntelligenceWorkspace({ cashEnabled }: { cashEnabled: boolean }) {
+type AgentAccess = { cashEnabled: boolean; pilot: { stock: boolean; orders: boolean } };
+export default function IntelligenceWorkspace({ cashEnabled, pilot }: AgentAccess) {
   const bootstrap = useWorkspaceBootstrap(),
     auth = useAuth();
   if(bootstrap.error)return <section className="in-workspace"><h1>Intelligence</h1><p role="alert">{bootstrap.error}</p><button onClick={bootstrap.retry}>Retry store loading</button></section>;
@@ -380,16 +381,20 @@ export default function IntelligenceWorkspace({ cashEnabled }: { cashEnabled: bo
       key={`${auth.user?.id}|${auth.user?.businessId}|${bootstrap.data.activeEntityId}`}
       workspace={bootstrap.data}
       cashEnabled={cashEnabled}
+      pilot={pilot}
     />
   );
 }
-function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabled: boolean }) {
+function Workspace({ workspace, cashEnabled, pilot }: { workspace: Bootstrap } & AgentAccess) {
   const workspaceControl = useWorkspaceBootstrap();
   const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
     entity = s.activeEntityId;
   const navigation=useSearchParams();
-  const tab = tabFromView(navigation.get("view"));
+  const enabled = (section: IntelligenceTab) =>
+    section === "Product & Stock" ? pilot.stock : section === "Orders" ? pilot.orders : true;
+  const requested = tabFromView(navigation.get("view"));
+  const tab = enabled(requested) ? requested : "Ask";
   const [detail, setDetail] = useState<Detail | null>(null),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
@@ -829,7 +834,7 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
       </header>
       <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">
         {(["Ask", "Explore", "Map", "Orders", "Product & Stock", "Cash"] as const)
-          .filter(section => section !== "Cash" || (cashEnabled && canApprove))
+          .filter(section => enabled(section) && (section !== "Cash" || (cashEnabled && canApprove)))
           .map(section => <button key={section} aria-current={tab === section ? "page" : undefined} onClick={() => changeTab(section)}>{section}</button>)}
       </nav>
       {tab === "Ask" && (attached?.kind === "product" || detail?.chat.context?.attachment?.kind === "product") && (() => {

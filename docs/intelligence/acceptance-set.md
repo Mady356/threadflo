@@ -1,5 +1,7 @@
 # Intelligence agent acceptance set
 
+The [merchant agent evaluation](merchant-agent-pilot.md) runs Product & Stock, Order Operations and Cash & Reconciliation through a read-only adapter on the full set. The reference and naive adapters remain separate controls.
+
 This is a fixed set of owner questions, three synthetic businesses and a scorer. It checks whether the next Intelligence agent answers correctly and is honest about what it cannot see. It takes no position on the agent's architecture, which is still a founder decision. A rules engine, a model with tools or a mix of both is evaluated through the same read-only tool surface and the same response contract.
 
 Everything runs in-process in under a second. There is no database, browser, network, model call or provider credential, so it costs nothing to run on every pull request.

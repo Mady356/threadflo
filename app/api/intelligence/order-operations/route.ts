@@ -6,6 +6,7 @@ import {
   advanceFixtureAction, attention, caseDetail, monitorOnce, observeOrder, orderProfile, queueMonitoring, reviewCase,
 } from "@/lib/server/order-operations";
 
+import { configuredPilot, requirePilot, pilotUnavailable } from "@/lib/server/merchant-agent-pilot";
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store" };
 const reply = (data: unknown, status = 200) => NextResponse.json(data, { status, headers });
@@ -14,8 +15,10 @@ const fail = (error: unknown) => (error instanceof AuthError || error instanceof
   : reply({ error: "Order Operations is temporarily unavailable." }, 503);
 
 export async function GET(request: Request) {
+  if (!configuredPilot().orders) return pilotUnavailable();
   try {
     const actor = await intelligenceActor();
+    requirePilot("orders", actor.businessId);
     const query = new URL(request.url).searchParams;
     const entity = uuid(query.get("entity"));
     if (query.has("case")) return reply(await caseDetail(actor, entity, uuid(query.get("case"))));
@@ -25,10 +28,12 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!configuredPilot().orders) return pilotUnavailable();
   try {
     const origin = request.headers.get("origin");
     if (origin && origin !== new URL(request.url).origin) throw new AuthError("Request not allowed.", 403);
     const actor = await intelligenceActor();
+    requirePilot("orders", actor.businessId);
     const body = await boundedBody(request, 4096);
     const data: Record<string, unknown> = await body.json().catch(() => { throw new AuthError("Enter a valid command.", 400); });
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new AuthError("Enter a valid command.", 400);

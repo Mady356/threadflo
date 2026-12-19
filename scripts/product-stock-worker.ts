@@ -2,7 +2,10 @@ import { intelligenceLocalDB, closeIntelligenceDB } from "../lib/server/intellig
 import { closeProductStockCanonicalDB } from "../lib/server/product-stock";
 import { runStockBatch, scheduleStockReviews } from "../lib/server/product-stock-worker";
 
+import { configuredPilot } from "../lib/server/merchant-agent-pilot";
+
 async function main() {
+  if (!configuredPilot().stock) throw new Error("product-stock pilot is disabled.");
   if (!intelligenceLocalDB()) throw new Error("The local Product & Stock worker requires the isolated loopback fixture database.");
   if (process.env.PRODUCT_STOCK_CANONICAL_DATABASE_URL && !["localhost", "127.0.0.1"].includes(new URL(process.env.PRODUCT_STOCK_CANONICAL_DATABASE_URL).hostname))
     throw new Error("The local worker requires a loopback canonical reader when one is configured.");
