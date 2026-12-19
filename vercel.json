@@ -61,7 +61,8 @@
       "codex/founder-staging-1211": false,
       "claude/export-format-mapping-agents": false,
       "claude/customer-inbox-agent": false,
-      "claude/release-steward-stack-librarian": false
+      "claude/release-steward-stack-librarian": false,
+      "claude/evaluation-steward-findings-triage": false
     }
   }
 }
