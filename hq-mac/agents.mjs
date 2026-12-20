@@ -10,7 +10,7 @@ export function linked(brief,base,options){
 import {classify,modelAccess} from './diagnostics.mjs';
 import {plannerProviders,plannerArgs,planLimits} from './planning.mjs';
 import {geminiFlags,geminiEnv,geminiArgs,geminiResult,prepareGemini,systemPolicyPresent,requestName,requestInstruction,checkInstruction} from './gemini.mjs';
-import {defaultModel,validModel,localEnv,localArgs,localFlags,localIssue} from './local.mjs';
+import {defaultModel,validModel,localEnv,localArgs,localFlags,localIssue,warmModel} from './local.mjs';
 import {exhaustion} from './exhaustion.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
@@ -338,6 +338,7 @@ export async function verifyCLI(provider,prompt,info){
   const issue=claudeIssue(info.bin);
   if(issue)return {error:issue};
  }
+ if(provider==='local'){const issue=warmModel(localModel);if(issue)return {error:issue}}
  const {mkdtempSync,rmSync}=await import('node:fs');
  const {tmpdir}=await import('node:os');
  const dir=mkdtempSync(join(tmpdir(),'hq-v1-'));
@@ -358,7 +359,9 @@ export async function verifyCLI(provider,prompt,info){
    const job={proc,phase:'testing'};current=job;
    let out='',err='',failure='';
    function fail(label){if(!failure){failure=label;stop(job)}}
-   const timer=setTimeout(()=>fail('CLI timeout (120 s)'),120000);
+   // A local model gets longer: it answers more slowly than a hosted one even once loaded.
+   const limit=provider==='local'?[300000,'CLI timeout (300 s)']:[120000,'CLI timeout (120 s)'];
+   const timer=setTimeout(()=>fail(limit[1]),limit[0]);
    proc.on('error',()=>fail('CLI start failed'));
    proc.stderr.setEncoding('utf8').on('data',s=>{err=(err+s).slice(-8192)});
    proc.stdout.setEncoding('utf8').on('data',s=>{if(out.length+s.length>65536)fail('CLI response too large');else out+=s});

@@ -287,6 +287,7 @@ async function ollama(t,{models=['qwen2.5-coder:32b'],wrong=false}={}){
   let body='';req.on('data',d=>body+=d);req.on('end',()=>{
    seen.push({method:req.method,url:req.url,host:req.headers.host,body});
    if(req.method==='GET'&&req.url==='/api/tags'){res.end(JSON.stringify({models:models.map(name=>({name,model:name}))}));return}
+   if(req.method==='POST'&&req.url==='/api/generate'){const m=JSON.parse(body).model;res.statusCode=models.includes(m)?200:404;res.end(JSON.stringify({model:m,done:true}));return}
    if(req.method==='POST'&&req.url==='/v1/chat/completions'){
     const text=JSON.parse(body).messages[0].content;
     const n=text.match(/ordered (\d+) caps, received (\d+) and returned (\d+)/),l=text.match(/line (\w+) AVAILABLE/);
@@ -386,6 +387,8 @@ test('Verify Local on Mac: Ollama on loopback, the model pulled, one synthetic r
  const record=JSON.parse(readFileSync(join(s.app,'verification.json'),'utf8'));
  assert.deepEqual(record.map(r=>[r.provider,r.status,r.cli]),[['local','Passed','0.179.0 · qwen2.5-coder:32b']]);
  assert.ok(o.seen.every(r=>r.url!=='/api/pull'));
+ // The model is loaded before the timed check: one generate request with no prompt, loopback only.
+ assert.ok(o.seen.some(r=>r.method==='POST'&&r.url==='/api/generate'&&!JSON.parse(r.body).prompt&&r.host.startsWith('127.0.0.1')));
  // Now it can be switched on, for this model only.
  await s.ask({hqTeam:crew});
  assert.deepEqual(s.teams[2],['HQ job agents saved.',crew]);
@@ -408,6 +411,9 @@ test('Verify Local on Mac: Ollama on loopback, the model pulled, one synthetic r
  const wrong=await ollama(t,{wrong:true}),bad=await start(wrong);
  await bad.verify();
  assert.deepEqual(bad.outcomes,['Incorrect response']);
+ // A failed local check can be retried straight away; only a pass counts for the day.
+ await bad.verify();
+ assert.deepEqual(bad.outcomes,['Incorrect response','Incorrect response']);assert.equal(bad.f.launched().length,2);
 });
 
 test('a subscription out of tokens is recognised from the CLI failure, reported to the app, and never retried',t=>{

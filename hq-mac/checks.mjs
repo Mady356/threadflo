@@ -72,7 +72,8 @@ export function verifier({dir,call,preflight,run,now=Date.now,notify=()=>{}}){
   try{
    const info=preflight(provider);
    if(info.error)return info.error;
-   if(provider==='local'&&entries.some(e=>recent(e)&&e.cli===info.cli))return 'One check per agent per 24 hours';
+   // A failed local check can be retried at once (after loading the model or fixing Ollama); a passed one counts for the day.
+   if(provider==='local'&&entries.some(e=>recent(e)&&e.cli===info.cli&&e.status==='Passed'))return 'One check per agent per 24 hours';
    if((await call({op:'pickup'})).rows.some(r=>r.provider===provider))return 'Agent already has queued work';
    const v={id,provider,claim:randomUUID(),base:info.base,cli:info.cli,started:now()};
    persist(path,v);

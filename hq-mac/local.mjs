@@ -75,3 +75,18 @@ export function localIssue(model,env=process.env){
  if(r.error)return 'Ollama is not running on this Mac';
  return pulled(r.names,model)?'':'Model not pulled. Run: ollama pull '+model;
 }
+
+// Load the model into memory before a timed check. A 32B model can take a minute
+// or more to load from disk on first use; Codex's own request would otherwise
+// spend the check's whole time limit waiting. Ollama loads a model when it gets
+// a generate request with no prompt. Loopback only; the model tag is validated.
+const warm=`const port=Number(process.env.PORT);
+try{const r=await fetch('http://127.0.0.1:'+port+'/api/generate',{method:'POST',headers:{'content-type':'application/json'},
+ body:JSON.stringify({model:process.env.MODEL,keep_alive:'30m'}),signal:AbortSignal.timeout(Number(process.env.LIMIT)),redirect:'error'});
+ await r.text();console.log(r.ok?'ok':'status')}catch{console.log('failed')}`;
+export function warmModel(model,{env=process.env,limitMs=240000}={}){
+ if(!validModel(model))return 'Choose a local model tag';
+ const r=spawnSync(process.execPath,['--input-type=module','-e',warm],{env:{PATH:env.PATH||'/usr/bin:/bin',PORT:String(ollamaPort(env)),MODEL:model,LIMIT:String(limitMs)},
+  encoding:'utf8',timeout:limitMs+5000,stdio:['ignore','pipe','ignore'],maxBuffer:100000});
+ return String(r.stdout).trim().split('\n').at(-1)==='ok'?'':'Model did not load';
+}

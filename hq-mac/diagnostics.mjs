@@ -28,6 +28,6 @@ export function modelAccess(result){
 }
 export function safeReason(value){
  if(typeof value!=='string')return 'CLI failed';
- if(['Workspace trust required','Check CLI login','Out of tokens','Check usage limits','TLS connection failed','Network or account lookup failed','Unsupported CLI option','Sandbox error','Access denied','Model unavailable','CLI failed','CLI start failed','CLI stopped','CLI response too large','CLI timeout (120 s)','Invalid response format','Empty response'].includes(value))return value;
+ if(['Workspace trust required','Check CLI login','Out of tokens','Check usage limits','TLS connection failed','Network or account lookup failed','Unsupported CLI option','Sandbox error','Access denied','Model unavailable','CLI failed','CLI start failed','CLI stopped','CLI response too large','CLI timeout (120 s)','CLI timeout (300 s)','Model did not load','Invalid response format','Empty response'].includes(value))return value;
  return /^CLI exited with code [0-9]{1,3}$/.test(value)?value:'CLI failed';
 }
