@@ -458,7 +458,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
           <Tag tone={job.macApproved ? "ok" : "accent"}>{job.macApproved ? "Done" : "Waiting"}</Tag></div>
         <div className={styles.approval}><Play size={16} aria-hidden="true" />
           <span><strong>{judge ? "Judge, read only" : "Run"}</strong><small>Starts only after both approvals</small></span>
-          <Tag tone={job.state === "running" ? "accent" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : "Running") : "Not started"}</Tag></div>
+          <Tag tone={job.state === "running" ? "accent" : job.candidate ? "ok" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : "Running") : job.candidate ? "Done" : "Not started"}</Tag></div>
       </section>}
       {judgePlan ? <JudgePlan plan={judgePlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
         : <details className={`${styles.more} ${styles.block}`}><summary>Approved plan · {plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks"}</summary><PlanSection plan={plan} /></details>)}
@@ -470,7 +470,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
           onClick={() => act("approve_plan", { planSha256: job.planSha256 })}><CircleCheck size={16} aria-hidden="true" />Approve plan</button>}
         {canPause && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("pause")}>Pause</button>}
         {canResume && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("resume")}>Resume</button>}
-        {canCancel && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("cancel")}>Cancel</button>}
+        {canCancel && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("cancel")}>{verdict ? "Discard verdict" : "Cancel"}</button>}
         {canRelease && !asking && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
         {job.state === "stalled" && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_stalled")}>Release stalled job</button>}
         {asking && <small>Approving runs nothing. The Mac still asks before it starts.</small>}
@@ -503,7 +503,8 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
       {!asking && known && <Limits plan={known} />}
     </aside>
     {confirm && <Confirm close={() => setConfirm(null)} run={() => act(confirm)}
-      {...{ cancel: { title: "Cancel this job?", body: leased ? `${holder ?? "The Mac"} stops at its next checkpoint and confirms. A cancelled job cannot be restarted.` : "Nothing more runs for it. A cancelled job cannot be restarted.", action: "Cancel job" },
+      {...{ cancel: verdict ? { title: "Discard this verdict?", body: "HQ stops showing it for the item. The job cannot be restarted: ask the agents to judge again when you want a new verdict.", action: "Discard verdict" }
+        : { title: "Cancel this job?", body: leased ? `${holder ?? "The Mac"} stops at its next checkpoint and confirms. A cancelled job cannot be restarted.` : "Nothing more runs for it. A cancelled job cannot be restarted.", action: "Cancel job" },
         release_to_any_mac: { title: "Release to any Mac?", body: `The plan was made against ${proposer}'s checkout. Any enrolled Mac on the same commit can then claim it, and a person must still confirm it there.`, action: "Release" },
         release_stalled: { title: "Release the stalled job?", body: `Only do this if ${holder ?? "the Mac"} has stopped. The job goes back to the queue and starts over: a new plan and new approvals.`, action: "Release" } }[confirm]} />}
   </div>;

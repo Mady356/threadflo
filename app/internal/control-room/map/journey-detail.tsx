@@ -237,7 +237,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
           rateable={Boolean(registered)} reload={queue.reload} />
         {id === ROOT_ID && allowed && <>
           <p className={styles.muted} style={{ marginTop: 14 }}>Agent verdicts across the map, apart from founder-approved ratings</p>
-          <VerdictCountsLine items={snapshot.registry.components.map(component => component.id)} data={queue.data} status={queue.status} />
+          <VerdictCountsLine items={Object.values(JOURNEYS).map(node => node.componentId).filter(key => visible.has(key))} data={queue.data} status={queue.status} />
         </>}
         <details className={styles.progress}>
           <summary>

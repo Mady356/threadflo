@@ -23,6 +23,8 @@ async function send(body: Record<string, unknown>): Promise<{ ok: true; value: R
   } catch { return { ok: false, error: "failed" }; }
 }
 
+// The files are Markdown. HQ shows their text plainly, without the code marks.
+const plain = (text: string) => text.replace(/`/g, "");
 const Tag = ({ tone, children }: { tone: string; children: React.ReactNode }) => <em className={styles.tag} data-tone={tone}>{children}</em>;
 
 /** The item's manifesto: purpose, what done means, how to check, and whether founders approved it. */
@@ -33,7 +35,7 @@ export function ManifestoSection({ manifesto, verdict, children }: { manifesto: 
   return <section className={styles.box} aria-label="Manifesto" data-manifesto={manifesto.status}>
     <div className={styles.head}><h2>Manifesto</h2><Tag tone={status.tone}>{status.label}</Tag></div>
     <small className={styles.sub}>Purpose</small>
-    <p>{manifesto.purpose}</p>
+    <p>{plain(manifesto.purpose)}</p>
     {children}
     <small className={styles.sub}>Done means</small>
     {manifesto.criteria.length ? <ol className={styles.list}>{manifesto.criteria.map(item => {
@@ -41,12 +43,12 @@ export function ManifestoSection({ manifesto, verdict, children }: { manifesto: 
       return <li key={item.id}><b>{item.id}</b><span>{item.text}</span>{mark && <Tag tone={mark.tone}>{mark.label}</Tag>}</li>;
     })}</ol> : <p className={styles.small}>No criteria written yet. Until a founder writes them, this item cannot be judged.</p>}
     <small className={styles.sub}>How to check</small>
-    <p>{manifesto.check}</p>
-    <details className={styles.more}><summary>Who it serves, out of scope and evidence so far</summary>
-      <h3>Who it serves</h3><p>{manifesto.serves}</p>
-      <h3>Out of scope</h3><p>{manifesto.outOfScope}</p>
-      <h3>Evidence so far</h3><p>{manifesto.evidence}</p>
-      {manifesto.extra.map(part => <div key={part.title}><h3>{part.title}</h3><p>{part.text}</p></div>)}
+    <p>{plain(manifesto.check)}</p>
+    <details className={styles.more}><summary>{manifesto.extra.length ? "The rest of this manifesto" : "Who it serves, out of scope and evidence so far"}</summary>
+      <h3>Who it serves</h3><p>{plain(manifesto.serves)}</p>
+      <h3>Out of scope</h3><p>{plain(manifesto.outOfScope)}</p>
+      <h3>Evidence so far</h3><p>{plain(manifesto.evidence)}</p>
+      {manifesto.extra.map(part => <div key={part.title}><h3>{part.title}</h3><p>{plain(part.text)}</p></div>)}
     </details>
     <div className={styles.actions}>
       <a href={manifestoEditUrl(manifesto.path)} target="_blank" rel="noreferrer">Edit on GitHub ↗</a>

@@ -3,7 +3,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .head h2 { font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: 0; color: var(--hq-ink); }
 .sub { display: block; margin-top: 14px; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 500; }
-.box p { margin-top: 3px; font-size: 14px; line-height: 21px; color: var(--hq-ink); max-width: none; }
+.box p { margin-top: 3px; font-size: 14px; line-height: 21px; color: var(--hq-ink); max-width: none; white-space: pre-line; }
 .box p.small, .small { color: var(--hq-muted); font-size: 12px; line-height: 18px; }
 .tag {
   padding: 2px 8px; border-radius: 6px; background: var(--hq-hover); color: var(--hq-muted);
@@ -12,7 +12,7 @@
 .tag[data-tone="accent"] { background: var(--hq-soft); color: var(--hq-accent); }
 .tag[data-tone="warn"] { background: var(--hq-warn-bg); color: var(--hq-warn); }
 .tag[data-tone="ok"] { background: var(--hq-ok-bg); color: var(--hq-ok); }
-.box ol.list { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
+ol.list { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
 .list li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 2px 8px; align-items: start; padding-block: 8px; font-size: 13px; line-height: 20px; }
 .list li + li { border-top: 1px solid var(--hq-rule); }
 .list b { color: var(--hq-muted); font-size: 12px; line-height: 20px; font-weight: 600; }

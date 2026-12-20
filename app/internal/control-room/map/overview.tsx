@@ -147,7 +147,7 @@ function Glance({ snapshot, queue }: { snapshot: MapSnapshot; queue: ReturnType<
     {approved < items.length && <small>Unapproved ratings are suggestions from the 12 Dec review.</small>}
     {/* Agent verdicts are counted apart. They are never a founder-approved rating. */}
     {queue.status === "ready" && <>
-      <small>Agent verdicts against each manifesto</small>
+      <small style={{ marginTop: 14 }}>Agent verdicts against each manifesto</small>
       <VerdictCountsLine items={items.map(entry => entry.componentId)} data={queue.data} status={queue.status} />
     </>}
   </section>;
