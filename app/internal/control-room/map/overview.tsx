@@ -20,7 +20,7 @@ import { detailUrl, partLabel } from "./journey-model";
 import { sessionHref } from "./scoped-sessions";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
-import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue } from "./hq-work";
+import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue, WeekCard } from "./hq-work";
 import styles from "./overview.module.css";
 import work from "./hq-work.module.css";
 
@@ -288,6 +288,7 @@ export function Work({ snapshot, reviews, job, macs }: { reviews: Reviews; snaps
     {founder && <aside className={styles.rail}>
       <HowWorkMoves />
       <MacsCard queue={queue} />
+      <WeekCard queue={queue} />
     </aside>}
   </div>;
 }
