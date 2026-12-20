@@ -1,0 +1,215 @@
+{
+  "note": "Recorded-shape GitHub REST responses for tests. Synthetic; never fetched.",
+  "responses": {
+    "repos/example-org/threadflo-fixture": {
+      "default_branch": "main"
+    },
+    "repos/example-org/threadflo-fixture/branches?per_page=100&page=1": [
+      {
+        "name": "main",
+        "commit": {
+          "sha": "0101010101010101010101010101010101010101"
+        }
+      },
+      {
+        "name": "feat/one",
+        "commit": {
+          "sha": "1111111111111111111111111111111111111111"
+        }
+      },
+      {
+        "name": "feat/two",
+        "commit": {
+          "sha": "2222222222222222222222222222222222222222"
+        }
+      },
+      {
+        "name": "consolidate/all",
+        "commit": {
+          "sha": "5555555555555555555555555555555555555555"
+        }
+      }
+    ],
+    "repos/example-org/threadflo-fixture/pulls?state=all&sort=updated&direction=desc&per_page=40": [
+      {
+        "number": 8,
+        "title": "Fixture stacked change",
+        "state": "open",
+        "draft": false,
+        "merged_at": null,
+        "body": "Fixture body",
+        "head": {
+          "ref": "feat/two",
+          "sha": "2222222222222222222222222222222222222222"
+        },
+        "base": {
+          "ref": "feat/one",
+          "sha": "1111111111111111111111111111111111111111"
+        },
+        "updated_at": "2026-12-19T08:00:00Z"
+      },
+      {
+        "number": 7,
+        "title": "Fixture base change",
+        "state": "open",
+        "draft": false,
+        "merged_at": null,
+        "body": "Fixture body",
+        "head": {
+          "ref": "feat/one",
+          "sha": "1111111111111111111111111111111111111111"
+        },
+        "base": {
+          "ref": "main",
+          "sha": "0000000000000000000000000000000000000000"
+        },
+        "updated_at": "2026-12-19T08:00:00Z"
+      },
+      {
+        "number": 6,
+        "title": "Fixture folded change",
+        "state": "closed",
+        "draft": false,
+        "merged_at": null,
+        "body": "Fixture body",
+        "head": {
+          "ref": "old/six",
+          "sha": "6666666666666666666666666666666666666666"
+        },
+        "base": {
+          "ref": "main",
+          "sha": "0000000000000000000000000000000000000000"
+        },
+        "updated_at": "2026-12-19T08:00:00Z"
+      },
+      {
+        "number": 5,
+        "title": "Fixture consolidation",
+        "state": "closed",
+        "draft": false,
+        "merged_at": "2026-12-18T10:00:00Z",
+        "body": "Fixture body",
+        "head": {
+          "ref": "consolidate/all",
+          "sha": "5555555555555555555555555555555555555555"
+        },
+        "base": {
+          "ref": "main",
+          "sha": "0000000000000000000000000000000000000000"
+        },
+        "updated_at": "2026-12-19T08:00:00Z"
+      }
+    ],
+    "repos/example-org/threadflo-fixture/pulls/8/reviews?per_page=100": [],
+    "repos/example-org/threadflo-fixture/pulls/7/reviews?per_page=100": [
+      {
+        "state": "APPROVED"
+      },
+      {
+        "state": "PENDING"
+      }
+    ],
+    "repos/example-org/threadflo-fixture/pulls/6/reviews?per_page=100": [
+      {
+        "state": "COMMENTED"
+      }
+    ],
+    "repos/example-org/threadflo-fixture/pulls/5/reviews?per_page=100": [
+      {
+        "state": "APPROVED"
+      }
+    ],
+    "repos/example-org/threadflo-fixture/commits/2222222222222222222222222222222222222222/check-runs?per_page=100": {
+      "total_count": 1,
+      "check_runs": [
+        {
+          "id": 901,
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "failure",
+          "output": {
+            "annotations_count": 1
+          }
+        }
+      ]
+    },
+    "repos/example-org/threadflo-fixture/check-runs/901/annotations?per_page=50": [
+      {
+        "annotation_level": "failure",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased."
+      }
+    ],
+    "repos/example-org/threadflo-fixture/commits/1111111111111111111111111111111111111111/check-runs?per_page=100": {
+      "total_count": 1,
+      "check_runs": [
+        {
+          "id": 902,
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success",
+          "output": {
+            "annotations_count": 0
+          }
+        }
+      ]
+    },
+    "repos/example-org/threadflo-fixture/commits/6666666666666666666666666666666666666666/check-runs?per_page=100": {
+      "total_count": 0,
+      "check_runs": []
+    },
+    "repos/example-org/threadflo-fixture/commits/5555555555555555555555555555555555555555/check-runs?per_page=100": {
+      "total_count": 0,
+      "check_runs": []
+    },
+    "repos/example-org/threadflo-fixture/compare/feat/one...2222222222222222222222222222222222222222": {
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0
+    },
+    "repos/example-org/threadflo-fixture/compare/main...1111111111111111111111111111111111111111": {
+      "status": "diverged",
+      "ahead_by": 3,
+      "behind_by": 4
+    },
+    "repos/example-org/threadflo-fixture/compare/main...6666666666666666666666666666666666666666": {
+      "status": "diverged",
+      "ahead_by": 1,
+      "behind_by": 4
+    },
+    "repos/example-org/threadflo-fixture/compare/consolidate/all...6666666666666666666666666666666666666666": {
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 2
+    },
+    "repos/example-org/threadflo-fixture/compare/main...2222222222222222222222222222222222222222": {
+      "status": "diverged",
+      "ahead_by": 5,
+      "behind_by": 4
+    },
+    "repos/example-org/threadflo-fixture/compare/consolidate/all...2222222222222222222222222222222222222222": {
+      "status": "diverged",
+      "ahead_by": 5,
+      "behind_by": 3
+    },
+    "repos/example-org/threadflo-fixture/compare/feat/two...1111111111111111111111111111111111111111": {
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 2
+    },
+    "repos/example-org/threadflo-fixture/compare/consolidate/all...1111111111111111111111111111111111111111": {
+      "status": "diverged",
+      "ahead_by": 3,
+      "behind_by": 3
+    },
+    "repos/example-org/threadflo-fixture/compare/feat/one...6666666666666666666666666666666666666666": {
+      "status": "diverged",
+      "ahead_by": 1,
+      "behind_by": 3
+    },
+    "repos/example-org/threadflo-fixture/compare/feat/two...6666666666666666666666666666666666666666": {
+      "status": "diverged",
+      "ahead_by": 1,
+      "behind_by": 5
+    }
+  }
+}

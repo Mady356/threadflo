@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "claude/release-steward-stack-librarian": false,
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
       "claude/hq-one-shared-ledger": false,
