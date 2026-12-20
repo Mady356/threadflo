@@ -231,14 +231,14 @@ export const difficultyLabel = (value: string) => value === "simple" ? "Simple" 
 
 const exhaustedReasons = ["subscriptions_exhausted", "provider_exhausted"];
 /**
- * A small note for Today and Work when a job failed in the last day because the subscriptions on a Mac ran out of
- * tokens. Null when none did.
+ * A small note for Today and Work when a job failed in the last day because a subscription on a Mac ran out of tokens
+ * or its cloud model reached a free-tier limit. Null when none did.
  */
 export function exhaustionNote(jobs: Pick<WorkerJobView, "state" | "reason" | "updatedAt">[], now = Date.now()) {
   const count = jobs.filter(job => job.state === "failed" && exhaustedReasons.includes(job.reason ?? "") &&
     now - Date.parse(job.updatedAt) < 86_400_000).length;
   if (!count) return null;
-  return (count === 1 ? "1 HQ job" : count + " HQ jobs") + " stopped because the subscriptions on a Mac ran out of tokens. "
+  return (count === 1 ? "1 HQ job" : count + " HQ jobs") + " stopped because an agent on a Mac ran out of tokens or reached its free-tier limit. "
     + "Queue " + (count === 1 ? "it" : "them") + " again after they reset: the Mac makes a new plan, which needs new approvals.";
 }
 /** The name of a provider_exhausted event: a subscription is out of tokens, a cloud free tier is at its limit. */

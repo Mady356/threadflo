@@ -185,7 +185,7 @@ test("jobs that stop for exhausted subscriptions read plainly, and Today and Wor
   const failed = (reason: string, updatedAt = "2026-12-19T11:00:00.000Z") => job({ state: "failed", reason, updatedAt });
   assert.equal(exhaustionNote([failed("mac_declined"), job({ state: "running" })], now), null);
   assert.equal(exhaustionNote([failed("provider_exhausted"), failed("mac_declined")], now),
-    "1 HQ job stopped because the subscriptions on a Mac ran out of tokens. Queue it again after they reset: the Mac makes a new plan, which needs new approvals.");
+    "1 HQ job stopped because an agent on a Mac ran out of tokens or reached its free-tier limit. Queue it again after they reset: the Mac makes a new plan, which needs new approvals.");
   assert.match(exhaustionNote([failed("provider_exhausted"), failed("subscriptions_exhausted")], now) ?? "", /^2 HQ jobs stopped .* Queue them again/);
   // Only the last day.
   assert.equal(exhaustionNote([failed("provider_exhausted", "2026-12-18T11:00:00.000Z")], now), null);
