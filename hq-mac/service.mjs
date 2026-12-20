@@ -1,6 +1,7 @@
 import {SITE_FEATURES,retired,siteCall} from './site.mjs';
 import {ledger,components} from './ledger.mjs';
 import {worker,team,participants,screened,cloudChoice} from './worker.mjs';
+import {stewards} from './steward.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
@@ -83,6 +84,18 @@ function confirm(request,signal){
   const id=++asked,{plan,limits}=request;
   asks.set(id,ok=>{asks.delete(id);if(ok)confirmed=true;resolve(ok)});
   signal?.addEventListener('abort',()=>{if(asks.delete(id)){send({confirmCancel:id});resolve(false)}});
+  // A steward job only reads and reports. No agent starts. Its dialog says what it reads.
+  if(request.steward){
+   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:1,planned:false,steward:true,text:[
+    'This job only reads and reports. No agent or model starts, and nothing is built or changed.',
+    '\nCheck\n'+(stewards[plan.agent]?.name||plan.agent),
+    '\nWhat it reads\n'+plan.reads+(plan.source==='github'?'\nThrough the gh command already signed in on this Mac, with read requests only. The app never sees a token.':'\nFrom a throwaway clone of this commit. GitHub is not read.')+
+     (plan.compares!==undefined?'\nEarlier runs from HQ to compare with: '+plan.compares:''),
+    '\nCommit\n'+plan.base,
+    '\nLimits\nNo agent starts · '+limits.minutes+' minutes',
+    '\n'+plan.boundary].join('\n')}});
+   return;
+  }
   // A judge job only reads. Its dialog says so and names the two judges.
   if(request.assess){
    const who=id=>({codex:'Codex',claude:'Claude Code',gemini:'Gemini'})[id]||id;
@@ -118,6 +131,7 @@ const locks=['objective-pending.json','pending.json','verification-pending.json'
 jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:verified,agents:()=>ready,team:()=>crew,usage:()=>book.active(),
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
+ steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState})});
 let lease='null';
 setInterval(()=>{
