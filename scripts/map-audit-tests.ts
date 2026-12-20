@@ -8,8 +8,8 @@ import registry from "../docs/implementation/2026-11-27-v3/parity/state-registry
 
 const rows = auditRows(new Set(Object.keys(atlas)));
 
-test("all 113 components resolve to one scoped review with evidence and a next action", () => {
-  assert.equal(rows.length, 113);
+test("all 129 components resolve to one scoped review with evidence and a next action", () => {
+  assert.equal(rows.length, 129);
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length);
   for (const { id, audit } of rows) {
     assert.ok(audit.headline && audit.requirement && audit.observed && audit.gap && audit.action, id);
@@ -36,9 +36,19 @@ test("a partial registry cannot leak priority rows, proposed orders never prompt
   assert.deepEqual(auditRows(new Set(["module:more", "unknown"])).map(row => row.id), ["module:more"]);
   assert.deepEqual(rows.filter(row => row.rank >= 0).map(row => row.id), reviewFirst.map(id => JOURNEYS[id].componentId));
   const decisions = rows.filter(row => row.audit.kind === "Decision");
-  assert.equal(decisions.length, 3);
+  // Supplier ordering, plus the four second-HQ items whose draft is not on this branch.
+  assert.equal(decisions.length, 7);
   decisions.forEach(row => assert.match(row.audit.action, /Do not implement/));
-  assert.equal(rows.filter(row => row.audit.kind === "Reference").length, 44);
+  assert.equal(rows.filter(row => row.audit.kind === "Reference").length, 56);
+  // A later addition is reviewed against its recorded gap and carries no suggested score.
+  for (const id of ["technology:agents", "intelligence:external", "integration:tally", "integration:razorpay"]) {
+    const { audit } = rows.find(row => row.id === id)!;
+    assert.equal(audit.kind, "Reference");
+    assert.equal(audit.score, undefined);
+  }
+  assert.match(rows.find(row => row.id === "integration:shopify")!.audit.gap, /No app registration/);
+  assert.equal(rows.find(row => row.id === "integration:shopify")!.audit.group, "Integrations");
+  assert.equal(rows.find(row => row.id === "technology:sync")!.audit.group, "Technologies");
 });
 
 test("directories, experiments and supporting components stay out of the proposed scores", () => {

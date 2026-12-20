@@ -17,6 +17,7 @@ export type InboxItem = DecisionHistoryCursor & {
   fixture: boolean;
 };
 export type InboxPage = { viewer: string; items: InboxItem[]; next: string | null };
+export type FounderVisit = { founder: string; seen: string; previous: string | null; name: string };
 
 export class SharedKnowledge extends ComponentNotes {
   constructor(filename: string) {
@@ -55,7 +56,20 @@ export class SharedKnowledge extends ComponentNotes {
         actor TEXT NOT NULL, key TEXT NOT NULL, fingerprint TEXT NOT NULL, receipt TEXT NOT NULL,
         PRIMARY KEY(actor,key)
       );
+      CREATE TABLE IF NOT EXISTS founder_visits (
+        founder TEXT PRIMARY KEY, seen TEXT NOT NULL, previous TEXT, name TEXT NOT NULL
+      );
     `);
+  }
+
+  // When each founder last opened Today. The visit before it bounds "Since you were last here".
+  visits() {
+    return this.all("SELECT founder,seen,previous,name FROM founder_visits ORDER BY founder") as FounderVisit[];
+  }
+
+  saveVisit(founder: string, name: string, seen: string) {
+    this.write(`INSERT INTO founder_visits(founder,seen,previous,name) VALUES(?,?,NULL,?)
+      ON CONFLICT(founder) DO UPDATE SET previous=seen,seen=excluded.seen,name=excluded.name`, founder, seen, name);
   }
 
   brainIndex() {

@@ -41,6 +41,7 @@ export type AccountingIntegrationStatus = {
     status: AccountingConnection["status"];
     organizationId: string | null;
     organizationName: string | null;
+    dataCenter: string | null;
     lastSuccessfulSyncAt: string | null;
     lastErrorMessage: string | null;
     pending: number;
@@ -69,6 +70,7 @@ export class AccountingService {
         status: connection.status,
         organizationId: connection.provider_organization_id,
         organizationName: connection.provider_organization_name,
+        dataCenter: connection.data_center,
         lastSuccessfulSyncAt: connection.last_successful_sync_at,
         lastErrorMessage: connection.last_error_message,
         pending: counts.pending,
