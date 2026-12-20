@@ -17,7 +17,11 @@ export async function GET(request: Request) {
       user.id,
       new URL(request.url).searchParams.get("region") || "us",
     );
-    return NextResponse.redirect(authorizeUrl);
+    const response = NextResponse.redirect(authorizeUrl);
+    // The Connections screens ask to come back to themselves; Bridge keeps its own settings page.
+    if (new URL(request.url).searchParams.get("from") === "connections")
+      response.cookies.set("tf_zoho_return", "connections", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/api/integrations/zoho", maxAge: 900 });
+    return response;
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
     if (isAccountingError(error)) {
