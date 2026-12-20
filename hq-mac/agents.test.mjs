@@ -50,13 +50,29 @@ console.log(JSON.stringify({session_id:'s',response:answer,stats:{models:{m:{tok
  // Codex, and with --oss the local model: it sends the prompt to the simulated Ollama
  // at CODEX_OSS_BASE_URL and writes the answer, as the real CLI does with -o.
  fake('codex',`
-if(a.includes('--help')){console.log('--ignore-user-config --ephemeral --disable --sandbox --oss --local-provider --json --skip-git-repo-check -m, --model');process.exit(0)}
+if(a.includes('--help')){console.log('-c, --config <key=value> --ignore-user-config --ephemeral --disable --sandbox --oss --local-provider --json --skip-git-repo-check -m, --model');process.exit(0)}
 if(a.includes('--version')){console.log('codex-cli 0.179.0');process.exit(0)}
 if(a.includes('status')){console.log('Logged in using ChatGPT');process.exit(0)}
 const stdin=input();record({stdin});
 if(fs.existsSync(H+'/WRITE'))fs.writeFileSync('planted.txt','x');
 const out=a[a.indexOf('-o')+1];
-if(a.includes('--oss'))(async()=>{
+// With -c model_provider=…, the cloud model. Like the real CLI it reads the key from
+// the environment variable env_key names and speaks the Responses API. The base URL
+// in argv is the real service and is never contacted: the request goes to the
+// simulated service on loopback whose port is in HOME/CLOUD_PORT.
+const cfg=Object.fromEntries(a.flatMap((x,i)=>x==='-c'?[a[i+1]]:[]).map(kv=>[kv.slice(0,kv.indexOf('=')),kv.slice(kv.indexOf('=')+1)]));
+if(cfg.model_provider)(async()=>{
+ const at='model_providers.'+JSON.parse(cfg.model_provider)+'.',name=JSON.parse(cfg[at+'env_key']),key=process.env[name];
+ const say=line=>a.includes('--json')?console.log(JSON.stringify({type:'error',message:line})):console.error(line);
+ if(!key){say('Missing environment variable: \`'+name+'\`');process.exit(1)}
+ if(JSON.parse(cfg[at+'wire_api'])!=='responses'){say('wire_api = "chat" is no longer supported.');process.exit(1)}
+ const r=await fetch('http://127.0.0.1:'+fs.readFileSync(H+'/CLOUD_PORT','utf8')+new URL(JSON.parse(cfg[at+'base_url'])).pathname+'/responses',{method:'POST',
+  headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({model:a[a.indexOf('-m')+1],input:stdin,stream:true})});
+ if(r.status!==200){say('unexpected status '+r.status+' Too Many Requests: '+await r.text());process.exit(1)}
+ fs.writeFileSync(out,(await r.json()).output_text);
+ if(a.includes('--json'))console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:21,cached_input_tokens:0,output_tokens:5}}));
+})().catch(()=>process.exit(3));
+else if(a.includes('--oss'))(async()=>{
  const r=await fetch(process.env.CODEX_OSS_BASE_URL+'/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:a[a.indexOf('-m')+1],messages:[{role:'user',content:stdin}]})});
  fs.writeFileSync(out,(await r.json()).choices[0].message.content);
 })().catch(()=>process.exit(3));
@@ -185,7 +201,9 @@ test('the planner starts read only in a throwaway clone, and a planner that writ
 const out={};for(const p of ['codex','claude','gemini','cursor'])out[p]=await agents.planObjective(p,${JSON.stringify(prompt)},agents.revision());
 console.log(JSON.stringify(out));`);
  const out=plan();
- for(const p of ['codex','claude','gemini'])assert.deepEqual(out[p],{text:drill},p);
+ // Tokens come back only when the CLI reported them (the simulated Gemini does).
+ for(const p of ['codex','claude'])assert.deepEqual(out[p],{text:drill},p);
+ assert.deepEqual(out.gemini,{text:drill,usage:{input:12,output:3}});
  assert.deepEqual(out.cursor,{error:'This agent cannot plan'});
  const [codex,claude,gemini]=f.launched();
  assert.deepEqual(codex.args.slice(0,9),['exec','--ignore-user-config','--disable','hooks','--ephemeral','--sandbox','read-only','--json','-o']);
@@ -369,11 +387,11 @@ test('Verify Local on Mac: Ollama on loopback, the model pulled, one synthetic r
   await new Promise(r=>setTimeout(r,500));
   return {f,app,outcomes,teams,ask,verify:()=>ask({verify:'local',id:randomUUID()})};
  };
- const crew={builders:['claude','codex'],planner:'codex',localSimple:true,localModel:'qwen2.5-coder:32b'};
+ const crew={builders:['claude','codex'],planner:'codex',openModel:'local',localModel:'qwen2.5-coder:32b',openrouterModel:'qwen/qwen3-coder:free'};
  const o=await ollama(t),s=await start(o);
  // Not before Verify Local passed for that model.
  await s.ask({hqTeam:crew});
- assert.deepEqual(s.teams[0],['Verify Local on Mac with qwen2.5-coder:32b first.',{...crew,localSimple:false}]);
+ assert.deepEqual(s.teams[0],['Verify Local on Mac with qwen2.5-coder:32b first.',{...crew,openModel:'off'}]);
  await s.ask({hqTeam:{...crew,localModel:'--oss'}});
  assert.equal(s.teams[1][0],'Use a plain model tag such as qwen2.5-coder:32b.');
  await s.verify();
@@ -434,4 +452,311 @@ console.log(JSON.stringify({claude:[claude.phase,claude.summary,claude.exhausted
  assert.deepEqual(out.seen.map(e=>e.provider),['claude','codex','claude']);
  // One start each. Nothing was retried or handed to another agent.
  assert.deepEqual(f.launched().map(x=>x.bin),['claude','codex','claude']);
+});
+
+// ---- The open model in the cloud (cloud.mjs) --------------------------------
+// A simulated cloud service on 127.0.0.1 that speaks the Responses API. It records
+// every request. `limit` makes it answer 429 like a free tier at its limit.
+const cloudKey='sk-or-v1-TESTKEY'+'0123456789abcdef'.repeat(3);
+async function cloudService(t,f,{limit=null,wrong=false}={}){
+ const {createServer}=await import('node:http');
+ const seen=[];
+ const server=createServer((req,res)=>{
+  let body='';req.on('data',d=>body+=d);req.on('end',()=>{
+   seen.push({method:req.method,url:req.url,host:req.headers.host,authorization:req.headers.authorization,body});
+   if(req.method!=='POST'||req.url!=='/api/v1/responses'||req.headers.authorization!=='Bearer '+cloudKey){res.statusCode=401;res.end('{}');return}
+   if(limit){res.statusCode=429;res.end(JSON.stringify({error:{code:429,message:'Rate limit exceeded: free-models-per-day',metadata:{headers:{'X-RateLimit-Reset':String(limit)}}}}));return}
+   const text=JSON.parse(body).input;
+   const n=text.match(/ordered (\d+) caps, received (\d+) and returned (\d+)/),l=text.match(/line (\w+) AVAILABLE/);
+   res.end(JSON.stringify({output_text:n&&l?l[1]+' AVAILABLE='+(n[2]-n[3]+(wrong?1:0))+' PENDING='+(n[1]-n[2]):'CHANGED\nDone.'}));
+  });
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>server.close());
+ writeFileSync(join(f.home,'CLOUD_PORT'),String(server.address().port));
+ return {seen};
+}
+// Every file under the fixture except the simulated CLI's own record of its environment.
+function filesWith(dir,needle,skip=['LAUNCHED','.git']){
+ const hits=[];
+ const walk=d=>{for(const e of readdirSync(d,{withFileTypes:true})){
+  if(skip.includes(e.name))continue;
+  const p=join(d,e.name);
+  // A running service may remove its own journal while this looks: a file that is gone holds nothing.
+  try{if(e.isDirectory())walk(p);else if(e.isFile()&&readFileSync(p).includes(needle))hits.push(p)}catch(error){if(error.code!=='ENOENT')throw error}
+ }};
+ walk(dir);return hits;
+}
+const cloudCommon=['--ignore-user-config','--disable','hooks','--ephemeral','-c','model_provider="hqopenrouter"','-c','model_providers.hqopenrouter.name="OpenRouter"',
+ '-c','model_providers.hqopenrouter.base_url="https://openrouter.ai/api/v1"','-c','model_providers.hqopenrouter.env_key="OPENROUTER_API_KEY"',
+ '-c','model_providers.hqopenrouter.wire_api="responses"','-c','shell_environment_policy.inherit="core"','-c','shell_environment_policy.ignore_default_excludes=false',
+ '-m','qwen/qwen3-coder:free'];
+
+test('the cloud model builds in the throwaway clone through Codex on OpenRouter; the key is asked for at each start and lives only in that child',async t=>{
+ const f=fixture(t,{OPENROUTER_API_KEY:'NEVER-PASSED'}),service=await cloudService(t,f),id=randomUUID(),second=randomUUID();
+ const brief={provider:'cloud',id,component:'module:inventory',task:hostile,allowedFiles:['hq-checks/a.mjs']};
+ const out=await f.runAsync(`
+const asked=[];let give=${JSON.stringify(cloudKey)};
+agents.setKeySource(async backend=>{asked.push(backend);return give});
+const wait=async j=>{for(let i=0;i<400&&!['review','blocked'].includes(j.phase);i++)await new Promise(r=>setTimeout(r,25));return j};
+// No key in the keychain: not ready, and nothing asks for one.
+const bare=agents.probe(['cloud']);
+agents.setCloudKeys({openrouter:true,cloudflare:true});
+agents.setCloud({backend:'openrouter',model:'qwen/qwen3-coder:free'});
+const ready=agents.probe(['cloud']);
+const before=asked.length;
+const built=await wait(agents.work(${JSON.stringify(brief)},agents.revision(),{v4:true,timeout:60000}));
+let review='';try{agents.work(${JSON.stringify({...brief,id:randomUUID()})},agents.revision(),{v4:true,review:true,prepared:true,dest:process.env.HOME,folder:process.env.HOME,timeout:60000})}catch(e){review=e.message}
+const plan=await agents.planObjective('cloud','x',agents.revision());
+const pre=agents.preflight('cloud');
+// A second start asks again: the key was not kept.
+const again=await wait(agents.work(${JSON.stringify({...brief,id:second})},agents.revision(),{v4:true,timeout:60000}));
+// The keychain has no key after all: nothing starts.
+give=null;
+const empty=await wait(agents.work(${JSON.stringify({...brief,id:randomUUID()})},agents.revision(),{v4:true,timeout:60000}));
+give='short';
+const invalid=await wait(agents.work(${JSON.stringify({...brief,id:randomUUID()})},agents.revision(),{v4:true,timeout:60000}));
+// Stopped while waiting for the key: blocked, and the key that arrives later starts nothing.
+give=new Promise(r=>setTimeout(()=>r(${JSON.stringify(cloudKey)}),150));
+const waiting=agents.work(${JSON.stringify({...brief,id:randomUUID()})},agents.revision(),{v4:true,timeout:60000});
+agents.stop(waiting);await new Promise(r=>setTimeout(r,400));
+// A service Codex cannot talk to, and text that is not a model id, never become the choice.
+agents.setCloud({backend:'cloudflare',model:'@cf/qwen/qwen2.5-coder-32b-instruct'});
+agents.setCloud({backend:'openrouter',model:'--yolo'});
+agents.setCloud({backend:'openrouter',model:'../../etc/passwd'});
+const state=JSON.stringify({built,again,empty,invalid,waiting,cloud:agents.currentCloud()},(k,v)=>k==='proc'?undefined:v);
+console.log(JSON.stringify({bare,ready,before,asked,built:[built.phase,built.report,built.usage],again:again.phase,review,plan,cli:pre.cli,
+ empty:[empty.phase,empty.summary],invalid:[invalid.phase,invalid.summary],waiting:[waiting.phase,waiting.summary],cloud:agents.currentCloud(),leaked:state.includes(${JSON.stringify(cloudKey)})}));`);
+ assert.deepEqual(out.bare,{cloud:'Add a cloud model key first'});
+ assert.deepEqual(out.ready,{cloud:'ready'});
+ // Probing and preflight never ask for the key. Each start asks once.
+ assert.equal(out.before,0);
+ assert.deepEqual(out.asked,['openrouter','openrouter','openrouter','openrouter','openrouter']);
+ assert.deepEqual(out.built,['review','CHANGED\nDone.',{input:21,output:5}]);assert.equal(out.again,'review');
+ assert.equal(out.review,'Invalid launch');
+ assert.deepEqual(out.plan,{error:'This agent cannot plan'});
+ assert.equal(out.cli,'0.179.0 · OpenRouter · qwen/qwen3-coder:free');
+ assert.deepEqual(out.empty,['blocked','Cloud model · Add a cloud model key first']);
+ assert.deepEqual(out.invalid,['blocked','Cloud model · Add a cloud model key first']);
+ assert.deepEqual(out.waiting,['blocked','Stopped on this Mac. Inspect the isolated checkout before retrying.']);
+ assert.deepEqual(out.cloud,{backend:'openrouter',model:'qwen/qwen3-coder:free'});
+ // Nothing this process holds after the runs contains the key.
+ assert.equal(out.leaked,false);
+ const starts=f.launched();
+ assert.equal(starts.length,2);
+ for(const [start,session] of [[starts[0],id],[starts[1],second]]){
+  const work=join(f.home,'Threadflo-HQ-sessions',session,'work');
+  // The same sandbox flags as the local builder and the Codex builder.
+  assert.deepEqual(start.args,['exec',...cloudCommon,'--sandbox','workspace-write','-c','sandbox_workspace_write.network_access=false','--json','-o',join(f.home,'Threadflo-HQ-sessions',session,'result.txt'),'-']);
+  assert.equal(start.cwd,work);
+  assert.equal(execFileSync('git',['-C',work,'remote'],{encoding:'utf8'}).trim(),'');
+  // The key reached the child only as the environment variable env_key names. Never argv or stdin.
+  assert.equal(start.env.OPENROUTER_API_KEY,cloudKey);
+  assert.ok(!JSON.stringify(start.args).includes(cloudKey)&&!start.stdin.includes(cloudKey));
+  assert.ok(!start.args.some(x=>x.includes('yolo')||x.includes('PWNED')||x.includes('danger')||x.includes('--oss')));
+  assert.ok(start.stdin.includes(JSON.stringify(hostile).slice(1,-1)));
+  assert.equal(start.env.OPENAI_API_KEY,undefined);assert.equal(start.env.CODEX_OSS_BASE_URL,undefined);
+ }
+ // The base URL in argv is the fixed service host.
+ assert.equal(new URL(JSON.parse(starts[0].args.find(x=>x.includes('.base_url=')).split('=')[1])).host,'openrouter.ai');
+ assert.deepEqual(service.seen.map(r=>[r.url,r.authorization===('Bearer '+cloudKey),JSON.parse(r.body).model]),
+  [['/api/v1/responses',true,'qwen/qwen3-coder:free'],['/api/v1/responses',true,'qwen/qwen3-coder:free']]);
+ // No file the app wrote holds the key: results, clones, session folders.
+ assert.deepEqual(filesWith(f.home,cloudKey),[]);
+ assert.equal(existsSync(join(f.home,'PWNED')),false);
+});
+
+test('a cloud free tier at its limit is recognised from the 429, with its reset time, and nothing is retried',async t=>{
+ const f=fixture(t),until=Date.now()+3*3600000,service=await cloudService(t,f,{limit:until}),id=randomUUID();
+ const out=await f.runAsync(`
+const seen=[];agents.watchExhaustion(e=>seen.push(e));
+agents.setKeySource(async()=>${JSON.stringify(cloudKey)});agents.setCloudKeys({openrouter:true});
+agents.probe(['cloud']);
+const wait=async j=>{for(let i=0;i<400&&!['review','blocked'].includes(j.phase);i++)await new Promise(r=>setTimeout(r,25));return j};
+const job=await wait(agents.work({provider:'cloud',id:'${id}',component:'module:inventory',task:'x'},agents.revision(),{v4:true,timeout:60000}));
+console.log(JSON.stringify({job:[job.phase,job.summary,job.exhausted],seen}));`);
+ assert.deepEqual(out.job,['blocked','Cloud model reached its free-tier limit. The task stopped; no other agent takes it over.',{provider:'cloud',until}]);
+ assert.deepEqual(out.seen,[{provider:'cloud',until}]);
+ assert.equal(f.launched().length,1);assert.equal(service.seen.length,1);
+ assert.deepEqual(filesWith(f.home,cloudKey),[]);
+});
+
+// The real service process, with this test standing in for Swift: it answers
+// needKey from a "keychain" and records every line the service prints.
+async function cloudApp(t,{team,keychain=cloudKey,service={},checks}={}){
+ const f=fixture(t),cloud=await cloudService(t,f,service);
+ const app=join(f.home,'Library/Application Support/Threadflo HQ');mkdirSync(app,{recursive:true});
+ if(team)writeFileSync(join(app,'hq-team.json'),JSON.stringify(team));
+ if(checks)writeFileSync(join(app,'verification.json'),JSON.stringify(checks(f)));
+ const s={f,app,cloud,outcomes:[],teams:[],states:[],keyAsks:[],lines:[],usage:[],keychain,handlers:[]};
+ s.start=()=>{
+  s.proc=spawn(process.execPath,[fileURLToPath(new URL('./service.mjs',import.meta.url))],{cwd:f.home,env:f.env,stdio:['pipe','pipe','inherit']});
+  s.send=x=>s.proc.stdin.write(JSON.stringify(x)+'\n');
+  createInterface({input:s.proc.stdout}).on('line',line=>{
+   s.lines.push(line);
+   const m=JSON.parse(line);
+   // Swift's side of the hand-off: the key for one start, or none.
+   if(m.needKey){s.keyAsks.push(m.needKey.backend);s.send({keyReply:{id:m.needKey.id,key:s.keychain}})}
+   if(m.state)s.states.push(m);
+   if(Array.isArray(m.usage))s.usage.push(m.usage);
+   if(m.outcome)s.outcomes.push(m.outcome);
+   if(m.teamOutcome)s.teams.push([m.teamOutcome,m.team]);
+   for(const h of s.handlers)h(m);
+   if(m.outcome||m.teamOutcome)s.waiting?.();
+  });
+ };
+ s.ask=msg=>new Promise(r=>{s.waiting=r;s.send(msg)});
+ s.verify=()=>s.ask({verify:'cloud',id:randomUUID()});
+ t.after(()=>s.proc?.kill('SIGKILL'));
+ s.start();
+ await new Promise(r=>setTimeout(r,500));
+ return s;
+}
+const cloudCrew={builders:['claude','codex'],planner:'codex',openModel:'openrouter',localModel:'qwen2.5-coder:32b',openrouterModel:'qwen/qwen3-coder:free'};
+
+test('Verify Cloud on Mac: a key first, one synthetic round trip in an empty folder, once a day after a pass',{timeout:120000},async t=>{
+ const s=await cloudApp(t);
+ // No key in the keychain: the check fails before anything starts, and no key is asked for.
+ await s.verify();
+ assert.deepEqual(s.outcomes,['Add a cloud model key first']);assert.equal(s.f.launched().length,0);assert.deepEqual(s.keyAsks,[]);
+ s.send({cloudKeys:{openrouter:true}});
+ // Not switched on before Verify Cloud passed for that service and model.
+ await s.ask({hqTeam:cloudCrew});
+ assert.deepEqual(s.teams[0],['Verify Cloud on Mac with OpenRouter · qwen/qwen3-coder:free first.',{...cloudCrew,openModel:'off'}]);
+ // Cloudflare cannot be chosen: Codex cannot speak to it. Server text never becomes a model.
+ await s.ask({hqTeam:{...cloudCrew,openModel:'cloudflare'}});
+ assert.match(s.teams[1][0],/^Cloudflare Workers AI cannot be used yet: the Codex CLI speaks only the Responses API/);
+ await s.ask({hqTeam:{...cloudCrew,openModel:'off',openrouterModel:'--oss'}});
+ assert.equal(s.teams[2][0],'Use an OpenRouter model id such as qwen/qwen3-coder:free.');
+ await s.ask({hqTeam:{...cloudCrew,openModel:'https://evil.example'}});
+ assert.equal(s.teams[3][0],'Choose Off, Local or a cloud service for simple tasks.');
+ await s.verify();
+ assert.deepEqual(s.outcomes.slice(1),['Passed']);
+ const [check]=s.f.launched();
+ assert.match(check.cwd,/hq-v1-/);assert.equal(existsSync(check.cwd),false);
+ assert.deepEqual(check.args,['exec','--skip-git-repo-check',...cloudCommon,'--sandbox','read-only','-o',join(check.cwd,'answer.txt'),'-']);
+ assert.match(check.stdin,/^Synthetic arithmetic check\. No tools/);
+ assert.equal(check.env.OPENROUTER_API_KEY,cloudKey);assert.ok(!JSON.stringify(check.args).includes(cloudKey));
+ // One request for the key, at the spawn.
+ assert.deepEqual(s.keyAsks,['openrouter']);
+ const record=()=>JSON.parse(readFileSync(join(s.app,'verification.json'),'utf8'));
+ assert.deepEqual(record().map(r=>[r.provider,r.status,r.cli]),[['cloud','Passed','0.179.0 · OpenRouter · qwen/qwen3-coder:free']]);
+ // Now it can be switched on, for this service and model only.
+ await s.ask({hqTeam:cloudCrew});
+ assert.deepEqual(s.teams[4],['HQ job agents saved.',cloudCrew]);
+ assert.deepEqual(JSON.parse(readFileSync(join(s.app,'hq-team.json'),'utf8')),cloudCrew);
+ await s.ask({hqTeam:{...cloudCrew,openrouterModel:'deepseek/deepseek-chat-v3.1:free'}});
+ assert.equal(s.teams[5][0],'Verify Cloud on Mac with OpenRouter · deepseek/deepseek-chat-v3.1:free first.');
+ // Once a day after a pass: no second start, and the key is not asked for.
+ await s.verify();
+ assert.equal(s.outcomes.at(-1),'One check per agent per 24 hours');assert.equal(s.f.launched().length,1);assert.deepEqual(s.keyAsks,['openrouter']);
+ // Another model can be checked at once. The keychain lost its key meanwhile: nothing starts.
+ await s.ask({hqTeam:{...cloudCrew,openModel:'off',openrouterModel:'deepseek/deepseek-chat-v3.1:free'}});
+ assert.equal(s.teams[6][0],'HQ job agents saved.');
+ s.keychain=null;
+ await s.verify();
+ assert.equal(s.outcomes.at(-1),'Add a cloud model key first');assert.equal(s.f.launched().length,1);
+ // A failed check can be retried straight away.
+ s.keychain=cloudKey;
+ await s.verify();
+ assert.equal(s.outcomes.at(-1),'Passed');assert.equal(s.f.launched().at(-1).args[s.f.launched().at(-1).args.indexOf('-m')+1],'deepseek/deepseek-chat-v3.1:free');
+ // The key is nowhere: not in a line the service printed, not in a file it wrote.
+ assert.ok(s.lines.length>3&&!s.lines.some(l=>l.includes(cloudKey)));
+ assert.deepEqual(filesWith(s.f.home,cloudKey),[]);
+ assert.ok(s.cloud.seen.every(r=>r.authorization==='Bearer '+cloudKey&&r.host.startsWith('127.0.0.1')));
+});
+
+test('Verify Cloud at the free-tier limit says so and records it; a wrong answer is recorded as such',{timeout:120000},async t=>{
+ const until=Date.now()+2*3600000,s=await cloudApp(t,{service:{limit:until}});
+ s.send({cloudKeys:{openrouter:true}});
+ await s.verify();
+ assert.deepEqual(s.outcomes,['Free-tier limit reached']);
+ assert.deepEqual(JSON.parse(readFileSync(join(s.app,'hq-usage.json'),'utf8')).cloud.until,until);
+ assert.match(s.usage.at(-1)[0],/^Cloud model · free-tier limit reached until /);
+ const bad=await cloudApp(t,{service:{wrong:true}});
+ bad.send({cloudKeys:{openrouter:true}});
+ await bad.verify();await bad.verify();
+ assert.deepEqual(bad.outcomes,['Incorrect response','Incorrect response']);assert.equal(bad.f.launched().length,2);
+ for(const app of [s,bad]){assert.ok(!app.lines.some(l=>l.includes(cloudKey)));assert.deepEqual(filesWith(app.f.home,cloudKey),[])}
+});
+
+test('an hq-team.json from before the cloud model is read safely: on meant the local model',{timeout:60000},async t=>{
+ const old=await cloudApp(t,{team:{builders:['gemini','codex'],planner:'gemini',localSimple:true,localModel:'llama3.1'}});
+ old.send({accepting:false,enrolled:false});
+ for(let i=0;i<100&&!old.states.length;i++)await new Promise(r=>setTimeout(r,50));
+ assert.deepEqual(old.states[0].team,{builders:['gemini','codex'],planner:'gemini',openModel:'local',localModel:'llama3.1',openrouterModel:'qwen/qwen3-coder:free'});
+ const off=await cloudApp(t,{team:{builders:['claude','codex'],planner:'codex',localSimple:false,localModel:'--oss',openrouterModel:'x'}});
+ off.send({accepting:false,enrolled:false});
+ for(let i=0;i<100&&!off.states.length;i++)await new Promise(r=>setTimeout(r,50));
+ assert.deepEqual(off.states[0].team,{builders:['claude','codex'],planner:'codex',openModel:'off',localModel:'qwen2.5-coder:32b',openrouterModel:'qwen/qwen3-coder:free'});
+ // A service that cannot be used, written into the file by hand, is off.
+ const cf=await cloudApp(t,{team:{...cloudCrew,openModel:'cloudflare'}});
+ cf.send({accepting:false,enrolled:false});
+ for(let i=0;i<100&&!cf.states.length;i++)await new Promise(r=>setTimeout(r,50));
+ assert.equal(cf.states[0].team.openModel,'off');
+});
+
+// A whole HQ job with cloud-built tasks through the real service, up to the Mac
+// dialog: planned by the simulated Codex, sent to HQ naming the service, approved,
+// and shown to a person with the "sent to" sentence. Declined here, so no builder
+// starts, and the key is never asked for: it is only needed at a builder's spawn.
+test('service pipe: a plan with cloud-built tasks names the service through both approvals, and the key is not asked for before a start',{timeout:90000},async t=>{
+ const simple=drill.replace(/^(Checks: .*)$/gm,'$1\nDifficulty: simple');
+ const verifiedAll=f=>[['claude','1.0.0'],['codex','1.0.0'],['cloud','0.179.0 · OpenRouter · qwen/qwen3-coder:free']].map(([provider,cli])=>({id:randomUUID(),provider,base:f.head,cli,started:Date.now()-1000,finished:Date.now(),status:'Passed'}));
+ const s=await cloudApp(t,{team:cloudCrew,checks:verifiedAll});
+ writeFileSync(join(s.f.home,'PLAN'),simple);
+ const prose='Tidy the copy in the cap inventory checks.';
+ const spec={objective:prose,priority:'normal',baseline:s.f.head,repository,ref:s.f.head,policy:'offline-internal-v1'};
+ const job={goal:randomUUID(),fence:1,state:'claimed',control:null,plan:null,planSha256:null,approvedPlanSha256:null,
+  packet:{goal:randomUUID(),spec,knowledge:{session:randomUUID(),pinned:{components:['module:inventory','module:purchase']}}}};
+ const reports=[],confirms=[];let phase='plan',failed;
+ const done=new Promise(r=>{failed=r});
+ s.handlers.push(msg=>{
+  if(msg.confirm){confirms.push(msg.confirm);s.send({confirmReply:{id:msg.confirm.id,ok:false}});return}
+  if(!msg.n)return;
+  const body=JSON.parse(msg.payload);
+  if(msg.route==='claim'){
+   if(phase==='plan'){phase='parked';s.send({n:msg.n,status:200,data:{job}});return}
+   if(phase==='approved'){phase='held';s.send({n:msg.n,status:200,data:{job:{...job,fence:2,state:'awaiting_plan_approval'}}});return}
+   s.send({n:msg.n,status:200,data:{job:null}});
+  }else if(msg.route==='report'){
+   reports.push(body);
+   if(body.state==='awaiting_plan_approval'){
+    job.plan=body.plan;job.planSha256=planDigest(spec,body.plan);
+    s.send({n:msg.n,status:200,data:{state:body.state,recorded:1,parked:true,planSha256:job.planSha256}});
+   }else s.send({n:msg.n,status:200,data:{state:body.state??'awaiting_plan_approval',recorded:(body.events||[]).length}});
+   if(body.state==='failed')failed();
+  }else if(msg.route==='heartbeat'){
+   // The founder approves as soon as the plan is parked.
+   if(job.planSha256&&phase==='parked'){job.approvedPlanSha256=job.planSha256;phase='approved'}
+   s.send({n:msg.n,status:200,data:{state:'awaiting_plan_approval',parked:phase!=='held',control:null,planSha256:job.planSha256,approvedPlanSha256:job.approvedPlanSha256,leaseExpiresAt:null}});
+  }else s.send({n:msg.n,status:409,data:{error:'stale_claim'}});
+ });
+ s.send({cloudKeys:{openrouter:true}});
+ s.send({accepting:true,enrolled:true});
+ for(let i=0;i<400&&!job.plan;i++)await new Promise(r=>setTimeout(r,50));
+ assert.ok(job.plan,'no plan reported');
+ // The plan names the builder as cloud, with the service and model, and a subscription reviewer for each task.
+ assert.deepEqual(job.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['simple','cloud','claude'],['simple','cloud','codex'],['simple','cloud','claude']]);
+ assert.deepEqual(job.plan.openModel,{backend:'openrouter',model:'qwen/qwen3-coder:free'});
+ assert.deepEqual([job.plan.limits.cloudCorrections,job.plan.limits.cloudMinutes,job.plan.limits.maxStarts],['1','10','12']);
+ // Restart with the plan approved, so the parked wait is short.
+ s.proc.kill('SIGKILL');await new Promise(r=>setTimeout(r,200));
+ const file=join(s.app,'worker-job.json');
+ writeFileSync(file,JSON.stringify({...JSON.parse(readFileSync(file,'utf8')),checked:0}));
+ job.approvedPlanSha256=job.planSha256;phase='approved';
+ s.start();s.send({cloudKeys:{openrouter:true}});s.send({accepting:true,enrolled:true});
+ await done;
+ assert.equal(confirms.length,1);assert.equal(confirms[0].digest,job.planSha256);
+ const text=confirms[0].text;
+ assert.ok(text.includes('\nSimple tasks are sent to OpenRouter (qwen/qwen3-coder:free). Free tiers may log prompts.\n'));
+ assert.ok(text.includes('Task 1 · simple · built by Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Claude Code'));
+ assert.ok(text.includes('cloud-model tasks: 1 correction, 10 minutes per start'));
+ assert.deepEqual(reports.at(-1),{goal:job.goal,fence:2,state:'failed',reason:'mac_declined'});
+ // Planned once by Codex. No builder started, so the key was never asked for.
+ assert.deepEqual(s.f.launched().map(x=>x.bin),['codex']);
+ assert.deepEqual(s.keyAsks,[]);
+ // Nothing sent towards HQ or printed, and no file, holds the key.
+ assert.ok(!JSON.stringify(reports).includes(cloudKey)&&!s.lines.some(l=>l.includes(cloudKey)));
+ assert.deepEqual(filesWith(s.f.home,cloudKey),[]);
 });

@@ -10,7 +10,8 @@ import {execFileSync,spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {planDigest,canonical,sha256} from './digest.mjs';
-import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam} from './worker.mjs';
+import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam,openModels} from './worker.mjs';
+import {backends} from './cloud.mjs';
 import {planPrompt} from './planning.mjs';
 import {ledger,components} from './ledger.mjs';
 import {SITE_FEATURES} from './site.mjs';
@@ -115,13 +116,20 @@ function mac(t,h,options={}){
   stop(){m.stops++},
   async start(token,repairs,run){
    m.starts.push({token,repairs,run});
-   for(let i=0;i<m.beats;i++){m.clock+=25000;await m.during?.(i);await run.heartbeat({})}
    const id=randomUUID(),session=randomUUID();
-   if(!m.complete)return {complete:false,id,message:'Stopped · A shared check stopped the objective.',starts:2};
+   // Like the real runner, which saves what ran and returns it when a run stops early.
+   const stopped=()=>{
+    if(m.ran){mkdirSync(join(root,'objective-'+id));writeFileSync(join(root,'objective-'+id,'objective.json'),JSON.stringify({id,status:'Stopped',plan:{base,groups:m.ran.groups},runs:m.ran.runs}))}
+    return {complete:false,id,message:'Stopped · A shared check stopped the objective.',starts:2};
+   };
+   try{for(let i=0;i<m.beats;i++){m.clock+=25000;await m.during?.(i);await run.heartbeat({})}}
+   catch(e){if(!m.ran)throw e;return stopped()}
+   if(!m.complete)return stopped();
    const patch='diff --git a/hq-checks/a.mjs b/hq-checks/a.mjs\n+'+marker+'\n',place=join(root,session,'task-1','round-0');
    mkdirSync(place,{recursive:true});writeFileSync(join(place,'draft.patch'),patch);
    mkdirSync(join(root,'objective-'+id));
-   writeFileSync(join(root,'objective-'+id,'objective.json'),JSON.stringify({id,status:'Founder review',plan:{base},combined:{tree:'c'.repeat(40)}}));
+   // m.ran: the groups and per-start ledgers the real runner saves, for the usage summary.
+   writeFileSync(join(root,'objective-'+id,'objective.json'),JSON.stringify({id,status:'Founder review',plan:{base,...(m.ran?{groups:m.ran.groups}:{})},combined:{tree:'c'.repeat(40)},...(m.ran?{runs:m.ran.runs}:{})}));
    m.evidence=[{session,component:'module:inventory',state:'review',cases:m.cases??3,staticOnly:m.staticOnly??0,rounds:[{task:1,round:0,files:['hq-checks/a.mjs'],builder:'claude',reviewer:'codex',verdict:'pass',tests:'passed',sha256:sha256(patch)}]}];
    return {complete:true,id,message:'Founder review',starts:2};
   }};
@@ -526,6 +534,13 @@ test('both approvals through the real objective runner, with a local receipt',{s
  assert.ok(!JSON.stringify(h.calls).includes('export function'));
  assert.equal(git('status','--porcelain'),'');
  assert.ok(readdirSync(root).some(f=>f.startsWith('objective-')));
+ // Usage, from the real runner's own ledger: three tasks across two components, a builder and a reviewer each.
+ const u=c.receipt.usage;
+ assert.deepEqual(u.rows.map(r=>[r.task,r.role,r.provider,r.tier,r.starts,r.input,r.output,r.reported]),[
+  [1,'builder','claude','subscription',1,10,3,1],[1,'reviewer','codex','subscription',1,10,3,1],[2,'builder','codex','subscription',1,10,3,1],
+  [2,'reviewer','claude','subscription',1,10,3,1],[3,'builder','claude','subscription',1,10,3,1],[3,'reviewer','codex','subscription',1,10,3,1]]);
+ assert.deepEqual(u.totals,{starts:6,seconds:u.totals.seconds,input:60,output:18,reported:6});
+ assert.deepEqual(j.events.filter(e=>e.kind==='usage').map(e=>e.details),[u]);
  // The same objective cannot be run twice on this commit, even if HQ queues it again.
  const k=h.queue(packetFor(drill,head));
  await w.tick();
@@ -635,13 +650,28 @@ test('Swift and installer source: one transport, six routes, no site, no retired
  for(const part of parts)assert.ok(existsSync(new URL(part+'.mjs',import.meta.url)),part);
  for(const part of ['service','site','ledger','digest','worker','planning','gemini'])assert.ok(parts.includes(part),part);
  // Gemini mirrors the other agents: a Verify item, and the per-Mac choice of HQ job agents.
- assert.ok(swift.includes('"gemini":"Gemini on Mac"')&&swift.includes('for key in ["codex","cursor","claude","gemini","local"]'));
- // The local model: Verify Local on Mac, the on/off switch and model tag under HQ job agents, and the out-of-tokens lines.
- assert.ok(swift.includes('"local":"Local on Mac"'));
- for(const text of ['"Local model builds simple tasks"','"localSimple":localSimple','"localModel":localModel','msg["usage"] as? [String]','showUsage(lines)'])assert.ok(swift.includes(text),text);
+ assert.ok(swift.includes('"gemini":"Gemini on Mac"')&&swift.includes('for key in ["codex","cursor","claude","gemini","local","cloud"]'));
+ // The open model: Verify Local on Mac and Verify Cloud on Mac, the choice under HQ job agents with both model names, and the out-of-tokens lines.
+ assert.ok(swift.includes('"local":"Local on Mac"')&&swift.includes('"cloud":"Cloud on Mac"'));
+ for(const text of ['"Open model for simple tasks"','"openModel":openModel','"localModel":localModel','"openrouterModel":openrouterModel','msg["usage"] as? [String]','showUsage(lines)'])assert.ok(swift.includes(text),text);
+ // The old on/off switch is gone, and the choices are exactly the ones worker.mjs accepts. Cloudflare is not offered.
+ assert.ok(!swift.includes('localSimple')&&!swift.includes('toggleLocalSimple'));
+ assert.deepEqual([...swift.match(/let openChoices[^\n]+/)[0].matchAll(/\("[^"]+","([a-z]+)"\)/g)].map(m=>m[1]),openModels);
+ assert.ok(!/cloudflare/i.test(swift.replace(/\/\/[^\n]*/g,'')));
+ // The cloud model key: a secure field, the keychain, and one hand-off per start. Never a default, a file or a log.
+ for(const text of ['"Cloud model key…"','"Forget cloud model key"','NSSecureTextField','enum CloudKey','static func account(_ service:String) -> String { "cloud-" + service }',
+  'msg["needKey"]','send(["keyReply":reply])','send(["cloudKeys":present])','objectiveBusy || activeCheck?.provider == "cloud"','request["sentTo"]','explain("Add a cloud model key first.")'])assert.ok(swift.includes(text),text);
+ // The key leaves Swift in one place only, and only booleans say whether one exists.
+ assert.equal(swift.split('reply["key"]').length-1,1);
+ // Everywhere else the keychain is only asked whether a key exists.
+ assert.deepEqual(swift.match(/CloudKey\.load\([^)]*\)(?! [!=]= nil)/g),['CloudKey.load(service)']);
+ assert.ok(!/(defaults\.set|print\(|NSLog|os_log)[^\n]*(cloud|\bkey\b)/i.test(swift));
+ // Both sides use the same model pattern and the same service address stays out of Swift.
+ assert.ok(swift.includes('let openrouterModelPattern = "'+backends.openrouter.model.source.replaceAll('\\/','/')+'"'));
+ assert.ok(!swift.includes('openrouter.ai/api'));
  // The menu checks the tag with the same pattern as local.mjs.
  assert.ok(swift.includes('let localModelPattern = "'+readFileSync(new URL('local.mjs',import.meta.url),'utf8').match(/export const modelTag=\/(.+)\/;/)[1]+'"'));
- for(const part of ['local','exhaustion','difficulty'])assert.ok(parts.includes(part),part);
+ for(const part of ['local','cloud','exhaustion','difficulty','usage'])assert.ok(parts.includes(part),part);
  for(const text of ['"HQ job agents"','"hqTeam"','("Gemini and Codex",["gemini","codex"])','("Gemini (read only)","gemini")','request["planned"]'])assert.ok(swift.includes(text),text);
  assert.ok(!swift.includes('Planning reads committed files and starts no agent'));
  assert.ok(install.includes('command -v gemini'));
@@ -707,7 +737,8 @@ test('a prose goal is planned once, read only, approved in HQ with its provenanc
  assert.equal(j.plan.objective,drill.trim());assert.equal(j.plan.limits.planningStarts,'1');
  assert.deepEqual(j.plan,wire(plannedPlan(j.packet,{base,repository},{text:drill.trim(),provider:'codex'})));
  assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));
- assert.deepEqual(journal(m).plans,[{goal:j.goal,baseline:base,planSha256:j.planSha256,text:drill.trim(),provider:'codex'}]);
+ // The journal also keeps how long the planning start took, for the job's usage summary.
+ assert.deepEqual(journal(m).plans,[{goal:j.goal,baseline:base,planSha256:j.planSha256,text:drill.trim(),provider:'codex',seconds:25}]);
  assert.equal(m.starts.length,0);assert.equal(m.dialogs.length,0);
  // Approved: the re-claim rebuilds the plan from the journal. The planner is not asked again.
  h.approve(j);m.clock+=61000;
@@ -818,7 +849,7 @@ test('a pause or cancel while the planner works stops it, and the chosen planner
 // builds and reviews every task; both approvals cover exactly that; nothing switches.
 const simpleDrill=drill.trim().replace(/^(Checks: .*)$/gm,'$1\nDifficulty: simple');
 const mixedDrill=simpleDrill.replace('Difficulty: simple\n','');
-const withLocal={builders:['claude','codex'],planner:'codex',localSimple:true,localModel:'qwen2.5-coder:32b'};
+const withLocal={builders:['claude','codex'],planner:'codex',openModel:'local',localModel:'qwen2.5-coder:32b'};
 const allReady=()=>({claude:'ready',codex:'ready',gemini:'ready',local:'ready'});
 
 test('local builds simple tasks, a subscription reviews them, and both approvals round-trip the exact plan',async t=>{
@@ -848,7 +879,7 @@ test('local builds simple tasks, a subscription reviews them, and both approvals
 });
 
 test('planning avoids subscriptions that are out of tokens, and fails plainly when none is left for a hard task',async t=>{
- const three={builders:['claude','codex','gemini'],planner:'codex',localSimple:false,localModel:'qwen2.5-coder:32b'};
+ const three={builders:['claude','codex','gemini'],planner:'codex',openModel:'off',localModel:'qwen2.5-coder:32b'};
  // Codex is out: Claude Code plans instead, and the plan names Claude Code and Gemini only.
  const h=hq(),m=mac(t,h,{team:()=>three,agents:allReady,usage:()=>({codex:{until:null}})}),j=h.queue(packetFor(prose));
  m.receipts.gemini={status:'Passed'};answer(m,drill);
@@ -911,4 +942,128 @@ test('out of tokens during a run stops that task with provider_exhausted, and no
  await o.w.tick();
  assert.equal(l.reason,'provider_exhausted');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
  assert.deepEqual(l.events.filter(x=>x.kind==='provider_exhausted').map(x=>x.details),[{provider:'codex'}]);
+});
+
+// An open model in the cloud. The plan names the service and model, both approvals
+// cover exactly that, and a free tier at its limit falls back to the subscriptions.
+const withCloud={builders:['claude','codex'],planner:'codex',openModel:'openrouter',localModel:'qwen2.5-coder:32b',openrouterModel:'qwen/qwen3-coder:free'};
+const cloudReady=()=>({claude:'ready',codex:'ready',gemini:'ready',cloud:'ready'});
+const openChoice={backend:'openrouter',model:'qwen/qwen3-coder:free'};
+// What the real runner saves for mixedDrill: two components, the second starts at task 3.
+const ran=()=>{
+ const ids=[randomUUID(),randomUUID()],at=(task,provider,role,ms,usage)=>({task,provider,role,started:0,finished:ms,spawned:0,exited:ms,outcome:'review',...(usage?{usage}:{})});
+ return {groups:[{id:ids[0],component:'module:inventory',offset:0},{id:ids[1],component:'module:purchase',offset:2}],
+  runs:[{id:ids[0],ledger:[at(1,'claude','build',60000,{input:1000,output:200,usd:0.03}),at(1,'codex','review',20000,{input:500,output:40}),
+    at(2,'cloud','build',90000,{input:2000,output:600}),at(2,'codex','review',15000)]},
+   {id:ids[1],ledger:[at(1,'cloud','build',30000),at(1,'claude','review',12000,{input:300,output:30,usd:0.01})]}]};
+};
+
+test('cloud builds simple tasks, a subscription reviews them, and both approvals round-trip the plan that names the service',async t=>{
+ // Not verified: Cloud is one of this Mac's agents now, so nothing is claimed.
+ const g=hq(),n=mac(t,g,{team:()=>withCloud,agents:cloudReady});g.queue(packetFor(mixedDrill));
+ assert.match(await n.w.tick(),/verify claude, codex, cloud first/);assert.equal(g.calls.length,0);
+ // Verified, but the keychain has no key: it waits and says why.
+ const e=hq(),q=mac(t,e,{team:()=>withCloud,agents:()=>({...cloudReady(),cloud:'Add a cloud model key first'})});e.queue(packetFor(mixedDrill));
+ q.receipts.cloud={status:'Passed'};
+ assert.equal(await q.w.tick(),'HQ jobs paused · cloud model not ready (Add a cloud model key first) · add the key or switch the open model off');
+ assert.equal(e.calls.length,0);
+ const h=hq(),m=mac(t,h,{team:()=>withCloud,agents:cloudReady}),j=h.queue(packetFor(mixedDrill));
+ m.receipts.cloud={status:'Passed'};m.ran=ran();
+ assert.match(await m.through(j),/result recorded/);
+ assert.deepEqual(j.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['hard','claude','codex'],['simple','cloud','codex'],['simple','cloud','claude']]);
+ assert.deepEqual(j.plan.openModel,openChoice);assert.equal(j.plan.localModel,undefined);
+ assert.deepEqual([j.plan.limits.cloudCorrections,j.plan.limits.cloudMinutes,j.plan.limits.maxStarts],['1','10','14']);
+ // One digest over the plan that names the service: HQ approved it and the Mac dialog showed it.
+ assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
+ assert.deepEqual(m.dialogs[0].plan,j.plan);assert.equal(m.dialogs[0].planSha256,j.planSha256);
+ assert.deepEqual(m.dialogs[0].plan.openModel,openChoice);
+ assert.deepEqual(j.events.filter(x=>x.kind==='mac_approved').map(x=>x.details.planSha256),[j.planSha256]);
+ // A different service or model is a different plan, so a different digest.
+ assert.notEqual(planDigest(j.packet.spec,{...j.plan,openModel:{...openChoice,model:'other/model:free'}}),j.planSha256);
+ // The runner gets exactly the plan's builder and reviewer for every task, cloud included.
+ assert.equal(m.routings.length,2);
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
+ // The cloud model never reviews or plans, in any plan this Mac makes.
+ assert.ok(j.plan.tasks.every(x=>x.reviewer!=='cloud'));assert.equal(m.planned.length,0);
+ // Usage: in the receipt and as one last event, the same bounded summary.
+ const usage=j.candidate.receipt.usage;
+ assert.equal(usage.format,'threadflo-hq-mac/usage/1');
+ assert.deepEqual(usage.rows.map(r=>[r.task,r.role,r.provider,r.model,r.tier,r.starts,r.seconds,r.input,r.output]),[
+  [1,'builder','claude',null,'subscription',1,60,1000,200],[1,'reviewer','codex',null,'subscription',1,20,500,40],
+  [2,'builder','cloud','qwen/qwen3-coder:free','cloud-free',1,90,2000,600],[2,'reviewer','codex',null,'subscription',1,15,null,null],
+  [3,'builder','cloud','qwen/qwen3-coder:free','cloud-free',1,30,null,null],[3,'reviewer','claude',null,'subscription',1,12,300,30]]);
+ assert.deepEqual(usage.totals,{starts:6,seconds:227,input:3800,output:870,reported:4,usdEstimate:0.04});
+ const events=j.events.filter(x=>x.kind==='usage');
+ assert.deepEqual(events.map(x=>x.details),[usage]);
+ assert.ok(JSON.stringify(usage).length<4096);
+ // Sent before the result, while this Mac still held the job.
+ const order=h.calls.map(([route,body])=>route==='result'?'result':body.events?.some(x=>x.kind==='usage')?'usage':null).filter(Boolean);
+ assert.deepEqual(order,['usage','result']);
+});
+
+test('the cloud free tier at its limit: simple tasks go to the subscriptions in the plan, and a limit hit after approval stops the job',async t=>{
+ // At its limit when the job is planned: no task goes to the cloud, and the plan says what it was planned around.
+ const h=hq(),m=mac(t,h,{team:()=>withCloud,agents:cloudReady,usage:()=>m.out}),j=h.queue(packetFor(mixedDrill));
+ m.receipts.cloud={status:'Passed'};m.out={cloud:{until:null}};
+ await m.w.tick();
+ assert.deepEqual(j.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['hard','claude','codex'],['simple','codex','claude'],['simple','claude','codex']]);
+ assert.deepEqual(j.plan.unavailable,['cloud']);assert.equal(j.plan.openModel,undefined);
+ // The limit resets before the approval: the approved plan is still exactly the same, and runs without the cloud.
+ h.approve(j);m.out={};m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);
+ assert.ok(!m.routings.at(-1).some(r=>r.builder==='cloud'));
+ // The limit is hit between the approval and the run: refused before the dialog. A new plan needs new approvals.
+ const e=hq(),o=mac(t,e,{team:()=>withCloud,agents:cloudReady,usage:()=>o.out}),l=e.queue(packetFor(mixedDrill));
+ o.receipts.cloud={status:'Passed'};o.out={};
+ await o.w.tick();
+ assert.deepEqual(l.plan.openModel,openChoice);
+ const until=o.clock+3*3600000;
+ e.approve(l);o.out={cloud:{until}};o.clock+=61000;
+ await o.w.tick();
+ assert.equal(l.reason,'provider_exhausted');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
+ assert.deepEqual(l.events.filter(x=>x.kind==='provider_exhausted').map(x=>x.details),[{provider:'cloud',until:new Date(until).toISOString()}]);
+ // During the run: the task stops, one event names the cloud model, and what was used so far is still reported.
+ const g=hq(),n=mac(t,g,{team:()=>withCloud,agents:cloudReady}),k=g.queue(packetFor(mixedDrill));
+ n.receipts.cloud={status:'Passed'};n.ran=ran();n.complete=false;
+ n.during=async i=>{if(i===1)n.w.exhausted({provider:'cloud'})};
+ assert.match(await n.through(k),/provider exhausted/);
+ assert.equal(k.state,'failed');assert.equal(k.reason,'provider_exhausted');assert.equal(n.stops,1);assert.equal(n.starts.length,1);
+ assert.deepEqual(k.events.filter(x=>x.kind==='provider_exhausted').map(x=>x.details),[{provider:'cloud'}]);
+ assert.deepEqual(k.events.filter(x=>x.kind==='usage').map(x=>x.details.totals.starts),[6]);
+ // No builder was switched and nothing ran again.
+ assert.equal(g.sent('report').filter(r=>r.state==='awaiting_plan_approval').length,1);
+ assert.equal(await n.w.tick(),'Waiting for HQ jobs');assert.equal(n.starts.length,1);
+ // Only the cloud at its limit, with both subscriptions fine: this Mac still claims.
+ const s=hq(),u=mac(t,s,{team:()=>withCloud,agents:cloudReady,usage:()=>({cloud:{until:null}})});s.queue(packetFor(drill));
+ u.receipts.cloud={status:'Passed'};
+ assert.match(await u.w.tick(),/waiting for a founder/);
+});
+
+test('usage for a job planned from prose includes the one planning start, and a run that stops early still reports what it used',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose));
+ m.ran=ran();
+ m.plan=async(request,{heartbeat})=>{m.clock+=40000;await heartbeat();return {text:drill,usage:{input:700,output:150}}};
+ await m.w.tick();h.approve(j);
+ // The Mac restarts before the approval is seen: the planning start is still counted, from the journal.
+ m.w=m.make();m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);
+ const usage=j.candidate.receipt.usage;
+ assert.deepEqual(usage.rows[0],{task:null,role:'planner',provider:'codex',model:null,tier:'subscription',starts:1,seconds:40,input:700,output:150,reported:1});
+ assert.equal(usage.rows.length,7);assert.equal(usage.totals.starts,7);
+ // A planner whose CLI reported nothing: seconds only, tokens null.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(prose));
+ n.plan=async()=>({text:drill,usage:{input:'many'}});
+ await n.through(k);
+ assert.deepEqual(k.candidate.receipt.usage.rows,[{task:null,role:'planner',provider:'codex',model:null,tier:'subscription',starts:1,seconds:0,input:null,output:null,reported:0}]);
+ // A run that did not finish: no receipt, and the usage event goes with the failure.
+ const e=hq(),o=mac(t,e),l=e.queue(packetFor(drill));
+ o.ran=ran();o.complete=false;
+ await o.through(l);
+ assert.equal(l.reason,'run_incomplete');assert.equal(l.candidate,null);
+ assert.deepEqual(l.events.filter(x=>x.kind==='usage').map(x=>[x.details.format,x.details.totals.starts]),[['threadflo-hq-mac/usage/1',6]]);
+ // No saved run to read (the stand-in runner here): no usage, and nothing is made up.
+ const s=hq(),u=mac(t,s),z=s.queue(packetFor(drill));
+ await u.through(z);
+ assert.equal(Object.hasOwn(z.candidate.receipt,'usage'),false);assert.equal(z.events.filter(x=>x.kind==='usage').length,0);
 });

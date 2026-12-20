@@ -13,7 +13,9 @@ import {Stop,write} from './handoff.mjs';
 import {privateText,bundle,valid} from './sync.mjs';
 import {plannerProviders,plannableComponents,planPrompt,extract,planLimits} from './planning.mjs';
 import {defaultModel,validModel,localLimits,repairsFor} from './local.mjs';
+import {backends,usableBackends,validCloudModel,cloudSafe} from './cloud.mjs';
 import {exhaustedEvent} from './exhaustion.mjs';
+import {usageSummary} from './usage.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -36,22 +38,64 @@ const label=c=>c.mode==='cases'?c.fn+' · '+c.rows.length+' cases':c.mode;
 // goal. Chosen by a person in the menu, never by HQ. Task k of a plan is built by
 // builders[k] and reviewed by the next one in the list, so the reviewer always
 // differs from the builder. The default matches compile(): Claude Code, then Codex.
-// localSimple: the local model (Ollama, localModel) builds the tasks whose
-// difficulty is simple, and a subscription agent from builders reviews each of
-// them. Off by default; it cannot be switched on before Verify Local passes.
+// openModel: an open model builds the tasks whose difficulty is simple, and a
+// subscription agent from builders reviews each of them. 'off' (the default),
+// 'local' (Ollama on this Mac, localModel) or a cloud service Codex can talk to
+// ('openrouter', openrouterModel). It cannot be switched on before its Verify passes.
 export const jobBuilders=['claude','codex','gemini'];
-export const defaultTeam={builders:['claude','codex'],planner:'codex',localSimple:false,localModel:defaultModel};
+export const openModels=['off','local',...usableBackends];
+export const defaultTeam={builders:['claude','codex'],planner:'codex',openModel:'off',localModel:defaultModel,openrouterModel:backends.openrouter.defaultModel};
 export function team(value){
  const b=value?.builders,p=value?.planner;
  const ok=Array.isArray(b)&&b.length>=2&&b.length<=3&&new Set(b).size===b.length&&b.every(x=>jobBuilders.includes(x))&&plannerProviders.includes(p);
- return {builders:ok?[...b]:[...defaultTeam.builders],planner:ok?p:defaultTeam.planner,
-  localSimple:value?.localSimple===true,localModel:validModel(value?.localModel)?value.localModel:defaultModel};
+ // A file saved before the cloud model had localSimple, on or off. On meant the
+ // local model. Anything unknown, or a service that cannot be used, is off.
+ const open=openModels.includes(value?.openModel)?value.openModel:value?.openModel===undefined&&value?.localSimple===true?'local':'off';
+ return {builders:ok?[...b]:[...defaultTeam.builders],planner:ok?p:defaultTeam.planner,openModel:open,
+  localModel:validModel(value?.localModel)?value.localModel:defaultModel,
+  openrouterModel:validCloudModel('openrouter',value?.openrouterModel)?value.openrouterModel:defaultTeam.openrouterModel};
 }
-const isDefault=t=>t.builders.join()===defaultTeam.builders.join()&&!t.localSimple;
-// The agents a job can start on this Mac: its builders and reviewers, its planner and the local model.
-export const participants=t=>[...new Set([...t.builders,t.planner,...(t.localSimple?['local']:[])])];
-// Which subscriptions a plan was made around, as the plan records them.
-const listed=v=>Array.isArray(v)&&v.every(p=>jobBuilders.includes(p))?[...new Set(v)].sort():[];
+// Which builder name the open model has in a plan: 'local', 'cloud' or none.
+export const openBuilder=t=>t.openModel==='local'?'local':usableBackends.includes(t.openModel)?'cloud':null;
+// The cloud service and model a plan names, so both approvals show where code goes.
+export const cloudChoice=t=>usableBackends.includes(t.openModel)?{backend:t.openModel,model:t[t.openModel+'Model']}:null;
+const isDefault=t=>t.builders.join()===defaultTeam.builders.join()&&t.openModel==='off';
+// The agents a job can start on this Mac: its builders and reviewers, its planner and the open model.
+export const participants=t=>[...new Set([...t.builders,t.planner,...(openBuilder(t)?[openBuilder(t)]:[])])];
+// What a plan was made around, as the plan records it: subscriptions out of tokens
+// and the cloud free tier at its limit.
+const listed=v=>Array.isArray(v)&&v.every(p=>jobBuilders.includes(p)||p==='cloud')?[...new Set(v)].sort():[];
+// Who builds and reviews each task. Sets builder and reviewer on every task and
+// returns what the plan must say about it.
+export function assign(tasks,chosen,unavailable=[]){
+ const t=team(chosen),gone=listed(unavailable),open=openBuilder(t);
+ // Subscriptions out of tokens on this Mac are left out. The plan names who works,
+ // so a founder approves exactly that, and the runner never switches agents.
+ const out=gone.filter(p=>t.builders.includes(p));
+ const subs=t.builders.filter(p=>!out.includes(p));
+ // The cloud free tier at its limit: simple tasks go to the subscriptions instead,
+ // which is always allowed. Never the other way round.
+ const cloudOut=open==='cloud'&&gone.includes('cloud');
+ const used={local:false,cloud:false};
+ let diverted=false;
+ tasks.forEach((x,k)=>{
+  // Defence in depth: nothing about money, stock, sign-in, schema or settings goes
+  // to a cloud service, even if a task were somehow marked simple.
+  if(open==='cloud'&&x.difficulty==='simple'&&!cloudSafe(x.difficulty,x.files))x.difficulty='hard';
+  if(open&&x.difficulty==='simple'){
+   if(cloudOut)diverted=true;
+   else{
+    // Built by the open model, always reviewed by a subscription agent.
+    if(!subs.length)throw new Refuse('subscriptions_exhausted');
+    x.builder=open;x.reviewer=subs[k%subs.length];used[open]=true;return;
+   }
+  }
+  // A hard task needs two different subscription agents. An open model never stands in.
+  if(subs.length<2)throw new Refuse('subscriptions_exhausted');
+  x.builder=subs[k%subs.length];x.reviewer=subs[(k+1)%subs.length];
+ });
+ return {team:t,used,unavailable:[...out,...(diverted?['cloud']:[])].sort()};
+}
 
 // Packet to plan. A packet is {goal, spec, knowledge}. spec comes from intake()
 // in scripts/engineering-control-plane/phase4/contracts.mjs: objective, priority,
@@ -70,31 +114,18 @@ export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unava
  // The handoff pins the Living Map components the session covers. Stay inside them.
  const pinned=packet.knowledge?.pinned?.components;
  if(!Array.isArray(pinned)||!c.groups.every(g=>pinned.includes(g.component)))throw new Refuse('component_out_of_scope');
- const t=team(chosen);
- // Subscriptions out of tokens on this Mac are left out. The plan names who works,
- // so a founder approves exactly that, and the runner never switches agents.
- const out=listed(unavailable).filter(p=>t.builders.includes(p));
- const subs=t.builders.filter(p=>!out.includes(p));
  const tasks=c.groups.flatMap(g=>g.tasks.map(x=>({component:g.component,order:g.independent?'independent':'ordered',
   files:x.files,checks:label(x.checks),difficulty:x.difficulty,builder:x.builder,reviewer:x.reviewer,instructions:x.task.split('\n').slice(1).join('\n')})));
- let local=false;
- tasks.forEach((x,k)=>{
-  if(t.localSimple&&x.difficulty==='simple'){
-   // Built by the local model, always reviewed by a subscription agent.
-   if(!subs.length)throw new Refuse('subscriptions_exhausted');
-   x.builder='local';x.reviewer=subs[k%subs.length];local=true;return;
-  }
-  // A hard task needs two different subscription agents. The local model never stands in.
-  if(subs.length<2)throw new Refuse('subscriptions_exhausted');
-  x.builder=subs[k%subs.length];x.reviewer=subs[(k+1)%subs.length];
- });
+ const {team:t,used,unavailable:out}=assign(tasks,chosen,unavailable);
+ const {local,cloud}=used,small={corrections:String(localLimits.corrections),minutes:String(localLimits.minutes)};
  const maxStarts=tasks.reduce((n,x)=>n+2+2*repairsFor(x.builder,2),0);
  // Strings only: the digest is over JSON text, and numbers invite drift.
  return {format,base:c.base,key:c.key,goal:c.goal,objective:text,tasks,
   limits:{sessions:String(c.groups.length),tasks:String(c.count),starts:String(c.count*2),maxStarts:String(maxStarts),corrections:'2',minutes:'45',
-   ...(local?{localCorrections:String(localLimits.corrections),localMinutes:String(localLimits.minutes)}:{})},
+   ...(local?{localCorrections:small.corrections,localMinutes:small.minutes}:{}),
+   ...(cloud?{cloudCorrections:small.corrections,cloudMinutes:small.minutes}:{})},
   boundary:'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
-  ...(local?{localModel:t.localModel}:{}),...(out.length?{unavailable:out}:{})};
+  ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{})};
 }
 // Prose is what a founder types in HQ. Text in any HQ format other than a V5
 // objective is not prose and is refused as before, without a planner.
@@ -123,12 +154,27 @@ export function plannedPlan(packet,env,{text,provider}){
  return {format:f,origin:'planned',prose:spec.objective,planner:provider,base,key,goal,objective,tasks,
   limits:{...limits,planningStarts:'1'},boundary,...rest};
 }
+// The planning start as the journal keeps it: who, how long, and the tokens its CLI reported.
+const planningOf=p=>p?{provider:p.provider,seconds:Number.isFinite(p.seconds)&&p.seconds>=0?p.seconds:0,...(p.usage&&typeof p.usage==='object'?{usage:p.usage}:{})}:null;
 const plannedEntry=p=>p&&valid(p.goal)&&/^[a-f0-9]{40}$/.test(p.baseline)&&digest.test(p.planSha256)&&typeof p.text==='string'&&
  p.text.length<=planLimits.chars&&plannerProviders.includes(p.provider);
 
 // The candidate HQ records: digests, ids, paths, verdicts and a test summary.
 // Read from the verified local records only. No patch text.
-export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle}){
+// What the job used, from the saved run: per task and role, bounded (usage.mjs).
+// plan: the approved plan, for the open model's name. planning: the one planning start.
+export function jobUsage({root,id,plan,planning=null}){
+ try{
+  const saved=JSON.parse(readFileSync(join(root,'objective-'+id,'objective.json'),'utf8'));
+  if(saved.id!==id)return null;
+  const summary=usageSummary({groups:saved.plan?.groups,runs:saved.runs,planning,
+   models:{...(typeof plan?.localModel==='string'?{local:plan.localModel}:{}),...(typeof plan?.openModel?.model==='string'?{cloud:plan.openModel.model}:{})}});
+  // An event holds 4,096 bytes and a receipt 16,000. Rows are dropped before either is at risk.
+  if(summary&&JSON.stringify(summary).length>3000)summary.rows=[];
+  return summary&&!unsafe(JSON.stringify(summary))?summary:null;
+ }catch{return null}
+}
+export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=null}){
  const rows=evidence(root,{id,type:'objective'},false);
  const saved=JSON.parse(readFileSync(join(root,'objective-'+id,'objective.json'),'utf8'));
  if(saved.id!==id||saved.status!=='Founder review'||!rows.length||rows.some(r=>r.state!=='review'))throw new Stop('Incomplete evidence.');
@@ -152,7 +198,7 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle}){
   artifact:'SHA-256 of the saved draft.patch files, concatenated in the order listed',
   sessions:rows.map(r=>({id:r.session,component:r.component,state:r.state})),patches,
   tests:{cases,staticOnly,summary:cases+' example checks passed · '+staticOnly+' static only. Application integration untested.'},
-  starts,kept:'Patches stay on this Mac under ~/Threadflo-HQ-sessions/. No patch text is sent to HQ.'};
+  starts,...(usage?{usage}:{}),kept:'Patches stay on this Mac under ~/Threadflo-HQ-sessions/. No patch text is sent to HQ.'};
  if(unsafe(JSON.stringify(body))){
   // A file name tripped a screen. Keep the digests, withhold the names.
   for(const p of body.patches){p.files=p.files.map(f=>'withheld '+sha256(f).slice(0,12));p.path='withheld'}
@@ -180,7 +226,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  function save(next){job=next;if(next||plans.length)write(file,{...(next||{}),plans});else rmSync(file,{force:true})}
  function remember(entry){plans=[...plans.filter(p=>p.goal!==entry.goal),entry].slice(-8);save(job)}
  const current=()=>team(chosen());
- // Subscriptions out of tokens on this Mac, sorted. From hq-usage.json, never from HQ.
+ // Subscriptions out of tokens on this Mac and the cloud free tier at its limit, sorted. From hq-usage.json, never from HQ.
  const exhausted=()=>{try{return listed(Object.keys(usage()||{}))}catch{return []}};
  const claim=()=>({goal:job.goal,fence:job.fence});
  const seq=()=>{const n=job.seq;save({...job,seq:n+1});return n};
@@ -192,6 +238,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(!need.every(p=>r[p]?.status==='Passed'))return 'verify '+need.join(', ')+' first';
   // The local model is switched on but Ollama or its model is not there: say so, and wait.
   if(need.includes('local')&&a.local!=='ready')return 'local model not ready ('+(typeof a.local==='string'?a.local.slice(0,80):'check Ollama')+') · start Ollama or switch the local model off';
+  // The same for the cloud model: no key in the keychain yet, or no usable service.
+  if(need.includes('cloud')&&a.cloud!=='ready')return 'cloud model not ready ('+(typeof a.cloud==='string'?a.cloud.slice(0,80):'check the key')+') · add the key or switch the open model off';
   if(!need.every(p=>a[p]==='ready'))return 'check the CLI logins';
   // Nothing could plan or review. Leave jobs queued rather than fail them.
   const out=exhausted();
@@ -242,14 +290,14 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   save(null);
   return say('HQ job '+state+' by a founder');
  }
- function halted(){
+ function halted(extra=[]){
   const why=halt;halt=null;
   // A stale claim means another fence owns the job. Stop and say nothing more to HQ.
   if(why==='stale'){save(null);return say('HQ job · claim lost · stopped')}
   if(why==='pause'||why==='cancel')return acknowledge(why);
   // A subscription ran out of tokens. The task stops; no other agent takes it over.
-  if(why==='exhausted'){const e=spent;spent=null;return fail('provider_exhausted','',[spentEvent(e)])}
-  return fail(why==='mac'?'stopped_on_mac':'hq_unreachable');
+  if(why==='exhausted'){const e=spent;spent=null;return fail('provider_exhausted','',[spentEvent(e),...extra])}
+  return fail(why==='mac'?'stopped_on_mac':'hq_unreachable','',extra);
  }
  // HQ refused a step. Find out why from a fresh heartbeat and stop accordingly.
  async function refused(e){
@@ -293,6 +341,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   say('HQ job · planning with '+provider+' (read only)');
   planning=new AbortController();
   let reply;
+  const began=now();
   try{
    reply=await planner({provider,prompt:planPrompt({prose,components,base:spec.baseline}),base:spec.baseline},
     {signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
@@ -305,7 +354,10 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   const x=extract(reply.text);
   if(x.error)throw new Refuse('plan_rejected',x.error);
   if(unsafe(x.text))throw new Refuse('plan_rejected','private text in the proposed objective');
-  return {text:x.text,provider};
+  const u=reply.usage;
+  // For the job's usage summary: how long the planning start took and what its CLI reported.
+  return {text:x.text,provider,seconds:Math.max(0,Math.round((now()-began)/1000)),
+   ...([u?.input,u?.output].every(n=>Number.isSafeInteger(n)&&n>=0)?{usage:{input:u.input,output:u.output,...(Number.isFinite(u.usd)&&u.usd>=0?{usd:u.usd}:{})}}:{})};
  }
  async function propose(j){
   let plan,planned=null;
@@ -318,7 +370,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   }catch(e){return fail(...refusal(e))}
   const mine=planDigest(j.packet.spec,plan);
   // Kept before HQ sees the plan, so an approval can always be matched to its text.
-  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,provider:planned.provider});
+  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,provider:planned.provider,
+   seconds:planned.seconds,...(planned.usage?{usage:planned.usage}:{})});
   let reply;
   try{reply=await report({state:'awaiting_plan_approval',plan,events:[{seq:seq(),kind:'plan_proposed',details:{planSha256:mine}}]})}
   catch(e){
@@ -395,9 +448,9 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   try{if((await report({state:'running'}))?.state!=='running')return fail('hq_refused')}
   catch(e){return refused(e)}
   save({...job,phase:'running'});
-  return run(j,offer,mine);
+  return run(j,offer,mine,planningOf(planned));
  }
- async function run(j,offer,mine){
+ async function run(j,offer,mine,planning=null){
   say('HQ job · running the approved plan');
   lastProgress=0;progressed=0;
   let result,error;
@@ -405,12 +458,17 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    // Corrections are fixed by the approved plan: two per task, as the plan's limits say.
    result=await objectives.start(offer.token,true,{maxRepairs:2,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
   }catch(e){error=e}
-  if(halt)return halted();
+  // What the run used so far, also when it stopped early: one bounded event, no CLI text.
+  const used=result?.id?jobUsage({root,id:result.id,plan:j.plan,planning}):null;
+  const usedEvent=used?[{kind:'usage',details:used}]:[];
+  if(halt)return halted(usedEvent);
   if(error)return fail(error instanceof Stop?'run_refused':'run_failed',error instanceof Stop?error.message:'');
-  if(!result?.complete)return fail('run_incomplete',result?.message);
+  if(!result?.complete)return fail('run_incomplete',result?.message,usedEvent);
   let candidate;
-  try{candidate=receipt({root,id:result.id,spec:j.packet.spec,planSha256:mine,starts:result.starts,evidence})}
+  try{candidate=receipt({root,id:result.id,spec:j.packet.spec,planSha256:mine,starts:result.starts,evidence,usage:used})}
   catch{return fail('evidence_invalid')}
+  // The same summary as a last progress event. The receipt carries it too, so a lost event loses nothing.
+  if(used)try{await report({events:[{seq:seq(),kind:'usage',details:used}]})}catch{}
   for(let attempt=0;;attempt++){
    try{
     await call('result',{...claim(),candidate});

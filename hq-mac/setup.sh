@@ -19,5 +19,10 @@ fi
 # Nothing here installs or downloads it. To use it for simple HQ tasks:
 echo "Local model (optional): brew install ollama, then: ollama pull qwen2.5-coder:32b"
 echo "  and start it: brew services start ollama   (or run: ollama serve)"
-echo "  then in the HQ menu: HQ job agents > Model, Verify Local on Mac, Local model builds simple tasks."
+echo "  then in the HQ menu: HQ job agents > Local model, Verify Local on Mac, Open model for simple tasks > Local (Ollama)."
+# An open model in the cloud instead (optional, a free tier): nothing runs on this Mac but the Codex CLI.
+# Nothing here contacts it. The key is typed into the HQ menu and kept in the keychain only.
+echo "Cloud model (optional): create a free key at https://openrouter.ai/settings/keys"
+echo "  then in the HQ menu: HQ job agents > Cloud model key…, Verify Cloud on Mac, Open model for simple tasks > Cloud (OpenRouter)."
+echo "  If you no longer use the local model: ollama rm qwen2.5-coder:32b   and   brew services stop ollama"
 exec bash "$src/install.sh"

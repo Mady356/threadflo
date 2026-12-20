@@ -18,38 +18,66 @@ let idleState = "Ready · HQ jobs paused"
 let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]
 let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]
 let keychainService = "in.threadflo.hq.companion.worker"
-let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac", "local":"Local on Mac"]
+let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac", "local":"Local on Mac", "cloud":"Cloud on Mac"]
 // Who builds, reviews and plans HQ jobs on this Mac. Node keeps the choice and checks it.
 let builderChoices: [(title:String, builders:[String])] = [("Claude Code and Codex",["claude","codex"]), ("Claude Code, Codex and Gemini",["claude","codex","gemini"]), ("Gemini and Codex",["gemini","codex"]), ("Gemini and Claude Code",["gemini","claude"])]
 let plannerChoices: [(title:String, planner:String)] = [("Codex (read only)","codex"), ("Claude Code (read only)","claude"), ("Gemini (read only)","gemini")]
 // The local model (Ollama on this Mac) is a plain model tag, as local.mjs `modelTag` checks again.
 let localModelPattern = "^[a-z0-9][a-z0-9._:-]{0,63}$"
+// An open model for simple tasks: off, the local model, or a cloud service's free tier. Node (worker.mjs
+// `openModels`) checks the choice again. Only services the Codex CLI can talk to are offered: Cloudflare
+// Workers AI is not, because Codex speaks only the Responses API (cloud.mjs says why).
+let openChoices: [(title:String, value:String)] = [("Off","off"), ("Local (Ollama)","local"), ("Cloud (OpenRouter)","openrouter")]
+// A cloud service's model id, as cloud.mjs `backends.openrouter.model` checks again. At most 96 characters.
+let openrouterModelPattern = "^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._:-]*$"
+// Cloud services with an API key in the keychain. One generic password each, account "cloud-<id>".
+let cloudServices: [(id:String, name:String, keys:String)] = [("openrouter","OpenRouter","https://openrouter.ai/settings/keys")]
 let defaults = UserDefaults.standard
 let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Threadflo HQ")
 
 // The device identity: one generic password in the login keychain, created by this app.
+// A cloud model's API key is another item of the same service, account "cloud-<service>".
 enum Keychain {
-    static func query() -> [String:Any] {
+    static func query(_ account:String = "device") -> [String:Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: keychainService,
-         kSecAttrAccount as String: "device"]
+         kSecAttrAccount as String: account]
     }
-    static func save(_ data:Data) -> Bool {
-        SecItemDelete(query() as CFDictionary)
-        var item = query()
+    static func save(_ data:Data, account:String = "device") -> Bool {
+        SecItemDelete(query(account) as CFDictionary)
+        var item = query(account)
         item[kSecValueData as String] = data
         item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
     }
-    static func load() -> Data? {
-        var item = query()
+    static func load(account:String = "device") -> Data? {
+        var item = query(account)
         item[kSecReturnData as String] = true
         item[kSecMatchLimit as String] = kSecMatchLimitOne
         var found: CFTypeRef?
         guard SecItemCopyMatching(item as CFDictionary, &found) == errSecSuccess else { return nil }
         return found as? Data
     }
-    static func clear() { SecItemDelete(query() as CFDictionary) }
+    static func clear(account:String = "device") { SecItemDelete(query(account) as CFDictionary) }
+}
+// The cloud model key of one service, kept only in the keychain. Never in a file, a default or a log.
+enum CloudKey {
+    static func account(_ service:String) -> String { "cloud-" + service }
+    static func known(_ service:String) -> Bool { cloudServices.contains { $0.id == service } }
+    static func load(_ service:String) -> String? {
+        guard known(service), let data = Keychain.load(account:account(service)),
+              let key = String(data:data, encoding:.utf8), valid(key) else { return nil }
+        return key
+    }
+    static func save(_ service:String, _ key:String) -> Bool {
+        guard known(service), valid(key), let data = key.data(using:.utf8) else { return false }
+        return Keychain.save(data, account:account(service))
+    }
+    static func clear(_ service:String) { if known(service) { Keychain.clear(account:account(service)) } }
+    // Printable, no spaces, 16 to 512 characters: what cloud.mjs `validKey` accepts.
+    static func valid(_ key:String) -> Bool {
+        (16...512).contains(key.utf8.count) && key.unicodeScalars.allSatisfy { $0.value >= 0x21 && $0.value <= 0x7e }
+    }
 }
 
 // A redirect could carry the access token to another host. Never follow one.
@@ -80,10 +108,13 @@ final class App: NSObject, NSApplicationDelegate {
     var lease: (goal:String, fence:Int)?
     var beatTimer: Timer?
     var confirmID: Int?
-    var team: (builders:[String], planner:String, localSimple:Bool, localModel:String) = (["claude","codex"],"codex",false,"qwen2.5-coder:32b")
+    var team: (builders:[String], planner:String, openModel:String, localModel:String, openrouterModel:String) = (["claude","codex"],"codex","off","qwen2.5-coder:32b","qwen/qwen3-coder:free")
     var teamItems = [NSMenuItem]()
-    var localSimpleItem: NSMenuItem?
+    var openItems = [NSMenuItem]()
     var localModelItem: NSMenuItem?
+    var cloudModelItem: NSMenuItem?
+    var cloudKeyItem: NSMenuItem?
+    var forgetKeyItem: NSMenuItem?
     // "Claude Code · out of tokens until 18:30", one disabled line each, below the Verify items.
     var usageItems = [NSMenuItem]()
     let session: URLSession = {
@@ -164,7 +195,7 @@ final class App: NSObject, NSApplicationDelegate {
         _ = option("Check now", #selector(check))
         menu.addItem(.separator())
         menu.addItem(verificationStatus)
-        for key in ["codex","cursor","claude","gemini","local"] {
+        for key in ["codex","cursor","claude","gemini","local","cloud"] {
             let entry = option("Verify " + (labels[key] ?? key), #selector(verifyAgent(_:)))
             entry.representedObject = key
             verificationItems[key] = entry
@@ -194,19 +225,37 @@ final class App: NSObject, NSApplicationDelegate {
             agentsMenu.addItem(entry)
             teamItems.append(entry)
         }
-        // The local model builds simple tasks only, and a subscription agent reviews each one. Off until Verify Local passes.
+        // An open model builds simple tasks only, and a subscription agent reviews each one. Off until its
+        // Verify passes: Verify Local on Mac for the local model, Verify Cloud on Mac for a cloud service.
         agentsMenu.addItem(.separator())
-        let localHeading = NSMenuItem(title:"Local model (Ollama on this Mac)", action:nil, keyEquivalent:"")
-        localHeading.isEnabled = false
-        agentsMenu.addItem(localHeading)
-        let simpleEntry = NSMenuItem(title:"Local model builds simple tasks", action:#selector(toggleLocalSimple), keyEquivalent:"")
-        simpleEntry.target = self
-        agentsMenu.addItem(simpleEntry)
-        localSimpleItem = simpleEntry
-        let modelEntry = NSMenuItem(title:"Model: " + team.localModel + "…", action:#selector(chooseLocalModel), keyEquivalent:"")
+        let openHeading = NSMenuItem(title:"Open model for simple tasks", action:nil, keyEquivalent:"")
+        openHeading.isEnabled = false
+        agentsMenu.addItem(openHeading)
+        for choice in openChoices {
+            let entry = NSMenuItem(title:choice.title, action:#selector(chooseOpenModel(_:)), keyEquivalent:"")
+            entry.target = self
+            entry.representedObject = choice.value
+            agentsMenu.addItem(entry)
+            openItems.append(entry)
+        }
+        agentsMenu.addItem(.separator())
+        let modelEntry = NSMenuItem(title:"Local model: " + team.localModel + "…", action:#selector(chooseLocalModel), keyEquivalent:"")
         modelEntry.target = self
         agentsMenu.addItem(modelEntry)
         localModelItem = modelEntry
+        let cloudEntry = NSMenuItem(title:"OpenRouter model: " + team.openrouterModel + "…", action:#selector(chooseCloudModel), keyEquivalent:"")
+        cloudEntry.target = self
+        agentsMenu.addItem(cloudEntry)
+        cloudModelItem = cloudEntry
+        // The key lives in the keychain only. These two items never show it.
+        let keyEntry = NSMenuItem(title:"Cloud model key…", action:#selector(setCloudKey), keyEquivalent:"")
+        keyEntry.target = self
+        agentsMenu.addItem(keyEntry)
+        cloudKeyItem = keyEntry
+        let forgetEntry = NSMenuItem(title:"Forget cloud model key", action:#selector(forgetCloudKey), keyEquivalent:"")
+        forgetEntry.target = self
+        agentsMenu.addItem(forgetEntry)
+        forgetKeyItem = forgetEntry
         agentsItem.submenu = agentsMenu
         menu.addItem(agentsItem)
         showTeam()
@@ -419,9 +468,11 @@ final class App: NSObject, NSApplicationDelegate {
             send(["confirmReply":["id":id,"ok":false] as [String:Any]]); return
         }
         let planned = request["planned"] as? Bool == true
+        // Present when a cloud service builds a task: "Simple tasks are sent to <service> (<model>). Free tiers may log prompts."
+        let sentTo = String((request["sentTo"] as? String ?? "").prefix(240))
         let alert = NSAlert()
         alert.messageText = "Run the plan a founder approved in HQ?"
-        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task (one for a task the local model builds), 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
+        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + (sentTo.isEmpty ? "" : sentTo + " ") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task (one for a task an open model builds), 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
         alert.accessoryView = detailBox("Plan digest (SHA-256). It must match the digest shown in HQ.\n" + digest + "\nHQ job " + goal + "\n\n" + text, height:305, footer:0)
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:"Run approved plan")
@@ -723,6 +774,10 @@ final class App: NSObject, NSApplicationDelegate {
         if p == "local" {
             alert.informativeText = "Checks that Ollama answers on 127.0.0.1, that " + team.localModel + " is already pulled, and runs one synthetic question through Codex on that model, read only, in a new, empty temporary folder. Nothing is downloaded and nothing is sent to HQ. Free: it runs on this Mac."
         }
+        if p == "cloud" {
+            guard CloudKey.load("openrouter") != nil else { explain("Add a cloud model key first."); return }
+            alert.informativeText = "Sends one synthetic arithmetic question to OpenRouter (" + team.openrouterModel + ") through Codex, read only, in a new, empty temporary folder, with the key from the keychain. No project code is sent and nothing is sent to HQ. Up to two minutes. It uses one request of the free tier. Free tiers may log prompts."
+        }
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:"Run check")
         guard alert.runModal() == .alertSecondButtonReturn else {return}
@@ -734,15 +789,27 @@ final class App: NSObject, NSApplicationDelegate {
     // Saved by Node only while HQ jobs are paused and no job is held or waiting for approval.
     @objc func chooseBuilders(_ sender:NSMenuItem){
         guard let builders = sender.representedObject as? [String] else { return }
-        sendTeam(builders, team.planner, team.localSimple, team.localModel)
+        sendTeam(builders, team.planner, team.openModel, team.localModel, team.openrouterModel)
     }
     @objc func choosePlanner(_ sender:NSMenuItem){
         guard let planner = sender.representedObject as? String else { return }
-        sendTeam(team.builders, planner, team.localSimple, team.localModel)
+        sendTeam(team.builders, planner, team.openModel, team.localModel, team.openrouterModel)
     }
-    // Node refuses "on" until Verify Local passed for this model.
-    @objc func toggleLocalSimple(){
-        sendTeam(team.builders, team.planner, !team.localSimple, team.localModel)
+    // Node refuses Local until Verify Local passed for this model, and a cloud service until
+    // Verify Cloud passed for that service and model.
+    @objc func chooseOpenModel(_ sender:NSMenuItem){
+        guard let value = sender.representedObject as? String, openChoices.contains(where:{ $0.value == value }) else { return }
+        if CloudKey.known(value) {
+            guard CloudKey.load(value) != nil else { explain("Add a cloud model key first."); return }
+            let alert = NSAlert()
+            alert.messageText = "Send simple tasks to OpenRouter?"
+            alert.informativeText = "Simple tasks are sent to OpenRouter (" + team.openrouterModel + "). Free tiers may log prompts. That means the task text and the files a simple task reads leave this Mac. Hard tasks, and anything about money, stock, tax, sign-in, the database or settings, stay with your subscriptions, which also review everything the open model writes. Every plan names the service, and a founder approves it in HQ and on this Mac before it runs."
+            alert.addButton(withTitle:"Cancel")
+            alert.addButton(withTitle:"Use OpenRouter")
+            NSApp.activate(ignoringOtherApps:true)
+            guard alert.runModal() == .alertSecondButtonReturn else { return }
+        }
+        sendTeam(team.builders, team.planner, value, team.localModel, team.openrouterModel)
     }
     @objc func chooseLocalModel(){
         let alert = NSAlert()
@@ -759,22 +826,87 @@ final class App: NSObject, NSApplicationDelegate {
             explain("Use a plain model tag such as qwen2.5-coder:32b."); return
         }
         // A new model starts switched off. Verify Local on Mac checks the new one.
-        sendTeam(team.builders, team.planner, tag == team.localModel ? team.localSimple : false, tag)
+        sendTeam(team.builders, team.planner, tag != team.localModel && team.openModel == "local" ? "off" : team.openModel, tag, team.openrouterModel)
     }
-    func sendTeam(_ builders:[String], _ planner:String, _ localSimple:Bool, _ localModel:String){
+    @objc func chooseCloudModel(){
+        let alert = NSAlert()
+        alert.messageText = "OpenRouter model for simple tasks"
+        alert.informativeText = "An OpenRouter model id, such as qwen/qwen3-coder:free. Choose one that ends in :free to stay on the free tier, and that supports tool calling. Lowercase letters, digits, dots, dashes, underscores, one slash and colons only. Run Verify Cloud on Mac after changing it."
+        let field = NSTextField(frame:NSRect(x:0, y:0, width:320, height:24))
+        field.stringValue = team.openrouterModel
+        alert.accessoryView = field
+        alert.addButton(withTitle:"Save")
+        alert.addButton(withTitle:"Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let model = field.stringValue.trimmingCharacters(in:.whitespaces)
+        guard model.utf8.count <= 96, model.range(of:openrouterModelPattern, options:.regularExpression) != nil,
+              !model.contains(".."), !model.contains("//") else {
+            explain("Use an OpenRouter model id such as qwen/qwen3-coder:free."); return
+        }
+        // A new model starts switched off. Verify Cloud on Mac checks the new one.
+        sendTeam(team.builders, team.planner, model != team.openrouterModel && team.openModel == "openrouter" ? "off" : team.openModel, team.localModel, model)
+    }
+    // The key is typed into a secure field and goes straight to the keychain. It is never shown again,
+    // written to a file or a default, or logged. Node is told only that a key exists.
+    @objc func setCloudKey(){
+        guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish or stop the current work first."); return }
+        guard let service = cloudServices.first else { return }
+        let alert = NSAlert()
+        alert.messageText = CloudKey.load(service.id) == nil ? service.name + " key" : "Replace the " + service.name + " key?"
+        alert.informativeText = "Create a key at " + service.keys + " and paste it here. A free account is enough; give the key a spending limit of 0 if the site offers one. The key is stored only in this Mac’s keychain. It is passed to one agent start at a time and never sent to HQ."
+        let field = NSSecureTextField(frame:NSRect(x:0, y:0, width:360, height:24))
+        field.placeholderString = "API key"
+        alert.accessoryView = field
+        alert.addButton(withTitle:"Save in keychain")
+        alert.addButton(withTitle:"Cancel")
+        NSApp.activate(ignoringOtherApps:true)
+        alert.window.initialFirstResponder = field
+        let answer = alert.runModal()
+        let key = field.stringValue.trimmingCharacters(in:.whitespacesAndNewlines)
+        field.stringValue = ""
+        guard answer == .alertFirstButtonReturn else { return }
+        guard CloudKey.valid(key) else { explain("That does not look like an API key. Nothing was saved."); return }
+        guard CloudKey.save(service.id, key) else { explain("The key could not be stored in the keychain. Nothing was saved."); return }
+        sendCloudKeys()
+        explain("Key saved in the keychain. Run Verify Cloud on Mac, then choose Cloud (" + service.name + ") under Open model for simple tasks.")
+    }
+    @objc func forgetCloudKey(){
+        guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish or stop the current work first."); return }
+        guard let service = cloudServices.first, CloudKey.load(service.id) != nil else { explain("No cloud model key is stored."); return }
+        let alert = NSAlert()
+        alert.messageText = "Forget the " + service.name + " key?"
+        alert.informativeText = "Removes the key from this Mac’s keychain. While Cloud (" + service.name + ") is chosen for simple tasks, this Mac stops claiming HQ jobs until a key is added or the open model is switched off. Also delete the key at " + service.keys + "."
+        alert.addButton(withTitle:"Cancel")
+        alert.addButton(withTitle:"Forget")
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        CloudKey.clear(service.id)
+        sendCloudKeys()
+    }
+    // Which services have a key: true or false for each. Never the key.
+    func sendCloudKeys(){
+        var present = [String:Bool]()
+        for service in cloudServices { present[service.id] = CloudKey.load(service.id) != nil }
+        send(["cloudKeys":present])
+        showTeam()
+    }
+    func sendTeam(_ builders:[String], _ planner:String, _ openModel:String, _ localModel:String, _ openrouterModel:String){
         guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish or stop the current work first."); return }
         guard child != nil, !accepting, state.title == idleState else {
             explain("Choose Pause HQ jobs, then wait for " + idleState + ".");return
         }
-        send(["hqTeam":["builders":builders,"planner":planner,"localSimple":localSimple,"localModel":localModel] as [String:Any]])
+        send(["hqTeam":["builders":builders,"planner":planner,"openModel":openModel,"localModel":localModel,"openrouterModel":openrouterModel] as [String:Any]])
     }
     func showTeam(){
         for entry in teamItems {
             if let builders = entry.representedObject as? [String] { entry.state = builders == team.builders ? .on : .off }
             else if let planner = entry.representedObject as? String { entry.state = planner == team.planner ? .on : .off }
         }
-        localSimpleItem?.state = team.localSimple ? .on : .off
-        localModelItem?.title = "Model: " + team.localModel + "…"
+        for entry in openItems { entry.state = (entry.representedObject as? String) == team.openModel ? .on : .off }
+        localModelItem?.title = "Local model: " + team.localModel + "…"
+        cloudModelItem?.title = "OpenRouter model: " + team.openrouterModel + "…"
+        let stored = CloudKey.load("openrouter") != nil
+        cloudKeyItem?.title = stored ? "Cloud model key… (stored)" : "Cloud model key…"
+        forgetKeyItem?.isEnabled = stored
     }
     // Rebuilt from each state message. Disabled lines: they only inform.
     func showUsage(_ lines:[String]){
@@ -853,6 +985,7 @@ final class App: NSObject, NSApplicationDelegate {
             input=write
             child=process
             check()
+            sendCloudKeys()
         }catch{state.title="Cannot launch · check installation"}
     }
     func send(_ message:[String:Any]){
@@ -872,6 +1005,17 @@ final class App: NSObject, NSApplicationDelegate {
             }
             if let id=msg["confirmCancel"] as? Int {
                 if confirmID == id { confirmID = nil; NSApp.abortModal() }
+                continue
+            }
+            if let ask=msg["needKey"] as? [String:Any] {
+                // The cloud model key for one agent start, from the keychain to Node, which puts it in that
+                // child's environment and keeps nothing. Only while a check a person started here, or a run a
+                // person confirmed here, is in progress. The reply is never logged.
+                guard let id=ask["id"] as? Int else { continue }
+                var reply:[String:Any]=["id":id]
+                if let service=ask["backend"] as? String, objectiveBusy || activeCheck?.provider == "cloud",
+                   let key=CloudKey.load(service) { reply["key"]=key }
+                send(["keyReply":reply])
                 continue
             }
             if let held=msg["lease"] {
@@ -939,8 +1083,11 @@ final class App: NSObject, NSApplicationDelegate {
             if msg["paused"] as? Bool == true { accepting = false; defaults.set(false,forKey:"acceptHQJobs"); acceptItem?.state = .off }
             if let t = msg["team"] as? [String:Any], let builders = t["builders"] as? [String], let planner = t["planner"] as? String {
                 let model = t["localModel"] as? String ?? team.localModel
-                team = (builders, planner, t["localSimple"] as? Bool ?? false,
-                        model.range(of:localModelPattern, options:.regularExpression) != nil ? model : team.localModel)
+                let cloud = t["openrouterModel"] as? String ?? team.openrouterModel
+                let open = t["openModel"] as? String ?? "off"
+                team = (builders, planner, openChoices.contains(where:{ $0.value == open }) ? open : "off",
+                        model.range(of:localModelPattern, options:.regularExpression) != nil ? model : team.localModel,
+                        cloud.utf8.count <= 96 && cloud.range(of:openrouterModelPattern, options:.regularExpression) != nil ? cloud : team.openrouterModel)
                 showTeam()
             }
             if let lines = msg["usage"] as? [String] { showUsage(lines) }

@@ -30,9 +30,11 @@ export const localEnv=(clean,env=process.env)=>({...clean,CODEX_OSS_BASE_URL:oll
 
 // Smaller limits for a task the local model builds, stated in the plan's limits
 // and applied by the runner: one correction (not two) and 10 minutes per start (not 15).
+// The same limits apply to an open model in the cloud (cloud.mjs).
 export const localLimits={corrections:1,minutes:10};
-export const repairsFor=(builder,limit)=>builder==='local'?Math.min(limit,localLimits.corrections):limit;
-export const startMinutes=provider=>provider==='local'?localLimits.minutes:15;
+export const openBuilders=['local','cloud'];
+export const repairsFor=(builder,limit)=>openBuilders.includes(builder)?Math.min(limit,localLimits.corrections):limit;
+export const startMinutes=provider=>openBuilders.includes(provider)?localLimits.minutes:15;
 
 // Every flag the app passes on the local path. `codex exec --help` must list all of them.
 export const localFlags=['--oss','--local-provider','--ignore-user-config','--ephemeral','--sandbox','--disable','--json','--skip-git-repo-check','-m'];

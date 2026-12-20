@@ -1,6 +1,6 @@
 import {SITE_FEATURES,retired,siteCall} from './site.mjs';
 import {ledger,components} from './ledger.mjs';
-import {worker,team,participants} from './worker.mjs';
+import {worker,team,participants,cloudChoice} from './worker.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
@@ -13,6 +13,7 @@ import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
 import {usageBook} from './exhaustion.mjs';
 import {validModel} from './local.mjs';
+import {backends,cloudLabel,sentTo,validCloudModel} from './cloud.mjs';
 process.umask(0o077);
 // The repository every packet must name. agents.mjs already refuses any other checkout.
 const repository='https://github.com/Mady356/threadflo.git';
@@ -45,7 +46,10 @@ let jobs;
 // Verify Local records the model it checked (preflight's cli: "<codex version> · <model>").
 // A check of another model does not count for the one chosen now.
 const localVerified=(entry,model)=>entry?.status==='Passed'&&typeof entry.cli==='string'&&entry.cli.endsWith(' · '+model);
-const verified=()=>{const r=checks.last();return {...r,local:localVerified(r.local,crew.localModel)?r.local:undefined}};
+// Verify Cloud records the service and model the same way ("<codex version> · OpenRouter · <model>").
+const cloudVerified=(entry,choice)=>Boolean(choice)&&entry?.status==='Passed'&&typeof entry.cli==='string'&&entry.cli.endsWith(' · '+cloudLabel(choice.backend,choice.model));
+const verified=()=>{const r=checks.last();return {...r,local:localVerified(r.local,crew.localModel)?r.local:undefined,
+ cloud:cloudVerified(r.cloud,cloudChoice(crew))?r.cloud:undefined}};
 const objectives=coordinator({dir,root,repo:process.cwd(),call:sessions.call,local,receipts:verified,
  notify:state=>{send({objectiveState:state});jobs?.progress(state)}});
 const retries=recovery({dir,root,repo:process.cwd(),local,receipts:verified,notify:state=>send({objectiveState:state})});
@@ -54,6 +58,20 @@ const retries=recovery({dir,root,repo:process.cwd(),local,receipts:verified,noti
 const teamFile=join(dir,'hq-team.json');
 let crew=(()=>{try{return team(JSON.parse(readFileSync(teamFile,'utf8')))}catch{return team(null)}})();
 local.setLocalModel(crew.localModel);
+// The cloud model Verify and jobs use: the service chosen for simple tasks, else OpenRouter.
+const applyCloud=()=>local.setCloud(cloudChoice(crew)||{backend:'openrouter',model:crew.openrouterModel});
+applyCloud();
+// The cloud model's API key stays in the macOS keychain. This process asks Swift for
+// it right before one agent start and passes it on to that child's environment
+// (agents.mjs). It is never stored, logged, written or sent anywhere from here.
+let keySeq=0;
+const keyAsks=new Map();
+local.setKeySource(backend=>new Promise(resolve=>{
+ const id=++keySeq;
+ const timer=setTimeout(()=>{keyAsks.delete(id);resolve(null)},10000);
+ keyAsks.set(id,key=>{clearTimeout(timer);keyAsks.delete(id);resolve(key)});
+ send({needKey:{id,backend}});
+}));
 // Subscriptions out of tokens on this Mac (hq-usage.json): provider and reset time only.
 const book=usageBook({file:join(dir,'hq-usage.json')});
 local.watchExhaustion(entry=>{book.record(entry);jobs?.exhausted(entry);send({usage:book.lines()})});
@@ -66,16 +84,20 @@ function confirm(request,signal){
   asks.set(id,ok=>{asks.delete(id);if(ok)confirmed=true;resolve(ok)});
   signal?.addEventListener('abort',()=>{if(asks.delete(id)){send({confirmCancel:id});resolve(false)}});
   const planned=plan.origin==='planned';
-  const agent=id=>id==='local'?'Local model ('+plan.localModel+')':({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id;
-  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,text:[
+  const agent=id=>id==='local'?'Local model ('+plan.localModel+')':id==='cloud'?'Open model on '+(backends[plan.openModel?.backend]?.name||'a cloud service')+' ('+(plan.openModel?.model||'model not named')+')'
+   :({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id;
+  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,...(plan.openModel?{sentTo:sentTo(plan.openModel)}:{}),text:[
    ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
     '\nProse goal from HQ\n\n'+plan.prose,'']:[]),
    request.preview,
+   // Where code goes when a cloud service builds a task, said before anything else about agents.
+   ...(plan.openModel?['\n'+sentTo(plan.openModel)]:[]),
    '\nWho works on each task\n'+plan.tasks.map((t,k)=>'Task '+(k+1)+' · '+(t.difficulty||'hard')+' · built by '+agent(t.builder)+' · reviewed by '+agent(t.reviewer)).join('\n')+
-    (plan.unavailable?'\nPlanned around: '+plan.unavailable.map(agent).join(', ')+' out of tokens':''),
+    (plan.unavailable?'\nPlanned around: '+plan.unavailable.map(id=>id==='cloud'?'the cloud model (free-tier limit reached)':agent(id)+' (out of tokens)').join(', '):''),
    '\nFiles\n'+request.files.join('\n'),
    '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes'+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':'')+
-    (limits.localCorrections?' · local-model tasks: '+limits.localCorrections+' correction, '+limits.localMinutes+' minutes per start':''),
+    (limits.localCorrections?' · local-model tasks: '+limits.localCorrections+' correction, '+limits.localMinutes+' minutes per start':'')+
+    (limits.cloudCorrections?' · cloud-model tasks: '+limits.cloudCorrections+' correction, '+limits.cloudMinutes+' minutes per start':''),
    '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
  });
 }
@@ -198,6 +220,10 @@ lines.on('line',line=>{
  else if(msg.n)return;
  else if(msg.beat)jobs.observe(msg.beat.status===200?msg.beat.data:{error:msg.beat.status===409?msg.beat.data?.error:'unreachable'},{goal:msg.beat.goal,fence:msg.beat.fence});
  else if(msg.confirmReply)asks.get(msg.confirmReply.id)?.(msg.confirmReply.ok===true);
+ // The key for one start, straight to the waiting spawn. Not kept here.
+ else if(msg.keyReply)keyAsks.get(msg.keyReply.id)?.(typeof msg.keyReply.key==='string'?msg.keyReply.key:null);
+ // Which services have a key in the keychain: true or false only.
+ else if(msg.cloudKeys){local.setCloudKeys(msg.cloudKeys);nextProbe=0}
  else if(msg.objectiveStop){jobs.stop();site?.loops8.stop();site?.desk7.stop();retries.stop();objectives.stop()}
  else if(msg.loopPreview||msg.loopStart||msg.deskPreview||msg.deskStart||msg.planPreview===true||msg.reviewPreview!==undefined||msg.reviewStart||msg.objectivePreview!==undefined||msg.objectiveStart){
   if(!objectiveMode)void handleObjective(msg);
@@ -207,14 +233,19 @@ lines.on('line',line=>{
  else if(msg.hqTeam){
   // Only while HQ jobs are paused and no job is held or waiting: a plan already
   // sent names its agents, and its digest would no longer match.
-  const next=team(msg.hqTeam),asked=msg.hqTeam||{};
-  if(JSON.stringify(next)!==JSON.stringify({builders:asked.builders,planner:asked.planner,localSimple:asked.localSimple,localModel:asked.localModel}))
-   send({teamOutcome:validModel(asked.localModel)?'Choose two or three different builders and a planner.':'Use a plain model tag such as qwen2.5-coder:32b.',team:crew});
+  const next=team(msg.hqTeam),asked=msg.hqTeam||{},choice=cloudChoice(next);
+  if(JSON.stringify(next)!==JSON.stringify({builders:asked.builders,planner:asked.planner,openModel:asked.openModel,localModel:asked.localModel,openrouterModel:asked.openrouterModel}))
+   send({teamOutcome:!validModel(asked.localModel)?'Use a plain model tag such as qwen2.5-coder:32b.'
+    :!validCloudModel('openrouter',asked.openrouterModel)?'Use an OpenRouter model id such as '+backends.openrouter.defaultModel+'.'
+    // A service Codex cannot talk to is never switched on (cloud.mjs says why).
+    :backends[asked.openModel]?.why||(next.openModel!==asked.openModel?'Choose Off, Local or a cloud service for simple tasks.':'Choose two or three different builders and a planner.'),team:crew});
   else if(accepting||jobs.phase!=='idle'||objectiveMode||verifying)send({teamOutcome:'Pause HQ jobs and let the current job finish first.',team:crew});
-  // The local model takes simple tasks only after Verify Local passed for that exact model.
-  else if(next.localSimple&&!localVerified(checks.last().local,next.localModel))
+  // An open model takes simple tasks only after its Verify passed for that exact model (and service).
+  else if(next.openModel==='local'&&!localVerified(checks.last().local,next.localModel))
    send({teamOutcome:'Verify Local on Mac with '+next.localModel+' first.',team:crew});
-  else{crew=next;write(teamFile,crew);local.setLocalModel(crew.localModel);nextProbe=0;send({teamOutcome:'HQ job agents saved.',team:crew})}
+  else if(choice&&!cloudVerified(checks.last().cloud,choice))
+   send({teamOutcome:'Verify Cloud on Mac with '+cloudLabel(choice.backend,choice.model)+' first.',team:crew});
+  else{crew=next;write(teamFile,crew);local.setLocalModel(crew.localModel);applyCloud();nextProbe=0;send({teamOutcome:'HQ job agents saved.',team:crew})}
  }
  else if(typeof msg.accepting==='boolean'){
   // The one switch a person sets: whether this Mac takes jobs from the HQ worker queue.
