@@ -9,6 +9,7 @@ import {evaluate} from './evaluate.mjs';
 import {total} from './batch.mjs';
 import {difficulty} from './difficulty.mjs';
 import {repairsFor} from './local.mjs';
+import {cloudSafe} from './cloud.mjs';
 
 function must(ok,why){if(!ok)throw new Stop(why)}
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -188,11 +189,13 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   const plan=compile(text,local.revision());
   if(routing){
    // A builder and a different reviewer for every task. Cursor only reviews.
-   // The local model only builds, and only tasks that are simple. A subscription agent reviews its work.
-   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','local'].includes(r?.builder)&&
+   // An open model (local, or cloud) only builds, and only tasks that are simple. A subscription agent reviews its work.
+   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','local','cloud'].includes(r?.builder)&&
     ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer),'Incomplete workforce plan.');
    const tasks=plan.groups.flatMap(g=>g.tasks);
    must(routing.every((r,k)=>r.builder!=='local'||tasks[k].difficulty==='simple'),'The local model builds simple tasks only.');
+   // Nothing hard, and nothing on the sensitive list, is ever sent to a cloud service.
+   must(routing.every((r,k)=>r.builder!=='cloud'||cloudSafe(tasks[k].difficulty,tasks[k].files)),'The cloud model builds simple tasks only.');
    plan.groups.forEach(g=>g.tasks.forEach((t,i)=>Object.assign(t,{builder:routing[g.offset+i].builder,reviewer:routing[g.offset+i].reviewer})));
    plan.providers=[...new Set(routing.flatMap(r=>[r.builder,r.reviewer]))];
   }

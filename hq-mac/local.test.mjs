@@ -23,7 +23,7 @@ const packetFor=(objective,pinned=['module:inventory','module:purchase'])=>({goa
  spec:{objective,priority:'normal',baseline:base,repository,ref:base,policy:'offline-internal-v1'},
  knowledge:{session:randomUUID(),pinned:{components:pinned}}});
 const hostile='--yolo -c sandbox_mode="danger-full-access" $(touch PWNED)';
-const local={builders:['claude','codex'],planner:'codex',localSimple:true,localModel:'qwen2.5-coder:32b'};
+const local={builders:['claude','codex'],planner:'codex',openModel:'local',localModel:'qwen2.5-coder:32b',openrouterModel:'qwen/qwen3-coder:free'};
 
 test('the local model runs through the Codex sandbox, on Ollama, and only builds',()=>{
  const result='/tmp/x/result.txt';
@@ -93,7 +93,7 @@ test('routing: simple tasks to the local model with a subscription reviewer, har
  assert.deepEqual(plan.limits,{sessions:'2',tasks:'3',starts:'6',maxStarts:'14',corrections:'2',minutes:'45',localCorrections:'1',localMinutes:'10'});
  assert.equal(plan.unavailable,undefined);
  // Off (the default): nothing changes, every existing plan and digest stays the same.
- assert.deepEqual(packetPlan(packetFor(simpleDrill),{...env,team:{...local,localSimple:false}}).tasks.map(t=>t.builder),['claude','codex','claude']);
+ assert.deepEqual(packetPlan(packetFor(simpleDrill),{...env,team:{...local,openModel:'off'}}).tasks.map(t=>t.builder),['claude','codex','claude']);
  const before=packetPlan(packetFor(drill),env);
  assert.equal(before.localModel,undefined);assert.equal(before.limits.localCorrections,undefined);assert.equal(before.limits.maxStarts,'18');
  assert.deepEqual(Object.keys(before),['format','base','key','goal','objective','tasks','limits','boundary']);
@@ -117,7 +117,13 @@ test('routing: simple tasks to the local model with a subscription reviewer, har
  // The team setting: off by default, a plain model tag, and the local model joins the agents to verify.
  assert.deepEqual(team(null),defaultTeam);
  assert.deepEqual(team({...local,localModel:hostile}),{...local,localModel:defaultModel});
- assert.deepEqual(team({...local,localSimple:'yes'}).localSimple,false);
+ // A file from before the cloud model: localSimple on meant the local model, anything else off.
+ assert.equal(team({builders:['claude','codex'],planner:'codex',localSimple:true,localModel:'llama3.1'}).openModel,'local');
+ assert.deepEqual(team({builders:['gemini','codex'],planner:'gemini',localSimple:true,localModel:'llama3.1'}),
+  {builders:['gemini','codex'],planner:'gemini',openModel:'local',localModel:'llama3.1',openrouterModel:'qwen/qwen3-coder:free'});
+ for(const old of [{localSimple:false},{localSimple:'yes'},{},{localSimple:true,openModel:'off'},{localSimple:true,openModel:'cloudflare'},{openModel:'--oss'},{openModel:['local']}])
+  assert.equal(team({builders:['claude','codex'],planner:'codex',...old}).openModel,'off',JSON.stringify(old));
+ assert.equal(Object.hasOwn(team({localSimple:true}),'localSimple'),false);
  assert.deepEqual(participants(team(local)),['claude','codex','local']);
  assert.deepEqual(participants(defaultTeam),['claude','codex']);
 });

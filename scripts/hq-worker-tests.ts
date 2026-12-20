@@ -26,6 +26,7 @@ import { itemGoal } from "../lib/living-map/directory-items";
 import { manifestoFor } from "../lib/living-map/manifesto";
 import { readAssessPlan, readVerdict, verdictStale } from "../lib/living-map/manifesto-verdict";
 import { publishedAssessments, sessionCommand } from "../lib/living-map/scoped-session-service";
+import { jobUsage, readPlan, sentTo, taskAgents, weekUsage } from "../lib/living-map/hq-work";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -574,7 +575,7 @@ test("a plan with a local-model task round-trips both approvals, and running out
     local: { revision: () => baseline, hasSpace: () => true },
     receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" }, local: { status: "Passed" } }),
     agents: () => ({ claude: "ready", codex: "ready", local: "ready" }),
-    team: () => ({ builders: ["claude", "codex"], planner: "codex", localSimple: true, localModel: "qwen2.5-coder:32b" }),
+    team: () => ({ builders: ["claude", "codex"], planner: "codex", openModel: "local", localModel: "qwen2.5-coder:32b", openrouterModel: "qwen/qwen3-coder:free" }),
     evidence: () => evidence, now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; } });
   const queue = async () => {
     const goal = randomUUID();
@@ -797,4 +798,161 @@ test("a judge job is queued without a migration, takes both approvals, and its v
   const { rows: columns } = await admin.query(`SELECT string_agg(column_name, ',' ORDER BY ordinal_position) AS names FROM information_schema.columns
     WHERE table_schema='threadflo_hq' AND table_name='worker_jobs'`);
   assert.equal(columns[0].names, "goal,packet,repository,state,control,control_by,fence,worker,lease_expires_at,stalled_at,plan,plan_sha256,approved_plan_sha256,approved_by,approved_at,proposed_by,any_device,candidate,reason,queued_by,queued_at,updated_at");
+});
+
+// An open model in the cloud, through the real queue. The plan names the service and model that receive the simple
+// tasks; HQ stores exactly that plan and both approvals cover its digest. The run's usage arrives in the receipt and as
+// one event, and the founder view can total it. A free tier at its limit is planned around, or stops the job plainly.
+test("a plan with cloud-built tasks round-trips both approvals with its service named, and usage reaches the founder view", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  const top = mkdtempSync(join(tmpdir(), "hq-mac-cloud-"));
+  t.after(async () => { await app.end(); await admin.end(); rmSync(top, { recursive: true, force: true }); });
+  const founder = randomUUID();
+  const repository = "https://github.com/Mady356/threadflo.git";
+  const baseline = "1".repeat(40);
+  const drill = readFileSync(new URL("../hq-mac/drill.txt", import.meta.url), "utf8").trim();
+  // The first task stays hard; the other two are simple.
+  const objective = drill.replace(/^(Checks: .*)$/gm, "$1\nDifficulty: simple").replace("Difficulty: simple\n", "");
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, founder)).code, name: "Cloud Mac" });
+  const device = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+  const call = async (route: string, body: Record<string, unknown>) => {
+    const input = wire(body);
+    if (route === "claim") return wire({ job: await claimJob(app, device, input.repository) });
+    if (route === "heartbeat") return wire(await heartbeat(app, device, input));
+    if (route === "report") return wire(await report(app, device, input));
+    if (route === "result") return wire(await recordResult(app, device, input));
+    throw new Error("unknown route");
+  };
+  const dir = join(top, "private"), root = join(top, "sessions");
+  mkdirSync(dir); mkdirSync(root);
+  type Dialog = { planSha256: string; plan: { openModel?: { backend: string; model: string } } };
+  const mac = { clock: Date.now(), starts: 0, routings: [] as unknown[], dialogs: [] as Dialog[], during: null as null | (() => Promise<void> | void),
+    out: {} as Record<string, { until: number | null }> };
+  const patch = "diff --git a/hq-checks/available-v5.mjs b/hq-checks/available-v5.mjs\n+SYNTHETIC\n";
+  // What the real runner saves: one run per component with a ledger entry per agent start.
+  const groups = [{ id: randomUUID(), component: "module:inventory", offset: 0 }, { id: randomUUID(), component: "module:purchase", offset: 2 }];
+  const at = (task: number, provider: string, role: string, ms: number, usage?: object) =>
+    ({ task, provider, role, started: 0, finished: ms, spawned: 0, exited: ms, outcome: "review", ...(usage ? { usage } : {}) });
+  const runs = [{ id: groups[0].id, ledger: [at(1, "claude", "build", 60_000, { input: 1000, output: 200, usd: 0.03 }), at(1, "codex", "review", 20_000, { input: 500, output: 40 }),
+    at(2, "cloud", "build", 90_000, { input: 2000, output: 600 }), at(2, "codex", "review", 15_000)] },
+  { id: groups[1].id, ledger: [at(1, "cloud", "build", 30_000), at(1, "claude", "review", 12_000, { input: 300, output: 30 })] }];
+  let evidence: unknown[] = [];
+  let client: { tick: () => Promise<string>; exhausted: (entry: { provider: string; until?: number }) => void; lease: { goal: string; fence: number } | null };
+  const objectives = {
+    prepare: async (_text: string, _id: unknown, routing: unknown) => { mac.routings.push(routing);
+      return { token: randomUUID(), preview: "Synthetic preview", jobs: [{ id: randomUUID(), component: "module:inventory", request: "Synthetic request" }], count: 3 }; },
+    defer() {}, stop() {},
+    async start(_token: string, _repairs: boolean, run: { heartbeat: (s: object) => Promise<void> }) {
+      mac.starts++;
+      const id = randomUUID(), session = randomUUID(), place = join(root, session, "task-2", "round-0");
+      mkdirSync(join(root, `objective-${id}`));
+      const save = (status: string) => writeFileSync(join(root, `objective-${id}`, "objective.json"),
+        JSON.stringify({ id, status, plan: { base: baseline, groups }, combined: { tree: "c".repeat(40) }, runs }));
+      // Like the real runner: a run that is stopped saves what ran and returns it.
+      try { for (let beat = 0; beat < 2; beat++) { mac.clock += 25_000; await mac.during?.(); await run.heartbeat({}); } }
+      catch { save("Stopped"); return { complete: false, id, message: "Stopped", starts: 6 }; }
+      mkdirSync(place, { recursive: true }); writeFileSync(join(place, "draft.patch"), patch);
+      save("Founder review");
+      evidence = [{ session, component: "module:inventory", state: "review", cases: 3, staticOnly: 0, rounds: [{ task: 2, round: 0,
+        files: ["hq-checks/reserved-v5.mjs"], builder: "cloud", reviewer: "codex", verdict: "pass", tests: "passed",
+        sha256: createHash("sha256").update(patch).digest("hex") }] }];
+      return { complete: true, id, message: "Founder review", starts: 6 };
+    },
+  };
+  client = macWorker({ dir, root, repository, call, objectives,
+    confirm: async (request: Dialog) => { mac.dialogs.push(request); return true; },
+    local: { revision: () => baseline, hasSpace: () => true },
+    receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" }, cloud: { status: "Passed" } }),
+    agents: () => ({ claude: "ready", codex: "ready", cloud: "ready" }),
+    team: () => ({ builders: ["claude", "codex"], planner: "codex", openModel: "openrouter", localModel: "qwen2.5-coder:32b", openrouterModel: "qwen/qwen3-coder:free" }),
+    usage: () => mac.out, evidence: () => evidence, now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; } });
+  const queue = async () => {
+    const goal = randomUUID();
+    const spec = { objective, priority: "normal", baseline, repository, ref: baseline, policy: "offline-internal-v1" };
+    await queueJob(app, founder, goal, { goal, spec, knowledge: { session: randomUUID(), pinned: { components: ["module:inventory", "module:purchase"] } } });
+    return goal;
+  };
+  const view = async (goal: string) => (await workerOverview(app, goal)).jobs.find(job => job.goal === goal);
+  const later = async () => { mac.clock += 61_000; return client.tick(); };
+  const openModel = { backend: "openrouter", model: "qwen/qwen3-coder:free" };
+
+  // The plan HQ stores names the builder as cloud, the service and the model, and a subscription reviewer for each task.
+  const first = await queue();
+  await client.tick();
+  const parked = await view(first);
+  assert.deepEqual(parked.plan.tasks.map((task: { difficulty: string; builder: string; reviewer: string }) => [task.difficulty, task.builder, task.reviewer]),
+    [["hard", "claude", "codex"], ["simple", "cloud", "codex"], ["simple", "cloud", "claude"]]);
+  assert.deepEqual([parked.plan.openModel, parked.plan.limits.cloudCorrections, parked.plan.limits.cloudMinutes, parked.plan.limits.maxStarts],
+    [openModel, "1", "10", "14"]);
+  // What a founder reads on the job page before approving.
+  const shown = readPlan(parked.plan);
+  assert.equal(shown?.kind === "plan" && sentTo(shown), "Simple tasks are sent to OpenRouter (qwen/qwen3-coder:free). Free tiers may log prompts.");
+  assert.equal(shown?.kind === "plan" && taskAgents(shown.tasks[1], shown), "Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Codex");
+  // The server's digest of the stored plan is the Mac's digest of the plan it sent: the approval covers the service and model.
+  const spec = (await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [first])).rows[0].packet.spec;
+  assert.equal(parked.planSha256, planDigest(spec, parked.plan));
+  assert.notEqual(planDigest(spec, { ...parked.plan, openModel: { ...openModel, model: "other/model:free" } }), parked.planSha256);
+  await later(); await later();
+  assert.deepEqual([mac.starts, mac.dialogs.length], [0, 0]);
+  await founderControl(app, founder, { action: "approve_plan", goal: first, planSha256: parked.planSha256 });
+  // While the Mac holds the job: HQ refuses any event that carries something shaped like an API key, so one can never be stored.
+  const key = "sk-or-v1-" + "0123456789abcdef".repeat(3);
+  mac.during = async () => { mac.during = null;
+    await assert.rejects(report(app, device, { ...client.lease!, events: [{ seq: 900, kind: "usage", details: { note: key } }] }), code("invalid_command", 400)); };
+  await later();
+  const done = await view(first);
+  assert.deepEqual([done.state, done.macApproved, mac.starts, mac.dialogs.length], ["awaiting_delivery", true, 1, 1]);
+  // The Mac dialog was given the same plan and digest HQ approved, service and model included.
+  assert.deepEqual([mac.dialogs[0].planSha256, mac.dialogs[0].plan.openModel], [parked.planSha256, openModel]);
+  assert.deepEqual(mac.routings.at(-1), parked.plan.tasks.map((task: { builder: string; reviewer: string }) => ({ builder: task.builder, reviewer: task.reviewer })));
+
+  // Usage: in the stored receipt, and the same summary as one event recorded before the result.
+  const used = done.candidate.receipt.usage;
+  assert.deepEqual(used.rows.map((row: Record<string, unknown>) => [row.task, row.role, row.provider, row.model, row.tier, row.starts, row.seconds, row.input, row.output]), [
+    [1, "builder", "claude", null, "subscription", 1, 60, 1000, 200], [1, "reviewer", "codex", null, "subscription", 1, 20, 500, 40],
+    [2, "builder", "cloud", "qwen/qwen3-coder:free", "cloud-free", 1, 90, 2000, 600], [2, "reviewer", "codex", null, "subscription", 1, 15, null, null],
+    [3, "builder", "cloud", "qwen/qwen3-coder:free", "cloud-free", 1, 30, null, null], [3, "reviewer", "claude", null, "subscription", 1, 12, 300, 30]]);
+  assert.deepEqual(used.totals, { starts: 6, seconds: 227, input: 3800, output: 870, reported: 4, usdEstimate: 0.03 });
+  const history = await workerOverview(app, first);
+  assert.deepEqual(history.events.filter(event => event.kind === "usage").map(event => event.details), [used]);
+  assert.ok(!JSON.stringify([done, history.events]).includes("SYNTHETIC") && !JSON.stringify([done, history.events]).includes(key));
+  // The founder list (no goal) already carries what Work needs for a job's totals and the "This week" card.
+  const listed = (await workerOverview(app, null)).jobs;
+  const row = listed.find(job => job.goal === first)!;
+  assert.deepEqual(jobUsage(row)?.totals, { starts: 6, seconds: 227, input: 3800, output: 870, reported: 4, usdEstimate: 0.03 });
+  const week = weekUsage(listed.filter(job => job.goal === first), Date.now() + 1000)!;
+  assert.deepEqual([week.jobs, week.seconds, week.tokens], [1, 227, 4670]);
+  assert.deepEqual(week.agents.map(agent => [agent.provider, agent.tier, agent.seconds, agent.tokens]),
+    [["cloud", "cloud-free", 120, 2600], ["claude", "subscription", 72, 1530], ["codex", "subscription", 35, 540]]);
+
+  // The free tier is at its limit when the next job is planned: its simple tasks go to the subscriptions, and the plan says so.
+  mac.out = { cloud: { until: null } };
+  const second = await queue();
+  await client.tick();
+  const around = await view(second);
+  assert.deepEqual(around.plan.tasks.map((task: { builder: string; reviewer: string }) => [task.builder, task.reviewer]), [["claude", "codex"], ["codex", "claude"], ["claude", "codex"]]);
+  assert.deepEqual([around.plan.unavailable, around.plan.openModel], [["cloud"], undefined]);
+  // A founder cancels it instead. The Mac notices at its next check and stops waiting. Nothing ran.
+  await founderControl(app, founder, { action: "cancel", goal: second });
+  assert.match(await later(), /no longer waiting/);
+  assert.equal(mac.starts, 1);
+  mac.out = {};
+
+  // The limit is reached during a run: the job fails, one event says the cloud model and until when, and the usage so far is kept.
+  const third = await queue();
+  await client.tick();
+  await founderControl(app, founder, { action: "approve_plan", goal: third, planSha256: (await view(third)).planSha256 });
+  const until = mac.clock + 3_600_000;
+  mac.during = () => { mac.during = null; client.exhausted({ provider: "cloud", until }); };
+  await later();
+  const stopped = await workerOverview(app, third);
+  const job = stopped.jobs.find(item => item.goal === third)!;
+  assert.deepEqual([job.state, job.reason, mac.starts], ["failed", "provider_exhausted", 2]);
+  assert.deepEqual(stopped.events.filter(event => event.kind === "provider_exhausted").map(event => event.details),
+    [{ provider: "cloud", until: new Date(until).toISOString() }]);
+  assert.equal(jobUsage(job, stopped.events)?.totals.starts, 6);
 });

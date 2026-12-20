@@ -25,6 +25,9 @@ if command -v ollama >/dev/null; then
 else
   echo "Ollama not found (optional). For a free local model on simple tasks: brew install ollama, ollama pull qwen2.5-coder:32b, brew services start ollama."
 fi
+# An open model in the cloud is optional as well: OpenRouter's free tier, through the Codex CLI.
+# Nothing is installed or contacted here. The key goes into the keychain from the HQ menu.
+echo "Cloud model (optional, free tier): create a key at https://openrouter.ai/settings/keys, then in the HQ menu: HQ job agents > Cloud model key…, Verify Cloud on Mac, Cloud (OpenRouter)."
 # Reuse an intact installation only if both the path and branch still match.
 prior="$HOME/Library/Application Support/Threadflo HQ/config.json"
 prior_hq=""
@@ -65,7 +68,7 @@ contents="$stage/$bundle/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 echo "Building Threadflo HQ..."
 xcrun swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -framework Cocoa -framework Security "$src/main.swift" -o "$contents/MacOS/HQ"
-for part in service site ledger digest worker planning gemini local exhaustion difficulty agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
+for part in service site ledger digest worker planning gemini local cloud exhaustion difficulty agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
  node --check "$src/$part.mjs"
  cp "$src/$part.mjs" "$contents/Resources/"
 done

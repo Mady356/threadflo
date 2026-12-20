@@ -56,8 +56,8 @@ export function route(plan,policy){
   must(plan.routing.length===plan.tasks.length,'Missing approved routing.');
   return plan.tasks.map((t,i)=>{
    const {builder,reviewer}=plan.routing[i];
-   // The local model may build. It never reviews.
-   must(['claude','codex','gemini','local'].includes(builder)&&['claude','codex','gemini','cursor'].includes(reviewer)&&builder!==reviewer&&allowed(builder)&&allowed(reviewer),'Check independent builder and reviewer availability.');
+   // An open model (local or cloud) may build. It never reviews.
+   must(['claude','codex','gemini','local','cloud'].includes(builder)&&['claude','codex','gemini','cursor'].includes(reviewer)&&builder!==reviewer&&allowed(builder)&&allowed(reviewer),'Check independent builder and reviewer availability.');
    return {...t,builder,reviewer,v3:true,v4:true};
   });
  }

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustionNote, flatten, formatCode, isLeased, jobStatus, jobStep, jobTitle,
-  needsApproval, plannedLine, readPlan, reasonText, taskAgents, titleFor, type WorkerJobView,
+  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours,
+  formatTokens, isLeased, jobStatus, jobStep, jobTitle, jobUsage, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText, sentTo,
+  serviceName, taskAgents, tierName, titleFor, totalTokens, usageLine, usageRowText, usageTotalsText, weekUsage, type WorkerJobView,
 } from "../lib/living-map/hq-work";
 
 const a = "a".repeat(64), b = "b".repeat(64);
@@ -179,12 +180,12 @@ test("difficulty and the local model are shown per task, with the subscription r
 
 test("jobs that stop for exhausted subscriptions read plainly, and Today and Work get a small note", () => {
   assert.equal(label({ state: "failed", reason: "subscriptions_exhausted" }), "Failed · the subscriptions on the Mac were out of tokens for a hard task");
-  assert.equal(label({ state: "failed", reason: "provider_exhausted" }), "Failed · an agent in the plan ran out of tokens");
+  assert.equal(label({ state: "failed", reason: "provider_exhausted" }), "Failed · an agent in the plan ran out of tokens or reached its free-tier limit");
   const now = Date.parse("2026-12-19T12:00:00Z");
   const failed = (reason: string, updatedAt = "2026-12-19T11:00:00.000Z") => job({ state: "failed", reason, updatedAt });
   assert.equal(exhaustionNote([failed("mac_declined"), job({ state: "running" })], now), null);
   assert.equal(exhaustionNote([failed("provider_exhausted"), failed("mac_declined")], now),
-    "1 HQ job stopped because the subscriptions on a Mac ran out of tokens. Queue it again after they reset: the Mac makes a new plan, which needs new approvals.");
+    "1 HQ job stopped because an agent on a Mac ran out of tokens or reached its free-tier limit. Queue it again after they reset: the Mac makes a new plan, which needs new approvals.");
   assert.match(exhaustionNote([failed("provider_exhausted"), failed("subscriptions_exhausted")], now) ?? "", /^2 HQ jobs stopped .* Queue them again/);
   // Only the last day.
   assert.equal(exhaustionNote([failed("provider_exhausted", "2026-12-18T11:00:00.000Z")], now), null);
@@ -192,4 +193,130 @@ test("jobs that stop for exhausted subscriptions read plainly, and Today and Wor
   assert.equal(exhaustedDetail({ provider: "claude", until: "2026-12-19T18:30:00.000Z" }, clock), "Claude Code · until 18:30");
   assert.equal(exhaustedDetail({ provider: "codex" }, clock), "Codex");
   assert.equal(exhaustedDetail({ until: "soon" }, clock), "An agent");
+});
+
+test("a cloud-built task names the service and model, and the page says where simple tasks are sent", () => {
+  const plan = readPlan({ ...known, tasks: [
+    { ...known.tasks[0], difficulty: "hard", builder: "claude", reviewer: "codex" },
+    { ...known.tasks[0], files: ["lib/copy.ts"], difficulty: "simple", builder: "cloud", reviewer: "codex" }],
+  limits: { ...known.limits, cloudCorrections: "1", cloudMinutes: "10" }, openModel: { backend: "openrouter", model: "qwen/qwen3-coder:free" } });
+  assert.equal(plan?.kind, "plan");
+  if (plan?.kind !== "plan") return;
+  assert.deepEqual(plan.tasks.map(task => taskAgents(task, plan)), ["Built by Claude Code · reviewed by Codex",
+    "Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Codex"]);
+  assert.deepEqual(plan.openModel, { backend: "openrouter", model: "qwen/qwen3-coder:free" });
+  assert.deepEqual([plan.limits.cloudCorrections, plan.limits.cloudMinutes, plan.limits.localCorrections], ["1", "10", ""]);
+  assert.equal(sentTo(plan), "Simple tasks are sent to OpenRouter (qwen/qwen3-coder:free). Free tiers may log prompts.");
+  // A plan with no cloud task says nothing about a cloud service, as before.
+  const old = readPlan(known);
+  assert.equal(old?.kind === "plan" && old.openModel, null);
+  assert.equal(old?.kind === "plan" && sentTo(old), null);
+  const local = readPlan({ ...known, tasks: [{ ...known.tasks[0], builder: "local" }], localModel: "qwen2.5-coder:32b" });
+  assert.equal(local?.kind === "plan" && sentTo(local), null);
+  // A cloud builder without a named service is still called out, never hidden.
+  const bare = readPlan({ ...known, tasks: [{ ...known.tasks[0], builder: "cloud" }], openModel: "openrouter" });
+  assert.equal(bare?.kind === "plan" && bare.openModel, null);
+  assert.equal(bare?.kind === "plan" && sentTo(bare), "Simple tasks are sent to a cloud service (model not named). Free tiers may log prompts.");
+  assert.equal(taskAgents({ builder: "cloud", reviewer: "gemini" }, { localModel: "" }), "Open model on a cloud service (model not named) · reviewed by Gemini");
+  // Names are text from the plan: unknown services are shown as sent, and nothing is looked up on a prototype.
+  assert.deepEqual([serviceName("openrouter"), serviceName("cloudflare"), serviceName("elsewhere"), serviceName("toString"), serviceName("")],
+    ["OpenRouter", "Cloudflare", "elsewhere", "toString", "a cloud service"]);
+  assert.equal(agentName("cloud"), "Cloud model");
+  // An unknown shape still falls back to fields.
+  assert.equal(readPlan({ openModel: { backend: "openrouter" } })?.kind, "fallback");
+});
+
+test("a plan made around the cloud free tier, and a job stopped by it, read plainly", () => {
+  assert.equal(plannedAround(["codex"]), "Planned around Codex: out of tokens on the Mac.");
+  assert.equal(plannedAround(["claude", "codex"]), "Planned around Claude Code and Codex: out of tokens on the Mac.");
+  assert.equal(plannedAround(["cloud"]), "The cloud model was at its free-tier limit, so simple tasks go to the subscriptions.");
+  assert.equal(plannedAround(["cloud", "codex"]),
+    "Planned around Codex: out of tokens on the Mac. The cloud model was at its free-tier limit, so simple tasks go to the subscriptions.");
+  const clock = (value: string) => value.slice(11, 16);
+  assert.equal(exhaustedLabel({ provider: "cloud" }), "Free-tier limit reached");
+  assert.equal(exhaustedLabel({ provider: "claude" }), "Out of tokens");
+  assert.equal(exhaustedDetail({ provider: "cloud", until: "2026-12-20T18:30:00.000Z" }, clock), "Cloud model · until 18:30");
+});
+
+const usage = { format: "threadflo-hq-mac/usage/1", totals: { starts: 7, seconds: 269, input: 4500, output: 1020, reported: 5, usdEstimate: 0.04 }, rows: [
+  { task: null, role: "planner", provider: "codex", model: null, tier: "subscription", starts: 1, seconds: 42, input: 700, output: 150, reported: 1 },
+  { task: 1, role: "builder", provider: "claude", model: null, tier: "subscription", starts: 1, seconds: 60, input: 1000, output: 200, reported: 1, usdEstimate: 0.03 },
+  { task: 1, role: "reviewer", provider: "codex", model: null, tier: "subscription", starts: 1, seconds: 20, input: 500, output: 40, reported: 1 },
+  { task: 2, role: "builder", provider: "cloud", model: "qwen/qwen3-coder:free", tier: "cloud-free", starts: 2, seconds: 120, input: 2000, output: 600, reported: 1 },
+  { task: 2, role: "reviewer", provider: "codex", model: null, tier: "subscription", starts: 1, seconds: 15, input: null, output: null, reported: 0 },
+  { task: 3, role: "builder", provider: "local", model: "qwen2.5-coder:32b", tier: "local", starts: 1, seconds: 12, input: 300, output: 30, reported: 1, usdEstimate: 0.01 }] };
+const finished = (patch: Partial<WorkerJobView> = {}, summary: unknown = usage) =>
+  job({ state: "awaiting_delivery", candidate: { verdict: "ready", receipt: { usage: summary } }, updatedAt: "2026-12-19T10:00:00.000Z", ...patch });
+
+test("the usage renderer shows each task and role, and never fills in tokens a CLI did not report", () => {
+  const read = readUsage(usage);
+  assert.ok(read);
+  if (!read) return;
+  assert.deepEqual(read.rows.map(row => usageRowText(row)), [
+    { title: "Planning · Planned by Codex", detail: "Subscription · 1 start · 1 min · 700 in · 150 out" },
+    { title: "Task 1 · Built by Claude Code", detail: "Subscription · 1 start · 1 min · 1,000 in · 200 out · $0.03 estimate" },
+    { title: "Task 1 · Reviewed by Codex", detail: "Subscription · 1 start · under 1 min · 500 in · 40 out" },
+    // Two starts and one report: the sums are shown with what they cover.
+    { title: "Task 2 · Built by Cloud model (qwen/qwen3-coder:free)", detail: "Cloud free tier · 2 starts · 2 min · 2,000 in · 600 out (from 1 of 2 starts)" },
+    { title: "Task 2 · Reviewed by Codex", detail: "Subscription · 1 start · under 1 min · tokens not reported" },
+    { title: "Task 3 · Built by Local model (qwen2.5-coder:32b)", detail: "On the Mac · 1 start · under 1 min · 300 in · 30 out · $0.01 estimate" }]);
+  assert.equal(usageTotalsText(read.totals), "7 starts · 4 min · 4,500 in · 1,020 out · $0.04 estimate");
+  assert.equal(usageLine(read), "4 min · 5,520 tokens");
+  // Nothing reported: said so, with no number and no dollar figure.
+  const quiet = readUsage({ format: "threadflo-hq-mac/usage/1", totals: { starts: 2, seconds: 10, input: null, output: null, reported: 0 },
+    rows: [{ task: 1, role: "builder", provider: "cloud", model: null, tier: "cloud-free", starts: 1, seconds: 5, input: null, output: null, reported: 0 }] })!;
+  assert.equal(usageTotalsText(quiet.totals), "2 starts · under 1 min · tokens not reported");
+  assert.equal(usageLine(quiet), "under 1 min · tokens not reported");
+  assert.equal(totalTokens(quiet.totals), null);
+  assert.equal(usageRowText(quiet.rows[0]).detail, "Cloud free tier · 1 start · under 1 min · tokens not reported");
+  assert.deepEqual([formatDuration(0), formatDuration(29), formatDuration(31), formatDuration(3599), formatDuration(3900), formatDuration(36_000)],
+    ["0 min", "under 1 min", "1 min", "1 h 00 min", "1 h 05 min", "10 h 00 min"]);
+  assert.deepEqual([formatTokens(null), formatTokens(0), formatTokens(950), formatTokens(5670), formatTokens(99_999), formatTokens(125_400), formatTokens(1_250_000), formatTokens(3_000_000)],
+    ["not reported", "0", "950", "5,670", "99,999", "125k", "1.3M", "3M"]);
+  assert.deepEqual([tierName("subscription"), tierName("local"), tierName("cloud-free"), tierName("other"), tierName("toString")],
+    ["Subscription", "On the Mac", "Cloud free tier", "other", "toString"]);
+});
+
+test("usage is read defensively: only the Mac's format, bounded rows, and numbers that are numbers", () => {
+  for (const nothing of [null, undefined, "usage", [], {}, { format: "other/1", totals: {}, rows: [] }, { format: "threadflo-hq-mac/usage/1" },
+    { format: "threadflo-hq-mac/usage/1", totals: [], rows: [] }]) assert.equal(readUsage(nothing), null);
+  const html = "<img src=x onerror=alert(1)>";
+  const odd = readUsage({ format: "threadflo-hq-mac/usage/1", totals: { starts: "9", seconds: -4, input: Number.NaN, output: "12", usdEstimate: "0.5" },
+    rows: [{ task: "1", role: html, provider: html.repeat(9), model: "m".repeat(500), tier: 4, starts: 1.4, seconds: 1e999, input: 12.6, output: -1, usdEstimate: -3 }, "row", null,
+      ...Array.from({ length: 40 }, () => ({ task: 2, role: "builder", provider: "codex", starts: 1 }))] })!;
+  assert.deepEqual(odd.totals, { starts: 0, seconds: 0, input: null, output: null, reported: 0, usdEstimate: null });
+  assert.equal(odd.rows.length, 16);
+  // Strings stay text for text nodes and are cut short; a wrong type becomes nothing, never a guess.
+  assert.deepEqual(odd.rows[0], { task: null, role: html.slice(0, 16), provider: html.repeat(9).slice(0, 24), model: "m".repeat(96), tier: "", starts: 1, seconds: 0,
+    input: 13, output: null, reported: 0, usdEstimate: null });
+  assert.equal(usageRowText(odd.rows[0]).title.includes("<img"), true);
+  // From the receipt when the job finished; else from the last usage event; else nothing.
+  assert.equal(jobUsage(finished())?.totals.starts, 7);
+  assert.equal(jobUsage(job({ state: "failed" }), [{ kind: "progress", details: { text: "x" } }, { kind: "usage", details: { ...usage, totals: { ...usage.totals, starts: 3 } } },
+    { kind: "usage", details: usage }])?.totals.starts, 7);
+  assert.equal(jobUsage(job({ state: "failed" }), [{ kind: "failed", details: { reason: "run_incomplete" } }]), null);
+  assert.equal(jobUsage(job({ candidate: { receipt: { usage: "none" } } })), null);
+  assert.equal(jobUsage(job({ candidate: "text" })), null);
+});
+
+test("This week adds up the finished jobs of the last seven days: jobs, hours, and tokens by agent", () => {
+  const now = Date.parse("2026-12-20T12:00:00Z");
+  assert.equal(weekUsage([], now), null);
+  assert.equal(weekUsage([job({ state: "running" }), job({ state: "failed" })], now), null);
+  const week = weekUsage([finished(), finished({ updatedAt: "2026-12-14T09:00:00.000Z" }),
+    // Eight days old, in the future, and without usage: not counted.
+    finished({ updatedAt: "2026-12-12T11:00:00.000Z" }), finished({ updatedAt: "2026-12-21T11:00:00.000Z" }), finished({}, null), job({ state: "queued" })], now)!;
+  assert.equal(week.jobs, 2);
+  assert.equal(week.seconds, 538);
+  assert.equal(week.tokens, 11_040);
+  assert.deepEqual(week.agents, [
+    { provider: "cloud", name: "Cloud model", tier: "cloud-free", starts: 4, seconds: 240, tokens: 5200 },
+    { provider: "codex", name: "Codex", tier: "subscription", starts: 6, seconds: 154, tokens: 2780 },
+    { provider: "claude", name: "Claude Code", tier: "subscription", starts: 2, seconds: 120, tokens: 2400 },
+    { provider: "local", name: "Local model", tier: "local", starts: 2, seconds: 24, tokens: 660 }]);
+  assert.deepEqual([formatHours(week.seconds), formatHours(0), formatHours(45_000), formatHours(3600)], ["0.1 h", "0.0 h", "12.5 h", "1.0 h"]);
+  // An agent whose CLI reported nothing keeps null tokens, and the week's total covers only what was reported.
+  const silent = weekUsage([finished({}, { format: "threadflo-hq-mac/usage/1", totals: { starts: 1, seconds: 600, input: null, output: null, reported: 0 },
+    rows: [{ task: 1, role: "builder", provider: "gemini", model: null, tier: "subscription", starts: 1, seconds: 600, input: null, output: null, reported: 0 }] })], now)!;
+  assert.deepEqual([silent.jobs, silent.seconds, silent.tokens, silent.agents[0].tokens], [1, 600, null, null]);
 });

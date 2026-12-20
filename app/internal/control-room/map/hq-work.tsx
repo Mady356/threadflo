@@ -5,8 +5,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { CircleCheck, Clock3, Monitor, Play, Plus } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
-  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustionNote, flatten, formatCode, isApproved, isDigest, isLeased, isOnline,
-  isJudgeJob, jobStatus, jobStep, judgeSteps, needsApproval, plannedLine, readPlan, reasonText, relativeTime, steps, taskAgents, titleFor, type KnownPlan, type Pair,
+  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
+  isApproved, isDigest, isJudgeJob, isLeased, isOnline, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText,
+  relativeTime, sentTo, steps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
   type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
@@ -113,9 +114,11 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
     </div> : !data.jobs.length ? <p>No HQ jobs yet. A handoff runs on a Mac only after a founder queues it.</p>
       : data.jobs.map(job => {
         const tag = jobStatus(job, data.devices);
+        // A finished job says what it took: total time and the tokens its agents reported.
+        const usage = jobUsage(job);
         const meta = [isJudgeJob(job) ? "Judge job · read only" : "HQ job", job.proposedByName && "plan from " + job.proposedByName, "queued " + day(job.queuedAt) + " " + clock(job.queuedAt),
           job.control === "pause" && "pause requested", job.control === "cancel" && "cancel requested",
-          "updated " + relativeTime(job.updatedAt)];
+          usage && usageLine(usage), "updated " + relativeTime(job.updatedAt)];
         return <Link key={job.goal} className={base.row} href={jobUrl(job.goal)} prefetch={false} data-job={job.state}>
           <Glyph name="repeat-2" />
           <span><strong>{titleOf(snapshot, job)}</strong><small>{meta.filter(Boolean).join(" · ")}</small></span>
@@ -130,6 +133,27 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
 export function ExhaustedNote({ queue }: { queue: Queue }) {
   const note = queue.status === "ready" && queue.data ? exhaustionNote(queue.data.jobs) : null;
   return note ? <p className={styles.notice} data-tone="warn" data-exhausted role="status">{note}</p> : null;
+}
+
+/**
+ * "This week" in the Work rail: finished jobs of the last seven days, their hours and tokens by agent. Worked out here
+ * from the jobs already loaded. Hidden until a job has reported usage.
+ */
+export function WeekCard({ queue }: { queue: Queue }) {
+  const week = queue.status === "ready" && queue.data ? weekUsage(queue.data.jobs) : null;
+  if (!week) return null;
+  return <section className={base.card} aria-label="This week" data-week>
+    <h2>This week</h2>
+    <dl className={base.pairs}>
+      <div><dt>Jobs finished</dt><dd>{week.jobs}</dd></div>
+      <div><dt>Agent time</dt><dd>{formatHours(week.seconds)}</dd></div>
+      <div><dt>Tokens reported</dt><dd>{formatTokens(week.tokens)}</dd></div>
+      {week.agents.map(agent => <div key={agent.provider} data-agent={agent.provider}>
+        <dt>{agent.name} · {tierName(agent.tier).toLowerCase()}</dt>
+        <dd>{formatDuration(agent.seconds)} · {agent.tokens === null ? "tokens not reported" : formatTokens(agent.tokens)}</dd></div>)}
+    </dl>
+    <small>Last 7 days. Time is what the agents’ processes ran. Tokens are what each CLI reported; nothing is estimated.</small>
+  </section>;
 }
 
 /** The Macs card in the Work rail. */
@@ -255,7 +279,8 @@ function Tasks({ plan }: { plan: KnownPlan }) {
         {task.instructions && <details className={styles.more}><summary>Instructions</summary><pre>{task.instructions}</pre></details>}
       </div>
     </div>)}
-    {plan.unavailable.length > 0 && <p className={styles.note} data-unavailable>Planned around {plan.unavailable.map(agentName).join(" and ")}: out of tokens on the Mac.</p>}
+    {sentTo(plan) && <p className={styles.note} data-sent-to>{sentTo(plan)}</p>}
+    {plan.unavailable.length > 0 && <p className={styles.note} data-unavailable>{plannedAround(plan.unavailable)}</p>}
     {plan.boundary && <p className={styles.note}>{plan.boundary}</p>}
   </section>;
 }
@@ -308,6 +333,7 @@ function Limits({ plan }: { plan: KnownPlan }) {
     ["Sessions", limits.sessions], ["Tasks", limits.tasks], ["Time limit", limits.minutes && limits.minutes + " min"],
     ["Corrections", limits.corrections && limits.corrections + " per task"],
     ["Local model tasks", limits.localCorrections && limits.localCorrections + " correction · " + limits.localMinutes + " min per start"],
+    ["Cloud model tasks", limits.cloudCorrections && limits.cloudCorrections + " correction · " + limits.cloudMinutes + " min per start"],
     ["Output", "Local patch"]];
   return <section className={base.card} aria-label="Limits">
     <h2>Limits</h2>
@@ -317,7 +343,7 @@ function Limits({ plan }: { plan: KnownPlan }) {
 }
 
 const eventName: Record<string, string> = { plan_proposed: "Plan proposed", mac_approved: "Confirmed on the Mac",
-  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", provider_exhausted: "Out of tokens" };
+  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", provider_exhausted: "Out of tokens", usage: "Usage" };
 function History({ events, devices }: { events: WorkerEventView[]; devices: WorkerDeviceView[] }) {
   const [all, setAll] = useState(false);
   if (!events.length) return null;
@@ -331,8 +357,10 @@ function History({ events, devices }: { events: WorkerEventView[]; devices: Work
           : event.kind === "stopped" && typeof details.control === "string" ? "after a founder’s " + details.control
             : (event.kind === "mac_approved" || event.kind === "plan_proposed") && typeof details.planSha256 === "string"
               ? "fingerprint " + details.planSha256.slice(0, 12)
-              : event.kind === "provider_exhausted" ? exhaustedDetail(details, value => clock(value)) : "";
-      return <li key={event.id}><span>{eventName[event.kind] ?? event.kind.replaceAll("_", " ")}{detail && " · " + detail}</span>
+              : event.kind === "provider_exhausted" ? exhaustedDetail(details, value => clock(value))
+                : event.kind === "usage" ? usageTotalsText(readUsage(details)?.totals ?? { starts: 0, seconds: 0, input: null, output: null, reported: 0, usdEstimate: null }) : "";
+      const name = event.kind === "provider_exhausted" ? exhaustedLabel(details) : eventName[event.kind] ?? event.kind.replaceAll("_", " ");
+      return <li key={event.id}><span>{name}{detail && " · " + detail}</span>
         <small>{deviceName(devices, event.worker)} · {day(event.at)} {clock(event.at)}</small></li>;
     })}</ul>
     {rows.length > 8 && <button type="button" className={styles.btn} aria-expanded={all} onClick={() => setAll(value => !value)}>
@@ -363,6 +391,23 @@ function Result({ candidate }: { candidate: unknown }) {
     </div>)}
     <details className={styles.more}><summary>All receipt fields</summary><Pairs pairs={flatten(receipt)} label="Receipt" /></details>
     <p className={styles.note}>Patch text stays on the Mac. Delivery to a pull request is not built yet.</p>
+  </section>;
+}
+
+/** What the job used, per task and role. From the receipt, or from the Mac's last usage event when the job stopped early. */
+function Usage({ usage }: { usage: JobUsage | null }) {
+  if (!usage) return null;
+  return <section className={styles.block} aria-label="Usage" data-usage>
+    <h2>Usage<small>{usageTotalsText(usage.totals)}</small></h2>
+    {usage.rows.map((row, index) => {
+      const text = usageRowText(row);
+      return <div key={index} className={styles.task} data-tier={row.tier}>
+        <Glyph name="clock-3" />
+        <div><strong>{text.title}</strong><small>{text.detail}</small></div>
+      </div>;
+    })}
+    <p className={styles.note}>Time is how long each agent’s process ran on the Mac. Tokens are what its CLI reported; “not reported” means it said nothing, and
+      nothing is filled in. A dollar figure is the CLI’s own estimate, not a charge.</p>
   </section>;
 }
 
@@ -446,6 +491,8 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
       {judge && <p className={styles.notice} data-read-only>This job only reads and judges. Nothing is built, changed, pushed or deployed.</p>}
       {job.control && <p className={styles.notice} role="status">{job.control === "pause" ? "Pause requested." : "Cancel requested."} {holder ?? "The Mac"} stops at its next checkpoint and confirms.</p>}
       {job.state === "failed" && <p className={styles.notice} data-tone="warn">Reason code: <code>{job.reason ?? "none"}</code></p>}
+      {/* Where code goes, said outside the plan too: an approved plan is folded away below. */}
+      {known && sentTo(known) && <p className={styles.notice} role="note" data-sent-to>{sentTo(known)}</p>}
       {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
       {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
         <h2>Approvals</h2>
@@ -463,6 +510,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
       {judgePlan ? <JudgePlan plan={judgePlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
         : <details className={`${styles.more} ${styles.block}`}><summary>Approved plan · {plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks"}</summary><PlanSection plan={plan} /></details>)}
       {verdict ? <JudgeResult goal={goal} verdict={verdict} snapshot={snapshot} /> : <Result candidate={job.candidate} />}
+      <Usage usage={jobUsage(job, queue.data?.events ?? [])} />
       <Fingerprint job={job} approved={approved} />
       {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}</p>}
       <div className={styles.actions}>

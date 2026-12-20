@@ -28,7 +28,7 @@ You need macOS 14 or newer, Node.js 22.13 or newer, Apple's Command Line Tools, 
 2. In the HQ menu choose **Enrol this Mac…**, enter the code and a name.
 3. The menu shows "Enrolled · your-hq-address".
 4. Optional: under **HQ job agents**, choose who builds and reviews (for example **Gemini and Codex**) and who plans prose goals.
-5. Verify every agent you chose: **Verify Codex on Mac**, **Verify Claude Code**, **Verify Gemini on Mac**, and **Verify Local on Mac** if you use the local model. Each runs one small synthetic check, once a day at most (the local model: once a day per model).
+5. Verify every agent you chose: **Verify Codex on Mac**, **Verify Claude Code**, **Verify Gemini on Mac**, and **Verify Local on Mac** or **Verify Cloud on Mac** if you use an open model. Each runs one small synthetic check, once a day at most (an open model: once a day per model after a pass; a failed check can be run again).
 6. Choose **Accept HQ jobs on this Mac**.
 
 To stop taking jobs, choose **Pause HQ jobs**. To remove the key, choose **Forget this Mac's enrolment…** and revoke the Mac in HQ.
@@ -56,26 +56,48 @@ Under **HQ job agents** a person chooses, on this Mac only:
 - **Build and review, in turn**: Claude Code and Codex (default), Claude Code, Codex and Gemini, Gemini and Codex, or Gemini and Claude Code. Task 1 is built by the first and reviewed by the second, task 2 by the second and reviewed by the next, and so on. A reviewer is never the builder. Cursor still only reviews and is not offered here.
 - **Plan prose goals with**: Codex, Claude Code or Gemini, all read only.
 
-- **Local model (Ollama on this Mac)**: **Local model builds simple tasks** (off by default) and **Model: …** (a plain Ollama tag, default `qwen2.5-coder:32b`). See "The local model" below.
+- **Open model for simple tasks**: **Off** (default), **Local (Ollama)** or **Cloud (OpenRouter)**. Below it: **Local model: …** (a plain Ollama tag, default `qwen2.5-coder:32b`), **OpenRouter model: …** (default `qwen/qwen3-coder:free`), **Cloud model key…** and **Forget cloud model key**. See "The cloud model" and "The local model" below. An `hq-team.json` saved by an earlier build is read as before: its "local model builds simple tasks" switch, when on, becomes **Local (Ollama)**.
 
 The plan names the builder and reviewer of every task, so a founder sees them in HQ and the Mac dialog shows them again. The choice can change only while HQ jobs are paused and no job is held or waiting for approval. HQ cannot change it. Every agent chosen must pass its Verify check before this Mac claims jobs.
+
+## The cloud model
+
+A free open model on a cloud service for tasks that need little thinking, called from this Mac. Nothing heavy runs on the Mac: a 32B model on Ollama made it unusable, which is why this exists. The subscriptions still do everything hard and review everything the open model writes. No paid hosting.
+
+- **Where code goes.** With **Cloud (OpenRouter)** chosen, the text of a simple task and the files its builder reads are sent to OpenRouter and the model you chose. Free tiers may log prompts. HQ's job page and the Mac dialog both say "Simple tasks are sent to OpenRouter (<model>). Free tiers may log prompts." and every plan names the service and model in `openModel`, so both approvals cover exactly that.
+- **Set up** (nothing is installed, and the installer contacts nothing): create a key at <https://openrouter.ai/settings/keys> (a free account is enough; the free limits are at <https://openrouter.ai/docs/api/reference/limits>). In the HQ menu: **HQ job agents › Cloud model key…**, then **Verify Cloud on Mac**, then **Open model for simple tasks › Cloud (OpenRouter)**. The choice is refused until Verify Cloud has passed for that exact service and model. Pick a model whose id ends in `:free` and that supports tool calling.
+- **The key.** Typed into a secure field and stored only in the macOS keychain (service `in.threadflo.hq.companion.worker`, account `cloud-openrouter`). The Node process is told only that a key exists. Right before one cloud start it asks the app for the key, puts it in that one child's environment as `OPENROUTER_API_KEY` (the variable Codex's `env_key` names) and keeps nothing. The app answers only while a check you started or a run you confirmed is in progress. The key is never in a file, a log, the arguments of a process, a plan, an event or a receipt. **Forget cloud model key** removes it; also delete it on the OpenRouter site.
+- **How it runs.** Through the Codex CLI (inspected: 0.179.0) with a provider defined on the command line: `-c model_provider="hqopenrouter"`, `-c model_providers.hqopenrouter.base_url="https://openrouter.ai/api/v1"`, `env_key="OPENROUTER_API_KEY"`, `wire_api="responses"`, `-m <model>`. The address is fixed in `cloud.mjs`; it never comes from HQ or a setting. The sandbox is the local builder's: `--sandbox workspace-write` with `sandbox_workspace_write.network_access=false` for a build, `--ignore-user-config`, `--ephemeral`, hooks off. `shell_environment_policy.inherit="core"` keeps the key's variable away from the commands the model runs. No OpenAI sign-in is used.
+- **Cloudflare Workers AI is not offered.** Codex 0.179.0 speaks only the Responses API (`wire_api = "chat"` is refused). Cloudflare serves the Responses API for `@cf/openai/gpt-oss-120b` and `gpt-oss-20b` only, and only without streaming; its other models, the Qwen coder models included, are chat-completions only. `cloud.mjs` lists it as not usable and says why.
+- **Same rules as the local model.** Simple tasks only (see "Difficulty" below); it never plans and never reviews; a subscription agent from your builders reviews each task; one correction and 10 minutes per start (`cloudCorrections`, `cloudMinutes` in the plan's limits). As a second guard, a task with any path about money, stock, tax, sign-in or access, the database or settings is planned as hard for a cloud model even if it arrives marked simple.
+- **Free-tier limits.** A rate limit or quota answer from the service (HTTP 429, "Rate limit exceeded", "Quota exceeded") is recorded like a subscription out of tokens, with the reset time when the service gives one, else for 60 minutes. While it lasts, new plans give simple tasks to your subscriptions and say "planned around the cloud model". A hard task never goes to the cloud. A limit hit during a run stops the job with `provider_exhausted`, as for a subscription.
+- **Verify Cloud on Mac** needs a key first ("Add a cloud model key first"). It sends one synthetic question, read only, from a new empty temporary folder, with a 120 second limit.
+- **Saved drafts.** **Review saved patches only…** works for a cloud-built draft. **Continue saved batch…** does not correct one: code goes to a cloud service only inside an HQ job, where both approvals name the service.
+- **Removing Ollama.** If you no longer use the local model: `ollama rm qwen2.5-coder:32b` (or the model you pulled) and `brew services stop ollama`. Choose **Off** or **Cloud (OpenRouter)** first.
+- **Check on a real Mac before relying on it:** that Verify Cloud passes with your key, that the model you chose accepts Codex's tool calls and edits files in the clone, whether macOS asks for keychain access again after the app is reinstalled (each install signs it afresh), and what OpenRouter's privacy settings say about logging for the free model. None of this ran here: the tests use a simulated CLI and a simulated service on loopback.
+
+## Usage per job
+
+- When a job finishes, its receipt holds a small usage summary, and the Mac sends the same summary as one last `usage` event: per task and per role (planner, builder, reviewer) the agent, the model when this Mac knows it (an open model's name), how many starts, the seconds its CLI processes ran, and the input and output tokens the CLI reported. Each row says whether it ran on a subscription, the local model or a cloud free tier.
+- Tokens are `null` when the CLI reported none: nothing is guessed. `reported` says how many of a row's starts the token sums cover. A `usdEstimate` appears only where a CLI printed its own cost estimate for a start (Claude Code's `total_cost_usd`). No price is worked out by the app, and a subscription's real cost is not known here.
+- A job that stops early still sends the `usage` event for what ran.
 
 ## The local model
 
 A free model on this Mac for tasks that need little thinking. The subscriptions still do everything hard and review everything the local model writes.
 
-- **Set up** (not done by the installer): `brew install ollama`, `ollama pull qwen2.5-coder:32b` (or another model your Mac's memory can hold), then `brew services start ollama` or `ollama serve`. In the HQ menu: **HQ job agents › Model: …** if you pulled another model, **Verify Local on Mac**, then **Local model builds simple tasks**. The switch refuses until Verify Local has passed for that exact model.
+- **Set up** (not done by the installer): `brew install ollama`, `ollama pull qwen2.5-coder:32b` (or another model your Mac's memory can hold), then `brew services start ollama` or `ollama serve`. In the HQ menu: **HQ job agents › Local model: …** if you pulled another model, **Verify Local on Mac**, then **Open model for simple tasks › Local (Ollama)**. The choice is refused until Verify Local has passed for that exact model.
 - **How it runs.** Through the Codex CLI (inspected: 0.179.0) with `--oss --local-provider ollama -m <model>`, keeping Codex's sandbox: `--sandbox workspace-write` with `sandbox_workspace_write.network_access=false` for a build, `--ignore-user-config`, `--ephemeral`, hooks off. `CODEX_OSS_BASE_URL` is `http://127.0.0.1:11434/v1`: loopback only. Codex's sandbox covers the commands the model asks to run, not Codex's own request to the model, so the model is reached on loopback while those commands still have no network at all (loopback included). No OpenAI sign-in is used.
 - **Nothing is downloaded during a job.** Codex pulls a model that Ollama does not have. The app asks Ollama (`GET http://127.0.0.1:11434/api/tags`) before every local start and never starts Codex for a model that is not already pulled.
 - **Difficulty.** Every task in a plan says `Difficulty: simple` or `hard`. Simple is only a copy or text change, a rename, a small fix in one file, tests for code that exists, or a first-pass review. Missing or unknown is hard. The Mac also forces hard when a task has more than two files or any path about money, prices, stock, tax, sign-in or access, migrations or schema, server routes, or build and deployment settings (`difficulty.mjs`).
-- **Who does what.** With the switch on, simple tasks are built by the local model and reviewed by a subscription agent from your builders. Hard tasks go to two subscription agents as before. The local model never reviews and never plans. The plan says so per task, so HQ shows "Local model (<model>) · reviewed by <agent>".
+- **Who does what.** With **Local (Ollama)** chosen, simple tasks are built by the local model and reviewed by a subscription agent from your builders. Hard tasks go to two subscription agents as before. The local model never reviews and never plans. The plan says so per task, so HQ shows "Local model (<model>) · reviewed by <agent>".
 - **Smaller limits.** A local-built task gets one correction (not two) and 10 minutes per start (not 15). The plan's limits say so (`localCorrections`, `localMinutes`).
 
 ## When a subscription runs out of tokens
 
 - The app recognises each CLI's own usage-limit message (Codex "You've hit your usage limit … try again at …", Claude Code "You've hit your limit · resets …", Gemini "Your quota will reset after …" and `QUOTA_EXHAUSTED`), only after the CLI failed. A plain rate limit or Google's own capacity error is not counted.
 - It keeps `{provider, until}` in `hq-usage.json` on this Mac and shows it in the menu, for example "Claude Code · out of tokens until 18:30". Without a reset time it waits an hour, then lets the next start find out. A passing Verify clears it.
-- **Planning** leaves out subscriptions that are out of tokens, uses another verified planner if the chosen one is out, and names the subscriptions it planned around in the plan. If no two subscriptions are left for a hard task, the job fails with `subscriptions_exhausted`. The local model never stands in for a hard task. If every subscription is out, the Mac stops claiming jobs until one resets.
+- **Planning** leaves out subscriptions that are out of tokens, uses another verified planner if the chosen one is out, and names the subscriptions it planned around in the plan. If no two subscriptions are left for a hard task, the job fails with `subscriptions_exhausted`. An open model, local or cloud, never stands in for a hard task. If every subscription is out, the Mac stops claiming jobs until one resets.
 - **During a run**, or after approval and before the run, the task stops and the job fails with `provider_exhausted`. HQ gets one event, `provider_exhausted`, with the provider and the reset time only. The builder is never switched after approval: queue the job again for a new plan and new approvals.
 
 ## Gemini on this Mac
@@ -104,7 +126,7 @@ Inspected against `@google/gemini-cli` 0.74.1. The app's settings and flags are 
 
 - **Review V5 objective from clipboard…** and **Preview V5 drill…**
 - **Continue saved batch…** and **Review saved patches only…**
-- **Verify** for each agent, including **Verify Gemini on Mac** and **Verify Local on Mac** (Ollama answers on 127.0.0.1, the model is pulled, one synthetic question through Codex on that model, read only, in an empty temporary folder). The check is recorded on this Mac.
+- **Verify** for each agent, including **Verify Gemini on Mac**, **Verify Local on Mac** (Ollama answers on 127.0.0.1, the model is pulled, one synthetic question through Codex on that model, read only, in an empty temporary folder) and **Verify Cloud on Mac** (a key in the keychain, one synthetic question through Codex to the cloud service). The check is recorded on this Mac.
 
 ## Switched off
 
@@ -112,5 +134,5 @@ Continuous discovery, the work queue, loops, release candidates, the planner and
 
 ## Tests
 
-- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, judge jobs (`judge.mjs`: two read-only judges and the verdict rules), Gemini's settings and argv, the local model, difficulty and out-of-tokens handling, with simulated CLIs and a simulated Ollama on loopback. Offline, no real CLIs.
+- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, judge jobs (`judge.mjs`: two read-only judges and the verdict rules), Gemini's settings and argv, the local model, the cloud model and its key, difficulty, out-of-tokens handling and the usage summary, with simulated CLIs, a simulated Ollama and a simulated cloud service on loopback. Offline, no real CLIs.
 - `npm run test:hq-mac:bundled`: every test in this folder. The app's own tests need the check engine: run `bash hq-mac/build-engine.sh` on a Mac first.
