@@ -20,6 +20,7 @@ import { detailUrl, partLabel } from "./journey-model";
 import { sessionHref } from "./scoped-sessions";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
+import { VerdictCountsLine } from "./manifesto-view";
 import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue } from "./hq-work";
 import styles from "./overview.module.css";
 import work from "./hq-work.module.css";
@@ -122,7 +123,7 @@ function engineeringReviews(snapshot: MapSnapshot) {
 const founderOnly = (what: string) => <p role="status">Sign in as a founder to see {what}.</p>;
 
 // Counts map items only. An approved rating wins; the rest are suggestions from the saved review.
-function Glance({ snapshot }: { snapshot: MapSnapshot }) {
+function Glance({ snapshot, queue }: { snapshot: MapSnapshot; queue: ReturnType<typeof useWorkerQueue> }) {
   const registered = new Set(snapshot.registry.components.map(item => item.id));
   const items = Object.values(JOURNEYS).filter(entry => registered.has(entry.componentId));
   if (!items.length) return null;
@@ -144,6 +145,11 @@ function Glance({ snapshot }: { snapshot: MapSnapshot }) {
       <i><b style={{ width: total / items.length * 100 + "%" }} /></i>
     </div>)}
     {approved < items.length && <small>Unapproved ratings are suggestions from the 12 Dec review.</small>}
+    {/* Agent verdicts are counted apart. They are never a founder-approved rating. */}
+    {queue.status === "ready" && <>
+      <small style={{ marginTop: 14 }}>Agent verdicts against each manifesto</small>
+      <VerdictCountsLine items={items.map(entry => entry.componentId)} data={queue.data} status={queue.status} />
+    </>}
   </section>;
 }
 
@@ -251,7 +257,7 @@ export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews
       {snapshot.notesAllowed && <NextUp snapshot={snapshot} visible={visible} />}
     </div>
     <aside className={styles.rail}>
-      <Glance snapshot={snapshot} />
+      <Glance snapshot={snapshot} queue={queue} />
       <Integrations visible={visible} />
       <Founders snapshot={snapshot} />
       <section className={styles.card} aria-label="Threadflo goal">

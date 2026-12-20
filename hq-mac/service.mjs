@@ -1,6 +1,6 @@
 import {SITE_FEATURES,retired,siteCall} from './site.mjs';
 import {ledger,components} from './ledger.mjs';
-import {worker,team,participants} from './worker.mjs';
+import {worker,team,participants,screened} from './worker.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
@@ -65,6 +65,19 @@ function confirm(request,signal){
   const id=++asked,{plan,limits}=request;
   asks.set(id,ok=>{asks.delete(id);if(ok)confirmed=true;resolve(ok)});
   signal?.addEventListener('abort',()=>{if(asks.delete(id)){send({confirmCancel:id});resolve(false)}});
+  // A judge job only reads. Its dialog says so and names the two judges.
+  if(request.assess){
+   const who=id=>({codex:'Codex',claude:'Claude Code',gemini:'Gemini'})[id]||id;
+   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:2,planned:false,assess:true,text:[
+    'This job only reads and judges. Nothing is built or changed.',
+    '\nMap item\n'+plan.component,
+    '\nManifesto\n'+plan.manifestoPath+'\nrevision '+plan.manifestoRevision,
+    '\nCommit\n'+plan.base,
+    '\nJudges, each on its own\n'+who(plan.judge)+'\n'+who(plan.second)+(plan.unavailable?'\nPlanned around: '+plan.unavailable.map(who).join(', ')+' out of tokens':''),
+    '\nLimits\n'+limits.starts+' read-only starts · '+limits.minutes+' minutes each · no corrections',
+    '\n'+plan.boundary].join('\n')}});
+   return;
+  }
   const planned=plan.origin==='planned';
   const agent=id=>id==='local'?'Local model ('+plan.localModel+')':({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id;
   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,text:[
@@ -82,6 +95,7 @@ function confirm(request,signal){
 const locks=['objective-pending.json','pending.json','verification-pending.json','review-pending.json'];
 jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:verified,agents:()=>ready,team:()=>crew,usage:()=>book.active(),
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
+ judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState})});
 let lease='null';
 setInterval(()=>{

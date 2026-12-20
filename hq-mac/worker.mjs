@@ -14,6 +14,7 @@ import {privateText,bundle,valid} from './sync.mjs';
 import {plannerProviders,plannableComponents,planPrompt,extract,planLimits} from './planning.mjs';
 import {defaultModel,validModel,localLimits,repairsFor} from './local.mjs';
 import {exhaustedEvent} from './exhaustion.mjs';
+import {isAssess,assessPlan,combine,assessReceipt} from './judge.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -164,8 +165,10 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle}){
 
 /** @type {(request:{provider:string,prompt:string,base:string},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{text?:string,error?:string}|null>} */
 const noPlanner=async()=>({error:'No planner on this Mac'});
+/** One judge of a judge job. @type {(request:{provider:string,spec:any},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{answer?:object,criteria?:object[],error?:string,reason?:string}|null>} */
+const noJudge=async()=>({error:'No judge on this Mac'});
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
- team:chosen=()=>defaultTeam,planner=noPlanner,usage=()=>({}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,usage=()=>({}),
  pending=()=>false,allow=()=>{},notify=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
@@ -307,14 +310,24 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(unsafe(x.text))throw new Refuse('plan_rejected','private text in the proposed objective');
   return {text:x.text,provider};
  }
+ // The plan of a judge job: fixed by the packet and by the two judges this Mac
+ // names. No agent plans it and no objective is compiled.
+ function judgePlan(packet,unavailable){
+  const made=assessPlan(identity(packet,{base:local.revision(),repository}),{builders:current().builders,unavailable});
+  if(made.error)throw new Refuse(made.error);
+  return made.plan;
+ }
  async function propose(j){
   let plan,planned=null;
   try{
-   if(isProse(j.packet?.spec)){
-    planned=await planProse(j.packet);
-    if(halt)return halted();
+   if(isAssess(j.packet))plan=judgePlan(j.packet,exhausted());
+   else{
+    if(isProse(j.packet?.spec)){
+     planned=await planProse(j.packet);
+     if(halt)return halted();
+    }
+    ({plan}=await derive(j.packet,planned,exhausted()));
    }
-   ({plan}=await derive(j.packet,planned,exhausted()));
   }catch(e){return fail(...refusal(e))}
   const mine=planDigest(j.packet.spec,plan);
   // Kept before HQ sees the plan, so an approval can always be matched to its text.
@@ -350,12 +363,73 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(!next)return 'HQ plan approved · claiming';
   return take(next);
  }
+ // The second approval and the move to running, for any kind of job. Null means
+ // both approvals are recorded and the job is running; otherwise what happened.
+ async function bothApprovals(mine,request){
+  say('HQ job · confirm the plan on this Mac');
+  let yes=false,waiting=true;
+  const closing=new AbortController();
+  const ask=Promise.resolve().then(()=>confirm(request,closing.signal)).then(v=>v===true,()=>false);
+  // Keep the lease while a person reads. A pause, cancel or lost claim closes the dialog.
+  const limit=(async()=>{for(const end=now()+confirmMs;waiting&&now()<end&&!halt;){await pause(1000);await beat()}return false})();
+  yes=await Promise.race([ask,limit]);
+  waiting=false;closing.abort();
+  if(halt)return halted();
+  // No, a closed dialog and a timeout are the same answer. Nothing runs.
+  if(yes!==true)return fail('mac_declined');
+  await beat(true);
+  if(halt)return halted();
+  let recorded;
+  try{({recorded}=await report({events:[{seq:seq(),kind:'mac_approved',details:{planSha256:mine}}]}))}
+  catch(e){return refused(e)}
+  if(recorded!==1)return fail('mac_approval_unrecorded');
+  try{if((await report({state:'running'}))?.state!=='running')return fail('hq_refused')}
+  catch(e){return refused(e)}
+  save({...job,phase:'running'});
+  return null;
+ }
+ // An approved judge job. The plan is derived again and must equal the approved
+ // one. It needs the same two approvals as any job, then only reads.
+ async function approvedAssess(j,mine){
+  let plan;
+  try{
+   plan=judgePlan(j.packet,listed(j.plan?.unavailable));
+   if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
+  }catch(e){return fail(...refusal(e))}
+  const now_=usage()||{},hit=[plan.judge,plan.second].find(p=>Object.hasOwn(now_,p));
+  if(hit)return fail('provider_exhausted','',[spentEvent({provider:hit,until:now_[hit]?.until})]);
+  const stopped=await bothApprovals(mine,{goal:j.goal,plan:j.plan,planSha256:mine,assess:true,files:[],limits:plan.limits,preview:'',requests:[],count:2});
+  if(stopped!==null)return stopped;
+  say('HQ job · judging '+plan.component+' (read only)');
+  const answers=[];
+  // One judge after the other, each in its own clone. Neither sees the other's answer.
+  for(const provider of [plan.judge,plan.second]){
+   planning=new AbortController();
+   let reply;
+   try{reply=await judge({provider,spec:j.packet.spec},{signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}})}
+   catch{reply=null}
+   finally{planning=null}
+   if(!halt&&reply?.exhausted?.provider===provider){spent=reply.exhausted;halt='exhausted'}
+   if(!halt)await beat(true);
+   if(halt)return halted();
+   if(!reply?.answer||!Array.isArray(reply.answer.criteria)||!Array.isArray(reply.criteria)||!reply.criteria.length)
+    return fail(['manifesto_mismatch','verdict_rejected'].includes(reply?.reason)?reply.reason:'judging_failed',typeof reply?.error==='string'?reply.error:'');
+   answers.push({judge:provider,answer:reply.answer,criteria:reply.criteria});
+  }
+  // Both judges read the same revision, so they answered the same criteria.
+  if(!isDeepStrictEqual(answers[0].criteria,answers[1].criteria))return fail('manifesto_mismatch');
+  const candidate=assessReceipt({spec:j.packet.spec,plan,planSha256:mine,verdict:combine(answers[0],answers[1],answers[0].criteria),
+   judgedAt:new Date(now()).toISOString(),unsafe});
+  if(candidate.error)return fail(candidate.error);
+  return record(j,candidate,'HQ job · verdict recorded · nothing was changed');
+ }
  async function approved(j){
   // Recompute from what HQ returned. Both digests must be this one.
   let mine='';
   try{mine=planDigest(j.packet?.spec,j.plan)}catch{}
   if(!digest.test(mine)||mine!==j.planSha256||mine!==j.approvedPlanSha256)return fail('digest_mismatch');
   save({...job,planSha256:mine});
+  if(isAssess(j.packet))return approvedAssess(j,mine);
   let plan,offer,planned=null;
   // A plan made here from prose is rebuilt from the text kept when it was made.
   // Never planned again: another Mac, or a reinstall, cannot run it.
@@ -374,27 +448,9 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   // An agent the plan names ran out of tokens since. Never switched: a new plan needs new approvals.
   const now_=usage()||{},hit=plan.tasks.flatMap(t=>[t.builder,t.reviewer]).find(p=>Object.hasOwn(now_,p));
   if(hit)return fail('provider_exhausted','',[spentEvent({provider:hit,until:now_[hit]?.until})]);
-  say('HQ job · confirm the plan on this Mac');
-  let yes=false,waiting=true;
-  const closing=new AbortController();
-  const ask=Promise.resolve().then(()=>confirm({goal:j.goal,plan:j.plan,planSha256:mine,files:plan.tasks.flatMap(t=>t.files),
-   limits:plan.limits,preview:offer.preview,requests:offer.jobs.map(x=>x.request),count:offer.count},closing.signal)).then(v=>v===true,()=>false);
-  // Keep the lease while a person reads. A pause, cancel or lost claim closes the dialog.
-  const limit=(async()=>{for(const end=now()+confirmMs;waiting&&now()<end&&!halt;){await pause(1000);await beat()}return false})();
-  yes=await Promise.race([ask,limit]);
-  waiting=false;closing.abort();
-  if(halt)return halted();
-  // No, a closed dialog and a timeout are the same answer. Nothing runs.
-  if(yes!==true)return fail('mac_declined');
-  await beat(true);
-  if(halt)return halted();
-  let recorded;
-  try{({recorded}=await report({events:[{seq:seq(),kind:'mac_approved',details:{planSha256:mine}}]}))}
-  catch(e){return refused(e)}
-  if(recorded!==1)return fail('mac_approval_unrecorded');
-  try{if((await report({state:'running'}))?.state!=='running')return fail('hq_refused')}
-  catch(e){return refused(e)}
-  save({...job,phase:'running'});
+  const stopped=await bothApprovals(mine,{goal:j.goal,plan:j.plan,planSha256:mine,files:plan.tasks.flatMap(t=>t.files),
+   limits:plan.limits,preview:offer.preview,requests:offer.jobs.map(x=>x.request),count:offer.count});
+  if(stopped!==null)return stopped;
   return run(j,offer,mine);
  }
  async function run(j,offer,mine){
@@ -411,12 +467,15 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   let candidate;
   try{candidate=receipt({root,id:result.id,spec:j.packet.spec,planSha256:mine,starts:result.starts,evidence})}
   catch{return fail('evidence_invalid')}
+  return record(j,candidate,'HQ job · result recorded · patches kept on this Mac');
+ }
+ async function record(j,candidate,done){
   for(let attempt=0;;attempt++){
    try{
     await call('result',{...claim(),candidate});
     plans=plans.filter(p=>p.goal!==j.goal);
     save(null);
-    return say('HQ job · result recorded · patches kept on this Mac');
+    return say(done);
    }catch(e){
     if(e.code)return refused(e);
     if(attempt>=2)return fail('hq_unreachable');

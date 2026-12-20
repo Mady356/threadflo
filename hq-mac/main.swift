@@ -419,12 +419,14 @@ final class App: NSObject, NSApplicationDelegate {
             send(["confirmReply":["id":id,"ok":false] as [String:Any]]); return
         }
         let planned = request["planned"] as? Bool == true
+        // A judge job only reads: two agents judge one map item against its manifesto.
+        let assess = request["assess"] as? Bool == true
         let alert = NSAlert()
-        alert.messageText = "Run the plan a founder approved in HQ?"
-        alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task (one for a task the local model builds), 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
+        alert.messageText = assess ? "Let two agents judge this item, read only?" : "Run the plan a founder approved in HQ?"
+        alert.informativeText = assess ? "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". This job only reads and judges. Two different agents each read a throwaway clone of this commit and judge the item against its manifesto. Two starts, 10 minutes each. No file is changed and nothing is built, pushed, merged or deployed. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. The verdict is a suggestion: only a founder approves a rating." : "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task (one for a task the local model builds), 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
         alert.accessoryView = detailBox("Plan digest (SHA-256). It must match the digest shown in HQ.\n" + digest + "\nHQ job " + goal + "\n\n" + text, height:305, footer:0)
         alert.addButton(withTitle:"Cancel")
-        alert.addButton(withTitle:"Run approved plan")
+        alert.addButton(withTitle:assess ? "Judge, read only" : "Run approved plan")
         confirmID = id
         NSSound.beep()
         NSApp.requestUserAttention(.criticalRequest)

@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from "pg";
 import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
+import { readVerdict, type AgentVerdict, type VerdictSummary } from "./manifesto-verdict";
 
 /**
  * Shared engineering worker, phase 1 (docs/architecture/hq-shared-worker.md).
@@ -67,7 +68,7 @@ export function verifyWorkerToken(token: string, now = Date.now()) {
   } catch { return null; }
 }
 
-async function transaction<T>(db: Pool, run: (client: PoolClient) => Promise<T>) {
+export async function transaction<T>(db: Pool, run: (client: PoolClient) => Promise<T>) {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
@@ -389,11 +390,16 @@ export function workerJobTitle(objective: unknown): string | null {
   return title.length > 120 ? title.slice(0, 119).trimEnd() + "…" : title;
 }
 
-/** What a founder sees: enrolled Macs, jobs without their packets, and the plan and recent progress of one job. */
-export async function workerOverview(db: Pool, goal: string | null) {
+/**
+ * What a founder sees: enrolled Macs, jobs without their packets, and the plan and recent progress of one job.
+ * A judge job also says which item, manifesto revision and commit it is about. `verdicts` is the latest finished
+ * verdict for each item, as a summary; `component` adds the full verdict of that one item.
+ */
+export async function workerOverview(db: Pool, goal: string | null, component: string | null = null) {
   if (goal !== null && !agentId.test(goal)) throw new WorkerError("invalid_command", 400);
+  if (component !== null && (component.length > 100 || !/^[a-z]+:[a-z0-9._-]+$/.test(component))) throw new WorkerError("invalid_command", 400);
   await sweep(db);
-  const [devices, queue, events] = await Promise.all([
+  const [devices, queue, events, judged] = await Promise.all([
     db.query(`SELECT id, name, enrolled_at AS "enrolledAt", last_seen_at AS "lastSeenAt", revoked_at AS "revokedAt"
       FROM threadflo_hq.worker_devices ORDER BY enrolled_at`),
     db.query(`SELECT j.goal, j.state, (j.state='awaiting_plan_approval' AND j.worker IS NULL) AS parked, j.control, j.fence::int AS fence, j.worker,
@@ -402,15 +408,30 @@ export async function workerOverview(db: Pool, goal: string | null) {
         j.approved_at AS "approvedAt", j.proposed_by AS "proposedBy", p.name AS "proposedByName", j.any_device AS "anyDevice",
         m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt",
         j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt",
-        j.packet->'spec'->>'objective' AS objective
+        j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind,
+        CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
+          'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
+          'baseline', j.packet->'spec'->>'baseline') END AS assess
       FROM ${jobs} j LEFT JOIN threadflo_hq.worker_devices p ON p.id=j.proposed_by
       LEFT JOIN LATERAL (SELECT e.worker, e.at FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
         AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
       ORDER BY j.queued_at DESC LIMIT 200`, [goal]),
     goal ? db.query(`SELECT id::int AS id, fence::int AS fence, seq, worker, kind, details, at FROM threadflo_hq.worker_events
       WHERE goal=$1 ORDER BY id DESC LIMIT 200`, [goal]) : { rows: [] },
+    // A cancelled job's verdict is discarded. The receipt must be about the item and revision its own packet pinned.
+    db.query(`SELECT DISTINCT ON (packet->'spec'->>'component') goal, candidate, updated_at AS at, packet->'spec' AS spec
+      FROM ${jobs} WHERE packet->>'kind'='assess' AND state='awaiting_delivery' AND candidate IS NOT NULL
+      ORDER BY packet->'spec'->>'component', updated_at DESC`),
   ]);
   // The prompt is read only to make the title. It is not returned.
-  const titled = queue.rows.map(({ objective, ...job }) => ({ ...job, title: workerJobTitle(objective) }));
-  return { devices: devices.rows, jobs: titled, events: events.rows.reverse() };
+  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" ? "assess" : "handoff", title: workerJobTitle(objective) }));
+  const verdicts: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] = [];
+  for (const row of judged.rows) {
+    const verdict = readVerdict(row.candidate);
+    if (!verdict || verdict.component !== row.spec?.component || verdict.manifestoRevision !== row.spec.manifestoRevision ||
+        verdict.base !== row.spec.baseline) continue;
+    const { criteria, gaps, nextCheck, ...summary } = verdict;
+    verdicts.push({ ...summary, goal: row.goal, at: new Date(row.at).toISOString(), ...(verdict.component === component && { criteria, gaps, nextCheck }) });
+  }
+  return { devices: devices.rows, jobs: titled, events: events.rows.reverse(), verdicts };
 }

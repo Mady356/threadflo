@@ -9,13 +9,14 @@ export function linked(brief,base,options){
 // Adapted from Threadflo HQ v8, commit 01329391. No server or browser pairing.
 import {classify,modelAccess} from './diagnostics.mjs';
 import {plannerProviders,plannerArgs,planLimits} from './planning.mjs';
+import {judgeProviders,judgeLimits,readManifesto,judgePrompt,readAnswer,checkEvidence} from './judge.mjs';
 import {geminiFlags,geminiEnv,geminiArgs,geminiResult,prepareGemini,systemPolicyPresent,requestName,requestInstruction,checkInstruction} from './gemini.mjs';
 import {defaultModel,validModel,localEnv,localArgs,localFlags,localIssue,warmModel} from './local.mjs';
 import {exhaustion} from './exhaustion.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
-import {lstatSync,statfsSync,mkdirSync,readFileSync,existsSync,writeFileSync,unlinkSync,rmSync} from 'node:fs';
+import {lstatSync,statfsSync,mkdirSync,readFileSync,existsSync,writeFileSync,unlinkSync,rmSync,realpathSync} from 'node:fs';
 import {spawn,spawnSync,execFileSync} from 'node:child_process';
 import {createInterface} from 'node:readline';
 const repo=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();
@@ -241,19 +242,51 @@ export function work(brief,base,step=null){
 // The planning step for a prose HQ job: one read-only agent start in a fresh
 // clone with no remote, removed afterwards. The clone must be unchanged when the
 // agent exits, or the answer is refused. Never Cursor.
-export async function planObjective(provider,prompt,base,signal){
- if(!plannerProviders.includes(provider))return {error:'This agent cannot plan'};
- if(current||concurrent.size||!commands.has(provider)||revision()!==base)return {error:'Busy, branch changed or planner not ready'};
+export const planObjective=(provider,prompt,base,signal)=>readOnlyStart(provider,base,signal,{who:'planner',Who:'Planner',verb:'plan',limits:planLimits,prompt:()=>prompt});
+// One judge of a judge job (judge.mjs): the same read-only start, at the job's
+// commit. The manifesto is read from the clone and must be the revision HQ
+// pinned. Cited paths are checked against the clone before it is deleted.
+// Never the local model, never Cursor.
+export function judgeItem(provider,spec,signal,screen){
+ if(!judgeProviders.includes(provider))return Promise.resolve({error:'This agent cannot judge'});
+ let criteria;
+ return readOnlyStart(provider,spec.baseline,signal,{who:'judge',Who:'Judge',verb:'judge',limits:judgeLimits,
+  prompt(dest){
+   let text;
+   try{const file=join(dest,spec.manifestoPath),st=lstatSync(file);if(!st.isFile()||st.size>judgeLimits.manifesto*4)throw Error();text=readFileSync(file,'utf8')}
+   catch{return {error:'Manifesto not in this commit',reason:'manifesto_mismatch'}}
+   const m=readManifesto(text);
+   if(!m||m.revision!==spec.manifestoRevision||!m.criteria.length)return {error:'Manifesto differs from the revision HQ pinned',reason:'manifesto_mismatch'};
+   criteria=m.criteria;
+   return judgePrompt({base:spec.baseline,component:spec.component,manifesto:m.text,criteria});
+  },
+  finish(dest,text){
+   const answer=readAnswer(text,criteria,screen);
+   if(answer.error)return {error:answer.error,reason:'verdict_rejected'};
+   return {answer:checkEvidence(answer,path=>inClone(dest,path)),criteria};
+  }});
+}
+// A cited path counts only when it is a real file or folder inside the clone.
+function inClone(dest,path){
+ try{const real=realpathSync(join(dest,path)),root=realpathSync(dest);return real.startsWith(root+'/')&&!real.startsWith(join(root,'.git'))}
+ catch{return false}
+}
+async function readOnlyStart(provider,base,signal,{who,Who,verb,limits,prompt:ask,finish}){
+ if(!plannerProviders.includes(provider))return {error:'This agent cannot '+verb};
+ if(current||concurrent.size||!commands.has(provider)||revision()!==base)return {error:'Busy, branch changed or '+who+' not ready'};
  if(!hasSpace())return {error:'Low disk space'};
  const bin=commands.get(provider);
  if(provider==='claude'){const issue=claudeIssue(bin);if(issue)return {error:issue}}
- const folder=join(parent,'plan-'+randomUUID()),dest=join(folder,'clone'),result=join(folder,'answer.txt');
+ const folder=join(parent,verb+'-'+randomUUID()),dest=join(folder,'clone'),result=join(folder,'answer.txt');
  mkdirSync(folder,{mode:0o700});
  const job={phase:'testing',provider};current=job;
  try{
   git('-c','core.hooksPath=/dev/null','clone','--quiet','--no-local','--depth=1','--',repo,dest);
   if(git('-C',dest,'rev-parse','HEAD')!==base)return {error:'Source branch changed'};
   git('-C',dest,'remote','remove','origin');
+  const prompt=ask(dest);
+  if(typeof prompt!=='string')return prompt;
+  const done_=text=>finish?finish(dest,text):{text};
   let args,input=prompt,name='';
   if(provider==='gemini'){
    name=requestName();
@@ -267,12 +300,12 @@ export async function planObjective(provider,prompt,base,signal){
    proc.stderr.setEncoding('utf8').on('data',part=>{stderr=tail(stderr,part)});
    job.proc=proc;
    const fail=why=>{if(!failure){failure=why;stop(job)}};
-   const timer=setTimeout(()=>fail('Planner time limit ('+planLimits.minutes+' min)'),planLimits.minutes*60000);
+   const timer=setTimeout(()=>fail(Who+' time limit ('+limits.minutes+' min)'),limits.minutes*60000);
    if(signal?.aborted)fail('Stopped');
    signal?.addEventListener('abort',()=>fail('Stopped'));
    proc.on('error',()=>fail('CLI start failed'));
    proc.stdin.on('error',()=>{});proc.stdin.end(input);
-   proc.stdout.setEncoding('utf8').on('data',part=>{if(text.length+part.length>planLimits.bytes)fail('Planner answer too large');else text+=part});
+   proc.stdout.setEncoding('utf8').on('data',part=>{if(text.length+part.length>limits.bytes)fail(Who+' answer too large');else text+=part});
    proc.on('close',code=>{clearTimeout(timer);job.proc=undefined;
     if(!failure&&code!==0){const spent=spentFrom(provider,text.slice(-16384)+'\n'+stderr);if(spent)return done({error:'Out of tokens',exhausted:spent})}
     done(failure?{error:failure}:code!==0?{error:'CLI exited with code '+code}:{text})});
@@ -280,25 +313,25 @@ export async function planObjective(provider,prompt,base,signal){
   if(out.error)return out;
   if(name)unlinkSync(join(dest,name));
   // Read only: nothing in the clone may have changed.
-  if(git('-C',dest,'status','--porcelain','--untracked-files=all')!=='')return {error:'The planner changed files'};
+  if(git('-C',dest,'status','--porcelain','--untracked-files=all')!=='')return {error:'The '+who+' changed files'};
   if(provider==='codex'){
    const st=lstatSync(result);
-   if(!st.isFile()||st.nlink!==1||st.size>100000)return {error:'Invalid planner answer'};
-   return {text:readFileSync(result,'utf8')};
+   if(!st.isFile()||st.nlink!==1||st.size>100000)return {error:'Invalid '+who+' answer'};
+   return done_(readFileSync(result,'utf8'));
   }
   if(provider==='gemini'){
    const g=geminiResult(out.text);
-   if(!g.error)return {text:g.text};
+   if(!g.error)return done_(g.text);
    const spent=spentFrom(provider,g.detail||'');
    return spent?{error:'Out of tokens',exhausted:spent}:{error:g.error};
   }
   const data=JSON.parse(out.text.trim());
   if(data.is_error||data.error||data.subtype&&data.subtype!=='success'||typeof data.result!=='string'){
    const spent=spentFrom(provider,out.text.slice(-16384));
-   return spent?{error:'Out of tokens',exhausted:spent}:{error:'Invalid planner answer'};
+   return spent?{error:'Out of tokens',exhausted:spent}:{error:'Invalid '+who+' answer'};
   }
-  return {text:data.result};
- }catch{return {error:'Planner failed'}}
+  return done_(data.result);
+ }catch{return {error:Who+' failed'}}
  finally{current=undefined;rmSync(folder,{recursive:true,force:true})}
 }
 

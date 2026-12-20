@@ -1,3 +1,5 @@
+import type { AgentVerdict, VerdictSummary } from "./manifesto-verdict";
+
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
  * The founder API (`/api/internal/hq-worker/founder`) is the only source. Nothing here decides a transition:
@@ -14,9 +16,16 @@ export type WorkerJobView = {
   updatedAt: string;
   /** From the stored prompt, derived on the server. The prompt itself is never returned. Absent on older servers. */
   title?: string | null;
+  /** "assess" for a judge job: two agents judge one map item against its manifesto, read only. */
+  kind?: string;
+  assess?: { component: string; manifestoPath: string; manifestoRevision: string; baseline: string } | null;
 };
+/** A judge job only reads. Its plan, steps and result are worded differently. */
+export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
-export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[] };
+export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
+  /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
+  verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 
 export const isDigest = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 const isObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -63,6 +72,10 @@ const reasons: Record<string, string> = {
   evidence_invalid: "the run's evidence did not check out",
   interrupted: "the Mac restarted during the run",
   unexpected_state: "the job was in an unexpected state",
+  manifesto_mismatch: "the manifesto on the Mac's commit is not the revision HQ pinned",
+  verdict_rejected: "a judge's answer was not a verdict",
+  verdict_withheld: "the verdict could not be sent safely",
+  judging_failed: "a judge could not finish",
 };
 export const reasonText = (code: string | null | undefined) =>
   !code ? "no reason given" : reasons[code] ?? code.replaceAll("_", " ");
@@ -81,8 +94,8 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
     case "awaiting_plan_approval":
       return needsApproval(job) ? { label: "Needs your approval", tone: "warn", needsYou: true }
         : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
-    case "running": return { label: "Running on " + macName(job, devices), tone: "accent", needsYou: false };
-    case "candidate_ready": case "awaiting_delivery": return { label: "Result ready", tone: "ok", needsYou: false };
+    case "running": return { label: (isJudgeJob(job) ? "Judging on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
+    case "candidate_ready": case "awaiting_delivery": return { label: isJudgeJob(job) ? "Verdict ready" : "Result ready", tone: "ok", needsYou: false };
     case "paused": return { label: "Paused", tone: "neutral", needsYou: false };
     case "stalled": return { label: "Stalled", tone: "warn", needsYou: false };
     case "failed": return { label: "Failed · " + reasonText(job.reason), tone: "warn", needsYou: false };
@@ -92,6 +105,8 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
 }
 
 export const steps = ["Prompt", "Plan", "Approved in HQ", "Confirmed on Mac", "Run", "Report"] as const;
+/** A judge job goes through the same two approvals. It then reads and judges; it builds nothing. */
+export const judgeSteps = ["Manifesto", "Plan", "Approved in HQ", "Confirmed on Mac", "Judge (read only)", "Verdict"] as const;
 /** The step a job is on, 0 to 5. Every step before it is done. */
 export function jobStep(job: WorkerJobView) {
   if (job.candidate || ["candidate_ready", "awaiting_delivery"].includes(job.state)) return 5;
@@ -183,12 +198,21 @@ const errors: Record<string, string> = {
   unknown_goal: "This job is not in your HQ queue any more.",
   stale_plan: "The plan changed while you were reading it. The new plan and its fingerprint are shown now.",
   invalid_transition: "That is not possible in the job's current state. The page now shows the latest state.",
-  already_queued: "This work is already queued.",
+  already_queued: "This is already queued.",
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",
   invalid_command: "HQ did not accept that request.",
   unknown_device: "That Mac is already revoked or no longer enrolled.",
   not_found: "The Mac queue isn't set up on this HQ yet.",
+  no_criteria: "This manifesto has no criteria yet, so there is nothing to judge.",
+  unknown_component: "This item has no manifesto in this build.",
+  baseline_configuration_required: "This HQ does not know which commit it runs, so it cannot pin a judge job.",
+  verdict_stale: "The manifesto changed after this verdict. Ask the agents to judge again.",
+  not_rateable: "This item cannot be rated yet: it has no registered goal.",
+  decision_changed: "The item's goal changed. Reload and try again.",
+  decision_conflict: "A rating proposal for this item changed meanwhile. Reload and try again.",
+  session_conflict: "The session changed meanwhile. Reload and try again.",
+  scope_denied: "Your session for this item cannot record a rating.",
   workspace_unavailable: "The Mac queue isn't available right now. Try again in a moment.",
 };
 const agentNames: Record<string, string> = { codex: "Codex", claude: "Claude Code", gemini: "Gemini", cursor: "Cursor", local: "Local model" };
