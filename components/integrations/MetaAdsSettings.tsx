@@ -64,7 +64,7 @@ export function MetaAdsSettings() {
   };
 
   return (
-    <Screen title="Meta Ads" back="/more/integrations" detail>
+    <Screen title="Meta Ads" back="/more/integrations/meta-ads" detail>
       {params.get("connected") ? <Alert title="Meta connected">Choose the ad account Threadflo should read.</Alert> : null}
       {error ? <Alert title="Meta Ads" tone="urgent">{error}</Alert> : null}
       {!state ? (error ? null : <p role="status">Checking Meta Ads…</p>)

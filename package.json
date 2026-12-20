@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "audit:atlas": "node --import tsx scripts/atlas-audit.mjs",
-    "test:agents:connection-health": "node --import tsx --test scripts/agents/connection-health.test.ts",
-    "test:agents:books-posting": "node --import tsx --test scripts/agents/books-posting.test.ts",
-    "test:atlas": "node --import tsx --test scripts/atlas-domain-tests.ts scripts/atlas-index-tests.ts scripts/atlas-capture-tests.ts scripts/atlas-inbox-tests.ts scripts/journey-navigation-tests.ts scripts/journey-links-tests.ts scripts/purchase-audit-tests.ts scripts/map-audit-tests.ts scripts/founder-activity-tests.ts scripts/journey-notes-tests.ts scripts/github-read-tests.ts scripts/github-changes-tests.ts",
+    "manifesto": "node --import tsx scripts/manifesto-generate.mjs",
+    "manifesto:check": "node --import tsx scripts/manifesto-generate.mjs --check",
+    "test:atlas": "node --import tsx --test scripts/atlas-domain-tests.ts scripts/atlas-index-tests.ts scripts/atlas-capture-tests.ts scripts/atlas-inbox-tests.ts scripts/journey-navigation-tests.ts scripts/journey-links-tests.ts scripts/purchase-audit-tests.ts scripts/map-audit-tests.ts scripts/founder-activity-tests.ts scripts/today-feed-tests.ts scripts/journey-notes-tests.ts scripts/github-read-tests.ts scripts/github-changes-tests.ts scripts/hq-work-tests.ts scripts/manifesto-tests.ts scripts/manifesto-verdict-tests.ts",
     "test:intelligence:acceptance": "node --test scripts/intelligence-acceptance/acceptance.test.mjs",
     "eval:intelligence:acceptance": "node scripts/intelligence-acceptance/run.mjs",
     "test:shopify:variants": "node --import tsx scripts/provider-normalizers/shopify-variant-mapping-tests.mts && node --import tsx scripts/provider-normalizers/shopify-variant-confirmation-db-tests.mts",
@@ -103,6 +103,7 @@
     "build": "next build",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "test:fast": "node scripts/ci/fast-checks.mjs",
+    "test:provider-connections": "node --import tsx scripts/provider-connection-tests.ts",
     "seed": "tsx scripts/seed.ts",
     "seed:generic-store": "tsx scripts/seed-generic-store.ts",
     "seed:palki-demo": "tsx scripts/seed-palki-demo.ts",
@@ -133,6 +134,10 @@
     "test:perf-diagnosis": "node --import tsx scripts/performance-diagnosis-tests.ts",
     "test:observability-db": "node --import tsx scripts/observability-db-tests.ts",
     "test:living-map": "node --import tsx scripts/living-map-tests.ts",
+    "test:hosted-hq": "node --import tsx --test scripts/hosted-hq-tests.ts scripts/hosted-hq-chatgpt-tests.ts",
+    "test:hq-worker": "node --import tsx --test scripts/hq-worker-tests.ts",
+    "test:hq-mac": "node --test hq-mac/worker.test.mjs hq-mac/agents.test.mjs hq-mac/local.test.mjs hq-mac/judge.test.mjs hq-mac/cloud.test.mjs",
+    "test:hq-mac:bundled": "node --test --test-concurrency=2 hq-mac/*.test.mjs",
     "test:living-map-db": "node --import tsx scripts/living-map-db-tests.ts",
     "test:living-map-metric-reads": "node --import tsx scripts/living-map-metric-reads-tests.ts",
     "founder:workspace": "node --env-file-if-exists=.env.local scripts/founder-workspace.mjs",
@@ -279,7 +284,9 @@
     "test:storage-audit": "node scripts/storage-audit-tests.mjs",
     "evidence:restore": "node scripts/restore-evidence-archives.mjs",
     "storage:health": "node scripts/storage-audit.mjs --health",
-    "test:temp-workspace": "node scripts/temp-workspace-tests.mjs"
+    "test:temp-workspace": "node scripts/temp-workspace-tests.mjs",
+    "test:agents:connection-health": "node --import tsx --test scripts/agents/connection-health.test.ts",
+    "test:agents:books-posting": "node --import tsx --test scripts/agents/books-posting.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
