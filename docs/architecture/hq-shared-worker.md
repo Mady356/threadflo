@@ -98,7 +98,7 @@ Storage, device tokens, leases, the approval wait and the worker API exist. The 
 
 - **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
 - **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
-- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`.
+- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`. For judge jobs (below) `GET` also returns `verdicts`, with `?component=` adding that item's full verdict, and `POST` takes `queue_assessment` and `use_verdict`.
 - **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
 - **Tests:** `npm run test:hq-worker` (`scripts/hq-worker-tests.ts`) and `npm run test:hosted-hq` (`scripts/hosted-hq-tests.ts`, `scripts/hosted-hq-chatgpt-tests.ts`). Neither is part of `test:fast`. Both need a throwaway local Postgres 16 that listens only on a unix socket, on port 56771, in a directory named `/tmp/threadflo-hq-pg.<letters or digits>`. Set `THREADFLO_HQ_TEST_SOCKET` to that directory and `PGUSER` to the cluster's superuser. Use a fresh cluster for each command: each one installs the schema itself. They refuse any other address.
 
@@ -228,6 +228,54 @@ A run that was interrupted is reported `failed` with `interrupted` and never rep
 **Kept, and now local.** V5 objectives from the clipboard and the drill, saved-batch review and continuation, and "Verify agents". Their session records live in a file on the Mac (`ledger.mjs`), not on a site. A clipboard objective's component names are no longer checked against the Living Map.
 
 **Not compiled.** `main.swift` was edited without a Swift compiler: the `URLSession` transport, the keychain item, enrolment, token refresh, the heartbeat timer, the approval dialog and the new menu. `install.sh` was not run. Both need a first build and a check on a Mac before use.
+
+### Judging an item against its manifesto
+
+Founders' decision, 20 December 2026: a rating comes from a manifesto. Every map item has one in `docs/manifesto/` ([README](../manifesto/README.md)), and an agent judges whether the item has achieved what its manifesto says. This is a second kind of job in the same queue. It reads only. **No schema change**: migration 003 is untouched, because packets, plans and candidates are JSON.
+
+**Queueing.** A founder presses **Ask agents to judge** on an item. `POST { action: "queue_assessment", component }` creates a job with a new goal id and this packet (`lib/living-map/hq-assess.ts`):
+
+```json
+{ "goal": "<uuid>", "kind": "assess",
+  "spec": { "objective": "Judge <item name> against its manifesto\n<fixed read-only text>", "priority": "normal",
+    "baseline": "<deployed commit>", "repository": "<this repository>", "ref": "<deployed commit>", "policy": "read-only-assess-v1",
+    "component": "module:purchase", "manifestoPath": "docs/manifesto/module/purchase.md", "manifestoRevision": "<sha256 of the manifesto body>" },
+  "knowledge": { "pinned": { "components": ["module:purchase"] } } }
+```
+
+The baseline is the commit HQ runs (`componentRegistry().revision`), as for a hosted handoff. Refused: an item with no manifesto (`unknown_component`), a manifesto with no criteria (`no_criteria`), an HQ that does not know its commit (`baseline_configuration_required`), and a second open judge job for the same item (`already_queued`). The title is the first line of the objective. A judge job belongs to the map, not to a session, so every founder can read and control it.
+
+**The plan** is derived on the Mac with no agent (`assessPlan` in `hq-mac/judge.mjs`), so it is the same every time:
+
+```json
+{ "format": "threadflo-hq-mac/assess/1", "kind": "assess", "component": "…", "manifestoPath": "…", "manifestoRevision": "…", "base": "<commit>",
+  "judge": "claude", "second": "codex", "limits": { "starts": "2", "minutes": "10" }, "boundary": "Read only. …" }
+```
+
+The judges are the first two agents chosen under HQ job agents on that Mac that are subscription agents and not out of tokens (then `unavailable` lists the ones left out). Two different agents, or the job fails with `subscriptions_exhausted`. The local model and Cursor never judge.
+
+**Both approvals still apply.** The plan parks, a founder approves its digest in HQ, the Mac claims it again, derives the plan again, requires it to equal the approved one, and a person confirms it on the Mac. The HQ job page and the Mac dialog both say that this job only reads and judges.
+
+**Judging.** One judge after the other. Each gets a fresh clone of the commit under `~/Threadflo-HQ-sessions/judge-<id>/` with the remote removed, deleted afterwards, and the planner's read-only start: Codex `--sandbox read-only`, Claude Code `--tools Read,Glob,Grep --permission-mode dontAsk`, Gemini its read role. The Mac reads the manifesto from the clone and refuses unless its revision is the one HQ pinned (`manifesto_mismatch`). The prompt is fixed text with the manifesto inside it as a JSON string. Limits: 10 minutes and 2 MB of output for each judge, one start each, no retry. A judge that changes the clone is refused.
+
+Each judge answers in JSON: for every `Dn` criterion `{ id, verdict: "met" | "not_met" | "unclear", evidence: [{ path, lines?, note }], reason }`, plus `overall`, `gaps` and `nextCheck`. **The rules are in code**, in `hq-mac/judge.mjs`, and HQ applies the first three again when it reads the receipt (`readVerdict` in `lib/living-map/manifesto-verdict.ts`):
+
+1. A criterion is `met` only when both judges say `met`.
+2. A criterion the judges disagree on is `unclear`, and both reasons are kept.
+3. A cited path must exist in the clone. One that does not is dropped and counted. `met` with no path left is `unclear`.
+4. A missing, repeated or malformed answer for a criterion is `unclear`. An answer that is not JSON fails the job (`verdict_rejected`).
+5. `overall` is `achieved` only when every criterion is `met`. What a judge wrote as `overall` is ignored.
+6. Reasons, notes, gaps and the next check pass the app's private-text screen or are left out, and are cut to length.
+
+**The receipt** (`format: "threadflo-hq-mac/assess-receipt/1"`) goes to `result` like any candidate, with `verdict: "human_review"`: the item, manifesto path and revision, commit, plan digest, the two judges, `judgedAt`, `overall`, `met`, `total`, every criterion with both judges' verdicts and reasons and up to four evidence entries, `gaps`, `nextCheck` and `dropped`. It stays under 15,000 characters by shortening notes and reasons, never by leaving a criterion out. A path that trips HQ's screen (for example one containing `/home/`) is sent as `withheld <hash>`. No file text is sent.
+
+**The suggested level** is computed by HQ from the criteria (`suggestedLevel`), on the existing scale: 5 Goal met when every criterion is met; 4 Close to goal when at least two thirds are met; 3 Core path works when at least half are; 2 Early progress when at least one is; 1 Goal defined when none is.
+
+**From verdict to rating.** A verdict is never a rating. **Use as suggested rating** (`POST { action: "use_verdict", goal }`) records it through the existing `propose_assessment` and `submit_decision` session commands, in the founder's active session for the item or a new one covering only that item, with the level, a rationale naming the two agents, the commit and the manifesto revision, and GitHub links to the manifesto and the cited files at that commit. A founder then approves the exact revision in the session, as for any assessment. Nothing approves it automatically. It is refused when the manifesto changed since (`verdict_stale`) or the item has no registered goal (`not_rateable`).
+
+**In HQ.** The item brief shows the manifesto, then "Agent verdict": Achieved or Not yet, how many criteria are met, each criterion with its evidence links, who judged, when, "Judged at commit … against manifesto revision …", and Stale once the manifesto's body changes. Today's "Map at a glance" and the map root count items Achieved, Not yet and Not judged from the latest verdicts that are not stale. A founder discards a verdict by cancelling its job. Agent verdicts are never shown as founder-approved.
+
+**Tests.** `npm run test:hq-mac` (`hq-mac/judge.test.mjs`, and the stand-in queue in `hq-mac/worker.test.mjs`), `npm run test:hq-worker` (the real queue with simulated judges, through to a founder-approved rating), and in `test:atlas` `scripts/manifesto-tests.ts` and `scripts/manifesto-verdict-tests.ts`.
 
 ### Choices made where the design left room
 

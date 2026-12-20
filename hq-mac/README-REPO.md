@@ -112,5 +112,5 @@ Continuous discovery, the work queue, loops, release candidates, the planner and
 
 ## Tests
 
-- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, Gemini's settings and argv, the local model, difficulty and out-of-tokens handling, with simulated CLIs and a simulated Ollama on loopback. Offline, no real CLIs.
+- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, judge jobs (`judge.mjs`: two read-only judges and the verdict rules), Gemini's settings and argv, the local model, difficulty and out-of-tokens handling, with simulated CLIs and a simulated Ollama on loopback. Offline, no real CLIs.
 - `npm run test:hq-mac:bundled`: every test in this folder. The app's own tests need the check engine: run `bash hq-mac/build-engine.sh` on a Mac first.
