@@ -182,6 +182,7 @@
     "eval:external-intelligence:signal": "node scripts/external-intelligence-signal-eval.mjs",
     "test:external-intelligence:db": "node scripts/external-intelligence-local-db.mjs && THREADFLO_INTELLIGENCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55441/threadflo_intelligence_20261001 node --import tsx --test scripts/external-intelligence-db.test.ts",
     "test:external-intelligence:e2e": "playwright test -c playwright.external-intelligence.config.ts --trace off",
+    "test:agents:agent-network": "node --import tsx --test scripts/agents/agent-network-handoffs.test.ts scripts/agents/agent-network-abstentions.test.ts scripts/agents/agent-network-morning.test.ts",
     "test:intelligence:v4": "node --import tsx scripts/intelligence-v4-unit-tests.ts && node --import tsx scripts/intelligence-eval.ts",
     "test:intelligence:explore": "node --import tsx scripts/intelligence-explore-tests.ts",
     "test:intelligence:v4:db": "node --import tsx scripts/intelligence-v4-tests.ts",
