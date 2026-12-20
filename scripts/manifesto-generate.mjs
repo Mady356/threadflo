@@ -76,7 +76,10 @@ function markdown(dir) {
     item.isDirectory() ? markdown(join(dir, item.name)) : item.name.endsWith(".md") ? [join(dir, item.name)] : []) : [];
 }
 
-/** What a run would do, without touching a file: every write it would make, and every problem it found. */
+/**
+ * What a run would do, without touching a file: every write it would make, and every problem it found.
+ * @param {{ root?: string, date?: string }} [options]
+ */
 export function plan({ root = ".", date } = {}) {
   const writes = [], problems = [], kept = [], files = {};
   for (const id of Object.keys(atlas).sort()) {

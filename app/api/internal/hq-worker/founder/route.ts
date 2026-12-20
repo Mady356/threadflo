@@ -4,6 +4,9 @@ import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/obse
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { createEnrolment, founderControl, queueJob, revokeDevice, WorkerError, workerOverview } from "@/lib/living-map/hq-worker";
 import { workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
+import { componentRegistry } from "@/lib/living-map/component-workspace-server";
+import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
 // The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
 export const preferredRegion = "iad1";
@@ -14,16 +17,21 @@ export const runtime = "nodejs";
 const readable = async (founder: string, goals: string[]) => goals.length ? withHostedLedger(false, (_ledger, store) =>
   goals.filter(goal => store.knowledgeHandoff(goal) && store.canReadKnowledgeHandoff(goal, founder))) : [];
 
+// Refusals of the session ledger that a founder can act on. Anything else stays "unavailable".
+const ledgerErrors = ["decision_changed", "decision_conflict", "session_conflict", "invalid_transition", "scope_denied", "invalid_command"];
+
 export async function GET(req: NextRequest) {
   const founder = await requireEngineeringFounder();
   const db = founder && workerDatabase(req);
   if (!db) return workerReply({ error: "not_found" }, 404);
   try {
     const goal = req.nextUrl.searchParams.get("goal");
-    const overview = await workerOverview(db, goal);
-    const allowed = new Set(await readable(founder.id, overview.jobs.map(job => job.goal)));
+    const overview = await workerOverview(db, goal, req.nextUrl.searchParams.get("component"));
+    // Judge jobs are about the map itself: every founder reads them. Handoffs follow session membership.
+    const allowed = new Set([...overview.jobs.filter(job => job.kind === "assess").map(job => job.goal),
+      ...await readable(founder.id, overview.jobs.filter(job => job.kind !== "assess").map(job => job.goal))]);
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
-      events: goal && allowed.has(goal) ? overview.events : [] });
+      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts });
   } catch (error) { return workerFailure(error); }
 }
 
@@ -37,7 +45,20 @@ export async function POST(req: NextRequest) {
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new WorkerError("invalid_command", 400);
     if (body.action === "enrol_code") return workerReply(await createEnrolment(db, founder.id));
     if (body.action === "revoke_device") return workerReply({ ok: await revokeDevice(db, body.device).then(() => true) });
+    // A judge job needs no session: it reads one item's manifesto at the deployed commit. It still needs both approvals.
+    if (body.action === "queue_assessment") {
+      return workerReply(await queueAssessment(db, founder.id, body.component, { repository, baseline: componentRegistry().revision }));
+    }
     const goal = String(body.goal ?? "");
+    if (body.action === "use_verdict") {
+      // Recorded through the existing assessment proposal. A founder still approves it in the session.
+      try {
+        return workerReply(await proposeFromVerdict(db, founder.id, goal, componentRegistry(), run => withHostedLedger(true, run)));
+      } catch (error) {
+        const code = error instanceof Error && !(error instanceof WorkerError) ? error.message : "";
+        throw ledgerErrors.includes(code) ? new WorkerError(code) : error;
+      }
+    }
     if (body.action === "queue") {
       // Queueing is the founder's explicit decision. Creating a handoff never queues it.
       const packet = await withHostedLedger(false, (_ledger, store) => {
@@ -50,7 +71,7 @@ export async function POST(req: NextRequest) {
       await queueJob(db, founder.id, goal, packet);
       return workerReply({ state: "queued", control: null });
     }
-    if (!(await readable(founder.id, [goal])).length) throw new WorkerError("unknown_goal", 404);
+    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length) throw new WorkerError("unknown_goal", 404);
     return workerReply(await founderControl(db, founder.id, body));
   } catch (error) { return workerFailure(error); }
 }
