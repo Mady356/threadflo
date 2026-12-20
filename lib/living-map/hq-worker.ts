@@ -392,7 +392,8 @@ export function workerJobTitle(objective: unknown): string | null {
 
 /**
  * What a founder sees: enrolled Macs, jobs without their packets, and the plan and recent progress of one job.
- * A judge job also says which item, manifesto revision and commit it is about. `verdicts` is the latest finished
+ * A judge job also says which item, manifesto revision and commit it is about, and a steward job which check and commit
+ * (its report is the job's `candidate`, read again by `readStewardReport`). `verdicts` is the latest finished
  * verdict for each item, as a summary; `component` adds the full verdict of that one item.
  */
 export async function workerOverview(db: Pool, goal: string | null, component: string | null = null) {
@@ -411,7 +412,9 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind,
         CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
           'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
-          'baseline', j.packet->'spec'->>'baseline') END AS assess
+          'baseline', j.packet->'spec'->>'baseline') END AS assess,
+        CASE WHEN j.packet->>'kind'='steward' THEN json_build_object('agent', j.packet->'spec'->>'agent',
+          'baseline', j.packet->'spec'->>'baseline') END AS steward
       FROM ${jobs} j LEFT JOIN threadflo_hq.worker_devices p ON p.id=j.proposed_by
       LEFT JOIN LATERAL (SELECT e.worker, e.at FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
         AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
@@ -424,7 +427,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
       ORDER BY packet->'spec'->>'component', updated_at DESC`),
   ]);
   // The prompt is read only to make the title. It is not returned.
-  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" ? "assess" : "handoff", title: workerJobTitle(objective) }));
+  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" ? "assess" : kind === "steward" ? "steward" : "handoff", title: workerJobTitle(objective) }));
   const verdicts: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] = [];
   for (const row of judged.rows) {
     const verdict = readVerdict(row.candidate);

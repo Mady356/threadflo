@@ -27,6 +27,12 @@ import { manifestoFor } from "../lib/living-map/manifesto";
 import { readAssessPlan, readVerdict, verdictStale } from "../lib/living-map/manifesto-verdict";
 import { publishedAssessments, sessionCommand } from "../lib/living-map/scoped-session-service";
 import { jobUsage, readPlan, sentTo, taskAgents, weekUsage } from "../lib/living-map/hq-work";
+// @ts-ignore
+import { compactEvaluations, stewardPlan } from "../hq-mac/steward.mjs";
+import { queueSteward, reusableHistory, stewardGoals, stewardPacket } from "../lib/living-map/hq-steward";
+import { readStewardPlan, readStewardReport, stewardTallyText } from "../lib/living-map/steward-report";
+import { EVALUATIONS } from "../lib/living-map/agents/evaluation-steward/registry";
+import { stewardRun } from "../lib/living-map/agents/evaluation-steward/steward";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -955,4 +961,171 @@ test("a plan with cloud-built tasks round-trips both approvals with its service 
   assert.deepEqual(stopped.events.filter(event => event.kind === "provider_exhausted").map(event => event.details),
     [{ provider: "cloud", until: new Date(until).toISOString() }]);
   assert.equal(jobUsage(job, stopped.events)?.totals.starts, 6);
+});
+
+// Steward jobs through the real queue: no migration, the same plan digest and both approvals, a simulated check on the
+// Mac, and a report HQ reads again. The evaluation check is compared with the last run HQ recorded and nothing else.
+test("a steward job is queued without a migration, takes both approvals, and its report changes nothing but the job", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  const top = mkdtempSync(join(tmpdir(), "hq-mac-steward-"));
+  t.after(async () => { await app.end(); await admin.end(); rmSync(top, { recursive: true, force: true }); });
+  const founder = randomUUID(), cofounder = randomUUID();
+  const repository = "https://github.com/Mady356/threadflo.git";
+  const baseline = "1".repeat(40);
+  const pin = { repository, baseline };
+  const untouched = async () => (await admin.query(`SELECT (SELECT count(*) FROM threadflo_hq.worker_jobs WHERE packet->>'kind' IS DISTINCT FROM 'steward')::int AS others,
+    (SELECT coalesce(max(updated_at), 'epoch') FROM threadflo_hq.worker_jobs WHERE packet->>'kind' IS DISTINCT FROM 'steward') AS latest`)).rows[0];
+  const before = await untouched();
+
+  // The packet is fixed by HQ: one of four checks at the deployed commit. Nothing else can be asked for.
+  await assert.rejects(queueSteward(app, founder, "scan", pin), code("invalid_command", 400));
+  await assert.rejects(queueSteward(app, founder, { agent: "stack-librarian" }, pin), code("invalid_command", 400));
+  await assert.rejects(queueSteward(app, founder, "stack-librarian", { repository, baseline: null }), code("baseline_configuration_required", 503));
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.worker_jobs WHERE packet->>'kind'='steward'")).rows[0].n, 0);
+  const queued = await queueSteward(app, founder, "stack-librarian", pin);
+  assert.match(queued.goal, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  const packetOf = async (goal: string) => (await admin.query("SELECT packet, repository, queued_by, state FROM threadflo_hq.worker_jobs WHERE goal=$1", [goal])).rows[0];
+  const stored = await packetOf(queued.goal);
+  assert.deepEqual(stored.packet, { goal: queued.goal, kind: "steward",
+    spec: { objective: stored.packet.spec.objective, priority: "normal", baseline, repository, ref: baseline, policy: "read-only-steward-v1", agent: "stack-librarian" },
+    knowledge: { pinned: { components: [] } } });
+  assert.deepEqual(stored.packet, stewardPacket(queued.goal, "stack-librarian", pin));
+  assert.match(stored.packet.spec.objective, /^Check pull request stacks\nRead only\. No agent or model starts\./);
+  assert.deepEqual([stored.repository, stored.queued_by, stored.state], [repository, founder, "queued"]);
+  // One open job for a check. Another check can be queued beside it.
+  await assert.rejects(queueSteward(app, cofounder, "stack-librarian", pin), code("already_queued"));
+  // Every founder reads a steward job: it belongs to the repository, not to a session.
+  assert.deepEqual(await stewardGoals(app, [queued.goal, randomUUID()]), [queued.goal]);
+  const view = async (goal: string) => (await workerOverview(app, goal)).jobs.find(job => job.goal === goal);
+  const listed = await view(queued.goal);
+  assert.deepEqual([listed.title, listed.kind, listed.steward, listed.assess], ["Check pull request stacks", "steward", { agent: "stack-librarian", baseline }, null]);
+  assert.ok(!("packet" in listed) && !("objective" in listed));
+  assert.ok((await workerOverview(app, null)).jobs.filter(job => job.kind !== "steward").every(job => job.steward === null));
+
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, founder)).code, name: "Steward Mac" });
+  const device = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+  const call = async (route: string, body: Record<string, unknown>) => {
+    const input = wire(body);
+    if (route === "claim") return wire({ job: await claimJob(app, device, input.repository) });
+    if (route === "heartbeat") return wire(await heartbeat(app, device, input));
+    if (route === "report") return wire(await report(app, device, input));
+    if (route === "result") return wire(await recordResult(app, device, input));
+    throw new Error("unknown route");
+  };
+  const dir = join(top, "private"), root = join(top, "sessions");
+  mkdirSync(dir); mkdirSync(root);
+  const scores = JSON.parse(readFileSync("fixtures/agents/evaluation-steward/baseline-report.json", "utf8"));
+  const mac = { clock: Date.now(), dialogs: [] as { planSha256: string; steward?: boolean }[], answer: true, ran: [] as string[], started: 0, gh: "",
+    rows: [{ tone: "attention", title: "#7 · stale base", detail: "Base moved. Mail ops@example.com", ref: "pull/7" }, { tone: "info", title: "#6 · closed contained in merge", detail: "Closed.", ref: "pull/6" },
+      { tone: "unverified", title: "#5 · review unknown", detail: "", ref: "https://example.com/" }] as unknown[] };
+  const never = async () => { mac.started++; throw new Error("A steward job starts no agent."); };
+  const client = macWorker({ dir, root, repository, call, objectives: { prepare: never, start: never, defer() {}, stop() {} },
+    confirm: async (request: { planSha256: string }) => { mac.dialogs.push(request); return mac.answer; },
+    local: { revision: () => baseline, hasSpace: () => true }, receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" } }),
+    now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; }, planner: never, judge: never,
+    // The check, standing in for steward-run.mjs. The evaluation check is the real engine on a recorded score report.
+    steward: { ready: (agent: string) => ["release-steward", "stack-librarian"].includes(agent) ? mac.gh : "",
+      run: async ({ agent, spec, ranAt }: { agent: string; spec: { history?: string[]; baseline: string }; ranAt: string }, context: { heartbeat: () => Promise<void> }) => {
+        mac.ran.push(agent);
+        mac.clock += 25_000; await context.heartbeat();
+        if (agent !== "evaluation-steward") return { report: { headline: "2 open pull requests in 1 stack · 3 pull requests read", rows: mac.rows, caveats: ["One call failed"] } };
+        const evaluation = EVALUATIONS[0];
+        const result = stewardRun({ evaluation, adapter: "oracle", report: scores, historyText: (spec.history ?? []).join("\n"), sha: spec.baseline, recordedAt: ranAt });
+        return { report: compactEvaluations([{ evaluation: evaluation.id, adapter: "oracle", role: "reference", result }]) };
+      } } });
+  const later = async () => { mac.clock += 61_000; return client.tick(); };
+  const approveAndRun = async (goal: string, by = founder) => {
+    await client.tick();
+    await founderControl(app, by, { action: "approve_plan", goal, planSha256: (await view(goal)).planSha256 });
+    return later();
+  };
+
+  // The Mac plans without an agent. HQ and the Mac agree on the digest. Nothing runs before both approvals.
+  await client.tick();
+  const parked = await view(queued.goal);
+  assert.deepEqual([parked.state, parked.parked, parked.proposedBy], ["awaiting_plan_approval", true, device.id]);
+  assert.deepEqual(parked.plan, stewardPlan(stored.packet.spec).plan);
+  assert.deepEqual(readStewardPlan(parked.plan), { kind: "steward", format: "threadflo-hq-mac/steward/1", agent: "stack-librarian", base: baseline, source: "github",
+    reads: parked.plan.reads, compares: null, limits: { starts: "0", minutes: "10" }, boundary: parked.plan.boundary });
+  assert.equal(parked.planSha256, planDigest(stored.packet.spec, parked.plan));
+  await later(); await later();
+  assert.deepEqual([mac.ran.length, mac.dialogs.length], [0, 0]);
+  await assert.rejects(founderControl(app, founder, { action: "approve_plan", goal: queued.goal, planSha256: "0".repeat(64) }), code("stale_plan"));
+  // HQ approved, the Mac declined: nothing runs, and the check can be queued again.
+  await founderControl(app, founder, { action: "approve_plan", goal: queued.goal, planSha256: parked.planSha256 });
+  mac.answer = false;
+  await later();
+  assert.deepEqual([(await view(queued.goal)).state, (await view(queued.goal)).reason, mac.ran.length, mac.dialogs.length], ["failed", "mac_declined", 0, 1]);
+  assert.equal(mac.dialogs[0].steward, true);
+
+  // No gh on the Mac: a check that needs GitHub fails with a plain reason before any founder is asked to approve.
+  mac.answer = true; mac.gh = "gh_not_signed_in";
+  const blocked = await queueSteward(app, cofounder, "release-steward", pin);
+  await client.tick();
+  const refused = await view(blocked.goal);
+  assert.deepEqual([refused.state, refused.reason, refused.plan, refused.planSha256, mac.dialogs.length], ["failed", "gh_not_signed_in", null, null, 1]);
+  mac.gh = "";
+
+  // Both approvals: one check, and a report. The founder's approval alone never runs it.
+  const second = await queueSteward(app, cofounder, "stack-librarian", pin);
+  await client.tick();
+  await founderControl(app, cofounder, { action: "approve_plan", goal: second.goal, planSha256: (await view(second.goal)).planSha256 });
+  assert.equal(mac.ran.length, 0);
+  assert.equal(await later(), "HQ job · report recorded · nothing was changed");
+  const done = await view(second.goal);
+  assert.deepEqual([done.state, done.macApproved, mac.ran, mac.started, done.candidate.verdict], ["awaiting_delivery", true, ["stack-librarian"], 0, "human_review"]);
+  const read = readStewardReport(done.candidate, done.steward)!;
+  assert.deepEqual([read.agent, read.base, read.headline, read.caveats], ["stack-librarian", baseline, "2 open pull requests in 1 stack · 3 pull requests read", ["One call failed"]]);
+  // The e-mail address never left the Mac, and the link that was not a pull request or a compare is not a link.
+  assert.deepEqual(read.rows, [{ tone: "attention", title: "#7 · stale base", detail: "", href: "https://github.com/Mady356/threadflo/pull/7" },
+    { tone: "info", title: "#6 · closed contained in merge", detail: "Closed.", href: "https://github.com/Mady356/threadflo/pull/6" },
+    { tone: "unverified", title: "#5 · review unknown", detail: "", href: null }]);
+  assert.deepEqual([read.tally, read.withheld, stewardTallyText(read)], [{ attention: 1, unverified: 1, info: 1, ok: 0 }, 1, "1 needs attention · 1 not verified · 1 for information"]);
+  assert.ok(!JSON.stringify(done.candidate).includes("example.com"));
+  // The receipt is read against the job's own packet: it is not a report for another check or another commit.
+  assert.equal(readStewardReport(done.candidate, { agent: "release-steward", baseline }), null);
+  assert.equal(readStewardReport(done.candidate, { agent: "stack-librarian", baseline: "2".repeat(40) }), null);
+  // It is not a verdict either: nothing reaches the map's ratings.
+  assert.deepEqual((await workerOverview(app, null)).verdicts.filter(verdict => verdict.goal === second.goal), []);
+
+  // Evaluations: the first run has nothing to compare with. HQ keeps its score line in the job's result only.
+  const first = await queueSteward(app, founder, "evaluation-steward", pin);
+  assert.equal("history" in (await packetOf(first.goal)).packet.spec, false);
+  await approveAndRun(first.goal);
+  const firstJob = await view(first.goal);
+  assert.equal(firstJob.plan.compares, "0");
+  const firstReport = readStewardReport(firstJob.candidate, firstJob.steward)!;
+  assert.match(firstReport.rows[0].title, /first recorded run$/);
+  assert.equal(firstReport.history.length, 1);
+  assert.deepEqual(reusableHistory(firstReport.history, baseline), firstReport.history);
+  // A line about another commit, an unregistered adapter, or one that is not a record is never handed to the next run.
+  const record = JSON.parse(firstReport.history[0]);
+  assert.deepEqual(reusableHistory(firstReport.history, "2".repeat(40)), []);
+  assert.deepEqual(reusableHistory([JSON.stringify({ ...record, adapter: "scripts/evil.mjs" }), JSON.stringify({ ...record, evaluationId: "other" }), "{}", "not json",
+    firstReport.history[0] + "\n" + firstReport.history[0]], baseline), []);
+  // The next run is pinned to the earlier score: it is in the packet, so both approvals cover it.
+  const next = await queueSteward(app, cofounder, "evaluation-steward", pin);
+  assert.deepEqual((await packetOf(next.goal)).packet.spec.history, firstReport.history);
+  await approveAndRun(next.goal, cofounder);
+  const nextJob = await view(next.goal);
+  assert.equal(nextJob.plan.compares, "1");
+  const nextReport = readStewardReport(nextJob.candidate, nextJob.steward)!;
+  assert.deepEqual([nextReport.rows[0].tone, nextReport.rows[0].title.split(" · ").at(-1)], ["ok", "unchanged"]);
+  assert.ok(!/accuracy|readiness/i.test(JSON.stringify(nextReport)));
+  // A founder discards both reports by cancelling their jobs. The run after that starts without a baseline again.
+  for (const goal of [first.goal, next.goal]) await founderControl(app, founder, { action: "cancel", goal });
+  const fresh = await queueSteward(app, founder, "evaluation-steward", pin);
+  assert.equal("history" in (await packetOf(fresh.goal)).packet.spec, false);
+  await founderControl(app, founder, { action: "cancel", goal: fresh.goal });
+
+  // Nothing but steward job rows changed, and the schema is the one migration 003 made.
+  assert.deepEqual(await untouched(), before);
+  const { rows: columns } = await admin.query(`SELECT string_agg(column_name, ',' ORDER BY ordinal_position) AS names FROM information_schema.columns
+    WHERE table_schema='threadflo_hq' AND table_name='worker_jobs'`);
+  assert.equal(columns[0].names, "goal,packet,repository,state,control,control_by,fence,worker,lease_expires_at,stalled_at,plan,plan_sha256,approved_plan_sha256,approved_by,approved_at,proposed_by,any_device,candidate,reason,queued_by,queued_at,updated_at");
+  assert.equal(mac.started, 0);
 });

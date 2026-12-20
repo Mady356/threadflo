@@ -21,7 +21,7 @@ import { sessionHref } from "./scoped-sessions";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
 import { VerdictCountsLine } from "./manifesto-view";
-import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue, WeekCard } from "./hq-work";
+import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, StewardChecks, useWorkerQueue, WeekCard } from "./hq-work";
 import styles from "./overview.module.css";
 import work from "./hq-work.module.css";
 
@@ -287,6 +287,7 @@ export function Work({ snapshot, reviews, job, macs }: { reviews: Reviews; snaps
       </header>
       {founder ? <>
         <HqJobs snapshot={snapshot} queue={queue} />
+        <StewardChecks queue={queue} />
         <WorkQueue snapshot={snapshot} feed={reviews.feed} />
       </> : founderOnly(job || macs ? "HQ jobs and Macs" : "the work queue")}
       <AuditIndex visible={new Set(snapshot.registry.components.map(item => item.id))} />

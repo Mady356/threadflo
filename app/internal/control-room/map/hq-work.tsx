@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleCheck, Clock3, Monitor, Play, Plus } from "lucide-react";
+import { CircleCheck, CircleAlert, CircleHelp, Clock3, Info, Monitor, Play, Plus, ScanSearch } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
   agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
-  isApproved, isDigest, isJudgeJob, isLeased, isOnline, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText,
-  relativeTime, sentTo, steps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
+  isApproved, isDigest, isJudgeJob, isLeased, isOnline, isStewardJob, jobKindLabel, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, openStewardJob, plannedAround, plannedLine,
+  readPlan, readUsage, reasonText, relativeTime, sentTo, steps, stewardSteps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
   type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
@@ -15,6 +15,8 @@ import { itemGoal } from "@/lib/living-map/directory-items";
 import { manifestoFor, sourceUrl } from "@/lib/living-map/manifesto";
 import { readAssessPlan, readVerdict, type AgentVerdict, type AssessPlan } from "@/lib/living-map/manifesto-verdict";
 import { judgedBy, verdictView } from "@/lib/living-map/manifesto-view";
+import { readStewardPlan, readStewardReport, stewardAgents, stewardChecks, stewardTallyText, stewardToneLabel, type StewardPlan, type StewardReport,
+  type StewardTone } from "@/lib/living-map/steward-report";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { UseVerdict, VerdictDetail } from "./manifesto-view";
 import { Glyph } from "./journey-icon";
@@ -116,7 +118,7 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
         const tag = jobStatus(job, data.devices);
         // A finished job says what it took: total time and the tokens its agents reported.
         const usage = jobUsage(job);
-        const meta = [isJudgeJob(job) ? "Judge job · read only" : "HQ job", job.proposedByName && "plan from " + job.proposedByName, "queued " + day(job.queuedAt) + " " + clock(job.queuedAt),
+        const meta = [jobKindLabel(job), job.proposedByName && "plan from " + job.proposedByName, "queued " + day(job.queuedAt) + " " + clock(job.queuedAt),
           job.control === "pause" && "pause requested", job.control === "cancel" && "cancel requested",
           usage && usageLine(usage), "updated " + relativeTime(job.updatedAt)];
         return <Link key={job.goal} className={base.row} href={jobUrl(job.goal)} prefetch={false} data-job={job.state}>
@@ -126,6 +128,40 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
           <Glyph name="chevron-right" />
         </Link>;
       })}
+  </section>;
+}
+
+/**
+ * "Read-only checks" on Work: four buttons, one for each steward check. Pressing one queues a job. Nothing runs until a
+ * Mac proposes the plan, a founder approves it here and a person confirms it on that Mac. One open job for each check.
+ */
+export function StewardChecks({ queue }: { queue: Queue }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "warn"; text: string; href?: string } | null>(null);
+  if (queue.status !== "ready" || !queue.data) return null;
+  const jobs = queue.data.jobs;
+  async function ask(agent: string) {
+    setBusy(agent); setMessage(null);
+    const result = await command({ action: "queue_check", agent });
+    setBusy(null);
+    setMessage(result.ok ? { tone: "ok", text: "Queued. A Mac proposes the plan next; nothing runs until you approve it and a person confirms it on the Mac.",
+      href: typeof result.value.goal === "string" ? jobUrl(result.value.goal) : undefined } : { tone: "warn", text: errorText(result.error) });
+    queue.reload();
+  }
+  return <section className={base.section} aria-label="Read-only checks" data-steward-checks>
+    <h2>Read-only checks<small>Run on a Mac · no agent · nothing is changed</small></h2>
+    {stewardAgents.map(agent => {
+      const check = stewardChecks[agent];
+      const open = openStewardJob(jobs, agent);
+      return <div key={agent} className={styles.device} data-check={agent}>
+        <ScanSearch size={16} aria-hidden="true" />
+        <span><strong>{check.title}</strong><small>{check.reads}{check.github ? " Needs the GitHub command line tool (gh), signed in, on the Mac." : ""}</small></span>
+        {open ? <Link className={styles.btn} href={jobUrl(open.goal)} prefetch={false}>Open job</Link>
+          : <button type="button" className={styles.btn} disabled={busy !== null} onClick={() => ask(agent)}>{busy === agent ? "Queueing…" : check.button}</button>}
+      </div>;
+    })}
+    {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}
+      {message.href && <> <Link href={message.href} prefetch={false}>Open the job ›</Link></>}</p>}
   </section>;
 }
 
@@ -216,7 +252,7 @@ function Steps({ job }: { job: WorkerJobView }) {
   const at = jobStep(job);
   const halted = ["failed", "stalled"].includes(job.state) ? "stopped" : ["cancelled", "paused"].includes(job.state) ? "held" : "current";
   return <ol className={styles.steps} aria-label="Progress">
-    {(isJudgeJob(job) ? judgeSteps : steps).map((name, index) => <li key={name}
+    {(isJudgeJob(job) ? judgeSteps : isStewardJob(job) ? stewardSteps : steps).map((name, index) => <li key={name}
       data-step={index < at ? "done" : index === at ? halted : "next"}
       aria-current={index === at ? "step" : undefined}>
       {index > 0 && <Glyph name="chevron-right" />}<span>{name}</span>
@@ -324,6 +360,51 @@ function JudgeResult({ goal, verdict, snapshot }: { goal: string; verdict: Agent
     <VerdictDetail verdict={verdict} manifesto={manifesto} />
     <UseVerdict goal={goal} component={verdict.component} verdict={verdict} rateable={Boolean(item && itemGoal(item))} />
     <p className={styles.note}>The agents only read. Nothing was changed, and no file text was sent to HQ.</p>
+  </section>;
+}
+
+/** The plan of a steward job: which check, what it reads and at which commit. No agent starts and nothing is built. */
+function StewardPlanSection({ plan }: { plan: StewardPlan }) {
+  return <section className={styles.block} aria-label="Plan" data-steward-plan>
+    <h2>Plan<small>Read only · no agent planned this</small></h2>
+    <dl className={styles.kv}>
+      <div><dt>Check</dt><dd>{stewardChecks[plan.agent].title}</dd></div>
+      <div><dt>What it reads</dt><dd>{plan.reads}</dd></div>
+      <div><dt>Where from</dt><dd>{plan.source === "github" ? "GitHub, through the gh command already signed in on the Mac, with read requests only. HQ and the app never see a token."
+        : "A throwaway copy of the commit on the Mac. GitHub is not read."}</dd></div>
+      {plan.compares !== null && <div><dt>Compared with</dt><dd>{plan.compares === "0" ? "No earlier run recorded here: this will be the first."
+        : plan.compares + (plan.compares === "1" ? " score" : " scores") + " from the last run recorded here"}</dd></div>}
+      <div><dt>Commit</dt><dd><code>{plan.base}</code></dd></div>
+      <div><dt>Limits</dt><dd>No agent starts · {plan.limits.minutes} minutes</dd></div>
+    </dl>
+    {plan.boundary && <p className={styles.note}>{plan.boundary}</p>}
+  </section>;
+}
+
+const toneIcon: Record<StewardTone, ReactNode> = { attention: <CircleAlert size={16} aria-hidden="true" />, unverified: <CircleHelp size={16} aria-hidden="true" />,
+  info: <Info size={16} aria-hidden="true" />, ok: <CircleCheck size={16} aria-hidden="true" data-done /> };
+const toneTag: Record<StewardTone, string> = { attention: "warn", unverified: "accent", info: "neutral", ok: "ok" };
+/** The report of a finished steward job. A suggestion only: nothing here approves, rates, closes or releases anything. */
+function StewardResult({ report }: { report: StewardReport }) {
+  const [all, setAll] = useState(false);
+  const rows = all ? report.rows : report.rows.slice(0, 12);
+  return <section className={styles.block} aria-label="Report" data-steward-report={report.agent}>
+    <h2>Report<Tag tone={report.tally.attention ? "warn" : report.tally.unverified ? "accent" : "ok"}>{stewardTallyText(report)}</Tag></h2>
+    {report.headline && <p className={styles.note}>{report.headline}</p>}
+    <p className={styles.note}>{report.ranAt ? "Read on " + day(report.ranAt) + " at " + clock(report.ranAt) + " · " : ""}commit <code>{report.base.slice(0, 12)}</code></p>
+    {!report.rows.length && <p>The check found nothing to list.</p>}
+    {rows.map((row, index) => <div key={index} className={styles.approval} data-tone={row.tone}>
+      {toneIcon[row.tone]}
+      <span><strong>{row.href ? <a href={row.href} target="_blank" rel="noreferrer">{row.title} ↗</a> : row.title}</strong>{row.detail && <small>{row.detail}</small>}</span>
+      <Tag tone={toneTag[row.tone]}>{stewardToneLabel[row.tone]}</Tag>
+    </div>)}
+    {report.rows.length > 12 && <button type="button" className={styles.btn} aria-expanded={all} onClick={() => setAll(value => !value)}>
+      {all ? "Show fewer" : "Show all " + report.rows.length}</button>}
+    {report.omitted > 0 && <p className={styles.note}>{report.omitted} more {report.omitted === 1 ? "row was" : "rows were"} left out on the Mac to keep the report short. The most important rows come first.</p>}
+    {report.withheld > 0 && <p className={styles.note}>{report.withheld} {report.withheld === 1 ? "piece of text was" : "pieces of text were"} withheld on the Mac because {report.withheld === 1 ? "it" : "they"} looked private.</p>}
+    {report.caveats.length > 0 && <details className={styles.more}><summary>What this report cannot tell you</summary>
+      <ul className={styles.howto}>{report.caveats.map((caveat, index) => <li key={index}>· {caveat}</li>)}</ul></details>}
+    <p className={styles.note}>This is a suggestion from a read-only check. It approves nothing and changes no rating, backlog item or release gate: a founder decides what to do with it.</p>
   </section>;
 }
 
@@ -444,6 +525,11 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
   const judge = isJudgeJob(job);
   const judgePlan = judge ? readAssessPlan(job.plan) : null;
   const verdict = judge ? readVerdict(job.candidate) : null;
+  // A steward job runs one read-only check with no agent. Its report must be about the check and commit HQ queued.
+  const steward = isStewardJob(job);
+  const stewardPlan = steward ? readStewardPlan(job.plan) : null;
+  const report = steward && job.steward ? readStewardReport(job.candidate, job.steward) : null;
+  const checkName = steward && stewardPlan ? stewardChecks[stewardPlan.agent].title.toLowerCase() : "the check";
 
   async function act(action: string, extra: Record<string, unknown> = {}) {
     setBusy(true);
@@ -464,6 +550,11 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
     : judge && job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes the plan: which two agents judge."
     : judge && job.state === "running" ? `${holder ?? "A Mac"} is judging: two agents read the code, one after the other, and change nothing.`
     : judge && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? "Both agents answered. Their verdict is below. It is a suggestion until a founder approves a rating."
+    : steward && asking ? `${proposer} proposed this plan: one read-only check, with no agent. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before the check runs.`
+    : steward && job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes the plan. A check that needs GitHub stops here if that Mac has no signed-in gh."
+    : steward && job.state === "running" ? `${holder ?? "A Mac"} is running ${checkName}. It only reads.`
+    : steward && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? (report ? "The check finished. Its report is below. It is a suggestion: nothing was changed and nothing is approved by it."
+      : "The check finished, but what the Mac sent is not a report HQ accepts for this job, so nothing is shown.")
     : asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before anything runs.`
     : job.state === "awaiting_plan_approval" ? `${approver} approved this plan in HQ${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. Nothing runs until someone confirms the same plan on ${target}.`
     : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
@@ -489,6 +580,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
       <header className={styles.head}><h1>{heading}</h1>{!asking && heading !== status.label && <Tag tone={status.tone}>{status.label}</Tag>}</header>
       <p className={styles.lead}>{lead}</p>
       {judge && <p className={styles.notice} data-read-only>This job only reads and judges. Nothing is built, changed, pushed or deployed.</p>}
+      {steward && <p className={styles.notice} data-read-only>This job only reads and reports. No agent starts, and nothing is built, changed, pushed or deployed.</p>}
       {job.control && <p className={styles.notice} role="status">{job.control === "pause" ? "Pause requested." : "Cancel requested."} {holder ?? "The Mac"} stops at its next checkpoint and confirms.</p>}
       {job.state === "failed" && <p className={styles.notice} data-tone="warn">Reason code: <code>{job.reason ?? "none"}</code></p>}
       {/* Where code goes, said outside the plan too: an approved plan is folded away below. */}
@@ -504,12 +596,13 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
             : "The Mac shows the plan, files, limits and the same fingerprint"}</small></span>
           <Tag tone={job.macApproved ? "ok" : "accent"}>{job.macApproved ? "Done" : "Waiting"}</Tag></div>
         <div className={styles.approval}><Play size={16} aria-hidden="true" />
-          <span><strong>{judge ? "Judge, read only" : "Run"}</strong><small>Starts only after both approvals</small></span>
-          <Tag tone={job.state === "running" ? "accent" : job.candidate ? "ok" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : "Running") : job.candidate ? "Done" : "Not started"}</Tag></div>
+          <span><strong>{judge ? "Judge, read only" : steward ? "Run check, read only" : "Run"}</strong><small>Starts only after both approvals</small></span>
+          <Tag tone={job.state === "running" ? "accent" : job.candidate ? "ok" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : steward ? "Checking" : "Running") : job.candidate ? "Done" : "Not started"}</Tag></div>
       </section>}
-      {judgePlan ? <JudgePlan plan={judgePlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
+      {judgePlan ? <JudgePlan plan={judgePlan} /> : stewardPlan ? <StewardPlanSection plan={stewardPlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
         : <details className={`${styles.more} ${styles.block}`}><summary>Approved plan · {plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks"}</summary><PlanSection plan={plan} /></details>)}
-      {verdict ? <JudgeResult goal={goal} verdict={verdict} snapshot={snapshot} /> : <Result candidate={job.candidate} />}
+      {verdict ? <JudgeResult goal={goal} verdict={verdict} snapshot={snapshot} /> : report ? <StewardResult report={report} />
+        : !steward && <Result candidate={job.candidate} />}
       <Usage usage={jobUsage(job, queue.data?.events ?? [])} />
       <Fingerprint job={job} approved={approved} />
       {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}</p>}
@@ -518,7 +611,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
           onClick={() => act("approve_plan", { planSha256: job.planSha256 })}><CircleCheck size={16} aria-hidden="true" />Approve plan</button>}
         {canPause && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("pause")}>Pause</button>}
         {canResume && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("resume")}>Resume</button>}
-        {canCancel && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("cancel")}>{verdict ? "Discard verdict" : "Cancel"}</button>}
+        {canCancel && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("cancel")}>{verdict ? "Discard verdict" : report ? "Discard report" : "Cancel"}</button>}
         {canRelease && !asking && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
         {job.state === "stalled" && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_stalled")}>Release stalled job</button>}
         {asking && <small>Approving runs nothing. The Mac still asks before it starts.</small>}
@@ -532,7 +625,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
         <h2>Proposed by</h2>
         <dl className={base.pairs}>
           <div><dt>Mac</dt><dd>{proposer}</dd></div>
-          {known?.base && <div><dt>Commit</dt><dd>{known.base.slice(0, 8)}</dd></div>}
+          {(known?.base || stewardPlan?.base) && <div><dt>Commit</dt><dd>{(known?.base || stewardPlan?.base || "").slice(0, 8)}</dd></div>}
           <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>
         </dl>
         {canRelease && <button type="button" className={styles.link} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
@@ -543,7 +636,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
             : isOnline(mac) ? <Tag tone="ok">Online</Tag> : <Tag tone="warn">Asleep or offline</Tag>}</dd></div>}
           {mac && <div><dt>Last seen</dt><dd>{relativeTime(mac.lastSeenAt)}</dd></div>}
           {job.leaseExpiresAt && <div><dt>Lease until</dt><dd>{clock(job.leaseExpiresAt, true)}</dd></div>}
-          {known?.base && <div><dt>Commit</dt><dd>{known.base.slice(0, 8)}</dd></div>}
+          {(known?.base || stewardPlan?.base) && <div><dt>Commit</dt><dd>{(known?.base || stewardPlan?.base || "").slice(0, 8)}</dd></div>}
           <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>
         </dl>
         {job.state === "awaiting_plan_approval" && <small>The plan stays approved while the Mac sleeps. It asks to confirm when it wakes.</small>}
@@ -552,6 +645,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
     </aside>
     {confirm && <Confirm close={() => setConfirm(null)} run={() => act(confirm)}
       {...{ cancel: verdict ? { title: "Discard this verdict?", body: "HQ stops showing it for the item. The job cannot be restarted: ask the agents to judge again when you want a new verdict.", action: "Discard verdict" }
+        : report ? { title: "Discard this report?", body: "HQ stops using it, and an evaluation run is no longer compared with it. The job cannot be restarted: run the check again when you want a new report.", action: "Discard report" }
         : { title: "Cancel this job?", body: leased ? `${holder ?? "The Mac"} stops at its next checkpoint and confirms. A cancelled job cannot be restarted.` : "Nothing more runs for it. A cancelled job cannot be restarted.", action: "Cancel job" },
         release_to_any_mac: { title: "Release to any Mac?", body: `The plan was made against ${proposer}'s checkout. Any enrolled Mac on the same commit can then claim it, and a person must still confirm it there.`, action: "Release" },
         release_stalled: { title: "Release the stalled job?", body: `Only do this if ${holder ?? "the Mac"} has stopped. The job goes back to the queue and starts over: a new plan and new approvals.`, action: "Release" } }[confirm]} />}
@@ -664,7 +758,7 @@ export function approvalRows(snapshot: MapSnapshot, queue: Queue, rowClass: stri
   return queue.data.jobs.filter(needsApproval).map(job => <Link key={"job:" + job.goal} href={jobUrl(job.goal)} prefetch={false} className={rowClass}>
     <Glyph name="clock-3" />
     <span><strong>{titleOf(snapshot, job)}</strong>
-      <small>Plan approval · {isJudgeJob(job) ? "judge job, read only" : "HQ job"} · proposed by {deviceName(devices, job.proposedBy, job.proposedByName)}</small></span>
+      <small>Plan approval · {isJudgeJob(job) ? "judge job, read only" : isStewardJob(job) ? "steward job, read only" : "HQ job"} · proposed by {deviceName(devices, job.proposedBy, job.proposedByName)}</small></span>
     <span className={actionClass}>Review</span>
   </Link>);
 }

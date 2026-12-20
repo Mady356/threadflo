@@ -5,6 +5,7 @@ import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { createEnrolment, founderControl, queueJob, revokeDevice, WorkerError, workerOverview } from "@/lib/living-map/hq-worker";
 import { workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
+import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
@@ -27,9 +28,11 @@ export async function GET(req: NextRequest) {
   try {
     const goal = req.nextUrl.searchParams.get("goal");
     const overview = await workerOverview(db, goal, req.nextUrl.searchParams.get("component"));
-    // Judge jobs are about the map itself: every founder reads them. Handoffs follow session membership.
-    const allowed = new Set([...overview.jobs.filter(job => job.kind === "assess").map(job => job.goal),
-      ...await readable(founder.id, overview.jobs.filter(job => job.kind !== "assess").map(job => job.goal))]);
+    // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
+    // Handoffs follow session membership.
+    const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward";
+    const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
+      ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
       events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts });
   } catch (error) { return workerFailure(error); }
@@ -48,6 +51,10 @@ export async function POST(req: NextRequest) {
     // A judge job needs no session: it reads one item's manifesto at the deployed commit. It still needs both approvals.
     if (body.action === "queue_assessment") {
       return workerReply(await queueAssessment(db, founder.id, body.component, { repository, baseline: componentRegistry().revision }));
+    }
+    // A steward job needs no session either: one of four read-only checks at the deployed commit. Both approvals still apply.
+    if (body.action === "queue_check") {
+      return workerReply(await queueSteward(db, founder.id, body.agent, { repository, baseline: componentRegistry().revision }));
     }
     const goal = String(body.goal ?? "");
     if (body.action === "use_verdict") {
@@ -71,7 +78,9 @@ export async function POST(req: NextRequest) {
       await queueJob(db, founder.id, goal, packet);
       return workerReply({ state: "queued", control: null });
     }
-    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length) throw new WorkerError("unknown_goal", 404);
+    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length) {
+      throw new WorkerError("unknown_goal", 404);
+    }
     return workerReply(await founderControl(db, founder.id, body));
   } catch (error) { return workerFailure(error); }
 }

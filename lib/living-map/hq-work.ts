@@ -19,9 +19,15 @@ export type WorkerJobView = {
   /** "assess" for a judge job: two agents judge one map item against its manifesto, read only. */
   kind?: string;
   assess?: { component: string; manifestoPath: string; manifestoRevision: string; baseline: string } | null;
+  /** Set when `kind` is "steward": one of four read-only checks, with no agent, at this commit. */
+  steward?: { agent: string; baseline: string } | null;
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
+/** A steward job only reads and reports: a check runs on the Mac, and no agent starts. */
+export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
+/** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
+export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only" : "HQ job";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
@@ -76,6 +82,14 @@ const reasons: Record<string, string> = {
   verdict_rejected: "a judge's answer was not a verdict",
   verdict_withheld: "the verdict could not be sent safely",
   judging_failed: "a judge could not finish",
+  gh_missing: "the GitHub command line tool (gh) is not installed on the Mac",
+  gh_not_signed_in: "the GitHub command line tool (gh) on the Mac is not signed in, or could not reach GitHub",
+  github_read_failed: "the Mac could not read this repository on GitHub",
+  report_rejected: "the check did not produce a report",
+  report_withheld: "the report could not be sent safely",
+  steward_failed: "the check could not finish on the Mac",
+  steward_busy: "the Mac was busy or on another commit",
+  steward_unavailable: "the app on the Mac cannot run this check yet",
 };
 export const reasonText = (code: string | null | undefined) =>
   !code ? "no reason given" : reasons[code] ?? code.replaceAll("_", " ");
@@ -94,8 +108,9 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
     case "awaiting_plan_approval":
       return needsApproval(job) ? { label: "Needs your approval", tone: "warn", needsYou: true }
         : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
-    case "running": return { label: (isJudgeJob(job) ? "Judging on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
-    case "candidate_ready": case "awaiting_delivery": return { label: isJudgeJob(job) ? "Verdict ready" : "Result ready", tone: "ok", needsYou: false };
+    case "running": return { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
+    case "candidate_ready": case "awaiting_delivery":
+      return { label: isJudgeJob(job) ? "Verdict ready" : isStewardJob(job) ? "Report ready" : "Result ready", tone: "ok", needsYou: false };
     case "paused": return { label: "Paused", tone: "neutral", needsYou: false };
     case "stalled": return { label: "Stalled", tone: "warn", needsYou: false };
     case "failed": return { label: "Failed · " + reasonText(job.reason), tone: "warn", needsYou: false };
@@ -107,6 +122,12 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
 export const steps = ["Prompt", "Plan", "Approved in HQ", "Confirmed on Mac", "Run", "Report"] as const;
 /** A judge job goes through the same two approvals. It then reads and judges; it builds nothing. */
 export const judgeSteps = ["Manifesto", "Plan", "Approved in HQ", "Confirmed on Mac", "Judge (read only)", "Verdict"] as const;
+/** A steward job: the same two approvals, then one read-only check and its report. */
+export const stewardSteps = ["Check", "Plan", "Approved in HQ", "Confirmed on Mac", "Run (read only)", "Report"] as const;
+const openStates = ["queued", "claimed", "discovery", "awaiting_plan_approval", "running", "candidate_ready", "paused", "stalled"];
+/** The open job of one check, if there is one: a check is queued once at a time. */
+export const openStewardJob = (jobs: Pick<WorkerJobView, "kind" | "steward" | "state" | "goal">[], agent: string) =>
+  jobs.find(job => isStewardJob(job) && job.steward?.agent === agent && openStates.includes(job.state)) ?? null;
 /** The step a job is on, 0 to 5. Every step before it is done. */
 export function jobStep(job: WorkerJobView) {
   if (job.candidate || ["candidate_ready", "awaiting_delivery"].includes(job.state)) return 5;
