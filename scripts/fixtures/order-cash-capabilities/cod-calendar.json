@@ -1,0 +1,335 @@
+{
+ "asOf": "2026-12-20",
+ "delivered": [
+  {
+   "shipmentReference": "900000000200",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3000",
+   "deliveredOn": "2026-11-01",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000201",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3001",
+   "deliveredOn": "2026-11-02",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000202",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3002",
+   "deliveredOn": "2026-11-03",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000203",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3003",
+   "deliveredOn": "2026-11-04",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000204",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3004",
+   "deliveredOn": "2026-11-05",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000205",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3005",
+   "deliveredOn": "2026-11-06",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000206",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3006",
+   "deliveredOn": "2026-11-07",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000207",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3007",
+   "deliveredOn": "2026-11-08",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000208",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3008",
+   "deliveredOn": "2026-11-09",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000209",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3009",
+   "deliveredOn": "2026-11-10",
+   "codPaise": "150000"
+  },
+  {
+   "shipmentReference": "900000000301",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": null,
+   "deliveredOn": "2026-12-18",
+   "codPaise": "200000"
+  },
+  {
+   "shipmentReference": "900000000302",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": null,
+   "deliveredOn": "2026-12-16",
+   "codPaise": "120000"
+  },
+  {
+   "shipmentReference": "900000000303",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": null,
+   "deliveredOn": "2026-12-05",
+   "codPaise": "90000"
+  },
+  {
+   "shipmentReference": "900000000304",
+   "courierAccount": "SYN-COURIER-1",
+   "orderReference": "SYN-SO-3304",
+   "deliveredOn": "2026-12-14",
+   "codPaise": "300000"
+  },
+  {
+   "shipmentReference": "DLV-SYN-0001",
+   "courierAccount": "SYN-COURIER-2",
+   "orderReference": null,
+   "deliveredOn": "2026-11-20",
+   "codPaise": "80000"
+  },
+  {
+   "shipmentReference": "DLV-SYN-0002",
+   "courierAccount": "SYN-COURIER-2",
+   "orderReference": null,
+   "deliveredOn": "2026-12-15",
+   "codPaise": "60000"
+  }
+ ],
+ "remittances": [
+  {
+   "courierAccount": "SYN-COURIER-1",
+   "reportedThrough": "2026-12-19",
+   "allocations": [
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-04",
+     "bank_reference": "SYNUTR000000",
+     "import_digest": "syn-digest-1",
+     "import_line": 2,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-0",
+     "remittance": "SYN-REM-0",
+     "allocation_id": "SYN-ALLOC-0",
+     "shipment_reference": "900000000200",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-06",
+     "bank_reference": "SYNUTR000001",
+     "import_digest": "syn-digest-1",
+     "import_line": 3,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-1",
+     "remittance": "SYN-REM-1",
+     "allocation_id": "SYN-ALLOC-1",
+     "shipment_reference": "900000000201",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-07",
+     "bank_reference": "SYNUTR000002",
+     "import_digest": "syn-digest-1",
+     "import_line": 4,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-2",
+     "remittance": "SYN-REM-2",
+     "allocation_id": "SYN-ALLOC-2",
+     "shipment_reference": "900000000202",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-09",
+     "bank_reference": "SYNUTR000003",
+     "import_digest": "syn-digest-1",
+     "import_line": 5,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-3",
+     "remittance": "SYN-REM-3",
+     "allocation_id": "SYN-ALLOC-3",
+     "shipment_reference": "900000000203",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-10",
+     "bank_reference": "SYNUTR000004",
+     "import_digest": "syn-digest-1",
+     "import_line": 6,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-4",
+     "remittance": "SYN-REM-4",
+     "allocation_id": "SYN-ALLOC-4",
+     "shipment_reference": "900000000204",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-11",
+     "bank_reference": "SYNUTR000005",
+     "import_digest": "syn-digest-1",
+     "import_line": 7,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-5",
+     "remittance": "SYN-REM-5",
+     "allocation_id": "SYN-ALLOC-5",
+     "shipment_reference": "900000000205",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-13",
+     "bank_reference": "SYNUTR000006",
+     "import_digest": "syn-digest-1",
+     "import_line": 8,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-6",
+     "remittance": "SYN-REM-6",
+     "allocation_id": "SYN-ALLOC-6",
+     "shipment_reference": "900000000206",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-14",
+     "bank_reference": "SYNUTR000007",
+     "import_digest": "syn-digest-1",
+     "import_line": 9,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-7",
+     "remittance": "SYN-REM-7",
+     "allocation_id": "SYN-ALLOC-7",
+     "shipment_reference": "900000000207",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-16",
+     "bank_reference": "SYNUTR000008",
+     "import_digest": "syn-digest-1",
+     "import_line": 10,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-8",
+     "remittance": "SYN-REM-8",
+     "allocation_id": "SYN-ALLOC-8",
+     "shipment_reference": "900000000208",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "150000",
+     "awaiting_paise": "0",
+     "deduction_paise": "3000",
+     "remittance_amount_paise": "147000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-18",
+     "bank_reference": "SYNUTR000009",
+     "import_digest": "syn-digest-1",
+     "import_line": 11,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-9",
+     "remittance": "SYN-REM-9",
+     "allocation_id": "SYN-ALLOC-9",
+     "shipment_reference": "900000000209",
+     "prior_pending": null
+    },
+    {
+     "collected_paise": "300000",
+     "awaiting_paise": "100000",
+     "deduction_paise": "0",
+     "remittance_amount_paise": "200000",
+     "payout_status": "completed",
+     "processed_at": "2026-12-18",
+     "bank_reference": "SYNUTR304",
+     "import_digest": "syn-digest-1",
+     "import_line": 30,
+     "import_name": "synthetic-courier-1.csv",
+     "batch_id": "SYN-BATCH-304",
+     "remittance": "SYN-REM-304",
+     "allocation_id": "SYN-ALLOC-304",
+     "shipment_reference": "900000000304",
+     "prior_pending": null
+    }
+   ]
+  },
+  {
+   "courierAccount": "SYN-COURIER-2",
+   "reportedThrough": "2026-12-19",
+   "allocations": [
+    {
+     "collected_paise": "80000",
+     "awaiting_paise": "0",
+     "deduction_paise": "0",
+     "remittance_amount_paise": "80000",
+     "payout_status": "completed",
+     "processed_at": "2026-11-29",
+     "bank_reference": "SYNUTR-D1",
+     "import_digest": "syn-digest-2",
+     "import_line": 2,
+     "import_name": "synthetic-courier-2.csv",
+     "batch_id": "SYN-D-BATCH-1",
+     "remittance": "SYN-D-REM-1",
+     "allocation_id": "SYN-D-ALLOC-1",
+     "shipment_reference": "DLV-SYN-0001",
+     "prior_pending": null
+    }
+   ]
+  }
+ ]
+}

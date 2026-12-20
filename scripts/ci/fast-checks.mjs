@@ -39,6 +39,10 @@ export const SUITES = [
   { name: 'product-stock-v3', area: 'Product & Stock agent posting safety', cmd: tsx('scripts/product-stock-v3-tests.ts'), requires: ['scripts/product-stock-v3-tests.ts'] },
   { name: 'cash-import-format', area: 'Cash agent courier/bank import', cmd: nodeTest('scripts/cash-import-format.test.mjs'), requires: ['scripts/cash-import-format.test.mjs'] },
   { name: 'cash-reconciliation-v2', area: 'Cash agent settlement matching', cmd: nodeTest('scripts/cash-reconciliation-v2.test.mjs'), requires: ['scripts/cash-reconciliation-v2.test.mjs'] },
+  { name: 'rto-risk', area: 'Order Operations RTO risk before dispatch', cmd: npm('test:agents:rto-risk'), script: 'test:agents:rto-risk' },
+  { name: 'alterations', area: 'Order Operations alteration and stitching tracker', cmd: npm('test:agents:alterations'), script: 'test:agents:alterations' },
+  { name: 'cod-calendar', area: 'Cash agent COD cash calendar', cmd: npm('test:agents:cod-calendar'), script: 'test:agents:cod-calendar' },
+  { name: 'payment-claims', area: 'Cash agent payment-claim matching', cmd: npm('test:agents:payment-claims'), script: 'test:agents:payment-claims' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
