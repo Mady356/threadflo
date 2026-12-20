@@ -65,7 +65,7 @@ test("what the Mac builds is what HQ reads: the plan and the receipt round-trip"
   const spec = (agent: string, extra = {}) => ({ objective: "x", priority: "normal", baseline: base, repository: "https://github.com/Mady356/threadflo.git", ref: base,
     policy: stewardPolicy, agent, ...extra });
   for (const agent of stewardAgents) {
-    const { plan } = stewardPlan(spec(agent));
+    const plan = stewardPlan(spec(agent)).plan!;
     assert.deepEqual(readStewardPlan(JSON.parse(JSON.stringify(plan))), { kind: "steward", format: stewardFormat, agent, base, source: stewardChecks[agent].github ? "github" : "checkout",
       reads: plan.reads, compares: agent === "evaluation-steward" ? "0" : null, limits: { starts: "0", minutes: "10" }, boundary: plan.boundary });
     const made = stewardReceipt({ spec: spec(agent), plan, planSha256: "d".repeat(64), ranAt: "2026-12-20T10:00:00.000Z", screen: screened, unsafe: () => false,

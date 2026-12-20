@@ -1,5 +1,7 @@
 # Stack Librarian (HQ agent, first version)
 
+> **Where it runs now.** A founder can run this from HQ as a read-only job on the Mac queue ("Check PR stacks" on Work), with both approvals and no agent. See [Steward jobs](../architecture/hq-shared-worker.md#steward-jobs-four-read-only-checks). The job sends HQ a short report only. This engine's proposals are not recorded anywhere, and the sections below that say there is no route, worker or UI describe the engine before that.
+
 **Status: design and implementation with synthetic test evidence. Not activated, not deployed, never run against the real repository.**
 
 The Stack Librarian maps stacked pull requests: which PR builds on which, whose recorded base is stale, which have no review, which have failing, blocked or missing checks, which closed PRs were folded into a merged consolidation, and where two open stacks touch the same branch lineage. Given two snapshots it reports what changed since the last visit. It returns findings plus `record_output` proposals and never acts.

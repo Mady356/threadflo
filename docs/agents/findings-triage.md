@@ -1,5 +1,7 @@
 # Findings Triage (HQ agent, first version)
 
+> **Where it runs now.** A founder can run this from HQ as a read-only job on the Mac queue ("Triage findings" on Work), with both approvals and no agent. See [Steward jobs](../architecture/hq-shared-worker.md#steward-jobs-four-read-only-checks). The job sends HQ a short report only. This engine's proposals are not recorded anywhere, and the sections below that say there is no route, worker or UI describe the engine before that.
+
 Status: **design + implementation + synthetic test evidence only.** Nothing is scheduled, deployed or wired into HQ. The design was not checked against Brain decisions, because the Brain (Google Drive) is not reachable from the environment this was built in.
 
 ## Purpose

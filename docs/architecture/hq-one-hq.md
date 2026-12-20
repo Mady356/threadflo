@@ -38,6 +38,7 @@ Founders' decision, 20 December 2026. Ratings come from a manifesto.
 - A founder asks two agents to judge an item against its manifesto. That is a read-only job on the Mac queue with both approvals ([hq-shared-worker.md](hq-shared-worker.md), "Judging an item against its manifesto").
 - The result is an agent verdict: Achieved or Not yet. It is shown beside the rating and never as the rating. Rule 1 holds: only a founder's approval publishes a rating.
 - A verdict belongs to one manifesto revision (the SHA-256 of the file's body) and one commit. Editing the body makes it stale.
+- A founder asks for one of four read-only checks from Work: releases, pull request stacks, findings and evaluations. Each is a job on the Mac queue with both approvals and no agent ([hq-shared-worker.md](hq-shared-worker.md), "Steward jobs"). A report is a suggestion and changes nothing.
 
 ## Design tokens
 

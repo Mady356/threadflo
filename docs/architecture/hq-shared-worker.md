@@ -98,7 +98,7 @@ Storage, device tokens, leases, the approval wait and the worker API exist. The 
 
 - **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
 - **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
-- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`. For judge jobs (below) `GET` also returns `verdicts`, with `?component=` adding that item's full verdict, and `POST` takes `queue_assessment` and `use_verdict`.
+- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`. For judge jobs (below) `GET` also returns `verdicts`, with `?component=` adding that item's full verdict, and `POST` takes `queue_assessment` and `use_verdict`. For steward jobs (below) `POST` takes `queue_check`.
 - **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
 - **Tests:** `npm run test:hq-worker` (`scripts/hq-worker-tests.ts`) and `npm run test:hosted-hq` (`scripts/hosted-hq-tests.ts`, `scripts/hosted-hq-chatgpt-tests.ts`). Neither is part of `test:fast`. Both need a throwaway local Postgres 16 that listens only on a unix socket, on port 56771, in a directory named `/tmp/threadflo-hq-pg.<letters or digits>`. Set `THREADFLO_HQ_TEST_SOCKET` to that directory and `PGUSER` to the cluster's superuser. Use a fresh cluster for each command: each one installs the schema itself. They refuse any other address.
 
@@ -284,6 +284,78 @@ Each judge answers in JSON: for every `Dn` criterion `{ id, verdict: "met" | "no
 **In HQ.** The item brief shows the manifesto, then "Agent verdict": Achieved or Not yet, how many criteria are met, each criterion with its evidence links, who judged, when, "Judged at commit … against manifesto revision …", and Stale once the manifesto's body changes. Today's "Map at a glance" and the map root count items Achieved, Not yet and Not judged from the latest verdicts that are not stale. A founder discards a verdict by cancelling its job. Agent verdicts are never shown as founder-approved.
 
 **Tests.** `npm run test:hq-mac` (`hq-mac/judge.test.mjs`, and the stand-in queue in `hq-mac/worker.test.mjs`), `npm run test:hq-worker` (the real queue with simulated judges, through to a founder-approved rating), and in `test:atlas` `scripts/manifesto-tests.ts` and `scripts/manifesto-verdict-tests.ts`.
+
+### Steward jobs: four read-only checks
+
+A third kind of job in the same queue. A founder presses a button on Work, a Mac runs one deterministic check, and the report appears on the job page. **No agent or model starts.** **No schema change**: migration 003 is untouched, because packets, plans and candidates are JSON. These jobs replace the retired "scan", "loops" and "releases" features of the Mac app, which stay switched off.
+
+The four checks are the engines in `lib/living-map/agents/` (guides in `docs/agents/`). Their logic is unchanged.
+
+| Check | Button | Engine | Needs on the Mac |
+| --- | --- | --- | --- |
+| `release-steward` | Check releases | `release-steward/steward.ts` | `gh`, signed in |
+| `stack-librarian` | Check PR stacks | `stack-librarian/librarian.ts` | `gh`, signed in |
+| `findings-triage` | Triage findings | `findings-triage/triage.ts` | nothing extra |
+| `evaluation-steward` | Compare evaluations | `evaluation-steward/steward.ts` | nothing extra |
+
+**Why all four run on a Mac.** The hosted HQ has no GitHub token and must not get one, so the two GitHub checks cannot run there. The other two need the whole repository at one commit (the backlog and every file it cites; the evaluation scripts and their fixtures), and a hosted function holds only the files its routes import. A Mac has the checkout at the pinned commit. Running all four the same way also means one path, one pair of approvals and one kind of receipt.
+
+**Queueing.** `POST { action: "queue_check", agent }` creates a job with a new goal id and this packet (`lib/living-map/hq-steward.ts`):
+
+```json
+{ "goal": "<uuid>", "kind": "steward",
+  "spec": { "objective": "Check releases\n<fixed read-only text>", "priority": "normal", "baseline": "<deployed commit>",
+    "repository": "<this repository>", "ref": "<deployed commit>", "policy": "read-only-steward-v1", "agent": "release-steward" },
+  "knowledge": { "pinned": { "components": [] } } }
+```
+
+For `evaluation-steward` only, `spec.history` may hold up to four score lines from the last finished run (see "Evaluation history"). Refused: an unknown check (`invalid_command`), an HQ that does not know its commit (`baseline_configuration_required`), and a second open job for the same check (`already_queued`). A steward job belongs to the repository, not to a session, so every founder can read and control it.
+
+**The plan** is derived on the Mac from the packet alone (`stewardPlan` in `hq-mac/steward.mjs`), so it is the same on every Mac and every time:
+
+```json
+{ "format": "threadflo-hq-mac/steward/1", "kind": "steward", "agent": "release-steward", "base": "<commit>", "source": "github",
+  "reads": "<one fixed sentence>", "limits": { "starts": "0", "minutes": "10" }, "boundary": "Read only. No agent or model starts. …" }
+```
+
+`source` is `github` or `checkout`. An evaluation plan adds `compares`: how many earlier score lines the packet carries.
+
+**Both approvals still apply**, although nothing is written. The plan parks, a founder approves its digest in HQ, the Mac claims it again, derives the plan again, requires it to equal the approved one, and a person confirms it on the Mac. The dialog says "Run this read-only check on this Mac?" and names the check, what it reads and the commit.
+
+**GitHub on the Mac.** The two GitHub checks use `gh`, the GitHub CLI a person installed and signed in on that Mac. The app never asks for, reads, prints or stores a token: `gh` keeps its own sign-in, the app looks only at its exit status, and the environment it passes on is a fixed list with no token variable in it. Before the plan is proposed, and again before the dialog, the Mac runs `gh --version` and `gh auth status --hostname github.com`. The job fails with `gh_missing` or `gh_not_signed_in` (the second also when GitHub cannot be reached), so a founder is never asked to approve a check that Mac cannot run. Every read goes through `ghGet` in `scripts/hq-agents/snapshot-github.mjs`: `gh api --method GET repos/Mady356/threadflo/…` and nothing else. No GraphQL, no write verb, 600 calls at most.
+
+**Running.** `runSteward` in `hq-mac/agents.mjs` clones the commit into `~/Threadflo-HQ-sessions/steward-<id>/` with the remote removed, starts `hq-mac/steward-run.mjs` there as one short-lived Node process, and deletes the clone. Limits: 10 minutes and 2 MB of output. A check that changes the clone is refused. A pause, cancel or lost claim stops it. The Mac needs no `node_modules`: `hq-mac/steward-hooks.mjs` resolves the engines' extension-less imports and strips their types with Node's own stripper.
+
+- **Check releases** builds the Release Steward's snapshot from GitHub: the default branch's head, the deployments GitHub lists (the two newest of each environment, three previews at most) with their latest status, a comparison of each deployed commit with main, and the migration file names at those commits. **Applied migrations are never observed**: the Mac cannot see any database, so every environment reads "not checked", never "0 pending". The report adds one row of its own for HQ, whose commit is the job's baseline, and, per environment, the migration files main has that the deployed commit does not.
+- **Check PR stacks** runs `buildSnapshot` (the 40 most recently updated pull requests) and the Stack Librarian. There is no earlier snapshot, so "since your last visit" is not produced.
+- **Triage findings** runs Findings Triage on `docs/architecture/engineering-backlog.json` and the files in the clone. No verification states are supplied. The backlog is not edited.
+- **Compare evaluations** runs every registered evaluation with its reference and control adapters (each a local Node script, two minutes at most) and compares each score with `spec.history`.
+
+**The receipt** (`format: "threadflo-hq-mac/steward-receipt/1"`) goes to `result` like any candidate, with `verdict: "human_review"`:
+
+```json
+{ "format": "…", "kind": "steward", "agent": "…", "base": "<commit>", "planSha256": "…", "ranAt": "<time>", "headline": "…",
+  "rows": [{ "tone": "attention | unverified | info | ok", "title": "…", "detail": "…", "ref": "pull/12" }],
+  "omitted": 0, "withheld": 0, "caveats": ["…"], "history": ["<score line>"], "kept": "This Mac only read. …" }
+```
+
+Rows are short text only: no file contents and no pull request bodies. `ref` is `pull/<number>` or `compare/<commit>...<commit>`. It stays under 15,000 characters: details are shortened, then rows are left out from the end and counted in `omitted` (the rows are in order of importance). Every title and detail passes the app's private-text screen or is withheld and counted in `withheld`. The engines' `record_output` and assessment proposals are not sent.
+
+**HQ reads it again** (`readStewardReport` in `lib/living-map/steward-report.ts`). The check and the commit must be the ones the job's packet pinned. A row with an unknown `tone` rejects the whole receipt. The counts shown ("3 need attention · 2 not verified") are counted by HQ. Links are built by HQ from `ref`; any other value gets no link. Text is cut to length.
+
+**A report changes nothing.** It is not a verdict, it is never shown as founder-approved, and there is no action that turns it into a rating, a backlog edit, a release gate or a session record. A founder reads it and decides. A founder discards one by cancelling its job.
+
+**Evaluation history.** Nothing is written to a file. A finished evaluation job's receipt carries the score lines its run produced (`evaluation-steward.history.v1`, one line for each evaluation and adapter). When a founder queues the next run, HQ takes the lines of the latest finished run that was not cancelled, reads each again with the engine's own parser, and keeps only a line that is one record of a registered evaluation and adapter at the commit that job was pinned to (`reusableHistory`). They go into `spec.history`, so both approvals cover them. With no usable line the run says "first recorded run".
+
+**Reason codes:** `gh_missing`, `gh_not_signed_in`, `github_read_failed`, `report_rejected`, `report_withheld`, `steward_failed`, `steward_busy`, `steward_unavailable` (the app on that Mac has no steward runner), and the usual `packet_invalid`, `baseline_mismatch`, `repository_mismatch`, `plan_mismatch`, `mac_declined`.
+
+**In HQ.** Work has "Read-only checks": one row for each check with its button, or "Open job" while one is open. Lists label these jobs "Steward job · read only". The job page shows the steps Check · Plan · Approved in HQ · Confirmed on Mac · Run (read only) · Report, the plan, and the report: HQ's count, the headline, each row with its status, and "What this report cannot tell you".
+
+**Limits to know.** A Mac claims any job only while its chosen agents are verified and not all out of tokens, although a steward job starts none of them. GitHub lists a deployment only when it was made with Git information. Whether this repository's deployments appear there has not been checked. Gate records are not supplied, so the release report lists only the gates the engine derives.
+
+**Tests.** `npm run test:hq-mac` (`hq-mac/steward.test.mjs`: the real `agents.mjs` and `service.mjs` in a fixture checkout holding this repository's check code, with a simulated `gh`; and the stand-in queue in `hq-mac/worker.test.mjs`), `npm run test:hq-worker` (the real queue with a simulated check, and the evaluation engine across two runs), and in `test:atlas` `scripts/steward-report-tests.ts`. The engines' own tests are `test:agents:*` in `test:fast`.
+
+**Not run for real.** No steward job has run on a Mac. `gh` was never called against this repository by this code, the release snapshot was built only from synthetic answers, and the HQ screens were not opened in a browser. The Swift dialog wording was added without a compiler.
 
 ### Choices made where the design left room
 
