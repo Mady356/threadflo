@@ -79,7 +79,8 @@ function derived(goal: string, purpose: string) {
 /**
  * "Use as suggested rating": records a verdict as an ordinary assessment proposal and submits it for approval, through
  * `sessionCommand` exactly as the session screen does. It never approves. A founder still approves the exact revision.
- * The proposal goes into the founder's active session for the item, or a new one that covers only that item.
+ * The proposal goes into the founder's active session for the item, or a new one that covers only that item and that
+ * the other founders known to HQ can also open.
  */
 export async function proposeFromVerdict(db: Pool, founder: string, goal: string, registry: ComponentRegistry,
     ledger: <T>(run: (store: SharedKnowledge, goals: WorkspaceStore) => T) => Promise<T>) {
@@ -105,9 +106,11 @@ export async function proposeFromVerdict(db: Pool, founder: string, goal: string
     let session = store.sessions(item.id).find(one => one.status === "active" && one.writable.includes(item.id) && sessionAccess(one, actor));
     if (!session) {
       const sessionId = derived(goal, "session");
+      // The other founders HQ knows join the new session, so either founder can read and approve the proposal.
+      const participants = store.visits().map(visit => visit.founder).filter(id => id !== founder && /^[0-9a-f-]{36}$/.test(id)).slice(0, 11);
       sessionCommand(store, goals, actor, registry, { action: "create", key: derived(goal, "create"), session: sessionId, input: {
         title: ("Rating for " + item.name).slice(0, 100), objective: assessTitle(item.name) + ", then decide its rating.",
-        components: [item.id], writable: [item.id] } });
+        components: [item.id], writable: [item.id], participants } });
       session = store.session(sessionId) ?? undefined;
     }
     if (!session) throw new WorkerError("workspace_unavailable", 503);

@@ -744,8 +744,12 @@ test("a judge job is queued without a migration, takes both approvals, and its v
   const registry = projectComponentRegistry(baseline, () => null);
   const ledger = <T>(run: Parameters<typeof withPostgresLedger<T>>[2]) => withPostgresLedger(app, true, run);
   const published = () => withPostgresLedger(app, false, store => publishedAssessments(store, { id: founder, founder: true }, registry));
+  // HQ knows the co-founder from their visits to Today: they join the new session and can approve there.
+  await withPostgresLedger(app, true, store => store.saveVisit(cofounder, "Co-founder", new Date().toISOString()));
   const proposed = await proposeFromVerdict(app, founder, second.goal, registry, ledger);
   assert.equal(proposed.status, "awaiting_approval");
+  assert.deepEqual(await withPostgresLedger(app, false, store => { const made = store.session(proposed.sessionId)!;
+    return [made.creator, made.participants, made.components, made.writable, made.title]; }), [founder, [cofounder], [component], [component], "Rating for Purchase"]);
   const decision = await withPostgresLedger(app, false, store => store.decision(proposed.decisionId)!);
   assert.deepEqual([decision.status, decision.sessionId, decision.author, decision.approval, decision.authority], ["awaiting_approval", proposed.sessionId, founder, null, null]);
   assert.deepEqual(decision.assessment, { item: component, goal: itemGoal(registry.components.find(item => item.id === component)!), score: 4, fixture: false,
@@ -759,7 +763,7 @@ test("a judge job is queued without a migration, takes both approvals, and its v
   assert.deepEqual(await proposeFromVerdict(app, cofounder, second.goal, registry, ledger), { ...proposed });
   assert.equal((await withPostgresLedger(app, false, store => store.decisions(proposed.sessionId))).length, 1);
   // A founder approves the exact revision, exactly as for any assessment. Only then is it the item's rating.
-  await withPostgresLedger(app, true, (store, goals) => sessionCommand(store, goals, { id: founder, founder: true }, registry, { action: "approve",
+  await withPostgresLedger(app, true, (store, goals) => sessionCommand(store, goals, { id: cofounder, founder: true }, registry, { action: "approve",
     key: randomUUID(), session: proposed.sessionId, version: store.session(proposed.sessionId)!.version, input: { id: proposed.decisionId, version: 2 } }));
   assert.deepEqual([(await published())[component].assessment.score, (await published())[component].id], [4, proposed.decisionId]);
 
