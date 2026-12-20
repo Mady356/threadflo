@@ -6,10 +6,16 @@ import { CircleCheck, Clock3, Monitor, Play, Plus } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
   agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustionNote, flatten, formatCode, isApproved, isDigest, isLeased, isOnline,
-  jobStatus, jobStep, needsApproval, plannedLine, readPlan, reasonText, relativeTime, steps, taskAgents, titleFor, type KnownPlan, type Pair,
+  isJudgeJob, jobStatus, jobStep, judgeSteps, needsApproval, plannedLine, readPlan, reasonText, relativeTime, steps, taskAgents, titleFor, type KnownPlan, type Pair,
   type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
+import { itemGoal } from "@/lib/living-map/directory-items";
+import { manifestoFor, sourceUrl } from "@/lib/living-map/manifesto";
+import { readAssessPlan, readVerdict, type AgentVerdict, type AssessPlan } from "@/lib/living-map/manifesto-verdict";
+import { judgedBy, verdictView } from "@/lib/living-map/manifesto-view";
+import { mapHref } from "@/lib/living-map/component-workspace";
+import { UseVerdict, VerdictDetail } from "./manifesto-view";
 import { Glyph } from "./journey-icon";
 import { workUrl } from "./journey-model";
 import type { MapSnapshot } from "./map-model";
@@ -28,26 +34,29 @@ export type Queue = { status: "loading" | "ready" | "unset" | "failed"; data: Wo
  * page's existing 60 s cadence and adds no loop of its own. 404 (not the hosted HQ) and 503 (no signing secret, no
  * worker tables, or the database is unreachable) both mean the Mac queue cannot be used here, which is shown calmly.
  */
-export function useWorkerQueue(enabled: boolean, goal: string | null, tick: unknown): Queue {
+export function useWorkerQueue(enabled: boolean, goal: string | null, tick: unknown, component: string | null = null): Queue {
   const [state, setState] = useState<Omit<Queue, "reload">>({ status: "loading", data: null });
   const [again, setAgain] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    fetch(endpoint + (goal ? "?goal=" + encodeURIComponent(goal) : ""), { cache: "no-store", signal: controller.signal })
+    // `component` asks for the full agent verdict of that one map item.
+    fetch(endpoint + (goal ? "?goal=" + encodeURIComponent(goal) : component ? "?component=" + encodeURIComponent(component) : ""),
+      { cache: "no-store", signal: controller.signal })
       .then(async response => {
         if (controller.signal.aborted) return;
         if (response.status === 404 || response.status === 503) return setState({ status: "unset", data: null });
         if (!response.ok) throw new Error();
         const value = await response.json() as WorkerOverviewView;
         if (!Array.isArray(value?.jobs) || !Array.isArray(value.devices)) throw new Error();
-        if (!controller.signal.aborted) setState({ status: "ready", data: { ...value, events: Array.isArray(value.events) ? value.events : [] } });
+        if (!controller.signal.aborted) setState({ status: "ready", data: { ...value, events: Array.isArray(value.events) ? value.events : [],
+          verdicts: Array.isArray(value.verdicts) ? value.verdicts : [] } });
       }).catch(() => {
         // Keep what is on screen after a failed refresh. Only a first load shows the failure.
         if (!controller.signal.aborted) setState(previous => previous.data ? previous : { status: "failed", data: null });
       });
     return () => controller.abort();
-  }, [enabled, goal, tick, again]);
+  }, [enabled, goal, tick, again, component]);
   const reload = useCallback(() => setAgain(value => value + 1), []);
   return { ...state, reload };
 }
@@ -104,7 +113,7 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
     </div> : !data.jobs.length ? <p>No HQ jobs yet. A handoff runs on a Mac only after a founder queues it.</p>
       : data.jobs.map(job => {
         const tag = jobStatus(job, data.devices);
-        const meta = ["HQ job", job.proposedByName && "plan from " + job.proposedByName, "queued " + day(job.queuedAt) + " " + clock(job.queuedAt),
+        const meta = [isJudgeJob(job) ? "Judge job · read only" : "HQ job", job.proposedByName && "plan from " + job.proposedByName, "queued " + day(job.queuedAt) + " " + clock(job.queuedAt),
           job.control === "pause" && "pause requested", job.control === "cancel" && "cancel requested",
           "updated " + relativeTime(job.updatedAt)];
         return <Link key={job.goal} className={base.row} href={jobUrl(job.goal)} prefetch={false} data-job={job.state}>
@@ -183,7 +192,7 @@ function Steps({ job }: { job: WorkerJobView }) {
   const at = jobStep(job);
   const halted = ["failed", "stalled"].includes(job.state) ? "stopped" : ["cancelled", "paused"].includes(job.state) ? "held" : "current";
   return <ol className={styles.steps} aria-label="Progress">
-    {steps.map((name, index) => <li key={name}
+    {(isJudgeJob(job) ? judgeSteps : steps).map((name, index) => <li key={name}
       data-step={index < at ? "done" : index === at ? halted : "next"}
       aria-current={index === at ? "step" : undefined}>
       {index > 0 && <Glyph name="chevron-right" />}<span>{name}</span>
@@ -257,6 +266,39 @@ function PlanSection({ plan }: { plan: ReturnType<typeof readPlan> }) {
   return <section className={styles.block} aria-label="Plan">
     <h2>Plan<small>Shown as fields: this plan is not in a shape HQ knows</small></h2>
     <Pairs pairs={plan.pairs} label="Plan fields" />
+  </section>;
+}
+
+/** The plan of a judge job: which item, which manifesto revision, which commit and which two agents. It builds nothing. */
+function JudgePlan({ plan }: { plan: AssessPlan }) {
+  const name = atlas[plan.component]?.name ?? plan.component;
+  return <section className={styles.block} aria-label="Plan" data-judge-plan>
+    <h2>Plan<small>Read only · no agent planned this</small></h2>
+    <dl className={styles.kv}>
+      <div><dt>Map item</dt><dd><Link href={mapHref(plan.component) + "&explore=1"} prefetch={false}>{name}</Link></dd></div>
+      <div><dt>Manifesto</dt><dd><a href={sourceUrl(plan.base, plan.manifestoPath)} target="_blank" rel="noreferrer">{plan.manifestoPath} ↗</a>
+        {" "}· revision <code>{plan.manifestoRevision.slice(0, 12)}</code></dd></div>
+      <div><dt>Commit</dt><dd><code>{plan.base}</code></dd></div>
+      <div><dt>Judges</dt><dd>{judgedBy([plan.judge, plan.second])}, each on its own. Two different agents, never a local model.</dd></div>
+      <div><dt>Limits</dt><dd>{plan.limits.starts} read-only starts · {plan.limits.minutes} minutes each · no corrections</dd></div>
+    </dl>
+    {plan.unavailable.length > 0 && <p className={styles.note} data-unavailable>Planned around {plan.unavailable.map(agentName).join(" and ")}: out of tokens on the Mac.</p>}
+    {plan.boundary && <p className={styles.note}>{plan.boundary}</p>}
+  </section>;
+}
+
+/** The verdict of a finished judge job. A suggestion: it becomes a rating only when a founder approves the proposal. */
+function JudgeResult({ goal, verdict, snapshot }: { goal: string; verdict: AgentVerdict; snapshot: MapSnapshot }) {
+  const manifesto = manifestoFor(verdict.component);
+  const view = verdictView(verdict, manifesto?.revision);
+  const item = snapshot.registry.components.find(component => component.id === verdict.component);
+  return <section className={styles.block} aria-label="Verdict" data-verdict={view.stale ? "stale" : verdict.overall}>
+    <h2>Agent verdict<span><Tag tone={view.tone}>{view.label}</Tag>{view.stale && <> <Tag tone="warn">Stale</Tag></>}</span></h2>
+    <p className={styles.note}>{view.count} · {view.judged} · by {view.by}</p>
+    <p className={styles.note}>{view.stale ? view.staleText : view.suggestion + ". This is the agents’ suggestion, not a rating: only a founder approves a rating."}</p>
+    <VerdictDetail verdict={verdict} manifesto={manifesto} />
+    <UseVerdict goal={goal} component={verdict.component} verdict={verdict} rateable={Boolean(item && itemGoal(item))} />
+    <p className={styles.note}>The agents only read. Nothing was changed, and no file text was sent to HQ.</p>
   </section>;
 }
 
@@ -353,6 +395,10 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
   const target = holder ?? (job.anyDevice ? "any enrolled Mac" : proposer);
   const approver = founderLabel(snapshot, job.approvedBy);
   const prompt = snapshot.work.goals.find(item => item.id === job.goal)?.objective ?? null;
+  // A judge job reads and judges one map item. It has its own plan and its own result, and the same two approvals.
+  const judge = isJudgeJob(job);
+  const judgePlan = judge ? readAssessPlan(job.plan) : null;
+  const verdict = judge ? readVerdict(job.candidate) : null;
 
   async function act(action: string, extra: Record<string, unknown> = {}) {
     setBusy(true);
@@ -369,7 +415,11 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
 
   const heading = asking ? "Review the plan" : job.state === "awaiting_plan_approval" ? "Waiting for the Mac"
     : status.label.startsWith("Failed") ? "Failed" : status.label;
-  const lead = asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before anything runs.`
+  const lead = judge && asking ? `${proposer} proposed this plan: two agents judge the item against its manifesto, reading only. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before either agent starts.`
+    : judge && job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes the plan: which two agents judge."
+    : judge && job.state === "running" ? `${holder ?? "A Mac"} is judging: two agents read the code, one after the other, and change nothing.`
+    : judge && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? "Both agents answered. Their verdict is below. It is a suggestion until a founder approves a rating."
+    : asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before anything runs.`
     : job.state === "awaiting_plan_approval" ? `${approver} approved this plan in HQ${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. Nothing runs until someone confirms the same plan on ${target}.`
     : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
     : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved here and confirmed on the Mac.`
@@ -393,6 +443,7 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
       <Steps job={job} />
       <header className={styles.head}><h1>{heading}</h1>{!asking && heading !== status.label && <Tag tone={status.tone}>{status.label}</Tag>}</header>
       <p className={styles.lead}>{lead}</p>
+      {judge && <p className={styles.notice} data-read-only>This job only reads and judges. Nothing is built, changed, pushed or deployed.</p>}
       {job.control && <p className={styles.notice} role="status">{job.control === "pause" ? "Pause requested." : "Cancel requested."} {holder ?? "The Mac"} stops at its next checkpoint and confirms.</p>}
       {job.state === "failed" && <p className={styles.notice} data-tone="warn">Reason code: <code>{job.reason ?? "none"}</code></p>}
       {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
@@ -406,12 +457,12 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
             : "The Mac shows the plan, files, limits and the same fingerprint"}</small></span>
           <Tag tone={job.macApproved ? "ok" : "accent"}>{job.macApproved ? "Done" : "Waiting"}</Tag></div>
         <div className={styles.approval}><Play size={16} aria-hidden="true" />
-          <span><strong>Run</strong><small>Starts only after both approvals</small></span>
-          <Tag tone={job.state === "running" ? "accent" : "neutral"}>{job.state === "running" ? "Running" : "Not started"}</Tag></div>
+          <span><strong>{judge ? "Judge, read only" : "Run"}</strong><small>Starts only after both approvals</small></span>
+          <Tag tone={job.state === "running" ? "accent" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : "Running") : "Not started"}</Tag></div>
       </section>}
-      {plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
+      {judgePlan ? <JudgePlan plan={judgePlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
         : <details className={`${styles.more} ${styles.block}`}><summary>Approved plan · {plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks"}</summary><PlanSection plan={plan} /></details>)}
-      <Result candidate={job.candidate} />
+      {verdict ? <JudgeResult goal={goal} verdict={verdict} snapshot={snapshot} /> : <Result candidate={job.candidate} />}
       <Fingerprint job={job} approved={approved} />
       {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}</p>}
       <div className={styles.actions}>
@@ -564,7 +615,7 @@ export function approvalRows(snapshot: MapSnapshot, queue: Queue, rowClass: stri
   return queue.data.jobs.filter(needsApproval).map(job => <Link key={"job:" + job.goal} href={jobUrl(job.goal)} prefetch={false} className={rowClass}>
     <Glyph name="clock-3" />
     <span><strong>{titleOf(snapshot, job)}</strong>
-      <small>Plan approval · HQ job · proposed by {deviceName(devices, job.proposedBy, job.proposedByName)}</small></span>
+      <small>Plan approval · {isJudgeJob(job) ? "judge job, read only" : "HQ job"} · proposed by {deviceName(devices, job.proposedBy, job.proposedByName)}</small></span>
     <span className={actionClass}>Review</span>
   </Link>);
 }
