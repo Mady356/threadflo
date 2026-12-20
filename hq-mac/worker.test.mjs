@@ -10,7 +10,7 @@ import {execFileSync,spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {planDigest,canonical,sha256} from './digest.mjs';
-import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam,openModels} from './worker.mjs';
+import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam,openModels,notice,jobTitle} from './worker.mjs';
 import {backends} from './cloud.mjs';
 import {planPrompt} from './planning.mjs';
 import {assessPlan,assessPolicy,readAnswer,checkEvidence} from './judge.mjs';
@@ -1179,4 +1179,113 @@ test('usage for a job planned from prose includes the one planning start, and a 
  const s=hq(),u=mac(t,s),z=s.queue(packetFor(drill));
  await u.through(z);
  assert.equal(Object.hasOwn(z.candidate.receipt,'usage'),false);assert.equal(z.events.filter(x=>x.kind==='usage').length,0);
+});
+
+// ---- Notifications on this Mac (worker.mjs notice, main.swift showNotice).
+test('this Mac is told when a plan waits for it, when its job finishes and when it stops, and never about what a person did here',async t=>{
+ const alerts=m=>m.alerts.splice(0).map(a=>[a.title,a.body,a.goal]);
+ const watched=(h,options={})=>{const m=mac(t,h,{alert:a=>m.alerts.push(a),...options});m.alerts=[];return m};
+ // Proposing a plan is not news here: a founder approves it in HQ. The approved plan waiting on this Mac is.
+ const h=hq(),m=watched(h),j=h.queue(packetFor(drill));
+ await m.w.tick();
+ assert.deepEqual(alerts(m),[]);
+ h.approve(j);m.clock+=61000;
+ // Told to confirm before the dialog is answered, then told the result.
+ m.answer=()=>{m.asked=m.alerts.map(a=>a.title);return true};
+ assert.match(await m.w.tick(),/result recorded/);
+ assert.deepEqual(m.asked,['Confirm the plan on this Mac']);
+ const title=jobTitle(j);
+ assert.equal(title,drill.split('\n')[1].replace(/^Goal:\s*/,''));
+ assert.deepEqual(alerts(m),[['Confirm the plan on this Mac',title+' · approved in HQ. Nothing runs until you confirm it here.',j.goal],
+  ['Result recorded',title+' · patches kept on this Mac',j.goal]]);
+ // A no at this Mac is the person's own answer: the confirm request is the only notification.
+ for(const answer of [false,()=>new Promise(()=>{})]){
+  const d=hq(),n=watched(d),k=d.queue(packetFor(tiny));
+  n.answer=answer;
+  assert.match(await n.through(k),/mac declined/);
+  assert.deepEqual(alerts(n).map(a=>a[0]),['Confirm the plan on this Mac']);
+ }
+ // A founder's pause or cancel in HQ, and a claim another Mac took, are not announced here either.
+ {
+  const d=hq(),n=watched(d),k=d.queue(packetFor(tiny));
+  n.during=async i=>{if(i===0)k.control='cancel'};
+  assert.match(await n.through(k),/cancelled by a founder/);
+  assert.deepEqual(alerts(n).map(a=>a[0]),['Confirm the plan on this Mac']);
+ }
+ // A job that fails says why in plain words. A job this Mac could not even plan says so too.
+ {
+  const d=hq(),n=watched(d),k=d.queue(packetFor(tiny));
+  n.complete=false;
+  assert.match(await n.through(k),/run incomplete/);
+  assert.deepEqual(alerts(n).map(a=>[a[0],a[1]]).at(-1),['HQ job stopped',jobTitle(k)+' · run incomplete']);
+  const e=hq(),o=watched(e),l=e.queue(packetFor(drill,'2'.repeat(40)));
+  await o.w.tick();
+  assert.deepEqual(alerts(o),[['HQ job stopped',jobTitle(l)+' · baseline mismatch',l.goal]]);
+ }
+ // Out of tokens during a run: one notification, and it says so.
+ {
+  const d=hq(),n=watched(d),k=d.queue(packetFor(tiny));
+  n.during=async i=>{if(i===1)assert.equal(n.w.exhausted({provider:'claude',until:n.clock+3600000}),true)};
+  assert.match(await n.through(k),/provider exhausted/);
+  assert.deepEqual(alerts(n).map(a=>[a[0],a[1]]),[['Confirm the plan on this Mac',jobTitle(k)+' · approved in HQ. Nothing runs until you confirm it here.'],
+   ['Out of tokens · HQ job stopped',jobTitle(k)+' · queue it again after the reset']]);
+  // With no job held, the worker does not take it: service.mjs shows the one line itself.
+  assert.equal(n.w.exhausted({provider:'claude'}),false);
+ }
+ // A judge job: the same request to confirm, then the verdict.
+ {
+  const d=hq(),n=judging(t,d,{claude:says('met','met','met'),codex:says('met','met','met')},{alert:a=>n.alerts.push(a)}),k=d.queue(assessPacket());
+  n.alerts=[];
+  await n.through(k);
+  assert.deepEqual(alerts(n),[['Confirm the plan on this Mac','Judge Purchase against its manifesto · approved in HQ. Nothing runs until you confirm it here.',k.goal],
+   ['Verdict recorded','Judge Purchase against its manifesto · nothing was changed',k.goal]]);
+ }
+ // A notification that cannot be shown never disturbs the job.
+ {
+  const d=hq(),n=mac(t,d,{alert:()=>{throw Error('no notification centre')}}),k=d.queue(packetFor(tiny));
+  assert.match(await n.through(k),/result recorded/);
+  assert.equal(k.state,'awaiting_delivery');
+ }
+});
+
+test('a notification on the Mac is a title and one short line: no prompt, path or key, and nothing for a person\'s own action',()=>{
+ const goal=randomUUID();
+ assert.deepEqual(notice({kind:'confirm',goal,title:'Receive 28 of 30 pieces'}),
+  {title:'Confirm the plan on this Mac',body:'Receive 28 of 30 pieces · approved in HQ. Nothing runs until you confirm it here.',goal});
+ assert.deepEqual(notice({kind:'failed',goal,title:'Receive 28 of 30 pieces',reason:'subscriptions_exhausted'}),
+  {title:'Out of tokens · HQ job stopped',body:'Receive 28 of 30 pieces · queue it again after the reset',goal});
+ for(const reason of ['mac_declined','stopped_on_mac','','Not A Code','a'.repeat(70)])assert.equal(notice({kind:'failed',goal,title:'x',reason}),null);
+ assert.equal(notice({kind:'progress',goal,title:'x'}),null);
+ // A title that looks like a path or a key is dropped whole; an id that is not a job id opens nothing.
+ for(const leak of ['Fix /Users/mady/threadflo/lib/pay.ts','Use sk-'+'a'.repeat(30),'See /tmp/plan.txt','Token eyJ'+'a'.repeat(20)+'.x']){
+  const n=notice({kind:'result',goal:'../../etc',title:leak});
+  assert.deepEqual(n,{title:'Result recorded',body:'An HQ job · patches kept on this Mac'});
+ }
+ assert.ok(notice({kind:'result',goal,title:'x'.repeat(500)}).body.length<=150);
+ // The title is one line of the prompt, as HQ shows it. The rest of the prompt never reaches a notification.
+ assert.equal(jobTitle({packet:{spec:{objective:'HQ V5: objective\nGoal: Receive 28 of 30 pieces\nFiles: lib/secret.ts'}}}),'Receive 28 of 30 pieces');
+ assert.equal(jobTitle({packet:{spec:{objective:'\n  Make inventory search faster.\nMore detail'}}}),'Make inventory search faster.');
+ for(const nothing of [null,{},{packet:{spec:{objective:7}}},{packet:{spec:{objective:'HQ V5: objective'}}}])assert.equal(jobTitle(nothing),'');
+});
+
+test('Swift and service source: notifications are shown as text, open only HQ, and Node sends them in one shape',()=>{
+ const swift=readFileSync(new URL('main.swift',import.meta.url),'utf8'),install=readFileSync(new URL('install.sh',import.meta.url),'utf8');
+ const service=readFileSync(new URL('service.mjs',import.meta.url),'utf8');
+ for(const text of ['import UserNotifications','final class NoticeTaps: NSObject, UNUserNotificationCenterDelegate','UNUserNotificationCenter.current().delegate = noticeTaps',
+  'requestAuthorization(options:[.alert, .sound])','msg["notice"] as? [String:Any]','showNotice(notice)','func openJob(_ goal:String?)',
+  'parts.path = "/internal/control-room/map"','URLQueryItem(name:"job", value:goal)','content.title = String(title.prefix(80))','content.body = String(body.prefix(240))'])
+  assert.ok(swift.includes(text),text);
+ // A clicked notification opens the configured HQ origin and a job id. Nothing from the notification is run or opened as an address.
+ const shown=swift.slice(swift.indexOf('func showNotice'),swift.indexOf('@objc func toggleAccept'));
+ assert.ok(!/NSWorkspace|Process\(|URL\(string/.test(shown));
+ const opened=swift.slice(swift.indexOf('func openJob'),swift.indexOf('func showNotice'));
+ assert.deepEqual(opened.match(/NSWorkspace\.shared\.open\([a-z]+\)/g),['NSWorkspace.shared.open(url)']);
+ assert.ok(swift.includes('guard let base = baseURL, let goal = goal, UUID(uuidString:goal) != nil,'));
+ assert.ok(install.includes('-framework UserNotifications'));
+ // Node sends {notice:{title,body,goal?}} from two places only: a job's own notice and the out-of-tokens line.
+ assert.equal(service.split('send({notice').length-1,2);
+ assert.ok(service.includes('alert:notice=>send({notice})'));
+ // Braces, brackets and parentheses still pair up outside strings and comments.
+ const code=swift.replace(/"(?:\\.|[^"\\\n])*"/g,'""').replace(/\/\/[^\n]*/g,'');
+ for(const [a,b] of ['{}','()','[]'])assert.equal(code.split(a).length,code.split(b).length,a+b);
 });

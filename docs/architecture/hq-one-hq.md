@@ -10,7 +10,7 @@ Two HQs existed and did not sync: the repository HQ (Vercel project `threadflo-h
 
 Three places, one top navigation:
 
-- **Today**: Needs you, Since you were last here, Running now, Next up. An empty section is hidden.
+- **Today**: Needs you, Since you were last here, Running now, Next up. An empty section is hidden. The number of Mac-queue jobs waiting for a person is shown beside Today on every page and in the tab title ([hq-shared-worker.md](hq-shared-worker.md), "Notifications").
 - **Map**: five parts, shown as tabs. Every item has one home. Other parts link to it.
   - **App**: what a shop can do. Purchase, Production, Sales, More.
   - **Intelligence**: what the business data and outside evidence can explain.

@@ -21,7 +21,8 @@ import { sessionHref } from "./scoped-sessions";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
 import { VerdictCountsLine } from "./manifesto-view";
-import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, useWorkerQueue, WeekCard } from "./hq-work";
+import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, WeekCard, type Queue } from "./hq-work";
+import { NotifyCard } from "./hq-notify";
 import styles from "./overview.module.css";
 import work from "./hq-work.module.css";
 
@@ -123,7 +124,7 @@ function engineeringReviews(snapshot: MapSnapshot) {
 const founderOnly = (what: string) => <p role="status">Sign in as a founder to see {what}.</p>;
 
 // Counts map items only. An approved rating wins; the rest are suggestions from the saved review.
-function Glance({ snapshot, queue }: { snapshot: MapSnapshot; queue: ReturnType<typeof useWorkerQueue> }) {
+function Glance({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   const registered = new Set(snapshot.registry.components.map(item => item.id));
   const items = Object.values(JOURNEYS).filter(entry => registered.has(entry.componentId));
   if (!items.length) return null;
@@ -233,14 +234,14 @@ function Founders({ snapshot }: { snapshot: MapSnapshot }) {
   </section>;
 }
 
-export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews; snapshot: MapSnapshot; onAccessChanged: () => void }) {
+export function Today({ snapshot, reviews, queue, onAccessChanged }: { reviews: Reviews; snapshot: MapSnapshot; queue: Queue; onAccessChanged: () => void }) {
   const goal = snapshot.itemGoals?.[ROOT_ID]?.text ?? atlas[ROOT_ID].goal;
   const visible = new Set(snapshot.registry.components.map(item => item.id));
   const { today } = snapshot;
   const updates = today ? sinceLastVisit(today.entries, reviews.feed, visible, today.since) : [];
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
-  // Plans waiting for a founder join "Needs you". The snapshot refresh re-reads the queue; nothing else polls it.
-  const queue = useWorkerQueue(founder, null, snapshot);
+  // Plans waiting for a founder, or for a person at a Mac, join "Needs you". The workspace reads the queue once for the
+  // whole page, on the snapshot's refresh; nothing else polls it.
   return <div className={styles.surface}>
     <div className={styles.body}>
       <header><h1>Today</h1>
@@ -260,6 +261,7 @@ export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews
       <Glance snapshot={snapshot} queue={queue} />
       <Integrations visible={visible} />
       <Founders snapshot={snapshot} />
+      {founder && <NotifyCard queue={queue} />}
       <section className={styles.card} aria-label="Threadflo goal">
         <h2>Threadflo goal</h2>
         <p>{goal}</p>
@@ -273,11 +275,10 @@ export function Today({ snapshot, reviews, onAccessChanged }: { reviews: Reviews
   </div>;
 }
 
-export function Work({ snapshot, reviews, job, macs }: { reviews: Reviews; snapshot: MapSnapshot; job?: string | null; macs?: boolean }) {
+export function Work({ snapshot, reviews, queue, job, macs }: { reviews: Reviews; snapshot: MapSnapshot; queue: Queue; job?: string | null; macs?: boolean }) {
   // Jobs and Macs are founder-only, like the work queue. The founder API checks again on every request.
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
-  const queue = useWorkerQueue(founder && !job && !macs, null, snapshot);
-  if (founder && job) return <JobPage key={job} snapshot={snapshot} goal={job} tick={snapshot} />;
+  if (founder && job) return <JobPage key={job} snapshot={snapshot} goal={job} tick={snapshot} onChange={queue.reload} />;
   if (founder && macs) return <MacsPage tick={snapshot} />;
   return <div className={`${styles.surface} ${work.hq}`}>
     <div className={styles.body}>
@@ -294,6 +295,7 @@ export function Work({ snapshot, reviews, job, macs }: { reviews: Reviews; snaps
     {founder && <aside className={styles.rail}>
       <HowWorkMoves />
       <MacsCard queue={queue} />
+      <NotifyCard queue={queue} />
       <WeekCard queue={queue} />
     </aside>}
   </div>;

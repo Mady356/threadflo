@@ -6,7 +6,7 @@ import { CircleCheck, Clock3, Monitor, Play, Plus } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
   agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
-  isApproved, isDigest, isJudgeJob, isLeased, isOnline, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText,
+  awaitsMac, isApproved, isDigest, isJudgeJob, isLeased, isOnline, jobPath, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText,
   relativeTime, sentTo, steps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
   type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
@@ -24,7 +24,8 @@ import base from "./overview.module.css";
 import styles from "./hq-work.module.css";
 
 const endpoint = "/api/internal/hq-worker/founder";
-export const jobUrl = (goal: string) => workUrl + "&job=" + encodeURIComponent(goal);
+// The same address a notification opens.
+export const jobUrl = jobPath;
 export const macsUrl = workUrl + "&macs=1";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,7 +63,7 @@ export function useWorkerQueue(enabled: boolean, goal: string | null, tick: unkn
   return { ...state, reload };
 }
 
-async function command(body: Record<string, unknown>): Promise<{ ok: true; value: Record<string, unknown> } | { ok: false; error: string }> {
+export async function command(body: Record<string, unknown>): Promise<{ ok: true; value: Record<string, unknown> } | { ok: false; error: string }> {
   try {
     const response = await fetch(endpoint, { method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
       body: JSON.stringify(body) });
@@ -413,7 +414,7 @@ function Usage({ usage }: { usage: JobUsage | null }) {
 
 // ---------------------------------------------------------------- Job page
 
-export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal: string; tick: unknown }) {
+export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnapshot; goal: string; tick: unknown; onChange?: () => void }) {
   const valid = uuid.test(goal);
   const queue = useWorkerQueue(valid, goal, tick);
   const [busy, setBusy] = useState(false);
@@ -456,6 +457,8 @@ export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal:
         release_stalled: "Released. The job is back in the queue and starts over." }[action] ?? "Done." });
     } else setMessage({ tone: "warn", text: errorText(result.error) });
     queue.reload();
+    // The count beside Today follows at once, not at the next refresh.
+    onChange?.();
   }
 
   const heading = asking ? "Review the plan" : job.state === "awaiting_plan_approval" ? "Waiting for the Mac"
@@ -657,14 +660,23 @@ export function MacsPage({ tick }: { tick: unknown }) {
   </div>;
 }
 
-/** Rows for Today's "Needs you": jobs whose plan waits for a founder's approval. */
+/**
+ * Rows for Today's "Needs you": jobs whose plan waits for a founder's approval, then approved plans that wait for a
+ * person at a Mac. Together they are the count beside Today and in the tab title.
+ */
 export function approvalRows(snapshot: MapSnapshot, queue: Queue, rowClass: string, actionClass: string) {
   if (queue.status !== "ready" || !queue.data) return [];
-  const devices = queue.data.devices;
-  return queue.data.jobs.filter(needsApproval).map(job => <Link key={"job:" + job.goal} href={jobUrl(job.goal)} prefetch={false} className={rowClass}>
+  const { devices, jobs } = queue.data;
+  const kind = (job: WorkerJobView) => isJudgeJob(job) ? "judge job, read only" : "HQ job";
+  return [...jobs.filter(needsApproval).map(job => <Link key={"job:" + job.goal} href={jobUrl(job.goal)} prefetch={false} className={rowClass}>
     <Glyph name="clock-3" />
     <span><strong>{titleOf(snapshot, job)}</strong>
-      <small>Plan approval · {isJudgeJob(job) ? "judge job, read only" : "HQ job"} · proposed by {deviceName(devices, job.proposedBy, job.proposedByName)}</small></span>
+      <small>Plan approval · {kind(job)} · proposed by {deviceName(devices, job.proposedBy, job.proposedByName)}</small></span>
     <span className={actionClass}>Review</span>
-  </Link>);
+  </Link>), ...jobs.filter(awaitsMac).map(job => <Link key={"mac:" + job.goal} href={jobUrl(job.goal)} prefetch={false} className={rowClass} data-awaits-mac>
+    <Glyph name="monitor" />
+    <span><strong>{titleOf(snapshot, job)}</strong>
+      <small>Approved in HQ · {kind(job)} · confirm on {job.anyDevice ? "an enrolled Mac" : deviceName(devices, job.worker ?? job.proposedBy, job.proposedByName)}</small></span>
+    <span className={actionClass}>Open</span>
+  </Link>)];
 }
