@@ -6,6 +6,7 @@ import {
   requiredSlots,
   resolveFacts,
   type Fact,
+  type ListingContent,
 } from "./content";
 import {
   REQUIRED_ANGLES,
@@ -77,6 +78,8 @@ export type ProductResult = {
     ocrText: "absent" | "present_not_used";
   };
   caveats: string[];
+  /** Buyer search words from reviewed facts only; null when no draft was made. */
+  search: ListingContent["search"] | null;
 };
 
 const sha = (v: unknown) =>
@@ -309,6 +312,7 @@ export function studioProduct(
   const reasons: string[] = [];
   let status: ProductResult["status"];
   let draft: ShopifyDraft | null = null;
+  let search: ProductResult["search"] = null;
   if (!product.evidence) {
     status = "abstained";
     reasons.push(
@@ -329,6 +333,7 @@ export function studioProduct(
       colours: v.colours,
       sizeChart,
     });
+    search = content.search;
     const order = REQUIRED_ANGLES[kind].flatMap((a) => a.roles);
     const rank = (p: PhotoQa) =>
       p.photoId === heroChecked.photoId
@@ -394,6 +399,7 @@ export function studioProduct(
     checklist,
     untrustedText,
     caveats,
+    search,
   };
   return { ...body, revision: sha(body).slice(0, 16) };
 }

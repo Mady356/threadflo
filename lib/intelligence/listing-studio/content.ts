@@ -1,4 +1,5 @@
 import type { CategoryKind } from "./image-qa";
+import { searchTerms, type SearchTermsResult } from "./search-terms";
 import type { EvidenceBundle, EvidenceField, StaffConfirm } from "./types";
 
 /** Same accepted-basis split as lib/intelligence/product-evidence.ts: what can be seen vs what must be declared. */
@@ -98,6 +99,13 @@ export const SLOTS: Slot[] = [
     label: "Care",
     attributes: ["care.instructions", "cap.care"],
     bases: DECLARED,
+  },
+  {
+    /** The merchant's positioning (wedding, festive, …); feeds search terms only, never the description. */
+    slot: "occasion",
+    label: "Occasion",
+    attributes: ["merchandising.occasion"],
+    bases: new Set([...DECLARED, "staff_observed"]),
   },
   {
     slot: "included",
@@ -318,6 +326,10 @@ export type ListingContent = {
   handle: string;
   seo: { title: string; description: string };
   claims: Fact[];
+  /** Buyer search words (English, Hinglish, Hindi) from reviewed facts only; see search-terms.ts. */
+  search: SearchTermsResult;
+  seoKeywords: string[];
+  hindiLine: string | null;
 };
 
 /** Shopify-style listing text from accepted facts only. Never a price, stock or delivery claim. */
@@ -427,6 +439,7 @@ export function listingContent(input: {
     first("craft") && `${first("craft")} work`,
     first("care") && `Care: ${first("care")}`,
   ].filter(Boolean);
+  const search = searchTerms({ kind, facts });
   return {
     title,
     descriptionHtml: html,
@@ -441,5 +454,8 @@ export function listingContent(input: {
       ),
     },
     claims: facts,
+    search,
+    seoKeywords: search.seoKeywords,
+    hindiLine: search.hindiLine,
   };
 }
