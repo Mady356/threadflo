@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+import { AuthError, authErrorResponse, requireRole } from "@/lib/server/auth";
+import { summary as metaSummary } from "@/lib/integrations/meta-ads/meta";
+import { merchantMetaAdsReleased } from "@/lib/integrations/meta-ads/availability";
+import { summaryFor } from "@/lib/integrations/providers/store";
+import { shopifyConfig } from "@/lib/integrations/providers/shopify";
+import { razorpayConfig } from "@/lib/integrations/providers/razorpay";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Stored connection state for providers that do not go through Threadflo Bridge.
+ * It makes no provider call. TallyPrime and Zoho Books come from /api/bridge/status.
+ * A provider whose application is not configured on this server reports "unavailable".
+ */
+export async function GET() {
+  try {
+    const user = await requireRole(["owner", "admin"]);
+    if (!user.businessId) return NextResponse.json({ error: "Business context required" }, { status: 400 });
+    const meta = merchantMetaAdsReleased
+      ? await metaSummary(user.businessId).catch(() => ({ state: "unavailable" as const }))
+      : { state: "unavailable" as const };
+    const unavailable = { state: "unavailable" as const };
+    const [shopify, razorpay] = await Promise.all([
+      summaryFor(user.businessId, "shopify", shopifyConfig().configured).catch(() => unavailable),
+      summaryFor(user.businessId, "razorpay", razorpayConfig().configured).catch(() => unavailable),
+    ]);
+    return NextResponse.json({ providers: { meta_ads: meta, shopify, razorpay } });
+  } catch (error) {
+    if (error instanceof AuthError) return authErrorResponse(error);
+    return NextResponse.json({ error: "Connection status unavailable." }, { status: 500 });
+  }
+}

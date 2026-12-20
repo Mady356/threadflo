@@ -86,3 +86,214 @@ All routes require a worker access token (see Security) and reject a fence or at
 
 - **Brain sync:** stays local-only, as in #133.
 - **Execution policy:** the model, sandbox, policies, checks and review rules from phases 2–4 are unchanged. Only where the state lives and who can approve changes.
+
+## Decisions (founders, 19 December 2026)
+
+5. **Two approvals before anything runs.** A founder approves the exact plan in HQ, by digest, and a person confirms the same plan on the Mac that will run it. Neither replaces the other.
+6. **The Mac client is the existing menu-bar app.** It plans locally, then waits for approval. The wait can last hours and the Mac can be asleep.
+
+## Built so far: the phase 1 queue
+
+Storage, device tokens, leases, the approval wait and the worker API exist. The Mac client exists in `hq-mac/` (see "The Mac client" below); its Swift part has not been compiled. The HQ Work screens exist (see "HQ screens" below). No delivery yet. Nothing in the server code starts an agent or runs a command.
+
+- **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
+- **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
+- **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`. For judge jobs (below) `GET` also returns `verdicts`, with `?component=` adding that item's full verdict, and `POST` takes `queue_assessment` and `use_verdict`.
+- **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
+- **Tests:** `npm run test:hq-worker` (`scripts/hq-worker-tests.ts`) and `npm run test:hosted-hq` (`scripts/hosted-hq-tests.ts`, `scripts/hosted-hq-chatgpt-tests.ts`). Neither is part of `test:fast`. Both need a throwaway local Postgres 16 that listens only on a unix socket, on port 56771, in a directory named `/tmp/threadflo-hq-pg.<letters or digits>`. Set `THREADFLO_HQ_TEST_SOCKET` to that directory and `PGUSER` to the cluster's superuser. Use a fresh cluster for each command: each one installs the schema itself. They refuse any other address.
+
+### HQ screens
+
+Figma page 13, frames 51 (Work), 54 (Review the plan), 55 (Waiting for the Mac) and 56 (Macs). Founder-only, like the rest of Work. They read only the founder API: one `GET` when the page opens and one each time the workspace snapshot refreshes (every 60 seconds), and no other polling.
+
+- **Work** (`?area=work`): "HQ jobs" at the top, newest first, then the existing work queue and architecture review. A **Macs** button opens the Macs page. Today's "Needs you" lists jobs whose plan waits for a founder.
+- **Job** (`?area=work&job=<goal>`): the steps Prompt · Plan · Approved in HQ · Confirmed on Mac · Run · Report, the plan's tasks, files and checks, its limits, the full plan fingerprint, approvals, the result's receipt and the job's history. **Approve plan** sends the fingerprint shown on the page and appears only beside it. Cancel and both releases ask first.
+- **Macs** (`?area=work&macs=1`): enrol with a one-time code shown only on screen with its countdown, and revoke a Mac after a confirmation.
+- When the founder API answers 404 (not the hosted HQ) or 503 (no signing secret, no worker tables, or the database is unreachable), the screens say "The Mac queue isn't set up on this HQ yet." The rest of Work is unaffected.
+- The API returns no prompt text for a job. Each job in the founder `GET` carries a `title` the server derives from the stored packet (`workerJobTitle` in `lib/living-map/hq-worker.ts`): the first non-empty line of `spec.objective`, skipping an `HQ V5: objective` header and dropping a `Goal:` prefix, at most 120 characters. The packet itself is never returned. The screens use `title` first, then the engineering goal when this HQ can read it, then the plan's `Goal:` line, else "Job" and the start of its id. No schema change: migration 003 is unchanged.
+- A plan the Mac made from a prose goal (`origin: "planned"`) shows "Planned on <Mac> by <agent> from the prose goal", the prose goal and the exact V5 objective the Mac will run, before the tasks.
+- Each task shows its difficulty and who works on it: "Built by Claude Code · reviewed by Codex", or for the local model "Local model (<model>) · reviewed by <agent>". The limits card adds the local-model limits, and the plan says which subscriptions it was planned around. `subscriptions_exhausted` and `provider_exhausted` have plain words, a `provider_exhausted` event reads "Out of tokens · <agent> · until <time>", and Today and Work show a small note when a job failed for exhausted subscriptions in the last day.
+- A task a cloud model builds reads "Open model on <service> (<model>) · reviewed by <agent>". When a plan has one, the job page says "Simple tasks are sent to <service> (<model>). Free tiers may log prompts." above the plan (an approved plan is folded away) and again under its tasks. The limits card adds the cloud-model limits. A plan made while the cloud free tier was at its limit says so, and a `provider_exhausted` event for it reads "Free-tier limit reached · Cloud model · until <time>".
+- **Usage.** A job page has a "Usage" section: one row per task and role (planned by, built by, reviewed by) with the agent, the model when the Mac named it, whether it ran on a subscription, on the Mac or on a cloud free tier, the starts, the time its processes ran and the tokens its CLI reported. "Tokens not reported" means the CLI said nothing; no number is filled in. A dollar figure is the CLI's own estimate and is labelled "estimate". It is read from the receipt, or from the Mac's last `usage` event when the job stopped early. The Work list shows each finished job's total time and tokens, and a "This week" card in the Work rail adds up the finished jobs of the last seven days: jobs, agent hours and tokens by agent. All of it is computed in the page from the jobs the founder `GET` already returns: no new API and no migration.
+- Labels, the plan reader, the usage reader and the totals are pure helpers in `lib/living-map/hq-work.ts`, tested by `scripts/hq-work-tests.ts` (part of `test:atlas`).
+
+### The approval wait
+
+1. A Mac claims a queued job and plans. It reports `awaiting_plan_approval` with the plan. The server computes the plan digest and **parks** the job: no holder, no lease. A parked job cannot stall, however long the wait. The Mac's fence stops being a claim. Until the job is claimed again it is good for two things only: `heartbeat` (which returns the parked job's state and digests with `parked: true`) and replacing the plan.
+2. A founder approves the digest in HQ while the job is parked. The Mac that proposed the plan may replace it while it is parked. A changed plan clears the founder's approval.
+3. Once approved, the job is claimable again. `claim` returns it with a **new fence**, its state (`awaiting_plan_approval`), the stored `plan`, `planSha256` and `approvedPlanSha256`. Only the Mac that proposed the plan can claim it, because the plan was made against that Mac's checkout. A founder can open it to any enrolled Mac with `release_to_any_mac`.
+4. The Mac shows the plan, recomputes the digest and compares it with both digests. When a person confirms, it reports the event `mac_approved` with `{ "planSha256": "<digest>" }`, then reports `running`.
+5. `running` is refused unless both hold: `approvedPlanSha256` equals `planSha256` (else `approval_required`), and a `mac_approved` event for that digest exists from the holding Mac under the current fence (else `mac_approval_required`). A new plan or a new fence makes earlier Mac approvals worthless. The event row records which Mac approved.
+6. If the Mac's lease lapses between claiming the approved plan and reporting `running`, nothing has run, so the job parks again instead of stalling. The founder's approval stays. The Mac claims again, gets a new fence and confirms again.
+
+### Job states
+
+| From | To | Who | Needs |
+| --- | --- | --- | --- |
+| (none) | `queued` | Founder `queue` | A current handoff the founder can read. |
+| `queued` | `claimed` | Mac `claim` | Same repository. New fence, 90 s lease. |
+| `claimed` | `discovery` | Holding Mac | Fence. |
+| `claimed`, `discovery`, `awaiting_plan_approval` | `awaiting_plan_approval`, parked | Holding Mac, or the proposer of the parked plan | A plan. Lease and holder are dropped. Approval is cleared unless the digest is unchanged. |
+| parked | parked, approved | Founder `approve_plan` | The current `planSha256`. |
+| parked | parked, open to any Mac | Founder `release_to_any_mac` | Parked. |
+| parked, approved | `awaiting_plan_approval`, held | Mac `claim` | The proposing Mac, or any Mac once released. New fence. |
+| `awaiting_plan_approval` held, or `claimed` | `running` | Holding Mac | Founder approval of the current digest and `mac_approved` for it under this fence. |
+| `awaiting_plan_approval` held | parked | Lease lapse | A pending pause or cancel takes effect instead. |
+| `running` | `candidate_ready` | Holding Mac | Fence. |
+| `running`, `candidate_ready` | `awaiting_delivery` | Holding Mac `result` | Both digests equal, no pending control. |
+| Any held state | `paused`, `cancelled` | Holding Mac | Only to acknowledge a founder's `pause` or `cancel`. |
+| Any held state | `failed` | Holding Mac | A reason code. |
+| Any held state except held `awaiting_plan_approval` | `stalled` | Lease lapse | |
+| `queued`, parked | `paused` | Founder `pause` | At once: no Mac holds it. |
+| `paused`, no plan | `queued` | Founder `resume` | Any Mac may claim it. |
+| `paused`, with a plan | parked | Founder `resume` | Plan and founder approval are kept, and so is the proposer-only rule: the Mac that proposed the plan claims it again (or any Mac, if it was released), gets a new fence and needs a new `mac_approved`. Without a founder approval it waits for one. |
+| `queued`, `paused`, `stalled`, `awaiting_delivery`, parked | `cancelled` | Founder `cancel` | At once. |
+| `stalled` | `claimed` | The same Mac `claim` | Within 10 minutes. New fence. |
+| `stalled` | `queued` | Founder `release_stalled` | Clears the holder, the plan and the founder's approval. The packet and the fence are unchanged, and the next claim gets a new fence. |
+
+"Held" means a Mac has the lease. "Parked" means `awaiting_plan_approval` with no holder. `failed` and `cancelled` are final. `awaiting_delivery` waits for delivery, which is not built.
+
+Errors a Mac should expect: `stale_claim` (the fence is not a current claim; claim again), `approval_required`, `mac_approval_required`, `stale_plan` (a `mac_approved` or `approve_plan` for a digest that is not the current plan), `control_pending` (acknowledge the pause or cancel first), `invalid_transition`, `invalid_command`.
+
+### The plan digest
+
+`planSha256` is `contractDigest(spec, plan)` from `scripts/engineering-control-plane/phase4/contracts.mjs`. `spec` is `packet.spec` exactly as `claim` returns it. `plan` is the plan exactly as the Mac sent it. In plain Node, with both values as parsed by `JSON.parse`:
+
+```js
+const { createHash } = require("node:crypto");
+const planSha256 = createHash("sha256").update(JSON.stringify({ spec, plan }), "utf8").digest("hex");
+```
+
+To reimplement it elsewhere, produce these exact bytes and take the lowercase hex SHA-256:
+
+1. One object with two members, `spec` then `plan`, written as JSON with no whitespace anywhere.
+2. **Keys are not sorted.** Object members keep the order in which they appear in the JSON text. One exception follows JavaScript: keys that are canonical array indexes (`"0"` to `"4294967294"`, no sign, no leading zero) come first, in ascending numeric order. A repeated key keeps its first position and its last value. Do not use such keys in a plan.
+3. Arrays keep their order. `true`, `false` and `null` are written as such.
+4. Strings are written in double quotes. Escape `"` as `\"`, `\` as `\\`, and U+0008, U+000C, U+000A, U+000D, U+0009 as `\b`, `\f`, `\n`, `\r`, `\t`. Write every other character below U+0020, and any unpaired surrogate, as `\u` plus four lowercase hex digits. Write everything else literally, including `/`, U+007F, U+2028, U+2029 and all non-ASCII text. No Unicode normalisation.
+5. Numbers are written as the shortest decimal that reads back to the same IEEE 754 double, as JavaScript does: `1.0` is `1`, `-0` is `0`, `1e21` is `1e+21`, `0.000001` stays, `0.0000001` is `1e-7`. Plans should hold strings, not numbers.
+6. Encode the text as UTF-8 and hash it.
+
+Because key order matters, the Mac must hash the plan object it sent, or the `plan` that `claim` returns, without rebuilding or re-sorting it. The server stores the packet and the plan as `json` (not `jsonb`), which keeps the text as written. A plan value that JSON cannot carry (`undefined`, a function, `NaN`) is dropped or changed in transit, so build the plan from JSON-safe values only.
+
+Test vectors are in `scripts/fixtures/hq-worker-digest-vectors.json`. Each case has `spec`, `plan`, the exact `canonical` text and its `sha256`. `scripts/hq-worker-tests.ts` checks `contractDigest` against every one.
+
+### The Mac client
+
+`hq-mac/` is the founders' menu-bar app (Threadflo HQ 9.0.0, imported unmodified in its own commit) changed to use this queue. `hq-mac/README-REPO.md` has the install and enrol steps. `npm run test:hq-mac` runs its offline tests. `npm run test:hq-worker` also runs the client against the real queue in Postgres, with the agent run and the Mac dialog replaced by stand-ins.
+
+**What a packet holds.** A packet is `{ goal, spec, knowledge }`. `spec` is what `intake()` in `contracts.mjs` builds: `objective` (text, 850 characters at most), `priority`, `baseline` (a commit), `repository`, `ref`, `policy`, `budget`, and `knowledgeDigest` (and `originDigest` when linked). `knowledge.pinned.components` lists the Living Map components the session covers. A packet names no files and no checks.
+
+**What the Mac can run.** The app runs only exact files with fixed checks (its V5 objective format: `HQ V5: objective`, a `Goal:` line, then `Component:`, `Files:`, `Checks:` and instructions for each task). Every packet must have `spec.baseline` equal to the commit installed on that Mac and `spec.repository` equal to this repository, and every component must be in `knowledge.pinned.components`.
+
+- A founder's own V5 objective is used as it is, with no agent, exactly as before.
+- **A prose objective** (what HQ creates today) goes through the **planning step**: the Mac starts one read-only planning agent, which proposes a V5 objective. See below.
+- Text in any other `HQ V…` format is refused as `packet_unsupported`, without a planner.
+
+Every objective goes through the app's own `compile()` rules (16 paths at most, no hidden or credential files, fixed check kinds, 2,400 characters for each component). Reason codes: `packet_invalid`, `packet_unsupported`, `baseline_mismatch`, `repository_mismatch`, `component_out_of_scope`, `objective_rejected`, `preflight_failed`, for prose `planning_failed`, `plan_rejected`, `plan_unavailable`, `planner_unavailable`, and for tokens `subscriptions_exhausted`, `provider_exhausted`.
+
+**The planning step** (`hq-mac/worker.mjs`, `hq-mac/planning.mjs`, `planObjective` in `hq-mac/agents.mjs`):
+
+1. Before any agent starts, the Mac checks the repository, the baseline, the prose (plain text, 2,000 characters at most) and that the pinned components are valid ids.
+2. It starts **one** planning agent, the one chosen on that Mac (default Codex): Codex with `--sandbox read-only`; Claude Code with `--tools Read,Glob,Grep --permission-mode dontAsk`; Gemini with its read-only file tools. Never Cursor. It runs in a fresh clone of `spec.baseline` under `~/Threadflo-HQ-sessions/plan-<id>/` with the remote removed, and the clone is deleted afterwards.
+3. The prompt is fixed text with the prose and the component names inside it as data (the prose as a JSON string). It reaches the agent on stdin, or for Gemini as a file in the clone, never as a flag. It asks for a V5 objective restricted to the pinned components and to the `compile()` and file rules.
+4. Limits: 10 minutes, 2 MB of output, 6,000 characters of objective, one start. If the clone changed, the answer is refused. The answer may be wrapped in one code fence; otherwise it must be the objective text only. A pause, cancel or lost claim stops the planner. The Mac keeps the lease with heartbeats while it plans.
+5. The proposed text is screened for private material (paths, keys, e-mail addresses) and must pass `compile()` and the component scope. If not, the job is `failed` with `plan_rejected`. It is never retried automatically.
+6. The plan sent to HQ says where it came from: `origin: "planned"`, `prose` (the founder's text), `planner` (the agent), `objective` (the exact V5 text the Mac will run) and `limits.planningStarts: "1"`. A founder approves that exact plan by digest. The Mac dialog shows the same prose, planner and objective.
+7. Before reporting the plan, the Mac keeps the V5 text in its job journal (`worker-job.json`, `plans`), keyed by goal, baseline and plan digest. When the approved plan comes back, the Mac rebuilds the plan from that text, never by planning again, and still requires it to deep-equal the server's plan with matching digests. Without the journal entry (another Mac, a reinstall) the job is `failed` with `plan_unavailable`. Entries are dropped when the job ends (kept across a pause, which can return the plan to the same Mac), eight at most.
+
+**Agents for HQ jobs.** On each Mac a person chooses, under **HQ job agents**, which agents build and review (Claude Code and Codex by default; Gemini can be added or replace one of them) and which one plans prose goals. Task *k* is built by the *k*-th agent in that list and reviewed by the next one, so a reviewer is never the builder. The plan names the builder and reviewer of every task, so the HQ approval and the Mac dialog both show them, and the runner uses exactly those. The choice can change only while HQ jobs are paused and no job is held or waiting; a plan made under another choice no longer matches (`plan_mismatch`). Every chosen agent must be verified on that Mac before it claims. Gemini's restrictions, settings and sign-in are in `hq-mac/README-REPO.md` ("Gemini on this Mac").
+
+**The local model and difficulty.** Each task in a V5 objective may carry `Difficulty: simple|hard` after `Checks:`; missing or unknown is hard, and `compile()` forces hard for more than two files or a sensitive path (`hq-mac/difficulty.mjs`). The line is not part of the request an agent sees. Under HQ job agents a Mac can choose **Open model for simple tasks › Local (Ollama)** (off by default, refused until **Verify Local on Mac** passed for that model). Then simple tasks are built by `local`, Ollama on that Mac driven through the Codex CLI with Codex's sandbox (`hq-mac/local.mjs`), and reviewed by a subscription agent; hard tasks go to two subscription agents. `local` never reviews or plans. Such a plan adds `localModel` and, in `limits`, `localCorrections: "1"` and `localMinutes: "10"`; every task gains `difficulty`. Plans without local tasks keep their previous shape apart from `difficulty`.
+
+**An open model in the cloud.** Under HQ job agents the choice is **Open model for simple tasks: Off / Local (Ollama) / Cloud (OpenRouter)** (`openModel` in `hq-team.json`: `off`, `local` or `openrouter`; an older file's `localSimple: true` is read as `local`). With a cloud service chosen, simple tasks are built by `cloud`: the Codex CLI with a provider defined on its command line (`-c model_provider`, `model_providers.<id>.{name,base_url,env_key,wire_api}`), the same sandbox flags as the local builder, and the service's address fixed in `hq-mac/cloud.mjs`. Only OpenRouter is offered. Codex 0.179.0 speaks only the Responses API, and Cloudflare Workers AI serves its coder models over chat completions only, so Cloudflare is listed as not usable and refused. `cloud` never reviews or plans, a subscription agent reviews each task, and a task with a sensitive path is planned as hard for it even if marked simple. Such a plan adds `openModel: { backend, model }` and, in `limits`, `cloudCorrections: "1"` and `cloudMinutes: "10"`, so the digest both approvals cover names where code is sent. The API key is typed into the Mac app and kept only in the macOS keychain; the Node process asks the app for it right before one start and passes it to that child's environment under the name `env_key` gives. It is never in a file, a log, a process's arguments, a plan, an event or a receipt, and HQ's own screen (`containsPrivateMaterial`) refuses anything shaped like one. The switch is refused until **Verify Cloud on Mac** passed for that service and model.
+
+**The cloud free tier at its limit.** A rate limit or quota answer from the service (HTTP 429 as Codex reports it, "Rate limit exceeded", "Quota exceeded") is `provider_exhausted` for `cloud`, with the reset time when the service gives one, else 60 minutes, kept in `hq-usage.json` like a subscription. While it lasts, planning gives simple tasks to the subscriptions and records `cloud` in the plan's `unavailable`. A hard task never goes to the cloud. Hit after approval or during a run: `failed` with `provider_exhausted` and one event `{ provider: "cloud", until? }`.
+
+**Usage per job.** When a run ends the Mac builds a bounded summary from its own ledger (`hq-mac/usage.mjs`): `{ format: "threadflo-hq-mac/usage/1", totals, rows }`, at most sixteen rows and under 3,000 characters. A row is one task and role: `{ task, role: planner|builder|reviewer, provider, model, tier: subscription|local|cloud-free, starts, seconds, input, output, reported }` and `usdEstimate` only where a CLI printed its own cost estimate. `input` and `output` are `null` when no start of that row reported tokens, and `reported` says how many starts the sums cover. Nothing is guessed and no price is worked out. The summary goes into the result receipt (`receipt.usage`) and, just before the result, into one event of kind `usage`. A run that stops early still sends the event. Neither needs a server change: the receipt stays within its 16,000 characters and the event within 4,096.
+
+**Subscriptions out of tokens.** The Mac recognises each CLI's usage-limit failure (`hq-mac/exhaustion.mjs`) and keeps `{provider, until}` in `hq-usage.json`. Planning leaves those subscriptions out and records them in the plan as `unavailable` (sorted), so the approved plan re-derives the same way after they reset. No two subscriptions left for a hard task: `failed` with `subscriptions_exhausted`. Every subscription out: the Mac does not claim. Out of tokens after approval or during a run: `failed` with `provider_exhausted` and one event `provider_exhausted` with `{ provider, until? }`. The builder is never switched after approval. Neither needs a server change: event kinds and reason codes are free-form within the existing checks.
+
+**The plan.** `{ format, base, key, goal, objective, tasks, limits, boundary }`, strings only, and for a planned prose goal `{ format, origin, prose, planner, base, key, goal, objective, tasks, limits, boundary }` with `limits.planningStarts`. `tasks` lists each component, files, check, builder, reviewer and instructions. `limits` gives sessions, tasks, starts, the most starts with corrections, two corrections for each task and 45 minutes. When the approved plan comes back, the Mac derives the plan from the packet again and refuses unless the two are equal.
+
+**The flow** (`hq-mac/worker.mjs`):
+
+1. The Mac claims only when a person switched on **Accept HQ jobs on this Mac**, every agent chosen under HQ job agents is verified and signed in, and no local work is pending. One job at a time.
+2. `claimed`: it derives the plan (for prose, after the planning step), runs the app's preflight, and reports the plan. The job parks. A packet it cannot run is reported `failed`.
+3. Parked: it asks `heartbeat` once a minute. This survives sleep and restarts. If the answer is `stale_claim` (paused, cancelled, or taken by another Mac) it stops waiting and reports nothing.
+4. Approved: it claims again, recomputes the digest from `packet.spec` and the returned `plan`, and reports `failed` with `digest_mismatch` unless it equals both `planSha256` and `approvedPlanSha256`.
+5. It shows the dialog on the Mac: the plan, files, limits, the exact objective text and the digest. No, a closed dialog, or 30 minutes without an answer is `failed` with `mac_declined`. Nothing runs.
+6. On yes it reports `mac_approved`, checks that it was recorded, then reports `running`.
+7. It runs the plan through the app's existing objective runner, in throwaway clones under `~/Threadflo-HQ-sessions` with the remote removed.
+8. It heartbeats every 20 seconds, from both the Node process and the Swift app. A founder's pause or cancel stops the run and is acknowledged. `stale_claim` stops the run with no further report. If HQ cannot be reached for 75 seconds the run stops.
+9. It posts `result`: `artifactSha256` (SHA-256 of the saved patch files, concatenated in order), a verification key, a verdict (`ready` when behaviour checks ran on every patch, else `human_review`) and a receipt of ids, file paths, verdicts, test counts and patch digests. Patch text stays on the Mac.
+
+A run that was interrupted is reported `failed` with `interrupted` and never repeated: the app keeps one receipt for each objective on each commit.
+
+**Removed from the app.** Work no longer arrives from the retired site. The plain queue auto-run, the standing "Allow V2 handoffs" switch, "Allow one V3 session…", "Allow one V4 batch…" and the provider pickup toggles are gone, with `queue.mjs` and `flow.mjs`. A CLI starts only as a step of an approved batch.
+
+**Disabled.** Features that needed site-only routes are off behind `SITE_FEATURES` in `hq-mac/site.mjs` (`siteFeatures` in `main.swift`): continuous discovery, the work queue, loops, release candidates, the planner and private sync. Their menu items are not built.
+
+**Kept, and now local.** V5 objectives from the clipboard and the drill, saved-batch review and continuation, and "Verify agents". Their session records live in a file on the Mac (`ledger.mjs`), not on a site. A clipboard objective's component names are no longer checked against the Living Map.
+
+**Not compiled.** `main.swift` was edited without a Swift compiler: the `URLSession` transport, the keychain item, enrolment, token refresh, the heartbeat timer, the approval dialog and the new menu. `install.sh` was not run. Both need a first build and a check on a Mac before use.
+
+### Judging an item against its manifesto
+
+Founders' decision, 20 December 2026: a rating comes from a manifesto. Every map item has one in `docs/manifesto/` ([README](../manifesto/README.md)), and an agent judges whether the item has achieved what its manifesto says. This is a second kind of job in the same queue. It reads only. **No schema change**: migration 003 is untouched, because packets, plans and candidates are JSON.
+
+**Queueing.** A founder presses **Ask agents to judge** on an item. `POST { action: "queue_assessment", component }` creates a job with a new goal id and this packet (`lib/living-map/hq-assess.ts`):
+
+```json
+{ "goal": "<uuid>", "kind": "assess",
+  "spec": { "objective": "Judge <item name> against its manifesto\n<fixed read-only text>", "priority": "normal",
+    "baseline": "<deployed commit>", "repository": "<this repository>", "ref": "<deployed commit>", "policy": "read-only-assess-v1",
+    "component": "module:purchase", "manifestoPath": "docs/manifesto/module/purchase.md", "manifestoRevision": "<sha256 of the manifesto body>" },
+  "knowledge": { "pinned": { "components": ["module:purchase"] } } }
+```
+
+The baseline is the commit HQ runs (`componentRegistry().revision`), as for a hosted handoff. Refused: an item with no manifesto (`unknown_component`), a manifesto with no criteria (`no_criteria`), an HQ that does not know its commit (`baseline_configuration_required`), and a second open judge job for the same item (`already_queued`). The title is the first line of the objective. A judge job belongs to the map, not to a session, so every founder can read and control it.
+
+**The plan** is derived on the Mac with no agent (`assessPlan` in `hq-mac/judge.mjs`), so it is the same every time:
+
+```json
+{ "format": "threadflo-hq-mac/assess/1", "kind": "assess", "component": "…", "manifestoPath": "…", "manifestoRevision": "…", "base": "<commit>",
+  "judge": "claude", "second": "codex", "limits": { "starts": "2", "minutes": "10" }, "boundary": "Read only. …" }
+```
+
+The judges are the first two agents chosen under HQ job agents on that Mac that are subscription agents and not out of tokens (then `unavailable` lists the ones left out). Two different agents, or the job fails with `subscriptions_exhausted`. The local model and Cursor never judge.
+
+**Both approvals still apply.** The plan parks, a founder approves its digest in HQ, the Mac claims it again, derives the plan again, requires it to equal the approved one, and a person confirms it on the Mac. The HQ job page and the Mac dialog both say that this job only reads and judges.
+
+**Judging.** One judge after the other. Each gets a fresh clone of the commit under `~/Threadflo-HQ-sessions/judge-<id>/` with the remote removed, deleted afterwards, and the planner's read-only start: Codex `--sandbox read-only`, Claude Code `--tools Read,Glob,Grep --permission-mode dontAsk`, Gemini its read role. The Mac reads the manifesto from the clone and refuses unless its revision is the one HQ pinned (`manifesto_mismatch`). The prompt is fixed text with the manifesto inside it as a JSON string. Limits: 10 minutes and 2 MB of output for each judge, one start each, no retry. A judge that changes the clone is refused.
+
+Each judge answers in JSON: for every `Dn` criterion `{ id, verdict: "met" | "not_met" | "unclear", evidence: [{ path, lines?, note }], reason }`, plus `overall`, `gaps` and `nextCheck`. **The rules are in code**, in `hq-mac/judge.mjs`, and HQ applies the first three again when it reads the receipt (`readVerdict` in `lib/living-map/manifesto-verdict.ts`):
+
+1. A criterion is `met` only when both judges say `met`.
+2. A criterion the judges disagree on is `unclear`, and both reasons are kept.
+3. A cited path must exist in the clone. One that does not is dropped and counted. `met` with no path left is `unclear`.
+4. A missing, repeated or malformed answer for a criterion is `unclear`. An answer that is not JSON fails the job (`verdict_rejected`).
+5. `overall` is `achieved` only when every criterion is `met`. What a judge wrote as `overall` is ignored.
+6. Reasons, notes, gaps and the next check pass the app's private-text screen or are left out, and are cut to length.
+
+**The receipt** (`format: "threadflo-hq-mac/assess-receipt/1"`) goes to `result` like any candidate, with `verdict: "human_review"`: the item, manifesto path and revision, commit, plan digest, the two judges, `judgedAt`, `overall`, `met`, `total`, every criterion with both judges' verdicts and reasons and up to four evidence entries, `gaps`, `nextCheck` and `dropped`. It stays under 15,000 characters by shortening notes and reasons, never by leaving a criterion out. A path that trips HQ's screen (for example one containing `/home/`) is sent as `withheld <hash>`. No file text is sent.
+
+**The suggested level** is computed by HQ from the criteria (`suggestedLevel`), on the existing scale: 5 Goal met when every criterion is met; 4 Close to goal when at least two thirds are met; 3 Core path works when at least half are; 2 Early progress when at least one is; 1 Goal defined when none is.
+
+**From verdict to rating.** A verdict is never a rating. **Use as suggested rating** (`POST { action: "use_verdict", goal }`) records it through the existing `propose_assessment` and `submit_decision` session commands, in the founder's active session for the item or a new one covering only that item (the other founders HQ knows from their visits join it, so either founder can approve), with the level, a rationale naming the two agents, the commit and the manifesto revision, and GitHub links to the manifesto and the cited files at that commit. A founder then approves the exact revision in the session, as for any assessment. Nothing approves it automatically. It is refused when the manifesto changed since (`verdict_stale`) or the item has no registered goal (`not_rateable`).
+
+**In HQ.** The item brief shows the manifesto, then "Agent verdict": Achieved or Not yet, how many criteria are met, each criterion with its evidence links, who judged, when, "Judged at commit … against manifesto revision …", and Stale once the manifesto's body changes. Today's "Map at a glance" and the map root count items Achieved, Not yet and Not judged from the latest verdicts that are not stale. A founder discards a verdict by cancelling its job. Agent verdicts are never shown as founder-approved.
+
+**Tests.** `npm run test:hq-mac` (`hq-mac/judge.test.mjs`, and the stand-in queue in `hq-mac/worker.test.mjs`), `npm run test:hq-worker` (the real queue with simulated judges, through to a founder-approved rating), and in `test:atlas` `scripts/manifesto-tests.ts` and `scripts/manifesto-verdict-tests.ts`.
+
+### Choices made where the design left room
+
+1. Goal state for queued work lives on the job row, not in the ledger snapshot. The snapshot is read once, when a founder queues a handoff, and its pinned packet is copied to the job. Worker calls never lock or rewrite the 8 MiB ledger.
+2. A handoff is queued only when a founder asks. Creating a handoff does not queue it.
+3. The fence is the only claim token the server checks. Attempt numbers stay on the Mac.
+4. The server computes the plan digest from the plan the worker reports, and returns it in the report's reply. A founder approves that digest. A changed plan clears the approval.
+5. Pause and cancel are requests while a Mac holds the job. The Mac acknowledges them. A job no Mac holds, including a parked one, changes at once.
+6. A stalled job can be cancelled, reclaimed by the same Mac within 10 minutes, or released by a founder to the queue. Release starts the work over: the lapsed Mac may have left work half done, so its plan and approvals are not carried to the next Mac.
+7. A revoked Mac cannot claim. A plan it proposed stays parked until a founder opens it to any Mac or cancels it.
+8. The Mac's approval is an event, not a column: it is append-only, tied to a fence and a device, and visible in the job's history. A `mac_approved` for any digest other than the current plan is refused, not recorded.
+9. Delivery authorization and the mirrored delivery receipt are not built. A job stops at awaiting delivery.
+10. A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ. Plans are readable by those founders. Packets are never returned to founders by this API.

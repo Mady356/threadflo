@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, X } from "lucide-react";
-import { atlas, childrenOf } from "@/lib/living-map/atlas";
+import { atlas, childrenOf, ROOT_ID } from "@/lib/living-map/atlas";
 import { JOURNEYS, journeyByComponent, journeyReferences, type Journey } from "@/lib/living-map/journeys";
 import { hasJourneyPreview, journeyFrames, nextCheck } from "@/lib/living-map/journey-links";
 import { journeyEvidence } from "@/lib/living-map/journey-evidence";
@@ -20,8 +20,13 @@ import { AuditReview } from "./purchase-review";
 import { ComponentNotes } from "./notes";
 import { useDecisionHistory, useSessionIndex, sessionHref } from "./scoped-sessions";
 import { explorerHref } from "./atlas-page";
-import { backToMap, detailUrl, directoryFor } from "./journey-model";
+import { goalScale } from "./directory";
+import { backToMap, dependencies, detailUrl, directories, directoryFor, partLabel } from "./journey-model";
 import { Glyph } from "./journey-icon";
+import { manifestoFor } from "@/lib/living-map/manifesto";
+import type { AgentVerdict } from "@/lib/living-map/manifesto-verdict";
+import { useWorkerQueue } from "./hq-work";
+import { AgentVerdictBlock, ManifestoSection, VerdictCountsLine } from "./manifesto-view";
 import styles from "./journey-detail.module.css";
 
 type Props = { reviews: Reviews; item: Component; snapshot: MapSnapshot; goals: ComponentGoal[]; showScale: () => void };
@@ -113,7 +118,18 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
   const attached = new Set([...children, ...related].map(child => child.componentId));
   const other = childrenOf(id).filter(key => visible.has(key) && !attached.has(key));
   const frames = journeyFrames(entry, visible);
+  const part = directories[directoryFor(entry.id)].name;
+  const kind = item.kind[0].toUpperCase() + item.kind.slice(1);
+  const links = dependencies(entry);
+  // Only a recorded observation may describe a connection. Without one, say nobody checked.
+  const connection = item.kind !== "integration" && directoryFor(entry.id) !== "integrations" ? null
+    : record.connection ?? [["Connection", "Not checked"] as [string, string]];
   const design = mapRoute + "?area=designs&component=" + encodeURIComponent(id);
+  // The manifesto is the item's README in the repository. Agents judge the item against it; founders approve ratings.
+  const manifesto = manifestoFor(id);
+  const queue = useWorkerQueue(allowed, null, snapshot, id);
+  const listed = queue.data?.verdicts?.find(verdict => verdict.component === id);
+  const verdict = listed?.criteria ? { ...listed, criteria: listed.criteria, gaps: listed.gaps ?? [], nextCheck: listed.nextCheck ?? "" } as AgentVerdict : null;
   const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState<number | "history" | null>(null);
   // The session index truncates before ranking. Read the same scoped page as History.
@@ -150,6 +166,15 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
     return () => document.removeEventListener("keydown", onKey);
   }, [page, expanded]);
 
+  function reach(list: Journey[], label: string) {
+    const shown = list.filter(node => visible.has(node.componentId));
+    return shown.length ? <section className={styles.section}>
+      <div className={styles.rowHeading}><h2>{label}</h2></div>
+      {shown.map(node => <Link href={detailUrl(node)} key={node.id} prefetch={false} className={styles.row}>
+        <Glyph name={node.icon} /><span>{node.name}<small>{partLabel(node)}</small></span><Glyph name="chevron-right" />
+      </Link>)}
+    </section> : null;
+  }
   function connections(list: Journey[], label: string) {
     return list.length ? <>
       <h3>{label}</h3>
@@ -159,12 +184,18 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
     </> : null;
   }
 
+  const status = connection && <dl className={styles.status} aria-label="Connection status">
+    {connection.map(([label, value]) => <div key={label}><dt>{label}</dt>
+      <dd data-unknown={record.connection ? undefined : true}>{value}</dd></div>)}
+  </dl>;
+
   return <aside className={styles.pane} ref={panel} data-expanded={expanded} aria-label="Component details">
     <article className={styles.body} aria-label="Component overview" data-atlas-id={id}>
       <Link className={styles.back} href={backToMap(id)} prefetch={false}><Glyph name="arrow-left" />Back to map</Link>
       <div className={styles.title}>
         <span><Glyph name={entry.icon} /></span>
-        <h1 aria-live="polite">{entry.name}</h1>
+        <div><small>{part === kind ? part : part + " · " + kind}</small>
+          <h1 aria-live="polite">{entry.name}</h1></div>
         <button type="button" className={styles.icon} aria-label={expanded ? "Restore sidebar" : "Expand details"}
           onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize2 /> : <Maximize2 />}</button>
         <Link ref={close} className={styles.icon} href={backToMap(id)} prefetch={false} aria-label="Close details"><X /></Link>
@@ -191,15 +222,30 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
       </section>}
 
       <div hidden={page !== null}>
-        <div className={styles.heading}><h2>{goal?.revision ? "Approved goal" : "Goal"}</h2>
-          {entry.badge && <span className={styles.muted}>{entry.badge}</span>}</div>
-        <p className={styles.goal}>{outcome}</p>
+        {/* An integration shows its connection status before its rating. */}
+        {manifesto ? <ManifestoSection manifesto={manifesto} verdict={verdict}>
+          {entry.badge && <p className={styles.muted}>{entry.badge}</p>}
+          {goal?.revision && <p className={styles.muted}><strong>Approved goal</strong> · {goal.text}</p>}
+          {status}
+        </ManifestoSection> : <>
+          <div className={styles.heading}><h2 className={styles.label}>{goal?.revision ? "Approved goal" : "Goal"}</h2>
+            {entry.badge && entry.goal !== null && <span className={styles.muted}>{entry.badge}</span>}</div>
+          {outcome ? <p className={styles.goal}>{outcome}</p> : <p className={styles.muted}>No goal written yet.</p>}
+          {status}
+        </>}
+        <AgentVerdictBlock id={id} manifesto={manifesto} status={allowed ? queue.status : "unset"} data={queue.data} founder={allowed}
+          rateable={Boolean(registered)} reload={queue.reload} />
+        {id === ROOT_ID && allowed && <>
+          <p className={styles.muted} style={{ marginTop: 14 }}>Agent verdicts across the map, apart from founder-approved ratings</p>
+          <VerdictCountsLine items={Object.values(JOURNEYS).map(node => node.componentId).filter(key => visible.has(key))} data={queue.data} status={queue.status} />
+        </>}
         <details className={styles.progress}>
           <summary>
             <span className={styles.scale} aria-hidden="true">{[1,2,3,4,5].map(n =>
-              <i key={n} data-met={n <= (approved?.assessment.score ?? 0)} />)}</span>
-            <strong data-assessment>{approved ? approved.assessment.score + "/5 · Approved" : "Not rated"}</strong>
-            {suggested && <span>Suggested {suggested}/5</span>}
+              <i key={n} data-met={n <= (approved?.assessment.score ?? suggested ?? 0)} />)}</span>
+            {/* Only an approved score is the item's rating. A suggestion always says so. */}
+            {approved || !suggested ? <strong data-assessment>{approved ? approved.assessment.score + "/5 · Approved" : "Not rated"}</strong>
+              : <><strong>{suggested}/5</strong><span data-suggested>Suggested · {goalScale[suggested - 1]?.[0]}</span></>}
             <Glyph name="chevron-down" />
           </summary>
           <div className={styles.evidence}>
@@ -209,8 +255,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
             {effective && effective !== outcome && <p><strong>Assessment goal</strong> · {effective}</p>}
             {evidence && <><h3>Evidence review</h3><p>{evidence.observed}</p>
               <a href={evidence.url} target="_blank" rel="noreferrer">View evidence · 12 Dec 2026 ↗</a></>}
-            {entry.check !== check && <><h3>Success check</h3><p>{entry.check}</p></>}
-            {!!record.criteria.length && <ul>{record.criteria.map(c => <li key={c}>{c}</li>)}</ul>}
+            {!manifesto && entry.check !== check && <><h3>Success check</h3><p>{entry.check}</p></>}
+            {!manifesto && !!record.criteria.length && <ul>{record.criteria.map(c => <li key={c}>{c}</li>)}</ul>}
             <div className={styles.links}>
               <button className={styles.text} type="button" onClick={showScale}>Rating guide</button>
               {allowed && registered && <>
@@ -220,7 +266,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
             </div>
           </div>
         </details>
-        <p className={styles.next}><strong>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
+        <p className={styles.next}><strong className={styles.label}>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
         {changed && <p role="note">Evidence needs a fresh check. The audit below describes its original revision.</p>}
         <ComponentWorkPanel id={id} snapshot={snapshot} feed={reviews.feed} />
         <AuditReview key={id} id={id} revised={Boolean(goal?.revision)} />
@@ -230,6 +276,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
           </div>
           {frames.length ? <Gallery frames={frames} select={open} /> : <p className={styles.muted}>No exact frame linked yet.</p>}
         </section>
+        {reach(links.dependsOn, "Depends on")}
+        {reach(links.usedBy, "Used by")}
         <PullRequests entry={entry} reports={reviews} />
         <section className={styles.section}>
           {allowed && snapshot.author ? <ComponentNotes checkedAt={snapshot.checkedAt} component={{ ...item, name: entry.name }} author={snapshot.author} goals={goals} sidebar />
@@ -260,7 +308,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
         </details>
         {allowed && <div className={styles.bottom}>
           <button type="button" className={styles.text} onClick={() => open("history")}><Glyph name="history" />Sessions &amp; decisions</button>
-          <Link className={styles.primary} href={session} prefetch={false}><Glyph name="messages-square" />{active ? "Resume session" : "Start session"}</Link>
+          <Link className={styles.primary} href={session} prefetch={false}><Glyph name="messages-square" />{active ? "Resume session" : "Start work"}</Link>
           {failed && <p className={styles.muted} role="status">Session history is unavailable.</p>}
         </div>}
       </div>

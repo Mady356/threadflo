@@ -5,7 +5,8 @@ export type Journey = {
   componentId: string;
   name: string;
   icon: string;
-  goal: string;
+  /** Null until a founder writes one. The map then shows "Goal needed". */
+  goal: string | null;
   kids: string[];
   frame: string;
   book: number;
@@ -34,10 +35,10 @@ function add(id: string, componentId: string, parent: string | null, data: Defin
   if (parent) journeyParents[id] = parent;
 }
 
-// Threadflo
+// App. The directory key stays "modules" so saved links keep working.
 add("modules", "infra:threadflo", null, {
   name: "Threadflo", icon: "network", book: 1,
-  kids: ["purchase", "production", "sales", "more", "bridge"],
+  kids: ["purchase", "production", "sales", "more"],
   goal: "Let staff record work as it happens so the owner can trace every piece, every handoff and every balance.",
   check: "Follow one piece from the supplier to a customer and back. Can the owner explain both the stock count and the money owed?",
   source: "PRODUCT.md",
@@ -380,7 +381,7 @@ add("movements", "entity:inventory-movement", "inventory", {
 });
 add("connections", "workflow:more.connections", "more", {
   name: "Connections", icon: "plug", book: 2, frame: "2965-33920",
-  kids: ["accounting", "device"], related: ["bridge"],
+  kids: ["accounting", "sync", "device"], related: ["bridge"],
   goal: "Show which services are connected, what is waiting and where a failure needs attention.",
   check: "An owner can distinguish an active connection from successful delivery of a specific record.",
   source: "components/threadflo/MoreConnections.tsx",
@@ -392,35 +393,19 @@ add("accounting", "module:accounting", "connections", {
   check: "A connected company can still show a failed delivery.",
   source: "components/threadflo/Connections.tsx",
 });
+add("sync", "workflow:bridge.erp-sync", "connections", {
+  name: "Accounting sync", icon: "refresh-cw", book: 6, frame: "2973-98519",
+  related: ["accounting", "zoho", "bridge"],
+  goal: "Deliver a record to the correct accounting company and reconcile exceptions.",
+  check: "A retry cannot create a duplicate accounting entry.",
+  source: "docs/bridge/IMPLEMENTATION_STATUS.md",
+});
 add("device", "step:more.bridge-status", "connections", {
   name: "Bridge status", icon: "monitor", book: 2, frame: "2965-33292",
   related: ["bridge"],
   goal: "See which desktop is paired and whether it is available.",
   check: "The shop can identify the device responsible for printing.",
   source: "app/more/settings/bridge/page.tsx",
-});
-
-// Bridge
-add("bridge", "module:bridge", "modules", {
-  name: "Bridge", icon: "monitor", badge: "Unfinished", book: 6, frame: "2973-98493",
-  kids: ["printing", "sync"], related: ["connections"],
-  goal: "Connect the shop’s desktop, printers and accounting system so staff can trace every print or sync request.",
-  check: "Prove a print and an accounting delivery on the intended setup, then retry without duplication.",
-  source: "components/bridge/desktop/PreviewWorkspace.tsx",
-});
-add("printing", "workflow:bridge.printing", "bridge", {
-  name: "Print queue", icon: "printer", book: 6, frame: "2973-98493",
-  related: ["device"],
-  goal: "Send a label to the intended printer and make a failed job recoverable.",
-  check: "Retry a failed job and account for each printed label.",
-  source: "docs/bridge/README.md",
-});
-add("sync", "workflow:bridge.erp-sync", "bridge", {
-  name: "Accounting sync", icon: "refresh-cw", book: 6, frame: "2973-98519",
-  related: ["accounting"],
-  goal: "Deliver a record to the correct accounting company and reconcile exceptions.",
-  check: "A retry cannot create a duplicate accounting entry.",
-  source: "docs/bridge/IMPLEMENTATION_STATUS.md",
 });
 
 // Agents
@@ -484,14 +469,14 @@ add("storefront", "agent:storefront-conversion", "agents", {
 // Technologies
 add("tech", "", null, {
   name: "Technologies", icon: "layers", book: 6,
-  kids: ["invoice", "scanner", "vision"],
+  kids: ["invoice", "scanner", "models", "datasync", "coordination", "monitoring", "signin"], related: ["vision"],
   goal: "Build shared capabilities once and show exactly where staff depend on them.",
   check: "Trace each capability to the workflows it supports and test what happens when it fails.",
   source: "PRODUCT.md",
 });
 add("invoice", "model:invoice-extraction", "tech", {
   name: "Invoice capture", icon: "scan-text", book: 3, frame: "2873-90094",
-  kids: ["capture", "review"], related: ["newpurchase"],
+  kids: ["capture", "review"], related: ["newpurchase", "vision"],
   goal: "Turn a supplier invoice into editable lines while keeping the original image available for review.",
   check: "A hard-to-read quantity remains editable before stock is posted.",
   source: "lib/threadflo/purchase-invoice-scan.ts",
@@ -503,9 +488,103 @@ add("scanner", "capability:barcode-scanning", "tech", {
   check: "Test a real phone. Scanning a Production job opens that job. A Sales scan must still let staff confirm the right piece.",
   source: "docs/release/approved-barcode-scanner/README.md",
 });
-add("vision", "module:vision", "tech", {
-  name: "Vision models", icon: "scan-eye", book: 1,
-  kids: ["match", "attributes"], related: ["items"],
+// The next three came from the second HQ. Their component ids are permanent.
+add("models", "technology:models", "tech", {
+  name: "AI models", icon: "layers", book: 1,
+  kids: ["vision", "match", "attributes"],
+  goal: "Choose a model for each job using accuracy, response time and cost.",
+  check: "Compare two models on the same unseen questions. Check incorrect answers and refusals.",
+  source: "115",
+});
+add("datasync", "technology:sync", "tech", {
+  name: "Data sync", icon: "refresh-cw", book: 6,
+  kids: ["connections", "sync", "zoho"],
+  goal: "Keep records consistent when external systems or the network are unavailable.",
+  check: "Replay a Shopify update twice, then disconnect it and check local sales.",
+  source: "123",
+});
+add("coordination", "technology:agents", "tech", {
+  name: "Agent coordination", icon: "bot", book: 8,
+  kids: ["ops", "help", "cash"],
+  goal: "Give each agent a clear task and keep its actions inside the approved scope.",
+  check: "Trace a single task from the founder request through review and a retry.",
+  source: "116",
+});
+add("monitoring", "module:observability", "tech", {
+  name: "Monitoring & reliability", icon: "activity", book: 6,
+  goal: "Review errors, signals and support issues.",
+  check: "Reproduce one failure, link it to a fix and show a successful retry with the same context.",
+  source: "lib/observability/model.ts",
+});
+add("signin", "infra:supabase-auth", "tech", {
+  name: "Sign-in & permissions", icon: "shield-check", book: 6,
+  goal: "Keep each business’s information available only to authorised members.",
+  check: "Verify that users in two isolated test businesses see only their own records.",
+  source: "lib/server/auth.ts",
+});
+
+// Intelligence
+add("intelligence", "module:intelligence", null, {
+  name: "Intelligence", icon: "lightbulb", book: 1,
+  kids: ["internal", "external", "vision", "comms", "decisions"],
+  goal: "Explore what the business data can explain.",
+  check: "Trace one stock answer to source rows and show where missing inputs change the answer.",
+  source: "lib/intelligence/capabilities.ts",
+});
+add("internal", "model:internal-intelligence", "intelligence", {
+  name: "Internal intelligence", icon: "brain", book: 1,
+  kids: ["ask", "reports", "insights"],
+  goal: "Explain business outcomes through profiles traceable to their source records.",
+  check: "Trace one product profile to its sources and preserve what is unknown.",
+  source: "docs/INTELLIGENCE_TWO_TRACK_ARCHITECTURE_20261106.md",
+});
+add("ask", "workflow:intelligence.ask", "internal", {
+  name: "Ask", icon: "message-circle-question", book: 1,
+  goal: "Explain each answer using the same records that staff can inspect.",
+  check: "Ask about available stock and compare the answer with inventory and reservations.",
+  source: "lib/intelligence/ask.ts",
+});
+add("reports", "workflow:intelligence.reports", "internal", {
+  name: "Reports", icon: "chart-column", book: 1,
+  goal: "Keep report totals reproducible for a fixed date range.",
+  check: "Reopen a saved report after another sale and compare its export with the original.",
+  source: "lib/intelligence/reports.ts",
+});
+add("insights", "workflow:intelligence.insight-evaluation", "internal", {
+  name: "Insight evaluation", icon: "radar", book: 1,
+  goal: "Show actionable findings only when the underlying records support them.",
+  check: "Compare every enabled rule against examples just above and below its threshold.",
+  source: "lib/server/intelligence-insights.ts",
+});
+// External, communication and decision intelligence came from the second HQ.
+add("external", "intelligence:external", "intelligence", {
+  name: "External intelligence", icon: "search-check", book: 1,
+  kids: ["competitors", "geography", "signals"],
+  goal: "Understand what buyers and competitors are doing outside the shop.",
+  check: "Compare a buyer question with the product page and show what the evidence cannot tell us.",
+  source: "96",
+});
+add("competitors", "intelligence:competitors", "external", {
+  name: "Competitors", icon: "store", badge: "Planned", book: 1,
+  goal: "See which comparable products changed in price, availability or presentation.",
+  check: "Compare two captures of the same cap and separate a sale price from a permanent change.",
+  source: "109",
+});
+add("geography", "intelligence:geography", "external", {
+  name: "Local demand", icon: "map-pin", book: 1,
+  goal: "Understand where customers buy and where deliveries struggle.",
+  check: "Compare two PIN codes with different delivery histories and explain when district data is too coarse.",
+  source: "97",
+});
+add("signals", "intelligence:signals", "external", {
+  name: "Buyer questions & trends", icon: "message-circle-question", book: 1,
+  goal: "Find repeated questions buyers cannot answer from the catalogue.",
+  check: "Check whether several independent buyers ask about cap fit after duplicate posts are removed.",
+  source: "93",
+});
+add("vision", "module:vision", "intelligence", {
+  name: "Visual intelligence", icon: "scan-eye", book: 1,
+  kids: ["match", "attributes", "categories"], related: ["items"],
   goal: "Compare product photos and describe visible details while making uncertain matches easy to review.",
   check: "Check similar designs, different colourways and inconclusive photos separately.",
   source: "115",
@@ -523,6 +602,91 @@ add("attributes", "model:garment-attributes", "vision", {
   goal: "Suggest only the details a reviewer can verify from the garment image.",
   check: "If the back of the garment is hidden, leave those details unknown.",
   source: "docs/GARMENT_WORKER.md",
+});
+add("categories", "intelligence:categories", "vision", {
+  name: "Cap categories", icon: "boxes", book: 1,
+  related: ["items"],
+  goal: "Help staff identify the type of cap without guessing uncertain details.",
+  check: "Test a baseball cap and a flat cap with unfamiliar photos and inspect the mistakes.",
+  source: "115",
+});
+add("comms", "intelligence:communications", "intelligence", {
+  name: "Communication intelligence", icon: "messages-square", book: 1,
+  kids: ["whatsapp", "help"],
+  goal: "Find unanswered questions, missed sales and requests for unavailable items.",
+  check: "Show a size request followed later by a stockout reply. Compare it with an in-stock reply.",
+  source: "88",
+});
+add("decisions", "intelligence:decisions", "intelligence", {
+  name: "Decision intelligence", icon: "list-checks", badge: "Planned", book: 1,
+  kids: ["reorder", "assortment"],
+  goal: "Combine shop records and outside evidence to explain a decision.",
+  check: "Decide whether to reorder one cap. Remove the sales history and check that the answer changes.",
+  source: "125",
+});
+add("reorder", "intelligence:reorder", "decisions", {
+  name: "Reordering", icon: "refresh-ccw", badge: "Planned", book: 1,
+  related: ["stock"],
+  goal: "Tell the owner when to consider ordering more of a product.",
+  check: "Compare sales, remaining stock, pending deliveries and demand for one colourway.",
+  source: "125",
+});
+add("assortment", "intelligence:assortment", "decisions", {
+  name: "Assortment & pricing", icon: "tags", badge: "Planned", book: 1,
+  goal: "Decide which variants deserve shelf space and when to reconsider a price.",
+  check: "Compare two similar caps and show how the answer changes without a comparable competitor price.",
+  source: "125",
+});
+
+// Integrations. Someone else's system, or the shop's own machines.
+add("integrations", "", null, {
+  name: "Integrations", icon: "plug", book: 6,
+  kids: ["zoho", "tally", "shopify", "razorpay", "whatsappapi", "printing", "bridge"],
+  goal: "Show which outside systems Threadflo depends on and whether each one is connected and delivering.",
+  check: "For each integration, check the connection, the last delivery and what happens when it fails.",
+  source: "docs/bridge/README.md",
+});
+add("zoho", "integration:zoho-books", "integrations", {
+  name: "Zoho Books", icon: "landmark", book: 6, frame: "2973-99298",
+  kids: ["sync", "accounting"],
+  goal: "Keep accepted documents consistent with the connected books.",
+  check: "The receiving company matches the intended account. Read back a test voucher and reconcile amounts.",
+  source: "docs/bridge/IMPLEMENTATION_STATUS.md",
+});
+// No founder has written a goal for the next four. Nobody else may write one for them.
+const goalNeeded = { goal: null, badge: "Goal needed", check: "Write the goal, then check a live connection.", book: 6 };
+add("tally", "integration:tally", "integrations", {
+  ...goalNeeded, name: "Tally", icon: "landmark", frame: "2973-98965",
+  kids: ["sync"], related: ["accounting", "bridge"],
+  source: "docs/integrations/research/tally-zoho/README.md",
+});
+add("shopify", "integration:shopify", "integrations", {
+  ...goalNeeded, name: "Shopify", icon: "shopping-cart",
+  kids: ["stock"],
+  source: "docs/integrations/research/shopify-razorpay/README.md",
+});
+add("razorpay", "integration:razorpay", "integrations", {
+  ...goalNeeded, name: "Razorpay", icon: "credit-card",
+  source: "docs/integrations/research/shopify-razorpay/README.md",
+});
+add("whatsappapi", "integration:whatsapp", "integrations", {
+  ...goalNeeded, name: "WhatsApp", icon: "message-circle",
+  kids: ["whatsapp"],
+  source: "docs/communications/README.md",
+});
+add("printing", "workflow:bridge.printing", "integrations", {
+  name: "Printers & labels", icon: "printer", book: 6, frame: "2973-98493",
+  related: ["device", "bridge"],
+  goal: "Send a label to the intended printer and make a failed job recoverable.",
+  check: "Retry a failed job and account for each printed label.",
+  source: "docs/bridge/README.md",
+});
+add("bridge", "module:bridge", "integrations", {
+  name: "Shop computer (Bridge)", icon: "monitor", badge: "Unfinished", book: 6, frame: "2973-98493",
+  kids: ["device"], related: ["connections", "printing", "sync"],
+  goal: "Connect the shop’s desktop, printers and accounting system so staff can trace every print or sync request.",
+  check: "Prove a print and an accounting delivery on the intended setup, then retry without duplication.",
+  source: "components/bridge/desktop/PreviewWorkspace.tsx",
 });
 
 const repository = "https://github.com/Mady356/threadflo/";
