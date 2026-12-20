@@ -477,14 +477,10 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     ).toBeVisible();
     assert.equal(writes.filter((row) => row.kind === "employee").length, 1);
     await page.goto(base + "/more/integrations");
-    await expect(
-      page.getByText("No connections configured.", { exact: true }),
-    ).toBeVisible();
+    // Approved directory, Figma 3051:72: with nothing connected every provider still has its row.
+    await expect(page.getByRole("link", { name: /TallyPrime.*Connect/ })).toHaveAttribute("href", "/more/integrations/tally");
+    await expect(page.getByRole("link", { name: /Zoho Books/ })).toHaveAttribute("href", "/more/integrations/zoho");
     await screenshot("connections-disconnected");
-    await page.getByRole("button", { name: "Add connection", exact: true }).click();
-    const addConnection = page.getByRole("dialog", { name: "Add connection", exact: true });
-    await expect(addConnection.getByRole("link", { name: /TallyPrime/ })).toHaveAttribute("href", "/more/settings/bridge");
-    await expect(addConnection.getByRole("link", { name: /Zoho Books/ })).toHaveAttribute("href", "/more/settings/bridge/zoho");
     await page.goto(base + "/purchase/purchase-returns?mode=return&purchase=" + id(20));
     await page.getByRole("button", { name: "+ Add items", exact: true }).click();
     await page.getByRole("button", {name: "+ Add", exact: true}).click();
