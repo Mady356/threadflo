@@ -102,3 +102,35 @@ export function newCollectionNote(
     ...signOff(businessName),
   ]);
 }
+
+export type RhythmNudgeItem = {
+  /** A plain category label (already checked), or null to use a neutral phrase. */
+  label: string | null;
+  daysSince: number;
+};
+
+/** Reorder nudge built from the buyer's own cadence. Category names are shown only when they are plain words. */
+export function rhythmNudge(
+  buyer: WholesaleBuyer,
+  businessName: string,
+  items: RhythmNudgeItem[],
+): Draft {
+  const parts = items.map((i) =>
+    i.label
+      ? `${i.label.toLowerCase()} (last order about ${i.daysSince} days ago)`
+      : `your usual range (last order about ${i.daysSince} days ago)`,
+  );
+  const list =
+    parts.length > 1
+      ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
+      : parts[0];
+  return draft("reorder_nudge", [
+    greeting(buyer),
+    "",
+    `Hope business is going well. We noticed it may be time to restock ${list}. We would be happy to share what is currently available.`,
+    "",
+    "Just reply with what you are looking for and we will send the catalogue with your trade prices.",
+    "",
+    ...signOff(businessName),
+  ]);
+}

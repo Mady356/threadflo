@@ -41,6 +41,8 @@ export const SUITES = [
   { name: 'cash-reconciliation-v2', area: 'Cash agent settlement matching', cmd: nodeTest('scripts/cash-reconciliation-v2.test.mjs'), requires: ['scripts/cash-reconciliation-v2.test.mjs'] },
   { name: 'wholesale-catalogue', area: 'Wholesale catalogue agent (tier-safe plans, PDF)', cmd: npm('test:agents:wholesale-catalogue'), script: 'test:agents:wholesale-catalogue' },
   { name: 'buyer-followup', area: 'Wholesale buyer follow-up agent', cmd: npm('test:agents:buyer-followup'), script: 'test:agents:buyer-followup' },
+  { name: 'reorder-rhythm', area: 'Buyer follow-up reorder rhythm (cadence, not forecast)', cmd: npm('test:agents:reorder-rhythm'), script: 'test:agents:reorder-rhythm' },
+  { name: 'exhibition', area: 'Wholesale catalogue exhibition mode (plan, order sheet, reconciliation)', cmd: npm('test:agents:exhibition'), script: 'test:agents:exhibition' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

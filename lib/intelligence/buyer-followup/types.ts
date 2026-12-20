@@ -13,6 +13,8 @@ export type WholesaleBuyer = {
   lastContactedOn?: string | null;
   /** Buyer asked not to receive marketing notes (reorder / new collection). */
   noMarketing?: boolean;
+  /** Staff or accounts put this buyer on credit hold: no reorder nudges, surface the payment follow-up. */
+  creditHold?: boolean;
 };
 
 export type BuyerInvoice = {

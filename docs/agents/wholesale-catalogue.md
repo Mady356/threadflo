@@ -61,6 +61,59 @@ Stock labels: `Made to order`; `Available` or `N pcs available` only for a known
 
 Abstains (no pages) for a tier that is not configured or an invalid catalogue date. Caveats for: stale snapshot, unreviewed facts left out, redacted contact details, missing business code, duplicate business codes, invalid stock counts, invalid GSTIN when display was requested, and an empty catalogue.
 
+## Exhibition mode (melas and trade shows)
+
+**Status:** build-for-review, added 20 Dec 2026 at the owner's request (INT-AGT-008). Off. There is no route, worker or UI. Everything it produces is a proposal: `authorizedActions: []` and `createsOrders: false`. No order, buyer or stock movement is created in Threadflo.
+
+`lib/intelligence/wholesale-catalogue/exhibition.ts` holds the code. Fixture: `fixtures/agents/wholesale-catalogue/exhibition.json`, which reuses the products in `snapshot.json`. Tests: `scripts/agents/exhibition.test.ts` (`npm run test:agents:exhibition`).
+
+1. **`planExhibition(snapshot, request)`** takes a chosen `selection` of product ids, one `buyerTier` and the event's name, venue and dates. It runs `planCatalogue` on only the selected products, so every tier rule above holds. It shows only that tier's price; it never shows cost, internal notes, descriptions, unreviewed facts or other tiers; and unknown stock is never shown as available. Each kept design gets a **short code**: 4 characters from an alphabet without 0/O/1/I/L, derived from the merchant and product id. The code is stable whatever the selection order, and colliding codes are lengthened to 6. Selected ids missing from the snapshot give a `selection_not_found` caveat. Products that fail the catalogue rules appear in `excluded` with the catalogue's reasons.
+2. **`renderExhibitionPdf(plan, options)`** uses the existing `renderCataloguePdf` (pdf-lib). It prints "code · #SHORT" beside each design's price and puts the event name and dates on the cover. There is **no QR code**: no QR library is installed, and adding a dependency was out of scope.
+3. **`plan.orderSheet`** is the order-capture sheet structure:
+   - header: buyer name (required), phone (optional, Indian mobile shape), GSTIN (optional) and city (optional);
+   - lines: short code or design code, colourway, size and quantity;
+   - `choices` list per design the colourways and sizes actually on the stall. Verified-zero variants are left out.
+4. **`validateCapture(plan, capture)`** checks the following:
+   - It matches codes case-insensitively, with or without "#".
+   - It flags `unknown_design`, `unknown_colourway`, `size_not_offered` and `invalid_quantity`.
+   - It marks lines below the tier's MOQ, checked only when the MOQ is in pieces.
+   - It checks the GSTIN with `gstinState` from `lib/tax/gst.ts`: format plus state code. There is no checksum or portal lookup. An invalid GSTIN is left out and a caveat says so.
+   - Phone numbers are only checked for shape and are never copied into output.
+5. **`reconcileExhibition(plan, captures, stock, { samplesSellable?, existingBuyers? })`** is the end-of-day proposal. Stock counts are `{ variantId, size?, onHandUnits, samplesCarried? }`, per size or per variant. Each line gets one of these statuses:
+   - `ok`;
+   - `needs_samples`: enough only if display samples are sold;
+   - `oversold`, with `shortByUnits`;
+   - `stock_unknown`: no record, a null count or an invalid count. This is never treated as zero or as enough.
+   - `stock_conflict`: whole-variant and per-size rows, or duplicate rows;
+   - `made_to_order`.
+
+   Short lines get a `proposedAllocation` in capture-time order for staff to accept or change. `sampleReturnCheck` lists the samples carried, so they can be counted back. Each capture becomes an `exhibition_order_confirmation` Buyer Follow-up candidate with one of three statuses: `confirm_order`, `confirm_revised_quantities` or `needs_details`. Candidates are matched to an existing buyer **only by an exact valid GSTIN**; a similar name gives `name_only_needs_check`. Each candidate has an indicative value (tier price × quantity, before GST) and a staff draft (`autoSend: false`). Caveats cover captures timestamped outside the event dates and possible duplicate captures (same GSTIN or phone).
+
+**Thresholds.** These are this agent's choices, not calibrated on real data:
+
+- samples are not sellable by default;
+- allocation runs in capture-time order;
+- short codes are 4 characters;
+- the catalogue's own staleness rule applies (default 1 day).
+
+**Abstains on.**
+
+- invalid or missing event dates;
+- an empty selection;
+- a tier that is not configured, or an abstained catalogue;
+- reconciliation of an abstained plan.
+
+**Safety.** Buyer names, notes and codes on captures are data. Notes are never copied. An unusual name becomes "Buyer (name to check)" and the capture needs details. Drafts carry no phone, email, GSTIN, other buyers' names or other tiers' prices; there is an injection test.
+
+**Open questions for the owner.**
+
+- Should the PDF carry a real QR code, and if so which library and what payload: a product page, or a WhatsApp prefill?
+- Who may sell display samples at a mela, and at what price?
+- Is first-come allocation right, or do existing buyers get priority?
+- Does a captured order become a Sales visit, an estimate or a draft order once confirmed? (Nothing is created today.)
+- Should GSTIN be checked against the GST portal before confirmation?
+- Are stall stock counts per size or per variant in practice?
+
 ## Activation
 
 Off. There is no route, worker, UI or flag. Before any activation the owner would need to: approve INT-AGT-008 scope in the Brain; confirm which tiers exist per merchant and who may see which; confirm what "reviewed fact" maps to in Threadflo's product records; decide whether the catalogue reads stock from the verified Threadflo stock read model; and approve where rendered PDFs are stored and who can download them.
@@ -77,6 +130,7 @@ Off. There is no route, worker, UI or flag. Before any activation the owner woul
 
 ```bash
 npm run test:agents:wholesale-catalogue
+npm run test:agents:exhibition
 node --import tsx scripts/agents/wholesale-catalogue-cli.ts fixtures/agents/wholesale-catalogue/snapshot.json --pdf /tmp/catalogue.pdf
 node scripts/ci/fast-checks.mjs --list | grep wholesale-catalogue
 ```

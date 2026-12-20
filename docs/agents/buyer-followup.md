@@ -67,6 +67,67 @@ Marketing nudges are held while a buyer has an overdue balance (unless `nudgeWhi
 
 No receivables permission: money fields are null, no reminders, caveat "No permission to read customer receivables." (same wording as the native report). No order permission: no reorder timing. Stale snapshot: reminders listed without drafts until refreshed. Unknown credit limit: utilisation and over-limit are null, not "within limit". Unreadable due date: treated as not recorded, with a caveat.
 
+## Reorder rhythm (cadence, not forecast)
+
+**Status:** build-for-review, added 20 Dec 2026 at the owner's request (INT-AGT-008). Off; no route, worker or UI.
+
+`lib/intelligence/buyer-followup/reorder-rhythm.ts`: `buildReorderRhythm({ followup, purchases, festivals, policy })` and `withRhythmNudges(followupResult, rhythmResult)`. Fixture: `fixtures/agents/buyer-followup/reorder-rhythm.json`. Tests: `scripts/agents/reorder-rhythm.test.ts` (`npm run test:agents:reorder-rhythm`).
+
+**What it does.** From each buyer's own dated purchases, grouped by category and, when recorded, by design family, it describes the buyer's buying cadence: number of distinct order dates, median gap, spread (min, max and median absolute deviation of gaps), last order and days since. It then says whether the buyer is `early`, `due` or `overdue` against that cadence. Every result carries `kind: "cadence_not_forecast"`, and every label says "buying cadence from recorded history, not a forecast". It never estimates quantities. `forecast.demand` stays disabled.
+
+- **Steady buyers.** Expected next = last order + median gap. Tolerance = max(7 days, 20% of median, MAD). The buyer is `early` before median − tolerance, `due` within ± tolerance, and `overdue` after.
+- **Seasonal buyers.** An order counts as festival-linked when it falls in the 30 days before a festival's start, or during the festival. A buyer is seasonal when at least 75% of their orders are festival-linked **and** that share beats the share of calendar days inside festival windows by at least 0.25. The second test is a base-rate check, so a regular buyer whose orders happen to land near frequent festivals stays steady (fixture buyer `rb-02`). Seasonal buyers are timed against the next festival they have bought for before, matched by festival name. Before its window opens they are `early`. Inside the window with no order yet, they are `due` before the start and `overdue` once it has begun. If they have already ordered in the window, they are `covered_this_season`.
+- **Nudge candidates.** At category level, a due or overdue buyer becomes a reorder-nudge candidate. The reason reads like "usually reorders kurtas every ~45 days; last order 60 days ago". Design-family reasons are added beneath. The candidate's fingerprint is the same as Buyer Follow-up's `reorder_nudge` case for that buyer. `withRhythmNudges` swaps the interval-based nudge for the rhythm one, and a held buyer loses the nudge altogether.
+- **Money holds.** These come from `buildFollowups` itself, so the two never disagree. A nudge is held, with no draft, when any of these is true:
+  - `creditHold` is set on the buyer (a new optional field on `WholesaleBuyer`);
+  - there is an overdue balance;
+  - credit is over the limit;
+  - an invoice is held for review;
+  - receivables cannot be read (`payment_status_unknown`; unknown is not treated as clear).
+
+  In each case `paymentFollowup` names what to surface instead: the `payment_reminder` or `review_flag` case fingerprint, or `credit_hold_review`. Marketing opt-out and the contact cooldown also hold the nudge.
+
+**Inputs.**
+
+- The Buyer Follow-up snapshot.
+- `purchases[]`: `{ id, buyerId, date, category, designFamily? }`.
+- `festivals[]`: `{ id, name, start, end }`, or null.
+- Optional `policy`: `minOrders`, `festivalLeadDays`, `seasonalShare`, `seasonalLift`, `steadySpreadRatio`, `minToleranceDays`.
+
+**Thresholds.** Every default is this agent's choice, not calibrated on real data:
+
+- minimum 4 distinct order dates (never below 3);
+- 30-day festival lead;
+- 0.75 seasonal share and 0.25 lift;
+- steady when MAD ≤ 0.35 × median;
+- tolerance as above.
+
+**Abstains on.**
+
+- `insufficient_history`: below the minimum number of orders.
+- `irregular_cadence`: gaps too variable, so no due date is given.
+- `no_upcoming_festival`: the buyer is seasonal but the calendar has no next festival of theirs.
+- `permission`: no order access; the whole result abstains.
+- Invalid report date.
+
+**Caveats.**
+
+- `source_missing`: no calendar, so nobody can be marked seasonal.
+- `festival_calendar_partial`: the calendar starts after a history, or ends before the report date.
+- `category_missing`.
+- Unreadable or future-dated purchases, which are ignored.
+- Unknown buyer.
+
+**Safety.** Category and family names are data. They appear in drafts only when they are a few plain words; otherwise the draft says "your usual range" (there is an injection test). Drafts carry no phone or email, are never auto-sent, and stay staff-first.
+
+**Open questions for the owner.**
+
+- What counts as one "order" for cadence: invoice, sale visit or dispatch?
+- Should design family come from the product master or from a merchant tag?
+- Which festival calendar does Palitu's buyer base actually follow (regional festivals, wedding seasons)? Should the lead days differ by category, say lehengas versus kurtas?
+- Should a lapsed buyer (far past their cadence) get a different message from a due one?
+- Should accounts alone set credit hold, and where is it recorded?
+
 ## Activation
 
 Off. No route, worker, UI or flag. Before activation the owner would need to: approve INT-AGT-008 scope in the Brain; map the adapter to the real Sales visit, payment and credit-term records (and the accounting bridge status, if used for conflicts); confirm tone and language of the drafts with the merchant; and confirm who on staff may see buyer balances.
@@ -82,6 +143,7 @@ Off. No route, worker, UI or flag. Before activation the owner would need to: ap
 
 ```bash
 npm run test:agents:buyer-followup
+npm run test:agents:reorder-rhythm
 node --import tsx scripts/agents/buyer-followup-cli.ts fixtures/agents/buyer-followup/snapshot.json
 node scripts/ci/fast-checks.mjs --list | grep buyer-followup
 ```

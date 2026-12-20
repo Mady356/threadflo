@@ -169,6 +169,8 @@
     "test:intelligence": "tsx scripts/intelligence-tests.ts",
     "test:agents:wholesale-catalogue": "node --import tsx --test scripts/agents/wholesale-catalogue.test.ts",
     "test:agents:buyer-followup": "node --import tsx --test scripts/agents/buyer-followup.test.ts",
+    "test:agents:reorder-rhythm": "node --import tsx --test scripts/agents/reorder-rhythm.test.ts",
+    "test:agents:exhibition": "node --import tsx --test scripts/agents/exhibition.test.ts",
     "demo:external-intelligence": "node scripts/external-intelligence-demo.mjs",
     "demo:competitor-intelligence": "node scripts/external-intelligence-demo.mjs --competitor-studies",
     "test:competitor-intelligence": "node --import tsx --test scripts/competitor-intelligence.test.ts",
