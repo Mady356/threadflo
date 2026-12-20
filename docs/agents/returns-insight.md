@@ -121,3 +121,7 @@ npm run test:agents:returns-insight
 node --import tsx lib/intelligence/returns-insight/cli.ts fixtures/agents/returns-insight/snapshot.json
 node scripts/ci/fast-checks.mjs returns-insight
 ```
+
+## Related
+
+Slow or unsold stock rescue options and quotes for custom and bulk orders are described in [dead-stock-quotes.md](dead-stock-quotes.md). They build on the [Costing & Pricing agent](costing-pricing.md).

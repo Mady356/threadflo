@@ -124,6 +124,15 @@ Any price change would go through the existing storefront workflow (INT-AGT-005,
 - It assumes a single currency. Fees are taken as a percentage of the GST-exclusive price, which is a simplification of real gateway fee bases.
 - It has not been run against real Palitu data, and no adapter exists yet.
 
+## Extensions: dead-stock rescue and quotes
+
+Two capabilities build on this agent's cost per piece and floors. They are described in [dead-stock-quotes.md](dead-stock-quotes.md):
+
+- **Dead-stock rescue** (`dead-stock-rescue.ts`): ranked rescue options for each slow or unsold variant, never below the explicit cost.
+- **Quote builder** (`quote-builder.ts`): staff-facing quotes for bridal, custom and bulk orders, with a floor over cost and GST from the reviewed tax profile through `lib/tax`.
+
+`channelFloor` and `feeFor` are exported from `engine.ts` for these modules.
+
 ## Reproduce
 
 ```

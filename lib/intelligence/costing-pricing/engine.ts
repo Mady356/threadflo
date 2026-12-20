@@ -419,7 +419,7 @@ function overheadLine(
 }
 
 /** The lowest price at which price minus the channel fee still covers the listed cost. */
-function channelFloor(cost: number, channel: Channel): number | null {
+export function channelFloor(cost: number, channel: Channel): number | null {
   if (
     !isMoney(channel.feePercent) ||
     channel.feePercent >= 100 ||
@@ -430,7 +430,7 @@ function channelFloor(cost: number, channel: Channel): number | null {
     (cost + channel.fixedFeeMinor) / (1 - channel.feePercent / 100),
   );
 }
-const feeFor = (price: number, channel: Channel) =>
+export const feeFor = (price: number, channel: Channel) =>
   Math.round((price * channel.feePercent) / 100) + channel.fixedFeeMinor;
 
 function analyzeDesign(

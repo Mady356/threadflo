@@ -184,6 +184,8 @@
     "test:external-intelligence:e2e": "playwright test -c playwright.external-intelligence.config.ts --trace off",
     "test:agents:returns-insight": "node --import tsx --test scripts/agents/returns-insight.test.ts",
     "test:agents:costing-pricing": "node --import tsx --test scripts/agents/costing-pricing.test.ts",
+    "test:agents:dead-stock-rescue": "node --import tsx --test scripts/agents/dead-stock-rescue.test.ts",
+    "test:agents:quote-builder": "node --import tsx --test scripts/agents/quote-builder.test.ts",
     "test:intelligence:v4": "node --import tsx scripts/intelligence-v4-unit-tests.ts && node --import tsx scripts/intelligence-eval.ts",
     "test:intelligence:explore": "node --import tsx scripts/intelligence-explore-tests.ts",
     "test:intelligence:v4:db": "node --import tsx scripts/intelligence-v4-tests.ts",
