@@ -14,6 +14,18 @@ import { join } from "node:path";
 import { worker as macWorker } from "../hq-mac/worker.mjs";
 // @ts-ignore
 import { planDigest } from "../hq-mac/digest.mjs";
+// @ts-ignore
+import { assessPlan, checkEvidence, readAnswer, readManifesto } from "../hq-mac/judge.mjs";
+// @ts-ignore
+import { screened } from "../hq-mac/worker.mjs";
+import { existsSync } from "node:fs";
+import { assessGoals, assessPacket, finishedVerdict, proposeFromVerdict, queueAssessment } from "../lib/living-map/hq-assess";
+import { withPostgresLedger } from "../lib/living-map/hosted-ledger";
+import { projectComponentRegistry } from "../lib/living-map/component-workspace";
+import { itemGoal } from "../lib/living-map/directory-items";
+import { manifestoFor } from "../lib/living-map/manifesto";
+import { readAssessPlan, readVerdict, verdictStale } from "../lib/living-map/manifesto-verdict";
+import { publishedAssessments, sessionCommand } from "../lib/living-map/scoped-session-service";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -600,4 +612,185 @@ test("a plan with a local-model task round-trips both approvals, and running out
   assert.deepEqual([job.state, job.reason, mac.starts], ["failed", "provider_exhausted", 2]);
   assert.deepEqual(stopped.events.filter(event => event.kind === "provider_exhausted").map(event => event.details),
     [{ provider: "codex", until: new Date(until).toISOString() }]);
+});
+
+// A judge job through the real queue: no migration, the same plan digest and both approvals, two simulated judges that
+// read this checkout, and a verdict that reaches a rating only through the existing proposal and a founder's approval.
+test("a judge job is queued without a migration, takes both approvals, and its verdict becomes a rating only when a founder approves it", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  const top = mkdtempSync(join(tmpdir(), "hq-mac-judge-"));
+  t.after(async () => { await app.end(); await admin.end(); rmSync(top, { recursive: true, force: true }); });
+  const founder = randomUUID(), cofounder = randomUUID();
+  const repository = "https://github.com/Mady356/threadflo.git";
+  const baseline = "1".repeat(40);
+  const pin = { repository, baseline };
+  const component = "module:purchase";
+  const manifesto = manifestoFor(component)!;
+
+  // The packet is fixed by HQ. An item with no criteria, or one that is not on the map, cannot be judged.
+  await assert.rejects(queueAssessment(app, founder, "integration:tally", pin), code("no_criteria"));
+  await assert.rejects(queueAssessment(app, founder, "module:not-a-thing", pin), code("unknown_component", 404));
+  await assert.rejects(queueAssessment(app, founder, component, { repository, baseline: null }), code("baseline_configuration_required", 503));
+  await assert.rejects(queueAssessment(app, founder, 42, pin), code("invalid_command", 400));
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.worker_jobs WHERE packet->>'kind'='assess'")).rows[0].n, 0);
+  const queued = await queueAssessment(app, founder, component, pin);
+  assert.match(queued.goal, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  const { rows: [stored] } = await admin.query("SELECT packet, repository, queued_by, state FROM threadflo_hq.worker_jobs WHERE goal=$1", [queued.goal]);
+  assert.deepEqual(stored.packet, { goal: queued.goal, kind: "assess",
+    spec: { objective: stored.packet.spec.objective, priority: "normal", baseline, repository, ref: baseline, policy: "read-only-assess-v1",
+      component, manifestoPath: "docs/manifesto/module/purchase.md", manifestoRevision: manifesto.revision },
+    knowledge: { pinned: { components: [component] } } });
+  assert.deepEqual(stored.packet, assessPacket(queued.goal, component, pin));
+  assert.match(stored.packet.spec.objective, /^Judge Purchase against its manifesto\nRead only\./);
+  assert.deepEqual([stored.repository, stored.queued_by, stored.state], [repository, founder, "queued"]);
+  // One open judge job for an item. Another item can be queued beside it.
+  await assert.rejects(queueAssessment(app, cofounder, component, pin), code("already_queued"));
+  // Every founder reads a judge job: it belongs to the map, not to a session.
+  assert.deepEqual(await assessGoals(app, [queued.goal, randomUUID()]), [queued.goal]);
+  const view = async (goal: string) => (await workerOverview(app, goal)).jobs.find(job => job.goal === goal);
+  const listed = await view(queued.goal);
+  assert.deepEqual([listed.title, listed.kind, listed.assess], ["Judge Purchase against its manifesto", "assess",
+    { component, manifestoPath: manifesto.path, manifestoRevision: manifesto.revision, baseline }]);
+  assert.ok(!("packet" in listed) && !("objective" in listed));
+  assert.ok((await workerOverview(app, null)).jobs.filter(job => job.kind !== "assess").every(job => job.assess === null));
+
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, founder)).code, name: "Judge Mac" });
+  const device = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+  const call = async (route: string, body: Record<string, unknown>) => {
+    const input = wire(body);
+    if (route === "claim") return wire({ job: await claimJob(app, device, input.repository) });
+    if (route === "heartbeat") return wire(await heartbeat(app, device, input));
+    if (route === "report") return wire(await report(app, device, input));
+    if (route === "result") return wire(await recordResult(app, device, input));
+    throw new Error("unknown route");
+  };
+  const dir = join(top, "private"), root = join(top, "sessions");
+  mkdirSync(dir); mkdirSync(root);
+  const mac = { clock: Date.now(), dialogs: [] as { planSha256: string; assess?: boolean }[], answer: true, judged: [] as string[], built: 0,
+    verdicts: { claude: ["met", "met", "met"], codex: ["met", "met", "met"] } as Record<string, string[]>, paths: ["lib/living-map/manifesto.ts"] };
+  const never = async () => { mac.built++; throw new Error("A judge job builds nothing."); };
+  const client = macWorker({ dir, root, repository, call, objectives: { prepare: never, start: never, defer() {}, stop() {} },
+    confirm: async (request: { planSha256: string }) => { mac.dialogs.push(request); return mac.answer; },
+    local: { revision: () => baseline, hasSpace: () => true }, receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" } }),
+    now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; }, planner: never,
+    // The two judges, standing in for the agents. They read the manifesto in this checkout as the Mac does, and the
+    // paths they cite are checked against this checkout.
+    judge: async ({ provider, spec }: { provider: string; spec: { manifestoPath: string; manifestoRevision: string } }, context: { heartbeat: () => Promise<void> }) => {
+      mac.judged.push(provider);
+      const read = readManifesto(readFileSync(spec.manifestoPath, "utf8"));
+      if (!read || read.revision !== spec.manifestoRevision) return { error: "Manifesto differs", reason: "manifesto_mismatch" };
+      mac.clock += 25_000; await context.heartbeat();
+      const answer = readAnswer(JSON.stringify({ criteria: read.criteria.map((item: { id: string }, index: number) => ({ id: item.id,
+        verdict: mac.verdicts[provider][index], reason: provider + " on " + item.id, evidence: mac.paths.map(path => ({ path, lines: "1-20", note: "Read here" })) })),
+        overall: "achieved", gaps: ["A return is not reconciled yet"], nextCheck: "Post a supplier return and reconcile it." }), read.criteria, screened);
+      return { criteria: read.criteria, answer: checkEvidence(answer, (path: string) => existsSync(path)) };
+    } });
+  const later = async () => { mac.clock += 61_000; return client.tick(); };
+
+  // The Mac plans without an agent. HQ and the Mac agree on the digest. Nothing is judged before both approvals.
+  await client.tick();
+  const parked = await view(queued.goal);
+  assert.deepEqual([parked.state, parked.parked, parked.proposedBy], ["awaiting_plan_approval", true, device.id]);
+  assert.deepEqual(parked.plan, assessPlan(stored.packet.spec, { builders: ["claude", "codex"] }).plan);
+  assert.deepEqual(readAssessPlan(parked.plan), { kind: "assess", format: "threadflo-hq-mac/assess/1", component, manifestoPath: manifesto.path,
+    manifestoRevision: manifesto.revision, base: baseline, judge: "claude", second: "codex", limits: { starts: "2", minutes: "10" },
+    boundary: parked.plan.boundary, unavailable: [] });
+  assert.equal(parked.planSha256, planDigest(stored.packet.spec, parked.plan));
+  await later(); await later();
+  assert.deepEqual([mac.judged.length, mac.dialogs.length], [0, 0]);
+  await assert.rejects(founderControl(app, founder, { action: "approve_plan", goal: queued.goal, planSha256: "0".repeat(64) }), code("stale_plan"));
+  // HQ approved, the Mac declined: nothing is judged, and the item can be queued again.
+  await founderControl(app, founder, { action: "approve_plan", goal: queued.goal, planSha256: parked.planSha256 });
+  mac.answer = false;
+  await later();
+  assert.deepEqual([(await view(queued.goal)).state, (await view(queued.goal)).reason, mac.judged.length, mac.dialogs.length], ["failed", "mac_declined", 0, 1]);
+  assert.equal(mac.dialogs[0].assess, true);
+  assert.deepEqual((await workerOverview(app, null)).verdicts, []);
+
+  // Both approvals: two judges, and a verdict. The founder's approval alone never starts them.
+  mac.answer = true;
+  mac.verdicts.codex = ["met", "not_met", "met"];
+  const second = await queueAssessment(app, cofounder, component, pin);
+  await client.tick();
+  await founderControl(app, cofounder, { action: "approve_plan", goal: second.goal, planSha256: (await view(second.goal)).planSha256 });
+  await later();
+  const done = await view(second.goal);
+  assert.deepEqual([done.state, done.macApproved, mac.judged, mac.built], ["awaiting_delivery", true, ["claude", "codex"], 0]);
+  assert.equal(done.candidate.verdict, "human_review");
+  const verdict = readVerdict(done.candidate)!;
+  assert.deepEqual([verdict.component, verdict.manifestoRevision, verdict.base, verdict.judges, verdict.overall, verdict.met, verdict.total, verdict.level],
+    [component, manifesto.revision, baseline, ["claude", "codex"], "not_yet", 2, 3, 4]);
+  // The judges disagreed on D2: unclear, with both reasons.
+  assert.deepEqual(verdict.criteria.map(item => [item.id, item.verdict]), [["D1", "met"], ["D2", "unclear"], ["D3", "met"]]);
+  assert.deepEqual(verdict.criteria[1].judged, [{ judge: "claude", verdict: "met", reason: "claude on D2" }, { judge: "codex", verdict: "not_met", reason: "codex on D2" }]);
+  assert.deepEqual(verdict.criteria[0].evidence, [{ path: "lib/living-map/manifesto.ts", lines: "1-20", note: "Read here" }]);
+  assert.equal(verdictStale(verdict, manifesto.revision), false);
+  assert.equal(verdictStale(verdict, "f".repeat(64)), true);
+  assert.deepEqual(await finishedVerdict(app, second.goal), verdict);
+  await assert.rejects(finishedVerdict(app, queued.goal), code("invalid_transition"));
+  // The list carries a summary for every item. The full verdict comes only for the item asked for.
+  const summary = (await workerOverview(app, null)).verdicts;
+  assert.deepEqual(summary.map(item => [item.component, item.goal, item.overall, item.met, item.total, item.level, "criteria" in item]),
+    [[component, second.goal, "not_yet", 2, 3, 4, false]]);
+  assert.deepEqual((await workerOverview(app, null, component)).verdicts[0].criteria, verdict.criteria);
+  assert.equal("criteria" in (await workerOverview(app, null, "module:sales")).verdicts[0], false);
+  await assert.rejects(workerOverview(app, null, "x' OR 1=1"), code("invalid_command", 400));
+
+  // "Use as suggested rating": the existing proposal path, submitted for approval, never approved by itself.
+  const registry = projectComponentRegistry(baseline, () => null);
+  const ledger = <T>(run: Parameters<typeof withPostgresLedger<T>>[2]) => withPostgresLedger(app, true, run);
+  const published = () => withPostgresLedger(app, false, store => publishedAssessments(store, { id: founder, founder: true }, registry));
+  const proposed = await proposeFromVerdict(app, founder, second.goal, registry, ledger);
+  assert.equal(proposed.status, "awaiting_approval");
+  const decision = await withPostgresLedger(app, false, store => store.decision(proposed.decisionId)!);
+  assert.deepEqual([decision.status, decision.sessionId, decision.author, decision.approval, decision.authority], ["awaiting_approval", proposed.sessionId, founder, null, null]);
+  assert.deepEqual(decision.assessment, { item: component, goal: itemGoal(registry.components.find(item => item.id === component)!), score: 4, fixture: false,
+    milestone: "Post a supplier return and reconcile it." });
+  assert.match(decision.rationale, /^Agent verdict, not a founder's judgement\. Claude Code and Codex judged this item at commit 111111111111 against manifesto revision [0-9a-f]{12}: 2 of 3 criteria met \(D2 unclear\)\. Suggested level 4, Close to goal\./);
+  assert.deepEqual(decision.evidence, [`https://github.com/Mady356/threadflo/blob/${baseline}/docs/manifesto/module/purchase.md`,
+    `https://github.com/Mady356/threadflo/blob/${baseline}/lib/living-map/manifesto.ts#L1-L20`]);
+  // No rating is published by the verdict or by the proposal.
+  assert.deepEqual(await published(), {});
+  // Pressing the button again records nothing new.
+  assert.deepEqual(await proposeFromVerdict(app, cofounder, second.goal, registry, ledger), { ...proposed });
+  assert.equal((await withPostgresLedger(app, false, store => store.decisions(proposed.sessionId))).length, 1);
+  // A founder approves the exact revision, exactly as for any assessment. Only then is it the item's rating.
+  await withPostgresLedger(app, true, (store, goals) => sessionCommand(store, goals, { id: founder, founder: true }, registry, { action: "approve",
+    key: randomUUID(), session: proposed.sessionId, version: store.session(proposed.sessionId)!.version, input: { id: proposed.decisionId, version: 2 } }));
+  assert.deepEqual([(await published())[component].assessment.score, (await published())[component].id], [4, proposed.decisionId]);
+
+  // Achieved needs every criterion met by both judges. The next verdict replaces the last one in the list.
+  mac.verdicts.codex = ["met", "met", "met"];
+  const third = await queueAssessment(app, founder, component, pin);
+  await client.tick();
+  await founderControl(app, founder, { action: "approve_plan", goal: third.goal, planSha256: (await view(third.goal)).planSha256 });
+  await later();
+  assert.deepEqual((await workerOverview(app, null)).verdicts.map(item => [item.goal, item.overall, item.met, item.level]), [[third.goal, "achieved", 3, 5]]);
+  // A cited path that is not in the checkout proves nothing: every "met" falls to unclear.
+  mac.paths = ["lib/living-map/not-a-file.ts"];
+  const fourth = await queueAssessment(app, founder, component, pin);
+  await client.tick();
+  await founderControl(app, founder, { action: "approve_plan", goal: fourth.goal, planSha256: (await view(fourth.goal)).planSha256 });
+  await later();
+  const unproven = readVerdict((await view(fourth.goal)).candidate)!;
+  assert.deepEqual([unproven.overall, unproven.met, unproven.level, unproven.dropped, unproven.criteria.map(item => item.verdict)],
+    ["not_yet", 0, 1, 6, ["unclear", "unclear", "unclear"]]);
+  // A founder discards a verdict by cancelling its job. The one before it is the latest again.
+  await founderControl(app, founder, { action: "cancel", goal: fourth.goal });
+  assert.deepEqual((await workerOverview(app, null)).verdicts.map(item => item.goal), [third.goal]);
+  // A receipt that claims more than its criteria show is recounted, and one about another item is ignored.
+  const forged = wire(done.candidate);
+  forged.receipt.overall = "achieved"; forged.receipt.met = 3;
+  assert.deepEqual([readVerdict(forged)!.overall, readVerdict(forged)!.met], ["not_yet", 2]);
+  await admin.query("UPDATE threadflo_hq.worker_jobs SET candidate=jsonb_set(candidate::jsonb, '{receipt,component}', '\"module:sales\"')::json WHERE goal=$1", [third.goal]);
+  assert.deepEqual((await workerOverview(app, null)).verdicts, []);
+  await assert.rejects(proposeFromVerdict(app, founder, third.goal, registry, ledger), code("invalid_transition"));
+  // The schema is the one migration 003 made: no column, table or constraint was added for judge jobs.
+  const { rows: columns } = await admin.query(`SELECT string_agg(column_name, ',' ORDER BY ordinal_position) AS names FROM information_schema.columns
+    WHERE table_schema='threadflo_hq' AND table_name='worker_jobs'`);
+  assert.equal(columns[0].names, "goal,packet,repository,state,control,control_by,fence,worker,lease_expires_at,stalled_at,plan,plan_sha256,approved_plan_sha256,approved_by,approved_at,proposed_by,any_device,candidate,reason,queued_by,queued_at,updated_at");
 });

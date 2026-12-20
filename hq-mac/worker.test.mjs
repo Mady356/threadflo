@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {planDigest,canonical,sha256} from './digest.mjs';
 import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam} from './worker.mjs';
 import {planPrompt} from './planning.mjs';
+import {assessPlan,assessPolicy,readAnswer,checkEvidence} from './judge.mjs';
 import {ledger,components} from './ledger.mjs';
 import {SITE_FEATURES} from './site.mjs';
 import {coordinator} from './objective.mjs';
@@ -911,4 +912,116 @@ test('out of tokens during a run stops that task with provider_exhausted, and no
  await o.w.tick();
  assert.equal(l.reason,'provider_exhausted');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
  assert.deepEqual(l.events.filter(x=>x.kind==='provider_exhausted').map(x=>x.details),[{provider:'codex'}]);
+});
+
+// ---- Judge jobs: an item judged against its manifesto (judge.mjs). Read only.
+const assessSpec={objective:'Judge Purchase against its manifesto\nRead only.',priority:'normal',baseline:base,repository,ref:base,policy:assessPolicy,
+ component:'module:purchase',manifestoPath:'docs/manifesto/module/purchase.md',manifestoRevision:'e'.repeat(64)};
+const assessPacket=(spec={})=>{const goal=randomUUID();return {goal,kind:'assess',spec:{...assessSpec,...spec},knowledge:{pinned:{components:['module:purchase']}}}};
+const criteria3=[{id:'D1',text:'One'},{id:'D2',text:'Two'},{id:'D3',text:'Three'}];
+// A simulated judge: one verdict for each criterion, citing a file that exists.
+const says=(...verdicts)=>({criteria:criteria3,answer:checkEvidence(readAnswer(JSON.stringify({criteria:verdicts.map((verdict,k)=>({id:'D'+(k+1),verdict,reason:'Reason '+(k+1),
+ evidence:[{path:'lib/purchase.ts',lines:'3-9',note:'Note '+(k+1)}]})),overall:'achieved',gaps:['Returns are not reconciled'],nextCheck:'Post a return'}),criteria3,screened),()=>true)});
+function judging(t,h,answers,options={}){
+ const m=mac(t,h,{judge:async(request,context)=>{m.judged.push(request);m.signals.push(context.signal);m.clock+=25000;await m.whileJudging?.(request);await context.heartbeat();
+  const a=answers[request.provider];return typeof a==='function'?a(request,context):a},...options});
+ m.judged=[];m.signals=[];
+ return m;
+}
+
+test('a judge job is planned with no agent, waits for both approvals, only reads and records a verdict',async t=>{
+ const h=hq(),m=judging(t,h,{claude:says('met','met','not_met'),codex:says('met','not_met','not_met')}),j=h.queue(assessPacket());
+ assert.equal(await m.w.tick(),'HQ job · plan sent · waiting for a founder');
+ // The plan is fixed by the packet and this Mac's two judges. No planner, no objective, no dialog, no judge yet.
+ assert.deepEqual(j.plan,assessPlan(j.packet.spec,{builders:['claude','codex']}).plan);
+ assert.deepEqual([j.plan.format,j.plan.kind,j.plan.judge,j.plan.second,j.plan.limits],['threadflo-hq-mac/assess/1','assess','claude','codex',{starts:'2',minutes:'10'}]);
+ assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));
+ assert.deepEqual([m.planned.length,m.prepared.length,m.dialogs.length,m.judged.length],[0,0,0,0]);
+ // Approved by nobody: it waits, however long.
+ for(let i=0;i<3;i++){m.clock+=61000;assert.equal(await m.w.tick(),'HQ job · waiting for a founder to approve the plan')}
+ assert.deepEqual([m.dialogs.length,m.judged.length],[0,0]);
+ // HQ approved, the Mac declined: nothing is judged.
+ const declined=h.queue(assessPacket());j.state='cancelled';j.parked=false;
+ m.w=m.make();rmSync(join(m.dir,'worker-job.json'),{force:true});m.w=m.make();
+ m.answer=false;
+ await m.through(declined);
+ assert.deepEqual([declined.state,declined.reason,m.judged.length,m.dialogs.length],['failed','mac_declined',0,1]);
+ assert.equal(m.dialogs[0].assess,true);
+ // Both approvals: two different judges, one after the other, and a verdict.
+ m.answer=true;
+ const k=h.queue(assessPacket());
+ assert.equal(await m.through(k),'HQ job · verdict recorded · nothing was changed');
+ assert.deepEqual(m.judged.map(r=>r.provider),['claude','codex']);
+ assert.deepEqual(m.judged[0].spec,k.packet.spec);
+ assert.equal(m.dialogs.at(-1).planSha256,k.planSha256);
+ assert.deepEqual(k.events.filter(e=>e.kind==='mac_approved').map(e=>e.details),[{planSha256:k.planSha256}]);
+ assert.equal(k.state,'awaiting_delivery');
+ const {receipt:r,verdict}=k.candidate;
+ assert.equal(verdict,'human_review');
+ assert.deepEqual([r.kind,r.component,r.manifestoRevision,r.base,r.planSha256,r.judges,r.overall,r.met,r.total],
+  ['assess','module:purchase','e'.repeat(64),base,k.planSha256,['claude','codex'],'not_yet',1,3]);
+ // D1 both met; D2 disagreed, so unclear with both reasons; D3 both not met.
+ assert.deepEqual(r.criteria.map(c=>[c.id,c.verdict]),[['D1','met'],['D2','unclear'],['D3','not_met']]);
+ assert.deepEqual(r.criteria[1].judged,[{judge:'claude',verdict:'met',reason:'Reason 2'},{judge:'codex',verdict:'not_met',reason:'Reason 2'}]);
+ assert.deepEqual(r.criteria[0].evidence,[{path:'lib/purchase.ts',lines:'3-9',note:'Note 1'}]);
+ assert.match(r.judgedAt,/^\d{4}-\d\d-\d\dT/);
+ // Nothing was built: the runner never prepared or started, and no session folder exists.
+ assert.deepEqual([m.prepared.length,m.starts.length,m.planned.length,readdirSync(m.root)],[0,0,0,[]]);
+ assert.equal(existsSync(join(m.dir,'worker-job.json')),false);
+});
+
+test('a judge job achieves only when both judges find every criterion met, and stops cleanly when one cannot answer',async t=>{
+ const h=hq(),m=judging(t,h,{claude:says('met','met','met'),codex:says('met','met','met')}),j=h.queue(assessPacket());
+ await m.through(j);
+ assert.deepEqual([j.candidate.receipt.overall,j.candidate.receipt.met],['achieved',3]);
+ // One judge fails: no verdict from the other alone.
+ const g=hq(),n=judging(t,g,{claude:says('met','met','met'),codex:{error:'not JSON',reason:'verdict_rejected'}}),k=g.queue(assessPacket());
+ assert.match(await n.through(k),/verdict rejected/);
+ assert.deepEqual([k.state,k.reason,k.candidate],['failed','verdict_rejected',null]);
+ const mismatch=g.queue(assessPacket());
+ n.w=n.make();
+ const o=judging(t,g,{claude:{error:'Manifesto differs from the revision HQ pinned',reason:'manifesto_mismatch'}});
+ await o.through(mismatch);
+ assert.deepEqual([mismatch.reason,o.judged.length],['manifesto_mismatch',1]);
+ const dead=g.queue(assessPacket()),p=judging(t,g,{claude:null});
+ await p.through(dead);
+ assert.equal(dead.reason,'judging_failed');
+ // The second judge runs out of tokens: provider_exhausted, and no other agent takes over.
+ const spent=g.queue(assessPacket()),q=judging(t,g,{claude:says('met','met','met'),codex:{error:'Out of tokens',exhausted:{provider:'codex'}}});
+ await q.through(spent);
+ assert.deepEqual([spent.reason,q.judged.map(r=>r.provider)],['provider_exhausted',['claude','codex']]);
+ assert.deepEqual(spent.events.filter(e=>e.kind==='provider_exhausted').map(e=>e.details),[{provider:'codex'}]);
+ // A judge named in an approved plan ran out of tokens since: refused before the dialog.
+ const late=g.queue(assessPacket()),u=judging(t,g,{},{usage:()=>u.out});
+ u.out={};await u.w.tick();g.approve(late);u.out={claude:{until:null}};u.clock+=61000;await u.w.tick();
+ assert.deepEqual([late.reason,u.dialogs.length,u.judged.length],['provider_exhausted',0,0]);
+});
+
+test('a judge job obeys the same refusals: another commit, a packet that is not a judge packet, no two subscriptions, a founder cancel',async t=>{
+ for(const [spec,reason,options] of [[{baseline:'2'.repeat(40)},'baseline_mismatch'],[{repository:'https://github.com/other/repo.git'},'repository_mismatch'],
+  [{manifestoPath:'AGENTS.md'},'packet_invalid'],[{policy:'offline-internal-v1'},'packet_invalid'],[{component:'x'},'packet_invalid'],
+  [{},'subscriptions_exhausted',{usage:()=>({codex:{until:null}})}]]){
+  const h=hq(),m=judging(t,h,{},options),j=h.queue(assessPacket(spec));
+  await m.w.tick();
+  assert.deepEqual([j.state,j.reason,j.plan,m.judged.length],['failed',reason,null,0],reason);
+ }
+ // The local model can build simple tasks on this Mac. It still never judges.
+ const h=hq(),m=judging(t,h,{claude:says('met','met','met'),codex:says('met','met','met')},{team:()=>({builders:['claude','codex'],planner:'codex',localSimple:true,localModel:'qwen2.5-coder:32b'}),agents:()=>({claude:'ready',codex:'ready',local:'ready'})});
+ m.receipts.local={status:'Passed'};
+ const j=h.queue(assessPacket());
+ await m.through(j);
+ assert.deepEqual([j.plan.judge,j.plan.second,m.judged.map(r=>r.provider)],['claude','codex',['claude','codex']]);
+ assert.ok(!JSON.stringify(j.plan).includes('local'));
+ // A plan changed in HQ's copy is not what this Mac derives: refused, nothing judged.
+ const g=hq(),n=judging(t,g,{}),k=g.queue(assessPacket());
+ await n.w.tick();
+ k.plan={...k.plan,second:'gemini'};k.planSha256=k.approvedPlanSha256=planDigest(k.packet.spec,k.plan);
+ n.clock+=61000;n.w=n.make();rmSync(join(n.dir,'worker-job.json'),{force:true});n.w=n.make();
+ await n.w.tick();
+ assert.deepEqual([k.reason,n.judged.length,n.dialogs.length],['plan_mismatch',0,0]);
+ // A founder cancels while the first judge reads: the judge is stopped and the second never starts.
+ const c=hq(),o=judging(t,c,{claude:says('met','met','met'),codex:says('met','met','met')}),l=c.queue(assessPacket());
+ o.whileJudging=async()=>{l.control='cancel'};
+ await o.through(l);
+ assert.deepEqual([l.state,o.judged.length,l.candidate,o.signals[0].aborted],['cancelled',1,null,true]);
 });
