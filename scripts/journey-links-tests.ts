@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import registry from "../docs/implementation/2026-11-27-v3/parity/state-registry.json";
-import { JOURNEYS } from "../lib/living-map/journeys";
+import { JOURNEYS, journeyParents } from "../lib/living-map/journeys";
 import { hasJourneyPreview, journeyFrames, journeyPullRequests, nextCheck } from "../lib/living-map/journey-links";
 
 const visible = new Set(Object.values(JOURNEYS).map(entry => entry.componentId).filter(Boolean));
@@ -14,6 +14,7 @@ test("the five module briefs lead with exact design frames and reviewed PRs", ()
     ["more", ["2965-33119", "2965-34130", "2965-38324"], [77, 41]],
     ["bridge", ["2973-98493", "2973-98519", "2973-98739"], [65, 44]],
   ] as const) {
+    assert.ok(!journeyParents[id] || ["modules", "integrations"].includes(journeyParents[id]));
     const entry = JOURNEYS[id];
     assert.deepEqual(journeyFrames(entry, visible).slice(0, 3).map(f => f.id), frames);
     assert.deepEqual(journeyPullRequests(entry).map(p => p.number), prs);
@@ -36,6 +37,12 @@ test("PRs distinguish inherited work from direct work without following cross-li
   assert.deepEqual(journeyPullRequests(JOURNEYS.ops).map(p => p.number), [90]);
   assert.deepEqual(journeyPullRequests(JOURNEYS.stock).map(p => p.number), [89]);
   assert.deepEqual(journeyPullRequests(JOURNEYS.scanner).map(p => p.number), [75]);
+  // Moving to Integrations keeps each item's own reviews and lends none to its new neighbours.
+  assert.deepEqual(journeyPullRequests(JOURNEYS.sync).map(p => [p.number, p.inherited]), [[65, false]]);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.printing).map(p => [p.number, p.inherited]), [[44, false]]);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.zoho), []);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.ask), []);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.match).map(p => p.number), [104]);
 });
 
 test("all registered journeys have readable checks and canonical, unique references", () => {
@@ -59,7 +66,8 @@ test("all registered journeys have readable checks and canonical, unique referen
 test("previews use registered Figma references and keep link-only frames explicit", () => {
   const ids = new Set(Object.values(JOURNEYS).flatMap(entry => journeyFrames(entry, visible).map(f => f.id)));
   const sources = new Map(registry.states.map(state => [state.node.replace(":", "-"), state]));
-  assert.deepEqual([...ids].filter(id => !hasJourneyPreview(id)).sort(), ["15-102", "3022-2431"]);
+  // 10-217 is the Intelligence architecture frame in the founder Figma document.
+  assert.deepEqual([...ids].filter(id => !hasJourneyPreview(id)).sort(), ["10-217", "15-102", "3022-2431"]);
   for (const id of ids) {
     if (!hasJourneyPreview(id)) continue;
     const state = sources.get(id);

@@ -9,15 +9,23 @@ export async function checkExplorer(page) {
   const checkLayout = async () => assert(await page.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth), "Explorer must fit its viewport");
   const directories = page.getByRole("navigation", { name: "Map directories" });
+  const places = page.getByRole("navigation", { name: "Threadflo HQ" });
   const choose = name => directories.getByRole("link", { name, exact: true }).click();
+  const visit = name => places.getByRole("link", { name, exact: true }).click();
+  // The HQ opens on Today. The Map and its five parts are one step away.
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expect(places.getByRole("link")).toHaveText(["Today", "Map", "Work"]);
+  await expect(places.getByRole("link", { name: "Today", exact: true })).toHaveAttribute("aria-current", "page");
+  await visit("Map");
   const keys = async attr => page.locator("[" + attr + "]").evaluateAll((nodes, key) =>
     nodes.map(n => n.getAttribute(key)), attr);
   await expect(page.locator('[data-branch="purchase"]')).toBeVisible();
-  await expect(directories.getByRole("link")).toHaveText(["Overview", "Modules", "Agents", "Technologies"]);
-  assert.deepEqual(await keys("data-branch"), ["purchase", "production", "sales", "more", "bridge"]);
+  await expect(directories.getByRole("link")).toHaveText(["App", "Intelligence", "Agents", "Technologies", "Integrations"]);
+  await expect(directories.getByRole("link", { name: "App", exact: true })).toHaveAttribute("aria-current", "page");
+  assert.deepEqual(await keys("data-branch"), ["purchase", "production", "sales", "more"]);
   assert.deepEqual(await keys("data-child"), ["newpurchase", "supplierreturn"]);
   const trunk = await page.locator("[data-trunk]").isVisible();
-  await expect(page.locator("[data-wires] path")).toHaveCount(trunk ? 7 : 2);
+  await expect(page.locator("[data-wires] path")).toHaveCount(trunk ? 6 : 2);
   await checkLayout();
   const narrow = await page.evaluate(() => matchMedia("(max-width: 665px)").matches);
   const close = () => click(narrow ? "Back to map" : "Close details");
@@ -93,16 +101,41 @@ export async function checkExplorer(page) {
   await page.locator('[data-child="jobs"]').click();
   await opened("workflow:production.workspace");
   await checkLayout();
-  await choose("Overview");
+  // On a phone the open item covers the parts bar. Return to the map to change part.
+  if (narrow) await close();
+  await choose("Intelligence");
+  assert.deepEqual(await keys("data-branch"), ["internal", "vision"]);
+  assert.deepEqual(await keys("data-child"), ["ask", "reports", "insights"]);
+  await choose("Integrations");
+  assert.deepEqual(await keys("data-branch"), ["zoho", "sync", "printing", "bridge"]);
+  await expect(page.locator('[data-branch="bridge"]')).toHaveAttribute("data-future", "true");
+  await page.locator('[data-branch="printing"]').click();
+  await opened("workflow:bridge.printing");
+  await expect(page.getByRole("navigation", { name: "Component path" })).toContainText("Printers & labels");
+  if (!narrow) await expect(page.locator('[data-branch="printing"]')).toHaveAttribute("aria-current", "true");
+  await close();
+  await expect(page.locator('[data-detail="printing"]')).toBeVisible();
+  await checkLayout();
+  await visit("Work");
+  await expect(page.getByRole("heading", { name: "Work", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Architecture review" })).toBeVisible();
   const queue = page.getByRole("region", { name: "Work queue" });
   await expect(queue).toBeVisible();
   await queue.getByRole("button", { name: /^Assigned/ }).click();
   await expect(queue.getByRole("button", { name: /^Assigned/ })).toHaveAttribute("aria-pressed", "true");
   await queue.getByRole("button", { name: /^All/ }).click();
-  await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Active threads" })).toBeVisible();
+  await checkLayout();
+  await visit("Today");
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  // Work moved off Today, and a queue with nothing in it is hidden instead of saying so.
+  await expect(page.getByRole("region", { name: "Work queue" })).toHaveCount(0);
+  await expect(page.getByText(/^No (active threads|requests waiting for your approval)\.$/)).toHaveCount(0);
+  for (const name of ["Needs you", "Running now"]) {
+    const section = page.getByRole("region", { name });
+    if (await section.count()) await expect(section.getByRole("heading", { name })).toBeVisible();
+  }
   const changes = page.getByRole("region", { name: "GitHub changes" });
-  await expect(changes.getByRole("heading", { name: "GitHub changes" })).toBeVisible();
+  await expect(changes.getByRole("heading", { name: "Since you were last here" })).toBeVisible();
   await changes.getByRole("button", { name: /^Show all/ }).click();
   await expect(changes.locator('a[href$="/pull/117"]')).toBeVisible();
   await checkLayout();
