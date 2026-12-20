@@ -1,0 +1,58 @@
+[
+  {
+    "name": "plain",
+    "spec": { "repository": "https://example.com/synthetic.git", "baseline": "ffffffffffffffffffffffffffffffffffffffff", "objective": "Synthetic objective." },
+    "plan": { "interpretation": "Synthetic plan.", "tasks": [{ "id": "one", "title": "First", "depends": [], "writes": ["lib/example.ts"] }] },
+    "canonical": "{\"spec\":{\"repository\":\"https://example.com/synthetic.git\",\"baseline\":\"ffffffffffffffffffffffffffffffffffffffff\",\"objective\":\"Synthetic objective.\"},\"plan\":{\"interpretation\":\"Synthetic plan.\",\"tasks\":[{\"id\":\"one\",\"title\":\"First\",\"depends\":[],\"writes\":[\"lib/example.ts\"]}]}}",
+    "sha256": "ba769d3d293def28997dfed8462e08d1ff6aca847400069614db3c8e552ee505"
+  },
+  {
+    "name": "same content as plain with keys in another order: a different digest",
+    "spec": { "objective": "Synthetic objective.", "baseline": "ffffffffffffffffffffffffffffffffffffffff", "repository": "https://example.com/synthetic.git" },
+    "plan": { "tasks": [{ "writes": ["lib/example.ts"], "depends": [], "title": "First", "id": "one" }], "interpretation": "Synthetic plan." },
+    "canonical": "{\"spec\":{\"objective\":\"Synthetic objective.\",\"baseline\":\"ffffffffffffffffffffffffffffffffffffffff\",\"repository\":\"https://example.com/synthetic.git\"},\"plan\":{\"tasks\":[{\"writes\":[\"lib/example.ts\"],\"depends\":[],\"title\":\"First\",\"id\":\"one\"}],\"interpretation\":\"Synthetic plan.\"}}",
+    "sha256": "feb11766c23ac9e743d290331c1ca1b41e3ba798de13d1e1b725244f8d30ab97"
+  },
+  {
+    "name": "non-ASCII text is hashed as UTF-8, unescaped and unnormalised (precomposed and combining forms differ)",
+    "spec": { "objective": "लहंगा की सूची 🧵", "note": "café" },
+    "plan": { "interpretation": "caf\u00e9 ≠ cafe\u0301", "systems": ["साड़ी", "𝒯"] },
+    "canonical": "{\"spec\":{\"objective\":\"लहंगा की सूची 🧵\",\"note\":\"café\"},\"plan\":{\"interpretation\":\"café ≠ cafe\u0301\",\"systems\":[\"साड़ी\",\"𝒯\"]}}",
+    "sha256": "024b2b268756d53add877f43ca54dc234e0a86a5431b9ce5a1dbdc32ee4336e5"
+  },
+  {
+    "name": "escapes: quote, backslash, short control escapes, other controls as lowercase \\u00xx; slash, DEL, U+2028 and U+2029 stay literal",
+    "spec": { "objective": "say \"hi\" \\ / \b\f\n\r\t \u0001\u001f \u007f \u2028\u2029" },
+    "plan": { "interpretation": "line one\nline two", "risks": ["\u0000"] },
+    "canonical": "{\"spec\":{\"objective\":\"say \\\"hi\\\" \\\\ / \\b\\f\\n\\r\\t \\u0001\\u001f \u007f \u2028\u2029\"},\"plan\":{\"interpretation\":\"line one\\nline two\",\"risks\":[\"\\u0000\"]}}",
+    "sha256": "3cdfa99dd97b5af5f07fb3c9279f9cda0888030be4a3f2e03fa28c89e52fbf82"
+  },
+  {
+    "name": "a lone surrogate is written as a lowercase \\ud83d escape; a valid pair stays literal",
+    "spec": { "objective": "\ud83d and \ud83d\ude00" },
+    "plan": { "interpretation": "x" },
+    "canonical": "{\"spec\":{\"objective\":\"\\ud83d and 😀\"},\"plan\":{\"interpretation\":\"x\"}}",
+    "sha256": "0bae21603ff925229413595c05846c82451bae5e6d944052ac5aba4064abf8c8"
+  },
+  {
+    "name": "numbers, booleans, null and nesting: 1.0 is 1, 1e21 is 1e+21, 0.000001 stays, 1e-7 is 1e-7, -0 is 0",
+    "spec": { "n": [1.0, 1e21, 0.000001, 1e-7, -0, 123456789012345680000, 0.1, -2.50], "flag": true, "none": null },
+    "plan": { "tasks": [], "nested": { "a": { "b": [[], {}, [null, false]] } } },
+    "canonical": "{\"spec\":{\"n\":[1,1e+21,0.000001,1e-7,0,123456789012345680000,0.1,-2.5],\"flag\":true,\"none\":null},\"plan\":{\"tasks\":[],\"nested\":{\"a\":{\"b\":[[],{},[null,false]]}}}}",
+    "sha256": "6f3420baa225d5902c85fc8649ef6e8bb9ac1f8c1f2bf0e267a31af04432f81b"
+  },
+  {
+    "name": "keys that are canonical array indexes (0 to 4294967294, no leading zero) come first in ascending numeric order; all other keys keep the order given",
+    "spec": { "b": 1, "10": 2, "2": 3, "a": 4, "01": 5, "-1": 6, "4294967295": 7, "0": 8 },
+    "plan": { "z": { "1": "one", "y": "why", "0": "zero" } },
+    "canonical": "{\"spec\":{\"0\":8,\"2\":3,\"10\":2,\"b\":1,\"a\":4,\"01\":5,\"-1\":6,\"4294967295\":7},\"plan\":{\"z\":{\"0\":\"zero\",\"1\":\"one\",\"y\":\"why\"}}}",
+    "sha256": "10cc1bc7793829bd6c8cb84d8c6911f18b24ccad9c0ffb33529263455bd5385c"
+  },
+  {
+    "name": "a repeated key keeps its first position and its last value",
+    "spec": { "a": 1, "b": 2, "a": 3 },
+    "plan": {},
+    "canonical": "{\"spec\":{\"a\":3,\"b\":2},\"plan\":{}}",
+    "sha256": "a859c297cd327854085bcb7a2223618734f55ce08de6698fbaff9f894ddd2ec1"
+  }
+]

@@ -1,0 +1,52 @@
+/* Connections, Figma page "18 · Connections" (section 3051:63). Values are the measured ones from those frames. */
+/* Scroll content: 8/20 padding, 8 gap. */
+.tf-app .cx-screen > .more-body { padding: 8px var(--tf-gutter); gap: var(--tf-space-2); background: var(--tf-card); }
+.tf-app.tf-approved .cx-screen:has(.more-footer) > .more-body { padding-bottom: calc(97px + var(--more-keyboard-inset, 0px)); }
+/* Task actions: 12/20/20 padding, top border, 48px Action V2. */
+.tf-app .cx-screen .more-footer {
+  display: flex; flex-direction: column; gap: var(--tf-space-2);
+  padding: 12px var(--tf-gutter) max(20px, env(safe-area-inset-bottom, 0px));
+  border: 0; border-top: 1px solid var(--tf-border); background: var(--tf-card);
+}
+/* Action V2 geometry and colour stay with the foundation; these only stretch the control to the 350px column. */
+.cx-screen :is(.more-footer, .more-body) > .tf-button, .cx-sheet-body > .tf-button { width: 100%; }
+.cx-screen a.tf-button { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* Notice 370:203: 12/14 padding, 16 radius, 4 gap. */
+.cx-notice { display: flex; flex-direction: column; gap: var(--tf-space-1); padding: 12px 14px; border-radius: var(--tf-radius-card); background: var(--tf-primary-soft); }
+.cx-notice strong { font: 500 13px/18px var(--tf-font); color: var(--tf-ink); }
+.cx-notice span { font: 400 12px/17px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere; }
+.cx-notice:is(.cx-attention, .cx-error) { background: var(--tf-warning-soft); }
+.cx-notice:is(.cx-attention, .cx-error) strong { color: var(--tf-warning); }
+
+/* Section heading V2.2 2939:397: 28px row, 15px semibold. */
+.tf-app .cx-screen .cx-heading { display: flex; align-items: center; min-height: 28px; margin: 0; padding: 0; font: 600 15px/20px var(--tf-font); color: var(--tf-ink); }
+
+/* Field 370:137: 1px border, 12 radius, 8/12 padding, label 12/17 over value 14/20. */
+.cx-field { display: flex; flex-direction: column; gap: var(--tf-space-1); padding: 8px 12px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-input); background: var(--tf-card); }
+.cx-field > span { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .cx-screen .cx-field :is(input, select) {
+  width: 100%; height: 20px; min-height: 20px; padding: 0; border: 0; border-radius: 0; outline: 0;
+  background: transparent; color: var(--tf-ink); font: 400 14px/20px var(--tf-font); appearance: none;
+}
+.cx-field:focus-within { border-color: var(--tf-primary-dark); }
+
+/* Operational record row 2939:358 without the chevron keeps the same geometry. */
+.tf-app .cx-screen .cx-row-plain { cursor: default; }
+.tf-app .cx-screen button.tf-directory-row { font: inherit; cursor: pointer; }
+.cx-selected .tf-directory-value { color: var(--tf-ink); }
+
+/* Compact navigation row V2.4 2965:33105: 43px tap area + 1px divider. */
+.tf-app .cx-screen .cx-nav {
+  display: flex; align-items: center; gap: var(--tf-space-2); min-height: var(--tf-touch); padding: 0;
+  border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-decoration: none;
+}
+.cx-nav > strong { flex: 1; min-width: 0; font: 500 14px/19px var(--tf-font); }
+.cx-nav > small { flex: none; font: 400 12px/16px var(--tf-font); color: var(--tf-muted); }
+.cx-nav > img { flex: none; }
+
+/* Disconnect sheet 3051:529: 18px semibold title, 14/22 muted body, two stacked actions with 12 gap. */
+.cx-sheet-body { display: flex; flex-direction: column; gap: var(--tf-space-3); }
+.cx-sheet-body > p { margin: 0; font: 400 14px/22px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.tf-app.tf-approved .cx-sheet .tf-sheet-head h2 { font: 600 18px/25px var(--tf-font); }
+.cx-status { margin: 0; font: var(--tf-type-body); color: var(--tf-muted); }

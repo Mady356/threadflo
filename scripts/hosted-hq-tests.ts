@@ -9,6 +9,7 @@ import { projectComponentRegistry } from "../lib/living-map/component-workspace"
 import { itemGoal } from "../lib/living-map/directory-items";
 import { publishedAssessments, sessionAccess, sessionCommand, sessionFor, type KnowledgeActor } from "../lib/living-map/scoped-session-service";
 import { verifySessionDecisions } from "../lib/living-map/session-decision-verification";
+import { founderToday, recordVisit, visitWindow } from "../lib/living-map/founder-feed";
 import { origin } from "./engineering-control-plane/phase4/workspace-policy.mjs";
 
 test("the hosted HQ gate fails closed for production, merchant projects and fixture configuration", () => {
@@ -161,4 +162,26 @@ test("Postgres durably serializes approvals, history, retries and scoped handoff
   await admin.query("UPDATE threadflo_hq.client_grants SET revoked_at=statement_timestamp() WHERE token_hash=$1", [digest]);
   assert.equal(await readHostedGrant(app, authorization), null);
 
+  // A snapshot saved before founder visits existed still opens, and gains the table on the next write.
+  const revisionNow = async () => Number((await admin.query("SELECT revision FROM threadflo_hq.ledger")).rows[0].revision);
+  await withPostgresLedger(app, true, store => { store.db.exec("DROP TABLE founder_visits"); });
+  const ids = registry.components.map(item => item.id);
+  const first = await withPostgresLedger(app, false, store => founderToday(store, cofounder, ids, "Co", Date.now(), founder.id));
+  assert.equal(first.since, null);
+  assert.equal(first.due, true);
+  assert.ok(first.entries.some(entry => !entry.own && entry.kind === "session"));
+  // A founder outside both sessions reads the shared note and nothing recorded in a session.
+  const outside = await withPostgresLedger(app, false, store => founderToday(store, { id: randomUUID(), founder: true }, ids, "New", Date.now(), ""));
+  assert.deepEqual([outside.sessions.length, ...new Set(outside.entries.map(entry => entry.kind))], [0, "note"]);
+  const before = await revisionNow();
+  const later = Date.now() + visitWindow + 60_000;
+  assert.equal(await withPostgresLedger(app, true, store => recordVisit(store, founder.id, "Founder")), true);
+  assert.equal(await revisionNow(), before + 1);
+  // A second open in the same visit, by either route, leaves the ledger row untouched.
+  assert.equal(await withPostgresLedger(app, true, store => recordVisit(store, founder.id, "Founder")), false);
+  assert.equal(await revisionNow(), before + 1);
+  assert.equal(await withPostgresLedger(app, true, store => recordVisit(store, founder.id, "Founder", later)), true);
+  const seen = await withPostgresLedger(app, false, store => founderToday(store, cofounder, ids, "Co", later, founder.id));
+  assert.deepEqual(seen.founders.map(item => [item.name, item.self]), [["Co", true], ["Founder", false]]);
+  assert.equal((await withPostgresLedger(app, false, store => store.visits()))[0].previous !== null, true);
 });
