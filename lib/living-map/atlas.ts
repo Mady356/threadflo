@@ -14,6 +14,8 @@ export type AtlasEntry = {
   families: number[];
   sources: { label: string; href: string }[];
   criteria: string[];
+  /** What a review recorded about a live connection. Absent means nobody has checked. */
+  connection?: [string, string][];
 };
 
 // These are point-in-time observations of the reviewed branch. A link to a test
@@ -985,6 +987,7 @@ const reviews: Record<string, Review> = {
     overview: "Send accounting documents to the selected Zoho Books company.",
     goal: "Keep accepted documents consistent with the connected books.",
     proof: "The integration exists in the repository. The staging check had no test company configured.",
+    connection: [["Staging check", "No test company configured"]],
     next: "Read back a test voucher and reconcile amounts.",
     frames: ["2973:99298"], families: [32],
     criteria: [
@@ -1442,6 +1445,73 @@ register("scanner", "module:vision",
   "Use a label to find a job or select a piece in context.",
   "The release notes map scanner states to code and test cases. Camera performance on physical phones still needs review.");
 
+// Twelve items from the second HQ, under its parents. The goal, next check and
+// criteria are its wording. The proof is only each pull request's state.
+function adopt(id: string, parent: string, states: string, next: string, criteria: string[]) {
+  const node = byId.get(id);
+  if (!node || reviews[id]) throw new Error("Invalid adopted component " + id);
+  reviews[id] = { parent, name: node.name, overview: node.summary, goal: node.summary,
+    proof: "Pull requests on 12 December 2026: " + states + ".", next, criteria, sources: [] };
+}
+const external = "intelligence:external", decisions = "intelligence:decisions";
+adopt(external, "module:intelligence", "#96 Draft, #109 Draft, #97 Draft, #99 Draft",
+  "Compare a buyer question with the product page and show what the evidence cannot tell us.",
+  ["Every claim links to its source and date.", "An isolated comment cannot establish a trend.", "Examples and real observations stay separate."]);
+adopt("intelligence:competitors", external, "#109 Draft",
+  "Compare two captures of the same cap and separate a sale price from a permanent change.",
+  ["Each change has a before and after record.", "A missing page is not a stockout."]);
+adopt("intelligence:geography", external, "#97 Draft",
+  "Compare two PIN codes with different delivery histories and explain when district data is too coarse.",
+  ["District estimates are labelled.", "A low order count is flagged before drawing conclusions."]);
+adopt("intelligence:signals", external, "#93 Draft, #99 Draft, #96 Draft",
+  "Check whether several independent buyers ask about cap fit after duplicate posts are removed.",
+  ["One source cannot count as several buyers.", "Questions are matched to the correct product."]);
+adopt("intelligence:communications", "module:intelligence", "#88 Draft",
+  "Show a size request followed later by a stockout reply. Compare it with an in-stock reply.",
+  ["Quoted messages do not create false demand.", "A delayed answer resolves the right question.", "The shop still works without connected messaging."]);
+adopt(decisions, "module:intelligence", "#125 Draft",
+  "Decide whether to reorder one cap. Remove the sales history and check that the answer changes.",
+  ["Each recommendation cites the records behind it.", "Missing evidence and conflicting signals are visible.", "No order is placed automatically."]);
+adopt("intelligence:reorder", decisions, "#125 Draft",
+  "Compare sales, remaining stock, pending deliveries and demand for one colourway.",
+  ["Already ordered units count once.", "A stockout is distinguished from slow demand."]);
+adopt("intelligence:assortment", decisions, "#125 Draft, #109 Draft",
+  "Compare two similar caps and show how the answer changes without a comparable competitor price.",
+  ["Prices are compared on equivalent terms.", "Unknown margins are disclosed."]);
+adopt("intelligence:categories", "module:vision", "#115 Draft, #104 Draft",
+  "Test a baseball cap and a flat cap with unfamiliar photos and inspect the mistakes.",
+  ["Staff can correct the proposed category.", "Uncertain types remain unclassified.", "Artwork tags stay subject to review."]);
+adopt("technology:sync", ROOT_ID, "#123 Draft, #65 Merged, #100 Draft",
+  "Replay a Shopify update twice, then disconnect it and check local sales.",
+  ["An imported record does not change native stock twice.", "A missing integration does not block local work."]);
+adopt("technology:agents", ROOT_ID, "#101 Draft, #116 Draft",
+  "Trace a single task from the founder request through review and a retry.",
+  ["A duplicate request cannot create a second action.", "A draft does not approve itself."]);
+adopt("technology:models", ROOT_ID, "#115 Draft, #119 Draft, #126 Draft",
+  "Compare two models on the same unseen questions. Check incorrect answers and refusals.",
+  ["Compare on the same examples.", "Record cost and speed alongside accuracy."]);
+
+// Outside systems with no founder-written goal. The proof repeats what the
+// repository's own notes record. None of them records a live connection.
+function outside(id: string, parent: string, overview: string, proof: string, notes: string) {
+  const node = byId.get(id);
+  if (!node || reviews[id]) throw new Error("Invalid integration " + id);
+  reviews[id] = { parent, name: node.name, overview, goal: null, proof, criteria: [],
+    next: "Write the goal, then check a live connection.", sources: [source("Recorded notes", reviewed + notes)] };
+}
+outside("integration:tally", "module:accounting", "Send accounting vouchers to TallyPrime through the shop computer.",
+  "The research adapters ran against fixtures only. Their notes record no connected Tally company on that path.",
+  "docs/integrations/research/tally-zoho/README.md");
+outside("integration:shopify", "workflow:more.connections", "Read orders, products and stock from a Shopify store.",
+  "The adapter ran against fixture transports only. Its notes record zero live verification.",
+  "docs/integrations/research/shopify-razorpay/README.md");
+outside("integration:razorpay", "workflow:more.connections", "Read payments and settlements from Razorpay.",
+  "The adapter ran against fixture transports only. Its notes record zero live verification.",
+  "docs/integrations/research/shopify-razorpay/README.md");
+outside("integration:whatsapp", "workflow:more.connections", "Send and receive WhatsApp messages through the Cloud API.",
+  "Tested locally against a fake Graph API. The runbook records that no real WhatsApp message has been sent.",
+  "docs/communications/README.md");
+
 export const atlas: Record<string, AtlasEntry> = Object.create(null);
 const children = new Map<string, string[]>();
 for (const [id, review] of Object.entries(reviews)) {
@@ -1449,6 +1519,7 @@ for (const [id, review] of Object.entries(reviews)) {
   if (!node) throw new Error("Missing graph node for " + id);
   const sources = [...review.sources];
   const frames = [...(review.frames ?? [])];
+  for (const n of node.reviews ?? []) sources.push(source("Review #" + n, repository + "pull/" + n));
   const journey = journeyByComponent[id];
   if (journey) {
     const frame = journey.frame.replace("-", ":");

@@ -45,10 +45,13 @@ try {
   await page.getByRole("link", { name: "Living Map", exact: true }).click();
   await expect(page).toHaveTitle("Living Map | Threadflo");
   await expect(page).toHaveURL(map);
+  // The HQ opens on Today. The App part of the Map lists the four merchant modules.
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible({ timeout: 25000 });
+  await page.getByRole("navigation", { name: "Threadflo HQ" }).getByRole("link", { name: "Map", exact: true }).click();
   const branches = section(page, "Journey map").locator("[data-branch]");
-  await expect(branches).toHaveCount(5, { timeout: 25000 });
+  await expect(branches).toHaveCount(4, { timeout: 25000 });
   const modules = await branches.evaluateAll(items => items.map(item => "module:" + item.dataset.branch));
-  expect(modules).toEqual(["module:purchase", production, "module:sales", "module:more", "module:bridge"]);
+  expect(modules).toEqual(["module:purchase", production, "module:sales", "module:more"]);
   await page.getByText("Tools", { exact: true }).click();
   await page.getByRole("link", { name: "Component index", exact: true }).click();
   await expect(page).toHaveURL(catalog);

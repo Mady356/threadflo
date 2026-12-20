@@ -1,0 +1,670 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { CircleCheck, Clock3, Monitor, Play, Plus } from "lucide-react";
+import { atlas } from "@/lib/living-map/atlas";
+import {
+  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
+  isApproved, isDigest, isJudgeJob, isLeased, isOnline, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText,
+  relativeTime, sentTo, steps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
+  type WorkerDeviceView,
+  type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
+} from "@/lib/living-map/hq-work";
+import { itemGoal } from "@/lib/living-map/directory-items";
+import { manifestoFor, sourceUrl } from "@/lib/living-map/manifesto";
+import { readAssessPlan, readVerdict, type AgentVerdict, type AssessPlan } from "@/lib/living-map/manifesto-verdict";
+import { judgedBy, verdictView } from "@/lib/living-map/manifesto-view";
+import { mapHref } from "@/lib/living-map/component-workspace";
+import { UseVerdict, VerdictDetail } from "./manifesto-view";
+import { Glyph } from "./journey-icon";
+import { workUrl } from "./journey-model";
+import type { MapSnapshot } from "./map-model";
+import base from "./overview.module.css";
+import styles from "./hq-work.module.css";
+
+const endpoint = "/api/internal/hq-worker/founder";
+export const jobUrl = (goal: string) => workUrl + "&job=" + encodeURIComponent(goal);
+export const macsUrl = workUrl + "&macs=1";
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type Queue = { status: "loading" | "ready" | "unset" | "failed"; data: WorkerOverviewView | null; reload: () => void };
+
+/**
+ * One GET when the page opens, then one each time the workspace snapshot refreshes (`tick`), so the queue follows the
+ * page's existing 60 s cadence and adds no loop of its own. 404 (not the hosted HQ) and 503 (no signing secret, no
+ * worker tables, or the database is unreachable) both mean the Mac queue cannot be used here, which is shown calmly.
+ */
+export function useWorkerQueue(enabled: boolean, goal: string | null, tick: unknown, component: string | null = null): Queue {
+  const [state, setState] = useState<Omit<Queue, "reload">>({ status: "loading", data: null });
+  const [again, setAgain] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    // `component` asks for the full agent verdict of that one map item.
+    fetch(endpoint + (goal ? "?goal=" + encodeURIComponent(goal) : component ? "?component=" + encodeURIComponent(component) : ""),
+      { cache: "no-store", signal: controller.signal })
+      .then(async response => {
+        if (controller.signal.aborted) return;
+        if (response.status === 404 || response.status === 503) return setState({ status: "unset", data: null });
+        if (!response.ok) throw new Error();
+        const value = await response.json() as WorkerOverviewView;
+        if (!Array.isArray(value?.jobs) || !Array.isArray(value.devices)) throw new Error();
+        if (!controller.signal.aborted) setState({ status: "ready", data: { ...value, events: Array.isArray(value.events) ? value.events : [],
+          verdicts: Array.isArray(value.verdicts) ? value.verdicts : [] } });
+      }).catch(() => {
+        // Keep what is on screen after a failed refresh. Only a first load shows the failure.
+        if (!controller.signal.aborted) setState(previous => previous.data ? previous : { status: "failed", data: null });
+      });
+    return () => controller.abort();
+  }, [enabled, goal, tick, again, component]);
+  const reload = useCallback(() => setAgain(value => value + 1), []);
+  return { ...state, reload };
+}
+
+async function command(body: Record<string, unknown>): Promise<{ ok: true; value: Record<string, unknown> } | { ok: false; error: string }> {
+  try {
+    const response = await fetch(endpoint, { method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
+      body: JSON.stringify(body) });
+    const value = await response.json().catch(() => ({}));
+    if (response.ok) return { ok: true, value };
+    return { ok: false, error: typeof value?.error === "string" ? value.error : response.status === 404 ? "not_found" : "failed" };
+  } catch { return { ok: false, error: "failed" }; }
+}
+
+const titleOf = (snapshot: MapSnapshot, job: Pick<WorkerJobView, "goal" | "plan" | "title">) => {
+  const known = snapshot.work.goals.find(goal => goal.id === job.goal)?.objective;
+  const plan = readPlan(job.plan);
+  return titleFor(job, known ?? (plan?.kind === "plan" ? "Goal: " + plan.goal : null));
+};
+const day = (value: string | null) => value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+const clock = (value: string | null, seconds = false) => value ? new Date(value).toLocaleTimeString("en-GB",
+  { hour: "2-digit", minute: "2-digit", ...(seconds ? { second: "2-digit" } : {}) }) : "";
+const deviceName = (devices: WorkerDeviceView[], id: string | null, fallback?: string | null) =>
+  devices.find(device => device.id === id)?.name ?? fallback ?? "a Mac";
+
+/** "You", the co-founder's name when HQ knows it, or "A founder". */
+function founderLabel(snapshot: MapSnapshot, id: string | null) {
+  if (id && id === snapshot.author) return "You";
+  const others = snapshot.today?.founders.filter(founder => !founder.self) ?? [];
+  return others.length === 1 ? others[0].name : "A founder";
+}
+
+export function Tag({ tone, children }: { tone: string; children: ReactNode }) {
+  return <em className={styles.tag} data-tone={tone}>{children}</em>;
+}
+
+const notSetUp = <div className={styles.calm} role="status">
+  <strong>The Mac queue isn’t set up on this HQ yet.</strong>
+  <p>It needs the worker tables and a signing secret on the hosted HQ. The rest of HQ works as usual.</p>
+</div>;
+
+// ---------------------------------------------------------------- Work list
+
+/** "HQ jobs" at the top of Work: every job this founder can read, newest first. Hidden while it first loads. */
+export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
+  const { data, status } = queue;
+  if (status === "loading") return null;
+  return <section className={base.section} aria-label="HQ jobs">
+    <h2>HQ jobs{data && data.jobs.length > 0 && <small>{data.jobs.length === 1 ? "1 job" : data.jobs.length + " jobs"}</small>}</h2>
+    {data && <ExhaustedNote queue={queue} />}
+    {status === "unset" ? notSetUp : status === "failed" || !data ? <div role="status" className={styles.calm}>
+      <p>Couldn’t load HQ jobs.</p>
+      <button type="button" className={styles.btn} onClick={queue.reload}>Retry</button>
+    </div> : !data.jobs.length ? <p>No HQ jobs yet. A handoff runs on a Mac only after a founder queues it.</p>
+      : data.jobs.map(job => {
+        const tag = jobStatus(job, data.devices);
+        // A finished job says what it took: total time and the tokens its agents reported.
+        const usage = jobUsage(job);
+        const meta = [isJudgeJob(job) ? "Judge job · read only" : "HQ job", job.proposedByName && "plan from " + job.proposedByName, "queued " + day(job.queuedAt) + " " + clock(job.queuedAt),
+          job.control === "pause" && "pause requested", job.control === "cancel" && "cancel requested",
+          usage && usageLine(usage), "updated " + relativeTime(job.updatedAt)];
+        return <Link key={job.goal} className={base.row} href={jobUrl(job.goal)} prefetch={false} data-job={job.state}>
+          <Glyph name="repeat-2" />
+          <span><strong>{titleOf(snapshot, job)}</strong><small>{meta.filter(Boolean).join(" · ")}</small></span>
+          <Tag tone={tag.tone}>{tag.label}</Tag>
+          <Glyph name="chevron-right" />
+        </Link>;
+      })}
+  </section>;
+}
+
+/** Today and Work: a job failed in the last day because a Mac's subscriptions ran out of tokens. */
+export function ExhaustedNote({ queue }: { queue: Queue }) {
+  const note = queue.status === "ready" && queue.data ? exhaustionNote(queue.data.jobs) : null;
+  return note ? <p className={styles.notice} data-tone="warn" data-exhausted role="status">{note}</p> : null;
+}
+
+/**
+ * "This week" in the Work rail: finished jobs of the last seven days, their hours and tokens by agent. Worked out here
+ * from the jobs already loaded. Hidden until a job has reported usage.
+ */
+export function WeekCard({ queue }: { queue: Queue }) {
+  const week = queue.status === "ready" && queue.data ? weekUsage(queue.data.jobs) : null;
+  if (!week) return null;
+  return <section className={base.card} aria-label="This week" data-week>
+    <h2>This week</h2>
+    <dl className={base.pairs}>
+      <div><dt>Jobs finished</dt><dd>{week.jobs}</dd></div>
+      <div><dt>Agent time</dt><dd>{formatHours(week.seconds)}</dd></div>
+      <div><dt>Tokens reported</dt><dd>{formatTokens(week.tokens)}</dd></div>
+      {week.agents.map(agent => <div key={agent.provider} data-agent={agent.provider}>
+        <dt>{agent.name} · {tierName(agent.tier).toLowerCase()}</dt>
+        <dd>{formatDuration(agent.seconds)} · {agent.tokens === null ? "tokens not reported" : formatTokens(agent.tokens)}</dd></div>)}
+    </dl>
+    <small>Last 7 days. Time is what the agents’ processes ran. Tokens are what each CLI reported; nothing is estimated.</small>
+  </section>;
+}
+
+/** The Macs card in the Work rail. */
+export function MacsCard({ queue }: { queue: Queue }) {
+  if (queue.status !== "ready" || !queue.data) return null;
+  const { devices, jobs } = queue.data;
+  const enrolled = devices.filter(device => !device.revokedAt);
+  return <section className={base.card} aria-label="Macs">
+    <h2>Macs</h2>
+    {!enrolled.length ? <p>No Mac is enrolled yet.</p> : <dl className={base.pairs}>{enrolled.map(device => {
+      const running = jobs.filter(job => job.worker === device.id && job.state === "running").length;
+      return <div key={device.id}><dt>{device.name}</dt>
+        <dd className={styles.plain}>{running ? <Tag tone="accent">Running {running}</Tag>
+          : isOnline(device) ? <Tag tone="ok">Online</Tag> : <Tag tone="neutral">Seen {relativeTime(device.lastSeenAt)}</Tag>}</dd></div>;
+    })}</dl>}
+    <div className={base.links}><Link href={macsUrl} prefetch={false}>Manage Macs ›</Link></div>
+  </section>;
+}
+
+export function HowWorkMoves() {
+  return <section className={base.card} aria-label="How work moves">
+    <h2>How work moves</h2>
+    <ol className={styles.howto}>
+      <li>1 · Write a prompt against a map goal</li>
+      <li>2 · Review the plan and its limits</li>
+      <li>3 · Approve it here, then confirm it on the Mac</li>
+      <li>4 · Agents build and review separately</li>
+      <li>5 · Read the report and decide</li>
+    </ol>
+    <small>Nothing starts without a founder’s approval.</small>
+  </section>;
+}
+
+// ---------------------------------------------------------------- Shared pieces
+
+function Confirm({ title, body, action, close, run }: { title: string; body: string; action: string; close: () => void; run: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => dialog?.close();
+  }, []);
+  return <dialog ref={ref} className={styles.dialog} aria-label={title} onCancel={event => { event.preventDefault(); close(); }}>
+    <h2>{title}</h2>
+    <p>{body}</p>
+    <div className={styles.actions}>
+      <button type="button" className={styles.btn} onClick={close} autoFocus>Keep it</button>
+      <button type="button" className={styles.btn} data-danger onClick={() => { close(); run(); }}>{action}</button>
+    </div>
+  </dialog>;
+}
+
+function Crumbs({ current }: { current: string }) {
+  return <nav className={styles.crumbs} aria-label="Work path">
+    <Link href={workUrl} prefetch={false}>Work</Link><Glyph name="chevron-right" /><strong aria-current="page">{current}</strong>
+  </nav>;
+}
+
+function Steps({ job }: { job: WorkerJobView }) {
+  const at = jobStep(job);
+  const halted = ["failed", "stalled"].includes(job.state) ? "stopped" : ["cancelled", "paused"].includes(job.state) ? "held" : "current";
+  return <ol className={styles.steps} aria-label="Progress">
+    {(isJudgeJob(job) ? judgeSteps : steps).map((name, index) => <li key={name}
+      data-step={index < at ? "done" : index === at ? halted : "next"}
+      aria-current={index === at ? "step" : undefined}>
+      {index > 0 && <Glyph name="chevron-right" />}<span>{name}</span>
+    </li>)}
+  </ol>;
+}
+
+function Pairs({ pairs, label }: { pairs: Pair[]; label: string }) {
+  return <dl className={styles.kv} aria-label={label}>{pairs.map((pair, index) =>
+    <div key={index}><dt>{pair.key}</dt><dd>{pair.value}</dd></div>)}</dl>;
+}
+
+function Fingerprint({ job, approved }: { job: WorkerJobView; approved: boolean }) {
+  if (!isDigest(job.planSha256)) return null;
+  return <section className={styles.block} aria-label="Plan fingerprint">
+    <h2>Plan fingerprint</h2>
+    <div className={styles.print}>
+      <span>{approved ? "Approved in HQ" : "SHA-256 of the goal and this plan"}
+        {approved && <Tag tone="ok">Matches the plan</Tag>}</span>
+      <code data-fingerprint>{job.planSha256}</code>
+    </div>
+    {!approved && <p>The Mac shows the same fingerprint when it asks you to confirm. If it differs, the Mac refuses to run.</p>}
+  </section>;
+}
+
+function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | null; mac: string }) {
+  const components = [...new Set(plan.tasks.map(task => task.component).filter(Boolean))];
+  const { planned } = plan;
+  return <>
+    <div className={styles.goal}>
+      <div><span>{components.map(id => atlas[id]?.name ?? id).join(" · ") || "Goal"}</span></div>
+      <strong>{plan.goal || "No goal line in this plan."}</strong>
+    </div>
+    {planned ? <>
+      {/* The Mac turned a prose goal into this objective. Both are shown: approve only if the objective does what the goal asks. */}
+      <p className={styles.note} data-planned>{plannedLine(mac, planned.planner)}{planned.planningStarts ? " · " + planned.planningStarts + " read-only planning start" : ""}</p>
+      <div className={styles.prompt}><small>The prose goal</small><p>{planned.prose || "No prose goal in this plan."}</p></div>
+      <div className={styles.prompt}><small>The objective the Mac will run</small><pre>{plan.objective}</pre></div>
+    </> : <>
+      {prompt && <div className={styles.prompt}><small>Your prompt</small><p>{prompt}</p></div>}
+      {plan.objective && <details className={styles.more}><summary>Full objective the Mac will run</summary><pre>{plan.objective}</pre></details>}
+    </>}
+  </>;
+}
+
+function Tasks({ plan }: { plan: KnownPlan }) {
+  const { limits } = plan;
+  const summary = [plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks", limits.starts && limits.starts + " agent starts",
+    limits.minutes && limits.minutes + " min"].filter(Boolean).join(" · ");
+  return <section className={styles.block} aria-label="Tasks">
+    <h2>Tasks<small>{summary}</small></h2>
+    {plan.tasks.map((task, index) => <div key={index} className={styles.task}>
+      <Glyph name="list-checks" />
+      <div>
+        <strong>{index + 1} · {atlas[task.component]?.name ?? task.component}</strong>
+        <small>{task.files.join(" · ") || "No files named"}</small>
+        <small>Checks: {task.checks || "none named"}{task.order === "ordered" ? " · runs in order" : ""}</small>
+        {difficultyLabel(task.difficulty) && <small data-difficulty={task.difficulty}>Difficulty: {difficultyLabel(task.difficulty)}</small>}
+        <small data-builder={task.builder}>{taskAgents(task, plan)}</small>
+        {task.instructions && <details className={styles.more}><summary>Instructions</summary><pre>{task.instructions}</pre></details>}
+      </div>
+    </div>)}
+    {sentTo(plan) && <p className={styles.note} data-sent-to>{sentTo(plan)}</p>}
+    {plan.unavailable.length > 0 && <p className={styles.note} data-unavailable>{plannedAround(plan.unavailable)}</p>}
+    {plan.boundary && <p className={styles.note}>{plan.boundary}</p>}
+  </section>;
+}
+
+function PlanSection({ plan }: { plan: ReturnType<typeof readPlan> }) {
+  if (!plan) return null;
+  if (plan.kind === "plan") return <Tasks plan={plan} />;
+  return <section className={styles.block} aria-label="Plan">
+    <h2>Plan<small>Shown as fields: this plan is not in a shape HQ knows</small></h2>
+    <Pairs pairs={plan.pairs} label="Plan fields" />
+  </section>;
+}
+
+/** The plan of a judge job: which item, which manifesto revision, which commit and which two agents. It builds nothing. */
+function JudgePlan({ plan }: { plan: AssessPlan }) {
+  const name = atlas[plan.component]?.name ?? plan.component;
+  return <section className={styles.block} aria-label="Plan" data-judge-plan>
+    <h2>Plan<small>Read only · no agent planned this</small></h2>
+    <dl className={styles.kv}>
+      <div><dt>Map item</dt><dd><Link href={mapHref(plan.component) + "&explore=1"} prefetch={false}>{name}</Link></dd></div>
+      <div><dt>Manifesto</dt><dd><a href={sourceUrl(plan.base, plan.manifestoPath)} target="_blank" rel="noreferrer">{plan.manifestoPath} ↗</a>
+        {" "}· revision <code>{plan.manifestoRevision.slice(0, 12)}</code></dd></div>
+      <div><dt>Commit</dt><dd><code>{plan.base}</code></dd></div>
+      <div><dt>Judges</dt><dd>{judgedBy([plan.judge, plan.second])}, each on its own. Two different agents, never a local model.</dd></div>
+      <div><dt>Limits</dt><dd>{plan.limits.starts} read-only starts · {plan.limits.minutes} minutes each · no corrections</dd></div>
+    </dl>
+    {plan.unavailable.length > 0 && <p className={styles.note} data-unavailable>Planned around {plan.unavailable.map(agentName).join(" and ")}: out of tokens on the Mac.</p>}
+    {plan.boundary && <p className={styles.note}>{plan.boundary}</p>}
+  </section>;
+}
+
+/** The verdict of a finished judge job. A suggestion: it becomes a rating only when a founder approves the proposal. */
+function JudgeResult({ goal, verdict, snapshot }: { goal: string; verdict: AgentVerdict; snapshot: MapSnapshot }) {
+  const manifesto = manifestoFor(verdict.component);
+  const view = verdictView(verdict, manifesto?.revision);
+  const item = snapshot.registry.components.find(component => component.id === verdict.component);
+  return <section className={styles.block} aria-label="Verdict" data-verdict={view.stale ? "stale" : verdict.overall}>
+    <h2>Agent verdict<span><Tag tone={view.tone}>{view.label}</Tag>{view.stale && <> <Tag tone="warn">Stale</Tag></>}</span></h2>
+    <p className={styles.note}>{view.count} · {view.judged} · by {view.by}</p>
+    <p className={styles.note}>{view.stale ? view.staleText : view.suggestion + ". This is the agents’ suggestion, not a rating: only a founder approves a rating."}</p>
+    <VerdictDetail verdict={verdict} manifesto={manifesto} />
+    <UseVerdict goal={goal} component={verdict.component} verdict={verdict} rateable={Boolean(item && itemGoal(item))} />
+    <p className={styles.note}>The agents only read. Nothing was changed, and no file text was sent to HQ.</p>
+  </section>;
+}
+
+function Limits({ plan }: { plan: KnownPlan }) {
+  const { limits } = plan;
+  const rows: [string, string][] = [["Agent starts", limits.starts], ["Most starts with corrections", limits.maxStarts],
+    ["Sessions", limits.sessions], ["Tasks", limits.tasks], ["Time limit", limits.minutes && limits.minutes + " min"],
+    ["Corrections", limits.corrections && limits.corrections + " per task"],
+    ["Local model tasks", limits.localCorrections && limits.localCorrections + " correction · " + limits.localMinutes + " min per start"],
+    ["Cloud model tasks", limits.cloudCorrections && limits.cloudCorrections + " correction · " + limits.cloudMinutes + " min per start"],
+    ["Output", "Local patch"]];
+  return <section className={base.card} aria-label="Limits">
+    <h2>Limits</h2>
+    <dl className={base.pairs}>{rows.filter(([, value]) => value).map(([key, value]) =>
+      <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+  </section>;
+}
+
+const eventName: Record<string, string> = { plan_proposed: "Plan proposed", mac_approved: "Confirmed on the Mac",
+  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", provider_exhausted: "Out of tokens", usage: "Usage" };
+function History({ events, devices }: { events: WorkerEventView[]; devices: WorkerDeviceView[] }) {
+  const [all, setAll] = useState(false);
+  if (!events.length) return null;
+  const rows = [...events].reverse();
+  return <section className={styles.block} aria-label="History">
+    <h2>History<small>{events.length === 1 ? "1 event" : events.length + " events"}</small></h2>
+    <ul className={styles.history}>{(all ? rows : rows.slice(0, 8)).map(event => {
+      const details = event.details && typeof event.details === "object" ? event.details as Record<string, unknown> : {};
+      const detail = event.kind === "progress" && typeof details.text === "string" ? details.text
+        : event.kind === "failed" && typeof details.reason === "string" ? reasonText(details.reason)
+          : event.kind === "stopped" && typeof details.control === "string" ? "after a founder’s " + details.control
+            : (event.kind === "mac_approved" || event.kind === "plan_proposed") && typeof details.planSha256 === "string"
+              ? "fingerprint " + details.planSha256.slice(0, 12)
+              : event.kind === "provider_exhausted" ? exhaustedDetail(details, value => clock(value))
+                : event.kind === "usage" ? usageTotalsText(readUsage(details)?.totals ?? { starts: 0, seconds: 0, input: null, output: null, reported: 0, usdEstimate: null }) : "";
+      const name = event.kind === "provider_exhausted" ? exhaustedLabel(details) : eventName[event.kind] ?? event.kind.replaceAll("_", " ");
+      return <li key={event.id}><span>{name}{detail && " · " + detail}</span>
+        <small>{deviceName(devices, event.worker)} · {day(event.at)} {clock(event.at)}</small></li>;
+    })}</ul>
+    {rows.length > 8 && <button type="button" className={styles.btn} aria-expanded={all} onClick={() => setAll(value => !value)}>
+      {all ? "Show fewer" : "Show all " + rows.length}</button>}
+  </section>;
+}
+
+function Result({ candidate }: { candidate: unknown }) {
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return null;
+  const value = candidate as Record<string, unknown>;
+  const receipt = value.receipt && typeof value.receipt === "object" ? value.receipt as Record<string, unknown> : {};
+  const tests = receipt.tests && typeof receipt.tests === "object" ? (receipt.tests as Record<string, unknown>).summary : null;
+  const patches = Array.isArray(receipt.patches) ? receipt.patches as Record<string, unknown>[] : [];
+  return <section className={styles.block} aria-label="Result">
+    <h2>Result<Tag tone={value.verdict === "ready" ? "ok" : "warn"}>
+      {value.verdict === "ready" ? "Checks ran on every patch" : "Needs a person to look"}</Tag></h2>
+    <dl className={styles.kv}>
+      {typeof tests === "string" && <div><dt>Tests</dt><dd>{tests}</dd></div>}
+      <div><dt>Patches</dt><dd>{patches.length}</dd></div>
+      <div><dt>Patch set fingerprint</dt><dd><code>{String(value.artifactSha256 ?? "")}</code></dd></div>
+      <div><dt>Verification key</dt><dd><code>{String(value.verificationKey ?? "")}</code></dd></div>
+    </dl>
+    {patches.map((patch, index) => <div key={index} className={styles.task}>
+      <Glyph name="file-check-2" />
+      <div><strong>{atlas[String(patch.component)]?.name ?? String(patch.component ?? "Patch")} · task {String(patch.task ?? "?")}, round {String(patch.round ?? "?")}</strong>
+        <small>{Array.isArray(patch.files) ? patch.files.map(String).join(" · ") : ""}</small>
+        <small>Review: {String(patch.verdict ?? "none")}</small></div>
+    </div>)}
+    <details className={styles.more}><summary>All receipt fields</summary><Pairs pairs={flatten(receipt)} label="Receipt" /></details>
+    <p className={styles.note}>Patch text stays on the Mac. Delivery to a pull request is not built yet.</p>
+  </section>;
+}
+
+/** What the job used, per task and role. From the receipt, or from the Mac's last usage event when the job stopped early. */
+function Usage({ usage }: { usage: JobUsage | null }) {
+  if (!usage) return null;
+  return <section className={styles.block} aria-label="Usage" data-usage>
+    <h2>Usage<small>{usageTotalsText(usage.totals)}</small></h2>
+    {usage.rows.map((row, index) => {
+      const text = usageRowText(row);
+      return <div key={index} className={styles.task} data-tier={row.tier}>
+        <Glyph name="clock-3" />
+        <div><strong>{text.title}</strong><small>{text.detail}</small></div>
+      </div>;
+    })}
+    <p className={styles.note}>Time is how long each agent’s process ran on the Mac. Tokens are what its CLI reported; “not reported” means it said nothing, and
+      nothing is filled in. A dollar figure is the CLI’s own estimate, not a charge.</p>
+  </section>;
+}
+
+// ---------------------------------------------------------------- Job page
+
+export function JobPage({ snapshot, goal, tick }: { snapshot: MapSnapshot; goal: string; tick: unknown }) {
+  const valid = uuid.test(goal);
+  const queue = useWorkerQueue(valid, goal, tick);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: "warn" | "ok"; text: string } | null>(null);
+  const [confirm, setConfirm] = useState<null | "cancel" | "release_stalled" | "release_to_any_mac">(null);
+  const job = queue.data?.jobs.find(item => item.goal === goal);
+  const devices = queue.data?.devices ?? [];
+  if (!valid) return <JobFrame title="Job"><p>This job link is not valid.</p></JobFrame>;
+  if (queue.status === "loading") return <JobFrame title="Job"><p role="status">Loading the job…</p></JobFrame>;
+  if (queue.status === "unset") return <JobFrame title="Job">{notSetUp}</JobFrame>;
+  if (queue.status === "failed") return <JobFrame title="Job"><div role="status" className={styles.calm}><p>Couldn’t load this job.</p>
+    <button type="button" className={styles.btn} onClick={queue.reload}>Retry</button></div></JobFrame>;
+  if (!job) return <JobFrame title="Job"><p>This job is not in your HQ queue. It may belong to a session you have not joined.</p></JobFrame>;
+
+  const title = titleOf(snapshot, job);
+  const plan = readPlan(job.plan);
+  const known = plan?.kind === "plan" ? plan : null;
+  const status = jobStatus(job, devices);
+  const asking = needsApproval(job);
+  const approved = isApproved(job);
+  const leased = isLeased(job);
+  const holder = job.worker ? deviceName(devices, job.worker) : null;
+  const proposer = deviceName(devices, job.proposedBy, job.proposedByName);
+  const target = holder ?? (job.anyDevice ? "any enrolled Mac" : proposer);
+  const approver = founderLabel(snapshot, job.approvedBy);
+  const prompt = snapshot.work.goals.find(item => item.id === job.goal)?.objective ?? null;
+  // A judge job reads and judges one map item. It has its own plan and its own result, and the same two approvals.
+  const judge = isJudgeJob(job);
+  const judgePlan = judge ? readAssessPlan(job.plan) : null;
+  const verdict = judge ? readVerdict(job.candidate) : null;
+
+  async function act(action: string, extra: Record<string, unknown> = {}) {
+    setBusy(true);
+    setMessage(null);
+    const result = await command({ action, goal, ...extra });
+    setBusy(false);
+    if (result.ok) {
+      setMessage({ tone: "ok", text: { approve_plan: "Plan approved. The Mac asks a person to confirm the same plan before it runs.",
+        pause: "Pause sent.", resume: "Resumed.", cancel: "Cancel sent.", release_to_any_mac: "Any enrolled Mac can now take this plan.",
+        release_stalled: "Released. The job is back in the queue and starts over." }[action] ?? "Done." });
+    } else setMessage({ tone: "warn", text: errorText(result.error) });
+    queue.reload();
+  }
+
+  const heading = asking ? "Review the plan" : job.state === "awaiting_plan_approval" ? "Waiting for the Mac"
+    : status.label.startsWith("Failed") ? "Failed" : status.label;
+  const lead = judge && asking ? `${proposer} proposed this plan: two agents judge the item against its manifesto, reading only. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before either agent starts.`
+    : judge && job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes the plan: which two agents judge."
+    : judge && job.state === "running" ? `${holder ?? "A Mac"} is judging: two agents read the code, one after the other, and change nothing.`
+    : judge && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? "Both agents answered. Their verdict is below. It is a suggestion until a founder approves a rating."
+    : asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before anything runs.`
+    : job.state === "awaiting_plan_approval" ? `${approver} approved this plan in HQ${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. Nothing runs until someone confirms the same plan on ${target}.`
+    : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
+    : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved here and confirmed on the Mac.`
+    : job.state === "running" ? `${holder ?? "A Mac"} is running the approved plan and reports to HQ every 20 seconds.`
+    : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? "The run finished and its result is recorded. HQ keeps the fingerprints and the receipt; the patches stay on the Mac."
+    : job.state === "paused" ? (job.planSha256 ? "No Mac is working on this job. Resuming returns the plan to the approval wait, and the Mac that proposed it must confirm it again."
+      : "No Mac is working on this job. Resuming returns it to the queue.")
+    : job.state === "stalled" ? `${holder ?? "The Mac"} stopped reporting${job.stalledAt ? " at " + clock(job.stalledAt) : ""}. The same Mac can pick it up again within 10 minutes. After that, release it to start over, or cancel it.`
+    : job.state === "failed" ? `The job stopped because ${reasonText(job.reason)}. Nothing more runs for it.`
+    : job.state === "cancelled" ? "This job was cancelled. Nothing more runs for it." : "";
+
+  const canPause = (leased && !job.control) || job.state === "queued" || job.parked;
+  const canResume = job.state === "paused" || (leased && job.control === "pause");
+  const canCancel = (leased && job.control !== "cancel") || job.parked || ["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state);
+  const canRelease = job.parked && !job.anyDevice;
+  const mac = devices.find(device => device.id === (job.worker ?? job.proposedBy));
+
+  return <div className={`${base.surface} ${styles.hq}`}>
+    <div className={base.body}>
+      <Crumbs current={title} />
+      <Steps job={job} />
+      <header className={styles.head}><h1>{heading}</h1>{!asking && heading !== status.label && <Tag tone={status.tone}>{status.label}</Tag>}</header>
+      <p className={styles.lead}>{lead}</p>
+      {judge && <p className={styles.notice} data-read-only>This job only reads and judges. Nothing is built, changed, pushed or deployed.</p>}
+      {job.control && <p className={styles.notice} role="status">{job.control === "pause" ? "Pause requested." : "Cancel requested."} {holder ?? "The Mac"} stops at its next checkpoint and confirms.</p>}
+      {job.state === "failed" && <p className={styles.notice} data-tone="warn">Reason code: <code>{job.reason ?? "none"}</code></p>}
+      {/* Where code goes, said outside the plan too: an approved plan is folded away below. */}
+      {known && sentTo(known) && <p className={styles.notice} role="note" data-sent-to>{sentTo(known)}</p>}
+      {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
+      {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
+        <h2>Approvals</h2>
+        <div className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done />
+          <span><strong>Approved in HQ</strong><small>{approver} · {day(job.approvedAt)} {clock(job.approvedAt)} · fingerprint {job.approvedPlanSha256?.slice(0, 12)}</small></span>
+          <Tag tone="ok">Done</Tag></div>
+        <div className={styles.approval}>{job.macApproved ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Clock3 size={16} aria-hidden="true" />}
+          <span><strong>Confirm on {target}</strong><small>{job.macApproved ? "Confirmed " + day(job.macApprovedAt) + " " + clock(job.macApprovedAt)
+            : "The Mac shows the plan, files, limits and the same fingerprint"}</small></span>
+          <Tag tone={job.macApproved ? "ok" : "accent"}>{job.macApproved ? "Done" : "Waiting"}</Tag></div>
+        <div className={styles.approval}><Play size={16} aria-hidden="true" />
+          <span><strong>{judge ? "Judge, read only" : "Run"}</strong><small>Starts only after both approvals</small></span>
+          <Tag tone={job.state === "running" ? "accent" : job.candidate ? "ok" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : "Running") : job.candidate ? "Done" : "Not started"}</Tag></div>
+      </section>}
+      {judgePlan ? <JudgePlan plan={judgePlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
+        : <details className={`${styles.more} ${styles.block}`}><summary>Approved plan · {plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks"}</summary><PlanSection plan={plan} /></details>)}
+      {verdict ? <JudgeResult goal={goal} verdict={verdict} snapshot={snapshot} /> : <Result candidate={job.candidate} />}
+      <Usage usage={jobUsage(job, queue.data?.events ?? [])} />
+      <Fingerprint job={job} approved={approved} />
+      {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}</p>}
+      <div className={styles.actions}>
+        {asking && isDigest(job.planSha256) && <button type="button" className={styles.btn} data-primary disabled={busy}
+          onClick={() => act("approve_plan", { planSha256: job.planSha256 })}><CircleCheck size={16} aria-hidden="true" />Approve plan</button>}
+        {canPause && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("pause")}>Pause</button>}
+        {canResume && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("resume")}>Resume</button>}
+        {canCancel && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("cancel")}>{verdict ? "Discard verdict" : "Cancel"}</button>}
+        {canRelease && !asking && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
+        {job.state === "stalled" && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_stalled")}>Release stalled job</button>}
+        {asking && <small>Approving runs nothing. The Mac still asks before it starts.</small>}
+        {busy && <small role="status">Sending…</small>}
+      </div>
+      <History events={queue.data?.events ?? []} devices={devices} />
+    </div>
+    <aside className={base.rail}>
+      {asking && known && <Limits plan={known} />}
+      {asking ? <section className={base.card} aria-label="Proposed by">
+        <h2>Proposed by</h2>
+        <dl className={base.pairs}>
+          <div><dt>Mac</dt><dd>{proposer}</dd></div>
+          {known?.base && <div><dt>Commit</dt><dd>{known.base.slice(0, 8)}</dd></div>}
+          <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>
+        </dl>
+        {canRelease && <button type="button" className={styles.link} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
+      </section> : (mac || holder) && <section className={base.card} aria-label="Mac">
+        <h2>{mac?.name ?? holder}</h2>
+        <dl className={base.pairs}>
+          {mac && <div><dt>Status</dt><dd className={styles.plain}>{mac.revokedAt ? <Tag tone="warn">Revoked</Tag>
+            : isOnline(mac) ? <Tag tone="ok">Online</Tag> : <Tag tone="warn">Asleep or offline</Tag>}</dd></div>}
+          {mac && <div><dt>Last seen</dt><dd>{relativeTime(mac.lastSeenAt)}</dd></div>}
+          {job.leaseExpiresAt && <div><dt>Lease until</dt><dd>{clock(job.leaseExpiresAt, true)}</dd></div>}
+          {known?.base && <div><dt>Commit</dt><dd>{known.base.slice(0, 8)}</dd></div>}
+          <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>
+        </dl>
+        {job.state === "awaiting_plan_approval" && <small>The plan stays approved while the Mac sleeps. It asks to confirm when it wakes.</small>}
+      </section>}
+      {!asking && known && <Limits plan={known} />}
+    </aside>
+    {confirm && <Confirm close={() => setConfirm(null)} run={() => act(confirm)}
+      {...{ cancel: verdict ? { title: "Discard this verdict?", body: "HQ stops showing it for the item. The job cannot be restarted: ask the agents to judge again when you want a new verdict.", action: "Discard verdict" }
+        : { title: "Cancel this job?", body: leased ? `${holder ?? "The Mac"} stops at its next checkpoint and confirms. A cancelled job cannot be restarted.` : "Nothing more runs for it. A cancelled job cannot be restarted.", action: "Cancel job" },
+        release_to_any_mac: { title: "Release to any Mac?", body: `The plan was made against ${proposer}'s checkout. Any enrolled Mac on the same commit can then claim it, and a person must still confirm it there.`, action: "Release" },
+        release_stalled: { title: "Release the stalled job?", body: `Only do this if ${holder ?? "the Mac"} has stopped. The job goes back to the queue and starts over: a new plan and new approvals.`, action: "Release" } }[confirm]} />}
+  </div>;
+}
+
+function JobFrame({ title, children }: { title: string; children: ReactNode }) {
+  return <div className={`${base.surface} ${styles.hq}`}>
+    <div className={base.body}><Crumbs current={title} />{children}</div>
+  </div>;
+}
+
+// ---------------------------------------------------------------- Macs
+
+export function MacsPage({ tick }: { tick: unknown }) {
+  const queue = useWorkerQueue(true, null, tick);
+  // The code lives only in this component's memory: never in the URL, storage or logs.
+  const [code, setCode] = useState<{ code: string; expiresAt: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [revoke, setRevoke] = useState<WorkerDeviceView | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!code) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [code]);
+  const left = code ? countdown(code.expiresAt, now) : "";
+  const devices = queue.data?.devices ?? [];
+  const enrolled = devices.filter(device => !device.revokedAt);
+  const revoked = devices.filter(device => device.revokedAt);
+
+  async function enrol() {
+    setBusy(true); setMessage(null);
+    const result = await command({ action: "enrol_code" });
+    setBusy(false);
+    if (result.ok && typeof result.value.code === "string" && typeof result.value.expiresAt === "string") {
+      setCode({ code: result.value.code, expiresAt: result.value.expiresAt });
+      setNow(Date.now());
+    } else setMessage(result.ok ? errorText("failed") : result.error === "workspace_unavailable"
+      ? "HQ can’t make enrolment codes yet: the worker signing secret is not set on this HQ." : errorText(result.error));
+  }
+  async function revokeDevice(device: WorkerDeviceView) {
+    setBusy(true); setMessage(null);
+    const result = await command({ action: "revoke_device", device: device.id });
+    setBusy(false);
+    setMessage(result.ok ? device.name + " is revoked. It stops at its next request." : errorText(result.error));
+    queue.reload();
+  }
+
+  return <div className={`${base.surface} ${styles.hq}`}>
+    <div className={base.body}>
+      <Crumbs current="Macs" />
+      <header className={styles.head}>
+        <div><h1>Macs</h1><p>Macs that can run approved work. Each one is enrolled with a one-time code.</p></div>
+        {queue.status === "ready" && <button type="button" className={styles.btn} data-primary disabled={busy} onClick={enrol}>
+          <Plus size={16} aria-hidden="true" />{code ? "New code" : "Enrol a Mac"}</button>}
+      </header>
+      {queue.status === "loading" ? <p role="status">Loading Macs…</p> : queue.status === "unset" ? notSetUp
+        : queue.status === "failed" ? <div role="status" className={styles.calm}><p>Couldn’t load Macs.</p>
+          <button type="button" className={styles.btn} onClick={queue.reload}>Retry</button></div> : <>
+          {code && <div className={styles.code} aria-live="polite">
+            <div><small>One-time code</small><small>{left === "Expired" ? "Expired" : "Expires in " + left}</small></div>
+            <strong data-expired={left === "Expired" || undefined} aria-label={left === "Expired" ? "Expired code" : "Code " + code.code.split("").join(" ")}>
+              {formatCode(code.code)}</strong>
+            <p>{left === "Expired" ? "This code has expired. Choose New code to make another."
+              : "On the Mac, open the HQ menu, choose Enrol this Mac…, and enter this code and a name. It works once."}</p>
+          </div>}
+          {message && <p className={styles.notice} role="status">{message}</p>}
+          <section className={styles.block} aria-label="Enrolled">
+            <h2>Enrolled<small>{enrolled.length}</small></h2>
+            {!enrolled.length ? <p>No Mac is enrolled yet.</p> : enrolled.map(device => <div key={device.id} className={styles.device}>
+              <Monitor size={16} aria-hidden="true" />
+              <span><strong>{device.name}</strong>
+                <small>Enrolled {day(device.enrolledAt)} · last seen {relativeTime(device.lastSeenAt, now)}{isOnline(device, now) ? " · online" : ""}</small></span>
+              <button type="button" className={styles.btn} disabled={busy} onClick={() => setRevoke(device)}>Revoke</button>
+            </div>)}
+          </section>
+          {revoked.length > 0 && <section className={styles.block} aria-label="Revoked">
+            <h2>Revoked</h2>
+            {revoked.map(device => <div key={device.id} className={styles.device} data-revoked>
+              <Monitor size={16} aria-hidden="true" />
+              <span><strong>{device.name}</strong><small>Revoked {day(device.revokedAt)} · enrolled {day(device.enrolledAt)}</small></span>
+              <Tag tone="neutral">Revoked</Tag>
+            </div>)}
+          </section>}
+        </>}
+    </div>
+    <aside className={base.rail}>
+      <section className={base.card} aria-label="What an enrolled Mac can do">
+        <h2>What an enrolled Mac can do</h2>
+        <ul className={styles.howto}>
+          <li>· Claim a queued job and propose a plan</li>
+          <li>· Run a plan only after it is approved in HQ and confirmed on that Mac</li>
+          <li>· Work in throwaway copies; never pushes or deploys</li>
+          <li>· Send back a fingerprint and a receipt, not code</li>
+        </ul>
+        <small>Revoking takes effect on the Mac’s next request.</small>
+      </section>
+    </aside>
+    {revoke && <Confirm title={"Revoke " + revoke.name + "?"} action="Revoke" close={() => setRevoke(null)} run={() => revokeDevice(revoke)}
+      body="It can no longer claim, report or refresh its access. A plan it proposed stays parked until you release it to any Mac or cancel it. To use it again, enrol it with a new code." />}
+  </div>;
+}
+
+/** Rows for Today's "Needs you": jobs whose plan waits for a founder's approval. */
+export function approvalRows(snapshot: MapSnapshot, queue: Queue, rowClass: string, actionClass: string) {
+  if (queue.status !== "ready" || !queue.data) return [];
+  const devices = queue.data.devices;
+  return queue.data.jobs.filter(needsApproval).map(job => <Link key={"job:" + job.goal} href={jobUrl(job.goal)} prefetch={false} className={rowClass}>
+    <Glyph name="clock-3" />
+    <span><strong>{titleOf(snapshot, job)}</strong>
+      <small>Plan approval · {isJudgeJob(job) ? "judge job, read only" : "HQ job"} · proposed by {deviceName(devices, job.proposedBy, job.proposedByName)}</small></span>
+    <span className={actionClass}>Review</span>
+  </Link>);
+}

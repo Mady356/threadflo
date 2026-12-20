@@ -44,12 +44,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.redirect(
+    const toConnections = request.cookies.get("tf_zoho_return")?.value === "connections";
+    const done = NextResponse.redirect(
       new URL(
-        "/more/settings/bridge/zoho?connected=1&select_org=1",
+        toConnections ? "/more/integrations/zoho?connected=1" : "/more/settings/bridge/zoho?connected=1&select_org=1",
         request.url,
       ),
     );
+    if (toConnections) done.cookies.set("tf_zoho_return", "", { path: "/api/integrations/zoho", maxAge: 0 });
+    return done;
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
     const message = isAccountingError(error)

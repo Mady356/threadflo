@@ -10,9 +10,9 @@ import type { OpsEventName } from "@/lib/observability/model";
  * Every evidence path must exist in this repository (checked by tests). Status is
  * what the code on this branch shows. It says nothing about any hosted deployment.
  */
-export const GRAPH_VERSION = 4;
+export const GRAPH_VERSION = 5;
 
-export const NODE_KINDS = ["module", "workflow", "step", "entity", "agent", "model", "capability", "integration", "infrastructure"] as const;
+export const NODE_KINDS = ["module", "workflow", "step", "entity", "agent", "model", "capability", "integration", "infrastructure", "technology", "intelligence"] as const;
 export const EDGE_KINDS = ["depends_on", "reads_from", "writes_to", "triggers", "produces", "belongs_to", "evaluated_by"] as const;
 
 export type NodeKind = (typeof NODE_KINDS)[number];
@@ -51,20 +51,24 @@ export type GraphNode = {
   gap?: string;
   evidence: NodeEvidence;
   telemetry?: NodeTelemetry;
+  /** Pull request numbers that describe this node. A pull request is never code evidence. */
+  reviews?: number[];
 };
 
 export type GraphEdge = { from: string; kind: EdgeKind; to: string; note?: string };
 
-const ID = /^(module|workflow|step|entity|agent|model|capability|integration|infra):[a-z0-9][a-z0-9._-]{1,60}$/;
+const ID = /^(module|workflow|step|entity|agent|model|capability|integration|infra|technology|intelligence):[a-z0-9][a-z0-9._-]{1,60}$/;
 const PREFIX: Record<NodeKind, string> = {
   module: "module", workflow: "workflow", step: "step", entity: "entity",
   agent: "agent", model: "model", capability: "capability", integration: "integration", infrastructure: "infra",
+  // The second HQ saved records under these prefixes. They stay as written.
+  technology: "technology", intelligence: "intelligence",
 };
 
 /** Which node kinds each relationship may join. Anything else is a modelling error. */
 export const EDGE_RULES: Record<EdgeKind, { from: NodeKind[]; to: NodeKind[] }> = {
-  belongs_to: { from: ["workflow", "step", "entity", "agent", "model", "capability", "integration", "infrastructure"], to: ["module", "workflow"] },
-  depends_on: { from: ["module", "workflow", "step", "agent", "model", "capability", "integration"], to: ["module", "workflow", "model", "capability", "integration", "infrastructure"] },
+  belongs_to: { from: ["workflow", "step", "entity", "agent", "model", "capability", "integration", "infrastructure", "intelligence"], to: ["module", "workflow", "intelligence"] },
+  depends_on: { from: ["module", "workflow", "step", "agent", "model", "capability", "integration", "technology", "intelligence"], to: ["module", "workflow", "model", "capability", "integration", "infrastructure", "technology", "intelligence"] },
   reads_from: { from: ["workflow", "step", "model", "capability", "integration"], to: ["entity"] },
   writes_to: { from: ["workflow", "step", "capability", "integration"], to: ["entity"] },
   triggers: { from: ["workflow", "step"], to: ["workflow", "step"] },
@@ -396,6 +400,55 @@ export const GRAPH_NODES: GraphNode[] = [
     summary: "Use one scan to find the correct job or piece in the task staff are doing.",
     gap: "Camera checks on physical phones are still outstanding.",
     evidence: { code: ["app/api/scanner/resolve/route.ts", "components/scanner/useLabelCamera.ts"], specs: ["docs/release/approved-barcode-scanner/README.md"], tests: ["scripts/scanner-resolution-db-tests.mts"] } },
+
+  // Added by the second HQ. Its saved notes and ratings refer to these ids, so they stay exactly as written.
+  // Status is what this branch contains. A draft pull request alone leaves a node proposed.
+  { id: "technology:models", kind: "technology", name: "AI models", summary: "Choose a model for each job using accuracy, response time and cost.", status: "partial",
+    gap: "Cap attribute evaluation is on this branch. The storefront model comparisons in #119 and #126 are separate drafts.",
+    evidence: { code: ["lib/vision/category/evaluation.ts", "lib/server/vision-provider.ts"], tests: ["scripts/vision/category-vision-tests.ts"] }, reviews: [115, 119, 126] },
+  { id: "technology:sync", kind: "technology", name: "Data sync", summary: "Keep records consistent when external systems or the network are unavailable.", status: "partial",
+    gap: "Replays run against fixtures. No replay against a connected shop or accounting company is recorded.",
+    evidence: { code: ["lib/provider-normalizers/shopify.ts", "lib/integrations/accounting/sync-engine.ts"], tests: ["scripts/provider-normalizers/shopify-replay-tests.mts"] }, reviews: [123, 65, 100] },
+  { id: "technology:agents", kind: "technology", name: "Agent coordination", summary: "Give each agent a clear task and keep its actions inside the approved scope.", status: "partial",
+    gap: "Founder-approved sessions are recorded. Automatic pickup, retries and handoffs between agents are unverified.",
+    evidence: { code: ["lib/living-map/scoped-session-service.ts", "lib/living-map/engineering-coordination.ts"], tests: ["scripts/scoped-session-tests.ts"] }, reviews: [101, 116] },
+  { id: "intelligence:external", kind: "intelligence", name: "External intelligence", summary: "Understand what buyers and competitors are doing outside the shop.", status: "partial",
+    gap: "The founder review screen runs on synthetic cases. It calls no provider and holds no merchant evidence.",
+    evidence: { code: ["lib/intelligence/external-research/rules.ts", "components/intelligence-external"], specs: ["docs/external-intelligence/README.md"], tests: ["scripts/external-intelligence-rules.test.ts"] }, reviews: [96, 109, 97, 99] },
+  { id: "intelligence:competitors", kind: "intelligence", name: "Competitors", summary: "See which comparable products changed in price, availability or presentation.", status: "proposed",
+    gap: "Draft #109 is not on this branch.", evidence: { code: [] }, reviews: [109] },
+  { id: "intelligence:geography", kind: "intelligence", name: "Local demand", summary: "Understand where customers buy and where deliveries struggle.", status: "partial",
+    gap: "PIN lookup is on this branch. Delivery outcomes from a real shop have not been compared.",
+    evidence: { code: ["lib/geography/india-pin.ts", "lib/geography/investigate.ts"], tests: ["scripts/geography-pin-tests.ts"] }, reviews: [97] },
+  { id: "intelligence:signals", kind: "intelligence", name: "Buyer questions & trends", summary: "Find repeated questions buyers cannot answer from the catalogue.", status: "partial",
+    gap: "The labelled set is synthetic. Nothing calls the live provider.",
+    evidence: { code: ["lib/intelligence/external-research/signal-triage.mjs"], specs: ["docs/external-intelligence/signal-eval.md"], tests: ["scripts/external-intelligence-signal-eval.test.ts"] }, reviews: [93, 99, 96] },
+  { id: "intelligence:communications", kind: "intelligence", name: "Communication intelligence", summary: "Find unanswered questions, missed sales and requests for unavailable items.", status: "partial",
+    gap: "Synthetic foundation only. No WhatsApp account is connected.",
+    evidence: { code: ["lib/communication-lab/intelligence.ts"], specs: ["docs/communications/lab/README.md"], tests: ["scripts/communication-lab-tests.ts"] }, reviews: [88] },
+  { id: "intelligence:decisions", kind: "intelligence", name: "Decision intelligence", summary: "Combine shop records and outside evidence to explain a decision.", status: "proposed",
+    gap: "Draft #125 is not on this branch.", evidence: { code: [] }, reviews: [125] },
+  { id: "intelligence:reorder", kind: "intelligence", name: "Reordering", summary: "Tell the owner when to consider ordering more of a product.", status: "proposed",
+    gap: "Draft #125 is not on this branch.", evidence: { code: [] }, reviews: [125] },
+  { id: "intelligence:assortment", kind: "intelligence", name: "Assortment & pricing", summary: "Decide which variants deserve shelf space and when to reconsider a price.", status: "proposed",
+    gap: "Drafts #125 and #109 are not on this branch.", evidence: { code: [] }, reviews: [125, 109] },
+  { id: "intelligence:categories", kind: "intelligence", name: "Cap categories", summary: "Help staff identify the type of cap without guessing uncertain details.", status: "partial",
+    gap: "The cap protocol is provisional. It was drafted without merchant photographs.",
+    evidence: { code: ["lib/vision/category/cap.ts"], tests: ["scripts/vision/category-vision-tests.ts"] }, reviews: [115, 104] },
+
+  // Outside systems. The summary says what the code does. None has a founder-written goal yet.
+  { id: "integration:tally", kind: "integration", name: "Tally", summary: "TallyPrime provider for accounting vouchers and Bridge reads.", status: "partial",
+    gap: "The research adapters are fixture-only. No Tally company has been connected on that path.",
+    evidence: { code: ["lib/bridge/erp/tally.ts", "lib/integrations/accounting/providers/tally-prime/connector.ts", "app/more/integrations/tally/page.tsx"], specs: ["docs/integrations/research/tally-zoho/README.md"], tests: ["scripts/research/tally-zoho-tests.mts"], migrations: [`${M}20261127200000_bridge_tally_research_reads.sql`] }, reviews: [65] },
+  { id: "integration:shopify", kind: "integration", name: "Shopify", summary: "Read-only Shopify adapter and normalizer for orders, products and stock.", status: "partial",
+    gap: "Fixture transports only. No app registration, merchant consent or live connection.",
+    evidence: { code: ["lib/research/adapters/shopify.ts", "lib/research/adapters/shopify-oauth.ts", "lib/provider-normalizers/shopify.ts"], specs: ["docs/integrations/research/shopify-razorpay/README.md", "docs/architecture/provider-normalizers/02-shopify-mapping.md"], tests: ["scripts/provider-normalizers/shopify-replay-tests.mts"] }, reviews: [112, 123] },
+  { id: "integration:razorpay", kind: "integration", name: "Razorpay", summary: "Read-only Razorpay adapter and normalizer for payments and settlements.", status: "partial",
+    gap: "Fixture transports only. No partner application, merchant consent or live connection.",
+    evidence: { code: ["lib/research/adapters/razorpay.ts", "lib/research/adapters/razorpay-oauth.ts", "lib/provider-normalizers/razorpay.ts"], specs: ["docs/integrations/research/shopify-razorpay/README.md", "docs/architecture/provider-normalizers/03-razorpay-mapping.md"], tests: ["scripts/research/commerce-tests.ts"] } },
+  { id: "integration:whatsapp", kind: "integration", name: "WhatsApp", summary: "WhatsApp Cloud API provider, webhook and connection settings.", status: "partial",
+    gap: "Tested against a fake Graph API. No real WhatsApp message has been sent.",
+    evidence: { code: ["lib/communications/providers/cloud.ts", "app/api/communications/webhooks/whatsapp/route.ts", "app/more/integrations/whatsapp/page.tsx"], specs: ["docs/communications/README.md"], tests: ["scripts/communications-tests.ts"] } },
 ];
 
 const B = (from: string, to: string): GraphEdge => ({ from, kind: "belongs_to", to });
@@ -569,6 +622,24 @@ export const GRAPH_EDGES: GraphEdge[] = [
   // Observability
   { from: "workflow:observability.support-report", kind: "depends_on", to: "infra:supabase-auth" },
   { from: "workflow:observability.support-report", kind: "depends_on", to: "infra:ops-events" },
+
+  // Second HQ additions and outside systems
+  ...["intelligence:external", "intelligence:communications", "intelligence:decisions"].map(id => B(id, "module:intelligence")),
+  ...["intelligence:competitors", "intelligence:geography", "intelligence:signals"].map(id => B(id, "intelligence:external")),
+  ...["intelligence:reorder", "intelligence:assortment"].map(id => B(id, "intelligence:decisions")),
+  B("intelligence:categories", "module:vision"),
+  B("integration:tally", "module:accounting"),
+  ...["integration:shopify", "integration:razorpay", "integration:whatsapp"].map(id => B(id, "workflow:more.connections")),
+  { from: "intelligence:communications", kind: "depends_on", to: "workflow:communications.whatsapp", note: "The lab reads WhatsApp-style messages. Only synthetic ones so far." },
+  { from: "intelligence:decisions", kind: "depends_on", to: "model:internal-intelligence" },
+  { from: "intelligence:decisions", kind: "depends_on", to: "intelligence:external" },
+  { from: "workflow:communications.whatsapp", kind: "depends_on", to: "integration:whatsapp" },
+  { from: "workflow:bridge.erp-sync", kind: "depends_on", to: "integration:tally" },
+  { from: "integration:accounting.sync", kind: "depends_on", to: "integration:tally" },
+  { from: "agent:product-stock", kind: "depends_on", to: "integration:shopify", note: "When Shopify is the stock authority." },
+  { from: "intelligence:categories", kind: "depends_on", to: "technology:models", note: "Cap evaluation is the model comparison on this branch." },
+  { from: "integration:accounting.sync", kind: "depends_on", to: "technology:sync", note: "The outbox keeps a post when the provider is unavailable." },
+  { from: "technology:agents", kind: "depends_on", to: "module:observability", note: "Sessions and their approvals live in the Living Map." },
 ];
 
 export function nodeKindOfId(id: string): NodeKind | null {
@@ -593,6 +664,7 @@ export function validateGraph(nodes: GraphNode[] = GRAPH_NODES, edges: GraphEdge
         problems.push({ code: "proposal_claims_implementation", detail: node.id });
       }
     } else if (!node.evidence.code.length) problems.push({ code: "missing_code_evidence", detail: node.id });
+    if (node.reviews?.some(n => !Number.isInteger(n) || n < 1) || new Set(node.reviews).size !== (node.reviews?.length ?? 0)) problems.push({ code: "bad_review", detail: node.id });
     byId.set(node.id, node);
   }
   const seen = new Set<string>();
@@ -609,8 +681,8 @@ export function validateGraph(nodes: GraphNode[] = GRAPH_NODES, edges: GraphEdge
     if (!rule.from.includes(from.kind) || !rule.to.includes(to.kind)) problems.push({ code: "invalid_relationship", detail: key });
   }
   for (const node of nodes) {
-    // Shared infrastructure (commit boundary, auth, workers) has no single owning module.
-    if (node.kind === "module" || node.kind === "infrastructure") continue;
+    // Shared infrastructure (commit boundary, auth, workers) and shared technology have no single owning module.
+    if (node.kind === "module" || node.kind === "infrastructure" || node.kind === "technology") continue;
     if (!edges.some((edge) => edge.from === node.id && edge.kind === "belongs_to")) problems.push({ code: "orphan_node", detail: node.id });
   }
   return problems;

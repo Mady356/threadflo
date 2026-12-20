@@ -1,0 +1,14 @@
+export function receipt(ordered, received, credited) {
+  for (const value of [ordered, received, credited]) {
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new RangeError("Quantities must be nonnegative safe integers");
+    }
+  }
+  if (credited > received || received >= ordered) {
+    throw new RangeError("Quantities must satisfy credited <= received <= ordered");
+  }
+  return {
+    available: received - credited,
+    pending: ordered - received,
+  };
+}
