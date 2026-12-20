@@ -18,6 +18,11 @@ import {
 } from "../../threadflo/business-calendar";
 import { jobOverdue } from "../reports";
 import {
+  qualityKey,
+  type QualitySignal,
+  type QualityStanding,
+} from "./karigar-quality";
+import {
   KARIGAR_PLANNER_VERSION,
   type Allocation,
   type Demand,
@@ -87,7 +92,20 @@ function fill(free: number[], pieces: number) {
   return { used, finish, unplaced: left };
 }
 
-export function planKarigars(snapshot: KarigarSnapshot): KarigarPlannerOutput {
+export type KarigarPlanOptions = {
+  /**
+   * Optional quality signal from `recordKarigarQuality`. Among candidates who can
+   * finish by the need-by week, a karigar-skill pair above the merchant's threshold
+   * is proposed after the others. "Not enough jobs" is never a penalty.
+   */
+  quality?: QualitySignal | null;
+};
+
+export function planKarigars(
+  snapshot: KarigarSnapshot,
+  options: KarigarPlanOptions = {},
+): KarigarPlannerOutput {
+  const quality = options.quality ?? null;
   const timezone = businessTimezone(snapshot.timezone);
   const today = businessDateAt(snapshot.asOf, timezone);
   const weeksCount = whole(snapshot.policy.planningWeeks)
@@ -336,13 +354,22 @@ export function planKarigars(snapshot: KarigarSnapshot): KarigarPlannerOutput {
         const headroom = weeks
           .slice(0, Math.max(0, Math.min(weeksCount, needWeek + 1)))
           .reduce((sum, n) => sum + n, 0);
-        return { karigar: k, trial, headroom, record };
+        const key = qualityKey(k.id, process);
+        const standing: QualityStanding | null = !quality
+          ? null
+          : Object.hasOwn(quality.byKarigarSkill, key)
+            ? quality.byKarigarSkill[key].standing
+            : "no_record";
+        return { karigar: k, trial, headroom, record, standing };
       })
       .sort((a, b) => {
         const fits = (c: typeof a) =>
           c.trial.finish !== null && c.trial.finish <= needWeek ? 1 : 0;
+        const clear = (c: typeof a) =>
+          c.standing === "above_threshold" ? 0 : 1;
         return (
           fits(b) - fits(a) ||
+          clear(b) - clear(a) ||
           b.headroom - a.headroom ||
           (b.record ?? -1) - (a.record ?? -1) ||
           a.karigar.id.localeCompare(b.karigar.id)
@@ -353,6 +380,7 @@ export function planKarigars(snapshot: KarigarSnapshot): KarigarPlannerOutput {
       headroomByNeed: c.headroom,
       onTimeRate: c.record,
       finishWeek: c.trial.finish,
+      ...(c.standing ? { quality: c.standing } : {}),
     }));
     if (!candidates.length) return unallocated("capacity_unknown");
     const best = candidates[0];
@@ -371,6 +399,25 @@ export function planKarigars(snapshot: KarigarSnapshot): KarigarPlannerOutput {
         ? `On-time record: fewer than ${minOnTime} completed jobs, not used to rank.`
         : `On-time record: ${Math.round(best.record * 100)}% of recorded jobs.`,
     );
+    if (best.standing) {
+      const passedOver = candidates.filter(
+        (c) =>
+          c.standing === "above_threshold" &&
+          c.trial.finish !== null &&
+          c.trial.finish <= needWeek,
+      ).length;
+      why.push(
+        best.standing === "not_enough_jobs" || best.standing === "no_record"
+          ? "QC record: not enough jobs to use; not counted for or against."
+          : best.standing === "within_threshold"
+            ? `QC record: rework and reject share within the merchant's ${Math.round(quality!.concernAboveRate * 100)}% threshold.`
+            : `QC record: above the merchant's ${Math.round(quality!.concernAboveRate * 100)}% threshold; no candidate within it, or without enough jobs, can finish by the need-by week.`,
+      );
+      if (passedOver && best.standing !== "above_threshold")
+        why.push(
+          `${passedOver} candidate(s) above the QC threshold were listed after this one.`,
+        );
+    }
     if (!fits) reasons.push("finishes_after_need_by");
     const rate = best.karigar.ratesMinor?.[process];
     const pieceRateMinor = whole(rate) ? rate : null;

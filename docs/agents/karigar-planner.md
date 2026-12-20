@@ -80,6 +80,14 @@ Off. Activation would need owner approval, recorded in the Brain, of:
 - Outputs not in pieces (for example, metres) are left out of capacity, with a caveat.
 - Synthetic fixtures only. No real merchant data, names or phone numbers were used.
 
+## Production capabilities built on this planner
+
+Three further capabilities sit beside this planner. All are build-for-review and off. See [production capabilities](./production-capabilities.md).
+
+- **Fabric yield** (`fabric-yield.ts`). It works out the pieces per design and size that the fabric on hand allows, and shows shared fabric as competing claims without choosing a mix.
+- **Dye lots** (`dye-lots.ts`). It groups colour orders into vat-sized lots, keeps sets and buyers together, flags `shade_lot_mismatch_risk`, and traces each piece to its lot.
+- **Karigar quality record** (`karigar-quality.ts`). It reports rework and reject rates per karigar and skill, gated by a minimum number of jobs and a recency window. Its optional signal is passed as `planKarigars(snapshot, { quality })`. Among candidates who can finish on time, a karigar-skill above the merchant's threshold is proposed after the others. "Not enough jobs" is never a penalty. Without the option, the planner is unchanged.
+
 ## Reproduce
 
 ```bash

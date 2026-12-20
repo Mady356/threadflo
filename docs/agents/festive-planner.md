@@ -65,6 +65,13 @@ Off. Activation would need owner approval, recorded in the Brain, of:
 - History is one comparable window per event and category. Multi-year blending is not done.
 - Synthetic fixtures only. No real merchant data was used.
 
+## Production capabilities built on this planner
+
+Two further capabilities read this planner's output. Both are build-for-review and off. See [production capabilities](./production-capabilities.md) for inputs, thresholds and abstentions.
+
+- **Materials plan** (`materials-plan.ts`). It explodes a merchant BOM over the plan's design split and stage dates, nets the result against stock and open POs, and proposes purchase-by dates. It is a proposed list only, because `purchase.draft` is disabled.
+- **Stock-aware ad calendar** (`ad-calendar.ts`). It proposes, week by week, which designs Advertising may promote around each event. It never proposes a design below the configured stock floor, and its output is a handoff, not a campaign.
+
 ## Reproduce
 
 ```bash

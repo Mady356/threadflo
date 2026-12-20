@@ -106,6 +106,9 @@ export type Allocation = {
     headroomByNeed: number;
     onTimeRate: number | null;
     finishWeek: number | null;
+    /** Present only when a quality signal was supplied. */
+    quality?:
+      "within_threshold" | "above_threshold" | "not_enough_jobs" | "no_record";
   }>;
   pieceRateMinor: number | null;
   costMinor: number | null;

@@ -41,6 +41,11 @@ export const SUITES = [
   { name: 'cash-reconciliation-v2', area: 'Cash agent settlement matching', cmd: nodeTest('scripts/cash-reconciliation-v2.test.mjs'), requires: ['scripts/cash-reconciliation-v2.test.mjs'] },
   { name: 'festive-planner', area: 'Festive & season planner (build-for-review)', cmd: npm('test:agents:festive-planner'), script: 'test:agents:festive-planner' },
   { name: 'karigar-planner', area: 'Karigar & production planner (build-for-review)', cmd: npm('test:agents:karigar-planner'), script: 'test:agents:karigar-planner' },
+  { name: 'fabric-yield', area: 'Fabric yield (build-for-review)', cmd: npm('test:agents:fabric-yield'), script: 'test:agents:fabric-yield' },
+  { name: 'dye-lots', area: 'Dye-lot planning and shade tracking (build-for-review)', cmd: npm('test:agents:dye-lots'), script: 'test:agents:dye-lots' },
+  { name: 'karigar-quality', area: 'Karigar quality record (build-for-review)', cmd: npm('test:agents:karigar-quality'), script: 'test:agents:karigar-quality' },
+  { name: 'materials-plan', area: 'Materials plan (build-for-review)', cmd: npm('test:agents:materials-plan'), script: 'test:agents:materials-plan' },
+  { name: 'ad-calendar', area: 'Stock-aware ad calendar (build-for-review)', cmd: npm('test:agents:ad-calendar'), script: 'test:agents:ad-calendar' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
