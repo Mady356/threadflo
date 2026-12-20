@@ -1,0 +1,866 @@
+[
+  {
+    "id": "C01",
+    "title": "A variety of UCFV baseball caps (6996711108).jpg",
+    "creator": "University of the Fraser Valley",
+    "source_page": "https://commons.wikimedia.org/wiki/File:A_variety_of_UCFV_baseball_caps_(6996711108).jpg",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/A_variety_of_UCFV_baseball_caps_%286996711108%29.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/4/4f/A_variety_of_UCFV_baseball_caps_%286996711108%29.jpg",
+    "downloaded_source_size": [
+      3008,
+      2000
+    ],
+    "downloaded_source_sha256": "858f60f2dd94a72d9daa9db85a9c01113ee3358aac12947e63dbf7668ca22352",
+    "source_resolution": "original",
+    "file": "images/C01.jpg",
+    "size": [
+      2048,
+      1362
+    ],
+    "sha256": "889c0bd7565cdb51195413c1d26b085a6efbc0c658f3610c63f4e7ff2317c100",
+    "source_group": "C01",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C02",
+    "title": "Advanced Computer Techniques baseball cap.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Advanced_Computer_Techniques_baseball_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Advanced_Computer_Techniques_baseball_cap.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/5/54/Advanced_Computer_Techniques_baseball_cap.jpg",
+    "downloaded_source_size": [
+      2666,
+      3329
+    ],
+    "downloaded_source_sha256": "db34ce0d5d631804f5d93330fb76e46de2fed8b1366488846326c4d34675463f",
+    "source_resolution": "original",
+    "file": "images/C02.jpg",
+    "size": [
+      1640,
+      2048
+    ],
+    "sha256": "2de170f69b98807e6d1c40fb5df9e8244df586b6178f545d10c78cfa22ae98c0",
+    "source_group": "C02",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C03",
+    "title": "BFP cap front.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:BFP_cap_front.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/38/BFP_cap_front.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/3/38/BFP_cap_front.jpg",
+    "downloaded_source_size": [
+      4284,
+      5712
+    ],
+    "downloaded_source_sha256": "50121d35ee5de88241faf8b16c1dc7dc50ec7b013a64a9b229565ea3129d7e25",
+    "source_resolution": "original",
+    "file": "images/C03.jpg",
+    "size": [
+      1536,
+      2048
+    ],
+    "sha256": "0619322d4ddb7f51697122dc64dc41a313b03a69edef85d4fae210114f8e5374",
+    "source_group": "BFP",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C04",
+    "title": "BFP cap left.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:BFP_cap_left.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/BFP_cap_left.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/e/ef/BFP_cap_left.jpg",
+    "downloaded_source_size": [
+      4032,
+      3024
+    ],
+    "downloaded_source_sha256": "e9288d0645fa08883e9825219701bff16903d61214e562cae2c846e03e4c6c4b",
+    "source_resolution": "original",
+    "file": "images/C04.jpg",
+    "size": [
+      2048,
+      1536
+    ],
+    "sha256": "56d9a05b3f562e48766d38e8d3901227614b979bef1fe03eadfec2544afe005f",
+    "source_group": "BFP",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C05",
+    "title": "BFP cap rear.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:BFP_cap_rear.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/BFP_cap_rear.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/8/8e/BFP_cap_rear.jpg",
+    "downloaded_source_size": [
+      3024,
+      4032
+    ],
+    "downloaded_source_sha256": "54154e3a66b7da3f641606a35e9c6c92a88a9644bc61396e33b95314e7f05039",
+    "source_resolution": "original",
+    "file": "images/C05.jpg",
+    "size": [
+      1536,
+      2048
+    ],
+    "sha256": "f90c0b0227c13d21497f3869deef952534e96f25f68be5bfded44706208df60e",
+    "source_group": "BFP",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C06",
+    "title": "BFP cap right.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:BFP_cap_right.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/BFP_cap_right.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/4/4a/BFP_cap_right.jpg",
+    "downloaded_source_size": [
+      4032,
+      3024
+    ],
+    "downloaded_source_sha256": "1b5599142ab1ffcc1869f6b8e381ca23bf9fcab0d9dc114a211e5d7c5fb6973d",
+    "source_resolution": "original",
+    "file": "images/C06.jpg",
+    "size": [
+      2048,
+      1536
+    ],
+    "sha256": "d60338207a5686d1cd15c229204656c9798d6ccc25a5f4881701033a616e7f4a",
+    "source_group": "BFP",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C07",
+    "title": "BMW M Cap.jpg",
+    "creator": "DYVER",
+    "source_page": "https://commons.wikimedia.org/wiki/File:BMW_M_Cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/BMW_M_Cap.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/d/d7/BMW_M_Cap.jpg",
+    "downloaded_source_size": [
+      8000,
+      5336
+    ],
+    "downloaded_source_sha256": "5c00da4ce8d5bd9a38c4f4e8b5debdf9be3f25e1a5b4e462d1dad952bc377c62",
+    "source_resolution": "original",
+    "file": "images/C07.jpg",
+    "size": [
+      2048,
+      1366
+    ],
+    "sha256": "bb24d114487744803e3c28f591d9eea9afd8d7646c825bbf88d5b0e2679887af",
+    "source_group": "C07",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C08",
+    "title": "Becherovka cap (1).jpg",
+    "creator": "Pavel Ševela / Wikimedia Commons",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Becherovka_cap_(1).jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Becherovka_cap_%281%29.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/0/09/Becherovka_cap_%281%29.jpg",
+    "downloaded_source_size": [
+      2145,
+      2881
+    ],
+    "downloaded_source_sha256": "4e83967d2d92039a742c1aa1e6bd851c2616df45d213100d988f14226c899930",
+    "source_resolution": "original",
+    "file": "images/C08.jpg",
+    "size": [
+      1525,
+      2048
+    ],
+    "sha256": "9cf5f6c7179b7a8e81144a0e136c8b39499d958e8db956f4f1d81dbd21493c64",
+    "source_group": "becherovka",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C09",
+    "title": "Becherovka cap (2).jpg",
+    "creator": "Pavel Ševela / Wikimedia Commons",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Becherovka_cap_(2).jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Becherovka_cap_%282%29.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Becherovka_cap_%282%29.jpg",
+    "downloaded_source_size": [
+      3456,
+      2592
+    ],
+    "downloaded_source_sha256": "ea9daa358b4b2b03f0cbf26ba52bd1a7f18c0876e7bf4f3005c9af0ed353d94b",
+    "source_resolution": "original",
+    "file": "images/C09.jpg",
+    "size": [
+      2048,
+      1536
+    ],
+    "sha256": "ce10dbd9b06df5e6a6a2b750fb0d5001983e01749cff88ad43f658dcf500085c",
+    "source_group": "becherovka",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C10",
+    "title": "Blue baseball cap on wooden table.jpg",
+    "creator": "Will Daan",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Blue_baseball_cap_on_wooden_table.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Blue_baseball_cap_on_wooden_table.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Blue_baseball_cap_on_wooden_table.jpg",
+    "downloaded_source_size": [
+      3264,
+      2448
+    ],
+    "downloaded_source_sha256": "04864486acd778a5f6414849aedd02634de971074e434389a4f7e9565bad2680",
+    "source_resolution": "original",
+    "file": "images/C10.jpg",
+    "size": [
+      1536,
+      2048
+    ],
+    "sha256": "ee80a22263aa12105f9cb75195da9aa59c63987049aa0e4afd6e6a49770d1e5f",
+    "source_group": "C10",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C12",
+    "title": "Cornell University baseball cap.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cornell_University_baseball_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Cornell_University_baseball_cap.jpg",
+    "downloaded_from": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Cornell_University_baseball_cap.jpg",
+    "downloaded_source_size": [
+      2016,
+      1512
+    ],
+    "downloaded_source_sha256": "85cd119916990d5c7dcceed2fa1feeb1e5fcb0a1fb8556b6ea22ecad203d308c",
+    "source_resolution": "original",
+    "file": "images/C12.jpg",
+    "size": [
+      1512,
+      2016
+    ],
+    "sha256": "72bf6e95cbcc2c02c986d879a03cb9fb378bf22a936d20f567f6a7b6a29fa585",
+    "source_group": "C12",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C13",
+    "title": "Dodge LEO cap.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Dodge_LEO_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Dodge_LEO_cap.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Dodge_LEO_cap.jpg/500px-Dodge_LEO_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20251223045541",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "84725cdfda778be4d1c69c33e1d89d57f35062fd8c0cf0ee92200c4c0887523d",
+    "source_resolution": "publisher_preview",
+    "file": "images/C13.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "245030f7729974fa9aa8bd6688d4fd27fdba041facb0fafe4ec95e404860a888",
+    "source_group": "C13",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C14",
+    "title": "ESPN SportsCenter baseball cap.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:ESPN_SportsCenter_baseball_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/ESPN_SportsCenter_baseball_cap.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/ESPN_SportsCenter_baseball_cap.jpg/500px-ESPN_SportsCenter_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20200803102759",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "266b7ae9ba97bc2451fa44ee86499577d2d027c5a830c1955401195bd6c8d28b",
+    "source_resolution": "publisher_preview",
+    "file": "images/C14.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "7b8778f4f416891e11462357ad0496313511b8ba550a5b1fc42abdec701907f5",
+    "source_group": "C14",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C15",
+    "title": "FSB Tactical Caps Front.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:FSB_Tactical_Caps_Front.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/FSB_Tactical_Caps_Front.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/FSB_Tactical_Caps_Front.jpg/960px-FSB_Tactical_Caps_Front.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20231224071802",
+    "downloaded_source_size": [
+      960,
+      720
+    ],
+    "downloaded_source_sha256": "cecee1780dfa4f343c42ee7c6fbce22b56abad6d9fb2dd2b554d45012ea15fbb",
+    "source_resolution": "publisher_preview",
+    "file": "images/C15.jpg",
+    "size": [
+      960,
+      720
+    ],
+    "sha256": "6987e7e7e1adefcfba176f3a32f8ad29e0d2c2dfd46724ecc2f01f98abc91a50",
+    "source_group": "fsb-group",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C16",
+    "title": "FSB Tactical Caps Rear.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:FSB_Tactical_Caps_Rear.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/FSB_Tactical_Caps_Rear.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/FSB_Tactical_Caps_Rear.jpg/960px-FSB_Tactical_Caps_Rear.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20231224071802",
+    "downloaded_source_size": [
+      960,
+      720
+    ],
+    "downloaded_source_sha256": "9f8bed227ed0521699aa7dd3737a5ce93a3bd4d33f4667b3af1990a0027093a7",
+    "source_resolution": "publisher_preview",
+    "file": "images/C16.jpg",
+    "size": [
+      960,
+      720
+    ],
+    "sha256": "25fc884884523c1374f02f3c54e41fb6422069ce9604318442a29e719b2aedc5",
+    "source_group": "fsb-group",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C17",
+    "title": "Games Maker Cap Side.JPG",
+    "creator": "Daniel Fowler",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Games_Maker_Cap_Side.JPG",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Games_Maker_Cap_Side.JPG",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Games_Maker_Cap_Side.JPG/960px-Games_Maker_Cap_Side.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20131120150152",
+    "downloaded_source_size": [
+      960,
+      761
+    ],
+    "downloaded_source_sha256": "ccb062d1172ee8ab4201f9f20c4bfcb7f6eb9720ac1be0fbdc853156927b5266",
+    "source_resolution": "publisher_preview",
+    "file": "images/C17.jpg",
+    "size": [
+      960,
+      761
+    ],
+    "sha256": "d3201d9494c1f85a2d3ff6d9c7e3a677c88517af627a8f534143916cf29e5844",
+    "source_group": "games-maker",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C18",
+    "title": "Games Maker Cap.JPG",
+    "creator": "Daniel Fowler",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Games_Maker_Cap.JPG",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Games_Maker_Cap.JPG",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Games_Maker_Cap.JPG/500px-Games_Maker_Cap.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20131120150151",
+    "downloaded_source_size": [
+      500,
+      697
+    ],
+    "downloaded_source_sha256": "717f484592686ac1e60bb5ebde469c4606870025433b94265f3dd40509623399",
+    "source_resolution": "publisher_preview",
+    "file": "images/C18.jpg",
+    "size": [
+      500,
+      697
+    ],
+    "sha256": "47d98777d40776c849b2d6b63d604606154781420cd9ea9541e192f611df12eb",
+    "source_group": "games-maker",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C19",
+    "title": "Huggingface cap from 2024.jpg",
+    "creator": "Sj",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Huggingface_cap_from_2024.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Huggingface_cap_from_2024.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Huggingface_cap_from_2024.jpg/500px-Huggingface_cap_from_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20240512195420",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "b415edeb2d82509ff0c5b11c3af6d6d2688d739f1fcef486b603384304e1d5b5",
+    "source_resolution": "publisher_preview",
+    "file": "images/C19.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "e3af214cc59969c2bfbbf0cc2b6cb94cf55cf664f99d15ba95b7ad699e2539c7",
+    "source_group": "C19",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C20",
+    "title": "JET TV black baseball cap 20150420.jpg",
+    "creator": "Solomon203",
+    "source_page": "https://commons.wikimedia.org/wiki/File:JET_TV_black_baseball_cap_20150420.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/JET_TV_black_baseball_cap_20150420.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/JET_TV_black_baseball_cap_20150420.jpg/960px-JET_TV_black_baseball_cap_20150420.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20150420150123",
+    "downloaded_source_size": [
+      960,
+      960
+    ],
+    "downloaded_source_sha256": "388684953610f32bc86507baa80acc3dc253722582bc50f808fa03e8ae95b5e4",
+    "source_resolution": "publisher_preview",
+    "file": "images/C20.jpg",
+    "size": [
+      960,
+      960
+    ],
+    "sha256": "f57cb1651e21be7dcece0ceec9c8d7ceb094999c759d074ccad288f2489cdbbb",
+    "source_group": "C20",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C21",
+    "title": "Kmart Kids Race Against Drugs cap.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Kmart_Kids_Race_Against_Drugs_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Kmart_Kids_Race_Against_Drugs_cap.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Kmart_Kids_Race_Against_Drugs_cap.jpg/500px-Kmart_Kids_Race_Against_Drugs_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20200805104503",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "b48bc344947706cd32628564e56f2325d711515ff52b5c7692af13537c15b0e6",
+    "source_resolution": "publisher_preview",
+    "file": "images/C21.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "813bc7f7290ed426912ed46284616d45be9c5477d8729a0d2d13ed8b4462395c",
+    "source_group": "C21",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C22",
+    "title": "LibreOffice baseball cap.jpg",
+    "creator": "Jesús Corrius",
+    "source_page": "https://commons.wikimedia.org/wiki/File:LibreOffice_baseball_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/LibreOffice_baseball_cap.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/LibreOffice_baseball_cap.jpg/960px-LibreOffice_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20150906205115",
+    "downloaded_source_size": [
+      960,
+      640
+    ],
+    "downloaded_source_sha256": "c26858e0f9dfd4d23a9f9a4b09d707c5ed7dfc5dded6fbb8671ec50f5ee7b051",
+    "source_resolution": "publisher_preview",
+    "file": "images/C22.jpg",
+    "size": [
+      960,
+      640
+    ],
+    "sha256": "9315e7c516613077d7f7bfe48b9da63e0512243546168247bfac09e11dc4c690",
+    "source_group": "C22",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C23",
+    "title": "NiCE blue and white cap 20250816.jpg",
+    "creator": "Solomon203",
+    "source_page": "https://commons.wikimedia.org/wiki/File:NiCE_blue_and_white_cap_20250816.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/NiCE_blue_and_white_cap_20250816.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/NiCE_blue_and_white_cap_20250816.jpg/500px-NiCE_blue_and_white_cap_20250816.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20250819124543",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "28deb8f2c97d5a7689a44f3f8ea1d756225c43fc2d2298a463910f142fcc6096",
+    "source_resolution": "publisher_preview",
+    "file": "images/C23.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "0eb5ce8462606714843e3df63ff1c13b577644096df59470b563633eb24e0b48",
+    "source_group": "C23",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C24",
+    "title": "Niksun baseball cap - Know the Unknown.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Niksun_baseball_cap_-_Know_the_Unknown.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Niksun_baseball_cap_-_Know_the_Unknown.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Niksun_baseball_cap_-_Know_the_Unknown.jpg/960px-Niksun_baseball_cap_-_Know_the_Unknown.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20210601234727",
+    "downloaded_source_size": [
+      960,
+      720
+    ],
+    "downloaded_source_sha256": "b8e6c40606605728a1b0b2c143820f57bfbda68eb848b70b4664c2dc4fa295be",
+    "source_resolution": "publisher_preview",
+    "file": "images/C24.jpg",
+    "size": [
+      960,
+      720
+    ],
+    "sha256": "4c5b55c23e246768cfc8b3f57636ba9620499758e328f0f6acd962bf972837a7",
+    "source_group": "C24",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C25",
+    "title": "Novell baseball cap.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Novell_baseball_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Novell_baseball_cap.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Novell_baseball_cap.jpg/500px-Novell_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20230514160947",
+    "downloaded_source_size": [
+      500,
+      630
+    ],
+    "downloaded_source_sha256": "32f208e48f651b0ab5baf41e5d3926bf2ecd535cdb70ee42820237662aa84ff9",
+    "source_resolution": "publisher_preview",
+    "file": "images/C25.jpg",
+    "size": [
+      500,
+      630
+    ],
+    "sha256": "48498e5516d39ce3d84a3b059bccebb70eb17cba7ff5b89f63606dbfec5dcb01",
+    "source_group": "C25",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C27",
+    "title": "Pokerstars.net cap (2).jpg",
+    "creator": "Pavel Ševela / Wikimedia Commons",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Pokerstars.net_cap_(2).jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Pokerstars.net_cap_%282%29.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Pokerstars.net_cap_%282%29.jpg/960px-Pokerstars.net_cap_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20120209214210",
+    "downloaded_source_size": [
+      960,
+      582
+    ],
+    "downloaded_source_sha256": "c7271fd3e50cdb65189cc8230c4655de763632d6bf5fdd8dfc8e6bb9e9b789c8",
+    "source_resolution": "publisher_preview",
+    "file": "images/C27.jpg",
+    "size": [
+      960,
+      582
+    ],
+    "sha256": "21db0b487ea3d9ab1418cf65498a3d0708c6770029f19c60523f24b96ea70b57",
+    "source_group": "pokerstars",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C28",
+    "title": "Police Broadcasting Service 60th anniversary baseball cap 20140301 2.jpg",
+    "creator": "李季霖",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg/960px-Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20151115034020",
+    "downloaded_source_size": [
+      960,
+      720
+    ],
+    "downloaded_source_sha256": "14d232cbfa8a6daefccfd14cb911a4837e0a142109089bb3dd58b656dc746b6b",
+    "source_resolution": "publisher_preview",
+    "file": "images/C28.jpg",
+    "size": [
+      960,
+      720
+    ],
+    "sha256": "05d59bf9277d9a0dc1cb9bf257f2f1d35910843bd50a2b56454d6595caf45554",
+    "source_group": "pbs",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C29",
+    "title": "Police Broadcasting Service 60th anniversary baseball cap 20140301.jpg",
+    "creator": "李季霖",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301.jpg/500px-Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20150808070603",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "23e9e0cadffff9ce48399c0ffe2f35b8133cfc1b2d63f28f32f437e007ba4e25",
+    "source_resolution": "publisher_preview",
+    "file": "images/C29.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "7cd1c45770016c739274ee34c3819e8ef06ba73041a2e55eedb10ea0399cea18",
+    "source_group": "pbs",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C30",
+    "title": "SCDF cap front.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:SCDF_cap_front.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/SCDF_cap_front.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/SCDF_cap_front.jpg/500px-SCDF_cap_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20230713170254",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "4bd1706f64830896c021a0a1e1a4f7eb0002082b8ef234909e5d57afe1158b2e",
+    "source_resolution": "publisher_preview",
+    "file": "images/C30.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "6966ca129ffe2ddca70552c524173a672ed6fb0437c354dba7ed68e9eec7c01d",
+    "source_group": "scdf",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C31",
+    "title": "SCDF cap rear.jpg",
+    "creator": "Ominae",
+    "source_page": "https://commons.wikimedia.org/wiki/File:SCDF_cap_rear.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/20/SCDF_cap_rear.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/SCDF_cap_rear.jpg/500px-SCDF_cap_rear.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20230713170254",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "1a4b66cd89b8efd8fe1282cb4a6ba063dd45d55cd084ca231cb4bbfbe8e4667c",
+    "source_resolution": "publisher_preview",
+    "file": "images/C31.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "82e9f55a725c432902335e506cf9e38645df18790d6e0ab7e74d822998ac3123",
+    "source_group": "scdf",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C32",
+    "title": "SCO Group two baseball caps.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:SCO_Group_two_baseball_caps.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/SCO_Group_two_baseball_caps.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/SCO_Group_two_baseball_caps.jpg/960px-SCO_Group_two_baseball_caps.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20200802215205",
+    "downloaded_source_size": [
+      960,
+      720
+    ],
+    "downloaded_source_sha256": "f59147bd458934726d920b1e5c144715985b09b83e33317378865deacb0e9d71",
+    "source_resolution": "publisher_preview",
+    "file": "images/C32.jpg",
+    "size": [
+      960,
+      720
+    ],
+    "sha256": "d1f6f333ec57ae4d5d29e900f144b4c5c8f5490d8ef294cf3c2e0fa4bb1b5319",
+    "source_group": "sco-related",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C33",
+    "title": "SCO baseball cap.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:SCO_baseball_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/SCO_baseball_cap.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/SCO_baseball_cap.jpg/500px-SCO_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20230514152531",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "7adf87b630498012236ce281f9bc59c4f87808781a4ff9e25417a73c1e9d7fa9",
+    "source_resolution": "publisher_preview",
+    "file": "images/C33.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "60b6ec81f66c33a9b6891b1fc4f642ef8640e2f024219d404924f40ea6215f5c",
+    "source_group": "sco-related",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C34",
+    "title": "Snapback hat all views.jpg",
+    "creator": "14victors",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Snapback_hat_all_views.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Snapback_hat_all_views.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Snapback_hat_all_views.jpg/500px-Snapback_hat_all_views.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20120517013951",
+    "downloaded_source_size": [
+      500,
+      649
+    ],
+    "downloaded_source_sha256": "f8b780fd60fe044648e72d157300fe21e4122b2bcc7ab0036b928a1292d04f9b",
+    "source_resolution": "publisher_preview",
+    "file": "images/C34.jpg",
+    "size": [
+      500,
+      649
+    ],
+    "sha256": "53ba6310770c4b0270efb2a7ab8f6706935baf4c0c81062c353e12491218ab89",
+    "source_group": "C34",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C35",
+    "title": "Sun Java baseball cap.jpg",
+    "creator": "Jonathan Schilling",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Sun_Java_baseball_cap.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Sun_Java_baseball_cap.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Sun_Java_baseball_cap.jpg/500px-Sun_Java_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20230514161311",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "09e83667a779140a7c41dfad2c303dd0d243f6c0e6a08e6f4bae147d5df6902a",
+    "source_resolution": "publisher_preview",
+    "file": "images/C35.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "ff26e32bd7da48464383f2fda73544e49d847d9ce53774edf31bcb9db388253b",
+    "source_group": "C35",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C36",
+    "title": "Who's Afraid of 138 Hat 1 2019-05-06.jpg",
+    "creator": "FASTILY",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Who's_Afraid_of_138_Hat_1_2019-05-06.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Who%27s_Afraid_of_138_Hat_1_2019-05-06.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Who%27s_Afraid_of_138_Hat_1_2019-05-06.jpg/500px-Who%27s_Afraid_of_138_Hat_1_2019-05-06.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20190506224833",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "03a96a90db070f686b61f0cc190ebc3fbd597a0cc327de5c3d6f767640c2fce6",
+    "source_resolution": "publisher_preview",
+    "file": "images/C36.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "c83c62cd58ae66baeb51f163fe2b5440f9da796183c630e1db2c36b1f6533051",
+    "source_group": "138",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C37",
+    "title": "Who's Afraid of 138 Hat 2 2019-05-06.jpg",
+    "creator": "FASTILY",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Who's_Afraid_of_138_Hat_2_2019-05-06.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Who%27s_Afraid_of_138_Hat_2_2019-05-06.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Who%27s_Afraid_of_138_Hat_2_2019-05-06.jpg/500px-Who%27s_Afraid_of_138_Hat_2_2019-05-06.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20190506224854",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "304280bf427066c5bda6ac862c1cc30888069094378e966cc21e0a9ad94139fb",
+    "source_resolution": "publisher_preview",
+    "file": "images/C37.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "7b5a73eb7fc9fafdf56f260b37f2da4c78df042dfb497efe097aaca364793dca",
+    "source_group": "138",
+    "development_only": true,
+    "independently_reviewed": false
+  },
+  {
+    "id": "C38",
+    "title": "Who's Afraid of 138 Hat 3 2019-05-06.jpg",
+    "creator": "FASTILY",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Who's_Afraid_of_138_Hat_3_2019-05-06.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg",
+    "downloaded_from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg/500px-Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20190506224919",
+    "downloaded_source_size": [
+      500,
+      667
+    ],
+    "downloaded_source_sha256": "7802ce3de112d70c921df940848b54b696138f3abbf12ea31cdb25545efbba95",
+    "source_resolution": "publisher_preview",
+    "file": "images/C38.jpg",
+    "size": [
+      500,
+      667
+    ],
+    "sha256": "e695590e2b964443bf1c7e8ec07e52f9b132d929a5152264937826c100cc54da",
+    "source_group": "138",
+    "development_only": true,
+    "independently_reviewed": false
+  }
+]
