@@ -28,6 +28,17 @@ Rules:
 3. `componentId` is the permanent identity for notes, ratings, decisions and sessions. Navigation ids may change.
 4. Nothing runs without a founder's approval. Importing saved records never replays them.
 
+## Manifestos and agent verdicts
+
+Founders' decision, 20 December 2026. Ratings come from a manifesto.
+
+- `docs/manifesto/README.md` is the Threadflo manifesto. Every map item has its own at `docs/manifesto/<kind>/<name>.md` (`module:purchase` → `docs/manifesto/module/purchase.md`), in one fixed shape: Purpose, Who it serves, Done means (`1. D1: …`), How to check, Out of scope, Evidence so far.
+- The first drafts were generated from the map by `npm run manifesto` and are marked Draft. Founders edit a manifesto by pull request and approve it by merging one that sets `status: approved`. There is no other way to approve one.
+- HQ reads the files through `lib/living-map/manifesto-bundle.json`, written by the same command. `npm run manifesto:check`, and `scripts/manifesto-tests.ts` in `test:atlas`, fail when a file or the bundle is missing or out of date.
+- A founder asks two agents to judge an item against its manifesto. That is a read-only job on the Mac queue with both approvals ([hq-shared-worker.md](hq-shared-worker.md), "Judging an item against its manifesto").
+- The result is an agent verdict: Achieved or Not yet. It is shown beside the rating and never as the rating. Rule 1 holds: only a founder's approval publishes a rating.
+- A verdict belongs to one manifesto revision (the SHA-256 of the file's body) and one commit. Editing the body makes it stale.
+
 ## Design tokens
 
 CSS custom properties, matching the Figma variables in `HQ / Colours`:

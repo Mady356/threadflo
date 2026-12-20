@@ -1,8 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": [
-    "sin1"
-  ],
   "git": {
     "deploymentEnabled": {
       "main": false,
@@ -10,6 +7,7 @@
       "codex/living-map-explorer": false,
       "claude/hq-one-shared-ledger": false,
       "claude/hq-one-hq": false,
+      "claude/hq-worker-queue": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,

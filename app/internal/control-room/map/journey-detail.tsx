@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, X } from "lucide-react";
-import { atlas, childrenOf } from "@/lib/living-map/atlas";
+import { atlas, childrenOf, ROOT_ID } from "@/lib/living-map/atlas";
 import { JOURNEYS, journeyByComponent, journeyReferences, type Journey } from "@/lib/living-map/journeys";
 import { hasJourneyPreview, journeyFrames, nextCheck } from "@/lib/living-map/journey-links";
 import { journeyEvidence } from "@/lib/living-map/journey-evidence";
@@ -23,6 +23,10 @@ import { explorerHref } from "./atlas-page";
 import { goalScale } from "./directory";
 import { backToMap, dependencies, detailUrl, directories, directoryFor, partLabel } from "./journey-model";
 import { Glyph } from "./journey-icon";
+import { manifestoFor } from "@/lib/living-map/manifesto";
+import type { AgentVerdict } from "@/lib/living-map/manifesto-verdict";
+import { useWorkerQueue } from "./hq-work";
+import { AgentVerdictBlock, ManifestoSection, VerdictCountsLine } from "./manifesto-view";
 import styles from "./journey-detail.module.css";
 
 type Props = { reviews: Reviews; item: Component; snapshot: MapSnapshot; goals: ComponentGoal[]; showScale: () => void };
@@ -121,6 +125,11 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
   const connection = item.kind !== "integration" && directoryFor(entry.id) !== "integrations" ? null
     : record.connection ?? [["Connection", "Not checked"] as [string, string]];
   const design = mapRoute + "?area=designs&component=" + encodeURIComponent(id);
+  // The manifesto is the item's README in the repository. Agents judge the item against it; founders approve ratings.
+  const manifesto = manifestoFor(id);
+  const queue = useWorkerQueue(allowed, null, snapshot, id);
+  const listed = queue.data?.verdicts?.find(verdict => verdict.component === id);
+  const verdict = listed?.criteria ? { ...listed, criteria: listed.criteria, gaps: listed.gaps ?? [], nextCheck: listed.nextCheck ?? "" } as AgentVerdict : null;
   const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState<number | "history" | null>(null);
   // The session index truncates before ranking. Read the same scoped page as History.
@@ -175,6 +184,11 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
     </> : null;
   }
 
+  const status = connection && <dl className={styles.status} aria-label="Connection status">
+    {connection.map(([label, value]) => <div key={label}><dt>{label}</dt>
+      <dd data-unknown={record.connection ? undefined : true}>{value}</dd></div>)}
+  </dl>;
+
   return <aside className={styles.pane} ref={panel} data-expanded={expanded} aria-label="Component details">
     <article className={styles.body} aria-label="Component overview" data-atlas-id={id}>
       <Link className={styles.back} href={backToMap(id)} prefetch={false}><Glyph name="arrow-left" />Back to map</Link>
@@ -208,13 +222,23 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
       </section>}
 
       <div hidden={page !== null}>
-        <div className={styles.heading}><h2 className={styles.label}>{goal?.revision ? "Approved goal" : "Goal"}</h2>
-          {entry.badge && entry.goal !== null && <span className={styles.muted}>{entry.badge}</span>}</div>
-        {outcome ? <p className={styles.goal}>{outcome}</p> : <p className={styles.muted}>No goal written yet.</p>}
-        {connection && <dl className={styles.status} aria-label="Connection status">
-          {connection.map(([label, value]) => <div key={label}><dt>{label}</dt>
-            <dd data-unknown={record.connection ? undefined : true}>{value}</dd></div>)}
-        </dl>}
+        {/* An integration shows its connection status before its rating. */}
+        {manifesto ? <ManifestoSection manifesto={manifesto} verdict={verdict}>
+          {entry.badge && <p className={styles.muted}>{entry.badge}</p>}
+          {goal?.revision && <p className={styles.muted}><strong>Approved goal</strong> · {goal.text}</p>}
+          {status}
+        </ManifestoSection> : <>
+          <div className={styles.heading}><h2 className={styles.label}>{goal?.revision ? "Approved goal" : "Goal"}</h2>
+            {entry.badge && entry.goal !== null && <span className={styles.muted}>{entry.badge}</span>}</div>
+          {outcome ? <p className={styles.goal}>{outcome}</p> : <p className={styles.muted}>No goal written yet.</p>}
+          {status}
+        </>}
+        <AgentVerdictBlock id={id} manifesto={manifesto} status={allowed ? queue.status : "unset"} data={queue.data} founder={allowed}
+          rateable={Boolean(registered)} reload={queue.reload} />
+        {id === ROOT_ID && allowed && <>
+          <p className={styles.muted} style={{ marginTop: 14 }}>Agent verdicts across the map, apart from founder-approved ratings</p>
+          <VerdictCountsLine items={Object.values(JOURNEYS).map(node => node.componentId).filter(key => visible.has(key))} data={queue.data} status={queue.status} />
+        </>}
         <details className={styles.progress}>
           <summary>
             <span className={styles.scale} aria-hidden="true">{[1,2,3,4,5].map(n =>
@@ -231,8 +255,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
             {effective && effective !== outcome && <p><strong>Assessment goal</strong> · {effective}</p>}
             {evidence && <><h3>Evidence review</h3><p>{evidence.observed}</p>
               <a href={evidence.url} target="_blank" rel="noreferrer">View evidence · 12 Dec 2026 ↗</a></>}
-            {entry.check !== check && <><h3>Success check</h3><p>{entry.check}</p></>}
-            {!!record.criteria.length && <ul>{record.criteria.map(c => <li key={c}>{c}</li>)}</ul>}
+            {!manifesto && entry.check !== check && <><h3>Success check</h3><p>{entry.check}</p></>}
+            {!manifesto && !!record.criteria.length && <ul>{record.criteria.map(c => <li key={c}>{c}</li>)}</ul>}
             <div className={styles.links}>
               <button className={styles.text} type="button" onClick={showScale}>Rating guide</button>
               {allowed && registered && <>

@@ -32,4 +32,7 @@ satvaseekr-*.png
 bridge-agent/
 scripts/.bridge-test-build/
 
+# Threadflo HQ Mac menu-bar app is built on a founder's Mac (not part of the Vercel web deployment).
+hq-mac/
+
 .threadflo-local/
