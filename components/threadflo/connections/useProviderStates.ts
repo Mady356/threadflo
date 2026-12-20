@@ -2,10 +2,11 @@
 import { useCallback, useEffect, useState } from "react";
 
 export type MetaState = "unavailable" | "not_connected" | "choose_account" | "connected" | "expired";
+export type ChannelState = "unavailable" | "not_connected" | "connected" | "attention";
 export type ProviderStates = {
   meta_ads: { state: MetaState; adAccountId?: string | null; adAccountName?: string | null; expiresAt?: string | null; updatedAt?: string | null };
-  shopify: { state: "unavailable" };
-  razorpay: { state: "unavailable" };
+  shopify: { state: ChannelState; accountName?: string | null };
+  razorpay: { state: ChannelState; accountName?: string | null };
 };
 /** Stored state for the providers that are not managed through Threadflo Bridge. */
 export function useProviderStates() {

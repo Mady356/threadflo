@@ -3,7 +3,7 @@ import { MoreSurface } from "./MoreSurface";
 import { useMoreConnections } from "./MoreConnections";
 import { Button } from "./ui";
 import { Heading, Notice, RecordRow } from "./connections/parts";
-import { useProviderStates, type MetaState } from "./connections/useProviderStates";
+import { useProviderStates, type ChannelState, type MetaState } from "./connections/useProviderStates";
 
 const ZOHO_VALUE: Record<string, string> = {
   "Not connected": "Connect",
@@ -17,6 +17,12 @@ const META_VALUE: Record<MetaState, string> = {
   connected: "Connected",
   expired: "Sign in again",
 };
+const CHANNEL_VALUE: Record<ChannelState, string> = {
+  unavailable: "Not available yet",
+  not_connected: "Connect",
+  connected: "Connected",
+  attention: "Needs attention",
+};
 /** Connections directory, Figma 3051:72: one list, status on the right. */
 export function Connections() {
   const bridge = useMoreConnections();
@@ -26,7 +32,7 @@ export function Connections() {
   const error = bridge.error;
   const tally = bridge.rows.filter((row) => row.provider === "tally");
   const zoho = bridge.rows.find((row) => row.provider === "zoho_books");
-  const meta = providers.data?.meta_ads;
+  const meta = providers.data?.meta_ads, shopify = providers.data?.shopify, razorpay = providers.data?.razorpay;
   const retry = () => { bridge.retry(); providers.retry(); };
   return (
     <MoreSurface title="Connections" node="3051:72" operationalHeader className="cx-screen">
@@ -62,8 +68,8 @@ export function Connections() {
           </section>
           <section aria-label="Selling and payments">
             <Heading>Selling and payments</Heading>
-            <RecordRow title="Shopify" detail="Products, orders and stock" value="Not available yet" href="/more/integrations/shopify" />
-            <RecordRow title="Razorpay" detail="Payments and settlements" value="Not available yet" href="/more/integrations/razorpay" />
+            <RecordRow title="Shopify" detail={shopify?.accountName || "Products, orders and stock"} value={CHANNEL_VALUE[shopify?.state || "unavailable"]} href="/more/integrations/shopify" />
+            <RecordRow title="Razorpay" detail={razorpay?.accountName || "Payments and settlements"} value={CHANNEL_VALUE[razorpay?.state || "unavailable"]} href="/more/integrations/razorpay" />
           </section>
           <section aria-label="Marketing">
             <Heading>Marketing</Heading>
