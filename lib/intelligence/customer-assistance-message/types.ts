@@ -60,7 +60,99 @@ export type MessageHelperInput = {
   /** Order references known to Sales, to check a reference in the text. */
   knownOrders?: string[];
   facts?: ReviewedFact[];
+  /** Reviewed size charts, one per design (see size-advisor.ts). */
+  sizeCharts?: SizeChart[];
+  /** Returns for a design by size and reason, to lean between sizes. */
+  returnHistory?: ReturnRecord[];
+  /** Fit the customer asked for, as staff chose it. Overrides wording in the text. */
+  fitPreference?: FitPreference | null;
+  /** Colour families, e.g. { blue: ["indigo", "navy"] }. Replaces the defaults per family. */
+  colourFamilies?: Record<string, string[]>;
   policy?: { maxCatalogueAgeHours?: number; bulkQuantity?: number };
+};
+
+export type Measure = "bust" | "waist" | "hip" | "length" | "height";
+export type Girth = "bust" | "waist" | "hip";
+export type FitPreference = "fitted" | "relaxed";
+
+/**
+ * A design's size chart. `basis: "body"` lists the body measurement each size
+ * fits ("to fit bust 36"); `basis: "garment"` lists the garment's own
+ * measurement, and `ease` (garment minus body) is then needed for a confident
+ * suggestion. Sizes are listed smallest first.
+ */
+export type SizeChart = {
+  designId: string;
+  /** Catalogue SKUs this chart covers. */
+  skus: string[];
+  kind: "sized" | "free_size" | "custom_stitching";
+  unit: "in" | "cm";
+  basis: "body" | "garment";
+  /** Review of the chart itself. null = unreviewed; the advisor abstains. */
+  reviewId: string | null;
+  sizes: { label: string; measurements: Partial<Record<Measure, number>> }[];
+  ease?: Partial<Record<Girth, number>>;
+};
+
+/** Returns of one design at one size. `reason` is staff-entered text (untrusted). */
+export type ReturnRecord = {
+  designId: string;
+  size: string;
+  reason: string;
+  count: number;
+};
+
+export type Language = "en" | "hinglish" | "hi";
+
+export type CareQuestion =
+  | "wash_care"
+  | "dry_clean"
+  | "colour_bleed"
+  | "transparency"
+  | "lining"
+  | "blouse_piece"
+  | "fall_pico"
+  | "saree_length"
+  | "stitching"
+  | "silk_mark"
+  | "handloom"
+  | "purity";
+
+export type SizeAdvice = {
+  status: "suggested" | "custom" | "abstained";
+  /** Why the advisor abstained, e.g. `measurements_missing`, `free_size`. */
+  reason: string | null;
+  designId: string | null;
+  /** Suggested size label, `"custom"`, or null when abstaining. */
+  size: string | null;
+  /** Never "certain": "high" means one clear size on a reviewed chart, nothing against it. */
+  confidence: "high" | "medium" | "low" | null;
+  /** The two sizes when the customer falls between them, smaller first. */
+  between: [string, string] | null;
+  measurements: {
+    measure: Measure;
+    value: number;
+    unit: "in" | "cm";
+    unitInferred: boolean;
+  }[];
+  fitPreference: FitPreference | null;
+  returnSignal: "runs_small" | "runs_large" | "mixed" | "none";
+  reasons: string[];
+  caveats: string[];
+  draft: { language: Language; text: string; sent: false } | null;
+};
+
+export type CareAnswer = {
+  language: Language;
+  answers: {
+    question: CareQuestion;
+    status: "from_reviewed_fact" | "staff_to_confirm";
+    factIds: string[];
+  }[];
+  caveats: string[];
+  text: string;
+  toConfirm: string[];
+  sent: false;
 };
 
 export type Category =
@@ -98,6 +190,11 @@ export type ProductReference = {
   colour: string | null;
   size: string | null;
   candidates: string[];
+  /**
+   * Set when the colour matched only through a colour family ("blue" →
+   * Indigo). Such a match is a close match for staff to confirm, never exact.
+   */
+  colourMatch?: { kind: "close_match"; asked: string; family: string };
 };
 
 export type MessageAnalysis = {
@@ -110,6 +207,10 @@ export type MessageAnalysis = {
   references: ProductReference[];
   orderRefs: string[];
   flags: "untrusted_instruction"[];
+  /** Care and fabric questions asked (see care-answers.ts). */
+  careQuestions: CareQuestion[];
+  /** Language style of the message: English, Hinglish or Hindi (Devanagari). */
+  language: Language;
 };
 
 export type DraftReply = {
@@ -150,6 +251,10 @@ export type MessageHelperResult = {
   openQuestions: string[];
   needsStaff: boolean;
   draft: DraftReply | null;
+  /** Size suggestion when measurements or a size question appear. */
+  sizeAdvice: SizeAdvice | null;
+  /** Care and fabric answers in the customer's language style. */
+  careAnswer: CareAnswer | null;
   stored: false;
   authorizedActions: [];
 };

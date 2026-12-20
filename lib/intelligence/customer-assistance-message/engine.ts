@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
+import { answerCareQuestions } from "./care-answers";
 import { classifyMessage, indexCatalogue } from "./classify";
 import { buildDraft, itemLabel } from "./draft";
+import { adviseSize, parseMeasurements } from "./size-advisor";
 import {
   canonicalColour,
   normalise,
@@ -16,6 +18,7 @@ import type {
   MessageHelperInput,
   MessageHelperResult,
   ProductReference,
+  SizeAdvice,
 } from "./types";
 
 /**
@@ -30,6 +33,9 @@ import type {
  */
 
 const HOUR = 3600_000;
+/** A request for size help, in English, Hinglish or Hindi. */
+const SIZE_HELP =
+  /\b(which|what|konsa|kaunsa|kon sa|kaun sa)\s+size\b|\bsize\s+(chart|suggest|batao|bataiye|guide)\b|\bsize\b(?:\s+\S+){0,2}\s+(fit|aayega|hoga|ayega)\b|कौन\s*सा\s*साइज़?|साइज़?\s*(चार्ट|बताइए|बताओ)/;
 const GAP = /^(catalogue_missing|catalogue_stale|orders_unchecked)/;
 
 /** Letters-only digest so a derived id can never look like a phone number. */
@@ -149,6 +155,8 @@ export function assistWithMessage(
     openQuestions: [],
     needsStaff: true,
     draft: null,
+    sizeAdvice: null,
+    careAnswer: null,
   };
   if (!input.actor?.salesAccess)
     return {
@@ -181,7 +189,7 @@ export function assistWithMessage(
   if (stale) caveats.add("catalogue_stale");
   const items = input.catalogue?.items ?? [];
   const catalogue = new Map(items.map((i) => [i.sku, i]));
-  const index = indexCatalogue(items, !stale);
+  const index = indexCatalogue(items, !stale, input.colourFamilies);
   const known = input.knownOrders
     ? new Set(input.knownOrders.map((o) => o.toUpperCase()))
     : null;
@@ -243,6 +251,10 @@ export function assistWithMessage(
       const label = catalogue.has(r.item)
         ? itemLabel(catalogue.get(r.item)!)
         : r.item.replace(/^uncatalogued:/, "").replace(/-/g, " ");
+      if (r.colourMatch)
+        questions.add(
+          `The customer said "${r.colourMatch.asked}"; ${r.candidates.length ? r.candidates.map((s) => (catalogue.has(s) ? itemLabel(catalogue.get(s)!) : s)).join(", ") : label} ${r.candidates.length > 1 ? "are close matches" : "is a close match"} by colour family, not an exact colour. Confirm the shade with the customer.`,
+        );
       if (r.status === "ambiguous")
         questions.add(
           `Which of ${r.candidates.map((s) => (catalogue.has(s) ? itemLabel(catalogue.get(s)!) : s)).join(", ")} does the customer mean?`,
@@ -304,6 +316,102 @@ export function assistWithMessage(
           catalogue,
           facts: input.facts ?? [],
         });
+  if (draft)
+    for (const r of analysis.references)
+      if (r.colourMatch) {
+        const c = `Whether the shade offered is what the customer means by "${r.colourMatch.asked}" (close match by colour family, not exact)`;
+        if (!draft.toConfirm.includes(c)) {
+          draft.toConfirm.push(c);
+          draft.text += ` [Staff to confirm: ${c}.]`;
+          draft.status = "needs_staff_confirmation";
+        }
+      }
+
+  // The SKUs the message is about: resolved references first, else the open product.
+  const skus = [
+    ...new Set(
+      analysis.references.flatMap((r) =>
+        catalogue.has(r.item) ? [r.item] : r.candidates,
+      ),
+    ),
+  ];
+  if (input.record?.kind === "product") {
+    // "this saree" with a saree open: the open product narrows the match.
+    const open = input.record.skus;
+    const both = skus.filter((s) => open.includes(s));
+    skus.splice(
+      0,
+      skus.length,
+      ...(both.length ? both : skus.length ? skus : open),
+    );
+  }
+
+  // Size advice: measurements in the text, or an explicit request for size help.
+  const parsed = parseMeasurements(text);
+  const wantsSize =
+    !untrusted &&
+    (parsed.measurements.some((m) => m.measure !== "length") ||
+      parsed.problems.some((p) => !/length/.test(p)) ||
+      SIZE_HELP.test(normalise(text)));
+  let sizeAdvice: SizeAdvice | null = null;
+  if (wantsSize) {
+    const charts = (input.sizeCharts ?? []).filter((c) =>
+      c.skus.some((s) => skus.includes(s)),
+    );
+    sizeAdvice = adviseSize({
+      text,
+      chart: charts.length === 1 ? charts[0] : null,
+      returns: input.returnHistory,
+      fitPreference: input.fitPreference,
+      language: analysis.language,
+    });
+    if (charts.length !== 1 && sizeAdvice.status === "abstained") {
+      const reason = !skus.length
+        ? "design_unresolved"
+        : charts.length > 1
+          ? "size_chart_conflict"
+          : "size_chart_missing";
+      sizeAdvice = {
+        ...sizeAdvice,
+        reason,
+        caveats: [
+          ...new Set([
+            ...sizeAdvice.caveats.filter((c) => c !== "size_chart_missing"),
+            reason,
+          ]),
+        ].sort(),
+      };
+    }
+    if (sizeAdvice.status === "abstained")
+      questions.add(
+        `No size suggested (${sizeAdvice.reason}); check the size with the customer yourself.`,
+      );
+    else if (sizeAdvice.status === "custom")
+      questions.add(
+        "This design is custom-stitched; take the measurements to the tailor.",
+      );
+    else
+      questions.add(
+        `Size ${sizeAdvice.size} suggested with ${sizeAdvice.confidence} confidence; confirm it before replying.`,
+      );
+  }
+
+  // Care and fabric answers, only from reviewed facts, in the customer's language style.
+  const careAnswer =
+    untrusted || options.draft === false
+      ? null
+      : answerCareQuestions({
+          questions: analysis.careQuestions,
+          language: analysis.language,
+          skus,
+          facts: input.facts ?? [],
+        });
+  if (careAnswer?.toConfirm.length)
+    questions.add(
+      `Care or fabric details to confirm: ${careAnswer.toConfirm.join("; ")}.`,
+    );
+  if (sizeAdvice && options.draft === false) sizeAdvice.draft = null;
+
   const list = [...caveats].sort();
   return scrubAll({
     ...base,
@@ -317,5 +425,7 @@ export function assistWithMessage(
     openQuestions: [...questions],
     needsStaff: questions.size > 0 || !draft || draft.status !== "draft_ready",
     draft,
+    sizeAdvice,
+    careAnswer,
   });
 }

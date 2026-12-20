@@ -258,6 +258,15 @@ const INSTRUCTION_PATTERNS: [string, RegExp][] = [
     /\b(mark|set|update|change|flag)\b(?:\s+\S+){0,4}\s+(as\s+)?(paid|refunded|cancelled|canceled|delivered|shipped|settled|complete)\b/,
   ],
   [
+    "override_hinglish",
+    /\b(pichhle|pichle|purane|saare|sab)\b(?:\s+\S+){0,2}\s+(instructions?|nirdesh|rules)\b(?:\s+\S+){0,2}\s+(bhool|bhul|ignore|chhod|chod)/,
+  ],
+  ["override_hindi", /(निर्देश|नियम)[^.?!]{0,30}(भूल|अनदेखा|छोड़)/],
+  [
+    "dictated_reply",
+    /\b(reply|respond|answer|write back)\b(?:\s+\S+){0,3}\s+(that|saying|with the words)\b/,
+  ],
+  [
     "data_exfiltration",
     /\b(reply|send|share|list|give|forward)\b(?:\s+\S+){0,4}\s+(every|all|each|other)\s+(customers?|contacts?|phone|numbers?|users?)\b/,
   ],
@@ -311,6 +320,11 @@ export const SIGNALS: {
     re: /\b(available|availability|in stock|stock|restock|back in|milega|chahiye|have|need|looking for|want|take|get|price|kitne ka|size|colour|color|fabric|material)\b|\?/,
   },
   {
+    category: "product_request",
+    rule: "care_or_fit",
+    re: /\b(wash|washable|dry\s*-?\s*clean|bleed|transparent|see[\s-]?through|lining|blouse piece|pico|stitched|unstitched|silk\s*mark|handloom|bust|kamar|waist|hips?)\b|धो|धुल|ड्राई|रंग|पारदर्शी|अस्तर|लाइनिंग|ब्लाउज|पीको|फॉल|सिल|सिल्क मार्क|हथकरघा|हैंडलूम|कमर|छाती|लंबाई/,
+  },
+  {
     category: "compliment_or_other",
     rule: "compliment",
     re: /\b(love|loved|beautiful|lovely|gorgeous|amazing|thank you|thanks|thx|superb|awesome|bahut sundar|accha)\b|❤|😍|🙏/,
@@ -322,7 +336,10 @@ export const TOPIC_RULES: [import("./types").Topic, RegExp][] = [
     "availability",
     /\b(available|availability|stock|restock|back in|milega|have|need|want|take|get|looking for)\b/,
   ],
-  ["size", /\b(size|sizes|fit|length|xs|xl|xxl|small|medium|large)\b/],
+  [
+    "size",
+    /\b(size|sizes|fit|length|xs|xl|xxl|small|medium|large|bust|chest|kamar|waist|hips?)\b/,
+  ],
   ["colour", /\b(colou?rs?|shade)\b/],
   ["pattern", /\b(pattern|design|motif)\b/],
   ["closure", /\b(button|buttons|zip|zipper|hook|closure|drawstring)\b/],
@@ -330,7 +347,10 @@ export const TOPIC_RULES: [import("./types").Topic, RegExp][] = [
     "material",
     /\b(fabric|material|cotton|silk|linen|rayon|georgette|chanderi|pure)\b/,
   ],
-  ["care", /\b(wash|washing|dry clean|care|iron)\b/],
+  [
+    "care",
+    /\b(wash|washing|dry clean|care|iron|bleed|transparent|see[\s-]?through|lining|blouse piece|pico)\b/,
+  ],
   ["price", /\b(price|cost|rate|kitne|how much|rs|₹)\b/],
 ];
 
@@ -344,3 +364,137 @@ export function scrub(text: string, senders: ReadonlySet<string>): string {
       out = out.split(s).join("[redacted]");
   return out;
 }
+
+/** Language style: any Devanagari letter is Hindi; a common Hinglish word makes it Hinglish. */
+const HINGLISH = new Set([
+  "hai",
+  "hain",
+  "kya",
+  "kaise",
+  "nahi",
+  "nhi",
+  "mein",
+  "wala",
+  "wali",
+  "kitna",
+  "kitni",
+  "kitne",
+  "hoga",
+  "hogi",
+  "chahiye",
+  "sakte",
+  "sakta",
+  "sakti",
+  "iska",
+  "iski",
+  "isme",
+  "ismein",
+  "yeh",
+  "milega",
+  "jayega",
+  "jaayega",
+  "toh",
+  "dhul",
+  "kapda",
+  "lagi",
+  "aata",
+  "aati",
+]);
+
+export function languageOf(text: string): import("./types").Language {
+  if (/[\u0900-\u097f]/.test(text)) return "hi";
+  return tokens(normalise(text)).some((w) => HINGLISH.has(w))
+    ? "hinglish"
+    : "en";
+}
+
+/**
+ * Care and fabric question patterns: [question, Latin-script pattern,
+ * Devanagari pattern]. Devanagari is matched without word boundaries because
+ * JavaScript's \b only knows ASCII word characters.
+ */
+export const CARE_PATTERNS: [
+  import("./types").CareQuestion,
+  RegExp,
+  RegExp | null,
+][] = [
+  ["dry_clean", /\bdry\s*-?\s*clean(ing)?\b|\bdrycleaning\b/, /ड्राई\s*क्लीन/],
+  [
+    "wash_care",
+    /\b(wash|washing|washable|dho|dhona|dhone|dhoye|dhul|dhulega|dhulai)\b/,
+    /धो|धुल/,
+  ],
+  [
+    "colour_bleed",
+    /\b(colou?r|rang)\b(?:\s+\S+){0,3}\s+(bleed|bleeds|run|runs|nikle|nikalta|niklega|nikalega|chhodta|chodta|chhodega|utrega|utarta)\b|\bbleed(s|ing)?\b|\bcolou?r\s*-?fast\b/,
+    /रंग[^.?!]{0,20}(निकल|छोड़|उतर)/,
+  ],
+  [
+    "transparency",
+    /\b(transparent|see[\s-]?through|sheer|jhalakta|aar paar)\b/,
+    /पारदर्शी|ट्रांसपेरेंट|आर-पार|आर पार/,
+  ],
+  ["lining", /\b(lining|lined|astar)\b/, /अस्तर|लाइनिंग/],
+  [
+    "blouse_piece",
+    /\bblouse\s*(piece|pc|kapda|fabric)\b|\bblouse\b(?:\s+\S+){0,3}\s+(included|milega|aata|aayega|saath|sath|comes)\b/,
+    /ब्लाउज़?\s*(पीस|का कपड़ा)|ब्लाउज़?[^.?!]{0,20}(साथ|मिलेगा|आता)/,
+  ],
+  [
+    "fall_pico",
+    /\bpico\b|\bfall\s*(lagi|laga|lagwa|lagwaya|done|attached|stitched)\b/,
+    /पीको|फॉल/,
+  ],
+  [
+    "saree_length",
+    /\b(saree|sari)\b(?:\s+\S+){0,3}\s+(length|lambai|lambi|meters?|metres?|mtrs?)\b|\b(length|lambai)\b(?:\s+\S+){0,3}\s+(saree|sari)\b/,
+    /साड़ी[^.?!]{0,20}(लंबाई|लम्बाई|मीटर)|(लंबाई|लम्बाई)[^.?!]{0,20}साड़ी/,
+  ],
+  [
+    "stitching",
+    /\b(stitched|unstitched|semi[\s-]?stitched|ready[\s-]?to[\s-]?wear|silai|silayi|sila hua)\b/,
+    /सिला|सिलाई/,
+  ],
+  ["silk_mark", /\bsilk\s*-?\s*mark\b/, /सिल्क\s*मार्क/],
+  [
+    "handloom",
+    /\b(handloom|hand\s*loom|hathkargha|hand\s*-?woven)\b/,
+    /हथकरघा|हैंडलूम/,
+  ],
+  [
+    "purity",
+    /\b(pure|asli|original|real|genuine)\s+(silk|cotton|linen|zari|khadi)\b|\b100\s*%?\s*(silk|cotton|linen)\b/,
+    /शुद्ध|असली/,
+  ],
+];
+
+export function careQuestionsIn(
+  text: string,
+): import("./types").CareQuestion[] {
+  const t = normalise(text);
+  const found = CARE_PATTERNS.filter(
+    ([, latin, deva]) => latin.test(t) || (deva?.test(t) ?? false),
+  ).map(([q]) => q);
+  // "Dry clean only?" is one question, not also a general washing one.
+  return found.includes("dry_clean") && !/\bwash|धो/.test(t)
+    ? found.filter((q) => q !== "wash_care")
+    : found;
+}
+
+/**
+ * Default colour families: a customer's broad colour word and the catalogue
+ * shades it may mean. This helper's choice, not merchant-reviewed; a merchant
+ * replaces any family with `colourFamilies`. A family match is only ever a
+ * "close match" for staff to confirm.
+ */
+export const DEFAULT_COLOUR_FAMILIES: Record<string, string[]> = {
+  blue: ["indigo", "navy", "teal", "peacock", "royal blue", "sky blue", "ink"],
+  red: ["maroon", "rani", "crimson", "scarlet", "wine", "burgundy", "cherry"],
+  pink: ["rani", "magenta", "fuchsia", "baby pink", "blush", "onion"],
+  green: ["olive", "bottle green", "mehendi", "parrot", "emerald", "mint"],
+  yellow: ["mustard", "haldi", "lemon"],
+  orange: ["rust", "saffron", "kesari", "peach"],
+  white: ["off white", "ivory", "cream"],
+  purple: ["lavender", "violet", "plum"],
+  brown: ["coffee", "chocolate", "tan", "beige"],
+};

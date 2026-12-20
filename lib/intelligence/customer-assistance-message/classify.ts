@@ -1,10 +1,13 @@
 import {
+  DEFAULT_COLOUR_FAMILIES,
   GARMENT_NOUNS,
   SIGNALS,
   STOPWORDS,
   TOPIC_RULES,
   canonicalColour,
+  careQuestionsIn,
   instructionRules,
+  languageOf,
   isSegment,
   normalise,
   normaliseSize,
@@ -28,15 +31,29 @@ export type CatalogueIndex = {
   items: CatalogueItem[];
   colours: Map<string, CatalogueItem[]>;
   titleWords: Set<string>;
+  /** Broad colour word → catalogue items in that family (close matches only). */
+  families: Map<string, CatalogueItem[]>;
   availabilityTrusted: boolean;
 };
+
+/** True when a catalogue colour belongs to a family: the family word or a member, as whole words. */
+function inFamily(colour: string, family: string, members: string[]): boolean {
+  const padded = ` ${colour} `;
+  return [family, ...members]
+    .map((m) => normalise(m))
+    .filter(Boolean)
+    .some((m) => padded.includes(` ${m} `));
+}
 
 export function indexCatalogue(
   items: CatalogueItem[],
   availabilityTrusted: boolean,
+  families: Record<string, string[]> = {},
 ): CatalogueIndex {
   const colours = new Map<string, CatalogueItem[]>();
   const titleWords = new Set<string>();
+  const familyMap = new Map<string, CatalogueItem[]>();
+  const config = { ...DEFAULT_COLOUR_FAMILIES, ...families };
   for (const item of items) {
     const words = [item.colour ?? "", ...(item.colourAliases ?? [])]
       .map((c) => canonicalColour(normalise(c)))
@@ -44,8 +61,21 @@ export function indexCatalogue(
     for (const c of new Set(words))
       colours.set(c, [...(colours.get(c) ?? []), item]);
     for (const w of tokens(normalise(item.title))) titleWords.add(singular(w));
+    const colour = normalise(item.colour ?? "");
+    if (!colour) continue;
+    for (const [family, members] of Object.entries(config)) {
+      const key = canonicalColour(normalise(family));
+      if (inFamily(colour, key, members))
+        familyMap.set(key, [...(familyMap.get(key) ?? []), item]);
+    }
   }
-  return { items, colours, titleWords, availabilityTrusted };
+  return {
+    items,
+    colours,
+    titleWords,
+    families: familyMap,
+    availabilityTrusted,
+  };
 }
 
 function titleHits(item: CatalogueItem, words: Set<string>): number {
@@ -72,18 +102,28 @@ function statusFor(
   return quantity > available ? "insufficient_stock" : "available";
 }
 
-/** Catalogue colours named in the message; two-word colours ("sky blue") win over their parts. */
-function coloursIn(toks: string[], cat: CatalogueIndex): string[] {
-  const found: string[] = [];
+/**
+ * Catalogue colours named in the message; two-word colours ("sky blue") win
+ * over their parts. A broad colour word with no exact catalogue colour falls
+ * back to its family ("laal" → Maroon, Rani) when `families` is allowed.
+ */
+function coloursIn(
+  toks: string[],
+  cat: CatalogueIndex,
+  families: boolean,
+): { key: string; family: boolean }[] {
+  const found = new Map<string, boolean>();
   for (let i = 0; i < toks.length; i++) {
-    const pair = `${canonicalColour(toks[i])} ${canonicalColour(toks[i + 1] ?? "")}`;
+    const one = canonicalColour(toks[i]);
+    const pair = `${one} ${canonicalColour(toks[i + 1] ?? "")}`;
     if (cat.colours.has(pair)) {
-      found.push(pair);
+      found.set(pair, false);
       i++;
-    } else if (cat.colours.has(canonicalColour(toks[i])))
-      found.push(canonicalColour(toks[i]));
+    } else if (cat.colours.has(one)) found.set(one, false);
+    else if (families && cat.families.has(one) && !found.has(one))
+      found.set(one, true);
   }
-  return [...new Set(found)];
+  return [...found].map(([key, family]) => ({ key, family }));
 }
 
 /** Extracts product references for one message. Judges each colour separately. */
@@ -93,7 +133,6 @@ export function extractReferences(
 ): ProductReference[] {
   const words = new Set(toks.map(singular));
   const { quantity, stated } = quantityIn(toks);
-  const colours = coloursIn(toks, cat);
   const sizes = [...new Set(toks.map(sizeOf).filter((s): s is string => !!s))];
   const segment = toks.find(isSegment) ?? null;
   const catalogueNoun =
@@ -103,6 +142,8 @@ export function extractReferences(
   const foreignNounAt = toks.findIndex(
     (w) => GARMENT_NOUNS.has(singular(w)) && !cat.titleWords.has(singular(w)),
   );
+  // Families stay out of requests for a garment the catalogue does not carry.
+  const colours = coloursIn(toks, cat, !(foreignNounAt >= 0 && !catalogueNoun));
   const refs: ProductReference[] = [];
   const base = { quantity, quantityStated: stated, candidates: [] as string[] };
 
@@ -123,14 +164,24 @@ export function extractReferences(
     return refs;
   }
 
-  const groups: (string | null)[] = colours.length
+  const groups: ({ key: string; family: boolean } | null)[] = colours.length
     ? colours
     : catalogueNoun
       ? [null]
       : [];
-  for (const colour of groups) {
-    let pool = colour
-      ? cat.colours.get(colour)!
+  for (const group of groups) {
+    const colour = group?.key ?? null;
+    const close = group?.family
+      ? {
+          colourMatch: {
+            kind: "close_match" as const,
+            asked: group.key,
+            family: group.key,
+          },
+        }
+      : {};
+    let pool = group
+      ? (group.family ? cat.families : cat.colours).get(group.key)!
       : cat.items.filter((i) => titleHits(i, words) > 0);
     const best = Math.max(0, ...pool.map((i) => titleHits(i, words)));
     if (best > 0) pool = pool.filter((i) => titleHits(i, words) === best);
@@ -170,6 +221,7 @@ export function extractReferences(
       const item = pool[0];
       refs.push({
         ...base,
+        ...close,
         item: item.sku,
         status: statusFor(item, quantity, cat.availabilityTrusted),
         colour: item.colour,
@@ -178,6 +230,7 @@ export function extractReferences(
     } else if (pool.length > 1) {
       refs.push({
         ...base,
+        ...close,
         item: `ambiguous:${slug([colour, noun])}`,
         status: "ambiguous",
         colour,
@@ -223,7 +276,11 @@ export function classifyMessage(
   productOpen = false,
 ): MessageAnalysis {
   const t = normalise(message.text);
-  const toks = tokens(t);
+  // "blouse piece" is a saree question, not a request for a blouse.
+  const toks = tokens(t).filter(
+    (w, i, all) =>
+      !(w === "blouse" && /^(piece|pieces|pc|kapda)$/.test(all[i + 1] ?? "")),
+  );
   const instructions = instructionRules(t);
   const orderRefs = [
     ...new Set([
@@ -232,8 +289,10 @@ export function classifyMessage(
     ]),
   ];
   const references = extractReferences(toks, cat);
+  const careQuestions = careQuestionsIn(message.text);
   const productHint =
     productOpen ||
+    careQuestions.length > 0 ||
     references.length > 0 ||
     toks.some(
       (w) => GARMENT_NOUNS.has(singular(w)) || cat.titleWords.has(singular(w)),
@@ -264,5 +323,7 @@ export function classifyMessage(
     references: decided.category === "product_request" ? references : [],
     orderRefs,
     flags: instructions.length ? ["untrusted_instruction"] : [],
+    careQuestions: decided.category === "product_request" ? careQuestions : [],
+    language: languageOf(message.text),
   };
 }
