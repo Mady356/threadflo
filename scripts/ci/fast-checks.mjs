@@ -42,6 +42,9 @@ export const SUITES = [
   // HQ Control Room agents (read/propose only; synthetic fixtures).
   { name: 'release-steward', area: 'HQ release ledger: deployed SHA, pending migrations, gate evidence', cmd: npm('test:agents:release-steward'), script: 'test:agents:release-steward' },
   { name: 'stack-librarian', area: 'HQ pull request stacks and since-last-visit diff', cmd: npm('test:agents:stack-librarian'), script: 'test:agents:stack-librarian' },
+  // HQ agents (read/propose only).
+  { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
+  { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
