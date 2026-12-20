@@ -1,0 +1,584 @@
+// The shared HQ worker queue (docs/architecture/hq-shared-worker.md).
+// A job runs only after BOTH a founder approved the exact plan digest in HQ AND a
+// person confirmed that same digest on this Mac. Text from HQ is never executed.
+// It can reach an agent only as the objective text of a plan that passed the
+// app's own compile() rules, through the existing fixed V5 wrapper, after both
+// approvals. No patch text leaves this Mac.
+import {readFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
+import {planDigest,sha256} from './digest.mjs';
+import {compile} from './objective.mjs';
+import {Stop,write} from './handoff.mjs';
+import {privateText,bundle,valid} from './sync.mjs';
+import {plannerProviders,plannableComponents,planPrompt,extract,planLimits} from './planning.mjs';
+import {defaultModel,validModel,localLimits,repairsFor} from './local.mjs';
+import {backends,usableBackends,validCloudModel,cloudSafe} from './cloud.mjs';
+import {exhaustedEvent} from './exhaustion.mjs';
+import {isAssess,assessPlan,combine,assessReceipt} from './judge.mjs';
+import {usageSummary} from './usage.mjs';
+
+export const format='threadflo-hq-mac/v5-objective/1';
+export const header='HQ V5: objective\n';
+const digest=/^[0-9a-f]{64}$/;
+// HQ rejects any plan, event or receipt that matches this (profiles.mjs
+// containsPrivateMaterial). Screen here first so a refusal is never a surprise.
+const hqPrivate=/(?:\/Users\/|\/private\/|\/home\/|\/var\/folders\/|\/tmp\/|sk-[A-Za-z0-9_-]{24,}|eyJ[A-Za-z0-9_-]{12,}\.)/;
+const unsafe=text=>privateText(text)||hqPrivate.test(text);
+export function screened(text,limit=300){
+ if(typeof text!=='string')return '';
+ const t=text.replace(/[\x00-\x1f\x7f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,' ').trim().slice(0,limit);
+ return t&&!unsafe(t)?t:'';
+}
+export class Refuse extends Error{
+ constructor(reason,detail=''){super(reason);this.reason=reason;this.detail=detail}
+}
+const label=c=>c.mode==='cases'?c.fn+' · '+c.rows.length+' cases':c.mode;
+
+// Which agents build and review HQ jobs on this Mac, and which one plans a prose
+// goal. Chosen by a person in the menu, never by HQ. Task k of a plan is built by
+// builders[k] and reviewed by the next one in the list, so the reviewer always
+// differs from the builder. The default matches compile(): Claude Code, then Codex.
+// openModel: an open model builds the tasks whose difficulty is simple, and a
+// subscription agent from builders reviews each of them. 'off' (the default),
+// 'local' (Ollama on this Mac, localModel) or a cloud service Codex can talk to
+// ('openrouter', openrouterModel). It cannot be switched on before its Verify passes.
+export const jobBuilders=['claude','codex','gemini'];
+export const openModels=['off','local',...usableBackends];
+export const defaultTeam={builders:['claude','codex'],planner:'codex',openModel:'off',localModel:defaultModel,openrouterModel:backends.openrouter.defaultModel};
+export function team(value){
+ const b=value?.builders,p=value?.planner;
+ const ok=Array.isArray(b)&&b.length>=2&&b.length<=3&&new Set(b).size===b.length&&b.every(x=>jobBuilders.includes(x))&&plannerProviders.includes(p);
+ // A file saved before the cloud model had localSimple, on or off. On meant the
+ // local model. Anything unknown, or a service that cannot be used, is off.
+ const open=openModels.includes(value?.openModel)?value.openModel:value?.openModel===undefined&&value?.localSimple===true?'local':'off';
+ return {builders:ok?[...b]:[...defaultTeam.builders],planner:ok?p:defaultTeam.planner,openModel:open,
+  localModel:validModel(value?.localModel)?value.localModel:defaultModel,
+  openrouterModel:validCloudModel('openrouter',value?.openrouterModel)?value.openrouterModel:defaultTeam.openrouterModel};
+}
+// Which builder name the open model has in a plan: 'local', 'cloud' or none.
+export const openBuilder=t=>t.openModel==='local'?'local':usableBackends.includes(t.openModel)?'cloud':null;
+// The cloud service and model a plan names, so both approvals show where code goes.
+export const cloudChoice=t=>usableBackends.includes(t.openModel)?{backend:t.openModel,model:t[t.openModel+'Model']}:null;
+const isDefault=t=>t.builders.join()===defaultTeam.builders.join()&&t.openModel==='off';
+// The agents a job can start on this Mac: its builders and reviewers, its planner and the open model.
+export const participants=t=>[...new Set([...t.builders,t.planner,...(openBuilder(t)?[openBuilder(t)]:[])])];
+// What a plan was made around, as the plan records it: subscriptions out of tokens
+// and the cloud free tier at its limit.
+const listed=v=>Array.isArray(v)&&v.every(p=>jobBuilders.includes(p)||p==='cloud')?[...new Set(v)].sort():[];
+// Who builds and reviews each task. Sets builder and reviewer on every task and
+// returns what the plan must say about it.
+export function assign(tasks,chosen,unavailable=[]){
+ const t=team(chosen),gone=listed(unavailable),open=openBuilder(t);
+ // Subscriptions out of tokens on this Mac are left out. The plan names who works,
+ // so a founder approves exactly that, and the runner never switches agents.
+ const out=gone.filter(p=>t.builders.includes(p));
+ const subs=t.builders.filter(p=>!out.includes(p));
+ // The cloud free tier at its limit: simple tasks go to the subscriptions instead,
+ // which is always allowed. Never the other way round.
+ const cloudOut=open==='cloud'&&gone.includes('cloud');
+ const used={local:false,cloud:false};
+ let diverted=false;
+ tasks.forEach((x,k)=>{
+  // Defence in depth: nothing about money, stock, sign-in, schema or settings goes
+  // to a cloud service, even if a task were somehow marked simple.
+  if(open==='cloud'&&x.difficulty==='simple'&&!cloudSafe(x.difficulty,x.files))x.difficulty='hard';
+  if(open&&x.difficulty==='simple'){
+   if(cloudOut)diverted=true;
+   else{
+    // Built by the open model, always reviewed by a subscription agent.
+    if(!subs.length)throw new Refuse('subscriptions_exhausted');
+    x.builder=open;x.reviewer=subs[k%subs.length];used[open]=true;return;
+   }
+  }
+  // A hard task needs two different subscription agents. An open model never stands in.
+  if(subs.length<2)throw new Refuse('subscriptions_exhausted');
+  x.builder=subs[k%subs.length];x.reviewer=subs[(k+1)%subs.length];
+ });
+ return {team:t,used,unavailable:[...out,...(diverted?['cloud']:[])].sort()};
+}
+
+// Packet to plan. A packet is {goal, spec, knowledge}. spec comes from intake()
+// in scripts/engineering-control-plane/phase4/contracts.mjs: objective, priority,
+// baseline, repository, ref, policy, budget and digests. It names no files and no
+// checks, and this app can only run exact files with fixed checks. So a packet
+// maps to a plan here only when its objective IS a V5 objective, as a founder
+// would paste it from the clipboard. A prose objective first goes through the
+// planning step (plannedPlan below). Anything else is refused with a reason code.
+// Nothing is guessed here: no files, checks or components are invented.
+export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unavailable=[]}){
+ const spec=identity(packet,{base,repository});
+ const text=spec.objective;
+ if(typeof text!=='string'||!text.startsWith(header))throw new Refuse('packet_unsupported');
+ let c;
+ try{c=compile(text,base)}catch(e){throw new Refuse('objective_rejected',e instanceof Stop?e.message:'')}
+ // The handoff pins the Living Map components the session covers. Stay inside them.
+ const pinned=packet.knowledge?.pinned?.components;
+ if(!Array.isArray(pinned)||!c.groups.every(g=>pinned.includes(g.component)))throw new Refuse('component_out_of_scope');
+ const tasks=c.groups.flatMap(g=>g.tasks.map(x=>({component:g.component,order:g.independent?'independent':'ordered',
+  files:x.files,checks:label(x.checks),difficulty:x.difficulty,builder:x.builder,reviewer:x.reviewer,instructions:x.task.split('\n').slice(1).join('\n')})));
+ const {team:t,used,unavailable:out}=assign(tasks,chosen,unavailable);
+ const {local,cloud}=used,small={corrections:String(localLimits.corrections),minutes:String(localLimits.minutes)};
+ const maxStarts=tasks.reduce((n,x)=>n+2+2*repairsFor(x.builder,2),0);
+ // Strings only: the digest is over JSON text, and numbers invite drift.
+ return {format,base:c.base,key:c.key,goal:c.goal,objective:text,tasks,
+  limits:{sessions:String(c.groups.length),tasks:String(c.count),starts:String(c.count*2),maxStarts:String(maxStarts),corrections:'2',minutes:'45',
+   ...(local?{localCorrections:small.corrections,localMinutes:small.minutes}:{}),
+   ...(cloud?{cloudCorrections:small.corrections,cloudMinutes:small.minutes}:{})},
+  boundary:'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
+  ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{})};
+}
+// Prose is what a founder types in HQ. Text in any HQ format other than a V5
+// objective is not prose and is refused as before, without a planner.
+export const isProse=spec=>typeof spec?.objective==='string'&&!/^\s*HQ\s*V\d/i.test(spec.objective);
+function identity(packet,{base,repository}){
+ const spec=packet?.spec;
+ if(!spec||typeof spec!=='object'||Array.isArray(spec))throw new Refuse('packet_invalid');
+ if(spec.repository!==repository)throw new Refuse('repository_mismatch');
+ if(typeof spec.baseline!=='string'||spec.baseline!==base)throw new Refuse('baseline_mismatch');
+ return spec;
+}
+// A plan made on this Mac from a prose goal. The V5 text the planner proposed goes
+// through packetPlan() exactly as a founder's own objective would. The plan says
+// where it came from: origin, the founder's prose, the planner and one planning start.
+export function plannedPlan(packet,env,{text,provider}){
+ const spec=identity(packet,env);
+ if(!isProse(spec))throw new Refuse('packet_invalid');
+ if(!plannerProviders.includes(provider))throw new Refuse('planner_unavailable');
+ let p;
+ try{p=packetPlan({...packet,spec:{...spec,objective:text}},env)}
+ catch(e){
+  if(e instanceof Refuse&&['packet_unsupported','objective_rejected','component_out_of_scope'].includes(e.reason))throw new Refuse('plan_rejected',e.reason+(e.detail?' · '+e.detail:''));
+  throw e;
+ }
+ const {format:f,base,key,goal,objective,tasks,limits,boundary,...rest}=p;
+ return {format:f,origin:'planned',prose:spec.objective,planner:provider,base,key,goal,objective,tasks,
+  limits:{...limits,planningStarts:'1'},boundary,...rest};
+}
+// The planning start as the journal keeps it: who, how long, and the tokens its CLI reported.
+const planningOf=p=>p?{provider:p.provider,seconds:Number.isFinite(p.seconds)&&p.seconds>=0?p.seconds:0,...(p.usage&&typeof p.usage==='object'?{usage:p.usage}:{})}:null;
+const plannedEntry=p=>p&&valid(p.goal)&&/^[a-f0-9]{40}$/.test(p.baseline)&&digest.test(p.planSha256)&&typeof p.text==='string'&&
+ p.text.length<=planLimits.chars&&plannerProviders.includes(p.provider);
+
+// The candidate HQ records: digests, ids, paths, verdicts and a test summary.
+// Read from the verified local records only. No patch text.
+// What the job used, from the saved run: per task and role, bounded (usage.mjs).
+// plan: the approved plan, for the open model's name. planning: the one planning start.
+export function jobUsage({root,id,plan,planning=null}){
+ try{
+  const saved=JSON.parse(readFileSync(join(root,'objective-'+id,'objective.json'),'utf8'));
+  if(saved.id!==id)return null;
+  const summary=usageSummary({groups:saved.plan?.groups,runs:saved.runs,planning,
+   models:{...(typeof plan?.localModel==='string'?{local:plan.localModel}:{}),...(typeof plan?.openModel?.model==='string'?{cloud:plan.openModel.model}:{})}});
+  // An event holds 4,096 bytes and a receipt 16,000. Rows are dropped before either is at risk.
+  if(summary&&JSON.stringify(summary).length>3000)summary.rows=[];
+  return summary&&!unsafe(JSON.stringify(summary))?summary:null;
+ }catch{return null}
+}
+export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=null}){
+ const rows=evidence(root,{id,type:'objective'},false);
+ const saved=JSON.parse(readFileSync(join(root,'objective-'+id,'objective.json'),'utf8'));
+ if(saved.id!==id||saved.status!=='Founder review'||!rows.length||rows.some(r=>r.state!=='review'))throw new Stop('Incomplete evidence.');
+ const patches=[],parts=[];
+ for(const row of rows)for(const r of row.rounds){
+  if(Object.hasOwn(r,'patch')||!valid(row.session)||!digest.test(r.sha256))throw new Stop('Unexpected evidence.');
+  const place=[row.session,'task-'+r.task,'round-'+r.round,'draft.patch'];
+  const bytes=readFileSync(join(root,...place));
+  if(sha256(bytes)!==r.sha256)throw new Stop('Patch changed.');
+  parts.push(bytes);
+  patches.push({session:row.session,component:row.component,task:r.task,round:r.round,files:r.files,sha256:r.sha256,
+   builder:r.builder,reviewer:r.reviewer,verdict:r.verdict,tests:r.tests,path:'~/Threadflo-HQ-sessions/'+place.join('/')});
+ }
+ const cases=rows.reduce((n,r)=>n+r.cases,0),staticOnly=rows.reduce((n,r)=>n+r.staticOnly,0);
+ // One digest for the whole patch set: SHA-256 of the saved draft.patch files, concatenated in the order listed.
+ const artifactSha256=sha256(Buffer.concat(parts));
+ const tree=saved.combined?.tree||'';
+ const verificationKey=sha256(JSON.stringify({source:spec.baseline,repository:spec.repository,artifact:artifactSha256,
+  inputs:{planSha256,tree,patches:patches.map(p=>p.sha256),cases,staticOnly}}));
+ const body={format:'threadflo-hq-mac/receipt/1',objective:id,base:saved.plan.base,planSha256,tree,
+  artifact:'SHA-256 of the saved draft.patch files, concatenated in the order listed',
+  sessions:rows.map(r=>({id:r.session,component:r.component,state:r.state})),patches,
+  tests:{cases,staticOnly,summary:cases+' example checks passed · '+staticOnly+' static only. Application integration untested.'},
+  starts,...(usage?{usage}:{}),kept:'Patches stay on this Mac under ~/Threadflo-HQ-sessions/. No patch text is sent to HQ.'};
+ if(unsafe(JSON.stringify(body))){
+  // A file name tripped a screen. Keep the digests, withhold the names.
+  for(const p of body.patches){p.files=p.files.map(f=>'withheld '+sha256(f).slice(0,12));p.path='withheld'}
+  if(unsafe(JSON.stringify(body)))throw new Stop('Receipt withheld.');
+ }
+ // Behaviour checks ran on every patch, or a person must look.
+ return {artifactSha256,verificationKey,verdict:cases>0&&staticOnly===0?'ready':'human_review',receipt:body};
+}
+
+/** @type {(request:{provider:string,prompt:string,base:string},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{text?:string,error?:string}|null>} */
+const noPlanner=async()=>({error:'No planner on this Mac'});
+/** One judge of a judge job. @type {(request:{provider:string,spec:any},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{answer?:object,criteria?:object[],error?:string,reason?:string}|null>} */
+const noJudge=async()=>({error:'No judge on this Mac'});
+export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,usage=()=>({}),
+ pending=()=>false,allow=()=>{},notify=()=>{},evidence=bundle,now=Date.now,
+ confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
+ pause=ms=>new Promise(r=>setTimeout(r,ms))}){
+ const file=join(dir,'worker-job.json');
+ // The only state kept between ticks: which claim this Mac holds or waits on.
+ let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null,spent=null;
+ // Plans made here from prose goals, kept until their job ends, so an approved
+ // plan is rebuilt from the same V5 text and the planner never runs twice.
+ let plans=[];
+ try{const {plans:saved,...rest}=JSON.parse(readFileSync(file,'utf8'));job=rest;plans=Array.isArray(saved)?saved.filter(plannedEntry).slice(-8):[]}catch{job=null}
+ if(job&&!(valid(job.goal)&&Number.isSafeInteger(job.fence)&&Number.isSafeInteger(job.seq)))job=null;
+ function save(next){job=next;if(next||plans.length)write(file,{...(next||{}),plans});else rmSync(file,{force:true})}
+ function remember(entry){plans=[...plans.filter(p=>p.goal!==entry.goal),entry].slice(-8);save(job)}
+ const current=()=>team(chosen());
+ // Subscriptions out of tokens on this Mac and the cloud free tier at its limit, sorted. From hq-usage.json, never from HQ.
+ const exhausted=()=>{try{return listed(Object.keys(usage()||{}))}catch{return []}};
+ const claim=()=>({goal:job.goal,fence:job.fence});
+ const seq=()=>{const n=job.seq;save({...job,seq:n+1});return n};
+ const report=body=>call('report',{...claim(),...body});
+ const say=text=>{notify(text);return text};
+ function unready(){
+  try{if(!/^[a-f0-9]{40}$/.test(local.revision()))return 'check the installed branch'}catch{return 'check the installed branch'}
+  const r=receipts(),a=agents(),need=participants(current());
+  if(!need.every(p=>r[p]?.status==='Passed'))return 'verify '+need.join(', ')+' first';
+  // The local model is switched on but Ollama or its model is not there: say so, and wait.
+  if(need.includes('local')&&a.local!=='ready')return 'local model not ready ('+(typeof a.local==='string'?a.local.slice(0,80):'check Ollama')+') · start Ollama or switch the local model off';
+  // The same for the cloud model: no key in the keychain yet, or no usable service.
+  if(need.includes('cloud')&&a.cloud!=='ready')return 'cloud model not ready ('+(typeof a.cloud==='string'?a.cloud.slice(0,80):'check the key')+') · add the key or switch the open model off';
+  if(!need.every(p=>a[p]==='ready'))return 'check the CLI logins';
+  // Nothing could plan or review. Leave jobs queued rather than fail them.
+  const out=exhausted();
+  if(current().builders.every(p=>out.includes(p)))return 'every subscription is out of tokens';
+  if(!local.hasSpace())return 'low disk space';
+  if(pending())return 'finish pending local work first';
+  return '';
+ }
+ // Stop the run through the app's own stop path. Never restarted from here.
+ function stopNow(why){if(halt)return;halt=why;objectives.stop();planning?.abort()}
+ // A heartbeat answer, from this module or from the Swift background timer.
+ function observe(reply,key){
+  if(!job||!['held','running'].includes(job.phase))return;
+  if(key&&(key.goal!==job.goal||key.fence!==job.fence))return;
+  if(reply?.error==='stale_claim'){stopNow('stale');return}
+  if(reply?.error)return;
+  lastOk=now();
+  if(reply?.control==='pause'||reply?.control==='cancel')stopNow(reply.control);
+ }
+ async function beat(force=false){
+  if(!job||!['held','running'].includes(job.phase)||halt)return;
+  if(!force&&now()-lastBeat<beatMs)return;
+  lastBeat=now();
+  const key=claim();
+  try{observe(await call('heartbeat',key),key)}
+  catch(e){
+   if(e.code==='stale_claim')stopNow('stale');
+   // Fail closed: never continue work that cannot be reported.
+   else if(now()-lastOk>graceMs)stopNow('unreachable');
+  }
+ }
+ async function fail(reason,detail='',extra=[]){
+  const text=screened(detail),held=job;
+  const events=()=>[...extra.map(e=>({seq:seq(),...e})),...(text?[{seq:seq(),kind:'failed',details:{reason,detail:text}}]:[])];
+  for(let attempt=0;held&&attempt<2;attempt++){
+   try{const list=events();await report({state:'failed',reason,...(list.length?{events:list}:{})});break}
+   catch(e){if(e.code||attempt)break;await pause(1500)}
+  }
+  if(held)plans=plans.filter(p=>p.goal!==held.goal);
+  save(null);
+  return say('HQ job stopped · '+reason.replaceAll('_',' '));
+ }
+ async function acknowledge(control){
+  const state=control==='cancel'?'cancelled':'paused';
+  try{await report({state,events:[{seq:seq(),kind:'stopped',details:{control}}]})}catch{}
+  // A paused job keeps its plan and can come back to this Mac. A cancelled one cannot.
+  if(control==='cancel')plans=plans.filter(p=>p.goal!==job.goal);
+  save(null);
+  return say('HQ job '+state+' by a founder');
+ }
+ function halted(extra=[]){
+  const why=halt;halt=null;
+  // A stale claim means another fence owns the job. Stop and say nothing more to HQ.
+  if(why==='stale'){save(null);return say('HQ job · claim lost · stopped')}
+  if(why==='pause'||why==='cancel')return acknowledge(why);
+  // A subscription ran out of tokens. The task stops; no other agent takes it over.
+  if(why==='exhausted'){const e=spent;spent=null;return fail('provider_exhausted','',[spentEvent(e),...extra])}
+  return fail(why==='mac'?'stopped_on_mac':'hq_unreachable','',extra);
+ }
+ // HQ refused a step. Find out why from a fresh heartbeat and stop accordingly.
+ async function refused(e){
+  if(e.code==='stale_claim'){halt='stale';return halted()}
+  if(e.code==='control_pending'){await beat(true);if(halt)return halted()}
+  return fail(['approval_required','mac_approval_required','stale_plan','invalid_transition'].includes(e.code)?e.code:'hq_refused');
+ }
+ // The one event HQ gets about it: provider and reset time, no CLI text.
+ const spentEvent=e=>({kind:'provider_exhausted',details:exhaustedEvent(e)});
+ function refusal(e){
+  if(e instanceof Refuse)return [e.reason,e.detail];
+  if(e instanceof Stop)return ['preflight_failed',e.message];
+  return ['planning_failed',''];
+ }
+ async function derive(packet,planned,unavailable){
+  const env={base:local.revision(),repository,team:current(),unavailable};
+  const plan=planned?plannedPlan(packet,env,planned):packetPlan(packet,env);
+  allow(plan.tasks.map(t=>t.component));
+  // The app's own preflight: scope, pending work, verified agents, earlier receipt.
+  // The plan's own builder and reviewer for each task are the ones that run.
+  const routing=isDefault(current())&&!plan.unavailable?undefined:plan.tasks.map(({builder,reviewer})=>({builder,reviewer}));
+  return {plan,offer:await objectives.prepare(plan.objective,undefined,routing)};
+ }
+ // One read-only planning start for a prose goal. Nothing it returns runs until
+ // it passes compile() and both approvals. A rejected plan is never retried.
+ async function planProse(packet){
+  const spec=identity(packet,{base:local.revision(),repository});
+  const prose=spec.objective;
+  if(typeof prose!=='string'||!prose.trim()||prose.length>2000||/[\x00-\x09\x0b-\x1f\x7f]/.test(prose))throw new Refuse('packet_invalid');
+  const components=plannableComponents(packet.knowledge?.pinned?.components);
+  if(!components.length)throw new Refuse('component_out_of_scope');
+  let provider=current().planner;
+  if(!plannerProviders.includes(provider))throw new Refuse('planner_unavailable');
+  // The chosen planner is out of tokens: plan with another verified subscription on this Mac.
+  const out=exhausted();
+  if(out.includes(provider)){
+   const r=receipts(),a=agents();
+   provider=current().builders.find(p=>plannerProviders.includes(p)&&!out.includes(p)&&r[p]?.status==='Passed'&&a[p]==='ready');
+   if(!provider)throw new Refuse('subscriptions_exhausted');
+  }
+  say('HQ job · planning with '+provider+' (read only)');
+  planning=new AbortController();
+  let reply;
+  const began=now();
+  try{
+   reply=await planner({provider,prompt:planPrompt({prose,components,base:spec.baseline}),base:spec.baseline},
+    {signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
+  }catch{reply=null}
+  finally{planning=null}
+  // The planner ran out of tokens. Reported once; the job is not planned again.
+  if(!halt&&reply?.exhausted?.provider===provider){spent=reply.exhausted;halt='exhausted'}
+  if(halt)return null;
+  if(!reply||typeof reply.text!=='string')throw new Refuse('planning_failed',typeof reply?.error==='string'?reply.error:'');
+  const x=extract(reply.text);
+  if(x.error)throw new Refuse('plan_rejected',x.error);
+  if(unsafe(x.text))throw new Refuse('plan_rejected','private text in the proposed objective');
+  const u=reply.usage;
+  // For the job's usage summary: how long the planning start took and what its CLI reported.
+  return {text:x.text,provider,seconds:Math.max(0,Math.round((now()-began)/1000)),
+   ...([u?.input,u?.output].every(n=>Number.isSafeInteger(n)&&n>=0)?{usage:{input:u.input,output:u.output,...(Number.isFinite(u.usd)&&u.usd>=0?{usd:u.usd}:{})}}:{})};
+ }
+ // The plan of a judge job: fixed by the packet and by the two judges this Mac
+ // names. No agent plans it and no objective is compiled.
+ function judgePlan(packet,unavailable){
+  const made=assessPlan(identity(packet,{base:local.revision(),repository}),{builders:current().builders,unavailable});
+  if(made.error)throw new Refuse(made.error);
+  return made.plan;
+ }
+ async function propose(j){
+  let plan,planned=null;
+  try{
+   if(isAssess(j.packet))plan=judgePlan(j.packet,exhausted());
+   else{
+    if(isProse(j.packet?.spec)){
+     planned=await planProse(j.packet);
+     if(halt)return halted();
+    }
+    ({plan}=await derive(j.packet,planned,exhausted()));
+   }
+  }catch(e){return fail(...refusal(e))}
+  const mine=planDigest(j.packet.spec,plan);
+  // Kept before HQ sees the plan, so an approval can always be matched to its text.
+  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,provider:planned.provider,
+   seconds:planned.seconds,...(planned.usage?{usage:planned.usage}:{})});
+  let reply;
+  try{reply=await report({state:'awaiting_plan_approval',plan,events:[{seq:seq(),kind:'plan_proposed',details:{planSha256:mine}}]})}
+  catch(e){
+   if(e.code==='stale_claim'){save(null);return say('HQ job · claim lost')}
+   if(e.code==='control_pending'){await beat(true);if(halt)return halted()}
+   if(e.code)return fail(e.status===400?'plan_rejected_by_hq':'hq_refused');
+   throw e;
+  }
+  // HQ hashed something other than what this Mac sent. Do not wait on it.
+  if(reply?.parked!==true||reply.planSha256!==mine){save(null);return say('HQ job · plan digest mismatch · not waiting')}
+  save({...job,phase:'waiting',planSha256:mine,checked:now()});
+  return say('HQ job · plan sent · waiting for a founder');
+ }
+ async function parked(){
+  if(now()-job.checked<parkedMs)return 'HQ job · waiting for a founder to approve the plan';
+  let r;
+  try{r=await call('heartbeat',claim())}
+  catch(e){
+   // Paused, cancelled or taken by another Mac. Nothing to stop: nothing ran.
+   if(e.code==='stale_claim'){save(null);return say('HQ job · no longer waiting')}
+   throw e;
+  }
+  if(r?.parked!==true||r.state!=='awaiting_plan_approval'||r.planSha256!==job.planSha256){save(null);return say('HQ job · no longer waiting')}
+  save({...job,checked:now()});
+  if(r.approvedPlanSha256!==r.planSha256)return 'HQ job · waiting for a founder to approve the plan';
+  const why=unready();
+  if(why)return 'HQ plan approved · '+why;
+  const {job:next}=await call('claim',{repository});
+  if(!next)return 'HQ plan approved · claiming';
+  return take(next);
+ }
+ // The second approval and the move to running, for any kind of job. Null means
+ // both approvals are recorded and the job is running; otherwise what happened.
+ async function bothApprovals(mine,request){
+  say('HQ job · confirm the plan on this Mac');
+  let yes=false,waiting=true;
+  const closing=new AbortController();
+  const ask=Promise.resolve().then(()=>confirm(request,closing.signal)).then(v=>v===true,()=>false);
+  // Keep the lease while a person reads. A pause, cancel or lost claim closes the dialog.
+  const limit=(async()=>{for(const end=now()+confirmMs;waiting&&now()<end&&!halt;){await pause(1000);await beat()}return false})();
+  yes=await Promise.race([ask,limit]);
+  waiting=false;closing.abort();
+  if(halt)return halted();
+  // No, a closed dialog and a timeout are the same answer. Nothing runs.
+  if(yes!==true)return fail('mac_declined');
+  await beat(true);
+  if(halt)return halted();
+  let recorded;
+  try{({recorded}=await report({events:[{seq:seq(),kind:'mac_approved',details:{planSha256:mine}}]}))}
+  catch(e){return refused(e)}
+  if(recorded!==1)return fail('mac_approval_unrecorded');
+  try{if((await report({state:'running'}))?.state!=='running')return fail('hq_refused')}
+  catch(e){return refused(e)}
+  save({...job,phase:'running'});
+  return null;
+ }
+ // An approved judge job. The plan is derived again and must equal the approved
+ // one. It needs the same two approvals as any job, then only reads.
+ async function approvedAssess(j,mine){
+  let plan;
+  try{
+   plan=judgePlan(j.packet,listed(j.plan?.unavailable));
+   if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
+  }catch(e){return fail(...refusal(e))}
+  const now_=usage()||{},hit=[plan.judge,plan.second].find(p=>Object.hasOwn(now_,p));
+  if(hit)return fail('provider_exhausted','',[spentEvent({provider:hit,until:now_[hit]?.until})]);
+  const stopped=await bothApprovals(mine,{goal:j.goal,plan:j.plan,planSha256:mine,assess:true,files:[],limits:plan.limits,preview:'',requests:[],count:2});
+  if(stopped!==null)return stopped;
+  say('HQ job · judging '+plan.component+' (read only)');
+  const answers=[];
+  // One judge after the other, each in its own clone. Neither sees the other's answer.
+  for(const provider of [plan.judge,plan.second]){
+   planning=new AbortController();
+   let reply;
+   try{reply=await judge({provider,spec:j.packet.spec},{signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}})}
+   catch{reply=null}
+   finally{planning=null}
+   if(!halt&&reply?.exhausted?.provider===provider){spent=reply.exhausted;halt='exhausted'}
+   if(!halt)await beat(true);
+   if(halt)return halted();
+   if(!reply?.answer||!Array.isArray(reply.answer.criteria)||!Array.isArray(reply.criteria)||!reply.criteria.length)
+    return fail(['manifesto_mismatch','verdict_rejected'].includes(reply?.reason)?reply.reason:'judging_failed',typeof reply?.error==='string'?reply.error:'');
+   answers.push({judge:provider,answer:reply.answer,criteria:reply.criteria});
+  }
+  // Both judges read the same revision, so they answered the same criteria.
+  if(!isDeepStrictEqual(answers[0].criteria,answers[1].criteria))return fail('manifesto_mismatch');
+  const candidate=assessReceipt({spec:j.packet.spec,plan,planSha256:mine,verdict:combine(answers[0],answers[1],answers[0].criteria),
+   judgedAt:new Date(now()).toISOString(),unsafe});
+  if(candidate.error)return fail(candidate.error);
+  return record(j,candidate,'HQ job · verdict recorded · nothing was changed');
+ }
+ async function approved(j){
+  // Recompute from what HQ returned. Both digests must be this one.
+  let mine='';
+  try{mine=planDigest(j.packet?.spec,j.plan)}catch{}
+  if(!digest.test(mine)||mine!==j.planSha256||mine!==j.approvedPlanSha256)return fail('digest_mismatch');
+  save({...job,planSha256:mine});
+  if(isAssess(j.packet))return approvedAssess(j,mine);
+  let plan,offer,planned=null;
+  // A plan made here from prose is rebuilt from the text kept when it was made.
+  // Never planned again: another Mac, or a reinstall, cannot run it.
+  if(isProse(j.packet?.spec)){
+   planned=plans.find(p=>p.goal===j.goal&&p.baseline===j.packet?.spec?.baseline&&p.planSha256===mine)||null;
+   if(!planned)return fail('plan_unavailable');
+  }
+  try{
+   // Derived around the same subscriptions the plan names as unavailable, so a
+   // reset since then does not change it.
+   ({plan,offer}=await derive(j.packet,planned,listed(j.plan?.unavailable)));
+   // The approved plan must be exactly what this checkout derives from the packet.
+   if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
+   objectives.defer(offer.token,now()+confirmMs+120000);
+  }catch(e){return fail(...refusal(e))}
+  // An agent the plan names ran out of tokens since. Never switched: a new plan needs new approvals.
+  const now_=usage()||{},hit=plan.tasks.flatMap(t=>[t.builder,t.reviewer]).find(p=>Object.hasOwn(now_,p));
+  if(hit)return fail('provider_exhausted','',[spentEvent({provider:hit,until:now_[hit]?.until})]);
+  const stopped=await bothApprovals(mine,{goal:j.goal,plan:j.plan,planSha256:mine,files:plan.tasks.flatMap(t=>t.files),
+   limits:plan.limits,preview:offer.preview,requests:offer.jobs.map(x=>x.request),count:offer.count});
+  if(stopped!==null)return stopped;
+  return run(j,offer,mine,planningOf(planned));
+ }
+ async function run(j,offer,mine,planning=null){
+  say('HQ job · running the approved plan');
+  lastProgress=0;progressed=0;
+  let result,error;
+  try{
+   // Corrections are fixed by the approved plan: two per task, as the plan's limits say.
+   result=await objectives.start(offer.token,true,{maxRepairs:2,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
+  }catch(e){error=e}
+  // What the run used so far, also when it stopped early: one bounded event, no CLI text.
+  const used=result?.id?jobUsage({root,id:result.id,plan:j.plan,planning}):null;
+  const usedEvent=used?[{kind:'usage',details:used}]:[];
+  if(halt)return halted(usedEvent);
+  if(error)return fail(error instanceof Stop?'run_refused':'run_failed',error instanceof Stop?error.message:'');
+  if(!result?.complete)return fail('run_incomplete',result?.message,usedEvent);
+  let candidate;
+  try{candidate=receipt({root,id:result.id,spec:j.packet.spec,planSha256:mine,starts:result.starts,evidence,usage:used})}
+  catch{return fail('evidence_invalid')}
+  // The same summary as a last progress event. The receipt carries it too, so a lost event loses nothing.
+  if(used)try{await report({events:[{seq:seq(),kind:'usage',details:used}]})}catch{}
+  return record(j,candidate,'HQ job · result recorded · patches kept on this Mac');
+ }
+ async function record(j,candidate,done){
+  for(let attempt=0;;attempt++){
+   try{
+    await call('result',{...claim(),candidate});
+    plans=plans.filter(p=>p.goal!==j.goal);
+    save(null);
+    return say(done);
+   }catch(e){
+    if(e.code)return refused(e);
+    if(attempt>=2)return fail('hq_unreachable');
+    await pause(1500);await beat(true);
+    if(halt)return halted();
+   }
+  }
+ }
+ async function take(j){
+  if(!valid(j?.goal)||!Number.isSafeInteger(j.fence)||j.fence<1)return say('HQ job ignored · malformed claim');
+  save({goal:j.goal,fence:j.fence,phase:'held',seq:1,planSha256:null});
+  halt=null;lastOk=lastBeat=now();
+  if(j.control==='pause'||j.control==='cancel')return acknowledge(j.control);
+  if(j.state==='claimed')return propose(j);
+  if(j.state==='awaiting_plan_approval')return approved(j);
+  return fail('unexpected_state');
+ }
+ async function tick(){
+  if(active)return 'HQ job · busy';
+  active=true;
+  try{
+   // A claim held when this process last died. No run is resumed or repeated.
+   if(job&&job.phase!=='waiting'){
+    if(job.phase==='running')try{await report({state:'failed',reason:'interrupted'})}catch{}
+    save(null);
+   }
+   if(job)return await parked();
+   const why=unready();
+   if(why)return 'HQ jobs paused · '+why;
+   const {job:next}=await call('claim',{repository});
+   if(!next)return 'Waiting for HQ jobs';
+   return await take(next);
+  }finally{active=false}
+ }
+ // Bounded, screened progress. Dropped rather than delayed.
+ function progress(text){
+  const line=screened(text,160);
+  if(!line||job?.phase!=='running'||halt||progressed>=200||now()-lastProgress<progressMs)return;
+  lastProgress=now();progressed++;
+  report({events:[{seq:seq(),kind:'progress',details:{text:line}}]}).catch(e=>{if(e.code==='stale_claim')stopNow('stale')});
+ }
+ return {tick,beat,observe,progress,
+  stop(){if(job&&['held','running'].includes(job.phase))stopNow('mac')},
+  // A CLI this job started reported its subscription out of tokens. Stop the task.
+  exhausted(entry){if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted')}},
+  get lease(){return job&&['held','running'].includes(job.phase)&&!halt?claim():null},
+  get phase(){return job?.phase||'idle'},get busy(){return active}};
+}
