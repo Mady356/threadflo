@@ -54,9 +54,9 @@
 .top a:hover, .parts a:hover, .focus a:hover, .tools summary:hover { text-decoration: none; }
 .top > nav a:hover, .focus a:hover, .tools a:hover, .tools summary:hover { background: var(--hq-hover); }
 .top > nav a[aria-current] { color: var(--hq-accent); background: var(--hq-soft); }
-/* Jobs waiting for a person, beside Today. The warn pair is the one HQ uses for "needs a founder". */
+/* What needs a founder, beside Today (Figma frame 92): HQ's warn colour, filled. */
 .top > nav a .count {
-  min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--hq-warn-bg); color: var(--hq-warn);
+  min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--hq-warn); color: var(--hq-paper);
   font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
 }
 .aside { display: flex; align-items: center; gap: 12px; margin-left: auto; }

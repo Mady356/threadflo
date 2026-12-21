@@ -6,6 +6,7 @@ import { slackPermalink, verifySlackSignature, type SlackConfig } from "./hq-sla
 import { isNoteKind, noteKindLabel, noteKindPhrase, objectiveLimit, type NoteKind, type NoteStatus, type NotesView, type NoteUnderstood,
   type NoteView } from "./hq-slack-notes-view";
 import { queueJob, WorkerError } from "./hq-worker";
+import { todoFromNote } from "./hq-todos";
 
 /**
  * Notes from Slack (docs/architecture/hq-slack.md, "Notes"). The founders tell HQ which messages matter:
@@ -366,6 +367,10 @@ export async function finishNote(db: Pool, pending: Pending, deps: NotesDeps) {
   const { rows: [saved] } = await db.query<{ summary: string; component: string | null; confidence: "high" | "low" | null; understood: NoteUnderstood;
     withheld: boolean }>("SELECT summary, component, confidence, understood, withheld FROM threadflo_hq.slack_notes WHERE id=$1", [pending.id]);
   if (!saved) return { understood, component: null, posted: false };
+  // A to-do note becomes a to-do on Today, once (migration 008). It never holds up the reply in Slack.
+  if (pending.kind === "todo") {
+    await todoFromNote(db, pending.id).catch(error => console.error("[hq-slack-notes] to-do", (error as { code?: unknown })?.code ?? "unknown"));
+  }
   const item = saved.component ? deps.items.find(entry => entry.id === saved.component)?.name ?? null : null;
   const ack = acknowledgement({ kind: pending.kind, ...saved }, item, deps.config.origin);
   const posted = await deps.send("chat.postMessage", { channel: deps.config.channel, ...ack,

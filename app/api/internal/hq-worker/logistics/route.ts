@@ -4,8 +4,7 @@ import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/obse
 import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
 import { hostedDatabase } from "@/lib/living-map/hosted-ledger";
 import { workerReply } from "@/lib/living-map/hq-worker-http";
-import { slackFounders } from "@/lib/living-map/hq-slack-notes";
-import { deleteEntry, logisticsStatus, logisticsView, saveEntry } from "@/lib/living-map/hq-logistics";
+import { deleteEntry, founderLabels as people, indiaToday as today, logisticsStatus, logisticsView, saveEntry } from "@/lib/living-map/hq-logistics";
 import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
 import { LogisticsError } from "@/lib/living-map/hq-logistics-view";
 
@@ -28,9 +27,6 @@ async function access(req: NextRequest) {
   return { founder, db };
 }
 
-/** The founders' labels: from the Slack founders setting when it is set, else the two founders. */
-const people = () => { const founders = slackFounders(); return founders ? [...founders.values()] : ["mady", "advik"]; };
-const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 export async function GET(req: NextRequest) {
   const allowed = await access(req).catch(() => null);

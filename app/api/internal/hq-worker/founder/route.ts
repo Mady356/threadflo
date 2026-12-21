@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
-import { createEnrolment, founderControl, queueJob, revokeDevice, WorkerError, workerOverview } from "@/lib/living-map/hq-worker";
+import { createEnrolment, founderControl, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
 import { announce, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
@@ -10,6 +10,10 @@ import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
 import { deleteNote, editNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
+import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
+import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
+import { addTodo, deleteTodo, editTodo, todosView, todoStatus } from "@/lib/living-map/hq-todos";
+import { founderLabelFor, TodoError } from "@/lib/living-map/hq-todos-view";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
 // The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
@@ -31,18 +35,33 @@ export async function GET(req: NextRequest) {
     // Display only. It never fails the page either.
     const component = req.nextUrl.searchParams.get("component");
     // Notes the founders sent to HQ from Slack: this item's, the draft this job came from, or (on Today and Work) the open ones.
-    const [overview, notifications, slack, notes] = await Promise.all([workerOverview(db, goal, component),
+    // Today (docs/architecture/hq-today.md), read with the rest so the count beside Today is right on every page: what
+    // runs on the Macs, the founders' to-do lists, and the Logistics entries and settings that can need attention.
+    // None of these fails the page: each says "not set up" or "unavailable" instead.
+    const people = founderLabels();
+    const viewer = { id: founder.id, label: founderLabelFor(people, { email: founder.email }) };
+    const today = indiaToday();
+    const settings = settingsStatus(process.env, { oidc: Boolean(req.headers.get("x-vercel-oidc-token")) });
+    const [overview, notifications, slack, notes, activity, todos, logistics] = await Promise.all([workerOverview(db, goal, component),
       pushStatus(db, founder.id), slackView(db, { goal, component }),
-      notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders() })]);
+      notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders() }),
+      goal || component ? null : todayActivity(db).catch(() => null),
+      goal || component ? null : todosView(db, { people, viewer, today, jobTitle: workerJobTitle }),
+      goal || component ? null : logisticsView(db, { people, settings, today }).then(({ state, today: day, accounts, settings: list }) =>
+        ({ state, today: day, accounts, settings: list }))]);
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
     // Jobs queued from a Slack note are about one map item, and every founder reads them too.
     const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
+    // Progress and token events only for jobs this founder can read, like the jobs themselves.
+    const mine = activity && { progress: activity.progress.filter(row => allowed.has(row.goal)), builders: activity.builders.filter(row => allowed.has(row.goal)),
+      exhausted: activity.exhausted.filter(row => allowed.has(row.goal)) };
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
       events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
-      slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes });
+      slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes,
+      ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }) });
   } catch (error) { return workerFailure(error); }
 }
 
@@ -96,6 +115,19 @@ export async function POST(req: NextRequest) {
       } catch (error) {
         throw error instanceof NoteError ? new WorkerError(error.code, ["invalid_command", "private_text", "item_required"].includes(error.code) ? 400
           : error.code === "unknown_note" ? 404 : 409) : error;
+      }
+    }
+    // Today's to-do lists: any founder adds, changes or deletes any to-do on either list. Every text is screened for
+    // secrets. A change made on an older copy is refused, so one founder never silently overwrites the other.
+    if (["todo_add", "todo_edit", "todo_delete"].includes(String(body.action))) {
+      const people = founderLabels();
+      const who = { id: founder.id, label: founderLabelFor(people, { email: founder.email }) };
+      try {
+        if (body.action === "todo_add") return workerReply(await addTodo(db, who, body, people));
+        if (body.action === "todo_edit") return workerReply(await editTodo(db, who, body, people));
+        return workerReply(await deleteTodo(db, who, body));
+      } catch (error) {
+        throw error instanceof TodoError ? new WorkerError(error.code, todoStatus(error.code)) : error;
       }
     }
     // A judge job needs no session: it reads one item's manifesto at the deployed commit. It still needs both approvals.

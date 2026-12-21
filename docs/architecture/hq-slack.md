@@ -51,11 +51,11 @@ Decided once, when it arrives, conservatively, and the reason is stored and show
 - **A job**, when the message is a reply in the thread of HQ's post about that job, or when it links to exactly one job on this HQ (`…/internal/control-room/map?area=work&job=<id>`) that exists.
 - **A map item**, when it names exactly one item: by its id (`module:purchase`, `workflow:purchase.orders`), or by its full name as the registry or map shows it, when that name has at least two meaningful words ("Purchase Orders", "Receive stock", "Product & Stock"). One-word names ("Sales", "Ask", "Purchase") and names that are mostly filler ("For stock") are only matched by id, because they are everyday words. When two different items are named, neither is chosen. A longer name wins over a shorter one inside it.
 - A message can be about a job and an item at once.
-- **Unfiled**, otherwise: Today's "From Slack" lists it with **Attach to…** (any map item, or any job this founder can read) and **Not about anything**, which hides it. On an item or job, **Not about this · move to Unfiled** undoes a wrong match.
+- **Unfiled**, otherwise: Today's "From Slack" listed it with **Attach to…** (Today v2 no longer shows this list; see [hq-today.md](hq-today.md)) (any map item, or any job this founder can read) and **Not about anything**, which hides it. On an item or job, **Not about this · move to Unfiled** undoes a wrong match.
 
 ### Where founders see it
 
-- **Today → From Slack** (founders only): the five latest filed messages, each with what it is about, then everything unfiled with the attach controls, and a link to the channel. When Slack is not set up the section says "Not set up" and which settings are missing — names only, never values — or that migration 005 is missing.
+- **Today → From Slack** (founders only; removed from Today in v2, [hq-today.md](hq-today.md)): the five latest filed messages, each with what it is about, then everything unfiled with the attach controls, and a link to the channel. When Slack is not set up the section says "Not set up" and which settings are missing — names only, never values — or that migration 005 is missing.
 - **Job page → From Slack**: messages about that job. Hidden when there are none.
 - **Item brief → From Slack**: messages about that item, under the agent verdict. Hidden when there are none.
 
@@ -100,7 +100,7 @@ Only on these explicit actions, once per action, HQ calls a model through **Verc
 ### In HQ
 
 - **Item brief → Notes from Slack**: the item's Decisions, Open questions, To-dos and Job drafts. Hidden when there are none.
-- **Today → Notes from Slack** (above "From Slack"): open to-dos with owner and due date, open questions, decisions of the last fourteen days, and Unfiled notes, each with **Attach to…**.
+- **Today** (v2, [hq-today.md](hq-today.md)): every to-do note becomes a to-do on its owner's list (or the sender's, when it names nobody), once; open questions and unfiled notes are rows in Needs attention that open the note in place (**Answer**, **Attach**); decisions of the last fourteen days are Recent decisions.
 - **Work → Job drafts from Slack**: each open job draft with its objective in an editable box (the summary, then the detail, at most 850 characters), a **Which map item…** choice, and **Queue this job**.
 - On every note: **Edit** (summary, detail; owner and due for a to-do), **Move to… / Attach to…** (another item or Unfiled), **Mark answered** (question) / **Mark done** (to-do) and back, **Delete** (hidden from HQ; kept in the database), and **Open in Slack ↗** (the message, or HQ's reply for `/hq`). A note edited in HQ is never overwritten by a late model answer.
 - The passive "From Slack" list above keeps working as before. Notes are what founders act on.
@@ -225,7 +225,7 @@ The app above is live. To add **Send to HQ** and `/hq`:
 3. **Vercel, AI Gateway.** Team → **AI Gateway**: make sure it is enabled for the team and has credit (a team on the free allowance can use it). No key is needed: HQ uses the project's OIDC token, which Vercel issues by default (Project → Settings → Security → *Secure backend access with OIDC federation* stays on). Only if that is off, create an AI Gateway API key and add it as `AI_GATEWAY_API_KEY` (Preview, Sensitive).
 4. **Redeploy** the HQ deployment.
 5. **Migration.** Take a manual backup, then run `supabase/hq/006_slack_notes.sql` in the SQL editor of the HQ Supabase project, as 003–005 were. It is additive and can be run again.
-6. **Check.** In the channel type `/hq help` (only you see the answer), then `/hq todo test note for module:purchase`. Within a few seconds HQ replies in the channel; the note appears on Today under "Notes from Slack". On a message, ⋮ → **Send to HQ** → Question → Save: HQ replies in that message's thread. Delete the test notes in HQ.
+6. **Check.** In the channel type `/hq help` (only you see the answer), then `/hq todo test note for module:purchase`. Within a few seconds HQ replies in the channel; the to-do appears on Today in that founder's to-do list. On a message, ⋮ → **Send to HQ** → Question → Save: HQ replies in that message's thread. Delete the test notes in HQ.
 
 **Without migration 005** HQ posts nothing to Slack and keeps nothing; Today says "Slack is connected, but the HQ database is missing its Slack table (migration 005)"; the events route answers Slack 200 so the subscription stays on; pages check for the table with `to_regclass` first, so no page load puts an error in the database log. The queue, Macs, browser notifications and the rest of HQ are unaffected.
 

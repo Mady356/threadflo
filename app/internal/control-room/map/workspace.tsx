@@ -13,11 +13,13 @@ import { JourneyDetail } from "./journey-detail";
 import { journeyState } from "./journey-model";
 import { journeyByComponent } from "@/lib/living-map/journeys";
 import { useReviewFeed } from "./github-changes";
-import { Today, Work } from "./overview";
+import { Work } from "./overview";
+import { Today } from "./today";
 import { Logistics } from "./logistics";
 import { useWorkerQueue } from "./hq-work";
 import { useWaitingBadge } from "./hq-notify";
-import { waitingJobs } from "@/lib/living-map/hq-work";
+import { attentionCount } from "@/lib/living-map/hq-today";
+import { manifestoFor } from "@/lib/living-map/manifesto";
 import { AtlasIndex } from "./atlas-index";
 import { AtlasPage, explorerHref } from "./atlas-page";
 import { KnowledgeDialog } from "./knowledge-dialog";
@@ -210,7 +212,8 @@ export function LivingMapWorkspace() {
   // One read of the Mac queue for the whole HQ page, on the snapshot's refresh: Today, Work, the count beside Today
   // and the tab title all show the same jobs.
   const queue = useWorkerQueue(Boolean(data?.notesAllowed && data.author && (inbox || landing || journey)), null, data);
-  const waiting = queue.status === "ready" && queue.data ? waitingJobs(queue.data.jobs) : 0;
+  // Everything in Today's "Needs attention", shown or folded: the count beside Today and in the tab title.
+  const waiting = queue.status === "ready" && queue.data ? attentionCount(queue.data, id => manifestoFor(id)?.revision) : 0;
   useWaitingBadge(waiting);
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
@@ -218,7 +221,7 @@ export function LivingMapWorkspace() {
       <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : logistics ? "logistics" : "map"} waiting={waiting}
         detail={journey ? component?.id : undefined} fixture={data?.designFixture} snapshot={data}>
         {notice}
-        {data && (inbox ? <Today reviews={reviews} snapshot={data} queue={queue} onAccessChanged={onAccessChanged} />
+        {data && (inbox ? <Today reviews={reviews} snapshot={data} queue={queue} />
           : work ? <Work reviews={reviews} snapshot={data} queue={queue} job={params.get("job")} macs={params.get("macs") === "1"} />
           : logistics ? <Logistics snapshot={data} queue={queue} />
           : <>

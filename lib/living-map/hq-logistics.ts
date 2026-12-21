@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
+import { slackFounders } from "./hq-slack-notes";
 import { isLogisticsKind, LogisticsError, readFields, type AccountView, type ContactView, type CostView, type DocumentView, type FieldsOf,
   type LogisticsKind, type LogisticsView, type RuleView, type SettingView } from "./hq-logistics-view";
 
@@ -10,6 +11,17 @@ import { isLogisticsKind, LogisticsError, readFields, type AccountView, type Con
  */
 
 type Json = Record<string, unknown>;
+
+/**
+ * The founders' labels: from the Slack founders setting (THREADFLO_HQ_SLACK_FOUNDERS) when it is set, else the two
+ * founders. Logistics' owners and payers and Today's to-do lists use the same labels.
+ */
+export const founderLabels = (env: Record<string, string | undefined> = process.env) => {
+  const founders = slackFounders(env);
+  return founders ? [...founders.values()] : ["mady", "advik"];
+};
+/** The date in India, YYYY-MM-DD: renewals and due dates are counted against it. */
+export const indiaToday = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const tables: Record<LogisticsKind, string> = {
