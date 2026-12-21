@@ -165,6 +165,8 @@
   .focus p { order: 3; width: 100%; font-size: 13px; }
 }
 @media (max-width:420px) {
+  .top > nav a { padding: 8px 4px; gap: 5px; font-size: 13px; white-space: nowrap; }
+  .top > nav a > svg { display: none; }
   .land .node { font-size: 12px; gap: 6px; padding: 9px 8px; }
   .land[data-many="true"] .node > svg:first-child { display: none; }
 }
