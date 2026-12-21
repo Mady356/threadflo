@@ -23,7 +23,7 @@ import { queueJob, WorkerError } from "./hq-worker";
 
 export const foundersVariable = "THREADFLO_HQ_SLACK_FOUNDERS";
 export const modelVariable = "THREADFLO_HQ_SLACK_MODEL";
-export const defaultModel = "anthropic/claude-haiku-4.5";
+export const defaultModel = "anthropic/claude-haiku-5.5";
 export const gatewayUrl = "https://ai-gateway.vercel.sh/v1/chat/completions";
 export const shortcutId = "send_to_hq";
 export const modalId = "hq_note";

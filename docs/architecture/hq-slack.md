@@ -87,7 +87,7 @@ Only on these explicit actions, once per action, HQ calls a model through **Verc
 - The model gets the founder's chosen kind, today's date, the founder labels, the map's items (id and name, from the same registry HQ uses) and the Slack text as one JSON string between `<<<SLACK_DATA` and `SLACK_DATA>>>`, described as untrusted data.
 - The answer is checked strictly (`readUnderstood`): exactly these seven keys; the kind the founder chose; a summary that is one line of at most 200 characters; detail at most 800; a component that is one of the ids HQ sent, or null; owner and due only for a to-do, the owner a listed founder and the due date a real date; confidence `high` or `low`; nothing that looks like a path or a key. Anything else is refused as a whole.
 - **If the model is unavailable, too slow, or answers badly, the note is still saved** with the founder's own words (the `/hq` text, the chosen message's first line, or the form's note) as its summary, in Unfiled, and the reply in Slack says so. The note itself is saved *before* the model is asked, inside Slack's three seconds, so a founder's command is never lost.
-- **Model:** `THREADFLO_HQ_SLACK_MODEL` when it looks like a Gateway model id, else `anthropic/claude-haiku-4.5`.
+- **Model:** `THREADFLO_HQ_SLACK_MODEL` when it looks like a Gateway model id, else `anthropic/claude-haiku-5.5`.
 - **Credentials:** `AI_GATEWAY_API_KEY` when set; otherwise the deployment's Vercel OIDC token, which Vercel passes to each function request (`x-vercel-oidc-token`) or as `VERCEL_OIDC_TOKEN`. With neither, HQ does not call a model and every note keeps the founder's words.
 
 ### What HQ answers in Slack
@@ -162,7 +162,7 @@ HQ calls these Web API methods: `chat.postMessage` (to the configured channel on
 | Variable | What | Sensitive |
 | --- | --- | --- |
 | `THREADFLO_HQ_SLACK_FOUNDERS` | Who may send to HQ: `U123:mady,U456:advik` (Slack → a founder's profile → ⋮ → Copy member ID). Labels are lower-case names. | No |
-| `THREADFLO_HQ_SLACK_MODEL` | Optional. A Gateway model id; default `anthropic/claude-haiku-4.5`. | No |
+| `THREADFLO_HQ_SLACK_MODEL` | Optional. A Gateway model id; default `anthropic/claude-haiku-5.5`. | No |
 | `AI_GATEWAY_API_KEY` | Optional. Only if the project's OIDC token should not be used. | **Yes** |
 
 ## Setting it up
