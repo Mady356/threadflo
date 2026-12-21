@@ -6,20 +6,26 @@ import { pilotStore } from "@/lib/communication-pilot/db";
 import { STATUS_LABEL } from "@/lib/communication-pilot/outreach";
 import { canManage, loadAccountView, pilotEnabled, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
 import { formatPhone, maskPhone } from "@/lib/communications/phone";
-import { getCurrentUser } from "@/lib/server/auth";
+import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
+import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Communication pilot: a founder's own WhatsApp number, read-only.
- * Hidden (404) unless THREADFLO_COMMUNICATION_PILOT=1 and the signed-in user
+ * Hidden (404) unless THREADFLO_HQ_WHATSAPP=1 and the signed-in user
  * is a viewer of at least one pilot account; each viewer sees only the
  * accounts that list them. Full numbers are shown to the account's owner only.
  */
-/** The account, if the signed-in user owns it. Every action re-checks this on the server. */
+/** A signed-in founder on the hosted HQ, with WhatsApp switched on. Everyone else gets 404. */
+async function founder() {
+  if (!pilotEnabled() || !hostedHqConfig()) notFound();
+  return requireEngineeringFounder();
+}
+
+/** The account, if the signed-in founder owns it. Every action re-checks this on the server. */
 async function ownedAccount(form: FormData) {
-  if (!pilotEnabled()) notFound();
-  const user = await getCurrentUser();
+  const user = await founder();
   const account = (await pilotStore().accounts()).find((a) => a.id === String(form.get("account") ?? ""));
   if (!user || !account || !canManage(account, user.id)) notFound();
   return account;
@@ -32,7 +38,7 @@ async function track(form: FormData) {
   const account = await ownedAccount(form);
   let notice: string;
   try {
-    const r = await trackNumber(pilotStore(), account, String(form.get("number") ?? ""));
+    const r = await trackNumber(pilotStore(), account, String(form.get("number") ?? ""), undefined, String(form.get("name") ?? ""));
     notice = `Now tracking ${formatPhone(r.phone)}.${r.history ? ` ${r.history.kept} past message(s) read${r.history.complete ? "" : " (more remain; try again later)"}.` : ""}`;
   } catch (error) {
     notice = (error as Error).message;
@@ -54,9 +60,8 @@ async function untrack(form: FormData) {
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
-  if (!pilotEnabled()) notFound();
+  const user = await founder();
   const notice = (await searchParams).notice;
-  const user = await getCurrentUser();
   const store = pilotStore();
   const accounts = visibleAccounts(await store.accounts(), user?.id);
   if (!user || !accounts.length) notFound();
@@ -66,7 +71,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   return (
     <Screen title="Communication pilot">
       {notice ? <p role="status"><strong>{notice}</strong></p> : null}
-      <p><strong>Read-only.</strong> Threadflo reads the chats each account&apos;s policy allows and sends nothing. Statuses below are Threadflo&apos;s reading of a chat, not facts, and nothing here is shared with HQ.</p>
+      <p><strong>Read-only.</strong> Threadflo reads the chats each account&apos;s policy allows and sends nothing. Statuses below are Threadflo&apos;s reading of a chat, not facts, and only who needs a reply or a follow-up is shown on Today.</p>
       {loaded.map(({ account, data, log }) => {
         const phone = (digits: string | null) => (account.ownerUserId === user.id ? formatPhone(digits) || "Number hidden" : maskPhone(digits));
         const ident = (id: string) => {
@@ -87,12 +92,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
                 <form action={track}>
                   <input type="hidden" name="account" value={account.id} />
                   <label>WhatsApp number <input name="number" inputMode="tel" placeholder="+91 98765 43210" required /></label>{" "}
+                  <label>Name (optional) <input name="name" maxLength={60} placeholder="Anita" /></label>{" "}
                   <button type="submit" className="tf-button tf-primary">Track</button>
                 </form>
                 <ul>{account.chatPolicy.numbers.map((n) => (
                   <li key={n}>
                     <form action={untrack}>
-                      {formatPhone(n)}{" "}
+                      {account.chatPolicy.names?.[n] ? `${account.chatPolicy.names[n]} · ` : ""}{formatPhone(n)}{" "}
                       <input type="hidden" name="account" value={account.id} />
                       <input type="hidden" name="number" value={n} />
                       <button type="submit" className="tf-button">Stop tracking and delete</button>

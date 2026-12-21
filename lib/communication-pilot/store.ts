@@ -1,4 +1,3 @@
-import type { CommsDB } from "@/lib/communications/db";
 import type { NormalizedEvent } from "@/lib/communication-lab/types";
 import { parsePolicy, type ChatPolicy } from "./policy";
 
@@ -41,7 +40,14 @@ export interface PilotStore {
   setPolicy(accountId: string, policy: ChatPolicy): Promise<void>;
   /** Delete everything stored for one chat. Returns events deleted. */
   forgetChat(accountId: string, conversationKey: string): Promise<number>;
+  /** One line per stored 1:1 chat: who wrote when. Enough for the outreach status without reading message text. */
+  chatSummaries(accountIds: string[]): Promise<ChatSummary[]>;
 }
+
+export type ChatSummary = {
+  accountId: string; conversationKey: string; phone: string | null; firstAt: string; startedByUs: boolean;
+  lastOurs: string | null; lastTheirs: string | null; ours: number; theirs: number; firstOursAt: string | null;
+};
 
 const occurredAt = (e: NormalizedEvent) => (e.type === "message" ? e.sentAt : e.type === "edit" ? e.editedAt : e.type === "delete" ? e.deletedAt : e.at);
 
@@ -50,8 +56,8 @@ const toAccount = (r: Record<string, any>): PilotAccount => ({
   label: r.label,
   providerKind: r.provider_kind,
   routingKey: r.routing_key,
-  ownerUserId: r.owner_user_id,
-  viewerUserIds: Array.isArray(r.viewer_user_ids) ? r.viewer_user_ids.map(String) : [],
+  ownerUserId: String(r.owner_user_id).toLowerCase(),
+  viewerUserIds: Array.isArray(r.viewer_user_ids) ? r.viewer_user_ids.map((v: unknown) => String(v).toLowerCase()) : [],
   chatPolicy: parsePolicy(r.chat_policy),
   consent: r.consent,
   retentionDays: Number(r.retention_days),
@@ -59,52 +65,60 @@ const toAccount = (r: Record<string, any>): PilotAccount => ({
   createdAt: new Date(r.created_at).toISOString(),
 });
 
-export class DbPilotStore implements PilotStore {
-  constructor(private db: CommsDB) {}
+type Sql = { query: <R = Record<string, any>>(text: string, params?: unknown[]) => Promise<{ rows: R[] }> };
+
+/** HQ's own database (schema threadflo_hq, supabase/hq/009_whatsapp.sql), through the HQ runtime login. */
+export class SqlPilotStore implements PilotStore {
+  constructor(private db: Sql, private schema = "threadflo_hq") {
+    if (!/^[a-z_][a-z0-9_]*$/.test(schema)) throw Error("Invalid schema");
+  }
+  private t(name: "accounts" | "events" | "ingest_log") {
+    return `${this.schema}.whatsapp_${name}`;
+  }
 
   async accounts() {
-    return (await this.db.select("comms_pilot_accounts", {}, { order: [["created_at", "asc"]] })).map(toAccount);
+    return (await this.db.query(`select * from ${this.t("accounts")} order by created_at`)).rows.map(toAccount);
   }
 
   async accountByRoute(providerKind: PilotProviderKind, routingKey: string) {
-    const [row] = await this.db.select("comms_pilot_accounts", { provider_kind: providerKind, routing_key: routingKey }, { limit: 1 });
+    const { rows: [row] } = await this.db.query(`select * from ${this.t("accounts")} where provider_kind = $1 and routing_key = $2`, [providerKind, routingKey]);
     return row ? toAccount(row) : null;
   }
 
   async knownMessageIds(accountId: string, ids: string[]) {
-    const found = new Set<string>();
-    for (let i = 0; i < ids.length; i += 200) {
-      const rows = await this.db.select<{ provider_message_id: string }>("comms_pilot_events", { account_id: accountId, provider_message_id: { in: ids.slice(i, i + 200) } }, { columns: "provider_message_id" });
-      for (const r of rows) found.add(r.provider_message_id);
-    }
-    return found;
+    if (!ids.length) return new Set<string>();
+    const { rows } = await this.db.query<{ provider_message_id: string }>(
+      `select distinct provider_message_id from ${this.t("events")} where account_id = $1 and provider_message_id = any($2::text[])`, [accountId, ids]);
+    return new Set(rows.map((r) => r.provider_message_id));
   }
 
   async append(account: PilotAccount, via: StoredEvent["via"], events: NormalizedEvent[]) {
     let inserted = 0;
     for (let i = 0; i < events.length; i += 200) {
-      const rows = events.slice(i, i + 200).map((event) => ({
-        account_id: account.id,
-        provider_kind: account.providerKind,
-        provider_event_key: event.providerEventKey,
-        provider_message_id: "providerMessageId" in event ? event.providerMessageId : null,
-        conversation_key: event.type === "message" ? event.providerConversationId : null,
-        event_type: event.type,
-        event,
-        via,
-        occurred_at: occurredAt(event),
-      }));
-      inserted += (await this.db.insert("comms_pilot_events", rows, { onConflict: ["account_id", "provider_kind", "provider_event_key"], ignoreDuplicates: true })).length;
+      const batch = events.slice(i, i + 200);
+      const { rows } = await this.db.query(
+        `insert into ${this.t("events")} (account_id, provider_kind, provider_event_key, provider_message_id, conversation_key, event_type, event, via, occurred_at)
+         select $1, $2, x.key, x.message, x.conversation, x.type, x.event, $3, x.at
+         from jsonb_to_recordset($4::jsonb) as x(key text, message text, conversation text, type text, event jsonb, at timestamptz)
+         on conflict (account_id, provider_kind, provider_event_key) do nothing returning seq`,
+        [account.id, account.providerKind, via, JSON.stringify(batch.map((event) => ({
+          key: event.providerEventKey,
+          message: "providerMessageId" in event ? event.providerMessageId : null,
+          conversation: event.type === "message" ? event.providerConversationId : null,
+          type: event.type,
+          event,
+          at: occurredAt(event),
+        })))]);
+      inserted += rows.length;
     }
     return inserted;
   }
 
-  /** Every stored event in arrival order, read in pages (the Supabase API caps a single read). */
   async events(accountId: string) {
     const out: StoredEvent[] = [];
     let after = 0;
     for (;;) {
-      const rows = await this.db.select("comms_pilot_events", { account_id: accountId, seq: { gt: after } }, { order: [["seq", "asc"]], limit: 1000, columns: "seq,account_id,provider_kind,via,event" });
+      const { rows } = await this.db.query(`select seq, account_id, provider_kind, via, event from ${this.t("events")} where account_id = $1 and seq > $2 order by seq limit 1000`, [accountId, after]);
       for (const r of rows) out.push({ seq: Number(r.seq), accountId: r.account_id, providerKind: r.provider_kind, via: r.via, event: typeof r.event === "string" ? JSON.parse(r.event) : r.event });
       if (rows.length < 1000) return out;
       after = Number(rows.at(-1)!.seq);
@@ -112,22 +126,48 @@ export class DbPilotStore implements PilotStore {
   }
 
   async log(accountId: string | null, providerKind: string, via: StoredEvent["via"], c: IngestCounts, detail: string | null = null) {
-    await this.db.insert("comms_pilot_ingest_log", { account_id: accountId, provider_kind: providerKind, via, kept: c.kept, duplicate: c.duplicate, skipped_chat: c.skippedChat, skipped_group: c.skippedGroup, skipped_unknown: c.skippedUnknown, rejected: c.rejected, detail: detail?.slice(0, 300) ?? null });
+    await this.db.query(`insert into ${this.t("ingest_log")} (account_id, provider_kind, via, kept, duplicate, skipped_chat, skipped_group, skipped_unknown, rejected, detail)
+      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, [accountId, providerKind, via, c.kept, c.duplicate, c.skippedChat, c.skippedGroup, c.skippedUnknown, c.rejected, detail?.slice(0, 300) ?? null]);
   }
 
   async recentLog(accountId: string, limit: number) {
-    const rows = await this.db.select("comms_pilot_ingest_log", { account_id: accountId }, { order: [["received_at", "desc"]], limit });
+    const { rows } = await this.db.query(`select * from ${this.t("ingest_log")} where account_id = $1 order by received_at desc, id desc limit $2`, [accountId, limit]);
     return rows.map((r) => ({ via: r.via, receivedAt: new Date(r.received_at).toISOString(), detail: r.detail, kept: r.kept, duplicate: r.duplicate, skippedChat: r.skipped_chat, skippedGroup: r.skipped_group, skippedUnknown: r.skipped_unknown, rejected: r.rejected }));
   }
 
   async setPolicy(accountId: string, policy: ChatPolicy) {
-    await this.db.update("comms_pilot_accounts", { id: accountId }, { chat_policy: policy });
+    await this.db.query(`update ${this.t("accounts")} set chat_policy = $2::jsonb where id = $1`, [accountId, JSON.stringify(policy)]);
   }
 
   async forgetChat(accountId: string, conversationKey: string) {
-    return Number(await this.db.rpcValue<number>("comms_pilot_forget_chat", { p_account: accountId, p_conversation_key: conversationKey }));
+    const { rows: [r] } = await this.db.query<{ n: number }>(`select ${this.schema}.whatsapp_forget_chat($1, $2) as n`, [accountId, conversationKey]);
+    return Number(r?.n ?? 0);
+  }
+
+  async chatSummaries(accountIds: string[]) {
+    if (!accountIds.length) return [];
+    const { rows } = await this.db.query(
+      `select account_id, conversation_key,
+         min(occurred_at) as first_at,
+         (array_agg(event->>'fromBusiness' order by occurred_at, seq))[1] = 'true' as first_ours,
+         max(occurred_at) filter (where event->>'fromBusiness' = 'true') as last_ours,
+         max(occurred_at) filter (where event->>'fromBusiness' = 'false') as last_theirs,
+         count(*) filter (where event->>'fromBusiness' = 'true')::int as ours,
+         count(*) filter (where event->>'fromBusiness' = 'false')::int as theirs,
+         min(occurred_at) filter (where event->>'fromBusiness' = 'true') as first_ours_at,
+         (array_agg(event->>'counterpartPhone') filter (where event->>'counterpartPhone' is not null))[1] as phone
+       from ${this.t("events")}
+       where account_id = any($1::uuid[]) and event_type = 'message' and event->>'conversationKind' = 'direct'
+       group by account_id, conversation_key`, [accountIds]);
+    return rows.map(toSummary);
   }
 }
+
+const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
+const toSummary = (r: Record<string, any>): ChatSummary => ({
+  accountId: r.account_id, conversationKey: r.conversation_key, phone: r.phone ?? null, firstAt: iso(r.first_at)!, startedByUs: Boolean(r.first_ours),
+  lastOurs: iso(r.last_ours), lastTheirs: iso(r.last_theirs), ours: Number(r.ours), theirs: Number(r.theirs), firstOursAt: iso(r.first_ours_at),
+});
 
 /** Same contract in memory, for tests and local runs without a database. */
 export class MemoryPilotStore implements PilotStore {
@@ -167,6 +207,19 @@ export class MemoryPilotStore implements PilotStore {
   async setPolicy(accountId: string, policy: ChatPolicy) {
     const a = this.list.find((x) => x.id === accountId);
     if (a) a.chatPolicy = policy;
+  }
+  async chatSummaries(accountIds: string[]) {
+    const out = new Map<string, ChatSummary>();
+    for (const r of [...this.rows].sort((a, b) => occurredAt(a.event).localeCompare(occurredAt(b.event)) || a.seq - b.seq)) {
+      if (!accountIds.includes(r.accountId) || r.event.type !== "message" || r.event.conversationKind !== "direct") continue;
+      const e = r.event;
+      const key = `${r.accountId}:${e.providerConversationId}`;
+      const s = out.get(key) ?? { accountId: r.accountId, conversationKey: e.providerConversationId, phone: e.counterpartPhone, firstAt: e.sentAt, startedByUs: e.fromBusiness, lastOurs: null, lastTheirs: null, ours: 0, theirs: 0, firstOursAt: null };
+      if (e.fromBusiness) { s.ours++; s.lastOurs = e.sentAt; s.firstOursAt ??= e.sentAt; } else { s.theirs++; s.lastTheirs = e.sentAt; }
+      s.phone ??= e.counterpartPhone;
+      out.set(key, s);
+    }
+    return [...out.values()];
   }
   async forgetChat(accountId: string, conversationKey: string) {
     const ids = new Set(this.rows.filter((r) => r.accountId === accountId && r.event.type === "message" && r.event.providerConversationId === conversationKey).map((r) => (r.event as { providerMessageId: string }).providerMessageId));

@@ -10,7 +10,11 @@ import type { NormalizedEvent } from "@/lib/communication-lab/types";
  * - `denylist`: every 1:1 chat except the listed numbers.
  * Groups are stored only when their chat id is listed in `groups`, in either mode.
  */
-export type ChatPolicy = { mode: "allowlist" | "denylist"; numbers: string[]; groups: string[] };
+export type ChatPolicy = {
+  mode: "allowlist" | "denylist"; numbers: string[]; groups: string[];
+  /** What the owner calls a tracked contact ("Anita"), by number. Shown in HQ instead of the number. */
+  names?: Record<string, string>;
+};
 
 export type FilterResult = {
   kept: NormalizedEvent[];
@@ -22,7 +26,13 @@ export function parsePolicy(raw: unknown): ChatPolicy {
   if (!p || (p.mode !== "allowlist" && p.mode !== "denylist")) throw Error("Chat policy needs mode 'allowlist' or 'denylist'");
   const numbers = (Array.isArray(p.numbers) ? p.numbers : []).map((n) => normalisePhone(String(n))).filter((n): n is string => Boolean(n));
   const groups = (Array.isArray(p.groups) ? p.groups : []).map(String).filter(Boolean);
-  return { mode: p.mode, numbers: [...new Set(numbers)], groups: [...new Set(groups)] };
+  const names: Record<string, string> = {};
+  for (const [k, v] of Object.entries(p.names && typeof p.names === "object" ? p.names : {})) {
+    const phone = normalisePhone(k);
+    const name = typeof v === "string" ? v.replace(/[\r\n]+/g, " ").trim().slice(0, 60) : "";
+    if (phone && name) names[phone] = name;
+  }
+  return { mode: p.mode, numbers: [...new Set(numbers)], groups: [...new Set(groups)], ...(Object.keys(names).length ? { names } : {}) };
 }
 
 export function chatAllowed(policy: ChatPolicy, event: Extract<NormalizedEvent, { type: "message" }>) {

@@ -1,6 +1,7 @@
 import type { CommunicationEngine } from "@/lib/communication-lab/engine";
 import { currentText } from "@/lib/communication-lab/intelligence";
 import type { Message } from "@/lib/communication-lab/types";
+import type { ChatSummary } from "./store";
 
 /**
  * Outreach tracker: for every 1:1 chat on a founder's number, who started it,
@@ -66,32 +67,11 @@ export function outreachTracker(engine: CommunicationEngine, merchantId: string,
     const last = messages.at(-1)!;
     const firstOurs = ours[0];
     const replied = firstOurs ? theirs.some((m) => m.sentAt > firstOurs.sentAt) : theirs.length > 0;
-    const ageMs = now.getTime() - Date.parse(last.sentAt);
-    const days = Math.max(0, Math.floor(ageMs / DAY));
+    const days = Math.max(0, Math.floor((now.getTime() - Date.parse(last.sentAt)) / DAY));
     const lastIsOurs = last.direction === "outbound_observed";
 
-    let status: OutreachStatus;
-    let reason: string;
-    if (lastIsOurs) {
-      const unanswered = ours.filter((m) => !theirs.some((t) => t.sentAt > m.sentAt));
-      if (!theirs.length && ours.length >= giveUp.messages && ageMs >= giveUp.days * DAY) {
-        status = "no_response";
-        reason = `${ours.length} messages sent, no reply ever seen, last one ${days} days ago`;
-      } else if (ageMs >= followUpDays * DAY) {
-        status = "follow_up_due";
-        reason = `No reply for ${days} days to ${unanswered.length === 1 ? "our message" : `our last ${unanswered.length} messages`}`;
-      } else {
-        status = "waiting_for_reply";
-        reason = `We wrote ${days === 0 ? "today" : `${days} day(s) ago`}`;
-      }
-    } else if (ageMs >= replyDueHours * 60 * 60 * 1000) {
-      status = "needs_our_reply";
-      const hours = Math.floor(ageMs / (60 * 60 * 1000));
-      reason = `Their message has waited ${hours < 48 ? `${hours} hours` : `${days} days`} for an answer`;
-    } else {
-      status = "reply_soon";
-      reason = "They wrote last, within the reply window";
-    }
+    const unanswered = ours.filter((m) => !theirs.some((t) => t.sentAt > m.sentAt)).length;
+    const { status, reason } = classify({ lastAt: last.sentAt, lastIsOurs, ours: ours.length, theirs: theirs.length, unanswered }, now, { followUpDays, replyDueHours, giveUpAfter: giveUp });
 
     rows.push({
       conversationId: conversation.id,
@@ -114,6 +94,56 @@ export function outreachTracker(engine: CommunicationEngine, merchantId: string,
     });
   }
   return rows.sort((a, b) => PRIORITY[a.status] - PRIORITY[b.status] || b.daysSinceLast - a.daysSinceLast);
+}
+
+/**
+ * The status rule, shared by the full tracker and by HQ's Today (which reads only who wrote when).
+ * `unanswered` is how many of our messages since their last reply, when known.
+ */
+export function classify(chat: { lastAt: string; lastIsOurs: boolean; ours: number; theirs: number; unanswered?: number | null }, now: Date, opts: OutreachOptions = {}) {
+  const followUpDays = opts.followUpDays ?? 3;
+  const replyDueHours = opts.replyDueHours ?? 24;
+  const giveUp = opts.giveUpAfter ?? { messages: 3, days: 14 };
+  const ageMs = now.getTime() - Date.parse(chat.lastAt);
+  const days = Math.max(0, Math.floor(ageMs / DAY));
+  const hours = Math.max(0, Math.floor(ageMs / (60 * 60 * 1000)));
+  let status: OutreachStatus;
+  let reason: string;
+  if (chat.lastIsOurs) {
+    if (!chat.theirs && chat.ours >= giveUp.messages && ageMs >= giveUp.days * DAY) {
+      status = "no_response";
+      reason = `${chat.ours} messages sent, no reply ever seen, last one ${days} days ago`;
+    } else if (ageMs >= followUpDays * DAY) {
+      status = "follow_up_due";
+      reason = `No reply for ${days} days${chat.unanswered ? ` to ${chat.unanswered === 1 ? "our message" : `our last ${chat.unanswered} messages`}` : ""}`;
+    } else {
+      status = "waiting_for_reply";
+      reason = `We wrote ${days === 0 ? "today" : `${days} day(s) ago`}`;
+    }
+  } else if (ageMs >= replyDueHours * 60 * 60 * 1000) {
+    status = "needs_our_reply";
+    reason = `Their message has waited ${hours < 48 ? `${hours} hours` : `${days} days`} for an answer`;
+  } else {
+    status = "reply_soon";
+    reason = "They wrote last, within the reply window";
+  }
+  return { status, reason, days, hours };
+}
+
+export type DigestRow = {
+  accountId: string; conversationKey: string; phone: string | null; name: string | null;
+  status: OutreachStatus; reason: string; days: number; hours: number; lastAt: string; replied: boolean;
+};
+
+/** Outreach status from per-chat summaries (no message text). Most urgent first. */
+export function outreachDigest(chats: ChatSummary[], names: (accountId: string, phone: string | null) => string | null, now: Date, opts: OutreachOptions = {}): DigestRow[] {
+  return chats.map((c) => {
+    const lastIsOurs = Boolean(c.lastOurs) && (!c.lastTheirs || c.lastOurs! >= c.lastTheirs);
+    const lastAt = (lastIsOurs ? c.lastOurs : c.lastTheirs) ?? c.firstAt;
+    const verdict = classify({ lastAt, lastIsOurs, ours: c.ours, theirs: c.theirs }, now, opts);
+    const replied = c.firstOursAt ? Boolean(c.lastTheirs && c.lastTheirs > c.firstOursAt) : c.theirs > 0;
+    return { accountId: c.accountId, conversationKey: c.conversationKey, phone: c.phone, name: names(c.accountId, c.phone), ...verdict, lastAt, replied };
+  }).sort((a, b) => PRIORITY[a.status] - PRIORITY[b.status] || b.hours - a.hours);
 }
 
 const PRIORITY: Record<OutreachStatus, number> = { needs_our_reply: 0, follow_up_due: 1, reply_soon: 2, waiting_for_reply: 3, no_response: 4 };

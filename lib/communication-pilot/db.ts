@@ -1,5 +1,5 @@
-import { commsDB } from "@/lib/communications/db";
-import { DbPilotStore } from "./store";
+import { hostedDatabase } from "@/lib/living-map/hosted-ledger";
+import { SqlPilotStore } from "./store";
 
-/** The pilot's storage: the same adapter Communications uses (local test Postgres or the Supabase service role). */
-export const pilotStore = () => new DbPilotStore(commsDB());
+/** WhatsApp outreach lives in HQ's own database (supabase/hq/009_whatsapp.sql), never in merchant data. */
+export const pilotStore = () => new SqlPilotStore(hostedDatabase());

@@ -15,8 +15,9 @@ import { PeriskopeProvider, verifyPeriskopeSignature } from "@/lib/communication
 import { ProviderError, type NormalizedEvent } from "@/lib/communication-lab/types";
 import { filterEvents, parsePolicy } from "@/lib/communication-pilot/policy";
 import { outreachTracker } from "@/lib/communication-pilot/outreach";
-import { canManage, handleMetaChallenge, handleMetaWebhook, handlePeriskopeWebhook, ingestPayload, loadAccountView, PILOT_MERCHANT, providerFor, pullPeriskopeHistory, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
-import { DbPilotStore, MemoryPilotStore, type PilotAccount } from "@/lib/communication-pilot/store";
+import { attentionItems, defaultContext } from "@/lib/living-map/hq-today";
+import { canManage, whatsappAttention, handleMetaChallenge, handleMetaWebhook, handlePeriskopeWebhook, ingestPayload, loadAccountView, PILOT_MERCHANT, providerFor, pullPeriskopeHistory, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
+import { MemoryPilotStore, SqlPilotStore, type PilotAccount } from "@/lib/communication-pilot/store";
 
 void (async () => {
 const results: { name: string; ok: boolean; detail?: string }[] = [];
@@ -64,7 +65,7 @@ const account = (over: Partial<PilotAccount> = {}): PilotAccount => ({
   ...over,
 });
 const meta = new MetaCloudProvider();
-const ENV = { THREADFLO_COMMUNICATION_PILOT: "1", THREADFLO_PILOT_META_APP_SECRET: "synthetic-app-secret", THREADFLO_PILOT_META_VERIFY_TOKEN: "synthetic-verify", THREADFLO_PILOT_PERISKOPE_SIGNING_SECRET: "synthetic-periskope-secret", THREADFLO_PILOT_PERISKOPE_API_KEY: "synthetic-key" } as unknown as NodeJS.ProcessEnv;
+const ENV = { THREADFLO_HQ_WHATSAPP: "1", THREADFLO_HQ_WHATSAPP_META_APP_SECRET: "synthetic-app-secret", THREADFLO_HQ_WHATSAPP_META_VERIFY_TOKEN: "synthetic-verify", THREADFLO_HQ_WHATSAPP_PERISKOPE_SIGNING_SECRET: "synthetic-periskope-secret", THREADFLO_HQ_WHATSAPP_PERISKOPE_API_KEY: "synthetic-key" } as unknown as NodeJS.ProcessEnv;
 const signMeta = (body: unknown) => {
   const raw = Buffer.from(JSON.stringify(body));
   return { raw: new Uint8Array(raw), sig: `sha256=${createHmac("sha256", "synthetic-app-secret").update(raw).digest("hex")}` };
@@ -167,9 +168,9 @@ await test("meta webhook: off without the flag, refuses a bad signature, stores 
   const store = new MemoryPilotStore([account()]);
   const body = inbound("wamid.A1", ANITA, "2026-12-20T09:00:00Z", "Hello");
   const { raw, sig } = signMeta(body);
-  assert.equal((await handleMetaWebhook(store, raw, sig, { ...ENV, THREADFLO_COMMUNICATION_PILOT: "0" })).status, 404);
+  assert.equal((await handleMetaWebhook(store, raw, sig, { ...ENV, THREADFLO_HQ_WHATSAPP: "0" })).status, 404);
   assert.equal((await handleMetaWebhook(store, raw, "sha256=" + "0".repeat(64), ENV)).status, 401);
-  assert.equal((await handleMetaWebhook(store, raw, sig, { ...ENV, THREADFLO_PILOT_META_APP_SECRET: "" })).status, 503);
+  assert.equal((await handleMetaWebhook(store, raw, sig, { ...ENV, THREADFLO_HQ_WHATSAPP_META_APP_SECRET: "" })).status, 503);
   assert.equal(store.rows.length, 0);
   const ok = await handleMetaWebhook(store, raw, sig, ENV);
   assert.equal(ok.status, 200);
@@ -198,7 +199,7 @@ await test("meta challenge: only the configured verify token, only with the flag
   const params = new URLSearchParams({ "hub.mode": "subscribe", "hub.verify_token": "synthetic-verify", "hub.challenge": "12345" });
   assert.deepEqual(handleMetaChallenge(params, ENV), { status: 200, body: "12345" });
   assert.equal(handleMetaChallenge(new URLSearchParams({ ...Object.fromEntries(params), "hub.verify_token": "wrong" }), ENV).status, 403);
-  assert.equal(handleMetaChallenge(params, { ...ENV, THREADFLO_COMMUNICATION_PILOT: "" }).status, 404);
+  assert.equal(handleMetaChallenge(params, { ...ENV, THREADFLO_HQ_WHATSAPP: "" }).status, 404);
 });
 
 await test("meta: the same message live and in history is stored once", async () => {
@@ -404,28 +405,67 @@ await test("personal number: only the owner manages tracking; bad input and the 
   assert.deepEqual(store.list[0].chatPolicy.numbers, []);
 });
 
-// ── SQL (optional: needs a disposable loopback Postgres) ─────────────────────
+// ── HQ Today ────────────────────────────────────────────────────────────────
+await test("today: only replies and follow-ups, only for founders the account lists, named or masked, no message text", async () => {
+  const a = account({ ownerUserId: "advik", viewerUserIds: ["advik"], chatPolicy: parsePolicy({ mode: "allowlist", numbers: [ANITA, RAVI, "919000000203", "919000000204"], groups: [], names: { [ANITA]: "Anita" } }) });
+  const store = new MemoryPilotStore([a]);
+  const feed = (body: unknown) => ingestPayload(store, a, meta, body, "webhook");
+  await feed(echo("e1", ANITA, "2026-12-18T10:00:00Z", "Hi Anita"));                       // follow-up due (3 days)
+  await feed(echo("e2", RAVI, "2026-12-18T09:00:00Z", "Hi Ravi"));
+  await feed(inbound("i2", RAVI, "2026-12-19T10:00:00Z", "Price list please, secret detail"));  // needs our reply (2 days)
+  await feed(echo("e3", "919000000203", "2026-12-21T10:00:00Z", "Hi"));                    // waiting: not on Today
+  await feed(inbound("i4", "919000000204", "2026-12-21T11:30:00Z", "Hello"));              // reply soon: not on Today
+  const rows = await whatsappAttention(store, "advik", NOW);
+  assert.deepEqual(rows.map((r) => [r.kind, r.contact, r.waited, r.mine]), [["reply", "+91 90•••••102", "2 days", true], ["follow_up", "Anita", "3 days", true]]);
+  assert.ok(!JSON.stringify(rows).includes("secret") && !JSON.stringify(rows).includes(RAVI), "no message text and no full number");
+  assert.deepEqual(await whatsappAttention(store, "mady", NOW), [], "a founder the account does not list sees nothing");
+  assert.deepEqual(await whatsappAttention(new MemoryPilotStore([{ ...a, state: "revoked" }]), "advik", NOW), []);
+
+  const items = attentionItems({ jobs: [], devices: [], whatsapp: rows }, defaultContext(NOW.getTime()));
+  assert.deepEqual(items.map((i) => [i.kind, i.title, i.detail, i.action, i.href]), [
+    ["whatsapp", "Reply to +91 90•••••102", "Their message has waited 2 days", "Open chats", "/internal/communication-pilot"],
+    ["whatsapp", "Follow up with Anita", "No answer for 3 days", "Open chats", "/internal/communication-pilot"],
+  ]);
+  assert.equal(items[0].tone, "warn");
+});
+
+// ── SQL (optional: needs a disposable loopback Postgres; recreates the threadflo_hq schema there) ──
 const dbUrl = process.env.COMMS_PILOT_TEST_DATABASE_URL;
 if (dbUrl) {
   const { Pool } = await import("pg");
-  const { pgCommsDB } = await import("@/lib/communications/db");
   assert.ok(["127.0.0.1", "localhost"].includes(new URL(dbUrl).hostname), "SQL tests only run against a loopback database");
-  const pool = new Pool({ connectionString: dbUrl, max: 2 });
-  const db = pgCommsDB(pool);
-  const store = new DbPilotStore(db);
+  const admin = new Pool({ connectionString: dbUrl, max: 1 });
+  const migration = await readFile("supabase/hq/009_whatsapp.sql", "utf8");
+  await admin.query(`drop schema if exists threadflo_hq cascade;
+    do $r$ begin
+      if not exists (select 1 from pg_roles where rolname = 'threadflo_hq_writer') then create role threadflo_hq_writer nologin; end if;
+      if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+      if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+      if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if;
+    end $r$;
+    create schema threadflo_hq; grant usage on schema threadflo_hq to threadflo_hq_writer;`);
+  await admin.query(migration);
+  await admin.query(migration); // safe to run again
+  // The app connects as a login that has only threadflo_hq_writer: test as exactly that role.
+  const pool = new Pool({ connectionString: dbUrl, max: 1 });
+  pool.on("connect", (client) => { void client.query("set role threadflo_hq_writer"); });
+  const store = new SqlPilotStore(pool);
   const OWNER = "11111111-1111-4111-8111-111111111111";
-  await pool.query("delete from public.comms_pilot_accounts");
-  const insertAccount = (over: Record<string, unknown> = {}) => db.insert("comms_pilot_accounts", { label: "Synthetic", provider_kind: "meta_cloud_api", routing_key: PNID, owner_user_id: OWNER, viewer_user_ids: [OWNER], chat_policy: { mode: "denylist", numbers: [FAMILY], groups: [] }, consent: { grantedBy: "synthetic", grantedAt: "2026-12-21", scope: "test" }, ...over });
+  const insertAccount = (over: Record<string, unknown> = {}) => {
+    const row = { label: "Synthetic", provider_kind: "meta_cloud_api", routing_key: PNID, owner_user_id: OWNER, viewer_user_ids: [OWNER], chat_policy: { mode: "denylist", numbers: [FAMILY], groups: [] }, consent: { grantedBy: "synthetic", grantedAt: "2026-12-21", scope: "test" }, retention_days: 365, ...over };
+    return admin.query(`insert into threadflo_hq.whatsapp_accounts (label, provider_kind, routing_key, owner_user_id, viewer_user_ids, chat_policy, consent, retention_days)
+      values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8) returning id`, [row.label, row.provider_kind, row.routing_key, row.owner_user_id, JSON.stringify(row.viewer_user_ids), JSON.stringify(row.chat_policy), JSON.stringify(row.consent), row.retention_days]);
+  };
 
   await test("sql: constraints refuse an owner who is not a viewer, a bad policy, missing consent and a non-numeric route", async () => {
-    await assert.rejects(insertAccount({ viewer_user_ids: [] }), /comms_pilot_accounts_viewers/);
-    await assert.rejects(insertAccount({ chat_policy: { mode: "all", numbers: [], groups: [] } }), /comms_pilot_accounts_policy/);
-    await assert.rejects(insertAccount({ consent: {} }), /comms_pilot_accounts_consent/);
+    await assert.rejects(insertAccount({ viewer_user_ids: [] }), /whatsapp_accounts_viewers/);
+    await assert.rejects(insertAccount({ chat_policy: { mode: "all", numbers: [], groups: [] } }), /whatsapp_accounts_policy/);
+    await assert.rejects(insertAccount({ consent: {} }), /whatsapp_accounts_consent/);
     await assert.rejects(insertAccount({ routing_key: "abc" }), /routing_key/);
   });
 
-  await test("sql: store, deduplicate, page past 1000, forget a chat, purge by retention, delete", async () => {
-    const [row] = await insertAccount({ retention_days: 30 });
+  await test("sql (as the HQ writer role): store, deduplicate, page past 1000, summarise, set policy, forget a chat", async () => {
+    const { rows: [row] } = await insertAccount({ retention_days: 30 });
     const a = (await store.accounts()).find((x) => x.id === row.id)!;
     assert.deepEqual(a.chatPolicy.numbers, [FAMILY]);
     await ingestPayload(store, a, meta, echo("old", RAVI, "2026-10-01T10:00:00Z", "Old intro"), "webhook");
@@ -434,35 +474,44 @@ if (dbUrl) {
     await ingestPayload(store, a, meta, inbound("new", ANITA, "2026-12-20T09:00:00Z", "Hello"), "webhook");
     assert.equal((await store.events(a.id)).length, 3, "duplicate delivery stored once");
     assert.deepEqual([...(await store.knownMessageIds(a.id, ["old", "new", "nope"]))].sort(), ["new", "old"]);
+    const summaries = await store.chatSummaries([a.id]);
+    assert.deepEqual(summaries.map((x) => [x.conversationKey, x.startedByUs, x.ours, x.theirs]).sort(), [[ANITA, false, 0, 1], [RAVI, true, 1, 0]]);
     const many = Array.from({ length: 1205 }, (_, i) => ({ type: "unsupported" as const, providerEventKey: `bulk:${i}`, providerType: "x", at: "2026-12-20T00:00:00Z" }));
     assert.equal(await store.append(a, "webhook", many), 1205);
-    assert.equal((await store.events(a.id)).length, 1208, "reads page past the 1000-row cap");
-    const purged = await db.rpcRows<{ account_id: string; deleted: number }>("comms_pilot_purge_expired", { p_now: NOW.toISOString() });
-    assert.deepEqual(purged.map((p) => p.deleted), [2], "the 81-day-old message and its status are past 30-day retention");
-    assert.equal(await db.rpcValue<number>("comms_pilot_forget_chat", { p_account: a.id, p_conversation_key: ANITA }), 1);
-    assert.equal((await store.events(a.id)).filter((e) => e.event.type === "message").length, 0);
+    assert.equal((await store.events(a.id)).length, 1208, "reads page past 1000 rows");
+    await store.setPolicy(a.id, parsePolicy({ mode: "allowlist", numbers: [RAVI, ANITA], groups: [], names: { [ANITA]: "Anita" } }));
+    assert.deepEqual((await store.accounts()).find((x) => x.id === a.id)!.chatPolicy.names, { [ANITA]: "Anita" });
+    assert.equal(await store.forgetChat(a.id, ANITA), 1);
     assert.equal((await store.recentLog(a.id, 2)).length, 2);
-    await store.setPolicy(a.id, parsePolicy({ mode: "allowlist", numbers: [RAVI], groups: [] }));
-    assert.deepEqual((await store.accounts()).find((x) => x.id === a.id)!.chatPolicy, { mode: "allowlist", numbers: [RAVI], groups: [] });
-    await ingestPayload(store, { ...a, chatPolicy: parsePolicy({ mode: "allowlist", numbers: [RAVI], groups: [] }) }, meta, echo("r1", RAVI, "2026-12-20T10:00:00Z", "Hi"), "webhook");
-    assert.equal(await store.forgetChat(a.id, RAVI), 1);
-    assert.equal(await db.rpcValue<number>("comms_pilot_delete_account", { p_account: a.id }), 1205);
-    assert.equal((await pool.query("select count(*)::int n from public.comms_pilot_events")).rows[0].n, 0);
-    assert.equal((await pool.query("select count(*)::int n from public.comms_pilot_ingest_log where account_id is not null")).rows[0].n, 0, "the log goes with the account");
   });
 
-  await test("sql: client roles cannot read pilot tables", async () => {
-    const client = await pool.connect();
+  await test("sql: retention purge and account deletion (admin); the writer cannot change an account's owner or number", async () => {
+    const { rows: [{ id }] } = await admin.query("select id from threadflo_hq.whatsapp_accounts limit 1");
+    const purged = await admin.query<{ deleted: number }>("select * from threadflo_hq.whatsapp_purge_expired($1)", [NOW.toISOString()]);
+    assert.deepEqual(purged.rows.map((p) => p.deleted), [2], "the 81-day-old message and its status are past 30-day retention");
+    await assert.rejects(pool.query("update threadflo_hq.whatsapp_accounts set owner_user_id = gen_random_uuid() where id = $1", [id]), /permission denied/);
+    await assert.rejects(pool.query("update threadflo_hq.whatsapp_accounts set routing_key = '123456789' where id = $1", [id]), /permission denied/);
+    await assert.rejects(pool.query("select threadflo_hq.whatsapp_delete_account($1)", [id]), /permission denied/);
+    const { rows: [{ n }] } = await admin.query("select threadflo_hq.whatsapp_delete_account($1) as n", [id]);
+    assert.equal(n, 1205);
+    assert.equal((await admin.query("select count(*)::int n from threadflo_hq.whatsapp_events")).rows[0].n, 0);
+  });
+
+  await test("sql: client roles cannot read WhatsApp tables", async () => {
+    const client = await admin.connect();
     try {
-      await client.query("set role authenticated");
-      await assert.rejects(client.query("select * from public.comms_pilot_events"), /permission denied/);
-      await assert.rejects(client.query("select public.comms_pilot_delete_account(gen_random_uuid())"), /permission denied/);
+      for (const role of ["authenticated", "anon", "service_role"]) {
+        await client.query(`set role ${role}`);
+        await assert.rejects(client.query("select * from threadflo_hq.whatsapp_events"), /permission denied/);
+        await client.query("reset role");
+      }
     } finally {
       await client.query("reset role");
       client.release();
     }
   });
   await pool.end();
+  await admin.end();
 }
 
 const failed = results.filter((r) => !r.ok);
