@@ -449,6 +449,7 @@
   "app/more/settings/business/page.tsx",
   "app/more/settings/documents/page.tsx",
   "app/more/settings/install/page.tsx",
+  "app/more/settings/offline-notes/page.tsx",
   "app/more/settings/page.tsx",
   "app/more/smart-capture-test/page.tsx",
   "app/more/staff/page.tsx",
