@@ -1,0 +1,417 @@
+/**
+ * Communication pilot suite. Synthetic payloads shaped after Meta's and Periskope's
+ * published webhook references; no network, no real numbers, no real messages.
+ * Passing says the code handles these shapes, not that a live account behaves the same.
+ *
+ *   npm run test:communication-pilot
+ *   COMMS_PILOT_TEST_DATABASE_URL=postgres://...@127.0.0.1/... npm run test:communication-pilot   # also the SQL
+ */
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { CommunicationEngine } from "@/lib/communication-lab/engine";
+import { MetaCloudProvider, metaBodyFor } from "@/lib/communication-lab/providers/meta-cloud";
+import { PeriskopeProvider, verifyPeriskopeSignature } from "@/lib/communication-lab/providers/periskope";
+import { ProviderError, type NormalizedEvent } from "@/lib/communication-lab/types";
+import { filterEvents, parsePolicy } from "@/lib/communication-pilot/policy";
+import { outreachTracker } from "@/lib/communication-pilot/outreach";
+import { handleMetaChallenge, handleMetaWebhook, handlePeriskopeWebhook, ingestPayload, loadAccountView, PILOT_MERCHANT, providerFor, pullPeriskopeHistory, visibleAccounts } from "@/lib/communication-pilot/service";
+import { DbPilotStore, MemoryPilotStore, type PilotAccount } from "@/lib/communication-pilot/store";
+
+void (async () => {
+const results: { name: string; ok: boolean; detail?: string }[] = [];
+async function test(name: string, fn: () => Promise<void> | void) {
+  try {
+    await fn();
+    results.push({ name, ok: true });
+  } catch (error) {
+    results.push({ name, ok: false, detail: (error as Error).stack });
+  }
+}
+
+// ── Synthetic fixtures (fictional numbers in the 91900000xxxx range) ──────────
+const BUSINESS = "919000000001";
+const PNID = "100000000000001";
+const ANITA = "919000000101"; // an outreach contact
+const RAVI = "919000000102"; // another
+const FAMILY = "919000000199"; // a personal chat that must never be stored
+const t = (iso: string) => String(Math.floor(Date.parse(iso) / 1000));
+const NOW = new Date("2026-12-21T12:00:00Z");
+
+const envelope = (field: string, value: Record<string, unknown>, phoneNumberId = PNID, display = BUSINESS) => ({
+  object: "whatsapp_business_account",
+  entry: [{ id: "WABA1", changes: [{ field, value: { messaging_product: "whatsapp", metadata: { display_phone_number: display, phone_number_id: phoneNumberId }, ...value } }] }],
+});
+const inbound = (id: string, from: string, at: string, text: string, extra: Record<string, unknown> = {}, name = "Contact") =>
+  envelope("messages", { contacts: [{ wa_id: from, profile: { name } }], messages: [{ from, id, timestamp: t(at), type: "text", text: { body: text }, ...extra }] });
+const echo = (id: string, to: string, at: string, text: string) => envelope("smb_message_echoes", { message_echoes: [{ from: BUSINESS, to, id, timestamp: t(at), type: "text", text: { body: text } }] });
+const history = (phase: number, chunk: number, progress: number, threads: { id: string; messages: Record<string, unknown>[] }[]) =>
+  envelope("history", { history: [{ metadata: { phase, chunk_order: chunk, progress }, threads }] });
+const hmsg = (id: string, from: string, at: string, text: string, status = "READ") => ({ from, id, timestamp: t(at), type: "text", text: { body: text }, history_context: { status } });
+
+const account = (over: Partial<PilotAccount> = {}): PilotAccount => ({
+  id: "00000000-0000-4000-8000-000000000001",
+  label: "Advik outreach (synthetic)",
+  providerKind: "meta_cloud_api",
+  routingKey: PNID,
+  ownerUserId: "user-advik",
+  viewerUserIds: ["user-advik"],
+  chatPolicy: parsePolicy({ mode: "denylist", numbers: [FAMILY], groups: [] }),
+  consent: { grantedBy: "synthetic", grantedAt: "2026-12-21T00:00:00Z", scope: "synthetic test" },
+  retentionDays: 365,
+  state: "active",
+  createdAt: "2026-12-21T00:00:00Z",
+  ...over,
+});
+const meta = new MetaCloudProvider();
+const ENV = { THREADFLO_COMMUNICATION_PILOT: "1", THREADFLO_PILOT_META_APP_SECRET: "synthetic-app-secret", THREADFLO_PILOT_META_VERIFY_TOKEN: "synthetic-verify", THREADFLO_PILOT_PERISKOPE_SIGNING_SECRET: "synthetic-periskope-secret", THREADFLO_PILOT_PERISKOPE_API_KEY: "synthetic-key" } as unknown as NodeJS.ProcessEnv;
+const signMeta = (body: unknown) => {
+  const raw = Buffer.from(JSON.stringify(body));
+  return { raw: new Uint8Array(raw), sig: `sha256=${createHmac("sha256", "synthetic-app-secret").update(raw).digest("hex")}` };
+};
+const of = <T extends NormalizedEvent["type"]>(events: NormalizedEvent[], type: T) => events.filter((e): e is Extract<NormalizedEvent, { type: T }> => e.type === type);
+
+// ── Meta provider ───────────────────────────────────────────────────────────
+await test("meta: an inbound text becomes a direct message from the contact, named from the profile", () => {
+  const [m] = of(meta.normalize(inbound("wamid.A1", ANITA, "2026-12-20T09:00:00Z", "Hi, saw your message", { context: { id: "wamid.E1" } }, "Anita")), "message");
+  assert.equal(m.fromBusiness, false);
+  assert.equal(m.counterpartPhone, ANITA);
+  assert.equal(m.providerConversationId, ANITA);
+  assert.equal(m.conversationTitle, "Anita");
+  assert.equal(m.replyToProviderMessageId, "wamid.E1");
+  assert.deepEqual(m.body, { type: "text", text: "Hi, saw your message" });
+});
+
+await test("meta: an echo from the Business app is ours, in the chat with the `to` number", () => {
+  const [m] = of(meta.normalize(echo("wamid.E1", ANITA, "2026-12-20T08:00:00Z", "Hello from Threadflo")), "message");
+  assert.equal(m.fromBusiness, true);
+  assert.equal(m.counterpartPhone, ANITA);
+  assert.equal(m.sender.providerIdentityId, `business:${PNID}`);
+});
+
+await test("meta: statuses, reactions, edits and revokes point at their message", () => {
+  const events = meta.normalize(envelope("messages", {
+    statuses: [{ id: "wamid.E1", status: "read", timestamp: t("2026-12-20T08:05:00Z"), recipient_id: ANITA }],
+    messages: [
+      { from: ANITA, id: "wamid.R1", timestamp: t("2026-12-20T09:01:00Z"), type: "reaction", reaction: { message_id: "wamid.E1", emoji: "👍" } },
+      { from: ANITA, id: "wamid.X1", timestamp: t("2026-12-20T09:02:00Z"), type: "edit", edit: { original_message_id: "wamid.A1", message: { type: "text", text: { body: "Hi, saw your note" } } } },
+      { from: ANITA, id: "wamid.X2", timestamp: t("2026-12-20T09:03:00Z"), type: "revoke", revoke: { original_message_id: "wamid.A2" } },
+    ],
+  }));
+  assert.deepEqual(events.map((e) => [e.type, "providerMessageId" in e ? e.providerMessageId : null]), [["reaction", "wamid.E1"], ["edit", "wamid.A1"], ["delete", "wamid.A2"], ["status", "wamid.E1"]]);
+});
+
+await test("meta: history marks business-sent messages as ours, carries their final status, and reports progress", () => {
+  const events = meta.normalize(history(1, 1, 40, [{ id: RAVI, messages: [hmsg("wamid.H1", BUSINESS, "2026-11-01T10:00:00Z", "Intro"), hmsg("wamid.H2", RAVI, "2026-11-02T10:00:00Z", "Thanks")] }]));
+  const messages = of(events, "message");
+  assert.deepEqual(messages.map((m) => [m.providerMessageId, m.fromBusiness, m.counterpartPhone]), [["wamid.H1", true, RAVI], ["wamid.H2", false, RAVI]]);
+  assert.deepEqual(of(events, "status").map((s) => [s.providerMessageId, s.status]), [["wamid.H1", "read"]]);
+  assert.deepEqual(of(events, "history_progress").map((p) => p.progress), [40]);
+});
+
+await test("meta: history completes only at 100%, out-of-order chunks never move it back, and declining is shown", async () => {
+  const engine = new CommunicationEngine();
+  const a = await engine.addAccount({ merchantId: "m", providerKind: "meta_cloud_api", label: "x", purpose: "synthetic", consent: null }, meta);
+  engine.ingest("m", a.id, history(2, 2, 100, []));
+  // A chunk with no threads still reports progress.
+  assert.equal(engine.accounts.get(a.id)!.historyComplete, true);
+  engine.ingest("m", a.id, history(1, 1, 60, []));
+  assert.equal(engine.accounts.get(a.id)!.historyProgress!.percent, 100);
+  const b = await engine.addAccount({ merchantId: "m", providerKind: "meta_cloud_api", label: "y", purpose: "synthetic", consent: null }, meta);
+  engine.ingest("m", b.id, envelope("history", { history: [{ errors: [{ code: 2593109, title: "History sharing is turned off by the business" }] }] }));
+  assert.equal(engine.accounts.get(b.id)!.historyComplete, false);
+  assert.equal(engine.accounts.get(b.id)!.historyProgress!.declined, true);
+  assert.deepEqual(await engine.syncHistory(b.id), { pages: 0, complete: false, error: null }, "push history makes no fetch");
+});
+
+await test("meta: unknown fields and account removal never throw; removal revokes", () => {
+  assert.deepEqual(meta.normalize(envelope("smb_app_state_sync", { state_sync: [] })).map((e) => e.type), ["unsupported"]);
+  const removed = meta.normalize({ object: "whatsapp_business_account", entry: [{ id: "W", time: 1766300000, changes: [{ field: "account_update", value: { event: "PARTNER_REMOVED" } }] }] });
+  assert.equal(removed[0].type, "connection");
+  assert.equal((removed[0] as Extract<NormalizedEvent, { type: "connection" }>).state, "revoked");
+  assert.throws(() => meta.normalize({ object: "page" }), /Not a WhatsApp Business Account/);
+});
+
+await test("meta: a body for two numbers is split so each account only sees its own changes", () => {
+  const body = { object: "whatsapp_business_account", entry: [{ id: "W", changes: [inbound("wamid.1", ANITA, "2026-12-20T09:00:00Z", "a").entry[0].changes[0], envelope("messages", {}, "999").entry[0].changes[0]] }] };
+  assert.equal(metaBodyFor(body, PNID).entry[0].changes.length, 1);
+  assert.equal(metaBodyFor(body, "999").entry[0].changes[0].value.metadata.phone_number_id, "999");
+});
+
+// ── Chat policy: excluded chats leave nothing behind ────────────────────────
+await test("policy: a denylisted personal chat is never stored, not even its id or number", async () => {
+  const store = new MemoryPilotStore([account()]);
+  const a = account();
+  await ingestPayload(store, a, meta, inbound("wamid.F1", FAMILY, "2026-12-20T07:00:00Z", "Dinner at 8?"), "webhook");
+  await ingestPayload(store, a, meta, echo("wamid.F2", FAMILY, "2026-12-20T07:01:00Z", "Yes"), "webhook");
+  await ingestPayload(store, a, meta, envelope("messages", { statuses: [{ id: "wamid.F2", status: "read", timestamp: t("2026-12-20T07:02:00Z"), recipient_id: FAMILY }] }), "webhook");
+  await ingestPayload(store, a, meta, inbound("wamid.A1", ANITA, "2026-12-20T09:00:00Z", "Hello"), "webhook");
+  const dump = JSON.stringify(store.rows);
+  assert.ok(!dump.includes(FAMILY) && !dump.includes("wamid.F") && !dump.includes("Dinner"), "nothing from the personal chat is stored");
+  assert.equal(store.rows.length, 1);
+  assert.deepEqual(store.logs.map((l) => [l.kept, l.skippedChat, l.skippedUnknown]), [[0, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]]);
+});
+
+await test("policy: an allowlist stores only the listed numbers; groups need to be named in either mode", () => {
+  const policy = parsePolicy({ mode: "allowlist", numbers: ["+91 90000 00101"], groups: ["123@g.us"] });
+  assert.deepEqual(policy.numbers, [ANITA], "numbers are normalised to wa_id digits");
+  const msg = (conv: string, kind: "direct" | "group", phone: string | null): NormalizedEvent => ({ type: "message", providerEventKey: conv, providerConversationId: conv, conversationKind: kind, conversationTitle: null, providerMessageId: `m-${conv}`, sender: { providerIdentityId: "x", phone, displayName: null }, fromBusiness: false, sentAt: "2026-12-20T00:00:00Z", sequence: null, body: { type: "text", text: "x" }, replyToProviderMessageId: null, counterpartPhone: phone, attachments: [] });
+  const r = filterEvents(policy, [msg(ANITA, "direct", ANITA), msg(RAVI, "direct", RAVI), msg("123@g.us", "group", null), msg("456@g.us", "group", null), msg("unknown", "direct", null)], new Set());
+  assert.deepEqual(r.kept.map((e) => (e as { providerConversationId: string }).providerConversationId), [ANITA, "123@g.us"]);
+  assert.deepEqual(r.skipped, { chatNotAllowed: 2, groupNotAllowed: 1, unknownMessage: 0 });
+  assert.throws(() => parsePolicy({ mode: "everything", numbers: [] }), /allowlist/);
+});
+
+// ── Webhooks ────────────────────────────────────────────────────────────────
+await test("meta webhook: off without the flag, refuses a bad signature, stores a signed delivery once", async () => {
+  const store = new MemoryPilotStore([account()]);
+  const body = inbound("wamid.A1", ANITA, "2026-12-20T09:00:00Z", "Hello");
+  const { raw, sig } = signMeta(body);
+  assert.equal((await handleMetaWebhook(store, raw, sig, { ...ENV, THREADFLO_COMMUNICATION_PILOT: "0" })).status, 404);
+  assert.equal((await handleMetaWebhook(store, raw, "sha256=" + "0".repeat(64), ENV)).status, 401);
+  assert.equal((await handleMetaWebhook(store, raw, sig, { ...ENV, THREADFLO_PILOT_META_APP_SECRET: "" })).status, 503);
+  assert.equal(store.rows.length, 0);
+  const ok = await handleMetaWebhook(store, raw, sig, ENV);
+  assert.equal(ok.status, 200);
+  assert.equal(JSON.parse(ok.body).kept, 1);
+  assert.equal(JSON.parse((await handleMetaWebhook(store, raw, sig, ENV)).body).duplicate, 1, "a redelivery is not stored twice");
+  assert.equal(store.rows.length, 1);
+});
+
+await test("meta webhook: an unknown number is acknowledged and nothing about it is stored", async () => {
+  const store = new MemoryPilotStore([account()]);
+  const { raw, sig } = signMeta(envelope("messages", { messages: [{ from: ANITA, id: "wamid.Z", timestamp: t("2026-12-20T09:00:00Z"), type: "text", text: { body: "secret" } }] }, "555"));
+  const r = await handleMetaWebhook(store, raw, sig, ENV);
+  assert.equal(r.status, 200);
+  assert.equal(store.rows.length, 0);
+  assert.ok(!JSON.stringify(store.logs).includes("secret") && !JSON.stringify(store.logs).includes(ANITA), "the log keeps counts only");
+});
+
+await test("meta webhook: a revoked account stores nothing", async () => {
+  const store = new MemoryPilotStore([account({ state: "revoked" })]);
+  const { raw, sig } = signMeta(inbound("wamid.A1", ANITA, "2026-12-20T09:00:00Z", "Hello"));
+  assert.equal(JSON.parse((await handleMetaWebhook(store, raw, sig, ENV)).body).rejected, 1);
+  assert.equal(store.rows.length, 0);
+});
+
+await test("meta challenge: only the configured verify token, only with the flag on", () => {
+  const params = new URLSearchParams({ "hub.mode": "subscribe", "hub.verify_token": "synthetic-verify", "hub.challenge": "12345" });
+  assert.deepEqual(handleMetaChallenge(params, ENV), { status: 200, body: "12345" });
+  assert.equal(handleMetaChallenge(new URLSearchParams({ ...Object.fromEntries(params), "hub.verify_token": "wrong" }), ENV).status, 403);
+  assert.equal(handleMetaChallenge(params, { ...ENV, THREADFLO_COMMUNICATION_PILOT: "" }).status, 404);
+});
+
+await test("meta: the same message live and in history is stored once", async () => {
+  const store = new MemoryPilotStore([account()]);
+  const a = account();
+  await ingestPayload(store, a, meta, inbound("wamid.A1", ANITA, "2026-12-20T09:00:00Z", "Hello"), "webhook");
+  await ingestPayload(store, a, meta, history(0, 1, 100, [{ id: ANITA, messages: [hmsg("wamid.A1", ANITA, "2026-12-20T09:00:00Z", "Hello")] }]), "history");
+  assert.equal(store.rows.filter((r) => r.event.type === "message").length, 1);
+});
+
+// ── Periskope ───────────────────────────────────────────────────────────────
+const pmsg = (over: Record<string, unknown>) => ({ message_id: "true_919000000101@c.us_AAA", chat_id: `${ANITA}@c.us`, org_phone: `${BUSINESS}@c.us`, from_me: false, sender_phone: `${ANITA}@c.us`, body: "Hello", message_type: "chat", timestamp: "2026-12-20T09:00:00.000Z", updated_at: "2026-12-20T09:00:00.000Z", quoted_message_id: null, ack: null, is_deleted: null, prev_body: null, media: null, ...over });
+const pk = new PeriskopeProvider({ token: "k", phone: BUSINESS, historyChats: [] });
+
+await test("periskope: created, edited, deleted and acked messages normalise; the original text is kept as a revision", async () => {
+  const engine = new CommunicationEngine();
+  const a = await engine.addAccount({ merchantId: "m", providerKind: "periskope", label: "p", purpose: "synthetic", consent: null }, pk);
+  const ours = pmsg({ message_id: "true_x_1", from_me: true, sender_phone: `${BUSINESS}@c.us`, body: "Intro from us", ack: "1" });
+  engine.ingest("m", a.id, { event_type: "message.created", data: ours });
+  engine.ingest("m", a.id, { event_type: "message.ack.updated", data: { ...ours, ack: "4" } });
+  engine.ingest("m", a.id, { event_type: "message.created", data: pmsg({ message_id: "false_x_2", body: "Who is this?", quoted_message_id: "true_x_1" }) });
+  engine.ingest("m", a.id, { event_type: "message.updated", data: pmsg({ message_id: "false_x_2", body: "Who is this, please?", prev_body: "Who is this?", updated_at: "2026-12-20T09:05:00.000Z" }) });
+  engine.ingest("m", a.id, { event_type: "message.created", data: pmsg({ message_id: "false_x_3", body: "oops" }) });
+  engine.ingest("m", a.id, { event_type: "message.deleted", data: pmsg({ message_id: "false_x_3", body: null, is_deleted: true }) });
+  const byId = (id: string) => [...engine.messages.values()].find((m) => m.providerMessageId === id)!;
+  assert.equal(byId("true_x_1").direction, "outbound_observed");
+  assert.equal(byId("true_x_1").status, "read");
+  assert.equal(byId("false_x_2").replyToProviderMessageId, "true_x_1");
+  assert.deepEqual([(byId("false_x_2").body as { text: string }).text, byId("false_x_2").revisions.at(-1)?.text], ["Who is this?", "Who is this, please?"]);
+  assert.equal(byId("false_x_3").state, "deleted");
+  assert.equal(engine.conversations.size, 1);
+});
+
+await test("periskope: groups are stored only when named; signature accepts raw or re-serialised JSON only", async () => {
+  const store = new MemoryPilotStore();
+  const a = account({ providerKind: "periskope", routingKey: BUSINESS, chatPolicy: parsePolicy({ mode: "denylist", numbers: [], groups: [] }) });
+  await ingestPayload(store, a, pk, { event_type: "message.created", data: pmsg({ chat_id: "120363000000000001@g.us", message_id: "g1" }) }, "webhook");
+  assert.equal(store.rows.length, 0);
+  const body = { event_type: "message.created", data: pmsg({}), org_id: "o", timestamp: "2026-12-20T09:00:00Z" };
+  const pretty = Buffer.from(JSON.stringify(body, null, 2));
+  const sign = (b: Buffer) => createHmac("sha256", "s").update(b).digest("hex");
+  assert.ok(verifyPeriskopeSignature(new Uint8Array(pretty), sign(pretty), "s"), "raw bytes");
+  assert.ok(verifyPeriskopeSignature(new Uint8Array(pretty), sign(Buffer.from(JSON.stringify(body))), "s"), "re-serialised, as Periskope documents");
+  assert.ok(!verifyPeriskopeSignature(new Uint8Array(pretty), sign(Buffer.from("{}")), "s"));
+  assert.ok(!verifyPeriskopeSignature(new Uint8Array(pretty), "nothex", "s"));
+});
+
+await test("periskope webhook: routes by org_phone, refuses unsigned, and stores allowed chats only", async () => {
+  const a = account({ providerKind: "periskope", routingKey: BUSINESS, chatPolicy: parsePolicy({ mode: "allowlist", numbers: [ANITA], groups: [] }) });
+  const store = new MemoryPilotStore([a]);
+  const send = async (data: Record<string, unknown>, secret = "synthetic-periskope-secret") => {
+    const raw = Buffer.from(JSON.stringify({ event_type: "message.created", data, org_id: "o", timestamp: "2026-12-20T09:00:00Z" }));
+    return handlePeriskopeWebhook(store, new Uint8Array(raw), createHmac("sha256", secret).update(raw).digest("hex"), ENV);
+  };
+  assert.equal((await send(pmsg({}), "wrong")).status, 401);
+  assert.equal(JSON.parse((await send(pmsg({}))).body).kept, 1);
+  assert.equal(JSON.parse((await send(pmsg({ message_id: "r1", chat_id: `${RAVI}@c.us`, sender_phone: `${RAVI}@c.us` }))).body).skippedChat, 1);
+  assert.equal(JSON.parse((await send(pmsg({ message_id: "o1", org_phone: "919000000777@c.us" }))).body).rejected, 1);
+  assert.equal(store.rows.length, 1);
+});
+
+await test("periskope history: only GETs, only allowed chats, only this number; pages and auth errors", async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const pages: Record<string, unknown[][]> = { [ANITA]: [[pmsg({ message_id: "h1" }), pmsg({ message_id: "h2" })], [pmsg({ message_id: "h3" })]] };
+  const fakeFetch = (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    const chat = decodeURIComponent(url.split("/chats/")[1].split("/")[0]).split("@")[0];
+    const offset = Number(new URL(url).searchParams.get("offset"));
+    return new Response(JSON.stringify({ messages: pages[chat]?.[offset / 2] ?? [] }), { status: 200 });
+  }) as typeof fetch;
+  const a = account({ providerKind: "periskope", routingKey: BUSINESS, chatPolicy: parsePolicy({ mode: "allowlist", numbers: [ANITA], groups: [] }) });
+  const store = new MemoryPilotStore([a]);
+  const provider = new PeriskopeProvider({ token: "k", phone: BUSINESS, historyChats: [ANITA], pageSize: 2, fetch: fakeFetch });
+  const r = await pullPeriskopeHistory(store, a, provider);
+  assert.equal(r.complete, true);
+  assert.equal(r.kept, 3);
+  assert.ok(calls.every((c) => c.init.method === "GET" && (c.init.headers as Record<string, string>)["x-phone"] === BUSINESS && c.url.includes(`/chats/${encodeURIComponent(`${ANITA}@c.us`)}/messages`)));
+  const denied = new PeriskopeProvider({ token: "k", phone: BUSINESS, historyChats: [ANITA], fetch: (async () => new Response("", { status: 401 })) as unknown as typeof fetch });
+  await assert.rejects(denied.fetchHistory({} as never, null), (e) => e instanceof ProviderError && e.kind === "auth");
+  assert.deepEqual((providerFor(account({ providerKind: "periskope", routingKey: BUSINESS }), ENV) as PeriskopeProvider)["config"].historyChats, [], "a denylist pulls no history");
+});
+
+// ── Outreach tracker ────────────────────────────────────────────────────────
+await test("outreach: each status from a synthetic week of chats, with who started and whether they replied", async () => {
+  const store = new MemoryPilotStore([account()]);
+  const a = account();
+  const feed = (body: unknown) => ingestPayload(store, a, meta, body, "webhook");
+  const C = (n: number) => `9190000002${String(n).padStart(2, "0")}`;
+  // 1: we wrote 5 days ago, no answer → follow-up due
+  await feed(echo("e1", C(1), "2026-12-16T10:00:00Z", "Hi, Threadflo here"));
+  // 2: we wrote today → waiting
+  await feed(echo("e2", C(2), "2026-12-21T09:00:00Z", "Hi"));
+  // 3: they replied 2 days ago, we have not answered → needs our reply
+  await feed(echo("e3", C(3), "2026-12-18T10:00:00Z", "Hi"));
+  await feed(inbound("i3", C(3), "2026-12-19T10:00:00Z", "Interested, tell me more"));
+  // 4: they wrote an hour ago → reply soon; they started it
+  await feed(inbound("i4", C(4), "2026-12-21T11:00:00Z", "Saw your post"));
+  // 5: three messages from us over a month, never a reply → no response
+  for (const [i, d] of ["2026-11-01", "2026-11-10", "2026-11-20"].entries()) await feed(echo(`e5${i}`, C(5), `${d}T10:00:00Z`, "Following up"));
+  const { outreach } = await loadAccountView(store, a, NOW);
+  const status = Object.fromEntries(outreach.map((r) => [r.contactPhone, r.status]));
+  assert.deepEqual(status, { [C(1)]: "follow_up_due", [C(2)]: "waiting_for_reply", [C(3)]: "needs_our_reply", [C(4)]: "reply_soon", [C(5)]: "no_response" });
+  const row3 = outreach.find((r) => r.contactPhone === C(3))!;
+  assert.deepEqual([row3.startedBy, row3.replied, row3.outbound, row3.inbound], ["us", true, 1, 1]);
+  assert.equal(outreach.find((r) => r.contactPhone === C(4))!.startedBy, "them");
+  assert.equal(outreach[0].status, "needs_our_reply", "most urgent first");
+  assert.ok(outreach.every((r) => r.historyComplete === false), "no history sync yet: rows say so");
+  assert.ok(outreach.every((r) => r.evidence.excerpt.length > 0));
+});
+
+await test("outreach: a deleted last message is cited without its text; thresholds are configurable", async () => {
+  const engine = new CommunicationEngine();
+  const a = await engine.addAccount({ merchantId: PILOT_MERCHANT, providerKind: "meta_cloud_api", label: "x", purpose: "synthetic", consent: null }, meta);
+  engine.ingest(PILOT_MERCHANT, a.id, echo("e1", ANITA, "2026-12-20T10:00:00Z", "Wrong chat, sorry"));
+  engine.ingest(PILOT_MERCHANT, a.id, echo("e2", ANITA, "2026-12-20T10:01:00Z", "x"));
+  engine.ingest(PILOT_MERCHANT, a.id, envelope("smb_message_echoes", { message_echoes: [{ from: BUSINESS, to: ANITA, id: "e3", timestamp: t("2026-12-20T10:02:00Z"), type: "revoke", revoke: { original_message_id: "e2" } }] }));
+  const [row] = outreachTracker(engine, PILOT_MERCHANT, NOW, { followUpDays: 1 });
+  assert.equal(row.status, "follow_up_due");
+  assert.equal(row.evidence.excerpt, "(deleted)");
+});
+
+// ── Durability, access and read-only guarantees ─────────────────────────────
+await test("restart: rebuilding from stored events gives the same chats, edits and statuses", async () => {
+  const store = new MemoryPilotStore([account()]);
+  const a = account();
+  await ingestPayload(store, a, meta, echo("e1", ANITA, "2026-12-20T08:00:00Z", "Hello"), "webhook");
+  await ingestPayload(store, a, meta, envelope("messages", { statuses: [{ id: "e1", status: "read", timestamp: t("2026-12-20T08:05:00Z"), recipient_id: ANITA }] }), "webhook");
+  await ingestPayload(store, a, meta, inbound("i1", ANITA, "2026-12-20T09:00:00Z", "Hi"), "webhook");
+  await ingestPayload(store, a, meta, envelope("messages", { messages: [{ from: ANITA, id: "x1", timestamp: t("2026-12-20T09:01:00Z"), type: "edit", edit: { original_message_id: "i1", message: { type: "text", text: { body: "Hi there" } } } }] }), "webhook");
+  const one = await loadAccountView(store, a, NOW);
+  const two = await loadAccountView(store, a, NOW);
+  const shape = (v: typeof one) => v.view.messages.map((m) => [m.providerMessageId, m.status, m.revisions.at(-1)?.text ?? null]).sort();
+  assert.deepEqual(shape(one), [["e1", "read", null], ["i1", null, "Hi there"]]);
+  assert.deepEqual(shape(two), shape(one));
+});
+
+await test("access: each user sees only accounts that list them", () => {
+  const accounts = [account(), account({ id: "a2", viewerUserIds: ["user-maadhavan"], ownerUserId: "user-maadhavan" })];
+  assert.deepEqual(visibleAccounts(accounts, "user-advik").map((a) => a.id), [account().id]);
+  assert.deepEqual(visibleAccounts(accounts, null), []);
+  assert.deepEqual(visibleAccounts(accounts, "someone-else"), []);
+});
+
+await test("read-only: no provider can send, and pilot code makes no POST to WhatsApp", async () => {
+  for (const p of [meta, pk]) {
+    assert.equal(p.capabilities().outbound_send.support, "unsupported");
+    assert.ok(!Object.getOwnPropertyNames(Object.getPrototypeOf(p)).some((n) => /send|reply|broadcast/i.test(n)), `${p.kind} has no send method`);
+  }
+  for (const file of ["lib/communication-lab/providers/meta-cloud.ts", "lib/communication-lab/providers/periskope.ts", "lib/communication-pilot/service.ts", "lib/communication-pilot/policy.ts", "lib/communication-pilot/store.ts", "lib/communication-pilot/outreach.ts"]) {
+    const src = await readFile(file, "utf8");
+    assert.ok(!/method:\s*"POST"|\/messages"\s*,\s*\{|message\/send|graph\.facebook\.com/.test(src), `${file} has no outbound write`);
+  }
+});
+
+// ── SQL (optional: needs a disposable loopback Postgres) ─────────────────────
+const dbUrl = process.env.COMMS_PILOT_TEST_DATABASE_URL;
+if (dbUrl) {
+  const { Pool } = await import("pg");
+  const { pgCommsDB } = await import("@/lib/communications/db");
+  assert.ok(["127.0.0.1", "localhost"].includes(new URL(dbUrl).hostname), "SQL tests only run against a loopback database");
+  const pool = new Pool({ connectionString: dbUrl, max: 2 });
+  const db = pgCommsDB(pool);
+  const store = new DbPilotStore(db);
+  const OWNER = "11111111-1111-4111-8111-111111111111";
+  await pool.query("delete from public.comms_pilot_accounts");
+  const insertAccount = (over: Record<string, unknown> = {}) => db.insert("comms_pilot_accounts", { label: "Synthetic", provider_kind: "meta_cloud_api", routing_key: PNID, owner_user_id: OWNER, viewer_user_ids: [OWNER], chat_policy: { mode: "denylist", numbers: [FAMILY], groups: [] }, consent: { grantedBy: "synthetic", grantedAt: "2026-12-21", scope: "test" }, ...over });
+
+  await test("sql: constraints refuse an owner who is not a viewer, a bad policy, missing consent and a non-numeric route", async () => {
+    await assert.rejects(insertAccount({ viewer_user_ids: [] }), /comms_pilot_accounts_viewers/);
+    await assert.rejects(insertAccount({ chat_policy: { mode: "all", numbers: [], groups: [] } }), /comms_pilot_accounts_policy/);
+    await assert.rejects(insertAccount({ consent: {} }), /comms_pilot_accounts_consent/);
+    await assert.rejects(insertAccount({ routing_key: "abc" }), /routing_key/);
+  });
+
+  await test("sql: store, deduplicate, page past 1000, forget a chat, purge by retention, delete", async () => {
+    const [row] = await insertAccount({ retention_days: 30 });
+    const a = (await store.accounts()).find((x) => x.id === row.id)!;
+    assert.deepEqual(a.chatPolicy.numbers, [FAMILY]);
+    await ingestPayload(store, a, meta, echo("old", RAVI, "2026-10-01T10:00:00Z", "Old intro"), "webhook");
+    await ingestPayload(store, a, meta, envelope("messages", { statuses: [{ id: "old", status: "read", timestamp: t("2026-10-01T11:00:00Z"), recipient_id: RAVI }] }), "webhook");
+    await ingestPayload(store, a, meta, inbound("new", ANITA, "2026-12-20T09:00:00Z", "Hello"), "webhook");
+    await ingestPayload(store, a, meta, inbound("new", ANITA, "2026-12-20T09:00:00Z", "Hello"), "webhook");
+    assert.equal((await store.events(a.id)).length, 3, "duplicate delivery stored once");
+    assert.deepEqual([...(await store.knownMessageIds(a.id, ["old", "new", "nope"]))].sort(), ["new", "old"]);
+    const many = Array.from({ length: 1205 }, (_, i) => ({ type: "unsupported" as const, providerEventKey: `bulk:${i}`, providerType: "x", at: "2026-12-20T00:00:00Z" }));
+    assert.equal(await store.append(a, "webhook", many), 1205);
+    assert.equal((await store.events(a.id)).length, 1208, "reads page past the 1000-row cap");
+    const purged = await db.rpcRows<{ account_id: string; deleted: number }>("comms_pilot_purge_expired", { p_now: NOW.toISOString() });
+    assert.deepEqual(purged.map((p) => p.deleted), [2], "the 81-day-old message and its status are past 30-day retention");
+    assert.equal(await db.rpcValue<number>("comms_pilot_forget_chat", { p_account: a.id, p_conversation_key: ANITA }), 1);
+    assert.equal((await store.events(a.id)).filter((e) => e.event.type === "message").length, 0);
+    assert.equal((await store.recentLog(a.id, 2)).length, 2);
+    assert.equal(await db.rpcValue<number>("comms_pilot_delete_account", { p_account: a.id }), 1205);
+    assert.equal((await pool.query("select count(*)::int n from public.comms_pilot_events")).rows[0].n, 0);
+    assert.equal((await pool.query("select count(*)::int n from public.comms_pilot_ingest_log where account_id is not null")).rows[0].n, 0, "the log goes with the account");
+  });
+
+  await test("sql: client roles cannot read pilot tables", async () => {
+    const client = await pool.connect();
+    try {
+      await client.query("set role authenticated");
+      await assert.rejects(client.query("select * from public.comms_pilot_events"), /permission denied/);
+      await assert.rejects(client.query("select public.comms_pilot_delete_account(gen_random_uuid())"), /permission denied/);
+    } finally {
+      await client.query("reset role");
+      client.release();
+    }
+  });
+  await pool.end();
+}
+
+const failed = results.filter((r) => !r.ok);
+for (const r of results) console.log(`${r.ok ? "✓" : "✗"} ${r.name}${r.ok ? "" : `\n${r.detail}`}`);
+console.log(`\n${results.length - failed.length}/${results.length} passed${dbUrl ? " (including SQL)" : " (SQL skipped: set COMMS_PILOT_TEST_DATABASE_URL)"}`);
+process.exit(failed.length ? 1 : 0);
+})();

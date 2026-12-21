@@ -203,6 +203,8 @@
     "test:bridge:device-db": "node --import tsx scripts/bridge-selected-label-db-tests.ts && node --import tsx scripts/zoho-device-review-tests.ts",
     "test:communications": "node --import tsx scripts/communications-tests.ts",
     "test:communication-lab": "node --import tsx scripts/communication-lab-tests.ts",
+    "test:communication-pilot": "node --import tsx scripts/communication-pilot-tests.ts",
+    "communication-pilot": "node --import tsx scripts/communication-pilot.ts",
     "dev:comms": "node scripts/dev-comms.mjs",
     "communications:worker": "node --import tsx scripts/communications-worker.ts",
     "test:share": "node --import tsx scripts/share-tests.ts",
