@@ -39,6 +39,8 @@ import { pushConfig, type PushOutcome, type PushTarget } from "../lib/living-map
 import { createECDH, createHmac, generateKeyPairSync } from "node:crypto";
 import { answerSlackEvent, fileSlackMessage, slackConfig, slackVariables, slackView, type MatchItem, type SlackSend } from "../lib/living-map/hq-slack";
 import type { SlackChannel } from "../lib/living-map/hq-notify";
+import { answerSlackCommand, answerSlackInteraction, deleteNote, editNote, noteGoals, notePacket, notesView, queueNoteJob, slackFounders,
+  type NotesOptions, type NotesSend, type Understand } from "../lib/living-map/hq-slack-notes";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -1544,4 +1546,243 @@ test("Slack: posted once per notice, signed messages kept once and filed, and no
   await assert.rejects(app.query("UPDATE threadflo_hq.slack_posts SET goal=goal"), { code: "42501" });
   // Withheld text cannot come back by accident: the table refuses a withheld row with words in it.
   await assert.rejects(app.query("UPDATE threadflo_hq.slack_messages SET text='x' WHERE withheld"), { code: "23514" });
+});
+
+test("Slack notes: /hq and Send to HQ save once, understand once, fall back, stay private, and a job draft still needs both approvals", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  const origin = "https://hq.example.test";
+  // Settings made for this test and thrown away. Slack and the AI Gateway are local fakes: nothing here leaves the machine.
+  const config = slackConfig({ THREADFLO_HQ_SLACK_BOT_TOKEN: "xoxb-" + randomBytes(12).toString("hex"), THREADFLO_HQ_SLACK_SIGNING_SECRET: randomBytes(16).toString("hex"),
+    THREADFLO_HQ_SLACK_CHANNEL_ID: "C0HQFOUNDERS", THREADFLO_HQ_SLACK_TEAM_ID: "T0THREADFLO" }, origin)!;
+  const founders = slackFounders({ THREADFLO_HQ_SLACK_FOUNDERS: "U0MADY:mady,U0ADVIK:advik" })!;
+  const items = [{ id: "module:purchase", name: "Purchase" }, { id: "workflow:purchase.receive", name: "Purchase receiving" }];
+  const components = new Set(items.map(item => item.id));
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+
+  // Slack: views.open, conversations.replies and chat.postMessage, recorded.
+  const calls: [string, Record<string, unknown>][] = [];
+  let thread: unknown[] = [];
+  let posted = 0;
+  const send: NotesSend = async (method, body) => {
+    calls.push([method, body]);
+    if (method === "conversations.replies") return { ok: true, messages: thread };
+    if (method === "chat.postMessage") return { ok: true, ts: String(1766320000 + ++posted) + ".000100" };
+    return { ok: true };
+  };
+  // The model: what it was given, and what it answers.
+  const asked: { kind: string; founderText: string | null; lines: { who: string; text: string }[] }[] = [];
+  let answer: (kind: string) => unknown = kind => ({ kind, summary: "Receive the indigo lot on Friday", detail: "Agreed in the channel.",
+    component: "workflow:purchase.receive", owner: kind === "todo" ? "advik" : null, due: kind === "todo" ? "2026-12-26" : null, confidence: "high" });
+  const understand: Understand = async input => { asked.push(input); return answer(input.kind); };
+  const tasks: (() => Promise<unknown>)[] = [];
+  const opts = (over: Partial<NotesOptions> = {}): NotesOptions => ({ founders, send, understand, items: () => items, later: task => { tasks.push(task); }, ...over });
+  const signed = (answerFn: typeof answerSlackCommand, db: Pool, raw: string, over: Partial<NotesOptions> = {}) => {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = "v0=" + createHmac("sha256", config.signingSecret).update(`v0:${timestamp}:${raw}`).digest("hex");
+    return answerFn(db, config, raw, { timestamp, signature }, opts(over));
+  };
+  let triggers = 0;
+  const slash = (text: string, fields: Record<string, string> = {}) => new URLSearchParams({ team_id: config.team, channel_id: config.channel, user_id: "U0MADY",
+    command: "/hq", text, trigger_id: "1334522460" + ++triggers + ".738474920.8088930838d88f008e0", ...fields }).toString();
+  const payload = (value: Record<string, unknown>) => new URLSearchParams({ payload: JSON.stringify({ team: { id: config.team }, user: { id: "U0ADVIK" }, ...value }) }).toString();
+  const submission = (viewId: string, kind: string, ts: string, th: string | null, note = "") => payload({ type: "view_submission",
+    view: { id: viewId, callback_id: "hq_note", private_metadata: JSON.stringify({ c: config.channel, ts, th }),
+      state: { values: { kind: { kind: { selected_option: { value: kind } } }, note: { note: { value: note } } } } } });
+  const run = async () => { const pending = tasks.splice(0); for (const task of pending) await task(); return pending.length; };
+  const row = async (where = "true") => (await admin.query(`SELECT * FROM threadflo_hq.slack_notes WHERE ${where} ORDER BY created_at DESC LIMIT 1`)).rows[0];
+
+  // Before 006: the command says so, the shortcut's form says so, nothing is kept, and no query fails.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.slack_notes') AS found")).rows[0].found, null);
+  assert.deepEqual(await signed(answerSlackCommand, watched, slash("decision ship friday")), { status: 200, body: { response_type: "ephemeral",
+    text: "HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)." } });
+  const shortcut = payload({ type: "message_action", callback_id: "send_to_hq", trigger_id: "13345224609.738474920.abcdef", channel: { id: config.channel },
+    message: { type: "message", user: "U0MADY", ts: "1766311300.000100", text: "receiving friday" } });
+  assert.deepEqual(await signed(answerSlackInteraction, watched, shortcut), { status: 200, body: null });
+  assert.match(JSON.stringify(calls.pop()), /migration 006/);
+  assert.deepEqual(await signed(answerSlackInteraction, watched, submission("V0BEFORE006", "decision", "1766311300.000100", null)), { status: 200,
+    body: { response_action: "errors", errors: { kind: "HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)." } } });
+  assert.deepEqual(await notesView(watched, {}, { ready: true, founders }), { state: "unstored", founders: ["mady", "advik"], notes: [] });
+  assert.deepEqual(await notesView(watched, {}, { ready: false, founders }), { state: "unset", founders: ["mady", "advik"], notes: [] });
+  await assert.rejects(editNote(watched, randomUUID(), { id: randomUUID(), summary: "x" }, { components, founders: ["mady"] }), { code: "notes_unstored" });
+  assert.equal(tasks.length, 0);
+  assert.deepEqual(failures, []);
+
+  // 006 is additive and can be run again; only the app's login can use it, and it cannot delete a note or change who sent it.
+  const migration = await readFile(new URL("../supabase/hq/006_slack_notes.sql", import.meta.url), "utf8");
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.slack_messages') AS found")).rows[0].found) {
+    await admin.query(await readFile(new URL("../supabase/hq/005_slack.sql", import.meta.url), "utf8"));
+  }
+  await admin.query(migration);
+  await admin.query(migration);
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try {
+      await client.query(`SET ROLE ${role}`);
+      await assert.rejects(client.query("SELECT 1 FROM threadflo_hq.slack_notes"), { code: "42501" });
+    } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+
+  // /hq: founders only, saved at once with their words, a retry saves nothing new, then one model call and one reply.
+  assert.equal((await signed(answerSlackCommand, app, slash("todo receive the lot", { user_id: "U0STRANGER" }))).body?.text, "Only the founders can send to HQ.");
+  const todo = slash("todo Advik receives the indigo lot by Friday");
+  assert.deepEqual(await signed(answerSlackCommand, app, todo), { status: 200, body: { response_type: "ephemeral",
+    text: "Working on it… HQ will reply in the channel as a to-do." } });
+  assert.deepEqual(await signed(answerSlackCommand, app, todo), { status: 200, body: { response_type: "ephemeral", text: "Already saved." } });
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_notes")).rows[0].n, 1);
+  let saved = await row();
+  assert.deepEqual([saved.kind, saved.source, saved.summary, saved.founder_text, saved.understood, saved.author_label, saved.ts],
+    ["todo", "command", "Advik receives the indigo lot by Friday", "Advik receives the indigo lot by Friday", "pending", "mady", null]);
+  assert.equal(await run(), 1);
+  assert.deepEqual(asked.pop(), { kind: "todo", founderText: "Advik receives the indigo lot by Friday", lines: [] });
+  saved = await row();
+  assert.deepEqual([saved.summary, saved.component, saved.owner, saved.due.toISOString().slice(0, 10), saved.confidence, saved.understood],
+    ["Receive the indigo lot on Friday", "workflow:purchase.receive", "advik", "2026-12-26", "high", "model"]);
+  const [method, reply] = calls.pop()!;
+  assert.equal(method, "chat.postMessage");
+  assert.deepEqual(Object.keys(reply).sort(), ["channel", "text", "unfurl_links", "unfurl_media"]);
+  assert.match(String(reply.text), /^Saved as a to-do on \*Purchase receiving\*: “Receive the indigo lot on Friday” · <https:\/\/hq\.example\.test\/internal\/control-room\/map\?component=workflow%3Apurchase\.receive/);
+  assert.ok(!String(reply.text).includes("Agreed in the channel"));
+  assert.equal(saved.permalink, "https://slack.com/archives/C0HQFOUNDERS/p" + saved.ack_ts.replace(".", ""));
+
+  // The model unavailable, answering badly, or naming an item that does not exist: the founder's words, unfiled, and the reply says so.
+  for (const broken of [() => null, (kind: string) => ({ kind, summary: "x", detail: null, component: "module:made-up", owner: null, due: null, confidence: "high" }),
+    () => { throw new Error("gateway down"); }]) {
+    answer = broken;
+    await signed(answerSlackCommand, app, slash("question who pays for the dye"));
+    await run();
+    saved = await row();
+    assert.deepEqual([saved.kind, saved.summary, saved.component, saved.understood], ["question", "who pays for the dye", null, "fallback"]);
+    assert.match(String(calls.pop()![1].text), /^Saved as a question in Unfiled — pick where it belongs in HQ: “who pays for the dye”.*reader wasn’t available/s);
+  }
+  // No model at all (no key, no OIDC token): the same.
+  await signed(answerSlackCommand, app, slash("decision no model today"), { understand: null });
+  await run();
+  assert.deepEqual([(await row()).understood, (await row()).summary], ["fallback", "no model today"]);
+  assert.match(String(calls.pop()![1].text), /“no model today”.*reader wasn’t available/s);
+  answer = kind => ({ kind, summary: "Pay the dyer on delivery", detail: null, component: "module:purchase", owner: null, due: null, confidence: "low" });
+
+  // Private-looking words are neither kept nor sent to the model.
+  const before = asked.length;
+  await signed(answerSlackCommand, app, slash("decision use sk-" + "a".repeat(30) + " for the shop"));
+  await run();
+  saved = await row();
+  assert.deepEqual([saved.founder_text, saved.withheld, saved.summary, saved.understood], [null, true, "A message from Slack", "fallback"]);
+  assert.equal(asked.length, before);
+  assert.match(String(calls.pop()![1].text), /reader wasn’t available/);
+
+  // Send to HQ: the form, then the note from the message and its thread, bounded, without bots or private text.
+  assert.deepEqual(await signed(answerSlackInteraction, app, shortcut), { status: 200, body: null });
+  const [opened, form] = calls.pop()!;
+  assert.equal(opened, "views.open");
+  assert.equal((form.view as { callback_id: string }).callback_id, "hq_note");
+  const ts = (n: number) => String(1766311000 + n) + ".000100";
+  thread = [...Array.from({ length: 35 }, (_v, n) => ({ type: "message", user: n % 2 ? "U0MADY" : "U0ADVIK", ts: ts(n), text: "thread " + n })),
+    { type: "message", bot_id: "B0HQ", user: "U0BOT", ts: ts(40), text: "Saved as a decision" },
+    { type: "message", user: "U0ADVIK", ts: ts(41), text: "the token is ghp_" + "e".repeat(36) }];
+  const submit = submission("V0SHORTCUT1", "decision", ts(3), ts(0), "pay on delivery");
+  assert.deepEqual(await signed(answerSlackInteraction, app, submit), { status: 200, body: null });
+  assert.deepEqual(await signed(answerSlackInteraction, app, submit), { status: 200, body: null });
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_notes WHERE source='shortcut'")).rows[0].n, 1);
+  assert.equal(await run(), 1);
+  assert.deepEqual(calls.shift(), ["conversations.replies", { channel: config.channel, ts: ts(0), limit: 200, inclusive: true }]);
+  const given = asked.pop()!;
+  assert.equal(given.lines.length, 30);
+  assert.ok(given.lines.some(line => line.text === "thread 3"));
+  assert.ok(!JSON.stringify(given).includes("Saved as") && !JSON.stringify(given).includes("ghp_"));
+  assert.equal(given.founderText, "pay on delivery");
+  saved = await row("source='shortcut'");
+  assert.deepEqual([saved.kind, saved.summary, saved.component, saved.confidence, saved.withheld, saved.permalink],
+    ["decision", "Pay the dyer on delivery", "module:purchase", "low", true, "https://slack.com/archives/C0HQFOUNDERS/p" + ts(3).replace(".", "")]);
+  const [, threaded] = calls.pop()!;
+  assert.equal(threaded.thread_ts, ts(0));
+  assert.match(String(threaded.text), /^Saved as a decision on \*Purchase\* \(HQ wasn’t sure — check it in HQ\): “Pay the dyer on delivery”/);
+  assert.match(String(threaded.text), /looked like a path or a key/);
+  thread = [];
+
+  // Founders in HQ: edit, re-file, close and delete. A late model answer never overwrites a founder's edit.
+  const mady = randomUUID();
+  const question = (await row("kind='question'")).id;
+  await editNote(app, mady, { id: question, summary: "Who pays for the dye?", component: "module:purchase" }, { components, founders: ["mady", "advik"] });
+  await editNote(app, mady, { id: question, status: "answered" }, { components, founders: ["mady", "advik"] });
+  saved = await row(`id='${question}'`);
+  assert.deepEqual([saved.summary, saved.component, saved.confidence, saved.status, saved.edited_by], ["Who pays for the dye?", "module:purchase", "high", "answered", mady]);
+  const edit = (input: Record<string, unknown>) => editNote(app, mady, input, { components, founders: ["mady", "advik"] });
+  await assert.rejects(edit({ id: question, status: "done" }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: question, owner: "mady" }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: question, component: "module:made-up" }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: question, summary: "see /Users/mady/x" }), { code: "private_text" });
+  await assert.rejects(edit({ id: question }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: randomUUID(), summary: "x" }), { code: "unknown_note" });
+  await signed(answerSlackCommand, app, slash("question late answer"));
+  const late = (await row()).id;
+  await edit({ id: late, summary: "Founder's own words" });
+  await run();
+  saved = await row(`id='${late}'`);
+  assert.deepEqual([saved.summary, saved.understood], ["Founder's own words", "fallback"]);
+  assert.match(String(calls.pop()![1].text), /“Founder's own words”/);
+  await deleteNote(app, mady, late);
+  await assert.rejects(deleteNote(app, mady, late), { code: "unknown_note" });
+  assert.ok((await row(`id='${late}'`)).deleted_at);
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.slack_notes"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_notes SET author_id='U0OTHER'"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_notes SET founder_text='x'"), { code: "42501" });
+
+  // What founders see: an item's notes, Today's open ones, and nothing deleted.
+  const purchase = await notesView(app, { component: "module:purchase" }, { ready: true, founders });
+  assert.deepEqual(purchase.notes.map(note => [note.kind, note.summary, note.status]).sort(),
+    [["decision", "Pay the dyer on delivery", "open"], ["question", "Who pays for the dye?", "answered"]]);
+  const today = await notesView(app, {}, { ready: true, founders });
+  assert.ok(today.notes.every(note => note.id !== late));
+  assert.ok(today.notes.some(note => note.kind === "todo" && note.owner === "advik" && note.due === "2026-12-26"));
+
+  // A job draft: saved as a draft, queued only by a founder's click, through the normal queue, and it still needs both approvals.
+  answer = kind => ({ kind, summary: "Show received counts on the receiving screen", detail: "Mady asked for it.", component: "workflow:purchase.receive",
+    owner: null, due: null, confidence: "high" });
+  await signed(answerSlackCommand, app, slash("job show received counts on receiving"));
+  await run();
+  calls.length = 0;
+  const draft = (await row("kind='job'")).id;
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.worker_jobs WHERE packet->>'kind'='note'")).rows[0].n, 0);
+  const repository = "https://example.com/notes.git", baseline = "c".repeat(40);
+  const pin = { repository, baseline, components };
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "x", component: "module:made-up" }, pin), { code: "item_required" });
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "use ghp_" + "f".repeat(36), component: "module:purchase" }, pin), { code: "private_text" });
+  await assert.rejects(queueNoteJob(app, mady, { id: question, objective: "x", component: "module:purchase" }, pin), { code: "not_a_job" });
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "x", component: "module:purchase" }, { ...pin, baseline: null }), { code: "baseline_configuration_required" });
+  const objective = "Show received counts on the receiving screen\n\nEdited by Mady before queueing.";
+  const queued = await queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin);
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin), { code: "already_queued" });
+  const { rows: [job] } = await admin.query("SELECT packet, state, queued_by FROM threadflo_hq.worker_jobs WHERE goal=$1", [queued.goal]);
+  assert.deepEqual(job.packet, notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline }));
+  assert.deepEqual([job.state, job.queued_by], ["queued", mady]);
+  assert.deepEqual(await noteGoals(app, [queued.goal, randomUUID()]), [queued.goal]);
+  assert.equal((await row(`id='${draft}'`)).queued_goal, queued.goal);
+  assert.deepEqual((await notesView(app, { goal: queued.goal }, { ready: true, founders })).notes.map(note => note.id), [draft]);
+  const listed = (await workerOverview(app, null)).jobs.find(item => item.goal === queued.goal);
+  assert.deepEqual([listed.kind, listed.title], ["note", "Show received counts on the receiving screen"]);
+  // The Mac claims it and plans. Running needs the founder's approval of the exact plan, then a person's on the Mac.
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, mady)).code, name: "Notes Mac" });
+  const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const claim = (await claimJob(app, mac, repository))!;
+  assert.equal(claim.goal, queued.goal);
+  assert.deepEqual(claim.packet, job.packet);
+  const held = { goal: queued.goal, fence: claim.fence };
+  await assert.rejects(report(app, mac, { ...held, state: "running" }), { code: "approval_required" });
+  const plan = { origin: "planned", prose: objective, objective: "HQ V5: objective\nGoal: Show received counts" };
+  const parked = await report(app, mac, { ...held, state: "awaiting_plan_approval", plan });
+  await founderControl(app, mady, { action: "approve_plan", goal: queued.goal, planSha256: parked.planSha256 });
+  const again = (await claimJob(app, mac, repository))!;
+  await assert.rejects(report(app, mac, { goal: queued.goal, fence: again.fence, state: "running" }), { code: "mac_approval_required" });
+  // Nothing in Slack moved the job: no Slack call happened while it was queued, planned and approved.
+  assert.deepEqual(calls, []);
 });

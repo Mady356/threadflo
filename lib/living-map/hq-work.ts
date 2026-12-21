@@ -1,5 +1,6 @@
 import type { AgentVerdict, VerdictSummary } from "./manifesto-verdict";
 import type { SlackView } from "./hq-slack-view";
+import type { NotesView } from "./hq-slack-notes-view";
 
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
@@ -28,13 +29,18 @@ export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "as
 /** A steward job only reads and reports: a check runs on the Mac, and no agent starts. */
 export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
 /** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
-export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only" : "HQ job";
+export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only"
+  : isNoteJob(job) ? "HQ job · from a Slack note" : "HQ job";
+/** A job a founder queued from a Slack job draft: a prose goal for one map item, planned on the Mac, with both approvals. */
+export const isNoteJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "note";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
   /** Browser notifications for this founder. Absent on older servers. */
   notifications?: PushView;
   /** Messages from the founders' Slack channel for this page. Display only. Absent on older servers. */
   slack?: SlackView;
+  /** Notes the founders sent from Slack for this page. Absent on older servers. */
+  notes?: NotesView;
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
   verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 
@@ -262,6 +268,12 @@ const errors: Record<string, string> = {
   slack_unset: "Slack isn't set up on this HQ yet.",
   slack_unstored: "Slack isn't set up on this HQ yet: its database has no Slack table.",
   unknown_message: "HQ no longer has this Slack message.",
+  notes_unset: "Notes from Slack aren't set up on this HQ yet.",
+  notes_unstored: "HQ isn't set up for notes yet: its database is missing the notes table (migration 006).",
+  unknown_note: "HQ no longer has this note.",
+  private_text: "That text looks like it holds a file path or a key. Take it out and try again.",
+  not_a_job: "Only a job draft can be queued.",
+  item_required: "Choose the map item this job is about first.",
 };
 
 /** Whether HQ can notify a founder's browser, and which of their browsers have asked. From the founder API. */

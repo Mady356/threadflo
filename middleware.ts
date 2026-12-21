@@ -23,8 +23,9 @@ const PUBLIC_ASSETS = new Set([
 ]);
 
 const HQ_SERVICE_WORKER = "/hq-sw.js";
-// The one HQ route without a founder session, besides the Mac worker's: Slack signs its requests instead.
-const HQ_SLACK_EVENTS = "/api/internal/hq-slack/events";
+// The HQ routes without a founder session, besides the Mac worker's: Slack signs its requests instead. Events (what
+// people write), the /hq slash command and interactivity (the "Send to HQ" shortcut and its form).
+const HQ_SLACK_ROUTES = ["/api/internal/hq-slack/events", "/api/internal/hq-slack/commands", "/api/internal/hq-slack/interactions"];
 
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
@@ -95,8 +96,8 @@ async function handleRequest(request: NextRequest) {
     if (["enrol", "token", "claim", "heartbeat", "report", "result"].some(name => pathname === `/api/internal/hq-worker/${name}`)) {
       return NextResponse.next();
     }
-    // Slack's Events API for the founders' channel. Slack signs every request; the route checks the signature. POST only.
-    if (pathname === HQ_SLACK_EVENTS) {
+    // Slack for the founders' channel. Slack signs every request; each route checks the signature. POST only.
+    if (HQ_SLACK_ROUTES.includes(pathname)) {
       return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     }
     // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.

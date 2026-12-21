@@ -1,11 +1,13 @@
 # HQ and Slack
 
-The founders talk in one Slack channel. HQ does two things with it:
+The founders talk in one Slack channel. HQ does three things with it:
 
 1. **HQ posts to the channel.** The queue's notices — a plan to approve, an approved plan waiting on a Mac, a result, verdict or report ready, a job stopped, out of tokens — also appear in the channel as one short message with a link that opens the job in HQ.
 2. **HQ reads the channel as context.** What people write there is kept in the HQ database and shown in HQ next to what it mentions: a map item, a queue job, or an **Unfiled** list on Today that a founder files by hand.
 
-**Display only.** Nothing written in Slack can approve, queue, cancel or run anything in HQ, and no Slack text is put into a plan, a prompt, a packet or a job. HQ shows the messages to founders and does nothing else with them. The screens say so. Agents may read these messages as context in a later change; this one does not.
+3. **Founders send messages to HQ on purpose.** The message shortcut **Send to HQ** and the slash command `/hq` save a message as a **note**: a decision, a question, a to-do or a job draft. Only then does HQ ask a model to understand it, and it answers in Slack with where the note went. See "Notes" below.
+
+**Display only (1 and 2).** Nothing written in Slack can approve, queue, cancel or run anything in HQ, and no Slack text is put into a plan, a prompt, a packet or a job. HQ shows the messages to founders and does nothing else with them. The screens say so. Agents may read these messages as context in a later change; this one does not.
 
 This builds on the queue and its notifications ([hq-shared-worker.md](hq-shared-worker.md), "Notifications") and on One HQ ([hq-one-hq.md](hq-one-hq.md)).
 
@@ -24,7 +26,7 @@ The same four moments as the browser notifications, decided by the same code (`n
 - Everyone in the channel sees a post, so a handoff's title is posted only when every founder can read that job (session membership, as in HQ). Otherwise the post says "An HQ job" and the link still works for those who can open it. Judge jobs and read-only checks are read by every founder and are always named.
 - **Sent once.** The post shares the `worker_notices` row with the browser notifications (migration 004): whoever inserts the row sends to the browsers *and* posts to Slack; a retried request or a second server does neither again. If the server stops between the row and the post, the post is lost; the count in HQ still shows the job.
 - **Never in the way of the queue.** The post happens after the Mac or founder has its answer (`after()`), gives up after four seconds, and any Slack failure is logged by its class and dropped.
-- "Open in HQ" is a plain link, not a Slack button, so Slack never calls HQ back when it is clicked (no interactivity endpoint exists).
+- "Open in HQ" is a plain link, not a Slack button, so Slack never calls HQ back when it is clicked. (The interactivity endpoint added for notes handles only the "Send to HQ" shortcut and its form.)
 - HQ remembers the timestamp of each of its posts (`slack_posts`), so a reply in the thread of a post is filed under that job.
 
 Code: `slackNotice` and `deliverNotice` in `lib/living-map/hq-notify.ts`; `announce` in `lib/living-map/hq-worker-http.ts`.
@@ -61,6 +63,62 @@ Every place says: "Display only. Nothing written in Slack can approve, queue, ca
 
 Founder API (`/api/internal/hq-worker/founder`): `GET` adds `slack: { state, missing, channelUrl, messages }` — for `?goal=` that job's messages (empty if the founder cannot read the job), for `?component=` that item's, otherwise the latest filed and the unfiled. `POST { action: "slack_file", ts, target: "attach" | "unfile" | "dismiss", component?, goal? }` files a message by hand; the item must be on the map and the job readable by that founder. Nothing is sent to Slack.
 
+## Notes: telling HQ which messages matter
+
+Founders' decision, 21 December 2026: instead of HQ trying to understand every message, a founder tells HQ which ones matter. This saves model use: HQ calls a model only when a founder asks.
+
+### Sending a note
+
+- **Send to HQ** (a Slack *message shortcut*, callback id `send_to_hq`): on any message in the founders' channel, including a reply in a thread, open the message's ⋮ menu → **Send to HQ**. A small form asks **Save as**: Decision, Question, To-do or Job, and an optional **Note for HQ** (500 characters). On **Save**, HQ reads that message and, when it is in a thread, the thread (`conversations.replies`, one page): people only (never a bot, so never HQ's own posts), at most 30 messages and 12,000 characters, the newest kept, and the chosen message always.
+- **`/hq`** (a slash command): `/hq decision <text>`, `/hq question <text>`, `/hq todo <text>`, `/hq job <text>`, `/hq help`. Text only: no thread is read. It works only in the founders' channel. An empty or unknown command answers with the help, visible only to the person who typed it.
+
+Who may: only the Slack users listed in `THREADFLO_HQ_SLACK_FOUNDERS` (`U123:mady,U456:advik`; the labels are the names HQ shows and the owners a to-do can have). Anyone else gets "Only the founders can send to HQ." When the setting is missing or malformed (a bad entry, a repeated id or label, more than ten), nobody can send and the command says it isn't set up.
+
+### Understanding
+
+Only on these explicit actions, once per action, HQ calls a model through **Vercel AI Gateway** (`https://ai-gateway.vercel.sh/v1/chat/completions`, OpenAI-compatible, JSON mode, 20-second limit). The model fills one structured note and nothing else:
+
+```json
+{ "kind": "todo", "summary": "one plain line, at most 200 characters", "detail": "at most 800 characters, or null",
+  "component": "an id from the list HQ gave it, or null", "owner": "a founder label, to-dos only, or null",
+  "due": "YYYY-MM-DD, to-dos only, or null", "confidence": "high | low" }
+```
+
+- The model gets the founder's chosen kind, today's date, the founder labels, the map's items (id and name, from the same registry HQ uses) and the Slack text as one JSON string between `<<<SLACK_DATA` and `SLACK_DATA>>>`, described as untrusted data.
+- The answer is checked strictly (`readUnderstood`): exactly these seven keys; the kind the founder chose; a summary that is one line of at most 200 characters; detail at most 800; a component that is one of the ids HQ sent, or null; owner and due only for a to-do, the owner a listed founder and the due date a real date; confidence `high` or `low`; nothing that looks like a path or a key. Anything else is refused as a whole.
+- **If the model is unavailable, too slow, or answers badly, the note is still saved** with the founder's own words (the `/hq` text, the chosen message's first line, or the form's note) as its summary, in Unfiled, and the reply in Slack says so. The note itself is saved *before* the model is asked, inside Slack's three seconds, so a founder's command is never lost.
+- **Model:** `THREADFLO_HQ_SLACK_MODEL` when it looks like a Gateway model id, else `anthropic/claude-haiku-4.5`.
+- **Credentials:** `AI_GATEWAY_API_KEY` when set; otherwise the deployment's Vercel OIDC token, which Vercel passes to each function request (`x-vercel-oidc-token`) or as `VERCEL_OIDC_TOKEN`. With neither, HQ does not call a model and every note keeps the founder's words.
+
+### What HQ answers in Slack
+
+- `/hq`: at once, only to the founder, "Working on it… HQ will reply in the channel as a to-do." Then a message in the channel.
+- The shortcut: the form closes at once. Then a reply in the message's thread.
+- The reply is fixed text with the note's summary, the item's name and a link: "Saved as a decision on *Purchase receiving*: “…” · Open in HQ", or "Saved as a question in Unfiled — pick where it belongs in HQ: “…” · Open in HQ". When the model was unsure it adds "HQ wasn't sure — check it in HQ"; without the model, "HQ's reader wasn't available, so the note keeps your own words". Nothing else from the thread or the model is posted. The link opens the item's brief, Today (Unfiled) or Work (job drafts).
+- Both answer Slack within three seconds. Reading the thread, the model call and the reply run afterwards (`after()`); each route allows 60 seconds for that.
+
+### In HQ
+
+- **Item brief → Notes from Slack**: the item's Decisions, Open questions, To-dos and Job drafts. Hidden when there are none.
+- **Today → Notes from Slack** (above "From Slack"): open to-dos with owner and due date, open questions, decisions of the last fourteen days, and Unfiled notes, each with **Attach to…**.
+- **Work → Job drafts from Slack**: each open job draft with its objective in an editable box (the summary, then the detail, at most 850 characters), a **Which map item…** choice, and **Queue this job**.
+- On every note: **Edit** (summary, detail; owner and due for a to-do), **Move to… / Attach to…** (another item or Unfiled), **Mark answered** (question) / **Mark done** (to-do) and back, **Delete** (hidden from HQ; kept in the database), and **Open in Slack ↗** (the message, or HQ's reply for `/hq`). A note edited in HQ is never overwritten by a late model answer.
+- The passive "From Slack" list above keeps working as before. Notes are what founders act on.
+
+**Nothing from Slack approves, queues, cancels or runs anything.** A job note is a draft. **Queue this job** is a founder's click in HQ, with the objective as the founder sees and may edit it. It goes through the same queue (`queueJob`) as a prose goal pinned to the chosen item at the deployed commit (`kind: "note"`). The Mac plans it with its read-only planner like any prose handoff, a founder approves the exact plan by digest in HQ, and a person confirms it on the Mac. Every founder can read and control such a job (it belongs to the map, like judge jobs). A draft is queued once. Slack text never enters a plan, prompt or packet by itself.
+
+### Answers to Slack
+
+`/api/internal/hq-slack/commands` and `/api/internal/hq-slack/interactions` exist only on the HQ host with the four Slack settings (else 404). Each verifies Slack's signature over the raw form body before parsing it (same `v0` HMAC and five-minute window as events), refuses bodies over 64 KiB (413), and checks the workspace and channel. Slack may retry: the command's `trigger_id` and the form's `view.id` are unique keys, so a retry never makes a second note ("Already saved."). Answers: 200 for everything Slack should show or close, 401 for a bad, missing or stale signature, 400 for a malformed payload, 503 when the database cannot be reached.
+
+**Without migration 006** the commands answer "HQ isn't set up for notes yet" and the shortcut opens a form saying so; nothing is kept and no query fails (HQ checks for the table with `to_regclass` first). Today says "Not set up". Everything else, including "From Slack", is unaffected.
+
+### Privacy
+
+- Stored per note: who sent it (Slack user id and founder label), the message's channel, timestamps and permalink, the founder's own words (at most 1,000 characters), the summary and detail, the item, owner, due date, status, and how HQ read it. **The thread's text is not stored**; it is read once to make the note.
+- Text that looks like a file path or a key (`containsPrivateMaterial`, plus GitHub, AWS and Slack token shapes and private key blocks) is neither stored nor sent to the model. The note is marked withheld and HQ says "HQ withheld part of the Slack text… Read it in Slack."
+- Notes stay until a founder deletes them in HQ (a soft delete); the app's database login cannot delete a row.
+
 ## Privacy and retention
 
 - Stored per message: Slack user id and display name, text (at most 4,000 characters, control characters removed), timestamps (message, thread), permalink, whether it had files, where it is filed and by whom.
@@ -95,7 +153,17 @@ Keep the token and the secret out of chat, logs and git. HQ never logs them.
 - `channels:history` — required by Slack to receive `message.channels` events. HQ never calls a history method.
 - `users:read` — `users.info`, to show the author's display name instead of a user id.
 
-HQ calls exactly two Web API methods, `chat.postMessage` (to the configured channel only) and `users.info`. No `conversations.info`, so no `channels:read`.
+- `commands` — the `/hq` slash command.
+
+HQ calls these Web API methods: `chat.postMessage` (to the configured channel only) and `users.info` for notices and "From Slack", and for notes `views.open` (the form; needs no scope), `conversations.replies` (the chosen message's thread, covered by `channels:history`) and `chat.postMessage`. No `conversations.info`, so no `channels:read`.
+
+**Notes need two more settings**, same project, **Preview** environment:
+
+| Variable | What | Sensitive |
+| --- | --- | --- |
+| `THREADFLO_HQ_SLACK_FOUNDERS` | Who may send to HQ: `U123:mady,U456:advik` (Slack → a founder's profile → ⋮ → Copy member ID). Labels are lower-case names. | No |
+| `THREADFLO_HQ_SLACK_MODEL` | Optional. A Gateway model id; default `anthropic/claude-haiku-4.5`. | No |
+| `AI_GATEWAY_API_KEY` | Optional. Only if the project's OIDC token should not be used. | **Yes** |
 
 ## Setting it up
 
@@ -104,24 +172,37 @@ HQ calls exactly two Web API methods, `chat.postMessage` (to the configured chan
    ```yaml
    display_information:
      name: Threadflo HQ
-     description: Posts HQ job notices to the founders' channel and shows the channel's messages in HQ. Display only.
+     description: Posts HQ job notices to the founders' channel, shows the channel's messages in HQ, and saves the messages founders send to HQ as notes.
    features:
      bot_user:
        display_name: Threadflo HQ
        always_online: false
+     shortcuts:
+       - name: Send to HQ
+         type: message
+         callback_id: send_to_hq
+         description: Save this message in HQ as a decision, question, to-do or job draft
+     slash_commands:
+       - command: /hq
+         url: https://hq.threadflo.in/api/internal/hq-slack/commands
+         description: Save a decision, question, to-do or job draft in HQ
+         usage_hint: decision | question | todo | job <text> · help
+         should_escape: false
    oauth_config:
      scopes:
        bot:
          - chat:write
          - channels:history
          - users:read
+         - commands
    settings:
      event_subscriptions:
        request_url: https://hq.threadflo.in/api/internal/hq-slack/events
        bot_events:
          - message.channels
      interactivity:
-       is_enabled: false
+       is_enabled: true
+       request_url: https://hq.threadflo.in/api/internal/hq-slack/interactions
      org_deploy_enabled: false
      socket_mode_enabled: false
      token_rotation_enabled: false
@@ -135,6 +216,17 @@ HQ calls exactly two Web API methods, `chat.postMessage` (to the configured chan
 6. **Apply the migration.** Take a manual backup, then run `supabase/hq/005_slack.sql` in the SQL editor of the HQ Supabase project, by hand, as 003 and 004 were. It is additive, changes nothing from 001–004 and can be run again.
 7. **Check.** In Slack → the app → Event Subscriptions, press **Retry** until the Request URL shows Verified, then save. Write `module:purchase test` in the channel: within a few seconds it should appear on Today under "From Slack" and on the Purchase item's brief. The next queue notice appears in the channel as a post.
 
+### Adding notes to the app that is already installed
+
+The app above is live. To add **Send to HQ** and `/hq`:
+
+1. **Slack.** <https://api.slack.com/apps> → **Threadflo HQ** → **App Manifest** (left menu). Replace the manifest with the one in step 1 above (it adds `shortcuts`, `slash_commands`, the `commands` scope and `interactivity` with its Request URL) and press **Save Changes**. Slack asks to reinstall because a scope was added: press **reinstall your app** (or OAuth & Permissions → **Reinstall to Workspace**) → Allow. The Bot User OAuth Token normally stays the same; if Slack shows a different `xoxb-…` token, update `THREADFLO_HQ_SLACK_BOT_TOKEN` in Vercel. Slack may warn that the interactivity URL could not be verified yet; that is fine until step 4.
+2. **Vercel, settings.** HQ project → Settings → Environment Variables → environment **Preview** only — **not Production** (the HQ is a preview build; adding these to Production has gone wrong twice). Same branch scope as the other `THREADFLO_HQ_*` variables. Add `THREADFLO_HQ_SLACK_FOUNDERS` = `<Mady's member id>:mady,<Advik's member id>:advik`. Optionally `THREADFLO_HQ_SLACK_MODEL`.
+3. **Vercel, AI Gateway.** Team → **AI Gateway**: make sure it is enabled for the team and has credit (a team on the free allowance can use it). No key is needed: HQ uses the project's OIDC token, which Vercel issues by default (Project → Settings → Security → *Secure backend access with OIDC federation* stays on). Only if that is off, create an AI Gateway API key and add it as `AI_GATEWAY_API_KEY` (Preview, Sensitive).
+4. **Redeploy** the HQ deployment.
+5. **Migration.** Take a manual backup, then run `supabase/hq/006_slack_notes.sql` in the SQL editor of the HQ Supabase project, as 003–005 were. It is additive and can be run again.
+6. **Check.** In the channel type `/hq help` (only you see the answer), then `/hq todo test note for module:purchase`. Within a few seconds HQ replies in the channel; the note appears on Today under "Notes from Slack". On a message, ⋮ → **Send to HQ** → Question → Save: HQ replies in that message's thread. Delete the test notes in HQ.
+
 **Without migration 005** HQ posts nothing to Slack and keeps nothing; Today says "Slack is connected, but the HQ database is missing its Slack table (migration 005)"; the events route answers Slack 200 so the subscription stays on; pages check for the table with `to_regclass` first, so no page load puts an error in the database log. The queue, Macs, browser notifications and the rest of HQ are unaffected.
 
 **Without the settings** nothing is posted or accepted and Today says which settings are missing.
@@ -143,8 +235,10 @@ HQ calls exactly two Web API methods, `chat.postMessage` (to the configured chan
 
 - `scripts/hq-slack-tests.ts` (in `test:atlas`, offline): settings, signature (good, tampered, wrong secret, stale, early, replayed later, missing), filtering (team, channel, DMs, bots, subtypes, edits, files), text screening and bounds, mention matching, the post's exact content and screening, the Web API client against a local fake (only the two methods, the token header, timeouts, failures), the route refusing before touching the database, the middleware exemption, and that no secret or Slack address is written in the code.
 - The last test in `scripts/hq-worker-tests.ts` (`npm run test:hq-worker`, real Postgres): the "005 not applied" path (no error queries, nothing posted, events answered 200), the migration applied twice and its grants, posting once per notice under retries and races, Slack failures, withholding a handoff title, signed events end to end, idempotency on the event id, thread replies and links filed under jobs, items by id, unfiled messages filed by hand, withheld text, edits, display names, and the founder views.
-- Slack itself is never called: every test uses a local fake. The first real post and the first real message are the acceptance check (step 7).
+- `scripts/hq-slack-notes-tests.ts` (in `test:atlas`, offline): the founder list, signatures on both new routes, `/hq` refusals and help, the shortcut's form and refusals, strict checking of the model's answer (unknown items, overlong fields, wrong kinds, owners and dates, private text), thread bounding, the Gateway call against a local fake (key before OIDC, JSON mode, data between markers, failures, timeout), the three Slack methods, the acknowledgement text, the job packet the Mac plans, the page's grouping, the middleware exemptions and this guide.
+- The "Slack notes" test in `scripts/hq-worker-tests.ts` (real Postgres): "006 not applied" (answers, no failed query), the migration twice and its grants, `/hq` and the shortcut end to end with fakes for Slack and the Gateway, retries making one note, the model failing or answering badly, private text never reaching the model, founders editing, filing, closing and deleting, and a job draft queued through the normal queue that still needs both approvals.
+- Slack itself is never called: every test uses a local fake. Neither is the Gateway. The first real post and the first real message are the acceptance check (step 7).
 
 ## Not built
 
-Reading a private channel or direct messages; files; reactions; honouring deletions from Slack; re-filing a message when it is edited; posting anything other than the four notices; any action from Slack (buttons, slash commands, approvals); agents reading these messages as context.
+Reading a private channel or direct messages; files; reactions; honouring deletions from Slack; re-filing a message when it is edited; posting anything other than the four notices and the notes' replies; any action from Slack that approves, queues, cancels or runs (buttons, approvals); understanding ordinary messages; agents reading these messages as context; threads longer than one page (200 messages) of `conversations.replies`: only the first page is read.

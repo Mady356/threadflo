@@ -50,10 +50,10 @@ export const pairingRoute = (handler: Handler<null>) => route(async () => null, 
 export const readableHandoffs = async (founder: string, goals: string[]) => goals.length ? withHostedLedger(false, (_ledger, store) =>
   goals.filter(goal => store.knowledgeHandoff(goal) && store.canReadKnowledgeHandoff(goal, founder))) : [];
 
-/** Of the founders with a subscribed browser: those who are still founders and may read this job. Judge jobs are read by every founder. */
+/** Of the founders with a subscribed browser: those who are still founders and may read this job. Judge jobs, checks and jobs from a Slack note are read by every founder. */
 async function noticeReaders(founders: string[], job: NoticeJob) {
   const current = founders.filter(id => isOperator(id) && isOperator(id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? ""));
-  if (job.kind === "assess" || job.kind === "steward" || !current.length) return current;
+  if (job.kind !== "handoff" || !current.length) return current;
   return withHostedLedger(false, (_ledger, store) => store.knowledgeHandoff(job.goal)
     ? current.filter(id => store.canReadKnowledgeHandoff(job.goal, id)) : []);
 }

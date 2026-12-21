@@ -162,3 +162,9 @@ details.block > .block > h2 { display: none; }
   min-height: 36px; max-width: 100%; margin: 0; padding: 0 10px; border: 1px solid var(--hq-rule); border-radius: 9px;
   background: var(--hq-paper); color: var(--hq-ink); font-size: 13px; line-height: 20px;
 }
+/* Notes from Slack: a founder edits a note's words, or a job draft's objective, in place. */
+.hq .field {
+  display: block; width: 100%; margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--hq-rule); border-radius: 9px;
+  background: var(--hq-paper); color: var(--hq-ink); font: inherit; font-size: 13px; line-height: 20px; resize: vertical;
+}
+.noteGroup { margin: 14px 0 0; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; text-transform: none; }
