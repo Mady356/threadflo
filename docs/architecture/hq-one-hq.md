@@ -84,3 +84,7 @@ Layout: header 72px with a bottom rule. Parts bar 52px. Inspector `clamp(353px, 
 5. **Import.** Map the Site's owner to a verified founder identity, then import the 86 records as history. Retire the Site only after counts reconcile. One scan cache was truncated in the export and nine assignment contexts were reconstructed.
 
 The Site's source and private export are held outside this repository. Never commit the private export.
+
+## Deploying HQ
+
+HQ deploys itself. The `threadflo-hq` Vercel project builds every push to `main` (and, until PR #161 merges, `claude/hq-worker-queue`) as a **Preview** deployment, and `hq.threadflo.in` is attached to that branch, so it always shows the latest build. `scripts/vercel-ignore-build.mjs` (vercel.json `ignoreCommand`) decides: threadflo-hq builds only those branches; the merchant app never builds them from Git, and its production deploys stay manual. One-time setup, done by a founder in Vercel: connect the project to `Mady356/threadflo` (Settings → Git), and set its production branch to a name nothing uses (Settings → Environments → Production → Branch Tracking, e.g. `hq-production-unused`) so `main` builds as Preview, which is where HQ's settings live.
