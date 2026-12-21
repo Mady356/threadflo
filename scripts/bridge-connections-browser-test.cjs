@@ -35,24 +35,29 @@ const entity = "59000000-0000-4000-8000-000000000003";
         ],
         zoho: { configured: true, company: "Fixture Textiles", label: "Connected", sync: "Setup incomplete" },
       } });
+      if (pathname === "/api/integrations/connections") return route.fulfill({ json: { providers: {
+        meta_ads: { state: "expired", adAccountId: "act_1029", adAccountName: "Fixture Caps", expiresAt: "2026-12-18T04:00:00.000Z", updatedAt: "2026-12-18T04:00:00.000Z" },
+        shopify: { state: "unavailable" }, razorpay: { state: "unavailable" },
+      } } });
       return route.fulfill({ json: {} });
     });
     await page.goto(base + "/more/integrations");
-    await page.getByRole("heading", { name: "Accounting · managed in Bridge", exact: true }).waitFor();
-    await page.getByRole("link", { name: /TallyPrime.*Sync paused/ }).waitFor();
-    assert.equal(await page.getByRole("link", { name: /Zoho Books.*Setup incomplete/ }).getAttribute("href"), "/more/settings/bridge/zoho");
-    assert.match(await page.getByRole("link", { name: /Shopify/ }).getAttribute("href"), /\/more\/integrations\/other/);
+    // Approved directory, Figma 3051:72: one list, status on the right.
+    const directory = page.locator('[data-figma-node="3051:72"]');
+    await directory.getByRole("heading", { name: "Accounting", exact: true }).waitFor();
+    await directory.getByText("Read-only to start", { exact: true }).waitFor();
+    await directory.getByRole("link", { name: /TallyPrime.*Fixture Textiles.*Connected/ }).waitFor();
+    assert.equal(await directory.getByRole("link", { name: /Zoho Books.*Connected/ }).getAttribute("href"), "/more/integrations/zoho");
+    await directory.getByRole("heading", { name: "Selling and payments", exact: true }).waitFor();
+    assert.equal(await directory.getByRole("link", { name: /Shopify.*Not available yet/ }).getAttribute("href"), "/more/integrations/shopify");
+    assert.equal(await directory.getByRole("link", { name: /Razorpay.*Not available yet/ }).getAttribute("href"), "/more/integrations/razorpay");
+    await directory.getByRole("heading", { name: "Marketing", exact: true }).waitFor();
+    assert.equal(await directory.getByRole("link", { name: /Meta Ads.*Sign in again/ }).getAttribute("href"), "/more/integrations/meta-ads");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.evaluate(() => document.fonts.ready);
-    if (process.env.BRIDGE_SCREENSHOT_DIR) await page.screenshot({ path: path.join(process.env.BRIDGE_SCREENSHOT_DIR, "bridge-2910-9713.png") });
-    await page.getByRole("button",{name:"Add connection"}).click();
-    const options = page.getByRole("dialog",{name:"Add connection"});
-    assert.equal(await options.getByRole("link",{name:/TallyPrime/}).getAttribute("href"),"/more/settings/bridge");
-    assert.equal(await options.getByRole("link",{name:/Zoho Books/}).getAttribute("href"),"/more/settings/bridge/zoho");
-    await options.getByRole("button",{name:"Refresh status"}).click();
-    await page.getByRole("link",{name:/Shiprocket/}).waitFor();
+    if (process.env.BRIDGE_SCREENSHOT_DIR) await page.screenshot({ path: path.join(process.env.BRIDGE_SCREENSHOT_DIR, "connections-3051-72.png") });
     assert.deepEqual(errors, []);
     assert.deepEqual(writes, []);
-    console.log("Main Connections fixture passed: actual route, separate accounting status, existing provider links and no writes.");
+    console.log("Main Connections fixture passed: approved directory 3051:72, accounting status, provider links and no writes.");
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exitCode = 1; });
