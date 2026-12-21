@@ -1,4 +1,5 @@
 import type { AgentVerdict, VerdictSummary } from "./manifesto-verdict";
+import type { SlackView } from "./hq-slack-view";
 
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
@@ -32,6 +33,8 @@ export type WorkerEventView = { id: number; fence: number; seq: number; worker: 
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
   /** Browser notifications for this founder. Absent on older servers. */
   notifications?: PushView;
+  /** Messages from the founders' Slack channel for this page. Display only. Absent on older servers. */
+  slack?: SlackView;
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
   verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 
@@ -256,6 +259,9 @@ const errors: Record<string, string> = {
   push_unstored: "Notifications aren't set up on this HQ yet: its database has no place to remember devices.",
   invalid_subscription: "HQ can't send to this browser's notification service. Try Chrome, Edge, Firefox or Safari.",
   unknown_subscription: "HQ no longer has this device. Turn notifications on again.",
+  slack_unset: "Slack isn't set up on this HQ yet.",
+  slack_unstored: "Slack isn't set up on this HQ yet: its database has no Slack table.",
+  unknown_message: "HQ no longer has this Slack message.",
 };
 
 /** Whether HQ can notify a founder's browser, and which of their browsers have asked. From the founder API. */

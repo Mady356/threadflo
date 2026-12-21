@@ -5,6 +5,7 @@ import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/pha
 import { isExhausted, jobPath, reasonText } from "./hq-work";
 import { pushConfig, readPushTarget, sendPush, type PushConfig, type PushOutcome, type PushTarget } from "./hq-push";
 import { workerJobTitle } from "./hq-worker";
+import { recordSlackPost, slackApi, slackStored, type SlackConfig, type SlackSend } from "./hq-slack";
 
 /**
  * Notifications for the Mac worker queue (docs/architecture/hq-shared-worker.md, "Notifications").
@@ -51,10 +52,14 @@ const clip = (text: string, limit: number) => text.length > limit ? text.slice(0
 // A name a person typed. Anything that looks like a path or a key is left out, as everywhere else in the queue.
 const safe = (text: string | null) => text && !containsPrivateMaterial(text) ? text.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, " ").trim() : "";
 
+const unnamed = (job: Pick<NoticeJob, "kind">) => job.kind === "assess" ? "A judge job" : job.kind === "steward" ? "A read-only check" : "An HQ job";
+/** The job's title as a notice shows it, or a plain stand-in when it has none or it looks like a path or a key. */
+export const noticeName = (job: Pick<NoticeJob, "kind" | "title">) => clip(safe(job.title), 120) || unnamed(job);
+
 /** The few plain words a founder reads on a lock screen: what happened and the job's title. Never a prompt, a path or a key. */
 export function noticeMessage(notice: WorkerNotice, job: NoticeJob): NoticeMessage {
   const judge = job.kind === "assess", check = job.kind === "steward";
-  const name = clip(safe(job.title), 120) || (judge ? "A judge job" : check ? "A read-only check" : "An HQ job");
+  const name = noticeName(job);
   const mac = clip(safe(job.mac), 60);
   const [title, body] = notice.kind === "plan_ready" ? [judge ? "Judge plan to approve" : check ? "Check plan to approve" : "Plan to approve", name + (mac ? " · from " + mac : "")]
     : notice.kind === "confirm" ? ["Confirm on " + (job.anyDevice || !mac ? "a Mac" : mac), name + " · approved in HQ. It starts when someone confirms it on the Mac."]
@@ -148,42 +153,92 @@ export async function testPush(db: Pool, founder: string, endpoint: unknown, { c
   return { sent: outcome === "sent", gone: outcome === "gone" };
 }
 
-export type Delivery = { outcome: "sent" | "unset" | "unstored" | "duplicate" | "unknown_job" | "nobody"; sent: number; failed: number; removed: number };
+// "skipped": the notice was not sent anywhere (already sent, or no such job).
+export type SlackOutcome = "posted" | "failed" | "unset" | "unstored" | "skipped";
+export type Delivery = { outcome: "sent" | "unset" | "unstored" | "duplicate" | "unknown_job" | "nobody"; sent: number; failed: number; removed: number;
+  /** Present when the caller passed a Slack channel. */
+  slack?: SlackOutcome };
 const nothing = (outcome: Delivery["outcome"]): Delivery => ({ outcome, sent: 0, failed: 0, removed: 0 });
+
+/**
+ * The founders' Slack channel, for `deliverNotice`. `founders` are everyone who may read HQ: a handoff's title is
+ * posted only when every one of them can read that job, because everyone in the channel sees the post.
+ */
+export type SlackChannel = { config: SlackConfig | null; send?: SlackSend; founders: string[] };
+type Readers = (founders: string[], job: NoticeJob) => Promise<string[]> | string[];
+
+const escapeSlack = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * A notice as one Slack message: the same fixed title as the browser notification, the job's title (screened the
+ * same way) and a link that opens the job in HQ. No Mac name, prompt, plan, path or key. A plain link, not a button,
+ * so nothing in Slack sends anything back to HQ.
+ */
+export function slackNotice(notice: WorkerNotice, job: NoticeJob, origin: string, { titled = true } = {}) {
+  // A channel post names no Mac: "Confirm on a Mac".
+  const { title } = noticeMessage(notice, { ...job, mac: null, anyDevice: true });
+  const name = titled ? noticeName(job) : unnamed(job);
+  const url = origin + jobPath(notice.goal);
+  return { text: escapeSlack(title + ": " + name), unfurl_links: false, unfurl_media: false,
+    blocks: [{ type: "section", text: { type: "mrkdwn", text: "*" + escapeSlack(title) + "*\n" + escapeSlack(name) + "\n<" + escapeSlack(url) + "|Open in HQ>" } }] };
+}
+
+async function postToSlack(db: Pool, notice: WorkerNotice, job: NoticeJob, slack: SlackChannel, readers: Readers): Promise<SlackOutcome> {
+  const config = slack.config!;
+  try {
+    if (!(await slackStored(db))) return "unstored";
+    // Judge jobs and checks are read by every founder. A handoff follows session membership.
+    const readable = job.kind === "handoff" ? await readers(slack.founders, job) : slack.founders;
+    const titled = slack.founders.length > 0 && slack.founders.every(founder => readable.includes(founder));
+    const send = slack.send ?? slackApi(config);
+    const answer = await send("chat.postMessage", { channel: config.channel, ...slackNotice(notice, job, config.origin, { titled }) });
+    if (!answer || typeof answer.ts !== "string") return "failed";
+    await recordSlackPost(db, config.channel, answer.ts, notice).catch(() => undefined);
+    return "posted";
+  } catch { return "failed"; }
+}
 
 /**
  * Sends one notice. `readers` says which of the subscribed founders may read this job (session membership, as in HQ).
  * The row in worker_notices is the claim: whoever inserts it sends, and everyone else stops. A notice is therefore
- * sent at most once. If this server dies between the claim and the send it is not sent at all, and the count in HQ
- * is what the founder sees instead.
+ * sent at most once, to the browsers and to Slack alike. If this server dies between the claim and the send it is not
+ * sent at all, and the count in HQ is what the founder sees instead.
  */
 export async function deliverNotice(db: Pool, notice: WorkerNotice, { config = pushConfig(), send = sendPush as Sender,
-  readers }: { config?: PushConfig | null; send?: Sender; readers: (founders: string[], job: NoticeJob) => Promise<string[]> | string[] }): Promise<Delivery> {
-  if (!config) return nothing("unset");
+  readers, slack }: { config?: PushConfig | null; send?: Sender; readers: Readers; slack?: SlackChannel }): Promise<Delivery> {
+  const channel = slack?.config ? slack : null;
+  const finish = (push: Delivery, posted: SlackOutcome): Delivery => slack ? { ...push, slack: posted } : push;
+  if (!config && !channel) return finish(nothing("unset"), "unset");
   try {
     const { rows: [row] } = await db.query<{ objective: string | null; kind: string | null; mac: string | null; owner: string | null; any_device: boolean }>(
       `SELECT j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, d.name AS mac, d.enrolled_by AS owner, j.any_device
         FROM threadflo_hq.worker_jobs j LEFT JOIN threadflo_hq.worker_devices d ON d.id=coalesce(j.worker, j.proposed_by) WHERE j.goal=$1`, [notice.goal]);
-    if (!row) return nothing("unknown_job");
+    if (!row) return finish(nothing("unknown_job"), channel ? "skipped" : "unset");
     const job: NoticeJob = { goal: notice.goal, kind: row.kind === "assess" ? "assess" : row.kind === "steward" ? "steward" : "handoff", title: workerJobTitle(row.objective),
       mac: row.mac, macOwner: row.owner, anyDevice: row.any_device };
     const claim = await db.query("INSERT INTO threadflo_hq.worker_notices(goal, kind, key) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
       [notice.goal, notice.kind, notice.key]);
-    if (!claim.rowCount) return nothing("duplicate");
-    const { rows: subscriptions } = await db.query<PushTarget & { founder: string; endpoint_hash: string }>(
-      "SELECT endpoint_hash, founder, endpoint, p256dh, auth FROM threadflo_hq.push_subscriptions");
-    if (!subscriptions.length) return nothing("nobody");
-    const told = new Set(noticeRecipients(notice, job, await readers([...new Set(subscriptions.map(row => row.founder))], job)));
-    const targets = subscriptions.filter(row => told.has(row.founder));
-    if (!targets.length) return nothing("nobody");
-    const payload = JSON.stringify(noticeMessage(notice, job));
-    const outcomes = await Promise.all(targets.map(target => send(config, target, payload).catch((): PushOutcome => "failed")));
-    const gone = targets.filter((_target, index) => outcomes[index] === "gone").map(target => target.endpoint_hash);
-    if (gone.length) await db.query("DELETE FROM threadflo_hq.push_subscriptions WHERE endpoint_hash = ANY($1)", [gone]).catch(() => undefined);
-    return { outcome: "sent", sent: outcomes.filter(outcome => outcome === "sent").length,
-      failed: outcomes.filter(outcome => outcome === "failed").length, removed: gone.length };
+    if (!claim.rowCount) return finish(nothing("duplicate"), channel ? "skipped" : "unset");
+    const [push, posted] = await Promise.all([config ? pushNotice(db, notice, job, config, send, readers) : nothing("unset"),
+      channel ? postToSlack(db, notice, job, channel, readers) : "unset" as const]);
+    return finish(push, posted);
   } catch (error) {
-    if (unstored(error)) return nothing("unstored");
+    if (unstored(error)) return finish(nothing("unstored"), channel ? "unstored" : "unset");
     throw error;
   }
+}
+
+async function pushNotice(db: Pool, notice: WorkerNotice, job: NoticeJob, config: PushConfig, send: Sender, readers: Readers): Promise<Delivery> {
+  const { rows: subscriptions } = await db.query<PushTarget & { founder: string; endpoint_hash: string }>(
+    "SELECT endpoint_hash, founder, endpoint, p256dh, auth FROM threadflo_hq.push_subscriptions");
+  if (!subscriptions.length) return nothing("nobody");
+  const told = new Set(noticeRecipients(notice, job, await readers([...new Set(subscriptions.map(row => row.founder))], job)));
+  const targets = subscriptions.filter(row => told.has(row.founder));
+  if (!targets.length) return nothing("nobody");
+  const payload = JSON.stringify(noticeMessage(notice, job));
+  const outcomes = await Promise.all(targets.map(target => send(config, target, payload).catch((): PushOutcome => "failed")));
+  const gone = targets.filter((_target, index) => outcomes[index] === "gone").map(target => target.endpoint_hash);
+  if (gone.length) await db.query("DELETE FROM threadflo_hq.push_subscriptions WHERE endpoint_hash = ANY($1)", [gone]).catch(() => undefined);
+  return { outcome: "sent", sent: outcomes.filter(outcome => outcome === "sent").length,
+    failed: outcomes.filter(outcome => outcome === "failed").length, removed: gone.length };
 }

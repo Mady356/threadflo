@@ -36,7 +36,9 @@ import { stewardRun } from "../lib/living-map/agents/evaluation-steward/steward"
 import { deliverNotice, endpointHash, noticeFrom, pushStatus, removePushSubscription, savePushSubscription, testPush,
   type WorkerNotice } from "../lib/living-map/hq-notify";
 import { pushConfig, type PushOutcome, type PushTarget } from "../lib/living-map/hq-push";
-import { createECDH, generateKeyPairSync } from "node:crypto";
+import { createECDH, createHmac, generateKeyPairSync } from "node:crypto";
+import { answerSlackEvent, fileSlackMessage, slackConfig, slackVariables, slackView, type MatchItem, type SlackSend } from "../lib/living-map/hq-slack";
+import type { SlackChannel } from "../lib/living-map/hq-notify";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -1349,4 +1351,197 @@ test("founders are told once per event on the browsers they switched on, and the
   const many = Array.from({ length: 9 }, () => browser());
   for (const item of many) await savePushSubscription(app, mady, item, config);
   assert.deepEqual((await pushStatus(app, mady, config)).devices, many.slice(1).map(item => endpointHash(item.endpoint)));
+});
+
+test("Slack: posted once per notice, signed messages kept once and filed, and nothing breaks before migration 005", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  const origin = "https://hq.example.test";
+  // Settings made for this test and thrown away. Slack itself is a local fake: nothing here reaches slack.com.
+  const config = slackConfig({ THREADFLO_HQ_SLACK_BOT_TOKEN: "xoxb-" + randomBytes(12).toString("hex"), THREADFLO_HQ_SLACK_SIGNING_SECRET: randomBytes(16).toString("hex"),
+    THREADFLO_HQ_SLACK_CHANNEL_ID: "C0HQFOUNDERS", THREADFLO_HQ_SLACK_TEAM_ID: "T0THREADFLO" }, origin)!;
+  assert.ok(config);
+  const posts: Record<string, unknown>[] = [];
+  let slackAnswer: "ok" | "refuse" | "throw" = "ok";
+  let postCount = 0;
+  const slack: SlackSend = async (method, body) => {
+    if (method === "users.info") return { ok: true, user: { name: "mady", profile: { display_name: body.user === "U0MADY" ? "Mady" : "", real_name: "Advik H" } } };
+    posts.push(body);
+    if (slackAnswer === "throw") throw new Error("slack down");
+    if (slackAnswer === "refuse") return null;
+    return { ok: true, channel: config.channel, ts: "17663" + String(10000 + ++postCount).padStart(5, "0") + ".000100" };
+  };
+  const mady = randomUUID(), advik = randomUUID();
+  const channel = (over: Partial<SlackChannel> = {}): SlackChannel => ({ config, send: slack, founders: [mady, advik], ...over });
+  const everyone = (founders: string[]) => founders;
+  // Every query the app makes, so the "not applied" path can show it never puts an error in the database log.
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, advik)).code, name: "Advik's Mac mini" });
+  const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const repository = "https://example.com/slack.git";
+  const queue = async (objective: string) => {
+    const goal = randomUUID();
+    const spec = { repository, baseline: "f".repeat(40), objective };
+    await queueJob(app, mady, goal, { goal, spec, knowledge: { session: randomUUID() } });
+    return goal;
+  };
+  const propose = async (goal: string, plan: Record<string, unknown>) => {
+    const claim = await claimJob(app, mac, repository);
+    assert.equal(claim.goal, goal);
+    const input = { goal, fence: claim.fence, state: "awaiting_plan_approval", plan, events: [] };
+    return noticeFrom("report", input, await report(app, mac, input))!;
+  };
+  const items: MatchItem[] = [{ id: "module:purchase", names: ["Purchase"] }, { id: "workflow:purchase.orders", names: ["Purchase Orders"] }];
+  const tasks: (() => Promise<unknown>)[] = [];
+  let next = 0;
+  const event = (fields: Record<string, unknown>, eventId = "Ev" + randomBytes(5).toString("hex").toUpperCase()) => ({ type: "event_callback", team_id: config.team,
+    event_id: eventId, event: { type: "message", channel: config.channel, channel_type: "channel", user: "U0MADY", ts: String(1766311200 + ++next) + ".000100",
+      text: "hello", ...fields } });
+  const signed = (db: Pool, body: unknown) => {
+    const raw = JSON.stringify(body), timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = "v0=" + createHmac("sha256", config.signingSecret).update(`v0:${timestamp}:${raw}`).digest("hex");
+    return answerSlackEvent(db, config, raw, { timestamp, signature }, { items: () => items, send: slack, later: task => { tasks.push(task); } });
+  };
+  const goal = await queue("HQ V5: objective\nGoal: Fix the purchase flow\nPROMPT-BODY-STAYS-IN-HQ");
+  const first = await propose(goal, { tasks: ["PLAN-TEXT-STAYS-IN-HQ"] });
+
+  // Before 005: "not set up", nothing posted, events answered 200 so Slack keeps the subscription, and no failed query.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.slack_messages') AS found")).rows[0].found, null);
+  assert.deepEqual(await slackView(watched, {}, { config }), { state: "unstored", missing: [],
+    channelUrl: "https://slack.com/app_redirect?team=T0THREADFLO&channel=C0HQFOUNDERS", messages: [] });
+  assert.deepEqual(await slackView(watched, {}, { config: null, env: {} }), { state: "unset", missing: [...slackVariables], channelUrl: null, messages: [] });
+  assert.deepEqual(await deliverNotice(watched, first, { config: null, readers: everyone, slack: channel() }),
+    { outcome: "unset", sent: 0, failed: 0, removed: 0, slack: "unstored" });
+  assert.equal(posts.length, 0);
+  assert.deepEqual(await signed(watched, event({ text: "module:purchase before the table" })), { status: 200, body: { ok: true, outcome: "unstored" } });
+  await assert.rejects(fileSlackMessage(watched, mady, { ts: "1766311200.000100", target: "dismiss" }, config), { code: "slack_unstored" });
+  assert.deepEqual(failures, []);
+  // Without the settings nothing is posted and the notice is not even claimed.
+  assert.deepEqual(await deliverNotice(app, first, { config: null, readers: everyone, slack: channel({ config: null }) }),
+    { outcome: "unset", sent: 0, failed: 0, removed: 0, slack: "unset" });
+
+  // 005 is additive and can be run again. Only the app's login can use it, and not to rewrite history.
+  const migration = await readFile(new URL("../supabase/hq/005_slack.sql", import.meta.url), "utf8");
+  const jobs = (await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs;
+  await admin.query(migration);
+  await admin.query(migration);
+  assert.equal((await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs, jobs);
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try {
+      await client.query(`SET ROLE ${role}`);
+      for (const table of ["slack_messages", "slack_events", "slack_posts"]) await assert.rejects(client.query(`SELECT 1 FROM threadflo_hq.${table}`), { code: "42501" });
+    } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+
+  // Posting: the first plan's notice was already claimed above, so it is never posted. A new plan is posted once.
+  assert.equal((await deliverNotice(app, first, { config: null, readers: everyone, slack: channel() })).slack, "skipped");
+  const secondGoal = await queue("Goal: Purchase Orders screen\nPROMPT-BODY-STAYS-IN-HQ");
+  const second = { goal: secondGoal, notice: await propose(secondGoal, { tasks: ["second"] }) };
+  const raced = await Promise.all([1, 2, 3].map(() => deliverNotice(app, second.notice, { config: null, readers: everyone, slack: channel() })));
+  assert.deepEqual(raced.map(item => item.slack).sort(), ["posted", "skipped", "skipped"]);
+  assert.equal(posts.length, 1);
+  assert.deepEqual(posts[0], { channel: config.channel, text: "Plan to approve: Purchase Orders screen", unfurl_links: false, unfurl_media: false,
+    blocks: [{ type: "section", text: { type: "mrkdwn", text: `*Plan to approve*\nPurchase Orders screen\n<${origin}/internal/control-room/map?area=work&amp;job=${second.goal}|Open in HQ>` } }] });
+  assert.ok(!JSON.stringify(posts).includes("STAYS-IN-HQ") && !JSON.stringify(posts).includes("Mac mini"));
+  const { rows: [post] } = await admin.query("SELECT ts, goal, kind FROM threadflo_hq.slack_posts");
+  assert.deepEqual({ goal: post.goal, kind: post.kind }, { goal: second.goal, kind: "plan_ready" });
+  assert.equal((await deliverNotice(app, second.notice, { config: null, readers: everyone, slack: channel() })).slack, "skipped");
+  posts.length = 0;
+
+  // A Slack that refuses or is down costs the post and nothing else. A handoff not every founder can read is not named.
+  const third = await queue("Goal: Third job title");
+  const thirdNotice = await propose(third, { tasks: ["third"] });
+  slackAnswer = "refuse";
+  assert.equal((await deliverNotice(app, thirdNotice, { config: null, readers: founders => founders.filter(founder => founder === mady), slack: channel() })).slack, "failed");
+  assert.equal((posts.pop() as { text: string }).text, "Plan to approve: An HQ job");
+  slackAnswer = "throw";
+  const fourth = await queue("Goal: Fourth job");
+  assert.equal((await deliverNotice(app, await propose(fourth, { tasks: ["fourth"] }), { config: null, readers: everyone, slack: channel() })).slack, "failed");
+  slackAnswer = "ok";
+  posts.length = 0;
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_posts")).rows[0].n, 1);
+
+  // Reading. A reply in the thread of HQ's post is filed under that job; Slack's retry of the same event changes nothing.
+  const reply = event({ thread_ts: post.ts, text: "Approve after lunch?" });
+  assert.deepEqual(await signed(app, reply), { status: 200, body: { ok: true, outcome: "stored" } });
+  assert.deepEqual(await signed(app, reply), { status: 200, body: { ok: true, outcome: "duplicate" } });
+  assert.deepEqual(await signed(app, { ...reply, event_id: "EvRETRYSAMEMSG" }), { status: 200, body: { ok: true, outcome: "duplicate" } });
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_messages")).rows[0].n, 1);
+  // The author's name is looked up once, after the answer.
+  assert.equal(tasks.length, 1);
+  await tasks.splice(0)[0]();
+  // A link to a job on this HQ; a link to a job that does not exist; an item by id; an item by its full name; nothing.
+  await signed(app, event({ text: `see <${origin}/internal/control-room/map?area=work&amp;job=${third}|this>` }));
+  await signed(app, event({ text: `see <${origin}/internal/control-room/map?area=work&amp;job=${randomUUID()}|this>` }));
+  await signed(app, event({ text: "module:purchase is slow on phones" }));
+  await signed(app, event({ user: "U0ADVIK", text: "the purchase orders list needs a filter" }));
+  const lunch = event({ user: "U0ADVIK", text: "lunch?" });
+  await signed(app, lunch);
+  // Mady's name is already known, so her messages need no lookup. Advik's two messages arrived before his was known.
+  assert.equal(tasks.length, 2);
+  await Promise.all(tasks.splice(0).map(task => task()));
+  // Private-looking text is withheld; bots, other channels and direct messages are not kept at all.
+  await signed(app, event({ text: "the key is sk-" + "a".repeat(30) }));
+  for (const ignored of [event({ bot_id: "B0HQ", text: "module:purchase" }), event({ channel: "C0ELSEWHERE", text: "module:purchase" }),
+    event({ channel_type: "im", text: "module:purchase" }), event({ subtype: "channel_join" })]) {
+    assert.equal((await signed(app, ignored)).body.ignored !== undefined, true);
+  }
+  const rows = (await admin.query(`SELECT text, withheld, user_name, goal, component, filed_by, filed_reason FROM threadflo_hq.slack_messages ORDER BY posted_at`)).rows;
+  assert.deepEqual(rows, [
+    { text: "Approve after lunch?", withheld: false, user_name: "Mady", goal: second.goal, component: null, filed_by: "auto", filed_reason: "is a reply to HQ’s post about this job" },
+    { text: `see <${origin}/internal/control-room/map?area=work&amp;job=${third}|this>`, withheld: false, user_name: "Mady", goal: third, component: null, filed_by: "auto", filed_reason: "links to this job" },
+    { text: `see <${origin}/internal/control-room/map?area=work&amp;job=${rows[2].text.match(/job=([0-9a-f-]{36})/)![1]}|this>`, withheld: false, user_name: "Mady", goal: null, component: null, filed_by: null, filed_reason: null },
+    { text: "module:purchase is slow on phones", withheld: false, user_name: "Mady", goal: null, component: "module:purchase", filed_by: "auto", filed_reason: "names module:purchase" },
+    { text: "the purchase orders list needs a filter", withheld: false, user_name: "Advik H", goal: null, component: "workflow:purchase.orders", filed_by: "auto", filed_reason: "names “Purchase Orders”" },
+    { text: "lunch?", withheld: false, user_name: "Advik H", goal: null, component: null, filed_by: null, filed_reason: null },
+    { text: null, withheld: true, user_name: "Mady", goal: null, component: null, filed_by: null, filed_reason: null },
+  ]);
+  // A simple edit replaces the words.
+  const edited = event({ subtype: "message_changed", user: undefined, message: { user: "U0ADVIK", ts: lunch.event.ts, text: "lunch at 2?" } });
+  assert.equal((await signed(app, edited)).body.outcome, "edited");
+
+  // What founders see: per job, per item, and on Today the latest filed and the unfiled.
+  const jobView = await slackView(app, { goal: second.goal }, { config });
+  assert.deepEqual(jobView.messages.map(item => item.text), ["Approve after lunch?"]);
+  assert.equal(jobView.messages[0].permalink, "https://slack.com/archives/C0HQFOUNDERS/p" + reply.event.ts.replace(".", ""));
+  assert.deepEqual((await slackView(app, { component: "module:purchase" }, { config })).messages.map(item => item.text), ["module:purchase is slow on phones"]);
+  const today = await slackView(app, {}, { config });
+  assert.equal(today.messages.length, 7);
+  const unfiled = today.messages.filter(item => !item.goal && !item.component);
+  assert.deepEqual(unfiled.map(item => item.text), [null, "lunch at 2?", unfiled[2].text]);
+  assert.equal(unfiled[0].withheld, true);
+  assert.equal(unfiled[1].edited, true);
+
+  // A founder files by hand, hides one, and moves a wrong match back to Unfiled.
+  await fileSlackMessage(app, mady, { ts: unfiled[1].ts, target: "attach", component: "module:purchase" }, config);
+  await fileSlackMessage(app, mady, { ts: unfiled[0].ts, target: "dismiss" }, config);
+  await fileSlackMessage(app, advik, { ts: jobView.messages[0].ts, target: "unfile" }, config);
+  const after = await slackView(app, {}, { config });
+  assert.deepEqual(after.messages.filter(item => !item.goal && !item.component).map(item => item.text).sort(), [unfiled[2].text, "Approve after lunch?"].sort());
+  const purchase = await slackView(app, { component: "module:purchase" }, { config });
+  assert.deepEqual(purchase.messages.map(item => [item.text, item.filedBy]), [["lunch at 2?", "founder"], ["module:purchase is slow on phones", "auto"]]);
+  await assert.rejects(fileSlackMessage(app, mady, { ts: "1700000000.000001", target: "dismiss" }, config), { code: "unknown_message" });
+  await assert.rejects(fileSlackMessage(app, mady, { ts: "bad", target: "dismiss" }, config), { code: "invalid_command" });
+  await assert.rejects(fileSlackMessage(app, mady, { ts: unfiled[2].ts, target: "attach" }, config), { code: "invalid_command" });
+  await assert.rejects(fileSlackMessage(app, mady, { ts: unfiled[2].ts, target: "dismiss" }, null), { code: "slack_unset" });
+
+  // The app cannot delete a message, move it to another author or channel, or rewrite what was handled or posted.
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.slack_messages"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_messages SET user_id='U0OTHER'"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_messages SET channel='C0OTHER1'"), { code: "42501" });
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.slack_events"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_posts SET goal=goal"), { code: "42501" });
+  // Withheld text cannot come back by accident: the table refuses a withheld row with words in it.
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_messages SET text='x' WHERE withheld"), { code: "23514" });
 });

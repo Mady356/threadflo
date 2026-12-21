@@ -2,9 +2,10 @@ import { after, NextRequest, NextResponse } from "next/server";
 import type { Pool } from "pg";
 import { engineeringResponseHeaders as headers, readEngineeringCommand } from "@/lib/observability/engineering-http";
 import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
-import { isOperator } from "@/lib/observability/operators";
+import { isOperator, operatorIds } from "@/lib/observability/operators";
 import { hostedDatabase, withHostedLedger } from "./hosted-ledger";
 import { deliverNotice, type NoticeJob, type WorkerNotice } from "./hq-notify";
+import { slackConfig } from "./hq-slack";
 import { authenticateWorker, WorkerError, type WorkerDevice } from "./hq-worker";
 
 export const workerReply = (value: unknown, status = 200) => NextResponse.json(value, { status, headers });
@@ -57,13 +58,18 @@ async function noticeReaders(founders: string[], job: NoticeJob) {
     ? current.filter(id => store.canReadKnowledgeHandoff(job.goal, id)) : []);
 }
 
+/** Everyone who may read HQ now: an operator who is also a founder. */
+export const currentFounders = () => [...operatorIds()].filter(id => isOperator(id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? ""));
+
 /**
- * Tells founders about a queue event after the request that caused it has been answered. The queue never waits for a
- * push service and never fails because of one: whatever goes wrong here is logged by its class and dropped.
+ * Tells founders about a queue event after the request that caused it has been answered: on their browsers and in the
+ * founders' Slack channel when it is set up. The queue never waits for a push service or Slack and never fails because
+ * of one: whatever goes wrong here is logged by its class and dropped.
  */
 export function announce(db: Pool, notice: WorkerNotice | null) {
   if (!notice) return;
-  const task = () => deliverNotice(db, notice, { readers: noticeReaders }).then(() => undefined, error =>
+  const slack = { config: slackConfig(), founders: currentFounders() };
+  const task = () => deliverNotice(db, notice, { readers: noticeReaders, slack }).then(() => undefined, error =>
     console.error("[hq-notify] not sent", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown")));
   try { after(task); } catch { void task(); }
 }

@@ -26,6 +26,7 @@ import { Glyph } from "./journey-icon";
 import { manifestoFor } from "@/lib/living-map/manifesto";
 import type { AgentVerdict } from "@/lib/living-map/manifesto-verdict";
 import { useWorkerQueue } from "./hq-work";
+import { SlackBlock } from "./hq-slack";
 import { AgentVerdictBlock, ManifestoSection, VerdictCountsLine } from "./manifesto-view";
 import styles from "./journey-detail.module.css";
 
@@ -235,6 +236,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
         </>}
         <AgentVerdictBlock id={id} manifesto={manifesto} status={allowed ? queue.status : "unset"} data={queue.data} founder={allowed}
           rateable={Boolean(registered)} reload={queue.reload} />
+        {/* What the founders said about this item in Slack. Display only; hidden when there is nothing. */}
+        {allowed && <SlackBlock queue={queue} snapshot={snapshot} />}
         {id === ROOT_ID && allowed && <>
           <p className={styles.muted} style={{ marginTop: 14 }}>Agent verdicts across the map, apart from founder-approved ratings</p>
           <VerdictCountsLine items={Object.values(JOURNEYS).map(node => node.componentId).filter(key => visible.has(key))} data={queue.data} status={queue.status} />
