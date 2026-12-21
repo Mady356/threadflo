@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { configuredPilot, requirePilot } from "./merchant-agent-pilot";
+import { intelligenceLocalDB } from "./intelligence-database";
 import { AuthError } from "./auth";
 import { checked, db } from "./intelligence-workspace";
 import { assertLocation, observeStockScope, stockCatalogue, stockSelection } from "./product-stock";
@@ -10,6 +12,7 @@ type Run = { id: string; business_id: string; entity_id: string; location_id: st
   cursor_subject: string; cursor_unit: string; checked_count: number; failure_count: number; created_at: string; automatic: boolean; mode: string; dirty_after: string | null };
 
 export async function enqueueStockRun(actor: OperationalActor, entity: string, location: string) {
+  requirePilot("stock", actor.businessId);
   if (!adminRole(actor.role)) throw new AuthError("Monitoring requires a branch manager.", 403);
   await assertLocation(actor, entity, location);
   return { id: checked(await db().rpc("product_stock_enqueue", { p_business: actor.businessId, p_entity: entity, p_location: location, p_actor: actor.userId })) };
@@ -43,10 +46,13 @@ async function currentRunActor(run: Run): Promise<OperationalActor> {
 
 /** At most one bounded page. The next claim is fairly ordered with other locations. */
 export async function runStockBatch(options: { only?: string; size?: number; signal?: AbortSignal } = {}) {
+  if (!configuredPilot().stock) throw new AuthError("Agent unavailable.", 404);
+  if (!options.only && !intelligenceLocalDB()) throw new AuthError("A scoped run is required.", 403);
   if (options.signal?.aborted || process.env.PRODUCT_STOCK_MONITOR_PAUSED === "1") return null;
   const lease = randomUUID();
   const row = checked(await db().rpc("product_stock_claim", { p_lease: lease, p_only: options.only ?? null })) as unknown as Run | null;
   if (!row) return null;
+  requirePilot("stock", row.business_id);
   let subject = row.cursor_subject, unit = row.cursor_unit, checkedCount = 0;
   let disposition = "yield";
   let reason: "authorization" | "storage" | undefined;
@@ -73,6 +79,8 @@ export async function runStockBatch(options: { only?: string; size?: number; sig
 }
 
 export async function scheduleStockReviews(limit = 20) {
+  if (!configuredPilot().stock) throw new AuthError("Agent unavailable.", 404);
+  if (!intelligenceLocalDB()) throw new AuthError("Scheduling is local only.", 403);
   if (process.env.PRODUCT_STOCK_MONITOR_PAUSED === "1") return 0;
   return checked(await db().rpc("product_stock_schedule", { p_limit: Math.min(50, Math.max(1, limit)) }));
 }

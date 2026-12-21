@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { configuredPilot, merchantAgentPilot, requirePilot } from "./merchant-agent-pilot";
 import { AuthError } from "@/lib/server/auth";
 import { intelligenceLocalDB } from "@/lib/server/intelligence-database";
 import { checked, db, scope, uuid } from "@/lib/server/intelligence-workspace";
@@ -45,6 +46,7 @@ async function fixtureSupplement(business: string, entity: string, order: string
 }
 
 async function inventoryAllowed(actor: OperationalActor, entity: string) {
+  if (!merchantAgentPilot(actor.businessId).stock) return false;
   try { await scope(actor, entity, "inventory"); return true; }
   catch (error) { if (error instanceof AuthError && error.status === 403) return false; throw error; }
 }
@@ -173,7 +175,7 @@ export async function attention(actor: OperationalActor, entity: string) {
 
 /** Cash links the existing order-owned refund case without creating an action. */
 export async function readRefundCaseReferences(actor: OperationalActor, entity: string, orders: string[]) {
-  if (!orders.length) return [];
+  if (!merchantAgentPilot(actor.businessId).orders || !orders.length) return [];
   try {
     await scope(actor, entity, "sales");
   } catch (error) {
@@ -301,6 +303,7 @@ async function monitorCommand(command: string, business: string | null, entity: 
 }
 
 export async function queueDueReconciliation(intervalMinutes: number) {
+  if (!configuredPilot().orders) throw new AuthError("Agent unavailable.", 404);
   if (!intelligenceLocalDB() || !Number.isInteger(intervalMinutes) || intervalMinutes < 1)
     throw new Error("Local reconciliation requires a positive review interval.");
   const cutoff = new Date(Date.now() - intervalMinutes * 60_000).toISOString();
@@ -308,6 +311,7 @@ export async function queueDueReconciliation(intervalMinutes: number) {
 }
 
 export async function queueMonitoring(actor: OperationalActor, entity: string, mode: "full" | "incremental") {
+  requirePilot("orders", actor.businessId);
   if (!ownerReview(actor)) throw new AuthError("Monitoring requires a manager, administrator or owner.", 403);
   await scope(actor, entity, "sales");
   await monitorCommand(mode, actor.businessId, entity, actor.userId);
@@ -326,12 +330,16 @@ async function currentMonitorActor(job: Monitor, provided?: OperationalActor): P
 }
 
 export async function monitorOnce(provided?: OperationalActor, entity?: string, beforeAdvance?: () => Promise<void>) {
+  if (!configuredPilot().orders) throw new AuthError("Agent unavailable.", 404);
+  if (!provided && !intelligenceLocalDB()) throw new AuthError("A scoped actor is required.", 403);
   if (provided) {
+    requirePilot("orders", provided.businessId);
     if (!entity || !ownerReview(provided)) throw new AuthError("Monitoring requires branch review access.", 403);
     await scope(provided, entity, "sales");
   }
   const job = await monitorCommand("claim", provided?.businessId ?? null, entity ?? null, null) as Monitor | null;
   if (!job) return { processed: 0, status: "idle" };
+  requirePilot("orders", job.business_id);
   const command = (name: string, at?: string, id?: string) =>
     monitorCommand(name, job.business_id, job.entity_id, job.actor_id, job.lease_id, at, id);
   try {

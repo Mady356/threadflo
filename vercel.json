@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/merchant-agent-pilot-1219": false,
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
       "claude/hq-one-shared-ledger": false,
