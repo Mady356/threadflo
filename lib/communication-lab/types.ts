@@ -67,6 +67,8 @@ export type NormalizedEvent =
   | { type: "status"; providerEventKey: string; providerMessageId: string; status: DeliveryStatus; at: string }
   | { type: "reaction"; providerEventKey: string; providerMessageId: string; sender: ProviderIdentity; emoji: string | null; at: string }
   | { type: "connection"; providerEventKey: string; state: AccountState; reason: string; at: string }
+  /** Push-style history (Meta coexistence): how far the provider says its one-time sync has got. */
+  | { type: "history_progress"; providerEventKey: string; progress: number | null; declined: boolean; detail: string; at: string }
   | { type: "unsupported"; providerEventKey: string; providerType: string; at: string };
 
 export type ProviderIdentity = { providerIdentityId: string; phone: string | null; displayName: string | null };
@@ -93,6 +95,8 @@ export type HistoryPage = { events: unknown[]; nextCursor: string | null };
  */
 export interface CommunicationProvider {
   readonly kind: ProviderKind;
+  /** "pull": the engine fetches pages (default). "push": history arrives as events; syncHistory does nothing. */
+  readonly historyMode?: "pull" | "push";
   capabilities(): Capabilities;
   connect(account: CommAccount): Promise<{ state: AccountState; detail: string }>;
   health(account: CommAccount): Promise<{ state: AccountState; detail: string }>;
@@ -122,6 +126,8 @@ export type CommAccount = {
   historyIssue: { atCursor: string | null; rejected: number; detail: string } | null;
   /** Provider-side cleanup after revocation, one per connection. Local access is already closed whatever these say. */
   revocation: { providerKind: ProviderKind; status: "requested" | "succeeded" | "pending"; detail: string | null }[];
+  /** Push-style history only: the provider's last reported progress, or that sharing was declined. */
+  historyProgress?: { percent: number | null; declined: boolean; detail: string };
 };
 
 export type Identity = {
@@ -147,6 +153,8 @@ export type Conversation = {
   possibleSameAs: string[];
   kind: "direct" | "group";
   title: string | null;
+  /** Direct chats: the other party's number as the first provider reported it, known even before they write. */
+  counterpartPhone?: string | null;
   participantIds: string[];
   /** Conversation-level access is enforced inside Threadflo; most providers read everything. */
   access: "lab_reviewers";
