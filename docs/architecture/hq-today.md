@@ -113,3 +113,7 @@ Founder API (`/api/internal/hq-worker/founder`), founders only, on the hosted HQ
 - "All decisions →" is not shown: there is no decisions page yet.
 - Pickers are native selects styled as the frame's chips; the row menu has Edit, Move to <founder>'s list, Set due date, Open in Slack or Open job, and Delete.
 - The Slack source reads "From Slack · Mady", not "From #founders": HQ does not keep the channel's name.
+
+### Which list is yours
+
+`THREADFLO_HQ_FOUNDER_LABELS` (Vercel **Preview**, not secret) names each founder's list by HQ user id: `<user id>:mady,<user id>:advik`. The labels must be ones `THREADFLO_HQ_SLACK_FOUNDERS` uses. A founder not listed there falls back to a guess from their email, which often fails (an email like `aharlalka28@…` says nothing about "advik").

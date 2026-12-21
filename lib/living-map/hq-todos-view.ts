@@ -119,7 +119,21 @@ export function mainChange(edit: TodoEdit, before: { status: TodoStatus; owner: 
  * or the one that shares the longest beginning with it (three letters at least). Null when no label fits, or when two
  * fit equally well: HQ then shows both lists in the setting's order and asks nobody to guess.
  */
-export function founderLabelFor(people: readonly string[], who: { email?: string | null; name?: string | null }) {
+/**
+ * The founder's label from THREADFLO_HQ_FOUNDER_LABELS ("<HQ user id>:<label>,…"), when it names this founder and the label
+ * is one of the people HQ knows. Not a secret: user ids already sit in the founder allowlists.
+ */
+export function configuredFounderLabel(people: readonly string[], id: string, setting: string | undefined) {
+  for (const pair of (setting ?? "").split(",")) {
+    const [who, label] = pair.trim().split(":").map(part => part?.trim().toLowerCase());
+    if (who && label && who === id.toLowerCase() && people.includes(label)) return label;
+  }
+  return null;
+}
+
+export function founderLabelFor(people: readonly string[], who: { id?: string; email?: string | null; name?: string | null }, setting = process.env.THREADFLO_HQ_FOUNDER_LABELS) {
+  const configured = who.id ? configuredFounderLabel(people, who.id, setting) : null;
+  if (configured) return configured;
   const words = [who.email?.split("@")[0], who.name].filter((value): value is string => Boolean(value))
     .flatMap(value => value.toLowerCase().split(/[^a-z0-9]+/)).filter(word => word.length >= 3);
   let best: string | null = null, score = 0, tied = false;

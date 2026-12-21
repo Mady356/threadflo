@@ -280,3 +280,15 @@ test("the to-do actions answer founders only: anyone else gets not found, and no
     assert.equal(post.headers.get("cache-control"), "private, no-store");
   }
 });
+
+test("a founder's list can be named by HQ user id, which wins over the email guess", async () => {
+  const { founderLabelFor, configuredFounderLabel } = await import("../lib/living-map/hq-todos-view");
+  const people = ["mady", "advik"];
+  const setting = "7fbc33b1-f366-4a14-bd0b-9c21ad1122f7:mady, 85d45fdb-af91-4a8b-a0b3-2f3a5c3b1122:advik";
+  assert.equal(configuredFounderLabel(people, "85d45fdb-af91-4a8b-a0b3-2f3a5c3b1122", setting), "advik");
+  assert.equal(founderLabelFor(people, { id: "85d45fdb-af91-4a8b-a0b3-2f3a5c3b1122", email: "aharlalka28@example.edu" }, setting), "advik");
+  assert.equal(founderLabelFor(people, { id: "7fbc33b1-f366-4a14-bd0b-9c21ad1122f7", email: "advik@example.com" }, setting), "mady");
+  // A label HQ does not know, or an id not listed, falls back to the email guess.
+  assert.equal(configuredFounderLabel(people, "85d45fdb-af91-4a8b-a0b3-2f3a5c3b1122", "85d45fdb-af91-4a8b-a0b3-2f3a5c3b1122:someone"), null);
+  assert.equal(founderLabelFor(people, { id: "00000000-0000-4000-8000-000000000000", email: "mady@example.com" }, setting), "mady");
+});

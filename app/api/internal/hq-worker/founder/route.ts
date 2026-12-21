@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     // runs on the Macs, the founders' to-do lists, and the Logistics entries and settings that can need attention.
     // None of these fails the page: each says "not set up" or "unavailable" instead.
     const people = founderLabels();
-    const viewer = { id: founder.id, label: founderLabelFor(people, { email: founder.email }) };
+    const viewer = { id: founder.id, label: founderLabelFor(people, { id: founder.id, email: founder.email }) };
     const today = indiaToday();
     const settings = settingsStatus(process.env, { oidc: Boolean(req.headers.get("x-vercel-oidc-token")) });
     const [overview, notifications, slack, notes, activity, todos, logistics] = await Promise.all([workerOverview(db, goal, component),
@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
     // secrets. A change made on an older copy is refused, so one founder never silently overwrites the other.
     if (["todo_add", "todo_edit", "todo_delete"].includes(String(body.action))) {
       const people = founderLabels();
-      const who = { id: founder.id, label: founderLabelFor(people, { email: founder.email }) };
+      const who = { id: founder.id, label: founderLabelFor(people, { id: founder.id, email: founder.email }) };
       try {
         if (body.action === "todo_add") return workerReply(await addTodo(db, who, body, people));
         if (body.action === "todo_edit") return workerReply(await editTodo(db, who, body, people));
