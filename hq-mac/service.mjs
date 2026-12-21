@@ -12,7 +12,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {write} from './handoff.mjs';
 import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
-import {usageBook} from './exhaustion.mjs';
+import {usageBook,names as exhaustedNames} from './exhaustion.mjs';
 import {validModel} from './local.mjs';
 import {backends,cloudLabel,sentTo,validCloudModel} from './cloud.mjs';
 process.umask(0o077);
@@ -75,7 +75,15 @@ local.setKeySource(backend=>new Promise(resolve=>{
 }));
 // Subscriptions out of tokens on this Mac (hq-usage.json): provider and reset time only.
 const book=usageBook({file:join(dir,'hq-usage.json')});
-local.watchExhaustion(entry=>{book.record(entry);jobs?.exhausted(entry);send({usage:book.lines()})});
+// A notification on this Mac (main.swift). One line when a subscription runs out outside an
+// HQ job; a job that stops for it says so itself (worker.mjs).
+local.watchExhaustion(entry=>{
+ const known=Object.hasOwn(book.active(),entry?.provider);
+ book.record(entry);
+ const taken=jobs?.exhausted(entry)===true,line=book.lines().find(l=>l.startsWith((exhaustedNames[entry?.provider]||'\0')+' '));
+ if(!known&&!taken&&line)send({notice:{title:entry.provider==='cloud'?'Free-tier limit reached':'Out of tokens',body:line.slice(0,200)}});
+ send({usage:book.lines()});
+});
 // The on-Mac approval. Swift shows the existing V5 dialog with this exact text.
 let asked=0,confirmed=false;
 const asks=new Map();
@@ -132,7 +140,8 @@ jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:veri
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
- pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState})});
+ pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),
+ alert:notice=>send({notice})});
 let lease='null';
 setInterval(()=>{
  // Swift keeps the lease alive on its own timer too, for when this process is busy in Git.

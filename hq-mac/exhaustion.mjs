@@ -87,7 +87,7 @@ export function exhaustion(provider,text,now=Date.now()){
 // When a CLI does not say when, treat it as out of tokens for an hour, then let
 // the next start find out again.
 export const unknownMs=60*60000;
-const names={codex:'Codex',claude:'Claude Code',gemini:'Gemini',cloud:'Cloud model'};
+export const names={codex:'Codex',claude:'Claude Code',gemini:'Gemini',cloud:'Cloud model'};
 const spent=p=>p==='cloud'?' · free-tier limit reached ':' · out of tokens ';
 const clock=(ms,now)=>{
  const d=new Date(ms),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');

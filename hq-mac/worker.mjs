@@ -31,6 +31,31 @@ export function screened(text,limit=300){
  const t=text.replace(/[\x00-\x1f\x7f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,' ').trim().slice(0,limit);
  return t&&!unsafe(t)?t:'';
 }
+// Notifications on this Mac (main.swift shows them). A person at this Mac is told
+// when a plan a founder approved waits for them here, when a job this Mac ran has
+// finished, and when it stopped. Short and plain: the job's title at most, never
+// a prompt, a path or a key. What a person did here themselves is not announced.
+const ownActions=['mac_declined','stopped_on_mac'];
+const outOfTokens=['provider_exhausted','subscriptions_exhausted'];
+// The job's title, as HQ shows it (workerJobTitle in lib/living-map/hq-worker.ts):
+// the first line of the prompt after any V5 header, without a Goal: prefix.
+export function jobTitle(j){
+ const text=j?.packet?.spec?.objective;
+ if(typeof text!=='string')return '';
+ const line=text.split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!/^hq\s*v5:\s*objective$/i.test(x))||'';
+ return screened(line.replace(/^goal:\s*/i,''),120);
+}
+export function notice({kind,goal,title='',reason=''}){
+ const name=screened(title,120)||'An HQ job';
+ const text=kind==='confirm'?['Confirm the plan on this Mac',name+' · approved in HQ. Nothing runs until you confirm it here.']
+  :kind==='result'?['Result recorded',name+' · patches kept on this Mac']
+  :kind==='verdict'?['Verdict recorded',name+' · nothing was changed']
+  :kind==='report'?['Report recorded',name+' · nothing was changed']
+  :kind==='failed'&&outOfTokens.includes(reason)?['Out of tokens · HQ job stopped',name+' · queue it again after the reset']
+  :kind==='failed'&&/^[a-z][a-z0-9_]{0,63}$/.test(reason)&&!ownActions.includes(reason)?['HQ job stopped',name+' · '+reason.replaceAll('_',' ')]
+  :null;
+ return text?{title:text[0],body:text[1],...(valid(goal)?{goal}:{})}:null;
+}
 export class Refuse extends Error{
  constructor(reason,detail=''){super(reason);this.reason=reason;this.detail=detail}
 }
@@ -219,12 +244,12 @@ const noSteward={ready:()=>'steward_unavailable',run:async()=>null};
 const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
  team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,usage=()=>({}),
- pending=()=>false,allow=()=>{},notify=()=>{},evidence=bundle,now=Date.now,
+ pending=()=>false,allow=()=>{},notify=()=>{},alert=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
  const file=join(dir,'worker-job.json');
  // The only state kept between ticks: which claim this Mac holds or waits on.
- let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null,spent=null;
+ let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null,spent=null,named='';
  // Plans made here from prose goals, kept until their job ends, so an approved
  // plan is rebuilt from the same V5 text and the planner never runs twice.
  let plans=[];
@@ -239,6 +264,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  const seq=()=>{const n=job.seq;save({...job,seq:n+1});return n};
  const report=body=>call('report',{...claim(),...body});
  const say=text=>{notify(text);return text};
+ // A notification on this Mac about the job it holds. Never allowed to disturb the job.
+ const tell=(kind,reason='')=>{try{const n=notice({kind,goal:job?.goal,title:named,reason});if(n)alert(n)}catch{}};
  function unready(){
   try{if(!/^[a-f0-9]{40}$/.test(local.revision()))return 'check the installed branch'}catch{return 'check the installed branch'}
   const r=receipts(),a=agents(),need=participants(current());
@@ -280,6 +307,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  }
  async function fail(reason,detail='',extra=[]){
   const text=screened(detail),held=job;
+  if(held)tell('failed',reason);
   const events=()=>[...extra.map(e=>({seq:seq(),...e})),...(text?[{seq:seq(),kind:'failed',details:{reason,detail:text}}]:[])];
   for(let attempt=0;held&&attempt<2;attempt++){
    try{const list=events();await report({state:'failed',reason,...(list.length?{events:list}:{})});break}
@@ -425,6 +453,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  // both approvals are recorded and the job is running; otherwise what happened.
  async function bothApprovals(mine,request){
   say('HQ job · confirm the plan on this Mac');
+  tell('confirm');
   let yes=false,waiting=true;
   const closing=new AbortController();
   const ask=Promise.resolve().then(()=>confirm(request,closing.signal)).then(v=>v===true,()=>false);
@@ -571,6 +600,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   for(let attempt=0;;attempt++){
    try{
     await call('result',{...claim(),candidate});
+    tell(isAssess(j.packet)?'verdict':isSteward(j.packet)?'report':'result');
     plans=plans.filter(p=>p.goal!==j.goal);
     save(null);
     return say(done);
@@ -585,7 +615,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  async function take(j){
   if(!valid(j?.goal)||!Number.isSafeInteger(j.fence)||j.fence<1)return say('HQ job ignored · malformed claim');
   save({goal:j.goal,fence:j.fence,phase:'held',seq:1,planSha256:null});
-  halt=null;lastOk=lastBeat=now();
+  halt=null;lastOk=lastBeat=now();named=jobTitle(j);
   if(j.control==='pause'||j.control==='cancel')return acknowledge(j.control);
   if(j.state==='claimed')return propose(j);
   if(j.state==='awaiting_plan_approval')return approved(j);
@@ -618,7 +648,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  return {tick,beat,observe,progress,
   stop(){if(job&&['held','running'].includes(job.phase))stopNow('mac')},
   // A CLI this job started reported its subscription out of tokens. Stop the task.
-  exhausted(entry){if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted')}},
+  // True when the job takes it: it stops, and its own notification says why.
+  exhausted(entry){if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted');return true}return false},
   get lease(){return job&&['held','running'].includes(job.phase)&&!halt?claim():null},
   get phase(){return job?.phase||'idle'},get busy(){return active}};
 }

@@ -3,7 +3,8 @@ import { requireEngineeringFounder } from "@/lib/observability/engineering-acces
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { createEnrolment, founderControl, queueJob, revokeDevice, WorkerError, workerOverview } from "@/lib/living-map/hq-worker";
-import { workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { announce, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
@@ -14,10 +15,6 @@ export const preferredRegion = "iad1";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/** A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ. */
-const readable = async (founder: string, goals: string[]) => goals.length ? withHostedLedger(false, (_ledger, store) =>
-  goals.filter(goal => store.knowledgeHandoff(goal) && store.canReadKnowledgeHandoff(goal, founder))) : [];
-
 // Refusals of the session ledger that a founder can act on. Anything else stays "unavailable".
 const ledgerErrors = ["decision_changed", "decision_conflict", "session_conflict", "invalid_transition", "scope_denied", "invalid_command"];
 
@@ -27,14 +24,16 @@ export async function GET(req: NextRequest) {
   if (!db) return workerReply({ error: "not_found" }, 404);
   try {
     const goal = req.nextUrl.searchParams.get("goal");
-    const overview = await workerOverview(db, goal, req.nextUrl.searchParams.get("component"));
+    // Whether this founder can be notified, and on which of their browsers. It never fails the page.
+    const [overview, notifications] = await Promise.all([workerOverview(db, goal, req.nextUrl.searchParams.get("component")),
+      pushStatus(db, founder.id)]);
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
     const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
-      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts });
+      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications });
   } catch (error) { return workerFailure(error); }
 }
 
@@ -48,6 +47,16 @@ export async function POST(req: NextRequest) {
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new WorkerError("invalid_command", 400);
     if (body.action === "enrol_code") return workerReply(await createEnrolment(db, founder.id));
     if (body.action === "revoke_device") return workerReply({ ok: await revokeDevice(db, body.device).then(() => true) });
+    // "Notify me on this device": a founder's own browser, switched on and off by them.
+    if (["push_subscribe", "push_unsubscribe", "push_test"].includes(String(body.action))) {
+      try {
+        if (body.action === "push_subscribe") return workerReply({ notifications: await savePushSubscription(db, founder.id, body.subscription) });
+        if (body.action === "push_unsubscribe") return workerReply({ notifications: await removePushSubscription(db, founder.id, body.endpoint) });
+        return workerReply(await testPush(db, founder.id, body.endpoint));
+      } catch (error) {
+        throw error instanceof NotifyError ? new WorkerError(error.code, error.code === "invalid_subscription" ? 400 : 409) : error;
+      }
+    }
     // A judge job needs no session: it reads one item's manifesto at the deployed commit. It still needs both approvals.
     if (body.action === "queue_assessment") {
       return workerReply(await queueAssessment(db, founder.id, body.component, { repository, baseline: componentRegistry().revision }));
@@ -81,6 +90,9 @@ export async function POST(req: NextRequest) {
     if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length) {
       throw new WorkerError("unknown_goal", 404);
     }
-    return workerReply(await founderControl(db, founder.id, body));
+    const answer = await founderControl(db, founder.id, body);
+    // An approved plan now waits on a Mac. The other founder is told; the one who approved it is not.
+    announce(db, noticeFrom("founder", body, answer, founder.id));
+    return workerReply(answer);
   } catch (error) { return workerFailure(error); }
 }

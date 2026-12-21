@@ -33,6 +33,10 @@ import { queueSteward, reusableHistory, stewardGoals, stewardPacket } from "../l
 import { readStewardPlan, readStewardReport, stewardTallyText } from "../lib/living-map/steward-report";
 import { EVALUATIONS } from "../lib/living-map/agents/evaluation-steward/registry";
 import { stewardRun } from "../lib/living-map/agents/evaluation-steward/steward";
+import { deliverNotice, endpointHash, noticeFrom, pushStatus, removePushSubscription, savePushSubscription, testPush,
+  type WorkerNotice } from "../lib/living-map/hq-notify";
+import { pushConfig, type PushOutcome, type PushTarget } from "../lib/living-map/hq-push";
+import { createECDH, generateKeyPairSync } from "node:crypto";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -1128,4 +1132,221 @@ test("a steward job is queued without a migration, takes both approvals, and its
     WHERE table_schema='threadflo_hq' AND table_name='worker_jobs'`);
   assert.equal(columns[0].names, "goal,packet,repository,state,control,control_by,fence,worker,lease_expires_at,stalled_at,plan,plan_sha256,approved_plan_sha256,approved_by,approved_at,proposed_by,any_device,candidate,reason,queued_by,queued_at,updated_at");
   assert.equal(mac.started, 0);
+});
+
+// Notifications ride beside the queue, never inside it. 004 is applied by hand after this code ships, so the first half
+// of this test runs without it.
+test("founders are told once per event on the browsers they switched on, and the queue never depends on it", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  // A key pair made for this test and thrown away. The real one exists only in the founders' Vercel settings.
+  const jwk = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" });
+  const config = pushConfig({ THREADFLO_HQ_PUSH_PRIVATE_KEY: jwk.d,
+    THREADFLO_HQ_PUSH_PUBLIC_KEY: Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x!, "base64url"), Buffer.from(jwk.y!, "base64url")]).toString("base64url") },
+    "https://hq.example.test")!;
+  assert.ok(config);
+  const browser = (service = "https://fcm.googleapis.com/fcm/send/"): PushTarget => {
+    const keys = createECDH("prime256v1");
+    keys.generateKeys();
+    return { endpoint: service + randomUUID(), p256dh: keys.getPublicKey("base64url"), auth: randomBytes(16).toString("base64url") };
+  };
+  const mady = randomUUID(), advik = randomUUID();
+  const laptop = browser(), phone = browser("https://web.push.apple.com/"), adviks = browser("https://updates.push.services.mozilla.com/wpush/v2/");
+  const sent: { endpoint: string; message: { title: string; body: string; url: string; tag: string } }[] = [];
+  let answer: PushOutcome | "throw" = "sent";
+  const send = async (_config: unknown, target: PushTarget, payload: string): Promise<PushOutcome> => {
+    sent.push({ endpoint: target.endpoint, message: JSON.parse(payload) });
+    if (answer === "throw") throw new Error("push service down");
+    return answer;
+  };
+  let readers = (founders: string[]) => founders;
+  const deliver = (notice: WorkerNotice | null) => deliverNotice(app, notice!, { config, send, readers: founders => readers(founders) });
+  const told = () => sent.splice(0).map(item => item.endpoint).sort();
+
+  // Advik's Mac. Mady queues a job; the Mac proposes a plan.
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, advik)).code, name: "Advik's MacBook" });
+  const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const repository = "https://example.com/notify.git";
+  const queue = async (objective: string) => {
+    const goal = randomUUID();
+    const spec = { repository, baseline: "f".repeat(40), objective };
+    await queueJob(app, mady, goal, { goal, spec, knowledge: { session: randomUUID() } });
+    return goal;
+  };
+  const propose = async (goal: string, plan: Record<string, unknown>) => {
+    const claim = await claimJob(app, mac, repository);
+    assert.equal(claim.goal, goal);
+    const input = { goal, fence: claim.fence, state: "awaiting_plan_approval", plan, events: [{ seq: 0, kind: "plan_proposed", details: {} }] };
+    return { fence: claim.fence as number, input, output: await report(app, mac, input) };
+  };
+  const goal = await queue("HQ V5: objective\nGoal: Receive 28 of 30 pieces\nPROMPT-BODY-STAYS-IN-HQ and its files");
+  const proposed = await propose(goal, { tasks: ["PLAN-TEXT-STAYS-IN-HQ"] });
+  const planReady = noticeFrom("report", proposed.input, proposed.output);
+  assert.equal(planReady?.kind, "plan_ready");
+  const digest = planReady!.key;
+
+  // Before 004: HQ says notifications are not set up, sends nothing, and the queue above worked regardless.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.push_subscriptions') AS found")).rows[0].found, null);
+  assert.deepEqual(await pushStatus(app, mady, config), { state: "unstored", publicKey: null, devices: [] });
+  assert.deepEqual(await pushStatus(app, mady, null), { state: "unset", publicKey: null, devices: [] });
+  await assert.rejects(savePushSubscription(app, mady, laptop, config), { code: "push_unstored" });
+  await assert.rejects(removePushSubscription(app, mady, laptop.endpoint), { code: "push_unstored" });
+  await assert.rejects(testPush(app, mady, laptop.endpoint, { config, send }), { code: "push_unstored" });
+  assert.deepEqual(await deliver(planReady), { outcome: "unstored", sent: 0, failed: 0, removed: 0 });
+  assert.equal(sent.length, 0);
+
+  // 004 is additive and can be run again.
+  const migration = await readFile(new URL("../supabase/hq/004_notifications.sql", import.meta.url), "utf8");
+  const before = (await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs;
+  await admin.query(migration);
+  await admin.query(migration);
+  assert.equal((await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs, before);
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try {
+      await client.query(`SET ROLE ${role}`);
+      await assert.rejects(client.query("SELECT endpoint FROM threadflo_hq.push_subscriptions"), { code: "42501" });
+      await assert.rejects(client.query("SELECT goal FROM threadflo_hq.worker_notices"), { code: "42501" });
+    } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+  // Without the keys nothing is stored and nothing is sent, whatever the database holds.
+  await assert.rejects(savePushSubscription(app, mady, laptop, null), { code: "push_unset" });
+  assert.deepEqual(await deliverNotice(app, planReady!, { config: null, send, readers }), { outcome: "unset", sent: 0, failed: 0, removed: 0 });
+  await assert.rejects(testPush(app, mady, laptop.endpoint, { config: null, send }), { code: "push_unset" });
+
+  // "Notify me on this device": Mady on a laptop and a phone, Advik on one browser.
+  assert.deepEqual(await savePushSubscription(app, mady, laptop, config), { state: "ready", publicKey: config.publicKey, devices: [endpointHash(laptop.endpoint)] });
+  assert.deepEqual((await savePushSubscription(app, mady, phone, config)).devices, [laptop, phone].map(item => endpointHash(item.endpoint)));
+  await savePushSubscription(app, advik, adviks, config);
+  await savePushSubscription(app, mady, laptop, config);
+  assert.equal((await pushStatus(app, mady, config)).devices.length, 2);
+  assert.deepEqual((await pushStatus(app, advik, config)).devices, [endpointHash(adviks.endpoint)]);
+  for (const bad of [{ ...laptop, endpoint: "https://hq.example.test/steal" }, { ...laptop, auth: "short" }, null, "x"]) {
+    await assert.rejects(savePushSubscription(app, mady, bad, config), { code: "invalid_subscription" });
+  }
+  // The stored row can be replaced or removed, never pointed at another address.
+  await assert.rejects(app.query("UPDATE threadflo_hq.push_subscriptions SET endpoint='https://example.test/x'"), { code: "42501" });
+
+  // 1. A plan waits for approval: both founders, on every device they switched on. Sent once, however often it is retried.
+  assert.deepEqual(await deliver(planReady), { outcome: "sent", sent: 3, failed: 0, removed: 0 });
+  assert.deepEqual(sent[0].message, { title: "Plan to approve", body: "Receive 28 of 30 pieces · from Advik's MacBook",
+    url: "/internal/control-room/map?area=work&job=" + goal, tag: "hq-job-" + goal });
+  assert.ok(!JSON.stringify(sent).includes("STAYS-IN-HQ"));
+  assert.deepEqual(told(), [laptop, phone, adviks].map(item => item.endpoint).sort());
+  assert.equal((await deliver(planReady)).outcome, "duplicate");
+  // The Mac's request is retried after a lost answer: the same plan, the same fingerprint, no second notification.
+  const retried = await report(app, mac, { ...proposed.input, events: [] });
+  assert.deepEqual(noticeFrom("report", proposed.input, retried), planReady);
+  assert.equal((await deliver(noticeFrom("report", proposed.input, retried))).outcome, "duplicate");
+  assert.equal(sent.length, 0);
+  // A different plan has a different fingerprint and needs a new approval, so it is announced.
+  const replaced = await report(app, mac, { ...proposed.input, plan: { tasks: ["second plan"] }, events: [] });
+  const replacement = noticeFrom("report", proposed.input, replaced)!;
+  assert.notEqual(replacement.key, digest);
+  // Two servers handle the same event at once: exactly one sends.
+  const raced = await Promise.all([deliver(replacement), deliver(replacement), deliver(replacement)]);
+  assert.deepEqual(raced.map(item => item.outcome).sort(), ["duplicate", "duplicate", "sent"]);
+  assert.equal(told().length, 3);
+
+  // A second job, proposed before anything is approved (an approved plan is claimed ahead of the queue).
+  const own = await queue("Goal: Advik's own job");
+  const ownPlan = await propose(own, { tasks: ["own"] });
+
+  // 2. Mady approves: Advik, whose Mac it is, is told to confirm. Mady is not told about her own approval.
+  const approval = { action: "approve_plan", goal, planSha256: replacement.key };
+  const confirm = noticeFrom("founder", approval, await founderControl(app, mady, approval), mady);
+  assert.equal((await deliver(confirm)).sent, 1);
+  assert.equal(sent[0].message.title, "Confirm on Advik's MacBook");
+  assert.deepEqual(told(), [adviks.endpoint]);
+  assert.equal((await deliver(noticeFrom("founder", approval, await founderControl(app, mady, approval), mady))).outcome, "duplicate");
+  // Had Advik approved the plan from his own Mac, nobody would be interrupted.
+  const ownApproval = { action: "approve_plan", goal: own, planSha256: (ownPlan.output as { planSha256: string }).planSha256 };
+  assert.deepEqual(await deliver(noticeFrom("founder", ownApproval, await founderControl(app, advik, ownApproval), advik)), { outcome: "nobody", sent: 0, failed: 0, removed: 0 });
+  assert.equal(sent.length, 0);
+
+  // 3. The Mac confirms, runs and records a result: both founders are told once.
+  const claim = await claimJob(app, mac, repository);
+  assert.equal(claim.goal, goal);
+  const held = { goal, fence: claim.fence };
+  const confirmed = { ...held, events: [{ seq: 0, kind: "mac_approved", details: { planSha256: replacement.key } }] };
+  assert.equal(noticeFrom("report", confirmed, await report(app, mac, confirmed)), null);
+  assert.equal(noticeFrom("report", { ...held, state: "running" }, await report(app, mac, { ...held, state: "running" })), null);
+  const result = { ...held, candidate: { artifactSha256: "a".repeat(64), verificationKey: "b".repeat(64), verdict: "ready", receipt: { tests: { summary: "1 passed" } } } };
+  const finished = noticeFrom("result", result, await recordResult(app, mac, result));
+  assert.deepEqual(finished, { kind: "result", goal, key: String(claim.fence) });
+  // A founder who cannot read the job (not in its session) hears nothing about it.
+  readers = founders => founders.filter(founder => founder === mady);
+  assert.equal((await deliver(finished)).sent, 2);
+  assert.deepEqual(sent[0].message, { title: "Result ready", body: "Receive 28 of 30 pieces", url: "/internal/control-room/map?area=work&job=" + goal, tag: "hq-job-" + goal });
+  assert.deepEqual(told(), [laptop.endpoint, phone.endpoint].sort());
+  readers = founders => founders;
+  assert.equal((await deliver(finished)).outcome, "duplicate");
+  // The Mac retries the result after a lost answer: the queue refuses it, so there is nothing to announce.
+  await assert.rejects(recordResult(app, mac, result), code("stale_claim"));
+
+  // 4. A job stops because an agent ran out of tokens. One notification, and it says so.
+  const ownClaim = await claimJob(app, mac, repository);
+  assert.equal(ownClaim.goal, own);
+  const failure = { goal: own, fence: ownClaim.fence, state: "failed", reason: "provider_exhausted",
+    events: [{ seq: 0, kind: "provider_exhausted", details: { provider: "claude" } }] };
+  const spent = noticeFrom("report", failure, await report(app, mac, failure));
+  // A push service that is down, or one that throws, costs the notification and nothing else.
+  answer = "failed";
+  assert.deepEqual(await deliver(spent), { outcome: "sent", sent: 0, failed: 3, removed: 0 });
+  assert.deepEqual(sent[0].message, { title: "Out of tokens · job stopped", body: "Advik's own job · on Advik's MacBook",
+    url: "/internal/control-room/map?area=work&job=" + own, tag: "hq-job-" + own });
+  sent.length = 0;
+  assert.equal((await deliver(spent)).outcome, "duplicate");
+  answer = "throw";
+  const third = await queue("Fix /Users/mady/threadflo/lib/secret.ts and sk-" + "a".repeat(30));
+  const thirdPlan = await propose(third, { tasks: ["third"] });
+  const leaky = noticeFrom("report", thirdPlan.input, thirdPlan.output);
+  assert.deepEqual(await deliver(leaky), { outcome: "sent", sent: 0, failed: 3, removed: 0 });
+  // A title that looks like a path or a key never leaves HQ.
+  assert.equal(sent[0].message.body, "An HQ job · from Advik's MacBook");
+  assert.ok(!/Users|sk-|secret/.test(JSON.stringify(sent)));
+  sent.length = 0;
+  // A job a person declined at the Mac: that Mac's founder is not told what he just did.
+  const thirdApproval = { action: "approve_plan", goal: third, planSha256: leaky!.key };
+  await founderControl(app, mady, thirdApproval);
+  const thirdClaim = await claimJob(app, mac, repository);
+  const declined = { goal: third, fence: thirdClaim.fence, state: "failed", reason: "mac_declined" };
+  answer = "sent";
+  assert.equal((await deliver(noticeFrom("report", declined, await report(app, mac, declined)))).sent, 2);
+  assert.equal(sent[0].message.title, "Job stopped");
+  assert.deepEqual(told(), [laptop.endpoint, phone.endpoint].sort());
+
+  // A browser whose subscription has expired is forgotten the first time its push service says so.
+  const fourth = await queue("Goal: Fourth job");
+  const fourthPlan = await propose(fourth, { tasks: ["fourth"] });
+  const gone = async (_config: unknown, target: PushTarget): Promise<PushOutcome> => target.endpoint === phone.endpoint ? "gone" : "sent";
+  assert.deepEqual(await deliverNotice(app, noticeFrom("report", fourthPlan.input, fourthPlan.output)!, { config, send: gone, readers }),
+    { outcome: "sent", sent: 2, failed: 0, removed: 1 });
+  assert.deepEqual((await pushStatus(app, mady, config)).devices, [endpointHash(laptop.endpoint)]);
+  // A notice about a job that does not exist is dropped without a row.
+  assert.equal((await deliver({ kind: "result", goal: randomUUID(), key: "1" })).outcome, "unknown_job");
+  // The record of what was sent cannot be rewritten or removed by the app.
+  await assert.rejects(app.query("UPDATE threadflo_hq.worker_notices SET key='0'"), { code: "42501" });
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.worker_notices"), { code: "42501" });
+  assert.equal((await admin.query("SELECT count(*)::int AS notices FROM threadflo_hq.worker_notices")).rows[0].notices, 9);
+
+  // "Send a test" goes to the founder's own browser only.
+  assert.deepEqual(await testPush(app, mady, laptop.endpoint, { config, send }), { sent: true, gone: false });
+  assert.deepEqual(sent.splice(0).map(item => [item.endpoint, item.message.body]), [[laptop.endpoint, "Notifications are on for this device."]]);
+  await assert.rejects(testPush(app, mady, adviks.endpoint, { config, send }), { code: "unknown_subscription" });
+  assert.equal(sent.length, 0);
+  // "Turn off" removes only the founder's own device. The same browser signing in as the other founder moves to them.
+  assert.equal((await removePushSubscription(app, mady, adviks.endpoint)).devices.length, 1);
+  assert.equal((await pushStatus(app, advik, config)).devices.length, 1);
+  await savePushSubscription(app, advik, laptop, config);
+  assert.deepEqual((await pushStatus(app, mady, config)).devices, []);
+  assert.equal((await pushStatus(app, advik, config)).devices.length, 2);
+  assert.deepEqual((await removePushSubscription(app, advik, laptop.endpoint)).devices, [endpointHash(adviks.endpoint)]);
+  // At most eight devices each: the oldest drops off.
+  const many = Array.from({ length: 9 }, () => browser());
+  for (const item of many) await savePushSubscription(app, mady, item, config);
+  assert.deepEqual((await pushStatus(app, mady, config)).devices, many.slice(1).map(item => endpointHash(item.endpoint)));
 });

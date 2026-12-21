@@ -96,7 +96,7 @@ All routes require a worker access token (see Security) and reject a fence or at
 
 Storage, device tokens, leases, the approval wait and the worker API exist. The Mac client exists in `hq-mac/` (see "The Mac client" below); its Swift part has not been compiled. The HQ Work screens exist (see "HQ screens" below). No delivery yet. Nothing in the server code starts an agent or runs a command.
 
-- **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere.
+- **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere. `supabase/hq/004_notifications.sql` adds `push_subscriptions` and `worker_notices` for browser notifications; the queue works without it.
 - **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
 - **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`. For judge jobs (below) `GET` also returns `verdicts`, with `?component=` adding that item's full verdict, and `POST` takes `queue_assessment` and `use_verdict`. For steward jobs (below) `POST` takes `queue_check`.
 - **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
@@ -106,7 +106,7 @@ Storage, device tokens, leases, the approval wait and the worker API exist. The 
 
 Figma page 13, frames 51 (Work), 54 (Review the plan), 55 (Waiting for the Mac) and 56 (Macs). Founder-only, like the rest of Work. They read only the founder API: one `GET` when the page opens and one each time the workspace snapshot refreshes (every 60 seconds), and no other polling.
 
-- **Work** (`?area=work`): "HQ jobs" at the top, newest first, then the existing work queue and architecture review. A **Macs** button opens the Macs page. Today's "Needs you" lists jobs whose plan waits for a founder.
+- **Work** (`?area=work`): "HQ jobs" at the top, newest first, then the existing work queue and architecture review. A **Macs** button opens the Macs page. Today's "Needs you" lists jobs whose plan waits for a founder, then approved plans that wait for a person at a Mac. Their count is beside Today and in the tab title ("Notifications" below).
 - **Job** (`?area=work&job=<goal>`): the steps Prompt · Plan · Approved in HQ · Confirmed on Mac · Run · Report, the plan's tasks, files and checks, its limits, the full plan fingerprint, approvals, the result's receipt and the job's history. **Approve plan** sends the fingerprint shown on the page and appears only beside it. Cancel and both releases ask first.
 - **Macs** (`?area=work&macs=1`): enrol with a one-time code shown only on screen with its countdown, and revoke a Mac after a confirmation.
 - When the founder API answers 404 (not the hosted HQ) or 503 (no signing secret, no worker tables, or the database is unreachable), the screens say "The Mac queue isn't set up on this HQ yet." The rest of Work is unaffected.
@@ -356,6 +356,51 @@ Rows are short text only: no file contents and no pull request bodies. `ref` is 
 **Tests.** `npm run test:hq-mac` (`hq-mac/steward.test.mjs`: the real `agents.mjs` and `service.mjs` in a fixture checkout holding this repository's check code, with a simulated `gh`; and the stand-in queue in `hq-mac/worker.test.mjs`), `npm run test:hq-worker` (the real queue with a simulated check, and the evaluation engine across two runs), and in `test:atlas` `scripts/steward-report-tests.ts`. The engines' own tests are `test:agents:*` in `test:fast`.
 
 **Not run for real.** No steward job has run on a Mac. `gh` was never called against this repository by this code, the release snapshot was built only from synthetic answers, and the HQ screens were not opened in a browser. The Swift dialog wording was added without a compiler.
+
+### Notifications
+
+Founders are told when something needs them, so a job does not sit waiting. Four moments, three channels, no paid service.
+
+| Moment | Who is told |
+| --- | --- |
+| A plan waits for approval in HQ | Every founder who can read the job |
+| An approved plan waits for confirmation on a Mac | That Mac (always), and the founder who enrolled it unless they approved it themselves. After "Release to any Mac": every other reader |
+| A job finished: result recorded, verdict ready, or failed | Every founder who can read the job, and the Mac that ran it |
+| A job stopped because an agent ran out of tokens or reached its free-tier limit | The same, worded "Out of tokens · job stopped" |
+
+A founder is never told about their own action: approving a plan tells the other founder, and declining or stopping a job at a Mac is not announced on that Mac or to the founder who enrolled it. "Can read the job" is the rule the Work list already uses: session membership for a handoff, every founder for a judge job.
+
+**1. The count in HQ. Always on, nothing to set up.** The number of Mac-queue jobs waiting for a person (a founder's approval, or a confirmation on a Mac) is shown beside **Today** in the top navigation on every HQ page, at the front of the tab title ("(2) Living Map | Threadflo"), and on the app icon where the browser supports it. Today's "Needs you" lists the same jobs: "Plan approval" rows, then "Approved in HQ · confirm on <Mac>" rows. It comes from the one queue read the page already makes on the 60-second snapshot refresh (`waitingJobs` in `lib/living-map/hq-work.ts`), so it needs no keys, no table and no permission.
+
+**2. Notifications on a Mac. On after the next install.** The menu-bar app shows a macOS notification when an approved plan waits for confirmation on that Mac, when its job's result or verdict is recorded, when its job stops, and when a subscription runs out of tokens outside a job. Clicking one opens the job in HQ. macOS asks once whether Threadflo HQ may show notifications; without it the dialog and the menu work as before. The text is made in `hq-mac/worker.mjs` (`notice`): a fixed sentence and the job's title, screened like everything else the Mac sends. `main.swift` shows it as text and opens only the configured HQ address with a job id.
+
+**3. Notifications in a browser. Opt in per device.** "Notify me on this device" in the Today and Work rails subscribes the browser in front of the founder through standard Web Push. It works in Chrome, Edge, Firefox and Safari on a computer, in Chrome on Android, and on an iPhone or iPad once HQ has been added to the Home Screen and opened from there (iOS 16.4 or later). "Send a test" sends one notification to that device. "Turn off" removes it. Up to eight devices each.
+
+- The browser's own push service delivers the message (Google, Mozilla, Apple or Microsoft). HQ sends to no other address, and the body is encrypted for that browser (RFC 8291), so the push service sees no words.
+- A notification is a short fixed title, the job's title and nothing else: no prompt, plan, code, file path or key. A title or Mac name that looks like a path or a key is left out (`containsPrivateMaterial`). Clicking opens the job page.
+- **Sent once.** `worker_notices` has one row per notice, keyed by job, kind and the plan fingerprint or claim fence. Whoever inserts the row sends; a retried request, a second server and the other founder's devices never cause a second copy. If a server stops between the row and the send, that notice is lost, and the count in HQ is what the founder sees.
+- **Never in the way of the queue.** The notice is sent after the Mac or the founder has its answer (`after()` in the route), each send gives up after four seconds, and a push service that is down, slow or wrong is logged by its class and dropped. A subscription the push service reports gone is forgotten.
+- Code: `lib/living-map/hq-push.ts` (encryption and VAPID, no dependency), `lib/living-map/hq-notify.ts` (what is sent to whom, once), `public/hq-sw.js` (shows it and opens HQ), `app/internal/control-room/map/hq-notify.tsx` (the card and the count). The HQ worker script is served only by the hosted HQ, for `/internal/control-room/` only. The merchant app's `public/sw.js` is unchanged and has no push code.
+- Founder API: `GET` adds `notifications: { state, publicKey, devices }`. `POST` takes `push_subscribe`, `push_unsubscribe` and `push_test`.
+
+**Setting it up (browser notifications only).** Two things, both done by a founder. Until both are done the card says "Not set up on this HQ yet" and why, and everything else works.
+
+1. Apply `supabase/hq/004_notifications.sql` to the HQ database, by hand, as 003 was. It adds `push_subscriptions` and `worker_notices`, changes nothing existing, and can be run again.
+2. Make a key pair on your own computer and set it on the HQ's Vercel project, in the same environment as `THREADFLO_HQ_WORKER_TOKEN_SECRET`, then redeploy:
+
+   ```sh
+   node -e "const j=require('crypto').generateKeyPairSync('ec',{namedCurve:'P-256'}).privateKey.export({format:'jwk'});const b=s=>Buffer.from(s,'base64url');console.log('THREADFLO_HQ_PUSH_PUBLIC_KEY='+Buffer.concat([Buffer.from([4]),b(j.x),b(j.y)]).toString('base64url'));console.log('THREADFLO_HQ_PUSH_PRIVATE_KEY='+j.d)"
+   ```
+
+   - `THREADFLO_HQ_PUSH_PUBLIC_KEY`: 87 characters. Not a secret: browsers receive it.
+   - `THREADFLO_HQ_PUSH_PRIVATE_KEY`: 43 characters. A secret: mark it Sensitive, keep it out of chat, logs and git. `npx web-push generate-vapid-keys` makes the same two values.
+   - `THREADFLO_HQ_PUSH_SUBJECT` (optional): `mailto:` and an address a push service may write to about a problem. Without it the HQ address is used.
+
+   HQ refuses a key that is missing, malformed or does not match its partner, and then sends nothing. Replacing the pair later signs every browser out of notifications: each founder chooses "Notify me on this device" again.
+
+**Not built.** Email: the repository has no mail provider (the only mail is Supabase Auth's own sign-in mail), and adding one would be a new service and a new secret. WhatsApp: the merchant app sends through each merchant's own WhatsApp connection, which is merchant data and stays out of HQ. A notice for a stalled job, or for a pause or cancel by the other founder. Signing out does not unsubscribe a browser: turn notifications off before handing a browser to someone else.
+
+**Tests.** `scripts/hq-notify-tests.ts` in `test:atlas` (the RFC 8291 example byte for byte, key handling, what becomes a notice, its words, who is told, the count, the worker script). The last test in `scripts/hq-worker-tests.ts` (`npm run test:hq-worker`): the real queue with and without migration 004, once-only delivery under retries and races, and failures of the push service. `hq-mac/worker.test.mjs` (`npm run test:hq-mac`): what the Mac is told. These tests use no real push service, browser or Mac. The first real notification on each channel is the acceptance check: "Send a test" in HQ, and one job on a freshly installed Mac.
 
 ### Choices made where the design left room
 

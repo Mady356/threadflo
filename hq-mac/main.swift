@@ -1,5 +1,6 @@
 import Cocoa
 import Security
+import UserNotifications
 
 // 10.0: this app talks to the Threadflo HQ worker API (/api/internal/hq-worker/*) and to
 // nothing else. The ChatGPT-hosted site, the hidden web view and its cookie session are gone.
@@ -88,8 +89,45 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
     }
 }
 
+// Notifications this Mac shows about its own HQ jobs. A click opens the job in HQ.
+// Not on the main actor: macOS calls these handlers on its own queue.
+final class NoticeTaps: NSObject, UNUserNotificationCenterDelegate {
+    // macOS asks once whether Threadflo HQ may show notifications. Without it the menu and the dialogs work as before.
+    func start() {
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+        center.requestAuthorization(options:[.alert, .sound]) { _, _ in }
+    }
+    // Text from Node, already short and screened there (worker.mjs notice). Shown as it is, never run or opened.
+    func show(_ notice:[String:Any]) {
+        guard let title = notice["title"] as? String, !title.isEmpty, let body = notice["body"] as? String else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(title.prefix(80))
+        content.body = String(body.prefix(240))
+        content.sound = .default
+        var id = UUID().uuidString
+        if let goal = notice["goal"] as? String, UUID(uuidString:goal) != nil {
+            content.userInfo = ["goal":goal]
+            // One notification per job: a newer one replaces the older.
+            id = "hq-job-" + goal
+        }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier:id, content:content, trigger:nil)) { _ in }
+    }
+    func userNotificationCenter(_ center:UNUserNotificationCenter, willPresent notification:UNNotification,
+                                withCompletionHandler done:@escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .list, .sound])
+    }
+    func userNotificationCenter(_ center:UNUserNotificationCenter, didReceive response:UNNotificationResponse,
+                                withCompletionHandler done:@escaping () -> Void) {
+        let goal = response.notification.request.content.userInfo["goal"] as? String
+        Task { @MainActor in (NSApp.delegate as? App)?.openJob(goal) }
+        done()
+    }
+}
+
 @MainActor
 final class App: NSObject, NSApplicationDelegate {
+    let noticeTaps = NoticeTaps()
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let menu = NSMenu()
     let state = NSMenuItem(title:"Starting…", action:nil, keyEquivalent:"")
@@ -272,6 +310,7 @@ final class App: NSObject, NSApplicationDelegate {
         beatTimer = timer
         launch()
         NSWorkspace.shared.notificationCenter.addObserver(self, selector:#selector(wake(_:)), name:NSWorkspace.didWakeNotification, object:nil)
+        noticeTaps.start()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { false }
     func applicationWillTerminate(_ note: Notification) {
@@ -394,6 +433,14 @@ final class App: NSObject, NSApplicationDelegate {
     @objc func openHQ() {
         guard let base = baseURL else { explain("No HQ address is set. Run install.sh again with the HQ address."); return }
         NSWorkspace.shared.open(base)
+    }
+    // A clicked notification opens its job in HQ. Only the configured HQ origin and a job id are used.
+    func openJob(_ goal:String?) {
+        guard let base = baseURL, let goal = goal, UUID(uuidString:goal) != nil,
+              var parts = URLComponents(url:base, resolvingAgainstBaseURL:false) else { openHQ(); return }
+        parts.path = "/internal/control-room/map"
+        parts.queryItems = [URLQueryItem(name:"area", value:"work"), URLQueryItem(name:"job", value:goal)]
+        if let url = parts.url { NSWorkspace.shared.open(url) }
     }
     @objc func toggleAccept() {
         guard !objectiveBusy, activeCheck == nil else { return }
@@ -1032,6 +1079,10 @@ final class App: NSObject, NSApplicationDelegate {
             }
             if let progress=msg["jobState"] as? String {
                 state.title=progress
+                continue
+            }
+            if let notice=msg["notice"] as? [String:Any] {
+                noticeTaps.show(notice)
                 continue
             }
             if let note=msg["loopNotice"] as? String {

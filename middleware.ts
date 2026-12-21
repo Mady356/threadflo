@@ -22,6 +22,8 @@ const PUBLIC_ASSETS = new Set([
   "/icon.svg",
 ]);
 
+const HQ_SERVICE_WORKER = "/hq-sw.js";
+
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
     || pathname.startsWith("/marketing/")
@@ -81,6 +83,8 @@ async function handleRequest(request: NextRequest) {
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
+    // The HQ notification worker: a static script with no data in it. Browsers re-fetch it without a session.
+    if (pathname === HQ_SERVICE_WORKER) return NextResponse.next();
     if (pathname === FOUNDER_INVITE_PATH && !config.pilot) return NextResponse.next();
     if (pathname === hqChatGptConsentPath && !config.pilot) return NextResponse.next();
     // Each approved HQ route verifies its own session or scoped tool credential.
@@ -94,6 +98,8 @@ async function handleRequest(request: NextRequest) {
     if (!staffRoutes.includes(pathname) && !livingMapReads && !signin.includes(pathname) &&
         !isPublicAsset(pathname) && !PUBLIC_ASSETS.has(pathname)) return new NextResponse("Not found", { status: 404 });
   }
+  // Only the hosted HQ serves its notification worker. The merchant app has its own worker and never this one.
+  if (pathname === HQ_SERVICE_WORKER && !isHostedHqDeployment()) return new NextResponse("Not found", { status: 404 });
   if (pathname === inspectionPath) {
     const hosted = isHostedInspection(request.headers.get("host"));
     const local = process.env.NODE_ENV === "development" && process.env.RESEARCH_EXPLORER_ENABLED === "1" && !process.env.VERCEL_ENV;

@@ -43,8 +43,10 @@ function Tools({ id }: { id?: string }) {
   </details>;
 }
 
-export function JourneyShell({ selection, place, detail, children, fixture, snapshot }: {
+export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0 }: {
   selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean; snapshot?: MapSnapshot | null;
+  /** Mac queue jobs that wait for a person. Shown beside Today wherever the founder is in HQ. */
+  waiting?: number;
 }) {
   const founders = snapshot?.today?.founders ?? [];
   const map = place === "map";
@@ -80,6 +82,8 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
       <nav aria-label="Threadflo HQ">{places.map(([key, label, icon, url]) =>
         <Link key={key} href={url} prefetch={false} aria-current={key === place ? "page" : undefined}>
           <Glyph name={icon} />{label}
+          {key === "today" && waiting > 0 && <span className={styles.count} data-waiting={waiting}
+            aria-label={waiting === 1 ? "1 job is waiting for a person" : waiting + " jobs are waiting for a person"}>{waiting > 99 ? "99+" : waiting}</span>}
         </Link>)}</nav>
       {fixture && <span className={styles.tag}>Sample data</span>}
       <div className={styles.aside}>

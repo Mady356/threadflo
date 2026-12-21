@@ -30,6 +30,8 @@ export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "
 export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only" : "HQ job";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
+  /** Browser notifications for this founder. Absent on older servers. */
+  notifications?: PushView;
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
   verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 
@@ -44,6 +46,16 @@ export const isApproved = (job: Pick<WorkerJobView, "planSha256" | "approvedPlan
 /** The plan waits for a founder: awaiting approval, and the current digest is not approved yet. */
 export const needsApproval = (job: WorkerJobView) =>
   job.state === "awaiting_plan_approval" && !job.control && isDigest(job.planSha256) && !isApproved(job);
+
+/** The plan is approved in HQ and waits for a person to confirm it on a Mac. */
+export const awaitsMac = (job: WorkerJobView) =>
+  job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved;
+/** Jobs that wait for a person: a founder's approval in HQ, or a confirmation on a Mac. The count on Today and in the tab title. */
+export const waitingJobs = (jobs: WorkerJobView[]) => jobs.filter(job => needsApproval(job) || awaitsMac(job)).length;
+/** "(2) Living Map | Threadflo": the tab says how many jobs wait, and nothing when none do. */
+export const waitingTitle = (title: string, count: number) => (count > 0 ? "(" + count + ") " : "") + title.replace(/^\(\d+\) /, "");
+/** Where a job opens in HQ. Notifications link here. */
+export const jobPath = (goal: string) => "/internal/control-room/map?area=work&job=" + encodeURIComponent(goal);
 
 // Reason codes from hq-mac/worker.mjs and the queue, in plain words. Anything unknown is shown as its words.
 const reasons: Record<string, string> = {
@@ -240,6 +252,31 @@ const errors: Record<string, string> = {
   session_conflict: "The session changed meanwhile. Reload and try again.",
   scope_denied: "Your session for this item cannot record a rating.",
   workspace_unavailable: "The Mac queue isn't available right now. Try again in a moment.",
+  push_unset: "Notifications aren't set up on this HQ yet: its notification keys are not set.",
+  push_unstored: "Notifications aren't set up on this HQ yet: its database has no place to remember devices.",
+  invalid_subscription: "HQ can't send to this browser's notification service. Try Chrome, Edge, Firefox or Safari.",
+  unknown_subscription: "HQ no longer has this device. Turn notifications on again.",
+};
+
+/** Whether HQ can notify a founder's browser, and which of their browsers have asked. From the founder API. */
+export type PushView = { state: "ready" | "unset" | "unstored"; publicKey: string | null; devices: string[] };
+/** What this browser can do and has done, read on the device itself. */
+export type PushDevice = { supported: boolean; permission: "default" | "granted" | "denied"; hash: string | null };
+export type NotifyState = "unsupported" | "unset" | "unstored" | "blocked" | "off" | "on";
+/** One state for "Notify me on this device". On needs both: this browser subscribed, and HQ remembers it. */
+export function notifyState(server: PushView, device: PushDevice): NotifyState {
+  if (!device.supported) return "unsupported";
+  if (server.state !== "ready" || !server.publicKey) return server.state === "unstored" ? "unstored" : "unset";
+  if (device.permission === "denied") return "blocked";
+  return device.permission === "granted" && device.hash && server.devices.includes(device.hash) ? "on" : "off";
+}
+export const notifyText: Record<NotifyState, string> = {
+  unsupported: "This browser can't show HQ notifications. On an iPhone or iPad, add HQ to the Home Screen and open it from there.",
+  unset: "Not set up on this HQ yet: its notification keys are not set. The count on Today still shows what is waiting.",
+  unstored: "Not set up on this HQ yet: its database has no place to remember devices. The count on Today still shows what is waiting.",
+  blocked: "Notifications from HQ are blocked in this browser. Allow them in the browser's site settings, then reload.",
+  off: "Off on this device.",
+  on: "On for this device.",
 };
 const agentNames: Record<string, string> = { codex: "Codex", claude: "Claude Code", gemini: "Gemini", cursor: "Cursor", local: "Local model", cloud: "Cloud model" };
 const serviceNames: Record<string, string> = { openrouter: "OpenRouter", cloudflare: "Cloudflare" };
@@ -275,6 +312,8 @@ export function plannedAround(unavailable: string[]) {
 export const difficultyLabel = (value: string) => value === "simple" ? "Simple" : value === "hard" ? "Hard" : "";
 
 const exhaustedReasons = ["subscriptions_exhausted", "provider_exhausted"];
+/** The job stopped because a subscription ran out of tokens or the cloud free tier reached its limit. */
+export const isExhausted = (reason: string | null | undefined) => exhaustedReasons.includes(reason ?? "");
 /**
  * A small note for Today and Work when a job failed in the last day because a subscription on a Mac ran out of tokens
  * or its cloud model reached a free-tier limit. Null when none did.
