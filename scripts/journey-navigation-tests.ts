@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JOURNEYS, journeyParents } from "../lib/living-map/journeys";
-import { backToMap, dependencies, detailUrl, directories, directoryFor, directoryKeys, directoryUrl, journeyState, mapUrl, partLabel, pathFor, todayUrl, workUrl } from "../app/internal/control-room/map/journey-model";
+import { backToMap, dependencies, detailUrl, directories, directoryFor, directoryKeys, directoryUrl, journeyState, mapUrl, partLabel, pathFor, todayUrl, workUrl, logisticsUrl } from "../app/internal/control-room/map/journey-model";
 
 function params(url: string) { return new URL(url, "https://test.invalid").searchParams; }
 
@@ -80,6 +80,9 @@ test("the Map has five parts, each with its own address, and old addresses still
   assert.equal(params(backToMap("workflow:bridge.printing")).get("branch"), "printing");
   assert.equal(params(backToMap("module:intelligence")).get("directory"), "intelligence");
   assert.notEqual(params(todayUrl).get("area"), params(workUrl).get("area"));
+  // Logistics is the fourth place, linked the same way as the other three.
+  assert.equal(params(logisticsUrl).get("area"), "logistics");
+  assert.equal(new Set([todayUrl, workUrl, logisticsUrl].map(url => params(url).get("area"))).size, 3);
 });
 
 test("Depends on and Used by come from the graph and from shortcuts, and name each item's part", () => {

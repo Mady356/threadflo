@@ -8,7 +8,7 @@ Two HQs existed and did not sync: the repository HQ (Vercel project `threadflo-h
 
 ## Shape
 
-Three places, one top navigation:
+Four places, one top navigation:
 
 - **Today**: Needs you, Since you were last here, Running now, Next up. An empty section is hidden. "From Slack" shows what the founders wrote in their Slack channel, filed under the item or job it mentions, and an Unfiled list; display only ([hq-slack.md](hq-slack.md)). The number of Mac-queue jobs waiting for a person is shown beside Today on every page and in the tab title ([hq-shared-worker.md](hq-shared-worker.md), "Notifications").
 - **Map**: five parts, shown as tabs. Every item has one home. Other parts link to it.
@@ -18,6 +18,7 @@ Three places, one top navigation:
   - **Technologies**: what Threadflo built and runs underneath.
   - **Integrations**: someone else's system that can break without a Threadflo change.
 - **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
+- **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, document links and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)).
 
 Vocabulary shown to founders: goal, note, work, decision.
 

@@ -41,6 +41,8 @@ import { answerSlackEvent, fileSlackMessage, slackConfig, slackVariables, slackV
 import type { SlackChannel } from "../lib/living-map/hq-notify";
 import { answerSlackCommand, answerSlackInteraction, deleteNote, editNote, noteGoals, notePacket, notesView, queueNoteJob, slackFounders,
   type NotesOptions, type NotesSend, type Understand } from "../lib/living-map/hq-slack-notes";
+import { deleteEntry, forgetLogisticsStored, logisticsView, saveEntry } from "../lib/living-map/hq-logistics";
+import { settingsStatus } from "../lib/living-map/hq-logistics-settings";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -1785,4 +1787,115 @@ test("Slack notes: /hq and Send to HQ save once, understand once, fall back, sta
   await assert.rejects(report(app, mac, { goal: queued.goal, fence: again.fence, state: "running" }), { code: "mac_approval_required" });
   // Nothing in Slack moved the job: no Slack call happened while it was queued, planned and approved.
   assert.deepEqual(calls, []);
+});
+
+test("Logistics: nothing breaks before migration 007, then founders add, edit and delete entries, secrets are refused and a stale edit loses", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  assert.match(host ?? "", /^\/(?:private\/)?tmp\/threadflo-hq-pg\.[a-zA-Z0-9]+$/);
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  if (!(await admin.query("SELECT to_regnamespace('threadflo_hq') AS found")).rows[0].found) {
+    await admin.query("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE threadflo_hq_runtime LOGIN");
+    await admin.query(await readFile(new URL("../supabase/hq/001_private_ledger.sql", import.meta.url), "utf8"));
+    await admin.query("GRANT threadflo_hq_writer TO threadflo_hq_runtime");
+  }
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+  const people = ["mady", "advik"];
+  const settings = settingsStatus({});
+  const today = "2026-12-21";
+  const mady = randomUUID();
+  const advik = randomUUID();
+  forgetLogisticsStored();
+
+  // Before 007: the page shows its "not set up" state with the settings, saving says so, and no query fails.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.logistics_accounts') AS found")).rows[0].found, null);
+  assert.deepEqual(await logisticsView(watched, { people, settings, today }),
+    { state: "unstored", people, today, settings, accounts: [], costs: [], contacts: [], documents: [], rules: [] });
+  assert.equal((await logisticsView(null, { people, settings, today })).state, "unavailable");
+  await assert.rejects(saveEntry(watched, mady, { kind: "contact", fields: { name: "Ritu Sharma" } }, people), { code: "logistics_unstored" });
+  await assert.rejects(deleteEntry(watched, mady, { kind: "contact", id: randomUUID(), since: new Date().toISOString() }), { code: "logistics_unstored" });
+  // A secret is refused before HQ even looks at the database.
+  await assert.rejects(saveEntry(watched, mady, { kind: "account", fields: { service: "Vercel", owner: "mady", sharedWith: [], loginWhere: "Hunter2024!" } }, people),
+    { code: "private_text" });
+  assert.deepEqual(failures, []);
+
+  // 007 is additive and can be run again; only the app's login can use it, and it cannot delete a row or change who made it.
+  const migration = await readFile(new URL("../supabase/hq/007_logistics.sql", import.meta.url), "utf8");
+  await admin.query(migration);
+  await admin.query(migration);
+  for (const table of ["accounts", "costs", "contacts", "documents", "rules"]) {
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      const client = await admin.connect();
+      try {
+        await client.query(`SET ROLE ${role}`);
+        await assert.rejects(client.query(`SELECT 1 FROM threadflo_hq.logistics_${table}`), { code: "42501" });
+      } finally { await client.query("RESET ROLE"); client.release(); }
+    }
+    await assert.rejects(app.query(`DELETE FROM threadflo_hq.logistics_${table}`), { code: "42501" });
+    await assert.rejects(app.query(`UPDATE threadflo_hq.logistics_${table} SET created_by=$1`, [advik]), { code: "42501" });
+  }
+  const empty = await logisticsView(app, { people, settings, today });
+  assert.equal(empty.state, "ready");
+  assert.deepEqual([empty.accounts, empty.costs, empty.contacts, empty.documents, empty.rules], [[], [], [], [], []]);
+
+  // Add: every founder can add anything. Amounts and dates come back exactly as entered.
+  const vercel = { service: "Vercel", purpose: "Hosts HQ and the merchant app", owner: "mady", sharedWith: ["advik"], loginWhere: "1Password · Threadflo vault",
+    twoFactor: "Mady's phone", plan: "Pro", costAmount: "20", costCurrency: "USD", costCadence: "month", payer: "shared", renewsOn: "2027-01-14", notes: null };
+  const { id: account } = await saveEntry(app, mady, { kind: "account", fields: vercel }, people);
+  await saveEntry(app, advik, { kind: "account", fields: { ...vercel, service: "Supabase · merchant", owner: "advik", sharedWith: [], loginWhere: null,
+    costAmount: "25.00", renewsOn: "2027-01-03" } }, people);
+  await saveEntry(app, advik, { kind: "cost", fields: { name: "GoDaddy · threadflo.in", amount: "1,099", currency: "INR", cadence: "year", payer: "mady",
+    renewsOn: "2027-01-06", note: "Auto-renew is off · Mady to renew" } }, people);
+  const { id: contact } = await saveEntry(app, mady, { kind: "contact", fields: { name: "Ritu Sharma", role: "CA", detail: "GST returns, TDS · WhatsApp first" } }, people);
+  await saveEntry(app, mady, { kind: "document", fields: { title: "GST registration", detail: "GSTIN certificate · Karnataka",
+    url: "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view" } }, people);
+  await saveEntry(app, advik, { kind: "rule", fields: { text: "Passwords, keys and codes live in the vault.", position: 0 } }, people);
+  await saveEntry(app, advik, { kind: "rule", fields: { text: "Every account has two people who can sign in.", position: 1 } }, people);
+  let view = await logisticsView(app, { people, settings, today });
+  assert.deepEqual(view.accounts.map(item => [item.service, item.costAmount, item.renewsOn, item.sharedWith, item.loginWhere, item.updatedBy]), [
+    ["Supabase · merchant", "25.00", "2027-01-03", [], null, advik], ["Vercel", "20.00", "2027-01-14", ["advik"], "1Password · Threadflo vault", mady]]);
+  assert.deepEqual(view.costs.map(item => [item.name, item.amount, item.currency, item.cadence, item.payer]), [["GoDaddy · threadflo.in", "1099.00", "INR", "year", "mady"]]);
+  assert.deepEqual(view.rules.map(rule => rule.text), ["Passwords, keys and codes live in the vault.", "Every account has two people who can sign in."]);
+  assert.equal(view.documents[0].url, "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view");
+
+  // Edit: the other founder edits; who last edited is recorded. An edit made on an older copy is refused.
+  const shown = view.accounts.find(item => item.id === account)!;
+  await saveEntry(app, advik, { kind: "account", id: account, since: shown.updatedAt, fields: { ...vercel, plan: "Pro · 2 seats" } }, people);
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: account, since: shown.updatedAt, fields: { ...vercel, plan: "Hobby" } }, people), { code: "entry_changed" });
+  view = await logisticsView(app, { people, settings, today });
+  const edited = view.accounts.find(item => item.id === account)!;
+  assert.deepEqual([edited.plan, edited.updatedBy], ["Pro · 2 seats", advik]);
+  const { rows: [made] } = await admin.query("SELECT created_by FROM threadflo_hq.logistics_accounts WHERE id=$1", [account]);
+  assert.equal(made.created_by, mady);
+  // Secrets and bad input are refused on edit too, and nothing changes.
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: account, since: edited.updatedAt, fields: { ...vercel, notes: "pw: " + "ghp_" + "x".repeat(36) } }, people),
+    { code: "private_text" });
+  await assert.rejects(saveEntry(app, mady, { kind: "contact", id: contact, since: edited.updatedAt, fields: { name: "Ritu", detail: "P@ssw0rd99" } }, people), { code: "private_text" });
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: account, since: edited.updatedAt, fields: { ...vercel, owner: "stranger" } }, people), { code: "invalid_command" });
+  await assert.rejects(saveEntry(app, mady, { kind: "nothing", fields: {} }, people), { code: "invalid_command" });
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: "not-a-uuid", since: edited.updatedAt, fields: vercel }, people), { code: "invalid_command" });
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: randomUUID(), since: edited.updatedAt, fields: vercel }, people), { code: "unknown_entry" });
+  assert.equal((await logisticsView(app, { people, settings, today })).accounts.find(item => item.id === account)!.updatedAt, edited.updatedAt);
+
+  // Delete is soft: hidden from HQ, kept in the database with who deleted it. A stale delete loses too.
+  const ritu = view.contacts.find(item => item.id === contact)!;
+  await assert.rejects(deleteEntry(app, advik, { kind: "contact", id: contact, since: "2020-01-01T00:00:00.000000Z" }), { code: "entry_changed" });
+  assert.deepEqual(await deleteEntry(app, advik, { kind: "contact", id: contact, since: ritu.updatedAt }), { ok: true });
+  await assert.rejects(deleteEntry(app, advik, { kind: "contact", id: contact, since: ritu.updatedAt }), { code: "unknown_entry" });
+  assert.deepEqual((await logisticsView(app, { people, settings, today })).contacts, []);
+  const { rows: [gone] } = await admin.query("SELECT name, deleted_by, deleted_at IS NOT NULL AS deleted FROM threadflo_hq.logistics_contacts WHERE id=$1", [contact]);
+  assert.deepEqual(gone, { name: "Ritu Sharma", deleted_by: advik, deleted: true });
+  // The database refuses what the app would never send.
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.logistics_documents (id, title, url, created_by, updated_by) VALUES ($1, 'x', 'http://x', $2, $2)`,
+    [randomUUID(), mady]), { code: "23514" });
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.logistics_accounts (id, service, owner, cost_amount, created_by, updated_by) VALUES ($1, 'x', 'mady', 5, $2, $2)`,
+    [randomUUID(), mady]), { code: "23514" });
 });
