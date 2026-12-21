@@ -160,7 +160,7 @@ export async function revokeDevice(db: Pool, id: unknown) {
 }
 
 /** One row per handoff. The caller has already checked that this founder may read the handoff. */
-export async function queueJob(db: Pool, founder: string, goal: string, packet: { spec: { repository: string } } & Json) {
+export async function queueJob(db: Pick<Pool, "query">, founder: string, goal: string, packet: { spec: { repository: string } } & Json) {
   if (!agentId.test(goal) || typeof packet.spec?.repository !== "string") throw new WorkerError("invalid_command", 400);
   const { rowCount } = await db.query(`INSERT INTO ${jobs}(goal, packet, repository, queued_by) VALUES ($1, $2, $3, $4)
     ON CONFLICT DO NOTHING`, [goal, JSON.stringify(packet), packet.spec.repository, founder]);
@@ -427,7 +427,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
       ORDER BY packet->'spec'->>'component', updated_at DESC`),
   ]);
   // The prompt is read only to make the title. It is not returned.
-  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" ? "assess" : kind === "steward" ? "steward" : "handoff", title: workerJobTitle(objective) }));
+  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" || kind === "steward" || kind === "note" ? kind : "handoff", title: workerJobTitle(objective) }));
   const verdicts: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] = [];
   for (const row of judged.rows) {
     const verdict = readVerdict(row.candidate);

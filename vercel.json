@@ -13,6 +13,7 @@
       "claude/hq-worker-queue": false,
       "claude/hq-notifications": false,
       "claude/hq-slack": false,
+      "claude/hq-slack-commands": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,

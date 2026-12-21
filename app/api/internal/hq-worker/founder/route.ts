@@ -8,7 +8,8 @@ import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSu
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
-import { fileSlackMessage, SlackError, slackView } from "@/lib/living-map/hq-slack";
+import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
+import { deleteNote, editNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
 // The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
@@ -29,16 +30,19 @@ export async function GET(req: NextRequest) {
     // Messages from the founders' Slack channel about this job, this item, or (on Today) the latest and the unfiled.
     // Display only. It never fails the page either.
     const component = req.nextUrl.searchParams.get("component");
-    const [overview, notifications, slack] = await Promise.all([workerOverview(db, goal, component),
-      pushStatus(db, founder.id), slackView(db, { goal, component })]);
+    // Notes the founders sent to HQ from Slack: this item's, the draft this job came from, or (on Today and Work) the open ones.
+    const [overview, notifications, slack, notes] = await Promise.all([workerOverview(db, goal, component),
+      pushStatus(db, founder.id), slackView(db, { goal, component }),
+      notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders() })]);
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
-    const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward";
+    // Jobs queued from a Slack note are about one map item, and every founder reads them too.
+    const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
       events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
-      slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack });
+      slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes });
   } catch (error) { return workerFailure(error); }
 }
 
@@ -69,13 +73,29 @@ export async function POST(req: NextRequest) {
       const goal = typeof body.goal === "string" && body.goal ? body.goal.toLowerCase() : null;
       if (goal && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(goal)) throw new WorkerError("invalid_command", 400);
       if (component && !componentRegistry().components.some(item => item.id === component)) throw new WorkerError("invalid_command", 400);
-      if (goal && !(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length) {
+      if (goal && !(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length &&
+          !(await noteGoals(db, [goal])).length) {
         throw new WorkerError("unknown_goal", 404);
       }
       try {
         return workerReply(await fileSlackMessage(db, founder.id, { ts: body.ts, component, goal, target }));
       } catch (error) {
         throw error instanceof SlackError ? new WorkerError(error.code, error.code === "invalid_command" ? 400 : error.code === "unknown_message" ? 404 : 409) : error;
+      }
+    }
+    // A founder edits, files, closes, deletes or queues a note sent from Slack. Nothing is sent to Slack. Queueing goes
+    // through the normal queue as a prose goal for one item: the Mac plans it, and both approvals still apply.
+    if (["note_edit", "note_delete", "note_queue"].includes(String(body.action))) {
+      const founders = slackFounders();
+      if (!slackConfig() || !founders) throw new WorkerError("notes_unset");
+      const components = new Set(componentRegistry().components.map(item => item.id));
+      try {
+        if (body.action === "note_edit") return workerReply(await editNote(db, founder.id, body, { components, founders: [...founders.values()] }));
+        if (body.action === "note_delete") return workerReply(await deleteNote(db, founder.id, body.id));
+        return workerReply(await queueNoteJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components }));
+      } catch (error) {
+        throw error instanceof NoteError ? new WorkerError(error.code, ["invalid_command", "private_text", "item_required"].includes(error.code) ? 400
+          : error.code === "unknown_note" ? 404 : 409) : error;
       }
     }
     // A judge job needs no session: it reads one item's manifesto at the deployed commit. It still needs both approvals.
@@ -108,7 +128,8 @@ export async function POST(req: NextRequest) {
       await queueJob(db, founder.id, goal, packet);
       return workerReply({ state: "queued", control: null });
     }
-    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length) {
+    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length &&
+        !(await noteGoals(db, [goal])).length) {
       throw new WorkerError("unknown_goal", 404);
     }
     const answer = await founderControl(db, founder.id, body);

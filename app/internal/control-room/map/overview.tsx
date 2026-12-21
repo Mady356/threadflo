@@ -24,6 +24,7 @@ import { VerdictCountsLine } from "./manifesto-view";
 import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, StewardChecks, WeekCard, type Queue } from "./hq-work";
 import { NotifyCard } from "./hq-notify";
 import { FromSlack } from "./hq-slack";
+import { JobDrafts, NotesToday } from "./hq-slack-notes";
 import styles from "./overview.module.css";
 import work from "./hq-work.module.css";
 
@@ -256,6 +257,8 @@ export function Today({ snapshot, reviews, queue, onAccessChanged }: { reviews: 
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
       </> : founderOnly("approval requests and active threads")}
       {today ? <Updates rows={updates} reviews={reviews} /> : <RepositoryChanges reviews={reviews} visible={visible} />}
+      {/* What the founders sent to HQ from Slack comes first; the passive "From Slack" list stays below it. */}
+      {founder && <NotesToday snapshot={snapshot} queue={queue} />}
       {founder && <FromSlack snapshot={snapshot} queue={queue} />}
       {snapshot.notesAllowed && <NextUp snapshot={snapshot} visible={visible} />}
     </div>
@@ -289,6 +292,7 @@ export function Work({ snapshot, reviews, queue, job, macs }: { reviews: Reviews
         {founder && <Link className={work.btn} href={macsUrl} prefetch={false}><Glyph name="monitor" />Macs</Link>}
       </header>
       {founder ? <>
+        <JobDrafts snapshot={snapshot} queue={queue} />
         <HqJobs snapshot={snapshot} queue={queue} />
         <StewardChecks queue={queue} />
         <WorkQueue snapshot={snapshot} feed={reviews.feed} />
