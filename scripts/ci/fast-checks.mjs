@@ -24,6 +24,7 @@ export const SUITES = [
   { name: 'production-contracts', area: 'production planning and transfers', cmd: npm('test:production:contracts'), script: 'test:production:contracts' },
   { name: 'sales-v2', area: 'Sales cart, finance, fulfilment, returns', cmd: npm('test:sales:v2'), script: 'test:sales:v2' },
   { name: 'sharing-v2', area: 'shared links and permissions', cmd: npm('test:sharing-v2'), script: 'test:sharing-v2' },
+  { name: 'pwa-offline-notes', area: 'offline notes stay on the device, scoped to one business, never posted', cmd: tsx('scripts/pwa-offline-notes-tests.ts'), requires: ['scripts/pwa-offline-notes-tests.ts'] },
   { name: 'business-calendar', area: 'transaction dates on the business timezone on any device', cmd: tsx('scripts/business-calendar-device-tests.ts'), requires: ['scripts/business-calendar-device-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
   { name: 'merchant-recovery-messages', area: 'staff told whether a transaction happened; conflicts answer at once', cmd: tsx('scripts/merchant-recovery-message-tests.ts'), requires: ['scripts/merchant-recovery-message-tests.ts'] },
