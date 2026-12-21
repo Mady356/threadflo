@@ -14,6 +14,7 @@ import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaul
 import {backends} from './cloud.mjs';
 import {planPrompt} from './planning.mjs';
 import {assessPlan,assessPolicy,readAnswer,checkEvidence} from './judge.mjs';
+import {stewardPlan,stewardPolicy,stewardReceiptFormat,stewards} from './steward.mjs';
 import {ledger,components} from './ledger.mjs';
 import {SITE_FEATURES} from './site.mjs';
 import {coordinator} from './objective.mjs';
@@ -1179,4 +1180,106 @@ test('usage for a job planned from prose includes the one planning start, and a 
  const s=hq(),u=mac(t,s),z=s.queue(packetFor(drill));
  await u.through(z);
  assert.equal(Object.hasOwn(z.candidate.receipt,'usage'),false);assert.equal(z.events.filter(x=>x.kind==='usage').length,0);
+});
+
+// ---- Steward jobs: four read-only checks with no agent (steward.mjs).
+const stewardPacket=(agent='stack-librarian',spec={})=>{const goal=randomUUID();return {goal,kind:'steward',
+ spec:{objective:stewards[agent].name+'\nRead only.',priority:'normal',baseline:base,repository,ref:base,policy:stewardPolicy,agent,...spec},knowledge:{pinned:{components:[]}}}};
+const found={headline:'2 open pull requests in 1 stack',rows:[{tone:'attention',title:'#7 · stale base',detail:'Base moved.',ref:'pull/7'},{tone:'info',title:'#6 · closed',detail:''}],caveats:['One call failed']};
+// A simulated check. m.gh answers the readiness question; m.answer_ is what the check returns.
+function checking(t,h,reply=()=>({report:found}),options={}){
+ const m=mac(t,h,{steward:{ready:agent=>{m.asked.push(agent);return m.gh},
+  run:async(request,context)=>{m.ran_.push(request);m.signals.push(context.signal);m.clock+=25000;await m.whileChecking?.(request);await context.heartbeat();return reply(request,context)}},...options});
+ m.asked=[];m.ran_=[];m.signals=[];m.gh='';
+ return m;
+}
+
+test('a steward job is planned with no agent, waits for both approvals, runs one read-only check and records its report',async t=>{
+ const h=hq(),m=checking(t,h),j=h.queue(stewardPacket());
+ assert.equal(await m.w.tick(),'HQ job · plan sent · waiting for a founder');
+ // The plan is fixed by the packet. No planner, no objective, no dialog, nothing run.
+ assert.deepEqual(j.plan,stewardPlan(j.packet.spec).plan);
+ assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));
+ assert.deepEqual([m.planned.length,m.prepared.length,m.dialogs.length,m.ran_.length],[0,0,0,0]);
+ for(let i=0;i<3;i++){m.clock+=61000;assert.equal(await m.w.tick(),'HQ job · waiting for a founder to approve the plan')}
+ assert.equal(m.ran_.length,0);
+ // HQ approved, the Mac declined: nothing runs.
+ const declined=h.queue(stewardPacket('findings-triage'));j.state='cancelled';j.parked=false;
+ m.w=m.make();rmSync(join(m.dir,'worker-job.json'),{force:true});m.w=m.make();
+ m.answer=false;
+ await m.through(declined);
+ assert.deepEqual([declined.state,declined.reason,m.ran_.length,m.dialogs.length],['failed','mac_declined',0,1]);
+ assert.deepEqual([m.dialogs[0].steward,m.dialogs[0].assess,m.dialogs[0].count,m.dialogs[0].files],[true,undefined,1,[]]);
+ // Both approvals: one check, and a report nobody has to trust.
+ m.answer=true;
+ for(const agent of Object.keys(stewards)){
+  const k=h.queue(stewardPacket(agent));
+  assert.equal(await m.through(k),'HQ job · report recorded · nothing was changed');
+  assert.deepEqual(m.ran_.at(-1).agent,agent);assert.deepEqual(m.ran_.at(-1).spec,k.packet.spec);
+  assert.equal(m.dialogs.at(-1).planSha256,k.planSha256);
+  assert.deepEqual(k.events.filter(e=>e.kind==='mac_approved').map(e=>e.details),[{planSha256:k.planSha256}]);
+  assert.equal(k.state,'awaiting_delivery');
+  const {receipt:r,verdict}=k.candidate;
+  assert.equal(verdict,'human_review');
+  assert.deepEqual([r.format,r.kind,r.agent,r.base,r.planSha256,r.headline,r.omitted,r.withheld],[stewardReceiptFormat,'steward',agent,base,k.planSha256,found.headline,0,0]);
+  assert.deepEqual(r.rows,[{tone:'attention',title:'#7 · stale base',detail:'Base moved.',ref:'pull/7'},{tone:'info',title:'#6 · closed',detail:''}]);
+  assert.equal(r.ranAt,m.ran_.at(-1).ranAt);assert.match(r.ranAt,/^\d{4}-\d\d-\d\dT/);
+ }
+ // Nothing was built or planned: no runner, no planner, no judge, no session folder.
+ assert.deepEqual([m.prepared.length,m.starts.length,m.planned.length,readdirSync(m.root)],[0,0,0,[]]);
+ assert.equal(existsSync(join(m.dir,'worker-job.json')),false);
+});
+
+test('a steward job that needs gh fails plainly before a founder is asked, and again if gh went away after the approval',async t=>{
+ for(const reason of ['gh_missing','gh_not_signed_in']){
+  const h=hq(),m=checking(t,h),j=h.queue(stewardPacket('release-steward'));
+  m.gh=reason;
+  assert.equal(await m.w.tick(),'HQ job stopped · '+reason.replaceAll('_',' '));
+  assert.deepEqual([j.state,j.reason,j.plan,m.dialogs.length,m.ran_.length,m.asked],['failed',reason,null,0,0,['release-steward']]);
+  // gh was there when the plan was made and is gone when it comes back approved: no dialog, nothing run.
+  const k=h.queue(stewardPacket('stack-librarian'));
+  m.gh='';await m.w.tick();h.approve(k);m.gh=reason;m.clock+=61000;await m.w.tick();
+  assert.deepEqual([k.state,k.reason,m.dialogs.length,m.ran_.length],['failed',reason,0,0]);
+ }
+ // A Mac whose app has no steward runner refuses with its own code. An unknown answer is never passed on as a reason.
+ const h=hq(),m=mac(t,h),j=h.queue(stewardPacket());
+ await m.w.tick();
+ assert.deepEqual([j.state,j.reason],['failed','steward_unavailable']);
+ const g=hq(),n=checking(t,g),k=g.queue(stewardPacket());
+ n.gh='rm -rf';await n.w.tick();
+ assert.equal(k.reason,'steward_unavailable');
+});
+
+test('a steward job obeys the same refusals: another commit, a malformed packet, a changed plan, a failed check, a founder cancel',async t=>{
+ for(const [agent,spec,reason] of [['stack-librarian',{baseline:'2'.repeat(40)},'baseline_mismatch'],['stack-librarian',{repository:'https://github.com/other/repo.git'},'repository_mismatch'],
+  ['stack-librarian',{policy:'read-only-assess-v1'},'packet_invalid'],['stack-librarian',{agent:'scan'},'packet_invalid'],['stack-librarian',{history:['{}']},'packet_invalid'],
+  ['evaluation-steward',{history:['a\nb']},'packet_invalid']]){
+  const h=hq(),m=checking(t,h),j=h.queue(stewardPacket(agent,spec));
+  await m.w.tick();
+  assert.deepEqual([j.state,j.reason,j.plan,m.ran_.length],['failed',reason,null,0],reason);
+ }
+ // A plan changed in HQ's copy is not what this Mac derives: refused, nothing run.
+ const g=hq(),n=checking(t,g),k=g.queue(stewardPacket());
+ await n.w.tick();
+ k.plan={...k.plan,agent:'release-steward'};k.planSha256=k.approvedPlanSha256=planDigest(k.packet.spec,k.plan);
+ n.clock+=61000;n.w=n.make();rmSync(join(n.dir,'worker-job.json'),{force:true});n.w=n.make();
+ await n.w.tick();
+ assert.deepEqual([k.reason,n.ran_.length,n.dialogs.length],['plan_mismatch',0,0]);
+ // The check could not read GitHub, gave nothing, gave something that is not a report, or tripped the screen everywhere.
+ for(const [reply,reason] of [[()=>({error:'The check did not finish',reason:'github_read_failed'}),'github_read_failed'],[()=>null,'steward_failed'],
+  [()=>({error:'x',reason:'made_up_reason'}),'steward_failed'],[()=>({report:{headline:'x',rows:[{tone:'approved',title:'x',detail:''}]}}),'report_rejected'],
+  [()=>{throw Error('boom')},'steward_failed']]){
+  const h=hq(),m=checking(t,h,reply),j=h.queue(stewardPacket());
+  await m.through(j);
+  assert.deepEqual([j.state,j.reason,j.candidate,m.ran_.length],['failed',reason,null,1],reason);
+ }
+ // Private-looking text in a row is withheld and counted; the report still arrives.
+ const p=hq(),o=checking(t,p,()=>({report:{headline:'One',rows:[{tone:'attention',title:'#1 · mail ops@example.com',detail:'In /Users/founder/secret'}],caveats:[]}})),l=p.queue(stewardPacket());
+ await o.through(l);
+ assert.deepEqual([l.candidate.receipt.rows,l.candidate.receipt.withheld],[[{tone:'attention',title:'Withheld',detail:'',}],2]);
+ // A founder cancels while the check reads: it is stopped and no report is recorded.
+ const c=hq(),q=checking(t,c),z=c.queue(stewardPacket());
+ q.whileChecking=async()=>{z.control='cancel'};
+ await q.through(z);
+ assert.deepEqual([z.state,q.ran_.length,z.candidate,q.signals[0].aborted],['cancelled',1,null,true]);
 });

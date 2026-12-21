@@ -16,6 +16,7 @@ import {defaultModel,validModel,localLimits,repairsFor} from './local.mjs';
 import {backends,usableBackends,validCloudModel,cloudSafe} from './cloud.mjs';
 import {exhaustedEvent} from './exhaustion.mjs';
 import {isAssess,assessPlan,combine,assessReceipt} from './judge.mjs';
+import {isSteward,stewardPlan,stewardReceipt,stewards} from './steward.mjs';
 import {usageSummary} from './usage.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
@@ -213,8 +214,11 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=
 const noPlanner=async()=>({error:'No planner on this Mac'});
 /** One judge of a judge job. @type {(request:{provider:string,spec:any},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{answer?:object,criteria?:object[],error?:string,reason?:string}|null>} */
 const noJudge=async()=>({error:'No judge on this Mac'});
+/** A steward check (steward.mjs). ready(agent): '' or a reason code. run: {report} or {error, reason}. @type {{ready:(agent:string)=>string,run:(request:{agent:string,spec:any,ranAt:string},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{report?:object,error?:string,reason?:string}|null>}} */
+const noSteward={ready:()=>'steward_unavailable',run:async()=>null};
+const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
- team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,usage=()=>({}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,usage=()=>({}),
  pending=()=>false,allow=()=>{},notify=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
@@ -373,6 +377,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   let plan,planned=null;
   try{
    if(isAssess(j.packet))plan=judgePlan(j.packet,exhausted());
+   else if(isSteward(j.packet))plan=checkPlan(j.packet);
    else{
     if(isProse(j.packet?.spec)){
      planned=await planProse(j.packet);
@@ -476,6 +481,40 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(candidate.error)return fail(candidate.error);
   return record(j,candidate,'HQ job · verdict recorded · nothing was changed');
  }
+ // The plan of a steward job: fixed by the packet alone. No agent plans it. A
+ // check this Mac cannot run (no gh, or gh not signed in) fails here, before a
+ // founder is asked to approve anything.
+ function checkPlan(packet){
+  const made=stewardPlan(identity(packet,{base:local.revision(),repository}));
+  if(made.error)throw new Refuse(made.error);
+  const why=steward.ready(made.plan.agent);
+  if(why)throw new Refuse(stewardReasons.includes(why)?why:'steward_unavailable');
+  return made.plan;
+ }
+ // An approved steward job. Derived again, equal to the approved plan, the same
+ // two approvals as any job, then one read-only check and its report.
+ async function approvedSteward(j,mine){
+  let plan;
+  try{
+   plan=checkPlan(j.packet);
+   if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
+  }catch(e){return fail(...refusal(e))}
+  const stopped=await bothApprovals(mine,{goal:j.goal,plan:j.plan,planSha256:mine,steward:true,files:[],limits:plan.limits,preview:'',requests:[],count:1});
+  if(stopped!==null)return stopped;
+  say('HQ job · '+stewards[plan.agent].name.toLowerCase()+' (read only)');
+  const ranAt=new Date(now()).toISOString();
+  planning=new AbortController();
+  let reply;
+  try{reply=await steward.run({agent:plan.agent,spec:j.packet.spec,ranAt},{signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}})}
+  catch{reply=null}
+  finally{planning=null}
+  if(!halt)await beat(true);
+  if(halt)return halted();
+  if(!reply?.report)return fail(stewardReasons.includes(reply?.reason)?reply.reason:'steward_failed',typeof reply?.error==='string'?reply.error:'');
+  const candidate=stewardReceipt({spec:j.packet.spec,plan,planSha256:mine,report:reply.report,ranAt,screen:screened,unsafe});
+  if(candidate.error)return fail(candidate.error);
+  return record(j,candidate,'HQ job · report recorded · nothing was changed');
+ }
  async function approved(j){
   // Recompute from what HQ returned. Both digests must be this one.
   let mine='';
@@ -483,6 +522,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(!digest.test(mine)||mine!==j.planSha256||mine!==j.approvedPlanSha256)return fail('digest_mismatch');
   save({...job,planSha256:mine});
   if(isAssess(j.packet))return approvedAssess(j,mine);
+  if(isSteward(j.packet))return approvedSteward(j,mine);
   let plan,offer,planned=null;
   // A plan made here from prose is rebuilt from the text kept when it was made.
   // Never planned again: another Mac, or a reinstall, cannot run it.

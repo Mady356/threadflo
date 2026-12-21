@@ -477,6 +477,12 @@ final class App: NSObject, NSApplicationDelegate {
         alert.accessoryView = detailBox("Plan digest (SHA-256). It must match the digest shown in HQ.\n" + digest + "\nHQ job " + goal + "\n\n" + text, height:305, footer:0)
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:assess ? "Judge, read only" : "Run approved plan")
+        // A steward job only reads and reports: no agent starts. Same two approvals, its own wording.
+        if request["steward"] as? Bool == true {
+            alert.messageText = "Run this read-only check on this Mac?"
+            alert.informativeText = "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". This job only reads and reports. No agent or model starts. It runs this repository's own checking code in a throwaway clone of this commit, and a GitHub check reads through the gh command already signed in on this Mac. No file is changed and nothing is built, pushed, merged or deployed. No database is contacted. The report is a suggestion: only a founder decides what to do with it."
+            alert.buttons.last?.title = "Run check, read only"
+        }
         confirmID = id
         NSSound.beep()
         NSApp.requestUserAttention(.criticalRequest)
