@@ -20,7 +20,8 @@ const supported = () => "serviceWorker" in navigator && "PushManager" in window 
 const subscription = async () => (await navigator.serviceWorker.getRegistration(scope))?.pushManager.getSubscription() ?? null;
 /** A subscription made for another key pair cannot be used: the push service refuses it. */
 function madeFor(current: PushSubscription, publicKey: string) {
-  const key = current.options.applicationServerKey;
+  // Older browsers do not say which key a subscription was made for. It is then made again.
+  const key = current.options?.applicationServerKey;
   return Boolean(key) && btoa(String.fromCharCode(...new Uint8Array(key!))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") === publicKey;
 }
 async function active(registration: ServiceWorkerRegistration) {

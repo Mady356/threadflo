@@ -1271,14 +1271,14 @@ test('a notification on the Mac is a title and one short line: no prompt, path o
 test('Swift and service source: notifications are shown as text, open only HQ, and Node sends them in one shape',()=>{
  const swift=readFileSync(new URL('main.swift',import.meta.url),'utf8'),install=readFileSync(new URL('install.sh',import.meta.url),'utf8');
  const service=readFileSync(new URL('service.mjs',import.meta.url),'utf8');
- for(const text of ['import UserNotifications','final class NoticeTaps: NSObject, UNUserNotificationCenterDelegate','UNUserNotificationCenter.current().delegate = noticeTaps',
-  'requestAuthorization(options:[.alert, .sound])','msg["notice"] as? [String:Any]','showNotice(notice)','func openJob(_ goal:String?)',
+ for(const text of ['import UserNotifications','final class NoticeTaps: NSObject, UNUserNotificationCenterDelegate','center.delegate = self','noticeTaps.start()',
+  'requestAuthorization(options:[.alert, .sound])','msg["notice"] as? [String:Any]','noticeTaps.show(notice)','func openJob(_ goal:String?)',
   'parts.path = "/internal/control-room/map"','URLQueryItem(name:"job", value:goal)','content.title = String(title.prefix(80))','content.body = String(body.prefix(240))'])
   assert.ok(swift.includes(text),text);
  // A clicked notification opens the configured HQ origin and a job id. Nothing from the notification is run or opened as an address.
- const shown=swift.slice(swift.indexOf('func showNotice'),swift.indexOf('@objc func toggleAccept'));
- assert.ok(!/NSWorkspace|Process\(|URL\(string/.test(shown));
- const opened=swift.slice(swift.indexOf('func openJob'),swift.indexOf('func showNotice'));
+ const shown=swift.slice(swift.indexOf('func show(_ notice'),swift.indexOf('func userNotificationCenter'));
+ assert.ok(shown.length>200&&!/NSWorkspace|Process\(|URL\(|baseURL/.test(shown));
+ const opened=swift.slice(swift.indexOf('func openJob'),swift.indexOf('@objc func toggleAccept'));
  assert.deepEqual(opened.match(/NSWorkspace\.shared\.open\([a-z]+\)/g),['NSWorkspace.shared.open(url)']);
  assert.ok(swift.includes('guard let base = baseURL, let goal = goal, UUID(uuidString:goal) != nil,'));
  assert.ok(install.includes('-framework UserNotifications'));

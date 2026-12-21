@@ -90,7 +90,29 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
 }
 
 // Notifications this Mac shows about its own HQ jobs. A click opens the job in HQ.
+// Not on the main actor: macOS calls these handlers on its own queue.
 final class NoticeTaps: NSObject, UNUserNotificationCenterDelegate {
+    // macOS asks once whether Threadflo HQ may show notifications. Without it the menu and the dialogs work as before.
+    func start() {
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+        center.requestAuthorization(options:[.alert, .sound]) { _, _ in }
+    }
+    // Text from Node, already short and screened there (worker.mjs notice). Shown as it is, never run or opened.
+    func show(_ notice:[String:Any]) {
+        guard let title = notice["title"] as? String, !title.isEmpty, let body = notice["body"] as? String else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(title.prefix(80))
+        content.body = String(body.prefix(240))
+        content.sound = .default
+        var id = UUID().uuidString
+        if let goal = notice["goal"] as? String, UUID(uuidString:goal) != nil {
+            content.userInfo = ["goal":goal]
+            // One notification per job: a newer one replaces the older.
+            id = "hq-job-" + goal
+        }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier:id, content:content, trigger:nil)) { _ in }
+    }
     func userNotificationCenter(_ center:UNUserNotificationCenter, willPresent notification:UNNotification,
                                 withCompletionHandler done:@escaping (UNNotificationPresentationOptions) -> Void) {
         done([.banner, .list, .sound])
@@ -98,7 +120,7 @@ final class NoticeTaps: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center:UNUserNotificationCenter, didReceive response:UNNotificationResponse,
                                 withCompletionHandler done:@escaping () -> Void) {
         let goal = response.notification.request.content.userInfo["goal"] as? String
-        DispatchQueue.main.async { (NSApp.delegate as? App)?.openJob(goal) }
+        Task { @MainActor in (NSApp.delegate as? App)?.openJob(goal) }
         done()
     }
 }
@@ -288,9 +310,7 @@ final class App: NSObject, NSApplicationDelegate {
         beatTimer = timer
         launch()
         NSWorkspace.shared.notificationCenter.addObserver(self, selector:#selector(wake(_:)), name:NSWorkspace.didWakeNotification, object:nil)
-        // macOS asks once whether Threadflo HQ may show notifications. Without it the menu and the dialogs work as before.
-        UNUserNotificationCenter.current().delegate = noticeTaps
-        UNUserNotificationCenter.current().requestAuthorization(options:[.alert, .sound]) { _, _ in }
+        noticeTaps.start()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { false }
     func applicationWillTerminate(_ note: Notification) {
@@ -421,21 +441,6 @@ final class App: NSObject, NSApplicationDelegate {
         parts.path = "/internal/control-room/map"
         parts.queryItems = [URLQueryItem(name:"area", value:"work"), URLQueryItem(name:"job", value:goal)]
         if let url = parts.url { NSWorkspace.shared.open(url) }
-    }
-    // Text from Node, already short and screened there (worker.mjs notice). Shown as it is, never run or opened.
-    func showNotice(_ notice:[String:Any]) {
-        guard let title = notice["title"] as? String, !title.isEmpty, let body = notice["body"] as? String else { return }
-        let content = UNMutableNotificationContent()
-        content.title = String(title.prefix(80))
-        content.body = String(body.prefix(240))
-        content.sound = .default
-        var id = UUID().uuidString
-        if let goal = notice["goal"] as? String, UUID(uuidString:goal) != nil {
-            content.userInfo = ["goal":goal]
-            // One notification per job: a newer one replaces the older.
-            id = "hq-job-" + goal
-        }
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier:id, content:content, trigger:nil)) { _ in }
     }
     @objc func toggleAccept() {
         guard !objectiveBusy, activeCheck == nil else { return }
@@ -1071,7 +1076,7 @@ final class App: NSObject, NSApplicationDelegate {
                 continue
             }
             if let notice=msg["notice"] as? [String:Any] {
-                showNotice(notice)
+                noticeTaps.show(notice)
                 continue
             }
             if let note=msg["loopNotice"] as? String {
