@@ -4,7 +4,7 @@ name: Assortment & pricing
 part: Intelligence
 parent: intelligence:decisions
 status: draft
-revision: 799018954ca492cf6f4c481e5f80de472f648638cd836b509a71b23e9e09c9d8
+revision: 028d10df96100f60a4080f195cf05446d0d478ba277f2dc58ca513b60a1a0773
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -31,5 +31,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #125 Draft, #109 Draft.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): proposed. Gap recorded: Drafts #125 and #109 are not on this branch.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #125 closed, on main through #136; #109 closed, on main through #136; #136 merged. The assortment and pricing questions are on main and run on synthetic merchants and recorded captures only.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: The assortment and pricing questions run on synthetic merchants and recorded competitor captures. No real shop's margins have been used.

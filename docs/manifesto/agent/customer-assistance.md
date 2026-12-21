@@ -4,7 +4,7 @@ name: Customer Assistance
 part: Agents
 parent: infra:threadflo
 status: draft
-revision: 7188a497e5699ddff8c54fed9deab11d68b2e2b27877092a7cdf0d8283be7c69
+revision: 477109d09f73e3be4c2088663cae83b97364708bd923457557b1e9c4eb49b82a
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -33,5 +33,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The reviewed branch includes business intelligence. A staff answer still needs a trace back to the product record.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Agent-level acceptance is not recorded.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Customer replies from reviewed product evidence are on main (#79 through #136) with local tests. A staff answer still needs a trace back to the product record. Help with one pasted message is draft #144.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Agent-level acceptance is not recorded. Help with one pasted customer message is an open pull request (#144).

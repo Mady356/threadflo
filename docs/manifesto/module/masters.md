@@ -4,7 +4,7 @@ name: Masters
 part: App
 parent: infra:threadflo
 status: draft
-revision: dfeda98112494b681241fcc530ced3079c757c10e4aabef19b4946b82921668e
+revision: f82f554c620b5f79497dfe8983ed54d8d3af0efe55ce7796ee6d9da8b76d9c51
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -29,7 +29,7 @@ Next check recorded in the Living Map: Confirm a product retains its identity an
 
 ## Out of scope
 
-Each of these has its own manifesto and is judged there: Business settings, Maintain item catalogue, Product / item, Customers, Employees, Job workers, Suppliers.
+Each of these has its own manifesto and is judged there: Business settings, Maintain item catalogue, Product / item, Customers, Employees, Job workers, Suppliers, Product Passport, Tax & GST eligibility, Listing Studio, Merchant onboarding.
 
 ## Evidence so far
 

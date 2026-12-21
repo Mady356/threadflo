@@ -4,7 +4,7 @@ name: Decision intelligence
 part: Intelligence
 parent: module:intelligence
 status: draft
-revision: dd0271e4ad815c4ba384aa000eb349ee0cfc5790aa662ac6f6e8e7aeedf6491a
+revision: c11467e7b09189578824b9552905e71efd36eba9ee680eb8eefe79c6391ba253
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -32,5 +32,5 @@ Each of these has its own manifesto and is judged there: Reordering, Assortment 
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #125 Draft.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): proposed. Gap recorded: Draft #125 is not on this branch.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #125 closed, on main through #136; #136 merged. The decision questions and read-only founder pages are on main. They read a committed pack built from synthetic merchants.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: The founder pages read a committed decision pack built from synthetic merchants. No real shop's records have been used.

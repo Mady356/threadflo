@@ -11,6 +11,7 @@
       "claude/hq-one-shared-ledger": false,
       "claude/hq-one-hq": false,
       "claude/hq-worker-queue": false,
+      "claude/hq-map-sync": false,
       "claude/hq-logistics": false,
       "claude/hq-today-v2": false,
       "claude/hq-notifications": false,

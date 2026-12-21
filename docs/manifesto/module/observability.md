@@ -4,7 +4,7 @@ name: Observability
 part: Technologies
 parent: infra:threadflo
 status: draft
-revision: fd0d86c1fb431376de1df10e178b68a3085313908c316c4b3d141e983403167f
+revision: ec2ba5bdd05023684e50f82afd57f0d1ffd9110445f30a6daf95897b7c738e31
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -27,7 +27,7 @@ Reproduce one failure, link it to a fix and show a successful retry with the sam
 
 ## Out of scope
 
-Each of these has its own manifesto and is judged there: Need help? report, Diagnostic events, Operational commit boundary, Leased background workers, Supabase auth and tenancy, Intelligence planner evaluation, Vision benchmark, Outcome assessments.
+Each of these has its own manifesto and is judged there: Need help? report, Diagnostic events, Operational commit boundary, Leased background workers, Supabase auth and tenancy, Intelligence planner evaluation, Vision benchmark, Outcome assessments, Founder HQ.
 
 ## Evidence so far
 
