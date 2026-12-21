@@ -3,6 +3,7 @@
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
   "git": {
     "deploymentEnabled": {
+      "hq-production": false,
       "claude/release-steward-stack-librarian": false,
       "claude/evaluation-steward-findings-triage": false,
       "claude/hq-steward-jobs": false,
