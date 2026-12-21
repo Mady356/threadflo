@@ -359,7 +359,7 @@ Rows are short text only: no file contents and no pull request bodies. `ref` is 
 
 ### Notifications
 
-Founders are told when something needs them, so a job does not sit waiting. Four moments, three channels, no paid service.
+Founders are told when something needs them, so a job does not sit waiting. Four moments, three channels (four with Slack), no paid service.
 
 | Moment | Who is told |
 | --- | --- |
@@ -397,6 +397,8 @@ A founder is never told about their own action: approving a plan tells the other
    - `THREADFLO_HQ_PUSH_SUBJECT` (optional): `mailto:` and an address a push service may write to about a problem. Without it the HQ address is used.
 
    HQ refuses a key that is missing, malformed or does not match its partner, and then sends nothing. Replacing the pair later signs every browser out of notifications: each founder chooses "Notify me on this device" again.
+
+**4. The founders' Slack channel. Optional.** The same four notices are also posted, once each, to one Slack channel, with a link to the job; what the founders write in that channel is shown in HQ beside the item or job it mentions, display only. The post shares the `worker_notices` claim above, so a notice reaches the browsers and Slack at most once. Setup, privacy and retention: [hq-slack.md](hq-slack.md). It needs migration `supabase/hq/005_slack.sql`; 003 and 004 are unchanged.
 
 **Not built.** Email: the repository has no mail provider (the only mail is Supabase Auth's own sign-in mail), and adding one would be a new service and a new secret. WhatsApp: the merchant app sends through each merchant's own WhatsApp connection, which is merchant data and stays out of HQ. A notice for a stalled job, or for a pause or cancel by the other founder. Signing out does not unsubscribe a browser: turn notifications off before handing a browser to someone else.
 

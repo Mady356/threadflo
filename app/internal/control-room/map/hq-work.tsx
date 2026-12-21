@@ -19,6 +19,7 @@ import { readStewardPlan, readStewardReport, stewardAgents, stewardChecks, stewa
   type StewardTone } from "@/lib/living-map/steward-report";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { UseVerdict, VerdictDetail } from "./manifesto-view";
+import { SlackBlock } from "./hq-slack";
 import { Glyph } from "./journey-icon";
 import { workUrl } from "./journey-model";
 import type { MapSnapshot } from "./map-model";
@@ -75,7 +76,7 @@ export async function command(body: Record<string, unknown>): Promise<{ ok: true
   } catch { return { ok: false, error: "failed" }; }
 }
 
-const titleOf = (snapshot: MapSnapshot, job: Pick<WorkerJobView, "goal" | "plan" | "title">) => {
+export const titleOf = (snapshot: MapSnapshot, job: Pick<WorkerJobView, "goal" | "plan" | "title">) => {
   const known = snapshot.work.goals.find(goal => goal.id === job.goal)?.objective;
   const plan = readPlan(job.plan);
   return titleFor(job, known ?? (plan?.kind === "plan" ? "Goal: " + plan.goal : null));
@@ -621,6 +622,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
         {busy && <small role="status">Sending…</small>}
       </div>
       <History events={queue.data?.events ?? []} devices={devices} />
+      <SlackBlock queue={queue} snapshot={snapshot} />
     </div>
     <aside className={base.rail}>
       {asking && known && <Limits plan={known} />}

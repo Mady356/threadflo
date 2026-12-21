@@ -8,6 +8,7 @@ import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSu
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
+import { fileSlackMessage, SlackError, slackView } from "@/lib/living-map/hq-slack";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
 // The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
@@ -25,15 +26,19 @@ export async function GET(req: NextRequest) {
   try {
     const goal = req.nextUrl.searchParams.get("goal");
     // Whether this founder can be notified, and on which of their browsers. It never fails the page.
-    const [overview, notifications] = await Promise.all([workerOverview(db, goal, req.nextUrl.searchParams.get("component")),
-      pushStatus(db, founder.id)]);
+    // Messages from the founders' Slack channel about this job, this item, or (on Today) the latest and the unfiled.
+    // Display only. It never fails the page either.
+    const component = req.nextUrl.searchParams.get("component");
+    const [overview, notifications, slack] = await Promise.all([workerOverview(db, goal, component),
+      pushStatus(db, founder.id), slackView(db, { goal, component })]);
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
     const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
-      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications });
+      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
+      slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack });
   } catch (error) { return workerFailure(error); }
 }
 
@@ -55,6 +60,22 @@ export async function POST(req: NextRequest) {
         return workerReply(await testPush(db, founder.id, body.endpoint));
       } catch (error) {
         throw error instanceof NotifyError ? new WorkerError(error.code, error.code === "invalid_subscription" ? 400 : 409) : error;
+      }
+    }
+    // A founder files a Slack message by hand. This only changes where HQ shows it; nothing is sent to Slack.
+    if (body.action === "slack_file") {
+      const target = body.target === "unfile" || body.target === "dismiss" ? body.target : "attach";
+      const component = typeof body.component === "string" && body.component ? body.component : null;
+      const goal = typeof body.goal === "string" && body.goal ? body.goal.toLowerCase() : null;
+      if (goal && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(goal)) throw new WorkerError("invalid_command", 400);
+      if (component && !componentRegistry().components.some(item => item.id === component)) throw new WorkerError("invalid_command", 400);
+      if (goal && !(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length) {
+        throw new WorkerError("unknown_goal", 404);
+      }
+      try {
+        return workerReply(await fileSlackMessage(db, founder.id, { ts: body.ts, component, goal, target }));
+      } catch (error) {
+        throw error instanceof SlackError ? new WorkerError(error.code, error.code === "invalid_command" ? 400 : error.code === "unknown_message" ? 404 : 409) : error;
       }
     }
     // A judge job needs no session: it reads one item's manifesto at the deployed commit. It still needs both approvals.

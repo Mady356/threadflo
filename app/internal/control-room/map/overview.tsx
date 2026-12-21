@@ -23,6 +23,7 @@ import { AuditIndex } from "./audit-index";
 import { VerdictCountsLine } from "./manifesto-view";
 import { approvalRows, ExhaustedNote, HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, StewardChecks, WeekCard, type Queue } from "./hq-work";
 import { NotifyCard } from "./hq-notify";
+import { FromSlack } from "./hq-slack";
 import styles from "./overview.module.css";
 import work from "./hq-work.module.css";
 
@@ -255,6 +256,7 @@ export function Today({ snapshot, reviews, queue, onAccessChanged }: { reviews: 
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
       </> : founderOnly("approval requests and active threads")}
       {today ? <Updates rows={updates} reviews={reviews} /> : <RepositoryChanges reviews={reviews} visible={visible} />}
+      {founder && <FromSlack snapshot={snapshot} queue={queue} />}
       {snapshot.notesAllowed && <NextUp snapshot={snapshot} visible={visible} />}
     </div>
     <aside className={styles.rail}>
