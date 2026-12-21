@@ -15,7 +15,7 @@ import { PeriskopeProvider, verifyPeriskopeSignature } from "@/lib/communication
 import { ProviderError, type NormalizedEvent } from "@/lib/communication-lab/types";
 import { filterEvents, parsePolicy } from "@/lib/communication-pilot/policy";
 import { outreachTracker } from "@/lib/communication-pilot/outreach";
-import { handleMetaChallenge, handleMetaWebhook, handlePeriskopeWebhook, ingestPayload, loadAccountView, PILOT_MERCHANT, providerFor, pullPeriskopeHistory, visibleAccounts } from "@/lib/communication-pilot/service";
+import { canManage, handleMetaChallenge, handleMetaWebhook, handlePeriskopeWebhook, ingestPayload, loadAccountView, PILOT_MERCHANT, providerFor, pullPeriskopeHistory, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
 import { DbPilotStore, MemoryPilotStore, type PilotAccount } from "@/lib/communication-pilot/store";
 
 void (async () => {
@@ -353,6 +353,57 @@ await test("read-only: no provider can send, and pilot code makes no POST to Wha
   }
 });
 
+// ── Personal number on Periskope: only contacts the owner picks ─────────────
+await test("personal number: nothing is stored until the owner tracks a contact; tracking reads only that chat's history", async () => {
+  const a = account({ providerKind: "periskope", routingKey: BUSINESS, ownerUserId: "user-j", viewerUserIds: ["user-j"], chatPolicy: parsePolicy({ mode: "allowlist", numbers: [], groups: [] }) });
+  const store = new MemoryPilotStore([a]);
+  const hook = async (data: Record<string, unknown>) => {
+    const raw = Buffer.from(JSON.stringify({ event_type: "message.created", data, org_id: "o", timestamp: "2026-12-20T09:00:00Z" }));
+    return JSON.parse((await handlePeriskopeWebhook(store, new Uint8Array(raw), createHmac("sha256", "synthetic-periskope-secret").update(raw).digest("hex"), ENV)).body);
+  };
+  // Friends and family write; nothing is kept.
+  assert.equal((await hook(pmsg({ message_id: "f1", chat_id: `${FAMILY}@c.us`, sender_phone: `${FAMILY}@c.us`, body: "Call mum" }))).skippedChat, 1);
+  assert.equal((await hook(pmsg({ message_id: "a0" }))).skippedChat, 1, "an outreach contact is not kept before it is tracked");
+  assert.equal(store.rows.length, 0);
+
+  const calls: string[] = [];
+  const fakeFetch = (async (url: string) => {
+    calls.push(url);
+    return new Response(JSON.stringify({ messages: [pmsg({ message_id: "a0" }), pmsg({ message_id: "a-1", from_me: true, sender_phone: `${BUSINESS}@c.us`, body: "Hi Anita, this is J", timestamp: "2026-12-19T09:00:00.000Z" })] }), { status: 200 });
+  }) as typeof fetch;
+  const reader = new PeriskopeProvider({ token: "k", phone: BUSINESS, historyChats: [ANITA], fetch: fakeFetch });
+  const r = await trackNumber(store, a, "+91 90000 00101", reader);
+  assert.equal(r.phone, ANITA);
+  assert.equal(r.history!.kept, 2);
+  assert.deepEqual(calls.map((u) => decodeURIComponent(u.split("/chats/")[1].split("/")[0])), [`${ANITA}@c.us`], "only the tracked chat is requested");
+  assert.deepEqual(store.list[0].chatPolicy.numbers, [ANITA]);
+
+  assert.equal((await hook(pmsg({ message_id: "a1", body: "Sounds good" }))).kept, 1, "new messages from a tracked contact are kept");
+  assert.equal((await hook(pmsg({ message_id: "f2", chat_id: `${FAMILY}@c.us`, sender_phone: `${FAMILY}@c.us` }))).skippedChat, 1);
+  const { outreach } = await loadAccountView(store, store.list[0], NOW);
+  assert.deepEqual(outreach.map((o) => [o.contactPhone, o.startedBy, o.inbound, o.outbound]), [[ANITA, "us", 2, 1]]);
+  assert.ok(!JSON.stringify(store.rows).includes(FAMILY));
+
+  assert.equal(await untrackNumber(store, store.list[0], ANITA), 3, "stopping deletes the chat");
+  assert.equal(store.rows.length, 0);
+  assert.equal((await hook(pmsg({ message_id: "a2" }))).skippedChat, 1, "and stops new messages");
+});
+
+await test("personal number: only the owner manages tracking; bad input and the wrong mode are refused", async () => {
+  const a = account({ providerKind: "periskope", routingKey: BUSINESS, ownerUserId: "user-j", viewerUserIds: ["user-j", "user-maadhavan"], chatPolicy: parsePolicy({ mode: "allowlist", numbers: [], groups: [] }) });
+  assert.equal(canManage(a, "user-j"), true);
+  assert.equal(canManage(a, "user-maadhavan"), false, "a viewer cannot change which chats are read");
+  assert.equal(canManage(a, null), false);
+  assert.equal(canManage({ ...a, state: "revoked" }, "user-j"), false);
+  const store = new MemoryPilotStore([a]);
+  const never = new PeriskopeProvider({ token: "k", phone: BUSINESS, historyChats: [], fetch: (async () => { throw Error("must not be called"); }) as unknown as typeof fetch });
+  await assert.rejects(trackNumber(store, a, "12", never), /country code/);
+  await assert.rejects(trackNumber(store, a, BUSINESS, never), /own number/);
+  await assert.rejects(trackNumber(store, account({ providerKind: "periskope" }), ANITA, never), /allowlist/);
+  await assert.rejects(trackNumber(store, { ...a, state: "revoked" }, ANITA, never), /revoked/);
+  assert.deepEqual(store.list[0].chatPolicy.numbers, []);
+});
+
 // ── SQL (optional: needs a disposable loopback Postgres) ─────────────────────
 const dbUrl = process.env.COMMS_PILOT_TEST_DATABASE_URL;
 if (dbUrl) {
@@ -391,6 +442,10 @@ if (dbUrl) {
     assert.equal(await db.rpcValue<number>("comms_pilot_forget_chat", { p_account: a.id, p_conversation_key: ANITA }), 1);
     assert.equal((await store.events(a.id)).filter((e) => e.event.type === "message").length, 0);
     assert.equal((await store.recentLog(a.id, 2)).length, 2);
+    await store.setPolicy(a.id, parsePolicy({ mode: "allowlist", numbers: [RAVI], groups: [] }));
+    assert.deepEqual((await store.accounts()).find((x) => x.id === a.id)!.chatPolicy, { mode: "allowlist", numbers: [RAVI], groups: [] });
+    await ingestPayload(store, { ...a, chatPolicy: parsePolicy({ mode: "allowlist", numbers: [RAVI], groups: [] }) }, meta, echo("r1", RAVI, "2026-12-20T10:00:00Z", "Hi"), "webhook");
+    assert.equal(await store.forgetChat(a.id, RAVI), 1);
     assert.equal(await db.rpcValue<number>("comms_pilot_delete_account", { p_account: a.id }), 1205);
     assert.equal((await pool.query("select count(*)::int n from public.comms_pilot_events")).rows[0].n, 0);
     assert.equal((await pool.query("select count(*)::int n from public.comms_pilot_ingest_log where account_id is not null")).rows[0].n, 0, "the log goes with the account");

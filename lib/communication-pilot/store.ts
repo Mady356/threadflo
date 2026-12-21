@@ -38,6 +38,9 @@ export interface PilotStore {
   events(accountId: string): Promise<StoredEvent[]>;
   log(accountId: string | null, providerKind: string, via: StoredEvent["via"], counts: IngestCounts, detail?: string | null): Promise<void>;
   recentLog(accountId: string, limit: number): Promise<(IngestCounts & { via: string; receivedAt: string; detail: string | null })[]>;
+  setPolicy(accountId: string, policy: ChatPolicy): Promise<void>;
+  /** Delete everything stored for one chat. Returns events deleted. */
+  forgetChat(accountId: string, conversationKey: string): Promise<number>;
 }
 
 const occurredAt = (e: NormalizedEvent) => (e.type === "message" ? e.sentAt : e.type === "edit" ? e.editedAt : e.type === "delete" ? e.deletedAt : e.at);
@@ -116,6 +119,14 @@ export class DbPilotStore implements PilotStore {
     const rows = await this.db.select("comms_pilot_ingest_log", { account_id: accountId }, { order: [["received_at", "desc"]], limit });
     return rows.map((r) => ({ via: r.via, receivedAt: new Date(r.received_at).toISOString(), detail: r.detail, kept: r.kept, duplicate: r.duplicate, skippedChat: r.skipped_chat, skippedGroup: r.skipped_group, skippedUnknown: r.skipped_unknown, rejected: r.rejected }));
   }
+
+  async setPolicy(accountId: string, policy: ChatPolicy) {
+    await this.db.update("comms_pilot_accounts", { id: accountId }, { chat_policy: policy });
+  }
+
+  async forgetChat(accountId: string, conversationKey: string) {
+    return Number(await this.db.rpcValue<number>("comms_pilot_forget_chat", { p_account: accountId, p_conversation_key: conversationKey }));
+  }
 }
 
 /** Same contract in memory, for tests and local runs without a database. */
@@ -152,5 +163,15 @@ export class MemoryPilotStore implements PilotStore {
   }
   async recentLog(accountId: string, limit: number) {
     return this.logs.filter((l) => l.accountId === accountId).slice(-limit).reverse();
+  }
+  async setPolicy(accountId: string, policy: ChatPolicy) {
+    const a = this.list.find((x) => x.id === accountId);
+    if (a) a.chatPolicy = policy;
+  }
+  async forgetChat(accountId: string, conversationKey: string) {
+    const ids = new Set(this.rows.filter((r) => r.accountId === accountId && r.event.type === "message" && r.event.providerConversationId === conversationKey).map((r) => (r.event as { providerMessageId: string }).providerMessageId));
+    const before = this.rows.length;
+    this.rows = this.rows.filter((r) => !(r.accountId === accountId && ((r.event.type === "message" && r.event.providerConversationId === conversationKey) || ("providerMessageId" in r.event && ids.has(r.event.providerMessageId)))));
+    return before - this.rows.length;
   }
 }

@@ -77,6 +77,30 @@ Each row shows who started the chat, the counts each way and the last message. R
 6. **Within 24 hours of onboarding:** `npm run communication-pilot -- meta-request-history <account id> --confirm`. This runs once, and redoing it means offboarding first. It asks for contacts and up to 180 days of 1:1 history. If he declines on the phone, the page shows "history declined".
 7. **Open the page** at `/internal/communication-pilot`, signed in as Advik.
 
+## Setting up a personal number (Periskope)
+
+For a co-founder's **personal** WhatsApp. Use an **allowlist that starts empty**: nothing is stored until he picks a contact.
+
+1. **Know what connecting means.**
+   - Periskope connects as a linked device and can see **every** chat on the phone, family included. Threadflo drops anything not tracked before storing it, but Periskope itself still receives everything.
+   - Periskope's terms say a number can be restricted or banned, with the risk on the user. For a personal number that would mean losing his own WhatsApp.
+   - He should agree to both before scanning the QR code.
+2. **Set up Periskope.** Pro plan, connect the phone, then the webhook and env vars as in the next section.
+3. **Add the account with no contacts:**
+   ```sh
+   npm run communication-pilot -- add-account --provider periskope --label "J outreach (personal number)" \
+     --routing-key <his number, digits with country code> --owner <his user id> \
+     --mode allowlist --consent-by "J" --scope "Read-only tracking of outreach contacts J chooses on his personal number"
+   ```
+4. **He picks contacts on `/internal/communication-pilot`.** He types a number and taps **Track**. Threadflo then:
+   - adds the number to his allowlist;
+   - reads that chat's past messages from Periskope, and requests no other chat;
+   - keeps new messages from that contact as they arrive.
+
+   **Stop tracking and delete** removes the contact and deletes everything stored from that chat. Only the account owner sees these controls. Other viewers see the tracker without them.
+
+   The same from the command line: `track <account id> <number>` and `untrack <account id> <number>`.
+
 ## Setting up a Periskope number
 
 1. A Periskope **Pro** plan is needed for the API and webhooks. Connect the phone in Periskope.
@@ -114,11 +138,11 @@ Storage uses the existing Communications adapter: the Supabase service role, or 
 ## Verified, and not
 
 Verified, on synthetic data only:
-- 26/26 pilot tests, including the SQL against a disposable Postgres 16: constraints, deduplication, reading past 1,000 rows, forgetting a chat, retention purge, deletion, and the client-role refusal.
+- 28/28 pilot tests (including the personal-number tracking flow and owner-only controls), including the SQL against a disposable Postgres 16: constraints, deduplication, reading past 1,000 rows, forgetting a chat, retention purge, deletion, and the client-role refusal.
 - 36/36 existing lab tests.
 - `tsc` and eslint clean.
 - Through `next dev`: the signed Meta webhook stored the allowed chat and dropped the excluded one, a bad signature got 401, the challenge echoed, and an anonymous visitor to the page was redirected to login.
-- Page render with the sign-in stubbed in a test harness: the owner sees the tracker, and a user who isn't listed gets a 404.
+- Page render with the sign-in stubbed in a test harness: the owner sees the tracker and the Track / Stop tracking controls, another viewer sees the tracker without the controls, and a user who isn't listed gets a 404. The Track and Stop buttons were not clicked through under a real sign-in; their logic is covered by the tests.
 
 Not verified:
 - Any real Meta or Periskope delivery.

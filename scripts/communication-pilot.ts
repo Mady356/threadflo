@@ -7,6 +7,8 @@
  *   npm run communication-pilot -- add-account --provider meta --label "Advik outreach" --routing-key <phone_number_id> \
  *       --owner <user uuid> --viewers <uuid,uuid> --mode denylist --numbers 9198xxxxxxx --consent-by "Advik" --scope "..."
  *   npm run communication-pilot -- set-policy <account id> --mode allowlist --numbers 9198...,9199... [--groups id@g.us]
+ *   npm run communication-pilot -- track <account id> <number>      # allowlist: add one contact and read its past messages
+ *   npm run communication-pilot -- untrack <account id> <number>    # remove one contact and delete what was stored
  *   npm run communication-pilot -- periskope-history <account id>
  *   npm run communication-pilot -- meta-request-history <account id> --confirm
  *   npm run communication-pilot -- purge
@@ -18,7 +20,7 @@
 import { writeFile } from "node:fs/promises";
 import { commsDB } from "@/lib/communications/db";
 import { chatAllowed, describePolicy, parsePolicy } from "@/lib/communication-pilot/policy";
-import { loadAccountView, providerFor, pullPeriskopeHistory } from "@/lib/communication-pilot/service";
+import { loadAccountView, providerFor, pullPeriskopeHistory, trackNumber, untrackNumber } from "@/lib/communication-pilot/service";
 import { DbPilotStore } from "@/lib/communication-pilot/store";
 import { currentText } from "@/lib/communication-lab/intelligence";
 import { graphVersion } from "@/lib/communications/providers/cloud";
@@ -70,6 +72,7 @@ async function main() {
         retention_days: Number(flags.get("retention") ?? 365),
       });
       console.log(`Added ${row.id}: ${describePolicy(policy)}`);
+      if (provider === "periskope" && policy.mode === "denylist") console.warn("Warning: a denylist stores every chat except the listed numbers. For a personal number, use --mode allowlist and add contacts with `track`.");
       return;
     }
 
@@ -83,6 +86,19 @@ async function main() {
       let removed = 0;
       for (const key of drop) removed += await db.rpcValue<number>("comms_pilot_forget_chat", { p_account: a.id, p_conversation_key: key });
       console.log(`Policy now: ${describePolicy(policy)}. Removed ${drop.length} chat(s), ${removed} stored event(s).`);
+      return;
+    }
+
+    case "track": {
+      const a = await account(positional[0]);
+      const r = await trackNumber(store, a, positional[1] ?? "");
+      console.log(`Tracking ${r.phone}.${r.history ? ` Read ${r.history.kept} past message(s) in ${r.history.pages} page(s)${r.history.complete ? "" : "; more remain, run again"}.` : ""}`);
+      return;
+    }
+
+    case "untrack": {
+      const a = await account(positional[0]);
+      console.log(`Stopped tracking; deleted ${await untrackNumber(store, a, positional[1] ?? "")} stored event(s) from that chat.`);
       return;
     }
 

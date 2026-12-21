@@ -2,6 +2,7 @@ import { CommunicationEngine } from "@/lib/communication-lab/engine";
 import { MetaCloudProvider, metaBodyFor, metaRoutingKeys, verifyMetaSignature } from "@/lib/communication-lab/providers/meta-cloud";
 import { PeriskopeProvider, periskopeRoutingKey, verifyPeriskopeSignature } from "@/lib/communication-lab/providers/periskope";
 import type { CommunicationProvider, NormalizedEvent } from "@/lib/communication-lab/types";
+import { normalisePhone } from "@/lib/communications/phone";
 import { verifyCloudChallenge } from "@/lib/communications/providers/cloud";
 import { filterEvents } from "./policy";
 import { outreachTracker, type OutreachOptions } from "./outreach";
@@ -165,4 +166,37 @@ export function visibleAccounts(accounts: PilotAccount[], userId: string | null 
 
 function add(into: IngestCounts, c: IngestCounts) {
   for (const k of Object.keys(into) as (keyof IngestCounts)[]) into[k] += c[k];
+}
+
+// ── Choosing which chats are tracked (owner only) ──────────────────────────
+
+/** Only the account's owner decides which of their chats Threadflo reads. Viewers cannot. */
+export const canManage = (account: PilotAccount, userId: string | null | undefined) => Boolean(userId) && account.ownerUserId === userId && account.state === "active";
+
+/**
+ * Start tracking one contact on an allowlist account: add the number to the policy, then
+ * (Periskope) pull that chat's past messages. Nothing else is requested from the provider.
+ */
+export async function trackNumber(store: PilotStore, account: PilotAccount, input: string, provider?: CommunicationProvider) {
+  if (account.state !== "active") throw Error("This account is revoked");
+  if (account.chatPolicy.mode !== "allowlist") throw Error("This account stores every chat except excluded numbers; tracking a single number applies to allowlist accounts");
+  const phone = normalisePhone(input);
+  if (!phone) throw Error("Enter a WhatsApp number with country code, e.g. +91 98765 43210");
+  if (phone === normalisePhone(account.routingKey)) throw Error("That is the account's own number");
+  const policy = { ...account.chatPolicy, numbers: [...new Set([...account.chatPolicy.numbers, phone])] };
+  await store.setPolicy(account.id, policy);
+  const updated = { ...account, chatPolicy: policy };
+  if (account.providerKind !== "periskope") return { phone, history: null }; // Meta history arrives once, by webhook
+  const reader = provider ?? new PeriskopeProvider({ token: process.env.THREADFLO_PILOT_PERISKOPE_API_KEY ?? "", phone: account.routingKey, historyChats: [phone] });
+  return { phone, history: await pullPeriskopeHistory(store, updated, reader) };
+}
+
+/** Stop tracking one contact: remove the number and delete everything stored from that chat. */
+export async function untrackNumber(store: PilotStore, account: PilotAccount, input: string) {
+  const phone = normalisePhone(input);
+  if (!phone) throw Error("Not a valid number");
+  if (account.chatPolicy.mode !== "allowlist") throw Error("Only allowlist accounts track single numbers");
+  await store.setPolicy(account.id, { ...account.chatPolicy, numbers: account.chatPolicy.numbers.filter((n) => n !== phone) });
+  // Meta keys a chat by the bare number, Periskope by number@c.us.
+  return (await store.forgetChat(account.id, phone)) + (await store.forgetChat(account.id, `${phone}@c.us`));
 }

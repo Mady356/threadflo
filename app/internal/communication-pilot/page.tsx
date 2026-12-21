@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Screen } from "@/components/threadflo/ui";
 import { currentText } from "@/lib/communication-lab/intelligence";
 import { describePolicy } from "@/lib/communication-pilot/policy";
 import { pilotStore } from "@/lib/communication-pilot/db";
 import { STATUS_LABEL } from "@/lib/communication-pilot/outreach";
-import { loadAccountView, pilotEnabled, visibleAccounts } from "@/lib/communication-pilot/service";
+import { canManage, loadAccountView, pilotEnabled, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
 import { formatPhone, maskPhone } from "@/lib/communications/phone";
 import { getCurrentUser } from "@/lib/server/auth";
 
@@ -16,8 +16,46 @@ export const dynamic = "force-dynamic";
  * is a viewer of at least one pilot account; each viewer sees only the
  * accounts that list them. Full numbers are shown to the account's owner only.
  */
-export default async function Page() {
+/** The account, if the signed-in user owns it. Every action re-checks this on the server. */
+async function ownedAccount(form: FormData) {
   if (!pilotEnabled()) notFound();
+  const user = await getCurrentUser();
+  const account = (await pilotStore().accounts()).find((a) => a.id === String(form.get("account") ?? ""));
+  if (!user || !account || !canManage(account, user.id)) notFound();
+  return account;
+}
+
+const back = (notice: string): never => redirect(`/internal/communication-pilot?notice=${encodeURIComponent(notice.slice(0, 200))}`);
+
+async function track(form: FormData) {
+  "use server";
+  const account = await ownedAccount(form);
+  let notice: string;
+  try {
+    const r = await trackNumber(pilotStore(), account, String(form.get("number") ?? ""));
+    notice = `Now tracking ${formatPhone(r.phone)}.${r.history ? ` ${r.history.kept} past message(s) read${r.history.complete ? "" : " (more remain; try again later)"}.` : ""}`;
+  } catch (error) {
+    notice = (error as Error).message;
+  }
+  back(notice);
+}
+
+async function untrack(form: FormData) {
+  "use server";
+  const account = await ownedAccount(form);
+  let notice: string;
+  try {
+    const removed = await untrackNumber(pilotStore(), account, String(form.get("number") ?? ""));
+    notice = `Stopped tracking. ${removed} stored item(s) from that chat deleted.`;
+  } catch (error) {
+    notice = (error as Error).message;
+  }
+  back(notice);
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  if (!pilotEnabled()) notFound();
+  const notice = (await searchParams).notice;
   const user = await getCurrentUser();
   const store = pilotStore();
   const accounts = visibleAccounts(await store.accounts(), user?.id);
@@ -27,6 +65,7 @@ export default async function Page() {
 
   return (
     <Screen title="Communication pilot">
+      {notice ? <p role="status"><strong>{notice}</strong></p> : null}
       <p><strong>Read-only.</strong> Threadflo reads the chats each account&apos;s policy allows and sends nothing. Statuses below are Threadflo&apos;s reading of a chat, not facts, and nothing here is shared with HQ.</p>
       {loaded.map(({ account, data, log }) => {
         const phone = (digits: string | null) => (account.ownerUserId === user.id ? formatPhone(digits) || "Number hidden" : maskPhone(digits));
@@ -40,6 +79,28 @@ export default async function Page() {
             <p>
               {account.providerKind === "meta_cloud_api" ? "Meta (official, coexistence)" : "Periskope (linked device)"} · {account.state === "revoked" ? "revoked: no new messages are stored" : "active"} · stores {describePolicy(account.chatPolicy)} · history {data.history} · kept {account.retentionDays} days · {data.storedEvents} stored events
             </p>
+
+            {canManage(account, user.id) && account.chatPolicy.mode === "allowlist" ? (
+              <>
+                <h3>Tracked contacts</h3>
+                <p>Only these chats are read. Other chats on this number, including personal ones, are dropped before anything is stored.</p>
+                <form action={track}>
+                  <input type="hidden" name="account" value={account.id} />
+                  <label>WhatsApp number <input name="number" inputMode="tel" placeholder="+91 98765 43210" required /></label>{" "}
+                  <button type="submit" className="tf-button tf-primary">Track</button>
+                </form>
+                <ul>{account.chatPolicy.numbers.map((n) => (
+                  <li key={n}>
+                    <form action={untrack}>
+                      {formatPhone(n)}{" "}
+                      <input type="hidden" name="account" value={account.id} />
+                      <input type="hidden" name="number" value={n} />
+                      <button type="submit" className="tf-button">Stop tracking and delete</button>
+                    </form>
+                  </li>
+                ))}</ul>
+              </>
+            ) : null}
 
             <h3>Outreach</h3>
             {data.outreach.length ? (
