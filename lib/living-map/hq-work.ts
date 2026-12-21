@@ -1,6 +1,8 @@
 import type { AgentVerdict, VerdictSummary } from "./manifesto-verdict";
 import type { SlackView } from "./hq-slack-view";
 import type { NotesView } from "./hq-slack-notes-view";
+import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
+import type { TodosView } from "./hq-todos-view";
 
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
@@ -41,6 +43,12 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   slack?: SlackView;
   /** Notes the founders sent from Slack for this page. Absent on older servers. */
   notes?: NotesView;
+  /** Today: progress lines, planned builders and subscriptions out of tokens. Absent on older servers. */
+  activity?: TodayActivityView;
+  /** Today: the founders' to-do lists. Absent on older servers. */
+  todos?: TodosView;
+  /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */
+  logistics?: LogisticsAttentionView;
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
   verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 
@@ -274,6 +282,9 @@ const errors: Record<string, string> = {
   private_text: "That text looks like it holds a file path or a key. Take it out and try again.",
   not_a_job: "Only a job draft can be queued.",
   item_required: "Choose the map item this job is about first.",
+  todos_unstored: "To-dos aren’t set up on this HQ yet: its database is missing the to-do table (migration 008).",
+  entry_changed: "Your co-founder changed this to-do a moment ago. Their change is shown now; try again if you still need to.",
+  unknown_entry: "This to-do is no longer in HQ.",
 };
 
 /** Whether HQ can notify a founder's browser, and which of their browsers have asked. From the founder API. */

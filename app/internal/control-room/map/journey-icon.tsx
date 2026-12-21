@@ -11,6 +11,7 @@ import {
   Truck, Undo2, UserRound, Users, Wallet, Warehouse, type LucideIcon,
   ArrowRight, Briefcase, Calendar, Check, ExternalLink, GitPullRequest, Hash, IndianRupee, KeyRound, Laptop, Link, Lock, Pencil, Plus,
   SlidersHorizontal, Trash2, TriangleAlert, User, X,
+  CircleCheck, Eye, Flag, GripVertical, Play, Settings,
 } from "lucide-react";
 
 const icons: Record<string, LucideIcon> = {
@@ -41,6 +42,8 @@ const icons: Record<string, LucideIcon> = {
   "arrow-right": ArrowRight, "briefcase": Briefcase, "check": Check, "calendar": Calendar, "external-link": ExternalLink, "git-pull-request": GitPullRequest, "hash": Hash,
   "indian-rupee": IndianRupee, "key-round": KeyRound, "laptop": Laptop, "link": Link, "lock": Lock, "pencil": Pencil, "plus": Plus,
   "sliders-horizontal": SlidersHorizontal, "trash-2": Trash2, "triangle-alert": TriangleAlert, "user": User, "x": X,
+  // Today v2 (Figma page 13, frames 92–96).
+  "circle-check": CircleCheck, "eye": Eye, "flag": Flag, "grip-vertical": GripVertical, "play": Play, "settings": Settings,
 };
 
 export function Glyph({ name }: { name: string }) {

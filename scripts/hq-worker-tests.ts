@@ -43,6 +43,7 @@ import { answerSlackCommand, answerSlackInteraction, deleteNote, editNote, noteG
   type NotesOptions, type NotesSend, type Understand } from "../lib/living-map/hq-slack-notes";
 import { deleteEntry, forgetLogisticsStored, logisticsView, saveEntry } from "../lib/living-map/hq-logistics";
 import { settingsStatus } from "../lib/living-map/hq-logistics-settings";
+import { addTodo, backfillNoteTodos, deleteTodo, editTodo, forgetTodosStored, todoFromNote, todosView } from "../lib/living-map/hq-todos";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -1898,4 +1899,206 @@ test("Logistics: nothing breaks before migration 007, then founders add, edit an
     [randomUUID(), mady]), { code: "23514" });
   await assert.rejects(app.query(`INSERT INTO threadflo_hq.logistics_accounts (id, service, owner, cost_amount, created_by, updated_by) VALUES ($1, 'x', 'mady', 5, $2, $2)`,
     [randomUUID(), mady]), { code: "23514" });
+});
+
+test("To-dos: nothing breaks before migration 008, then one list whatever the source, Slack and jobs once each, both founders edit either list and a stale change loses", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  assert.match(host ?? "", /^\/(?:private\/)?tmp\/threadflo-hq-pg\.[a-zA-Z0-9]+$/);
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  const sql = async (name: string) => admin.query(await readFile(new URL("../supabase/hq/" + name, import.meta.url), "utf8"));
+  if (!(await admin.query("SELECT to_regnamespace('threadflo_hq') AS found")).rows[0].found) {
+    await admin.query("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE threadflo_hq_runtime LOGIN");
+    await sql("001_private_ledger.sql");
+    await admin.query("GRANT threadflo_hq_writer TO threadflo_hq_runtime");
+  }
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.worker_jobs') AS found")).rows[0].found) await sql("003_worker.sql");
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.slack_messages') AS found")).rows[0].found) await sql("005_slack.sql");
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.slack_notes') AS found")).rows[0].found) await sql("006_slack_notes.sql");
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+  const people = ["mady", "advik"];
+  const today = "2026-12-21";
+  const mady = { id: randomUUID(), label: "mady" }, advik = { id: randomUUID(), label: "advik" };
+  const view = (who = mady, db: Pool = app) => todosView(db, { people, viewer: who, today, jobTitle: workerJobTitle });
+  // Notes already sent from Slack before 008: three to-dos (one names Advik, one names nobody, one is done), a deleted one and a decision.
+  let ack = 0;
+  // Notes an earlier test left behind are copied too; this test looks only at its own.
+  const ours: string[] = [];
+  const slackNote = async (over: Record<string, unknown>) => {
+    const id = randomUUID();
+    const row = { kind: "todo", author_label: "mady", summary: "A to-do from Slack", owner: null, due: null, status: "open", deleted_at: null, ...over };
+    await admin.query(`INSERT INTO threadflo_hq.slack_notes(id, source_key, kind, source, channel, author_id, author_label, summary, owner, due, status, understood,
+        permalink, deleted_at) VALUES ($1, $2, $3, 'command', 'C0HQFOUNDERS', 'U0MADY', $4, $5, $6, $7::date, $8, 'model', $9, $10)`,
+      [id, "cmd:todo" + Date.now() + ++ack, row.kind, row.author_label, row.summary, row.owner, row.due, row.status,
+        "https://slack.com/archives/C0HQFOUNDERS/p17663" + String(ack).padStart(8, "0"), row.deleted_at]);
+    ours.push(id);
+    return id;
+  };
+  const named = await slackNote({ summary: "Ask Meena ji for photos of the December GRNs", owner: "advik", due: "2026-12-26" });
+  const unnamed = await slackNote({ summary: "Send Pooja the November Razorpay settlement report" });
+  await slackNote({ summary: "Already done in Slack", status: "done" });
+  await slackNote({ summary: "Deleted in HQ", deleted_at: new Date() });
+  await slackNote({ kind: "decision", summary: "Not a to-do" });
+  forgetTodosStored();
+
+  // Before 008: Today says "not set up", every change says so, a note is not copied, and no query fails.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.todos') AS found")).rows[0].found, null);
+  assert.deepEqual(await view(mady, watched), { state: "unstored", people, viewer: mady, today, todos: [] });
+  assert.equal((await todosView(null, { people, viewer: mady, today, jobTitle: workerJobTitle })).state, "unavailable");
+  await assert.rejects(addTodo(watched, mady, { text: "Renew the domain", owner: "mady" }, people), { code: "todos_unstored" });
+  await assert.rejects(editTodo(watched, mady, { id: randomUUID(), since: new Date().toISOString(), fields: { status: "done" } }, people), { code: "todos_unstored" });
+  await assert.rejects(deleteTodo(watched, mady, { id: randomUUID(), since: new Date().toISOString() }), { code: "todos_unstored" });
+  assert.equal(await todoFromNote(watched, named), false);
+  // A secret is refused before HQ looks at the database, with the same code Logistics uses.
+  await assert.rejects(addTodo(watched, mady, { text: "the login is Hunter2024!", owner: "mady" }, people), { code: "private_text" });
+  assert.deepEqual(failures, []);
+
+  // 008 is additive and can be run again; only the app's login can use it, and it cannot delete a row or change where a to-do came from.
+  await sql("008_todos.sql");
+  await sql("008_todos.sql");
+  for (const table of ["todos", "todo_founders"]) {
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      const client = await admin.connect();
+      try {
+        await client.query(`SET ROLE ${role}`);
+        await assert.rejects(client.query(`SELECT 1 FROM threadflo_hq.${table}`), { code: "42501" });
+      } finally { await client.query("RESET ROLE"); client.release(); }
+    }
+    await assert.rejects(app.query(`DELETE FROM threadflo_hq.${table}`), { code: "42501" });
+  }
+  for (const column of ["source", "source_ref", "created_by", "created_label", "created_at"]) {
+    await assert.rejects(app.query(`UPDATE threadflo_hq.todos SET ${column}=NULL`), { code: "42501" }, column);
+  }
+
+  // The first look copies the to-do notes once: the owner it names, else whoever sent it; a done note is a done to-do.
+  let shown = await view();
+  assert.equal(shown.state, "ready");
+  const bySlack = (id: string) => shown.todos.find(item => item.sourceRef === id)!;
+  assert.deepEqual(shown.todos.filter(item => ours.includes(item.sourceRef ?? "")).map(item => [item.owner, item.text, item.status, item.source]).sort(), [
+    ["advik", "Ask Meena ji for photos of the December GRNs", "open", "slack"], ["mady", "Already done in Slack", "done", "slack"],
+    ["mady", "Send Pooja the November Razorpay settlement report", "open", "slack"]]);
+  assert.equal(bySlack(named).due, "2026-12-26");
+  assert.match(bySlack(named).permalink ?? "", /^https:\/\/slack\.com\/archives\//);
+  assert.equal(bySlack(unnamed).createdLabel, "mady");
+  assert.equal(await backfillNoteTodos(app), 0);
+  assert.equal(await todoFromNote(app, named), true);
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.todos WHERE source='slack' AND source_ref=ANY($1)", [ours])).rows[0].n, 3);
+  // A note read again rewrites its to-do only while no founder has touched it.
+  await admin.query("UPDATE threadflo_hq.slack_notes SET summary='Ask Meena ji for the GRN photos' WHERE id=$1", [named]);
+  await todoFromNote(app, named);
+  shown = await view();
+  assert.equal(bySlack(named).text, "Ask Meena ji for the GRN photos");
+
+  // Adding in HQ: on any founder's list, at the bottom, screened. Owners must be founders.
+  const { id: added } = await addTodo(app, mady, { text: "Renew the GoDaddy card before threadflo.in renews", owner: "mady", due: "2026-12-17" }, people);
+  await assert.rejects(addTodo(app, mady, { text: "x", owner: "stranger" }, people), { code: "invalid_command" });
+  await assert.rejects(addTodo(app, mady, { text: "pw: " + "ghp_" + "x".repeat(36), owner: "mady" }, people), { code: "private_text" });
+  const { id: forAdvik } = await addTodo(app, mady, { text: "Call Meena ji about the Diwali returns", owner: "advik", due: null }, people);
+  shown = await view();
+  const row = (id: string) => shown.todos.find(item => item.id === id)!;
+  assert.deepEqual([row(added).source, row(added).createdBy, row(added).createdLabel, row(added).updatedBy], ["hq", mady.id, "mady", null]);
+  assert.ok(row(forAdvik).position > bySlack(named).position);
+
+  // Advik changes Mady's to-do: the row says who and what. Mady's edit on the older copy is refused and changes nothing.
+  const before = row(added);
+  await editTodo(app, advik, { id: added, since: before.updatedAt, fields: { due: "2026-12-23" } }, people);
+  await assert.rejects(editTodo(app, mady, { id: added, since: before.updatedAt, fields: { text: "Something else" } }, people), { code: "entry_changed" });
+  shown = await view();
+  assert.deepEqual([row(added).due, row(added).text, row(added).updatedBy, row(added).updatedLabel, row(added).lastChange],
+    ["2026-12-23", "Renew the GoDaddy card before threadflo.in renews", advik.id, "advik", "due"]);
+  // Clearing a date, a secret, a stranger and a bad id are refused or applied exactly.
+  await assert.rejects(editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { text: "Hunter2024!" } }, people), { code: "private_text" });
+  await assert.rejects(editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { owner: "stranger" } }, people), { code: "invalid_command" });
+  await assert.rejects(editTodo(app, mady, { id: randomUUID(), since: row(added).updatedAt, fields: { due: null } }, people), { code: "unknown_entry" });
+  await editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { due: null } }, people);
+  shown = await view();
+  assert.equal(row(added).due, null);
+
+  // Reassign: moved to Advik's list goes to its bottom; a drag puts it exactly where it was dropped. Reorder within a list.
+  await editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { owner: "advik" } }, people);
+  shown = await view();
+  assert.deepEqual([row(added).owner, row(added).lastChange], ["advik", "owner"]);
+  assert.ok(row(added).position > row(forAdvik).position);
+  await editTodo(app, advik, { id: added, since: row(added).updatedAt, fields: { position: row(forAdvik).position - 0.5 } }, people);
+  shown = await view(advik);
+  const advikOpen = shown.todos.filter(item => item.owner === "advik" && item.status === "open").sort((a, b) => a.position - b.position).map(item => item.id);
+  assert.ok(advikOpen.indexOf(added) < advikOpen.indexOf(forAdvik));
+  assert.equal(row(added).lastChange, "position");
+
+  // Done and back: the time it was finished is kept while it is done.
+  await editTodo(app, advik, { id: forAdvik, since: row(forAdvik).updatedAt, fields: { status: "done" } }, people);
+  shown = await view();
+  assert.deepEqual([row(forAdvik).status, Boolean(row(forAdvik).doneAt), row(forAdvik).lastChange], ["done", true, "done"]);
+  await editTodo(app, mady, { id: forAdvik, since: row(forAdvik).updatedAt, fields: { status: "open" } }, people);
+  shown = await view();
+  assert.deepEqual([row(forAdvik).status, row(forAdvik).doneAt, row(forAdvik).lastChange], ["open", null, "reopened"]);
+  // Done more than seven days ago: off Today, still stored.
+  await admin.query("UPDATE threadflo_hq.todos SET done_at=clock_timestamp() - interval '8 days' WHERE status='done'");
+  shown = await view();
+  assert.equal(shown.todos.some(item => item.status === "done"), false);
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.todos WHERE status='done' AND source_ref=ANY($1)", [ours])).rows[0].n, 1);
+  // Editing a to-do in HQ never rewrites the Slack note, and reading the note again does not undo the founder's change.
+  await editTodo(app, advik, { id: bySlack(named).id, since: bySlack(named).updatedAt, fields: { text: "Ask Meena ji for GRN photos today" } }, people);
+  await todoFromNote(app, named);
+  shown = await view();
+  assert.equal(bySlack(named).text, "Ask Meena ji for GRN photos today");
+  assert.equal((await admin.query("SELECT summary FROM threadflo_hq.slack_notes WHERE id=$1", [named])).rows[0].summary, "Ask Meena ji for the GRN photos");
+
+  // Delete is soft, and a stale delete loses.
+  const gone = row(forAdvik);
+  await assert.rejects(deleteTodo(app, mady, { id: forAdvik, since: "2020-01-01T00:00:00.000000Z" }), { code: "entry_changed" });
+  assert.deepEqual(await deleteTodo(app, mady, { id: forAdvik, since: gone.updatedAt }), { ok: true });
+  await assert.rejects(deleteTodo(app, mady, { id: forAdvik, since: gone.updatedAt }), { code: "unknown_entry" });
+  shown = await view();
+  assert.equal(shown.todos.some(item => item.id === forAdvik), false);
+  const { rows: [kept] } = await admin.query("SELECT text, deleted_by, deleted_at IS NOT NULL AS deleted FROM threadflo_hq.todos WHERE id=$1", [forAdvik]);
+  assert.deepEqual(kept, { text: "Call Meena ji about the Diwali returns", deleted_by: mady.id, deleted: true });
+
+  // Jobs: "Review the result of …" for the founder who queued it, once, when its result is ready. A handoff is not named.
+  const finished = async (kind: string, by: string, objective: string, age = "1 hour") => {
+    const goal = randomUUID();
+    await admin.query(`INSERT INTO threadflo_hq.worker_jobs(goal, packet, repository, state, queued_by, updated_at, candidate)
+      VALUES ($1, $2::json, 'Mady356/threadflo', 'awaiting_delivery', $3, clock_timestamp() - $4::interval, '{}'::json)`,
+      [goal, JSON.stringify({ kind, spec: { objective, repository: "Mady356/threadflo" } }), by, age]);
+    return goal;
+  };
+  const check = await finished("steward", mady.id, "Stock counts match Tally for the Jaipur shop");
+  const session = await finished("handoff", mady.id, "Goal: private session work");
+  const old = await finished("steward", mady.id, "Finished long ago", "20 days");
+  // Queued by a founder HQ has not seen since 008 (Advik signed in with a second account, say).
+  const unseen = { id: randomUUID(), label: "advik" };
+  const advikJob = await finished("note", unseen.id, "Receive 28 of 30 caps");
+  await admin.query(`INSERT INTO threadflo_hq.worker_jobs(goal, packet, repository, state, queued_by) VALUES ($1, '{"kind":"steward","spec":{}}'::json, 'Mady356/threadflo', 'queued', $2)`,
+    [randomUUID(), mady.id]);
+  shown = await view();
+  const fromJob = (goal: string) => shown.todos.filter(item => item.source === "job" && item.sourceRef === goal);
+  assert.deepEqual(fromJob(check).map(item => [item.owner, item.text]), [["mady", "Review the result of “Stock counts match Tally for the Jaipur shop”"]]);
+  assert.deepEqual(fromJob(session).map(item => item.text), ["Review the result of a session job"]);
+  assert.deepEqual(fromJob(old), []);
+  // That job waits until HQ knows which founder its queuer is: the first time they open HQ.
+  assert.deepEqual(fromJob(advikJob), []);
+  shown = await view(unseen);
+  assert.deepEqual(fromJob(advikJob).map(item => [item.owner, item.text]), [["advik", "Review the result of “Receive 28 of 30 caps”"]]);
+  await view(); await view(unseen);
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.todos WHERE source='job'")).rows[0].n, 3);
+  // Deleting a job's to-do keeps it deleted: seeing the job again never makes a second one.
+  const review = fromJob(check)[0];
+  await deleteTodo(app, mady, { id: review.id, since: review.updatedAt });
+  shown = await view();
+  assert.deepEqual(fromJob(check), []);
+  const key = (row: { founder: string; label: string }) => row.label + ":" + row.founder;
+  assert.deepEqual((await admin.query("SELECT founder::text, label FROM threadflo_hq.todo_founders")).rows.map(key).sort(),
+    [{ founder: advik.id, label: "advik" }, { founder: unseen.id, label: "advik" }, { founder: mady.id, label: "mady" }].map(key).sort());
+  // The database refuses what the app would never send.
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source) VALUES ($1, 'mady', 'x', 'slack')`, [randomUUID()]), { code: "23514" });
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source) VALUES ($1, 'mady', 'two\nlines', 'hq')`, [randomUUID()]), { code: "23514" });
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source, source_ref) VALUES ($1, 'mady', 'x', 'job', $2)`, [randomUUID(), check]), { code: "23505" });
 });

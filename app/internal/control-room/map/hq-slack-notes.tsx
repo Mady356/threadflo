@@ -29,7 +29,7 @@ function ItemOptions({ snapshot }: { snapshot: MapSnapshot }) {
  * One note: what it is, its summary and detail, who sent it, how HQ read it, and a link back to Slack. A founder can
  * edit it, file it under another item, close it (a question answered, a to-do done) or delete it from HQ.
  */
-function Note({ note, snapshot, queue, where, founders, children }: { note: NoteView; snapshot: MapSnapshot; queue: Queue; where: boolean;
+export function Note({ note, snapshot, queue, where, founders, children }: { note: NoteView; snapshot: MapSnapshot; queue: Queue; where: boolean;
   founders: string[]; children?: ReactNode }) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);

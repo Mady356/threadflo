@@ -12,6 +12,7 @@
       "claude/hq-one-hq": false,
       "claude/hq-worker-queue": false,
       "claude/hq-logistics": false,
+      "claude/hq-today-v2": false,
       "claude/hq-notifications": false,
       "claude/hq-slack": false,
       "claude/hq-slack-commands": false,
