@@ -93,6 +93,9 @@ export function readSlackEvent(body: unknown, config: Pick<SlackConfig, "team" |
     const message = object(event.message);
     if (!message || fromBot(message) || (message.subtype !== undefined) || typeof message.user !== "string" || !slackUser.test(message.user) ||
         typeof message.ts !== "string" || !slackTs.test(message.ts) || typeof message.text !== "string") return { kind: "ignore", reason: "edit" };
+    // Slack also sends message_changed when a reply is added under a message or a link preview appears. Only a
+    // person's edit carries `edited`.
+    if (!object(message.edited)) return { kind: "ignore", reason: "not_an_edit" };
     return { kind: "edit", eventId, channel: config.channel, ts: message.ts, user: message.user, text: message.text };
   }
   if (event.subtype !== undefined && event.subtype !== "file_share") return { kind: "ignore", reason: "subtype" };

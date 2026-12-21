@@ -1508,7 +1508,7 @@ test("Slack: posted once per notice, signed messages kept once and filed, and no
     { text: null, withheld: true, user_name: "Mady", goal: null, component: null, filed_by: null, filed_reason: null },
   ]);
   // A simple edit replaces the words.
-  const edited = event({ subtype: "message_changed", user: undefined, message: { user: "U0ADVIK", ts: lunch.event.ts, text: "lunch at 2?" } });
+  const edited = event({ subtype: "message_changed", user: undefined, message: { user: "U0ADVIK", ts: lunch.event.ts, text: "lunch at 2?", edited: { user: "U0ADVIK", ts: lunch.event.ts } } });
   assert.equal((await signed(app, edited)).body.outcome, "edited");
 
   // What founders see: per job, per item, and on Today the latest filed and the unfiled.

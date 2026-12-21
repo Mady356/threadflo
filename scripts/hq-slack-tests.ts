@@ -94,10 +94,13 @@ test("only a person's message in the configured public channel of the configured
   // Files are noted and never fetched.
   assert.equal((readSlackEvent(message({ subtype: "file_share", files: [{ id: "F1", url_private: "https://files.slack.com/x" }] }), config) as { files: boolean }).files, true);
   // A simple edit is kept as an edit. An edit to a bot's post, or to anything but a plain message, is ignored.
-  const edit = readSlackEvent(message({ subtype: "message_changed", user: undefined, message: { user: "U0MADY", ts: "1766311200.000100", text: "hello again" } }), config);
+  const edited = { user: "U0MADY", ts: "1766311200.000100", text: "hello again", edited: { user: "U0MADY", ts: "1766311300.000000" } };
+  const edit = readSlackEvent(message({ subtype: "message_changed", user: undefined, message: edited }), config);
   assert.equal(edit.kind, "edit");
-  assert.equal(ignored(message({ subtype: "message_changed", message: { user: "U0MADY", ts: "1766311200.000100", text: "x", bot_id: "B0HQ" } })), "edit");
-  assert.equal(ignored(message({ subtype: "message_changed", message: { user: "U0MADY", ts: "1766311200.000100", text: "x", subtype: "tombstone" } })), "edit");
+  // A reply added under a message, or a link preview, is a message_changed without `edited`: not an edit.
+  assert.equal(ignored(message({ subtype: "message_changed", user: undefined, message: { ...edited, edited: undefined, reply_count: 1 } })), "not_an_edit");
+  assert.equal(ignored(message({ subtype: "message_changed", message: { ...edited, bot_id: "B0HQ" } })), "edit");
+  assert.equal(ignored(message({ subtype: "message_changed", message: { ...edited, subtype: "tombstone" } })), "edit");
 });
 
 test("what HQ keeps of a message is bounded, and private-looking text is withheld", () => {
