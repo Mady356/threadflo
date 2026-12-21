@@ -4,7 +4,7 @@ name: Shopify
 part: Integrations
 parent: workflow:more.connections
 status: draft
-revision: dee3a0476eb685e01adf666add02dcd78c874b090b9a9130f7894f3238c84aff
+revision: 81fc3a5f0db8cca5f1a7c6bacbc383f63cf72298f5bbe483eb067859c60c9916
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -30,5 +30,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The adapter ran against fixture transports only. Its notes record zero live verification.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Fixture transports only. No app registration, merchant consent or live connection.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): OAuth connect built (#160); inactive until PROVIDER_TOKEN_ENCRYPTION_KEY and provider settings are set; no live connection verified. The research adapter ran against fixture transports only.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: OAuth connect is built (#160) and inactive until PROVIDER_TOKEN_ENCRYPTION_KEY and the Shopify app settings are set. No live connection has been verified.

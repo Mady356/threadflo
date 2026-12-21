@@ -4,7 +4,7 @@ name: Reordering
 part: Intelligence
 parent: intelligence:decisions
 status: draft
-revision: 57df13eae4a3001be0d18961882fae0bda63e49af89229b72935bece77463510
+revision: f9cd4d1ed748f5eeb34e0c265009c9fc662c64533e2a9a2ce2f75f95044b9073
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -31,5 +31,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #125 Draft.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): proposed. Gap recorded: Draft #125 is not on this branch.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #125 closed, on main through #136; #136 merged. The reorder question is on main and runs on synthetic merchants only.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: The reorder question runs on synthetic merchants in the committed decision pack. No real shop's sales or lead times have been used.

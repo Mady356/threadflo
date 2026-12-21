@@ -84,13 +84,13 @@ function PullRequests({ entry, reports }: { entry: Journey; reports: Reviews }) 
     {reviews.map(pr => <a key={pr.number} className={styles.row} href={pr.href} rel="noreferrer" target="_blank" data-state={pr.state}>
       <ChangeIcon state={pr.state} />
       <span>{pr.title}{pr.changes.length > 0 &&
-        <em className={styles.change}>{pr.changes.join(" · ")} · Recheck evidence</em>}</span><small>#{pr.number}</small><small>{pr.state}</small><Glyph name="arrow-up-right" />
+        <em className={styles.change}>{pr.changes.join(" · ")} · Recheck evidence</em>}</span><small>#{pr.number}</small><small>{pr.absorbedBy ? "Closed · on main via #" + pr.absorbedBy : pr.state}</small><Glyph name="arrow-up-right" />
     </a>)}
     {matches.length > 0 && <details className={styles.matches}>
       <summary>{matches.length === 1 ? "1 possible link" : matches.length + " possible links"}</summary>
       <p>Check whether this work affects the goal before using it as evidence.</p>
       {matches.map(p => <a key={p.number} target="_blank" rel="noreferrer"
-        href={"https://github.com/Mady356/threadflo/pull/" + p.number + "/files"}>#{p.number} · {p.state} · {p.basedOn ? "Based on #" + p.basedOn : "Touches " + entry.source.split("/").at(-1)} ↗</a>)}
+        href={"https://github.com/Mady356/threadflo/pull/" + p.number + "/files"}>#{p.number} · {p.state} · {p.basedOn ? "Based on #" + p.basedOn : "Touches this item's files"} ↗</a>)}
     </details>}
   </section>;
 }

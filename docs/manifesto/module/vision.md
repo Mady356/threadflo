@@ -4,7 +4,7 @@ name: Vision
 part: Intelligence
 parent: infra:threadflo
 status: draft
-revision: e58b295c1ecbccbe7b1b2304a19fbc68969eb40398615ec3649e3993bad75f27
+revision: 0119701138f0c154b202a5a418abdbb53c1292c6edd0eae73c6536d6839f99d2
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -29,7 +29,7 @@ Next check recorded in the Living Map: Review labelled examples, including simil
 
 ## Out of scope
 
-Each of these has its own manifesto and is judged there: Garment image analysis, Invoice document and extraction, Barcode scanning, Cap categories.
+Each of these has its own manifesto and is judged there: Garment image analysis, Invoice document and extraction, Barcode scanning, Smart capture, Cap categories.
 
 ## Evidence so far
 

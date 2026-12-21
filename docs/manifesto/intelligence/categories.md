@@ -4,7 +4,7 @@ name: Cap categories
 part: Intelligence
 parent: module:vision
 status: draft
-revision: 09eb5e4b09e519522419992ab9549e1d752dbfcfd1936df829b1c5f061c1b352
+revision: dfb90ccde88258553b63293e8f08771e353a1be7070c39d3980032a4a5a32e4a
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -32,5 +32,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #115 Draft, #104 Draft.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #115 closed, on main through #136; #104 closed, on main through #136.
 - 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: The cap protocol is provisional. It was drafted without merchant photographs.

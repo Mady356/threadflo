@@ -4,7 +4,7 @@ name: Buyer questions & trends
 part: Intelligence
 parent: intelligence:external
 status: draft
-revision: b257df8a90a319f17b344c1afad8b5327d52910b0ad873373669de28f51b109c
+revision: c101b324ec7be28bf47d4b5223ead2782194cd292924736796ee0b52c3e67da4
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -31,5 +31,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #93 Draft, #99 Draft, #96 Draft.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #93 closed, on main through #136; #99 closed, on main through #136; #96 closed, on main through #136.
 - 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: The labelled set is synthetic. Nothing calls the live provider.

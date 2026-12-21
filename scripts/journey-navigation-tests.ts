@@ -91,7 +91,7 @@ test("Depends on and Used by come from the graph and from shortcuts, and name ea
   // Graph edges.
   assert.deepEqual(names(of("zoho").usedBy), ["Accounting sync", "Accounting"]);
   assert.deepEqual(names(of("tally").usedBy), ["Accounting sync"]);
-  assert.deepEqual(names(of("shopify").usedBy), ["Product & Stock"]);
+  assert.deepEqual(names(of("shopify").usedBy), ["Product & Stock", "Channel sync & variants"]);
   assert.deepEqual(names(of("whatsappapi").usedBy), ["WhatsApp"]);
   assert.deepEqual(names(of("decisions").dependsOn), ["Internal intelligence", "External intelligence"]);
   // Nothing is recorded about Razorpay's users, so nothing is shown.
@@ -100,7 +100,11 @@ test("Depends on and Used by come from the graph and from shortcuts, and name ea
   assert.deepEqual(names(of("coordination").usedBy), ["Order Operations", "Customer Assistance", "Cash & Reconciliation"]);
   assert.deepEqual(names(of("models").usedBy), ["Cap categories", "Visual intelligence", "Visual matching", "Garment attributes"]);
   assert.deepEqual(names(of("coordination").dependsOn), ["Monitoring & reliability"]);
-  assert.deepEqual(names(of("datasync").usedBy), ["Connections", "Accounting sync", "Zoho Books"]);
+  // Data sync answers for its channel sync step, which depends on Shopify and is used by Mapping & Linking.
+  assert.deepEqual(names(of("datasync").usedBy), ["Mapping & Linking", "Connections", "Accounting sync", "Zoho Books"]);
+  assert.deepEqual(names(of("datasync").dependsOn), ["Shopify"]);
+  assert.deepEqual(names(of("metaads").usedBy), ["Advertising"]);
+  assert.deepEqual(names(of("founderhq").dependsOn), ["Monitoring & reliability"]);
   assert.ok(names(of("ops").dependsOn).includes("Agent coordination"));
   assert.ok(names(of("help").dependsOn).includes("Sales Orders"));
   // A parent answers for its steps, and never lists itself, its own steps or its parents.

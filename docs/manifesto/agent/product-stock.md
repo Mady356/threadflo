@@ -4,7 +4,7 @@ name: Product & Stock
 part: Agents
 parent: infra:threadflo
 status: draft
-revision: fb1ddebad194ccbcee6e4645fbb50a1b6663cda3a5925fcc46cd66a54524966a
+revision: 7ea59271ae97c93149cf3b8f9cc4f7b76b8bdffb8e8629869bc66f9fafadacbb
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -33,5 +33,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Inventory records support an availability check. A complete buying recommendation still needs comparison with stock and expected deliveries.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Agent-level acceptance is not recorded.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The agent's forecasting, worker and three migrations are on main (#85, #87 and #89 through #136) with local tests. A complete buying recommendation still needs comparison with stock and expected deliveries. The pilot switch is draft #137.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Agent-level acceptance is not recorded. The per-business pilot switch (#137) and finance safety tests (#148) are open pull requests.
