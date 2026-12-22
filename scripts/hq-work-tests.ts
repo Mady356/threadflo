@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import {
   agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours,
   formatTokens, isLeased, jobStatus, jobStep, jobTitle, jobUsage, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText, sentTo,
@@ -10,7 +12,7 @@ import { canRequestPullRequest, deliveryReason, jobDelivery, pullRequestNumber, 
 import { endsWith } from "../lib/living-map/hq-work";
 import { defaultLoop, draftLoop, loopChecks, loopHours, loopLimits, loopRounds, loopRoundsOf, loopSuites, planLoop, readLoop, suggestLoop, suites } from "../lib/living-map/hq-loop";
 import { draftObjective } from "../lib/living-map/hq-slack-notes-view";
-// @ts-ignore The Mac app is plain JavaScript with no type declarations, and is left out of the Vercel upload.
+// @ts-ignore The Mac app is plain JavaScript with no type declarations.
 import * as mac10 from "../hq-mac/rounds.mjs";
 
 const a = "a".repeat(64), b = "b".repeat(64);
@@ -411,4 +413,13 @@ test("loops: a plan, a suggestion and the rounds are read strictly and said plai
     event({ round: "2", of: "2", outcome: "passed", text: "Passed" })]).map(row => [row.title, row.ok, row.text]), [["Before the first round", false, "Before"], ["Round 2 of 2", true, "Passed"]]);
   for (const code of ["loop_scope", "loop_rounds_used", "loop_time_used", "loop_no_progress", "loop_needs_founder", "loop_round_stopped", "loop_tests_unavailable", "loop_dependencies", "sandbox_unavailable", "loop_invalid"])
     assert.notEqual(reasonText(code), code.replaceAll("_", " "), code);
+});
+
+// Vercel builds without the Mac app (.vercelignore), and its build type-checks these files too. An import that is not
+// marked passes here and stops every deployment, as #168 did.
+test("nothing Vercel type-checks needs the Mac app's files", () => {
+  const files = execFileSync("git", ["ls-files", "*.ts", "*.tsx"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }).split("\n").filter(name => name && !/^(?:hq-mac|bridge-agent)\//.test(name) && existsSync(name));
+  for (const name of files) readFileSync(name, "utf8").split("\n").forEach((line, at, lines) => {
+    if (/^import .* from "[./]*(?:hq-mac|bridge-agent)\//.test(line)) assert.match(lines[at - 1] ?? "", /^\/\/ @ts-ignore/, name + ":" + (at + 1));
+  });
 });
