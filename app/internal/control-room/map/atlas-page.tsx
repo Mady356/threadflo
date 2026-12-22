@@ -10,7 +10,7 @@ import { itemAssessment } from "./directory-model";
 import { implementationLabel, verificationLabel, type MapSnapshot } from "./map-model";
 import { sessionHref, useSessionIndex } from "./scoped-sessions";
 import { ComponentNotes } from "./notes";
-import type { ReviewFeed } from "@/lib/living-map/github-changes";
+import { itemPossibleLinks, type ReviewFeed } from "@/lib/living-map/github-changes";
 import { ComponentWorkPanel } from "./work-queue";
 import { AuditReview } from "./purchase-review";
 import styles from "./atlas-page.module.css";
@@ -65,6 +65,8 @@ export function AtlasPage({ feed, item, snapshot, goals, showScale }: Props) {
   const next = entry.proposed ? "What to decide" : "Next check";
   const designed = entry.frames.length > 0 || entry.families.length > 0;
   const review = current?.revision ? "Approved goal" : entry.proposed || !registered ? "Proposed goal" : "Registered goal";
+  // Recent pull requests that touch this item's declared paths, for items with or without a journey.
+  const possible = itemPossibleLinks(id, feed);
 
   return <div className={styles.layout}>
     <article className={styles.page} aria-label="Component overview" data-atlas-id={id}>
@@ -122,6 +124,10 @@ export function AtlasPage({ feed, item, snapshot, goals, showScale }: Props) {
           {entry.sources.map(source => <a key={source.href} target="_blank" rel="noreferrer" href={source.href}>{source.label} →</a>)}
           <Link prefetch={false} href={mapHref(id, "map", "evidence")}>Verification and deployment evidence →</Link>
         </details>
+        {possible.length > 0 && <details><summary>{possible.length === 1 ? "1 possible pull request" : possible.length + " possible pull requests"}</summary>
+          {possible.map(p => <a key={p.number} target="_blank" rel="noreferrer" href={"https://github.com/Mady356/threadflo/pull/" + p.number + "/files"}>
+            #{p.number} · {p.state} · {p.basedOn ? "Based on #" + p.basedOn : "Touches this item's files"} →</a>)}
+        </details>}
         {related.length > 0 && <details><summary>Connected components · {related.length}</summary>
           {related.filter(key => visible.has(key)).map(key => <Link prefetch={false} key={key} href={explorerHref(key) + "&catalog=1"}>{atlas[key].name} →</Link>)}
         </details>}

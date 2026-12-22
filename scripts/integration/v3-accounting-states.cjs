@@ -41,12 +41,12 @@ async function prepare({ db, page, base, group, actor, branch, capture }) {
     [connection, group, branch, scope, actor],
   );
   await page.goto(base + "/more/integrations");
-  const directory = node("2965:33920");
+  const directory = node("3051:72");
   const tally = directory.getByRole("link", {
     name: /TallyPrime.*Example Studio.*Connected/,
   });
   await expect(tally).toBeVisible();
-  await capture("2965:33920");
+  await capture("3051:72");
   await tally.click();
   const detail = node("2965:33941");
   await expect(detail.getByText("Automatic", { exact: true })).toBeVisible();

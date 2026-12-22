@@ -4,18 +4,19 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { JOURNEYS, journeyByComponent, type Journey } from "@/lib/living-map/journeys";
 import { mapRoute } from "@/lib/living-map/component-workspace";
-import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor } from "./journey-model";
+import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, logisticsUrl } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
+import { SearchHq } from "./hq-search";
 import styles from "./journey-map.module.css";
 
 type Selection = ReturnType<typeof journeyState>;
-const overviewUrl = mapRoute + "?area=overview";
-const primary = [
-  ["overview", "Overview", "inbox", overviewUrl],
-  ["modules", "Modules", "network", directoryUrl("modules")],
-  ["agents", "Agents", "bot", directoryUrl("agents")],
-  ["tech", "Technologies", "layers", directoryUrl("tech")],
+export type Place = "today" | "map" | "work" | "logistics";
+const places = [
+  ["today", "Today", "sun", todayUrl],
+  ["map", "Map", "map", directoryUrl("modules")],
+  ["work", "Work", "repeat-2", workUrl],
+  ["logistics", "Logistics", "briefcase", logisticsUrl],
 ];
 
 function Tools({ id }: { id?: string }) {
@@ -38,59 +39,73 @@ function Tools({ id }: { id?: string }) {
       <Link href={mapRoute + "?area=improvements" + scope} prefetch={false}>Improvements</Link>
       <Link href={mapRoute + "?area=history" + scope} prefetch={false}>History</Link>
       <Link href={mapRoute + "?area=connections"} prefetch={false}>Workspace connections</Link>
+      <Link href="/internal/control-room" prefetch={false}>Operations evidence</Link>
     </nav>
   </details>;
 }
 
-export function JourneyShell({ selection, overview, detail, children, fixture }: {
-  selection: Selection; overview: boolean; detail?: string; children: ReactNode; fixture?: boolean;
+export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0 }: {
+  selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean; snapshot?: MapSnapshot | null;
+  /** Things that need a founder: every row of Today's "Needs attention". Shown beside Today wherever the founder is in HQ. */
+  waiting?: number;
 }) {
+  const founders = snapshot?.today?.founders ?? [];
+  const map = place === "map";
   const item = detail ? journeyByComponent[detail] : undefined;
   const group = item ? directoryFor(item.id) : selection.group;
-  const current = overview ? "overview" : group;
-  const path = overview ? [] : pathFor(selection.parent.id);
+  // The path ends at the open item. With nothing open it ends at the branch on screen.
+  const path = !map ? [] : pathFor(item && item.id !== group ? item.id : selection.parent.id);
   const shell = useRef<HTMLDivElement>(null);
   const previous = useRef(detail);
   useEffect(() => {
-    if (previous.current && !detail && !overview) {
+    if (previous.current && !detail && map) {
       const prior = journeyByComponent[previous.current];
       const node = prior && Array.from(shell.current?.querySelectorAll<HTMLElement>("[data-branch],[data-child]") ?? [])
         .find(el => el.dataset.branch === prior.id || el.dataset.child === prior.id);
       (node || shell.current?.querySelector<HTMLElement>("[data-detail]"))?.focus({ preventScroll: true });
     }
     previous.current = detail;
-  }, [detail, overview]);
+  }, [detail, map]);
   const crumbs = path.map((id, i) => {
     const entry = JOURNEYS[id];
     const label = i ? entry.name : directories[group].name;
     const url = i ? mapUrl(entry) : directoryUrl(group);
     return <span key={id}><Glyph name="chevron-right" />
-      {i === path.length - 1 && i === 0
+      {i === path.length - 1 && (i === 0 || id === item?.id)
         ? <strong aria-current="page">{label}</strong>
         : <Link prefetch={false} href={url}>{label}</Link>}
     </span>;
   });
 
   return <div ref={shell} className={styles.shell} data-split={Boolean(detail)}>
-    <aside className={styles.rail}>
-      <Link href="/internal/control-room" className={styles.brand} prefetch={false}>
-        <strong>threadflo</strong><span>Control Room</span>
-      </Link>
-      <nav aria-label="Map directories">{primary.map(([key, label, icon, url]) =>
-        <Link key={key} href={url} prefetch={false} aria-current={key === current ? "page" : undefined}>
+    <header className={styles.top}>
+      <Link href={todayUrl} className={styles.brand} prefetch={false}><strong>threadflo</strong><span>HQ</span></Link>
+      <nav aria-label="Threadflo HQ">{places.map(([key, label, icon, url]) =>
+        <Link key={key} href={url} prefetch={false} aria-current={key === place ? "page" : undefined}>
           <Glyph name={icon} />{label}
+          {key === "today" && waiting > 0 && <span className={styles.count} data-waiting={waiting}
+            aria-label={waiting === 1 ? "1 thing needs attention" : waiting + " things need attention"}>{waiting > 99 ? "99+" : waiting}</span>}
         </Link>)}</nav>
-    </aside>
-    <div className={styles.room}>
-      <header className={styles.top}>
-        <nav aria-label="Component path">
-          <Link href={detailUrl(JOURNEYS.modules)} prefetch={false}>Living Map</Link>
-          {overview ? <span><Glyph name="chevron-right" /><strong>Overview</strong></span> : crumbs}
-          {item?.id === "modules" && <span><Glyph name="chevron-right" /><strong>Product goal</strong></span>}
-          {fixture && <span>Sample data</span>}
-        </nav>
+      {fixture && <span className={styles.tag}>Sample data</span>}
+      <div className={styles.aside}>
+        <SearchHq snapshot={snapshot ?? null} />
+        {founders.length > 0 && <ul className={styles.people} aria-label="Founders">{founders.map((founder, index) =>
+          <li key={index} aria-label={founder.name} title={founder.name}>{founder.name[0].toUpperCase()}</li>)}</ul>}
         <Tools id={detail} />
-      </header>
+      </div>
+    </header>
+    <div className={styles.room}>
+      {map && <div className={styles.parts}>
+        <nav aria-label="Map directories">{directoryKeys.map(key =>
+          <Link key={key} href={directoryUrl(key)} prefetch={false} aria-current={key === group ? "page" : undefined}>
+            {directories[key].name}
+          </Link>)}</nav>
+        <nav aria-label="Component path">
+          <Link href={directoryUrl("modules")} prefetch={false}>Map</Link>
+          {crumbs}
+          {item?.id === "modules" && <span><Glyph name="chevron-right" /><strong>Product goal</strong></span>}
+        </nav>
+      </div>}
       {children}
     </div>
   </div>;
@@ -98,6 +113,7 @@ export function JourneyShell({ selection, overview, detail, children, fixture }:
 
 type Point = { x: number; y: number };
 type Wire = { start: Point; end: Point; active: boolean; future: boolean };
+const trunks: Record<string, string> = { modules: "Threadflo app" };
 function Wires({ focus, childrenKey, leaf }: {
   focus: string; childrenKey: string; leaf?: string;
 }) {
@@ -121,7 +137,7 @@ function Wires({ focus, childrenKey, leaf }: {
       const connectors: Wire[] = [];
       if (trunk && trunk.offsetWidth) {
         for (const node of branches) connectors.push({ start: anchor(trunk, "right"), end: anchor(node, "left"),
-          active: node === selected, future: node.dataset.branch === "bridge" && node !== selected });
+          active: node === selected, future: node.dataset.future === "true" && node !== selected });
       }
       for (const child of children) connectors.push({
         start: anchor(selected, "right"), end: anchor(child, "left"), active: !leaf || leaf === child.dataset.child, future: false,
@@ -136,10 +152,9 @@ function Wires({ focus, childrenKey, leaf }: {
   return <svg ref={canvasRef} data-wires aria-hidden="true" className={styles.wires}>
     {lines.map(({ start, end, active, future }, i) => {
       const dx = (end.x - start.x) * .54;
-      return <g key={i}><path stroke={active ? "#7089c0" : "#bec5d4"} strokeWidth={active ? 1.8 : 1.35}
-        strokeDasharray={future ? "4 4" : undefined}
+      return <g key={i} data-active={active}><path strokeDasharray={future ? "4 4" : undefined}
         d={`M ${start.x} ${start.y} C ${start.x + dx} ${start.y} ${end.x - dx} ${end.y} ${end.x} ${end.y}`} />
-        {active && <circle cx={start.x} cy={start.y} r={3.2} fill="#7089c0" />}</g>;
+        {active && <circle cx={start.x} cy={start.y} r={3} />}</g>;
     })}
   </svg>;
 }
@@ -155,6 +170,8 @@ export function JourneyMap({ selection, snapshot, detail }: { selection: Selecti
   const leaf = next.find(node => node.id === detail);
   const top = directoryKeys.some(key => key === parent.id);
   const goal = snapshot.itemGoals?.[focus.componentId];
+  // "Goal needed" stops showing once a founder has approved a goal for the item.
+  const badge = (item: Journey) => item.goal === null && snapshot.itemGoals?.[item.componentId]?.revision ? "" : item.badge;
   const score = snapshot.assessments?.[focus.componentId];
   if (!registered.has(focus.componentId)) return <p role="status">This branch is unavailable.</p>;
   return <section className={styles.view} aria-label="Journey map">
@@ -162,12 +179,12 @@ export function JourneyMap({ selection, snapshot, detail }: { selection: Selecti
       <Wires focus={focus.id} leaf={leaf?.id} childrenKey={siblings.concat(next).map(k => k.id).join(",")} />
       {!registered.has(parent.componentId) ? <strong className={styles.trunk} data-trunk>{parent.name}</strong>
         : <Link prefetch={false} className={styles.trunk} data-trunk aria-current={parent.id === detail ? "true" : undefined} href={top ? detailUrl(parent) : mapUrl(parent)}>
-          {!top && <Glyph name="arrow-left" />}{parent.name}</Link>}
+          {!top && <Glyph name="arrow-left" />}{trunks[parent.id] ?? parent.name}</Link>}
       <div className={styles.stack}>
         {siblings.map(item => <Link prefetch={false} className={styles.node} key={item.id}
-          data-branch={item.id} data-via={item.id === focus.id && !!leaf}
+          data-branch={item.id} data-via={item.id === focus.id && !!leaf} data-future={item.badge === "Unfinished" || item.badge === "Planned" || undefined}
           aria-current={item.id === (detail || focus.id) ? "true" : undefined} href={detailUrl(item)}>
-          <Glyph name={item.icon} /><span>{item.name}{item.badge && <small>{item.badge}</small>}</span>
+          <Glyph name={item.icon} /><span>{item.name}{badge(item) && <small>{badge(item)}</small>}</span>
         </Link>)}
       </div>
       <div className={styles.stack} data-next>
@@ -180,7 +197,7 @@ export function JourneyMap({ selection, snapshot, detail }: { selection: Selecti
     </div>
     {!detail && <div className={styles.focus} aria-live="polite">
       <h2>{focus.name}<span>· {goal?.revision ? "Approved goal" : "Goal"}{score && " · " + score.assessment.score + "/5"}</span></h2>
-      <p>{goal?.revision ? goal.text : focus.goal}</p>
+      <p>{goal?.revision ? goal.text : focus.goal ?? "No goal written yet."}</p>
       <Link prefetch={false} data-detail={focus.id} href={detailUrl(focus)} aria-label={"Details for " + focus.name}>
         Details <Glyph name="arrow-up-right" /></Link>
     </div>}
