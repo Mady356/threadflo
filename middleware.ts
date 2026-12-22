@@ -27,7 +27,7 @@ const HQ_SERVICE_WORKER = "/hq-sw.js";
 // people write), the /hq slash command and interactivity (the "Send to HQ" shortcut and its form).
 const HQ_SLACK_ROUTES = ["/api/internal/hq-slack/events", "/api/internal/hq-slack/commands", "/api/internal/hq-slack/interactions"];
 // WhatsApp providers for founders' own numbers. Each request is signed; each route checks the signature itself.
-const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-whatsapp/periskope"];
+const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-whatsapp/periskope", "/api/internal/hq-whatsapp/connector"];
 
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")

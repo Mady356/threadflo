@@ -158,8 +158,13 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
     }
   }
 
-  // WhatsApp on a founder's own number: replies first (oldest wait first), then follow-ups. Only accounts this founder may see.
+  // WhatsApp on a founder's own number: a stopped connection first, then replies (oldest wait first), then follow-ups. Only accounts this founder may see.
   for (const row of data.whatsapp ?? []) {
+    if (row.kind === "offline") {
+      push({ key: "whatsapp:offline:" + row.account, kind: "whatsapp", tone: "warn", icon: "triangle-alert", eyebrow: "WhatsApp · " + row.account,
+        title: "WhatsApp has stopped updating", detail: row.contact, action: "Open chats", href: "/internal/communication-pilot" }, -1);
+      continue;
+    }
     const reply = row.kind === "reply";
     push({ key: "whatsapp:" + row.kind + ":" + row.account + ":" + row.contact + ":" + row.since, kind: "whatsapp", tone: reply ? "warn" : "accent",
       icon: reply ? "message-circle-question" : "send", eyebrow: "WhatsApp · " + row.account,

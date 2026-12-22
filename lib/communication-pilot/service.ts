@@ -1,11 +1,12 @@
 import { CommunicationEngine } from "@/lib/communication-lab/engine";
 import { MetaCloudProvider, metaBodyFor, metaRoutingKeys, verifyMetaSignature } from "@/lib/communication-lab/providers/meta-cloud";
+import { LinkedDeviceProvider } from "@/lib/communication-lab/providers/linked-device";
 import { PeriskopeProvider, periskopeRoutingKey, verifyPeriskopeSignature } from "@/lib/communication-lab/providers/periskope";
 import type { CommunicationProvider, NormalizedEvent } from "@/lib/communication-lab/types";
 import { maskPhone, normalisePhone } from "@/lib/communications/phone";
 import { verifyCloudChallenge } from "@/lib/communications/providers/cloud";
 import type { WhatsAppAttention } from "./attention-view";
-import { filterEvents } from "./policy";
+import { filterEvents, internationalPhone } from "./policy";
 import { outreachDigest, outreachTracker, type OutreachOptions } from "./outreach";
 import type { IngestCounts, PilotAccount, PilotStore, StoredEvent } from "./store";
 
@@ -26,6 +27,7 @@ const ZERO: IngestCounts = { kept: 0, duplicate: 0, skippedChat: 0, skippedGroup
 
 export function providerFor(account: PilotAccount, env: NodeJS.ProcessEnv = process.env, fetchImpl?: typeof fetch): CommunicationProvider {
   if (account.providerKind === "meta_cloud_api") return new MetaCloudProvider();
+  if (account.providerKind === "linked_device") return new LinkedDeviceProvider();
   return new PeriskopeProvider({
     token: env.THREADFLO_HQ_WHATSAPP_PERISKOPE_API_KEY ?? "",
     phone: account.routingKey,
@@ -140,21 +142,21 @@ const toEngineAccount = (account: PilotAccount) => ({ id: account.id, merchantId
 /** Rebuild one account from storage and read it: conversations, messages and the outreach tracker. */
 export async function loadAccountView(store: PilotStore, account: PilotAccount, now: Date, opts: OutreachOptions = {}) {
   const engine = new CommunicationEngine({ clock: () => now });
-  const provider = account.providerKind === "meta_cloud_api" ? new MetaCloudProvider() : new PeriskopeProvider({ token: "-", phone: account.routingKey, historyChats: [] });
+  const provider = account.providerKind !== "periskope" ? providerFor(account) : new PeriskopeProvider({ token: "-", phone: account.routingKey, historyChats: [] });
   await engine.addAccount(toEngineAccount(account), provider);
   const stored = await store.events(account.id);
   for (const row of stored) engine.ingestNormalized(PILOT_MERCHANT, account.id, [row.event], row.via, row.providerKind);
   const view = engine.merchantView(PILOT_MERCHANT);
   const engineAccount = view.accounts[0];
-  // A Periskope account has no completeness signal: we cannot know how much of the past the phone kept.
-  if (account.providerKind === "periskope") engineAccount.historyComplete = false;
+  // A linked phone (Periskope or our own Mac) has no completeness signal: we cannot know how much of the past the phone kept.
+  if (account.providerKind !== "meta_cloud_api") engineAccount.historyComplete = false;
   return {
     engine,
     view,
     outreach: outreachTracker(engine, PILOT_MERCHANT, now, opts),
     history: account.providerKind === "meta_cloud_api"
       ? engineAccount.historyProgress?.declined ? "declined" : engineAccount.historyComplete ? "complete" : engineAccount.historyProgress ? `in progress (${engineAccount.historyProgress.percent ?? "?"}%)` : "not received yet"
-      : "unknown depth (Periskope does not report completeness)",
+      : "unknown depth (a linked phone does not say how far back it goes)",
     storedEvents: stored.length,
   };
 }
@@ -183,7 +185,7 @@ export async function trackNumber(store: PilotStore, account: PilotAccount, inpu
   if (account.chatPolicy.mode !== "allowlist") throw Error("This account stores every chat except excluded numbers; tracking a single number applies to allowlist accounts");
   const phone = normalisePhone(input);
   if (!phone) throw Error("Enter a WhatsApp number with country code, e.g. +91 98765 43210");
-  if (phone === normalisePhone(account.routingKey)) throw Error("That is the account's own number");
+  if (phone === internationalPhone(account.routingKey)) throw Error("That is the account's own number");
   const label = (name ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 60);
   const names = { ...(account.chatPolicy.names ?? {}) };
   if (label) names[phone] = label;
@@ -218,18 +220,40 @@ export async function whatsappAttention(store: PilotStore, founderId: string, no
   const accounts = visibleAccounts(await store.accounts(), founderId).filter((a) => a.state === "active");
   if (!accounts.length) return [];
   const byId = new Map(accounts.map((a) => [a.id, a]));
-  const names = (accountId: string, phone: string | null) => (phone && byId.get(accountId)?.chatPolicy.names?.[normalisePhone(phone) ?? ""]) || null;
-  return outreachDigest(await store.chatSummaries(accounts.map((a) => a.id)), names, now, opts)
+  const names = (accountId: string, phone: string | null) => (phone && byId.get(accountId)?.chatPolicy.names?.[internationalPhone(phone) ?? ""]) || null;
+  const offline = accounts.flatMap((a): WhatsAppAttention[] => {
+    const why = connectorProblem(a, now);
+    return why ? [{ account: a.label, mine: a.ownerUserId === founderId, contact: why, kind: "offline", waited: "", since: a.connector?.seenAt ?? now.toISOString() }] : [];
+  });
+  const chats = outreachDigest(await store.chatSummaries(accounts.map((a) => a.id)), names, now, opts)
     .filter((r) => r.status === "needs_our_reply" || r.status === "follow_up_due")
     .map((r) => {
       const account = byId.get(r.accountId)!;
       return {
         account: account.label,
         mine: account.ownerUserId === founderId,
-        contact: r.name ?? maskPhone(r.phone),
+        contact: r.name ?? maskPhone(internationalPhone(r.phone)),
         kind: r.status === "needs_our_reply" ? "reply" as const : "follow_up" as const,
         waited: r.hours < 48 ? `${r.hours} hours` : `${r.days} days`,
         since: r.lastAt,
       };
     });
+  return [...offline, ...chats];
+}
+
+/** Why the Mac connector needs its owner, in plain words, or null. A Mac asleep overnight is normal; a day is not. */
+export function connectorProblem(account: PilotAccount, now: Date): string | null {
+  const c = account.connector;
+  if (!c?.hasKey || !c.state) return null; // not set up yet
+  const stopped: Partial<Record<typeof c.state, string>> = {
+    logged_out: "The Mac was unlinked from WhatsApp. Link it again.",
+    restricted: "WhatsApp refused the connection. Check the phone for a warning before linking again.",
+    replaced: "Another program took over this connection. Close it, then restart the connector.",
+    outdated: "WhatsApp no longer accepts this version of the connector. It needs an update.",
+    wrong_number: "A different phone was linked. Link the number on this account.",
+  };
+  if (stopped[c.state]) return stopped[c.state]!;
+  const last = c.connectedAt ?? c.seenAt;
+  const hours = last ? Math.floor((now.getTime() - Date.parse(last)) / 3_600_000) : 0;
+  return hours >= 24 ? `The Mac has not been connected for ${hours < 48 ? `${hours} hours` : `${Math.floor(hours / 24)} days`}. Wake it and check it is online.` : null;
 }

@@ -15,6 +15,9 @@ import { PeriskopeProvider, verifyPeriskopeSignature } from "@/lib/communication
 import { ProviderError, type NormalizedEvent } from "@/lib/communication-lab/types";
 import { filterEvents, parsePolicy } from "@/lib/communication-pilot/policy";
 import { outreachTracker } from "@/lib/communication-pilot/outreach";
+import { connectorAccount, connectorKeyHash, createConnectorKey, handleConnector } from "@/lib/communication-pilot/connector";
+import { maskPhone as maskOf } from "@/lib/communications/phone";
+import { translator } from "../hq-whatsapp-mac/wire.mjs";
 import { attentionItems, defaultContext } from "@/lib/living-map/hq-today";
 import { canManage, whatsappAttention, handleMetaChallenge, handleMetaWebhook, handlePeriskopeWebhook, ingestPayload, loadAccountView, PILOT_MERCHANT, providerFor, pullPeriskopeHistory, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
 import { MemoryPilotStore, SqlPilotStore, type PilotAccount } from "@/lib/communication-pilot/store";
@@ -429,6 +432,75 @@ await test("today: only replies and follow-ups, only for founders the account li
   assert.equal(items[0].tone, "warn");
 });
 
+// ── HQ's own connector on a founder's Mac (hq-whatsapp-mac) ─────────────────
+const SG = "6581234567"; // ten digits: must not be read as an Indian mobile
+const mac = (numbers = [ANITA], over: Partial<PilotAccount> = {}) => account({ providerKind: "linked_device", routingKey: BUSINESS, ownerUserId: "advik", viewerUserIds: ["advik"], chatPolicy: parsePolicy({ mode: "allowlist", numbers: numbers.map((n) => `+${n}`), groups: [] }), ...over });
+const at = (iso: string) => Date.parse(iso);
+const said = (chat: string, id: string, me: boolean, when: string, text: string) => ({ t: "message", chat, id, me, at: at(when), text, media: null, reply: null, name: null });
+
+await test("connector: what the Mac reads arrives in HQ, HQ filters it again, and Today shows it", async () => {
+  const a = mac([ANITA, SG]);
+  const store = new MemoryPilotStore([a], () => NOW);
+  const { tracked } = (await handleConnector(store, a, { action: "sync", state: "connected" })).body as { tracked: string[] };
+  assert.deepEqual(tracked, [ANITA, SG]);
+  const wire = translator({ tracked: () => new Set(tracked), self: () => BUSINESS, normalize: (m: unknown) => m });
+  const raw = (chat: string, id: string, fromMe: boolean, when: string, conversation: string) => ({ key: { remoteJid: `${chat}@s.whatsapp.net`, id, fromMe }, messageTimestamp: at(when) / 1000, message: { conversation } });
+  const events = await wire.messages([raw(ANITA, "O1", true, "2026-12-15T10:00:00Z", "Hi Anita"), raw(SG, "S1", false, "2026-12-19T10:00:00Z", "Send prices"), raw(FAMILY, "F1", false, "2026-12-19T10:00:00Z", "Dinner")]);
+  assert.equal(events.length, 2);
+  // Even if the Mac were wrong and sent an untracked chat, HQ drops it.
+  const sent = await handleConnector(store, a, { action: "events", events: [...events, said(FAMILY, "F2", false, "2026-12-19T10:00:00Z", "Dinner"), { t: "nonsense" }] });
+  assert.deepEqual([sent.status, sent.body.kept, sent.body.skippedChat, sent.body.malformed], [200, 2, 1, 1]);
+  assert.equal((await handleConnector(store, a, { action: "events", events })).body.duplicate, 2, "sending again stores nothing new");
+  assert.ok(!JSON.stringify(store.rows).includes(FAMILY) && !JSON.stringify(store.rows).includes("Dinner"));
+  assert.deepEqual((await whatsappAttention(store, "advik", NOW)).map((r) => [r.kind, r.contact]), [["reply", maskOf(SG)], ["follow_up", maskOf(ANITA)]]);
+  const view = await loadAccountView(store, a, NOW);
+  assert.deepEqual(view.outreach.map((r) => r.contactPhone).sort(), [ANITA, SG].sort());
+  assert.equal(await untrackNumber(store, a, `+${SG}`), 1, "stopping deletes a foreign contact's chat too");
+});
+
+await test("connector: one contact cannot change another's message by reusing its id, nor yours", async () => {
+  const a = mac([ANITA, RAVI]);
+  const store = new MemoryPilotStore([a]);
+  const send = (events: unknown[]) => handleConnector(store, a, { action: "events", events });
+  await send([said(ANITA, "SAME", false, "2026-12-20T09:00:00Z", "Anita's words"), said(ANITA, "MINE", true, "2026-12-20T09:01:00Z", "My words")]);
+  await send([{ t: "edit", chat: RAVI, id: "SAME", me: false, at: NOW.getTime(), text: "forged" }, { t: "delete", chat: RAVI, id: "SAME", me: false, at: NOW.getTime() }, { t: "delete", chat: ANITA, id: "MINE", me: false, at: NOW.getTime() }]);
+  assert.deepEqual((await loadAccountView(store, a, NOW)).view.messages.map((m) => m.state), ["active", "active"]);
+  await send([{ t: "edit", chat: ANITA, id: "SAME", me: false, at: NOW.getTime(), text: "Fixed" }, { t: "reaction", chat: ANITA, me: false, at: NOW.getTime(), target: { id: "MINE", me: true }, emoji: "👍" }]);
+  const messages = (await loadAccountView(store, a, NOW)).view.messages;
+  assert.deepEqual([messages[0].revisions.at(-1)?.text, messages[1].reactions.length], ["Fixed", 1]);
+});
+
+await test("connector: a key opens one account, is stored only as a hash, and a new key ends the old one", async () => {
+  const a = mac();
+  const store = new MemoryPilotStore([a, account({ id: "other" })]);
+  const key = await createConnectorKey(store, a);
+  assert.match(key, /^tfwa_[A-Za-z0-9_-]{43}$/);
+  assert.deepEqual([...store.keys.values()], [connectorKeyHash(key)]);
+  assert.equal((await connectorAccount(store, `Bearer ${key}`))?.id, a.id);
+  for (const bad of [null, "", key, "Bearer x", `Bearer tfwa_${"A".repeat(43)}`]) assert.equal(await connectorAccount(store, bad), null);
+  await createConnectorKey(store, a);
+  assert.equal(await connectorAccount(store, `Bearer ${key}`), null);
+  await assert.rejects(createConnectorKey(store, account()), /does not use/);
+  assert.equal((await handleConnector(store, { ...a, state: "revoked" }, { action: "sync", state: "connected" })).status, 410);
+  assert.equal((await handleConnector(store, mac([], { chatPolicy: parsePolicy({ mode: "denylist", numbers: [], groups: [] }) }), { action: "sync", state: "connected" })).status, 409);
+  for (const body of [null, {}, { action: "read" }, { action: "sync", state: "hacked" }, { action: "events", events: [] }, { action: "events", events: Array(201).fill({}) }]) assert.equal((await handleConnector(store, a, body)).status, 400);
+});
+
+await test("connector: Today says when the Mac has stopped, before the rows that may be out of date", async () => {
+  const a = mac();
+  const store = new MemoryPilotStore([a], () => new Date("2026-12-19T00:00:00Z"));
+  await handleConnector(store, a, { action: "events", events: [said(ANITA, "A", false, "2026-12-18T09:00:00Z", "Hi")] });
+  assert.deepEqual((await whatsappAttention(store, "advik", NOW)).map((r) => r.kind), ["reply"], "not set up yet is not a problem");
+  await createConnectorKey(store, a);
+  await store.connectorSeen(a.id, "connected");
+  const items = attentionItems({ jobs: [], devices: [], whatsapp: await whatsappAttention(store, "advik", NOW) }, defaultContext(NOW.getTime()));
+  assert.deepEqual(items.map((i) => i.title), ["WhatsApp has stopped updating", `Reply to ${maskOf(ANITA)}`]);
+  assert.match(items[0].detail, /2 days/);
+  assert.deepEqual((await whatsappAttention(store, "advik", new Date("2026-12-19T20:00:00Z"))).map((r) => r.kind), ["reply"], "a night asleep is normal");
+  await store.connectorSeen(a.id, "restricted");
+  assert.match((await whatsappAttention(store, "advik", new Date("2026-12-19T00:01:00Z")))[0].contact, /refused the connection/);
+});
+
 // ── SQL (optional: needs a disposable loopback Postgres; recreates the threadflo_hq schema there) ──
 const dbUrl = process.env.COMMS_PILOT_TEST_DATABASE_URL;
 if (dbUrl) {
@@ -446,6 +518,9 @@ if (dbUrl) {
     create schema threadflo_hq; grant usage on schema threadflo_hq to threadflo_hq_writer;`);
   await admin.query(migration);
   await admin.query(migration); // safe to run again
+  const connectorMigration = await readFile("supabase/hq/010_whatsapp_connector.sql", "utf8");
+  await admin.query(connectorMigration);
+  await admin.query(connectorMigration);
   // The app connects as a login that has only threadflo_hq_writer: test as exactly that role.
   const pool = new Pool({ connectionString: dbUrl, max: 1 });
   pool.on("connect", (client) => { void client.query("set role threadflo_hq_writer"); });
@@ -495,6 +570,26 @@ if (dbUrl) {
     const { rows: [{ n }] } = await admin.query("select threadflo_hq.whatsapp_delete_account($1) as n", [id]);
     assert.equal(n, 1205);
     assert.equal((await admin.query("select count(*)::int n from threadflo_hq.whatsapp_events")).rows[0].n, 0);
+  });
+
+  await test("sql (as the HQ writer role): a Mac account keeps to an allowlist; its key, state and events are stored", async () => {
+    const policy = { mode: "allowlist", numbers: [ANITA, SG], groups: [] };
+    const linked = { provider_kind: "linked_device", routing_key: BUSINESS, chat_policy: policy };
+    await assert.rejects(insertAccount({ ...linked, chat_policy: { mode: "denylist", numbers: [], groups: [] } }), /whatsapp_accounts_linked_allowlist/);
+    await assert.rejects(insertAccount({ ...linked, chat_policy: { ...policy, groups: ["1@g.us"] } }), /whatsapp_accounts_linked_allowlist/);
+    const { rows: [{ id }] } = await insertAccount(linked);
+    const fresh = async () => (await store.accounts()).find((x) => x.id === id)!;
+    assert.deepEqual((await fresh()).chatPolicy.numbers, [ANITA, SG], "a stored ten-digit foreign number stays as it is");
+    const key = await createConnectorKey(store, await fresh());
+    const a = (await connectorAccount(store, `Bearer ${key}`))!;
+    assert.equal(a.id, id);
+    await handleConnector(store, a, { action: "sync", state: "connected" });
+    assert.ok((await fresh()).connector?.connectedAt);
+    await handleConnector(store, a, { action: "sync", state: "logged_out" });
+    assert.deepEqual([(await fresh()).connector?.state, Boolean((await fresh()).connector?.connectedAt)], ["logged_out", true]);
+    assert.equal((await handleConnector(store, a, { action: "events", events: [said(SG, "S1", false, "2026-12-19T10:00:00Z", "नमस्ते")] })).body.kept, 1);
+    assert.equal(await untrackNumber(store, a, `+${SG}`), 1);
+    await admin.query("select threadflo_hq.whatsapp_delete_account($1)", [id]);
   });
 
   await test("sql: client roles cannot read WhatsApp tables", async () => {
