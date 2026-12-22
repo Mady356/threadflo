@@ -8,11 +8,11 @@ const visible = new Set(Object.values(JOURNEYS).map(entry => entry.componentId).
 
 test("the five module briefs lead with exact design frames and reviewed PRs", () => {
   for (const [id, frames, prs] of [
-    ["purchase", ["2931-22227", "2873-90094", "2947-26521"], [21, 100, 117]],
-    ["production", ["2940-22547", "2940-22624", "2940-23104"], [23, 75]],
-    ["sales", ["2956-26634", "2956-27156", "2959-29539"], [111, 103]],
-    ["more", ["2965-33119", "2965-34130", "2965-38324"], [77, 41]],
-    ["bridge", ["2973-98493", "2973-98519", "2973-98739"], [65, 44]],
+    ["purchase", ["2931-22227", "2873-90094", "2947-26521"], [21, 100, 117, 136]],
+    ["production", ["2940-22547", "2940-22624", "2940-23104"], [23, 75, 136]],
+    ["sales", ["2956-26634", "2956-27156", "2959-29539"], [111, 103, 136]],
+    ["more", ["2965-33119", "2965-34130", "2965-38324"], [77, 41, 136]],
+    ["bridge", ["2973-98493", "2973-98519", "2973-98739"], [65, 44, 136]],
   ] as const) {
     assert.ok(!journeyParents[id] || ["modules", "integrations"].includes(journeyParents[id]));
     const entry = JOURNEYS[id];
@@ -34,15 +34,27 @@ test("a component can preview its own designs and visible children only", () => 
 test("PRs distinguish inherited work from direct work without following cross-links", () => {
   assert.ok(journeyPullRequests(JOURNEYS.newpurchase).every(p => p.inherited));
   assert.deepEqual(journeyPullRequests(JOURNEYS.receive).map(p => [p.number, p.inherited]), [[21, false], [102, false]]);
-  assert.deepEqual(journeyPullRequests(JOURNEYS.ops).map(p => p.number), [90]);
-  assert.deepEqual(journeyPullRequests(JOURNEYS.stock).map(p => p.number), [89]);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.ops).map(p => p.number), [90, 137, 148, 158]);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.stock).map(p => p.number), [89, 85, 87, 137, 148]);
   assert.deepEqual(journeyPullRequests(JOURNEYS.scanner).map(p => p.number), [75]);
   // Moving to Integrations keeps each item's own reviews and lends none to its new neighbours.
   assert.deepEqual(journeyPullRequests(JOURNEYS.sync).map(p => [p.number, p.inherited]), [[65, false]]);
   assert.deepEqual(journeyPullRequests(JOURNEYS.printing).map(p => [p.number, p.inherited]), [[44, false]]);
-  assert.deepEqual(journeyPullRequests(JOURNEYS.zoho), []);
-  assert.deepEqual(journeyPullRequests(JOURNEYS.ask), []);
-  assert.deepEqual(journeyPullRequests(JOURNEYS.match).map(p => p.number), [104]);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.zoho).map(p => [p.number, p.inherited]), [[160, false]]);
+  // #136 changed Intelligence as a whole, so Ask shows it only as related work.
+  assert.deepEqual(journeyPullRequests(JOURNEYS.ask).map(p => [p.number, p.inherited]), [[136, true]]);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.match).map(p => p.number), [104, 150]);
+});
+
+test("closed PRs whose work reached main through #136 say so instead of looking abandoned", () => {
+  const competitor = journeyPullRequests(JOURNEYS.competitors);
+  assert.deepEqual(competitor.map(p => [p.number, p.state, p.absorbedBy]), [[109, "Closed", 136], [151, "Draft", undefined]]);
+  assert.deepEqual(journeyPullRequests(JOURNEYS.geography).map(p => p.state), ["Merged"]);
+  assert.equal(journeyPullRequests(JOURNEYS.purchase).find(p => p.number === 100)?.absorbedBy, 136);
+  assert.equal(journeyPullRequests(JOURNEYS.purchase).find(p => p.number === 136)?.state, "Merged");
+  // The storefront stack is still open and not on main.
+  assert.deepEqual(journeyPullRequests(JOURNEYS.storefront).map(p => p.state), Array(7).fill("Draft"));
+  assert.ok(journeyPullRequests(JOURNEYS.storefront).every(p => !p.absorbedBy));
 });
 
 test("all registered journeys have readable checks and canonical, unique references", () => {

@@ -1,4 +1,8 @@
 import type { AgentVerdict, VerdictSummary } from "./manifesto-verdict";
+import type { SlackView } from "./hq-slack-view";
+import type { NotesView } from "./hq-slack-notes-view";
+import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
+import type { TodosView } from "./hq-todos-view";
 
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
@@ -19,11 +23,32 @@ export type WorkerJobView = {
   /** "assess" for a judge job: two agents judge one map item against its manifesto, read only. */
   kind?: string;
   assess?: { component: string; manifestoPath: string; manifestoRevision: string; baseline: string } | null;
+  /** Set when `kind` is "steward": one of four read-only checks, with no agent, at this commit. */
+  steward?: { agent: string; baseline: string } | null;
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
+/** A steward job only reads and reports: a check runs on the Mac, and no agent starts. */
+export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
+/** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
+export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only"
+  : isNoteJob(job) ? "HQ job · from a Slack note" : "HQ job";
+/** A job a founder queued from a Slack job draft: a prose goal for one map item, planned on the Mac, with both approvals. */
+export const isNoteJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "note";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
+  /** Browser notifications for this founder. Absent on older servers. */
+  notifications?: PushView;
+  /** Messages from the founders' Slack channel for this page. Display only. Absent on older servers. */
+  slack?: SlackView;
+  /** Notes the founders sent from Slack for this page. Absent on older servers. */
+  notes?: NotesView;
+  /** Today: progress lines, planned builders and subscriptions out of tokens. Absent on older servers. */
+  activity?: TodayActivityView;
+  /** Today: the founders' to-do lists. Absent on older servers. */
+  todos?: TodosView;
+  /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */
+  logistics?: LogisticsAttentionView;
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
   verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 
@@ -38,6 +63,16 @@ export const isApproved = (job: Pick<WorkerJobView, "planSha256" | "approvedPlan
 /** The plan waits for a founder: awaiting approval, and the current digest is not approved yet. */
 export const needsApproval = (job: WorkerJobView) =>
   job.state === "awaiting_plan_approval" && !job.control && isDigest(job.planSha256) && !isApproved(job);
+
+/** The plan is approved in HQ and waits for a person to confirm it on a Mac. */
+export const awaitsMac = (job: WorkerJobView) =>
+  job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved;
+/** Jobs that wait for a person: a founder's approval in HQ, or a confirmation on a Mac. The count on Today and in the tab title. */
+export const waitingJobs = (jobs: WorkerJobView[]) => jobs.filter(job => needsApproval(job) || awaitsMac(job)).length;
+/** "(2) Living Map | Threadflo": the tab says how many jobs wait, and nothing when none do. */
+export const waitingTitle = (title: string, count: number) => (count > 0 ? "(" + count + ") " : "") + title.replace(/^\(\d+\) /, "");
+/** Where a job opens in HQ. Notifications link here. */
+export const jobPath = (goal: string) => "/internal/control-room/map?area=work&job=" + encodeURIComponent(goal);
 
 // Reason codes from hq-mac/worker.mjs and the queue, in plain words. Anything unknown is shown as its words.
 const reasons: Record<string, string> = {
@@ -76,6 +111,14 @@ const reasons: Record<string, string> = {
   verdict_rejected: "a judge's answer was not a verdict",
   verdict_withheld: "the verdict could not be sent safely",
   judging_failed: "a judge could not finish",
+  gh_missing: "the GitHub command line tool (gh) is not installed on the Mac",
+  gh_not_signed_in: "the GitHub command line tool (gh) on the Mac is not signed in, or could not reach GitHub",
+  github_read_failed: "the Mac could not read this repository on GitHub",
+  report_rejected: "the check did not produce a report",
+  report_withheld: "the report could not be sent safely",
+  steward_failed: "the check could not finish on the Mac",
+  steward_busy: "the Mac was busy or on another commit",
+  steward_unavailable: "the app on the Mac cannot run this check yet",
 };
 export const reasonText = (code: string | null | undefined) =>
   !code ? "no reason given" : reasons[code] ?? code.replaceAll("_", " ");
@@ -94,8 +137,9 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
     case "awaiting_plan_approval":
       return needsApproval(job) ? { label: "Needs your approval", tone: "warn", needsYou: true }
         : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
-    case "running": return { label: (isJudgeJob(job) ? "Judging on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
-    case "candidate_ready": case "awaiting_delivery": return { label: isJudgeJob(job) ? "Verdict ready" : "Result ready", tone: "ok", needsYou: false };
+    case "running": return { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
+    case "candidate_ready": case "awaiting_delivery":
+      return { label: isJudgeJob(job) ? "Verdict ready" : isStewardJob(job) ? "Report ready" : "Result ready", tone: "ok", needsYou: false };
     case "paused": return { label: "Paused", tone: "neutral", needsYou: false };
     case "stalled": return { label: "Stalled", tone: "warn", needsYou: false };
     case "failed": return { label: "Failed · " + reasonText(job.reason), tone: "warn", needsYou: false };
@@ -107,6 +151,12 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
 export const steps = ["Prompt", "Plan", "Approved in HQ", "Confirmed on Mac", "Run", "Report"] as const;
 /** A judge job goes through the same two approvals. It then reads and judges; it builds nothing. */
 export const judgeSteps = ["Manifesto", "Plan", "Approved in HQ", "Confirmed on Mac", "Judge (read only)", "Verdict"] as const;
+/** A steward job: the same two approvals, then one read-only check and its report. */
+export const stewardSteps = ["Check", "Plan", "Approved in HQ", "Confirmed on Mac", "Run (read only)", "Report"] as const;
+const openStates = ["queued", "claimed", "discovery", "awaiting_plan_approval", "running", "candidate_ready", "paused", "stalled"];
+/** The open job of one check, if there is one: a check is queued once at a time. */
+export const openStewardJob = (jobs: Pick<WorkerJobView, "kind" | "steward" | "state" | "goal">[], agent: string) =>
+  jobs.find(job => isStewardJob(job) && job.steward?.agent === agent && openStates.includes(job.state)) ?? null;
 /** The step a job is on, 0 to 5. Every step before it is done. */
 export function jobStep(job: WorkerJobView) {
   if (job.candidate || ["candidate_ready", "awaiting_delivery"].includes(job.state)) return 5;
@@ -219,6 +269,43 @@ const errors: Record<string, string> = {
   session_conflict: "The session changed meanwhile. Reload and try again.",
   scope_denied: "Your session for this item cannot record a rating.",
   workspace_unavailable: "The Mac queue isn't available right now. Try again in a moment.",
+  push_unset: "Notifications aren't set up on this HQ yet: its notification keys are not set.",
+  push_unstored: "Notifications aren't set up on this HQ yet: its database has no place to remember devices.",
+  invalid_subscription: "HQ can't send to this browser's notification service. Try Chrome, Edge, Firefox or Safari.",
+  unknown_subscription: "HQ no longer has this device. Turn notifications on again.",
+  slack_unset: "Slack isn't set up on this HQ yet.",
+  slack_unstored: "Slack isn't set up on this HQ yet: its database has no Slack table.",
+  unknown_message: "HQ no longer has this Slack message.",
+  notes_unset: "Notes from Slack aren't set up on this HQ yet.",
+  notes_unstored: "HQ isn't set up for notes yet: its database is missing the notes table (migration 006).",
+  unknown_note: "HQ no longer has this note.",
+  private_text: "That text looks like it holds a file path or a key. Take it out and try again.",
+  not_a_job: "Only a job draft can be queued.",
+  item_required: "Choose the map item this job is about first.",
+  todos_unstored: "To-dos aren’t set up on this HQ yet: its database is missing the to-do table (migration 008).",
+  entry_changed: "Your co-founder changed this to-do a moment ago. Their change is shown now; try again if you still need to.",
+  unknown_entry: "This to-do is no longer in HQ.",
+};
+
+/** Whether HQ can notify a founder's browser, and which of their browsers have asked. From the founder API. */
+export type PushView = { state: "ready" | "unset" | "unstored"; publicKey: string | null; devices: string[] };
+/** What this browser can do and has done, read on the device itself. */
+export type PushDevice = { supported: boolean; permission: "default" | "granted" | "denied"; hash: string | null };
+export type NotifyState = "unsupported" | "unset" | "unstored" | "blocked" | "off" | "on";
+/** One state for "Notify me on this device". On needs both: this browser subscribed, and HQ remembers it. */
+export function notifyState(server: PushView, device: PushDevice): NotifyState {
+  if (!device.supported) return "unsupported";
+  if (server.state !== "ready" || !server.publicKey) return server.state === "unstored" ? "unstored" : "unset";
+  if (device.permission === "denied") return "blocked";
+  return device.permission === "granted" && device.hash && server.devices.includes(device.hash) ? "on" : "off";
+}
+export const notifyText: Record<NotifyState, string> = {
+  unsupported: "This browser can't show HQ notifications. On an iPhone or iPad, add HQ to the Home Screen and open it from there.",
+  unset: "Not set up on this HQ yet: its notification keys are not set. The count on Today still shows what is waiting.",
+  unstored: "Not set up on this HQ yet: its database has no place to remember devices. The count on Today still shows what is waiting.",
+  blocked: "Notifications from HQ are blocked in this browser. Allow them in the browser's site settings, then reload.",
+  off: "Off on this device.",
+  on: "On for this device.",
 };
 const agentNames: Record<string, string> = { codex: "Codex", claude: "Claude Code", gemini: "Gemini", cursor: "Cursor", local: "Local model", cloud: "Cloud model" };
 const serviceNames: Record<string, string> = { openrouter: "OpenRouter", cloudflare: "Cloudflare" };
@@ -254,6 +341,8 @@ export function plannedAround(unavailable: string[]) {
 export const difficultyLabel = (value: string) => value === "simple" ? "Simple" : value === "hard" ? "Hard" : "";
 
 const exhaustedReasons = ["subscriptions_exhausted", "provider_exhausted"];
+/** The job stopped because a subscription ran out of tokens or the cloud free tier reached its limit. */
+export const isExhausted = (reason: string | null | undefined) => exhaustedReasons.includes(reason ?? "");
 /**
  * A small note for Today and Work when a job failed in the last day because a subscription on a Mac ran out of tokens
  * or its cloud model reached a free-tier limit. Null when none did.

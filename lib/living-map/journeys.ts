@@ -319,7 +319,7 @@ add("productionrecords", "workflow:more.production-records", "records", {
 });
 add("masters", "module:masters", "more", {
   name: "Masters", icon: "book-open", book: 2, frame: "2965-34130",
-  kids: ["items", "customers", "employees", "workers", "suppliers"],
+  kids: ["items", "customers", "employees", "workers", "suppliers", "passport", "tax"],
   goal: "Use the same item and party details everywhere without creating duplicate records.",
   check: "A change to a supplier’s contact details keeps historical purchases intact.",
   source: "components/threadflo/Masters.tsx",
@@ -357,6 +357,20 @@ add("suppliers", "workflow:masters.suppliers", "masters", {
   goal: "Identify the supplier behind each purchase and return.",
   check: "A supplier balance can be traced to the underlying purchases.",
   source: "app/more/suppliers/page.tsx",
+});
+add("passport", "capability:product-passport", "masters", {
+  name: "Product Passport", icon: "book-open", book: 2,
+  related: ["items", "vision"],
+  goal: "Keep each product's photos, reviewed facts and analysis together so every screen reads the same identity.",
+  check: "Open one product from Purchase, Sales and More. Each shows the same photos, reviewed facts and code.",
+  source: "lib/passport/resolved.ts",
+});
+add("tax", "capability:tax-eligibility", "masters", {
+  name: "Tax & GST eligibility", icon: "receipt", book: 2,
+  related: ["checkout", "gst"],
+  goal: "Apply GST only from reviewed item tax profiles and stop when a rate cannot be determined.",
+  check: "Sell an item with no reviewed tax profile. The sale must stop and say which review is missing.",
+  source: "lib/server/item-tax-profiles.ts",
 });
 add("inventory", "module:inventory", "more", {
   name: "Inventory & locations", icon: "warehouse", book: 3, frame: "2965-38324",
@@ -411,7 +425,9 @@ add("device", "step:more.bridge-status", "connections", {
 // Agents
 add("agents", "", null, {
   name: "Agents", icon: "bot", book: 8,
-  kids: ["whatsapp", "help", "stock", "ops", "cash", "ads", "storefront"],
+  kids: ["whatsapp", "help", "stock", "ops", "cash", "ads", "storefront",
+    "listing", "gst", "festive", "karigar", "wholesale", "buyers", "returnsinsight", "costing", "onboarding",
+    "connectionhealth", "booksposting", "exportformat", "mappinglinking"],
   goal: "Help staff finish real work and make decisions with evidence they can check.",
   check: "For each agent, check what triggered it, what it used, what it proposed and which actions needed approval.",
   source: "lib/intelligence/agent-roles.ts",
@@ -465,11 +481,91 @@ add("storefront", "agent:storefront-conversion", "agents", {
   check: "Verify a product page change independently before treating it as ready.",
   source: "108",
 });
+// Agents on open pull requests. Each stays proposed, with an "Open PR" badge, until it merges.
+const openPr = { badge: "Open PR", book: 1 } as const;
+add("listing", "agent:listing-studio", "agents", {
+  ...openPr, name: "Listing Studio", icon: "images", related: ["passport", "shopify"],
+  goal: "Turn product photos and reviewed facts into a draft online listing the owner approves.",
+  check: "Draft one listing from a cap with a reviewed colourway. Every claim traces to a fact and the photo colour matches.",
+  source: "152",
+});
+add("gst", "agent:gst-compliance", "agents", {
+  ...openPr, name: "GST & compliance", icon: "landmark", related: ["tax", "tally"],
+  goal: "Prepare a GSTR-1 draft and compliance checks for the accountant to review, never to file.",
+  check: "Prepare one month's draft. Each figure traces to invoices, and an item without a reviewed rate is a finding, not a guess.",
+  source: "155",
+});
+add("festive", "agent:festive-planner", "agents", {
+  ...openPr, name: "Festive & season planner", icon: "calendar", related: ["karigar", "stock"],
+  goal: "Work back from a selling date to when fabric, dyeing, karigar work and dispatch must start.",
+  check: "Plan one festival with a missing lead time. That step must read unknown, never zero.",
+  source: "154",
+});
+add("karigar", "agent:karigar-planner", "agents", {
+  ...openPr, name: "Karigar planner", icon: "scissors", related: ["jobs", "festive"],
+  goal: "Plan karigar capacity, fabric yield and dye lots for upcoming production.",
+  check: "Plan two orders for one karigar. The plan shows the conflict instead of overbooking.",
+  source: "154",
+});
+add("wholesale", "agent:wholesale-catalogue", "agents", {
+  ...openPr, name: "Wholesale catalogue", icon: "files", related: ["buyers", "items"],
+  goal: "Build a tier-priced wholesale catalogue from current stock and a share plan staff send themselves.",
+  check: "Build catalogues for two tiers. Each buyer sees only their own tier's price, and stale stock reads to be confirmed.",
+  source: "153",
+});
+add("buyers", "agent:buyer-followup", "agents", {
+  ...openPr, name: "Buyer follow-up", icon: "users", related: ["wholesale", "cash"],
+  goal: "Suggest which wholesale buyers to follow up with, using their reorder rhythm and dues.",
+  check: "A buyer with an overdue balance and a missed reorder gets one draft. Nothing is sent automatically.",
+  source: "153",
+});
+add("returnsinsight", "agent:returns-insight", "agents", {
+  ...openPr, name: "Returns & quality insight", icon: "undo-2", related: ["exchanges", "listing"],
+  goal: "Show return rates with their denominators and send evidence-backed patterns to whoever can fix them.",
+  check: "A design with fewer than ten sold is never ranked, and courier returns stay out of the customer return rate.",
+  source: "156",
+});
+add("costing", "agent:costing-pricing", "agents", {
+  ...openPr, name: "Costing & pricing", icon: "indian-rupee", related: ["assortment"],
+  goal: "Build a product's cost from recorded inputs and check quotes and dead-stock offers against it.",
+  check: "Cost one product with a missing input. The margin is shown as unknown rather than estimated.",
+  source: "156",
+});
+add("onboarding", "agent:merchant-onboarding", "agents", {
+  ...openPr, name: "Merchant onboarding", icon: "file-plus-2", related: ["items", "tally"],
+  goal: "Turn a new merchant's spreadsheets, Tally data and photos into one import proposal for review.",
+  check: "Import the same item from Excel and Tally with different prices. It becomes a review case, never a silent merge.",
+  source: "157",
+});
+add("connectionhealth", "agent:connection-health", "agents", {
+  ...openPr, name: "Connection Health", icon: "activity", related: ["connections", "zoho", "tally"],
+  goal: "Give each connection a health verdict with its evidence and one fix step naming who acts.",
+  check: "A connection with no heartbeat ever reads unknown, never healthy.",
+  source: "142",
+});
+add("booksposting", "agent:books-posting", "agents", {
+  ...openPr, name: "Books Posting", icon: "landmark", related: ["accounting", "sync"],
+  goal: "Explain which documents reached the books and which postings still need attention.",
+  check: "A posted invoice with a lost acknowledgement is reported as unconfirmed, not as posted twice.",
+  source: "142",
+});
+add("exportformat", "agent:export-format", "agents", {
+  ...openPr, name: "Export Format", icon: "file-search", related: ["cash"],
+  goal: "Propose how an uploaded courier or bank export's columns map onto the importer formats.",
+  check: "Upload an export whose headers drifted. The earlier approved mapping is not reused.",
+  source: "143",
+});
+add("mappinglinking", "agent:mapping-linking", "agents", {
+  ...openPr, name: "Mapping & Linking", icon: "link", related: ["channelsync", "shopify"],
+  goal: "Batch ready Shopify variant suggestions and propose links between matching records for review.",
+  check: "Two equally likely variants stay ambiguous and wait for the owner.",
+  source: "143",
+});
 
 // Technologies
 add("tech", "", null, {
   name: "Technologies", icon: "layers", book: 6,
-  kids: ["invoice", "scanner", "models", "datasync", "coordination", "monitoring", "signin"], related: ["vision"],
+  kids: ["invoice", "scanner", "models", "datasync", "coordination", "monitoring", "signin", "smartcapture", "founderhq"], related: ["vision"],
   goal: "Build shared capabilities once and show exactly where staff depend on them.",
   check: "Trace each capability to the workflows it supports and test what happens when it fails.",
   source: "PRODUCT.md",
@@ -498,14 +594,14 @@ add("models", "technology:models", "tech", {
 });
 add("datasync", "technology:sync", "tech", {
   name: "Data sync", icon: "refresh-cw", book: 6,
-  kids: ["connections", "sync", "zoho"],
+  kids: ["connections", "sync", "zoho", "channelsync", "offline"],
   goal: "Keep records consistent when external systems or the network are unavailable.",
   check: "Replay a Shopify update twice, then disconnect it and check local sales.",
   source: "123",
 });
 add("coordination", "technology:agents", "tech", {
   name: "Agent coordination", icon: "bot", book: 8,
-  kids: ["ops", "help", "cash"],
+  kids: ["ops", "help", "cash", "agentnetwork"],
   goal: "Give each agent a clear task and keep its actions inside the approved scope.",
   check: "Trace a single task from the founder request through review and a retry.",
   source: "116",
@@ -521,6 +617,76 @@ add("signin", "infra:supabase-auth", "tech", {
   goal: "Keep each business’s information available only to authorised members.",
   check: "Verify that users in two isolated test businesses see only their own records.",
   source: "lib/server/auth.ts",
+});
+add("channelsync", "capability:channel-sync", "datasync", {
+  name: "Channel sync & variants", icon: "refresh-cw", book: 6,
+  related: ["shopify", "mappinglinking"],
+  goal: "Let the owner confirm which Shopify variant matches each Threadflo item before any sync relies on it.",
+  check: "Confirm one mapping, change the Shopify variant and check that the mapping returns to review.",
+  source: "lib/integrations/shopify/variant-review.ts",
+});
+add("offline", "technology:pwa-offline", "datasync", {
+  name: "Offline notes & reconnect", icon: "laptop", book: 6,
+  goal: "Keep staff productive when the internet drops without posting stock or money offline.",
+  check: "Switch a shop phone offline, write a note, reconnect and check that stock and money did not change until staff entered them.",
+  source: "lib/pwa-offline-notes.ts",
+});
+add("smartcapture", "capability:smart-capture", "tech", {
+  name: "Smart capture", icon: "scan-eye", book: 3,
+  related: ["capture", "passport"],
+  goal: "Check photo and document quality at capture and guide staff to a usable picture before analysis.",
+  check: "Take a blurred invoice photo and a dark product photo. Each is flagged before analysis starts.",
+  source: "lib/server/smart-capture.ts",
+});
+add("founderhq", "technology:founder-hq", "tech", {
+  name: "Founder HQ", icon: "layout-grid", book: 8,
+  kids: ["stacklibrarian", "releasesteward", "evalsteward", "triage", "handoff", "brainkeeper"], related: ["monitoring", "coordination"],
+  goal: "Give both founders one place to see what needs attention, how each part of Threadflo stands and what work is queued.",
+  check: "Open Today, follow one item to its map entry and its pull requests, and queue one job that needs both approvals.",
+  source: "lib/living-map/today.ts",
+});
+const hqBranch = { badge: "HQ branch", book: 8 } as const;
+add("stacklibrarian", "agent:stack-librarian", "founderhq", {
+  ...hqBranch, name: "Stack Librarian", icon: "git-pull-request",
+  goal: "Map pull request stacks and say which branches are behind, superseded or ready to review.",
+  check: "Run it on a stacked pull request whose base merged. It proposes a rebase and writes nothing.",
+  source: "lib/living-map/agents/stack-librarian/librarian.ts",
+});
+add("releasesteward", "agent:release-steward", "founderhq", {
+  ...hqBranch, name: "Release Steward", icon: "check-check",
+  goal: "Show each environment's deployed revision, unapplied migrations and the evidence every release gate still needs.",
+  check: "With applied migrations unknown, it reports unverified, never zero pending.",
+  source: "lib/living-map/agents/release-steward/steward.ts",
+});
+add("evalsteward", "agent:evaluation-steward", "founderhq", {
+  ...hqBranch, name: "Evaluation Steward", icon: "chart-column",
+  goal: "Keep a history of evaluation scores and say whether a run improved, regressed or cannot be compared.",
+  check: "Change the case set between two runs. The verdict must be incomparable.",
+  source: "lib/living-map/agents/evaluation-steward/steward.ts",
+});
+add("triage", "agent:findings-triage", "founderhq", {
+  ...hqBranch, name: "Findings Triage", icon: "list-checks",
+  goal: "Group open findings by evidence and check whether a claimed fix actually resolves them.",
+  check: "Claim a fix without new evidence. The finding stays open.",
+  source: "lib/living-map/agents/findings-triage/triage.ts",
+});
+add("handoff", "agent:handoff-worker", "founderhq", {
+  ...openPr, book: 8, name: "Handoff Worker", icon: "send",
+  goal: "Let an enrolled founder device claim queued HQ work under a lease, with every claim fenced and replayable.",
+  check: "Let a lease lapse. The job stalls for review rather than going to a second device.",
+  source: "147",
+});
+add("brainkeeper", "agent:brain-keeper", "founderhq", {
+  ...openPr, book: 8, name: "Brain Keeper", icon: "brain",
+  goal: "Propose which recorded decisions a pull request touches so the Brain stays current.",
+  check: "Point it at a pull request that contradicts a recorded decision. It proposes an update and changes nothing.",
+  source: "147",
+});
+add("agentnetwork", "technology:agent-network", "coordination", {
+  ...openPr, book: 8, name: "Agent network", icon: "network",
+  goal: "Route typed handoffs between agents, explain why an agent abstained and prepare one morning summary.",
+  check: "Send a handoff from A to B and back to A. The cycle is held, not repeated.",
+  source: "159",
 });
 
 // Intelligence
@@ -565,7 +731,7 @@ add("external", "intelligence:external", "intelligence", {
   source: "96",
 });
 add("competitors", "intelligence:competitors", "external", {
-  name: "Competitors", icon: "store", badge: "Planned", book: 1,
+  name: "Competitors", icon: "store", book: 1,
   goal: "See which comparable products changed in price, availability or presentation.",
   check: "Compare two captures of the same cap and separate a sale price from a permanent change.",
   source: "109",
@@ -618,21 +784,21 @@ add("comms", "intelligence:communications", "intelligence", {
   source: "88",
 });
 add("decisions", "intelligence:decisions", "intelligence", {
-  name: "Decision intelligence", icon: "list-checks", badge: "Planned", book: 1,
+  name: "Decision intelligence", icon: "list-checks", book: 1,
   kids: ["reorder", "assortment"],
   goal: "Combine shop records and outside evidence to explain a decision.",
   check: "Decide whether to reorder one cap. Remove the sales history and check that the answer changes.",
   source: "125",
 });
 add("reorder", "intelligence:reorder", "decisions", {
-  name: "Reordering", icon: "refresh-ccw", badge: "Planned", book: 1,
+  name: "Reordering", icon: "refresh-ccw", book: 1,
   related: ["stock"],
   goal: "Tell the owner when to consider ordering more of a product.",
   check: "Compare sales, remaining stock, pending deliveries and demand for one colourway.",
   source: "125",
 });
 add("assortment", "intelligence:assortment", "decisions", {
-  name: "Assortment & pricing", icon: "tags", badge: "Planned", book: 1,
+  name: "Assortment & pricing", icon: "tags", book: 1,
   goal: "Decide which variants deserve shelf space and when to reconsider a price.",
   check: "Compare two similar caps and show how the answer changes without a comparable competitor price.",
   source: "125",
@@ -641,7 +807,7 @@ add("assortment", "intelligence:assortment", "decisions", {
 // Integrations. Someone else's system, or the shop's own machines.
 add("integrations", "", null, {
   name: "Integrations", icon: "plug", book: 6,
-  kids: ["zoho", "tally", "shopify", "razorpay", "whatsappapi", "printing", "bridge"],
+  kids: ["zoho", "tally", "shopify", "razorpay", "whatsappapi", "printing", "bridge", "metaads", "shiprocket", "delhivery"],
   goal: "Show which outside systems Threadflo depends on and whether each one is connected and delivering.",
   check: "For each integration, check the connection, the last delivery and what happens when it fails.",
   source: "docs/bridge/README.md",
@@ -653,7 +819,7 @@ add("zoho", "integration:zoho-books", "integrations", {
   check: "The receiving company matches the intended account. Read back a test voucher and reconcile amounts.",
   source: "docs/bridge/IMPLEMENTATION_STATUS.md",
 });
-// No founder has written a goal for the next four. Nobody else may write one for them.
+// No founder has written a goal for these outside systems. Nobody else may write one for them.
 const goalNeeded = { goal: null, badge: "Goal needed", check: "Write the goal, then check a live connection.", book: 6 };
 add("tally", "integration:tally", "integrations", {
   ...goalNeeded, name: "Tally", icon: "landmark", frame: "2973-98965",
@@ -674,6 +840,21 @@ add("whatsappapi", "integration:whatsapp", "integrations", {
   kids: ["whatsapp"],
   source: "docs/communications/README.md",
 });
+add("metaads", "integration:meta-ads", "integrations", {
+  ...goalNeeded, name: "Meta Ads", icon: "megaphone",
+  related: ["ads"],
+  source: "docs/integrations/research/meta-ads/README.md",
+});
+add("shiprocket", "integration:shiprocket", "integrations", {
+  ...goalNeeded, name: "Shiprocket", icon: "truck",
+  related: ["cash"],
+  source: "docs/integrations/research/shiprocket-delhivery/README.md",
+});
+add("delhivery", "integration:delhivery", "integrations", {
+  ...goalNeeded, name: "Delhivery", icon: "truck",
+  related: ["cash"],
+  source: "docs/integrations/research/shiprocket-delhivery/README.md",
+});
 add("printing", "workflow:bridge.printing", "integrations", {
   name: "Printers & labels", icon: "printer", book: 6, frame: "2973-98493",
   related: ["device", "bridge"],
@@ -690,7 +871,13 @@ add("bridge", "module:bridge", "integrations", {
 });
 
 const repository = "https://github.com/Mady356/threadflo/";
-const reviewed = repository + "blob/77e51c3f26542bba969f604bb4eb616f11fb15a2/";
+// Every file source was checked on 21 December 2026 at main 13683148. The HQ
+// agents exist only on the HQ branch (#161), so they link to its head.
+export const SOURCE_REVISION = "1368314865ad1493e1d039325819cde982a50eb2";
+export const HQ_BRANCH_REVISION = "5187ace61b252df5f334a43281ea1c9bef0adb6b";
+const HQ_ONLY = /^lib\/living-map\/agents\//;
+export const sourceHref = (path: string) =>
+  repository + "blob/" + (HQ_ONLY.test(path) ? HQ_BRANCH_REVISION : SOURCE_REVISION) + "/" + path;
 
 export function journeyReferences({ frame, source }: Journey) {
   const refs: { label: string; href: string }[] = [];
@@ -700,6 +887,6 @@ export function journeyReferences({ frame, source }: Journey) {
   });
   if (source) refs.push(/^\d+$/.test(source)
     ? { label: "PR #" + source, href: repository + "pull/" + source }
-    : { label: "GitHub", href: reviewed + source });
+    : { label: "GitHub", href: sourceHref(source) });
   return refs;
 }

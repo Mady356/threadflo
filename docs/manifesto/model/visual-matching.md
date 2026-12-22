@@ -4,7 +4,7 @@ name: Visual matching
 part: Intelligence
 parent: infra:threadflo
 status: draft
-revision: 4e15f6838ddc4d808cb3fc516c6a064da67757cec8894fe30f4ece98a4e519ad
+revision: 46f3350ef104920763d1c1dad09e4e37e292d298c00e344af04dd7111ab2ec85
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -33,5 +33,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Exploratory checks do not verify the 27-pair benchmark.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The cap vision experiments and their scripts reached main through #150. Exploratory checks do not verify the 27-pair benchmark.
 - 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Exploratory checks do not verify the 27-pair benchmark.

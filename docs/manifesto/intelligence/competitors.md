@@ -4,7 +4,7 @@ name: Competitors
 part: Intelligence
 parent: intelligence:external
 status: draft
-revision: ad1de18994daf88de04c08c6ff2a0354f9c8c3638a9045fd9ecfd59c0a9f90b7
+revision: 0ca28c3e18962551a25c7e2e2e7dcceea9aebe6d16273bb2dc1ab3355aed43c0
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -31,5 +31,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #109 Draft.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): proposed. Gap recorded: Draft #109 is not on this branch.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #109 closed, on main through #136; #136 merged; #151 draft. Capture, diffs and the competitor store are on main with tests and a migration. No app screen reads the store yet.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Capture, diffs and the store reached main through #136. No app screen reads the store, and the first live collection (#151) is an open pull request.
