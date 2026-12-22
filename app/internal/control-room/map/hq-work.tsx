@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleCheck, CircleAlert, CircleHelp, Clock3, Info, Monitor, Play, Plus, ScanSearch } from "lucide-react";
+import { CircleCheck, CircleAlert, CircleHelp, Clock3, GitPullRequestDraft, Info, Monitor, Play, Plus, ScanSearch } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
-  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
+  agentName, countdown, difficultyLabel, endsWith, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
   awaitsMac, isApproved, isDigest, isJudgeJob, isLeased, isOnline, isStewardJob, jobKindLabel, jobPath, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, openStewardJob, plannedAround, plannedLine,
   readPlan, readUsage, reasonText, relativeTime, sentTo, steps, stewardSteps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
   type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
+import { canRequestPullRequest, deliveryReason, jobDelivery, type JobDelivery } from "@/lib/living-map/hq-delivery";
 import { itemGoal } from "@/lib/living-map/directory-items";
 import { manifestoFor, sourceUrl } from "@/lib/living-map/manifesto";
 import { readAssessPlan, readVerdict, type AgentVerdict, type AssessPlan } from "@/lib/living-map/manifesto-verdict";
@@ -219,7 +220,7 @@ export function HowWorkMoves() {
       <li>2 · Review the plan and its limits</li>
       <li>3 · Approve it here, then confirm it on the Mac</li>
       <li>4 · Agents build and review separately</li>
-      <li>5 · Read the report and decide</li>
+      <li>5 · Review the draft pull request or the report, and decide</li>
     </ol>
     <small>Nothing starts without a founder’s approval.</small>
   </section>;
@@ -323,6 +324,36 @@ function Tasks({ plan }: { plan: KnownPlan }) {
   </section>;
 }
 
+/** What happens to a finished result, as the approved plan says it. */
+function PlanEnd({ plan }: { plan: KnownPlan }) {
+  const end = endsWith(plan);
+  if (!end) return null;
+  return <section className={styles.block} aria-label="When it finishes" data-plan-end={plan.delivery?.opens ? "pull-request" : "keep"}>
+    <h2>When it finishes</h2>
+    <div className={styles.approval}><GitPullRequestDraft size={16} aria-hidden="true" />
+      <span><strong>{end.title}</strong><small>{end.detail}</small></span></div>
+  </section>;
+}
+
+/** The draft pull request of a finished build job: the link, where it stands, or why there is none. */
+function PullRequest({ delivery, mac, online, can, busy, open }: { delivery: JobDelivery | null; mac: string; online: boolean; can: boolean; busy: boolean; open: () => void }) {
+  if (!delivery && !can) return null;
+  const state = delivery?.state;
+  const [title, detail] = state === "opened" ? [null, "Opened as a draft" + (delivery?.branch ? " from " + delivery.branch : "") + ". Nothing is merged until a founder reviews it on GitHub."]
+    : state === "opening" ? ["Opening the draft pull request", mac + " checks the patches again and pushes them. This takes about a minute."]
+    : state === "planned" || state === "requested" ? ["Waiting for " + mac, online ? "It opens the draft pull request next. If nothing happens, check that it accepts HQ jobs and has the latest app."
+      : "It has the patches and is asleep or offline. It opens the draft pull request when it is back and accepts HQ jobs."]
+    : state === "kept" ? ["Not opened", "No pull request was opened because " + deliveryReason(delivery?.reason) + "." + (delivery?.detail ? " (" + delivery.detail + ")" : "") + " The patches are on " + mac + "."]
+    : ["No pull request yet", "The patches are on " + mac + ". It can check them again and open a draft pull request against main. Nothing is merged."];
+  return <section className={styles.block} aria-label="Pull request" data-delivery={state ?? "none"}>
+    <h2>Pull request{state && <Tag tone={state === "opened" ? "ok" : state === "kept" ? "warn" : "accent"}>{state === "opened" ? "Draft" : state === "kept" ? "Not opened" : "In progress"}</Tag>}</h2>
+    <div className={styles.approval}><GitPullRequestDraft size={16} aria-hidden="true" />
+      <span><strong>{delivery?.url ? <a href={delivery.url} target="_blank" rel="noreferrer">Draft pull request #{delivery.number} ↗</a> : title}</strong><small>{detail}</small></span></div>
+    {can && <div className={styles.actions}><button type="button" className={styles.btn} data-primary disabled={busy} onClick={open}>
+      <GitPullRequestDraft size={16} aria-hidden="true" />{state === "kept" ? "Try again" : "Open draft pull request"}</button></div>}
+  </section>;
+}
+
 function PlanSection({ plan }: { plan: ReturnType<typeof readPlan> }) {
   if (!plan) return null;
   if (plan.kind === "plan") return <Tasks plan={plan} />;
@@ -417,7 +448,7 @@ function Limits({ plan }: { plan: KnownPlan }) {
     ["Corrections", limits.corrections && limits.corrections + " per task"],
     ["Local model tasks", limits.localCorrections && limits.localCorrections + " correction · " + limits.localMinutes + " min per start"],
     ["Cloud model tasks", limits.cloudCorrections && limits.cloudCorrections + " correction · " + limits.cloudMinutes + " min per start"],
-    ["Output", "Local patch"]];
+    ["Output", plan.delivery?.opens ? "Draft pull request" : "Local patch"]];
   return <section className={base.card} aria-label="Limits">
     <h2>Limits</h2>
     <dl className={base.pairs}>{rows.filter(([, value]) => value).map(([key, value]) =>
@@ -473,7 +504,7 @@ function Result({ candidate }: { candidate: unknown }) {
         <small>Review: {String(patch.verdict ?? "none")}</small></div>
     </div>)}
     <details className={styles.more}><summary>All receipt fields</summary><Pairs pairs={flatten(receipt)} label="Receipt" /></details>
-    <p className={styles.note}>Patch text stays on the Mac. Delivery to a pull request is not built yet.</p>
+    <p className={styles.note}>HQ holds fingerprints only. It never receives the text of a patch.</p>
   </section>;
 }
 
@@ -533,6 +564,10 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
   const report = steward && job.steward ? readStewardReport(job.candidate, job.steward) : null;
   const checkName = steward && stewardPlan ? stewardChecks[stewardPlan.agent].title.toLowerCase() : "the check";
 
+  const delivery = jobDelivery(job);
+  const opening = Boolean(delivery) && job.state === "candidate_ready";
+  const canDeliver = canRequestPullRequest(job) && Boolean(devices.find(device => device.id === job.worker && !device.revokedAt));
+
   async function act(action: string, extra: Record<string, unknown> = {}) {
     setBusy(true);
     setMessage(null);
@@ -541,6 +576,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     if (result.ok) {
       setMessage({ tone: "ok", text: { approve_plan: "Plan approved. The Mac asks a person to confirm the same plan before it runs.",
         pause: "Pause sent.", resume: "Resumed.", cancel: "Cancel sent.", release_to_any_mac: "Any enrolled Mac can now take this plan.",
+        open_pull_request: "Asked. The Mac that has the patches checks them again and opens the draft.",
         release_stalled: "Released. The job is back in the queue and starts over." }[action] ?? "Done." });
     } else setMessage({ tone: "warn", text: errorText(result.error) });
     queue.reload();
@@ -564,16 +600,18 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
     : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved here and confirmed on the Mac.`
     : job.state === "running" ? `${holder ?? "A Mac"} is running the approved plan and reports to HQ every 20 seconds.`
-    : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? "The run finished and its result is recorded. HQ keeps the fingerprints and the receipt; the patches stay on the Mac."
+    : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? (delivery?.state === "opened" ? "The run finished and its draft pull request is ready to review on GitHub. Nothing is merged."
+      : "The run finished and its result is recorded. HQ keeps the fingerprints and the receipt; the patches are on the Mac.")
     : job.state === "paused" ? (job.planSha256 ? "No Mac is working on this job. Resuming returns the plan to the approval wait, and the Mac that proposed it must confirm it again."
       : "No Mac is working on this job. Resuming returns it to the queue.")
     : job.state === "stalled" ? `${holder ?? "The Mac"} stopped reporting${job.stalledAt ? " at " + clock(job.stalledAt) : ""}. The same Mac can pick it up again within 10 minutes. After that, release it to start over, or cancel it.`
     : job.state === "failed" ? `The job stopped because ${reasonText(job.reason)}. Nothing more runs for it.`
     : job.state === "cancelled" ? "This job was cancelled. Nothing more runs for it." : "";
 
-  const canPause = (leased && !job.control) || job.state === "queued" || job.parked;
+  const canPause = (leased && !opening && !job.control) || job.state === "queued" || job.parked;
   const canResume = job.state === "paused" || (leased && job.control === "pause");
-  const canCancel = (leased && job.control !== "cancel") || job.parked || ["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state);
+  // A job with a pull request has nothing left to cancel here: close the draft on GitHub instead.
+  const canCancel = !opening && delivery?.state !== "opened" && ((leased && job.control !== "cancel") || job.parked || ["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state));
   const canRelease = job.parked && !job.anyDevice;
   const mac = devices.find(device => device.id === (job.worker ?? job.proposedBy));
 
@@ -590,6 +628,9 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {/* Where code goes, said outside the plan too: an approved plan is folded away below. */}
       {known && sentTo(known) && <p className={styles.notice} role="note" data-sent-to>{sentTo(known)}</p>}
       {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
+      {known && !job.candidate && <PlanEnd plan={known} />}
+      {!judge && !steward && Boolean(job.candidate) && <PullRequest delivery={delivery} mac={holder ?? proposer} online={Boolean(mac && isOnline(mac))} can={canDeliver} busy={busy}
+        open={() => act("open_pull_request")} />}
       {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
         <h2>Approvals</h2>
         <div className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done />

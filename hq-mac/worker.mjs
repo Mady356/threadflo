@@ -3,7 +3,8 @@
 // person confirmed that same digest on this Mac. Text from HQ is never executed.
 // It can reach an agent only as the objective text of a plan that passed the
 // app's own compile() rules, through the existing fixed V5 wrapper, after both
-// approvals. No patch text leaves this Mac.
+// approvals. No patch text is sent to HQ. A finished result may open one draft pull
+// request from this Mac (deliver.mjs), when the approved plan or a founder says so.
 import {readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
@@ -19,6 +20,7 @@ import {isAssess,assessPlan,combine,assessReceipt} from './judge.mjs';
 import {followReasons} from './follow.mjs';
 import {isSteward,stewardPlan,stewardReceipt,stewards} from './steward.mjs';
 import {usageSummary} from './usage.mjs';
+import {deliveryPlan,opensPullRequest,plannedReady,pullRequestText} from './deliver.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -50,6 +52,8 @@ export function notice({kind,goal,title='',reason=''}){
  const name=screened(title,120)||'An HQ job';
  const text=kind==='confirm'?['Confirm the plan on this Mac',name+' · approved in HQ. Nothing runs until you confirm it here.']
   :kind==='result'?['Result recorded',name+' · patches kept on this Mac']
+  :kind==='opened'?['Draft pull request ready',name+' · review it on GitHub']
+  :kind==='kept'?['Pull request not opened',name+' · patches kept on this Mac']
   :kind==='verdict'?['Verdict recorded',name+' · nothing was changed']
   :kind==='report'?['Report recorded',name+' · nothing was changed']
   :kind==='failed'&&outOfTokens.includes(reason)?['Out of tokens · HQ job stopped',name+' · queue it again after the reset']
@@ -133,7 +137,10 @@ export function assign(tasks,chosen,unavailable=[]){
 // would paste it from the clipboard. A prose objective first goes through the
 // planning step (plannedPlan below). Anything else is refused with a reason code.
 // Nothing is guessed here: no files, checks or components are invented.
-export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unavailable=[]}){
+// delivery: whether this Mac can open a pull request ('' or the reason it cannot). The plan
+// then says what happens to a finished result. Undefined, as in a plan made before this
+// existed, leaves the plan without that field.
+export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unavailable=[],delivery}){
  const spec=identity(packet,{base,repository});
  const text=spec.objective;
  if(typeof text!=='string'||!text.startsWith(header))throw new Refuse('packet_unsupported');
@@ -147,13 +154,15 @@ export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unava
  const {team:t,used,unavailable:out}=assign(tasks,chosen,unavailable);
  const {local,cloud}=used,small={corrections:String(localLimits.corrections),minutes:String(localLimits.minutes)};
  const maxStarts=tasks.reduce((n,x)=>n+2+2*repairsFor(x.builder,2),0);
+ const ends=delivery===undefined?null:deliveryPlan({goal:packet.goal,files:tasks.flatMap(t=>t.files),ready:delivery});
  // Strings only: the digest is over JSON text, and numbers invite drift.
  return {format,base:c.base,key:c.key,goal:c.goal,objective:text,tasks,
   limits:{sessions:String(c.groups.length),tasks:String(c.count),starts:String(c.count*2),maxStarts:String(maxStarts),corrections:'2',minutes:'45',
    ...(local?{localCorrections:small.corrections,localMinutes:small.minutes}:{}),
    ...(cloud?{cloudCorrections:small.corrections,cloudMinutes:small.minutes}:{})},
-  boundary:'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
-  ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{})};
+  boundary:ends?.mode==='draft_pull_request'?'Agents work in isolated clones under ~/Threadflo-HQ-sessions with no remote and cannot push. Only a finished result that passes its checks leaves this Mac, as one draft pull request. No merge or deployment.'
+   :'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
+  ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{}),...(ends?{delivery:ends}:{})};
 }
 // Prose is what a founder types in HQ. Text in any HQ format other than a V5
 // objective is not prose and is refused as before, without a planner.
@@ -226,7 +235,7 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=
   artifact:'SHA-256 of the saved draft.patch files, concatenated in the order listed',
   sessions:rows.map(r=>({id:r.session,component:r.component,state:r.state})),patches,
   tests:{cases,staticOnly,summary:cases+' example checks passed · '+staticOnly+' static only. Application integration untested.'},
-  starts,...(usage?{usage}:{}),kept:'Patches stay on this Mac under ~/Threadflo-HQ-sessions/. No patch text is sent to HQ.'};
+  starts,...(usage?{usage}:{}),kept:'Patch files are kept on this Mac under ~/Threadflo-HQ-sessions/. No patch text is sent to HQ.'};
  if(unsafe(JSON.stringify(body))){
   // A file name tripped a screen. Keep the digests, withhold the names.
   for(const p of body.patches){p.files=p.files.map(f=>'withheld '+sha256(f).slice(0,12));p.path='withheld'}
@@ -242,9 +251,12 @@ const noPlanner=async()=>({error:'No planner on this Mac'});
 const noJudge=async()=>({error:'No judge on this Mac'});
 /** A steward check (steward.mjs). ready(agent): '' or a reason code. run: {report} or {error, reason}. @type {{ready:(agent:string)=>string,run:(request:{agent:string,spec:any,ranAt:string},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{report?:object,error?:string,reason?:string}|null>}} */
 const noSteward={ready:()=>'steward_unavailable',run:async()=>null};
+/** Draft pull requests (deliver.mjs). ready(base): '' or a reason. open: {state:'opened',…} or {state:'kept',reason}. Null: this Mac has no delivery, and a plan does not mention it. @type {null|{ready:(base:string)=>string,open:(request:any,signal:AbortSignal)=>Promise<any>}} */
+const noDelivery=null;
+const live=['held','running','delivering'];
 const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
- team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,usage=()=>({}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,delivery=noDelivery,usage=()=>({}),
  pending=()=>false,allow=()=>{},notify=()=>{},alert=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
@@ -261,6 +273,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  const current=()=>team(chosen());
  // Subscriptions out of tokens on this Mac and the cloud free tier at its limit, sorted. From hq-usage.json, never from HQ.
  const exhausted=()=>{try{return listed(Object.keys(usage()||{}))}catch{return []}};
+ // A Mac that can deliver says so. HQ hands a finished job back only to a Mac that asks for it.
+ const ask={repository,...(delivery?{deliver:true}:{})};
  const claim=()=>({goal:job.goal,fence:job.fence});
  const seq=()=>{const n=job.seq;save({...job,seq:n+1});return n};
  const report=body=>call('report',{...claim(),...body});
@@ -287,7 +301,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  function stopNow(why){if(halt)return;halt=why;objectives.stop();planning?.abort()}
  // A heartbeat answer, from this module or from the Swift background timer.
  function observe(reply,key){
-  if(!job||!['held','running'].includes(job.phase))return;
+  if(!job||!live.includes(job.phase))return;
   if(key&&(key.goal!==job.goal||key.fence!==job.fence))return;
   if(reply?.error==='stale_claim'){stopNow('stale');return}
   if(reply?.error)return;
@@ -295,7 +309,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(reply?.control==='pause'||reply?.control==='cancel')stopNow(reply.control);
  }
  async function beat(force=false){
-  if(!job||!['held','running'].includes(job.phase)||halt)return;
+  if(!job||!live.includes(job.phase)||halt)return;
   if(!force&&now()-lastBeat<beatMs)return;
   lastBeat=now();
   const key=claim();
@@ -348,8 +362,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(e instanceof Stop)return ['preflight_failed',e.message];
   return ['planning_failed',''];
  }
- async function derive(packet,planned,unavailable){
-  const env={base:local.revision(),repository,team:current(),unavailable};
+ async function derive(packet,planned,unavailable,ready){
+  const env={base:local.revision(),repository,team:current(),unavailable,delivery:ready};
   const plan=planned?plannedPlan(packet,env,planned):packetPlan(packet,env);
   allow(plan.tasks.map(t=>t.component));
   // The app's own preflight: scope, pending work, verified agents, earlier receipt.
@@ -418,6 +432,11 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(halt)return halted();
   return why?fail(followReasons.includes(why)?why:'update_failed'):null;
  }
+ // Asked once, when the plan is made. A Mac that cannot open a pull request still builds: the plan says why.
+ function canDeliver(){
+  if(!delivery)return undefined;
+  try{return delivery.ready(local.revision())}catch{return 'gh_not_signed_in'}
+ }
  async function propose(j){
   const moved=await align(j);
   if(moved!==null)return moved;
@@ -430,7 +449,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
      planned=await planProse(j.packet);
      if(halt)return halted();
     }
-    ({plan}=await derive(j.packet,planned,exhausted()));
+    ({plan}=await derive(j.packet,planned,exhausted(),canDeliver()));
    }
   }catch(e){return fail(...refusal(e))}
   const mine=planDigest(j.packet.spec,plan);
@@ -464,7 +483,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(r.approvedPlanSha256!==r.planSha256)return 'HQ job · waiting for a founder to approve the plan';
   const why=unready();
   if(why)return 'HQ plan approved · '+why;
-  const {job:next}=await call('claim',{repository});
+  const {job:next}=await call('claim',ask);
   if(!next)return 'HQ plan approved · claiming';
   return take(next);
  }
@@ -584,7 +603,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   try{
    // Derived around the same subscriptions the plan names as unavailable, so a
    // reset since then does not change it.
-   ({plan,offer}=await derive(j.packet,planned,listed(j.plan?.unavailable)));
+   ({plan,offer}=await derive(j.packet,planned,listed(j.plan?.unavailable),plannedReady(j.plan)));
    // The approved plan must be exactly what this checkout derives from the packet.
    if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
    objectives.defer(offer.token,now()+confirmMs+120000);
@@ -616,13 +635,14 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   catch{return fail('evidence_invalid')}
   // The same summary as a last progress event. The receipt carries it too, so a lost event loses nothing.
   if(used)try{await report({events:[{seq:seq(),kind:'usage',details:used}]})}catch{}
-  return record(j,candidate,'HQ job · result recorded · patches kept on this Mac');
+  return record(j,candidate,delivery&&opensPullRequest(j.plan)?'HQ job · result recorded · opening the draft pull request next':'HQ job · result recorded · patches kept on this Mac');
  }
  async function record(j,candidate,done){
   for(let attempt=0;;attempt++){
    try{
     await call('result',{...claim(),candidate});
-    tell(isAssess(j.packet)?'verdict':isSteward(j.packet)?'report':'result');
+    // A plan that ends in a pull request is announced once, when that is settled.
+    if(isAssess(j.packet)||isSteward(j.packet)||!delivery||!opensPullRequest(j.plan))tell(isAssess(j.packet)?'verdict':isSteward(j.packet)?'report':'result');
     plans=plans.filter(p=>p.goal!==j.goal);
     save(null);
     return say(done);
@@ -634,11 +654,63 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    }
   }
  }
+ // A finished job HQ handed back to open its pull request: the approved plan said so, or a
+ // founder asked. No agent starts. Everything is worked out again from this Mac's own files
+ // and must equal the receipt HQ holds. Whatever goes wrong, the job keeps its result.
+ async function prepared(j){
+  const kept=reason=>({state:'kept',reason});
+  if(!delivery||isAssess(j.packet)||isSteward(j.packet)||!Array.isArray(j.plan?.tasks))return kept('delivery_failed');
+  const spec=j.packet?.spec;
+  let mine='';
+  try{mine=planDigest(spec,j.plan)}catch{}
+  if(!digest.test(mine)||mine!==j.planSha256||mine!==j.approvedPlanSha256)return kept('digest_mismatch');
+  if(spec?.repository!==repository||!valid(j.candidate?.receipt?.objective))return kept('delivery_failed');
+  // Neither the plan nor a founder asked for this.
+  if(!opensPullRequest(j.plan)&&!valid(j.candidate.delivery?.by))return kept('not_requested');
+  const id=j.candidate.receipt.objective;
+  let own,started;
+  try{
+   own=receipt({root,id,spec,planSha256:mine,evidence});
+   started=JSON.parse(readFileSync(join(root,'objective-'+id,'objective.json'),'utf8')).started;
+  }catch{return kept('patch_changed')}
+  if(own.artifactSha256!==j.candidate.artifactSha256||own.verificationKey!==j.candidate.verificationKey||own.receipt.base!==spec.baseline||j.plan.base!==spec.baseline)return kept('patch_changed');
+  const files=j.plan.tasks.flatMap(t=>t.files),{patches,tests,tree}=own.receipt;
+  const why=delivery.ready(spec.baseline);
+  if(why)return kept(why);
+  planning=new AbortController();
+  try{
+   return await delivery.open({record:join(root,'objective-'+id,'delivery.json'),goal:j.goal,base:spec.baseline,tree,files,started:Number.isFinite(started)?started:0,
+    patches:patches.map(p=>({file:join(root,p.session,'task-'+p.task,'round-'+p.round,'draft.patch'),sha256:p.sha256})),
+    text:pullRequestText({goal:j.goal,title:named,plan:j.plan,patches,tests,screen:screened}),unsafe},planning.signal);
+  }finally{planning=null}
+ }
+ async function deliver(j){
+  save({...job,phase:'delivering'});
+  say('HQ job · opening the draft pull request');
+  let done;
+  try{done=await prepared(j)}catch{done={state:'kept',reason:'delivery_failed'}}
+  // A lost claim or lost contact: HQ hands the job out again, and the next try finds what this one made.
+  if(halt==='stale'||halt==='unreachable'){halt=null;save(null);return say('HQ job · contact lost · the pull request is checked again later')}
+  if(halt&&done.state!=='opened')done={state:'kept',reason:'stopped_on_mac'};
+  const opened=done.state==='opened';
+  for(let attempt=0;;attempt++){
+   try{await call('result',{...claim(),delivery:done});break}
+   catch(e){
+    // Refused after an answer that got lost: HQ already has it. Refused otherwise: HQ asks again.
+    if(e.code||attempt>=2){save(null);return say(e.code==='stale_claim'&&attempt?'HQ job · '+(opened?'draft pull request opened':'pull request not opened'):'HQ job · the pull request is checked again later')}
+    await pause(1500);await beat(true);
+   }
+  }
+  if(opened||done.reason!=='stopped_on_mac')tell(opened?'opened':'kept');
+  save(null);
+  return say('HQ job · '+(opened?'draft pull request '+String(done.url).split('/').at(-1)+' opened':'pull request not opened · '+String(done.reason).replaceAll('_',' ')));
+ }
  async function take(j){
   if(!valid(j?.goal)||!Number.isSafeInteger(j.fence)||j.fence<1)return say('HQ job ignored · malformed claim');
   save({goal:j.goal,fence:j.fence,phase:'held',seq:1,planSha256:null});
   halt=null;lastOk=lastBeat=now();named=jobTitle(j);
   if(j.control==='pause'||j.control==='cancel')return acknowledge(j.control);
+  if(j.state==='candidate_ready')return deliver(j);
   if(j.state==='claimed')return propose(j);
   if(j.state==='awaiting_plan_approval')return approved(j);
   return fail('unexpected_state');
@@ -655,7 +727,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    if(job)return await parked();
    const why=unready();
    if(why)return 'HQ jobs paused · '+why;
-   const {job:next}=await call('claim',{repository});
+   const {job:next}=await call('claim',ask);
    if(!next)return 'Waiting for HQ jobs';
    return await take(next);
   }finally{active=false}
@@ -668,10 +740,10 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   report({events:[{seq:seq(),kind:'progress',details:{text:line}}]}).catch(e=>{if(e.code==='stale_claim')stopNow('stale')});
  }
  return {tick,beat,observe,progress,
-  stop(){if(job&&['held','running'].includes(job.phase))stopNow('mac')},
+  stop(){if(job&&live.includes(job.phase))stopNow('mac')},
   // A CLI this job started reported its subscription out of tokens. Stop the task.
   // True when the job takes it: it stops, and its own notification says why.
   exhausted(entry){if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted');return true}return false},
-  get lease(){return job&&['held','running'].includes(job.phase)&&!halt?claim():null},
+  get lease(){return job&&live.includes(job.phase)&&!halt?claim():null},
   get phase(){return job?.phase||'idle'},get busy(){return active}};
 }

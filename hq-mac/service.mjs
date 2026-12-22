@@ -121,6 +121,8 @@ function confirm(request,signal){
   const agent=id=>id==='local'?'Local model ('+plan.localModel+')':id==='cloud'?'Open model on '+(backends[plan.openModel?.backend]?.name||'a cloud service')+' ('+(plan.openModel?.model||'model not named')+')'
    :({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id;
   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,...(plan.openModel?{sentTo:sentTo(plan.openModel)}:{}),text:[
+   // What happens to a finished result, said first: it is the only way code from this job leaves this Mac for GitHub.
+   ...(plan.delivery?['When it finishes\n'+plan.delivery.text+'\n']:[]),
    ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
     '\nProse goal from HQ\n\n'+plan.prose,'']:[]),
    request.preview,
@@ -140,6 +142,7 @@ jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:veri
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
+ delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal)},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),
  alert:notice=>send({notice})});
 let lease='null';
