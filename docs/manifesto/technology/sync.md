@@ -4,7 +4,7 @@ name: Data sync
 part: Technologies
 parent: infra:threadflo
 status: draft
-revision: dfe588aed15b020d245ee20e6437a6be89a97bd63d4781163f6c519159f8cf4a
+revision: 70bb1811a455d6fc8c376a3e78b1d7e2577e949a34d06457fe09bb7eb8396999
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -27,9 +27,9 @@ Replay a Shopify update twice, then disconnect it and check local sales.
 
 ## Out of scope
 
-Nothing is written yet.
+Each of these has its own manifesto and is judged there: Channel sync & variant confirmation, Offline notes & reconnect.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #123 Draft, #65 Merged, #100 Draft.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #123 closed, on main through #136; #65 merged; #100 closed, on main through #136.
 - 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Replays run against fixtures. No replay against a connected shop or accounting company is recorded.

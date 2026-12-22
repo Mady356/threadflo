@@ -4,7 +4,7 @@ name: Local demand
 part: Intelligence
 parent: intelligence:external
 status: draft
-revision: 875b02d598291c1fab8f778de8764d0f4f7014d54082607d3160777c86e37239
+revision: 9e0dd419b73fbfe8e26175305d78c554a8ffd85173462f6e316373271a5b490c
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -31,5 +31,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #97 Draft.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: PIN lookup is on this branch. Delivery outcomes from a real shop have not been compared.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #97 merged.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: PIN lookup is on main (#97). Delivery outcomes from a real shop have not been compared.

@@ -87,11 +87,11 @@ async function checkWorkerAndUpdates(browser, base) {
     assert.equal(manifest.display, "standalone");
     assert.ok(manifest.icons.some(icon => icon.sizes === "512x512" && icon.purpose === "maskable"));
     const cacheEntries = () => first.evaluate(async () => {
-      const cache = await caches.open("threadflo-pwa-static-v2");
+      const cache = await caches.open("threadflo-pwa-static-v3");
       return (await cache.keys()).map(request => new URL(request.url).pathname).sort();
     });
     assert.deepEqual(await cacheEntries(), staticPaths);
-    assert.deepEqual((await first.evaluate(() => caches.keys())).sort(), ["other-app-static", "threadflo-pwa-static-v2"]);
+    assert.deepEqual((await first.evaluate(() => caches.keys())).sort(), ["other-app-static", "threadflo-pwa-static-v3"]);
     assert.equal(await first.evaluate(() => localStorage.getItem("threadflo:cache:v1:previous-screen")), null);
 
     for (const route of ["/api/workspace/bootstrap", "/api/auth/me", "/sales", "/internal/research"]) {
@@ -112,6 +112,34 @@ async function checkWorkerAndUpdates(browser, base) {
     await first.goto(base + "/sales?offline-fixture");
     await expect(first.getByRole("heading", { name: "threadflo needs internet." })).toBeVisible();
     await first.screenshot({ path: path.join(output, "offline-desktop.png") });
+
+    // Offline notes: saved on the device, scoped to the last signed-in business, nothing posted.
+    await first.evaluate(() => localStorage.setItem("threadflo:offline-business", "fixture-business-a"));
+    await first.reload();
+    await first.getByRole("button", { name: "Save note" }).click();
+    await expect(first.getByText("Add the item or a note before saving.")).toBeVisible();
+    await first.getByLabel("What happened").selectOption("sale");
+    await first.getByLabel("Item").fill("Fixture kurta, size M");
+    await first.getByLabel("Quantity").fill("2");
+    await first.getByLabel("Amount (₹)").fill("1800");
+    await first.getByLabel("Customer or supplier").fill("Walk-in");
+    await first.getByRole("button", { name: "Save note" }).click();
+    await expect(first.getByText("Saved on this device.", { exact: false })).toBeVisible();
+    await first.reload();
+    await expect(first.getByText("Sold: Fixture kurta, size M")).toBeVisible();
+    const storedNotes = await first.evaluate(() => JSON.parse(localStorage.getItem("threadflo:offline-notes:v1") || "[]"));
+    assert.equal(storedNotes.length, 1);
+    assert.equal(storedNotes[0].business, "fixture-business-a");
+    assert.equal(storedNotes[0].kind, "sale");
+    assert.equal(storedNotes[0].quantity, "2");
+    await first.screenshot({ path: path.join(output, "offline-notes-desktop.png") });
+    await first.evaluate(() => localStorage.setItem("threadflo:offline-business", "fixture-business-b"));
+    await first.reload();
+    await expect(first.getByText("Sold: Fixture kurta, size M")).toHaveCount(0);
+    await expect(first.getByText("No offline notes yet.")).toBeVisible();
+    await first.evaluate(() => { localStorage.removeItem("threadflo:offline-notes:v1"); localStorage.removeItem("threadflo:offline-business"); });
+    assert.deepEqual(await cacheEntries(), staticPaths);
+
     await context.setOffline(false);
     await first.getByRole("button", { name: "Try again" }).click();
     await expect(first).toHaveURL(/\/login\?/);

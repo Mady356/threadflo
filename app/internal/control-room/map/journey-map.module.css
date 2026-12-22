@@ -54,6 +54,11 @@
 .top a:hover, .parts a:hover, .focus a:hover, .tools summary:hover { text-decoration: none; }
 .top > nav a:hover, .focus a:hover, .tools a:hover, .tools summary:hover { background: var(--hq-hover); }
 .top > nav a[aria-current] { color: var(--hq-accent); background: var(--hq-soft); }
+/* What needs a founder, beside Today (Figma frame 92): HQ's warn colour, filled. */
+.top > nav a .count {
+  min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--hq-warn); color: var(--hq-paper);
+  font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+}
 .aside { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .people { display: flex; margin: 0; padding: 0; list-style: none; }
 .people li {
@@ -160,6 +165,8 @@
   .focus p { order: 3; width: 100%; font-size: 13px; }
 }
 @media (max-width:420px) {
+  .top > nav a { padding: 8px 4px; gap: 5px; font-size: 13px; white-space: nowrap; }
+  .top > nav a > svg { display: none; }
   .land .node { font-size: 12px; gap: 6px; padding: 9px 8px; }
   .land[data-many="true"] .node > svg:first-child { display: none; }
 }
