@@ -136,6 +136,7 @@
   "app/api/internal/hq-slack/commands/route.ts",
   "app/api/internal/hq-slack/events/route.ts",
   "app/api/internal/hq-slack/interactions/route.ts",
+  "app/api/internal/hq-whatsapp/connector/route.ts",
   "app/api/internal/hq-whatsapp/meta/route.ts",
   "app/api/internal/hq-whatsapp/periskope/route.ts",
   "app/api/internal/hq-worker/claim/route.ts",

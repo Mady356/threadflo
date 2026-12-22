@@ -3,7 +3,7 @@
 **Status (21 Dec 2026).** Tested on synthetic data only. Founders' decision, 21 Dec 2026:
 - It runs in **HQ** (hq.threadflo.in) and stores chats in **HQ's own database** (`threadflo_hq` schema), never in merchant data.
 - HQ shows **outreach status only**: who needs a reply and whose follow-up is due. No message text goes to any model.
-- **Advik** is first. He uses his **personal** number through **Periskope**.
+- **Advik** is first. He uses his **personal** number through HQ's own connector on his Mac (22 Dec 2026).
 
 Read-only: Threadflo reads the chats an account allows and sends nothing. There is no send code. The only outbound calls are:
 - Periskope history GETs, for tracked chats only;
@@ -12,10 +12,10 @@ Read-only: Threadflo reads the chats an account allows and sends nothing. There 
 ## Decisions this follows
 
 21 Dec 2026, Maadhavan:
-- Founders' own numbers use **Periskope** (linked device). A WhatsApp Business app number can use the official Meta route (Cloud API coexistence).
+- Founders' own numbers used **Periskope** (linked device); replaced on 22 Dec 2026 by HQ's own connector. A WhatsApp Business app number can use the official Meta route (Cloud API coexistence).
 - The digest lives in HQ, with outreach status only.
 
-The Periskope choice departs from report 06 and from proposed decision DEC-COMM-02, and risk R1 applies: Periskope's terms say a number can be restricted or banned, with the risk on the user. Record this in the Brain through the normal process; that has not been done here.
+Both choices depart from report 06 and from proposed decision DEC-COMM-02 (no unofficial WhatsApp clients), and risk R1 applies: WhatsApp can restrict or ban the number, with the risk on its owner. Record this in the Brain through the normal process; that has not been done here.
 
 ## How it works
 
@@ -65,26 +65,20 @@ The founder API adds `whatsapp` for the accounts that list the reading founder a
 
 The rows sit after Slack questions and before Logistics. A contact the owner has not named shows as a masked number. A founder who isn't the number's owner sees "not your number".
 
-## Setting up Advik (Periskope, personal number)
+## Setting up Advik (his own Mac, personal number)
 
-1. **He agrees to two things first.**
-   - Periskope sees every chat on his phone. HQ stores only the contacts he tracks.
-   - Periskope is unofficial, and his number could be restricted or banned, with the risk on him.
-2. **Periskope.** Pro plan, which is needed for the API and webhooks. He connects his phone by scanning the QR code under WhatsApp → Linked devices.
-   - Webhook URL: `https://hq.threadflo.in/api/internal/hq-whatsapp/periskope`
-   - Events: `message.created`, `message.updated`, `message.ack.updated`, `message.deleted`
-3. **HQ settings** in Vercel, project `threadflo-hq`, **Preview** environment:
-   - `THREADFLO_HQ_WHATSAPP=1`
-   - `THREADFLO_HQ_WHATSAPP_PERISKOPE_SIGNING_SECRET`
-   - `THREADFLO_HQ_WHATSAPP_PERISKOPE_API_KEY`
-4. **His account**, with no contacts tracked:
-   ```sh
-   THREADFLO_HQ_ADMIN_DATABASE_URL=… npm run communication-pilot -- add-account --provider periskope \
-     --label "Advik outreach" --routing-key <his number, digits> --owner <his HQ user id> \
-     --mode allowlist --consent-by "Advik" --scope "Read-only tracking of outreach contacts Advik chooses on his personal number"
-   ```
-   Add `--viewers <Mady's HQ user id>` only if Advik wants Mady to see his chats and his rows on Today.
-5. **He tracks contacts** on `https://hq.threadflo.in/internal/communication-pilot`. He enters the number and, optionally, a name, then taps **Track**. HQ reads that chat's past messages and keeps new ones.
+Founders' decision, 22 Dec 2026: HQ's own connector ([hq-whatsapp-mac](../../../hq-whatsapp-mac/README.md)) instead of Periskope, for founders' own numbers only. Reasons: no monthly fee, his untracked chats stay on his Mac instead of going to another company, and section 5 of Periskope's terms bars using it "as part of any effort to compete with us". The ban risk is his and is broadly the same.
+
+1. Apply `supabase/hq/009_whatsapp.sql`, then `010_whatsapp_connector.sql`, to HQ's database.
+2. Create his account with `provider_kind = 'linked_device'` and an empty allowlist (`add-account --provider mac --mode allowlist`). The database refuses anything but an allowlist without groups for this kind.
+3. Set `THREADFLO_HQ_WHATSAPP=1` in Vercel (project `threadflo-hq`, **Preview**) and redeploy. No other setting is needed.
+4. He tracks his contacts in HQ, creates a connection key there, and runs setup on his Mac.
+
+How it works: Mac (drops untracked chats) > `/api/internal/hq-whatsapp/connector` (key for one account, stored as a hash) > the same chat policy, storage and Today rows as below. Message ids are scoped by chat and sender, so one contact cannot edit or delete another's message.
+
+## Periskope (not in use)
+
+The code still supports it. Get Periskope's written permission before any trial or signup. Webhook `https://hq.threadflo.in/api/internal/hq-whatsapp/periskope`, events `message.created`, `message.updated`, `message.ack.updated`, `message.deleted`; settings `THREADFLO_HQ_WHATSAPP_PERISKOPE_SIGNING_SECRET` and `THREADFLO_HQ_WHATSAPP_PERISKOPE_API_KEY`.
 
 ## Meta route (a WhatsApp Business app number)
 
@@ -106,7 +100,7 @@ Coexistence onboarding is for Meta **Tech Providers / Solution Partners**, or go
 ## Verified, and not
 
 Verified, synthetic only:
-- `npm run test:communication-pilot` 30/30, including the HQ SQL on Postgres 16, run as `threadflo_hq_writer`.
+- `npm run test:communication-pilot` 35/35, and `npm test` in `hq-whatsapp-mac` 18/18, including the HQ SQL on Postgres 16, run as `threadflo_hq_writer`.
 - `npm run test:communication-lab` 36/36.
 - HQ's `test:atlas` (153), `hosted-hq-tests` (3) and `test:hq-worker` (14).
 - `tsc` and eslint clean.

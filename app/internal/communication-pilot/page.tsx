@@ -4,10 +4,12 @@ import { currentText } from "@/lib/communication-lab/intelligence";
 import { describePolicy } from "@/lib/communication-pilot/policy";
 import { pilotStore } from "@/lib/communication-pilot/db";
 import { STATUS_LABEL } from "@/lib/communication-pilot/outreach";
-import { canManage, loadAccountView, pilotEnabled, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
+import { createConnectorKey } from "@/lib/communication-pilot/connector";
+import { canManage, connectorProblem, loadAccountView, pilotEnabled, trackNumber, untrackNumber, visibleAccounts } from "@/lib/communication-pilot/service";
 import { formatPhone, maskPhone } from "@/lib/communications/phone";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
 import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
+import { ConnectorKey } from "./connector-key";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +61,15 @@ async function untrack(form: FormData) {
   back(notice);
 }
 
+async function createKey(account: string) {
+  "use server";
+  const form = new FormData();
+  form.set("account", String(account));
+  return createConnectorKey(pilotStore(), await ownedAccount(form));
+}
+
+const PROVIDER = { meta_cloud_api: "Meta (official, coexistence)", periskope: "Periskope (linked device)", linked_device: "Your Mac (linked device)" };
+
 export default async function Page({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const user = await founder();
   const notice = (await searchParams).notice;
@@ -82,13 +93,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
           <section key={account.id}>
             <h2>{account.label}</h2>
             <p>
-              {account.providerKind === "meta_cloud_api" ? "Meta (official, coexistence)" : "Periskope (linked device)"} · {account.state === "revoked" ? "revoked: no new messages are stored" : "active"} · stores {describePolicy(account.chatPolicy)} · history {data.history} · kept {account.retentionDays} days · {data.storedEvents} stored events
+              {PROVIDER[account.providerKind]} · {account.state === "revoked" ? "revoked: no new messages are stored" : "active"} · stores {describePolicy(account.chatPolicy)} · history {data.history} · kept {account.retentionDays} days · {data.storedEvents} stored events
             </p>
+
+            {account.connector ? (
+              <>
+                <h3>Mac connector</h3>
+                <p>{connectorProblem(account, now) ?? (!account.connector.hasKey ? "Not set up yet." : !account.connector.state ? "Waiting for the Mac." : account.connector.state === "connected" ? "Connected." : "Connecting.")}
+                  {account.connector.seenAt ? <small> Last heard from {account.connector.seenAt.slice(0, 16).replace("T", " ")} UTC.</small> : null}</p>
+                {canManage(account, user.id) ? <ConnectorKey account={account.id} hasKey={account.connector.hasKey} create={createKey} /> : null}
+              </>
+            ) : null}
 
             {canManage(account, user.id) && account.chatPolicy.mode === "allowlist" ? (
               <>
                 <h3>Tracked contacts</h3>
-                <p>Only these chats are read. Other chats on this number, including personal ones, are dropped before anything is stored.</p>
+                <p>Only these chats are read. Other chats on this number, including personal ones, are dropped before anything is stored.{account.connector ? " Past messages arrive only when the phone is linked, so add contacts first." : ""}</p>
                 <form action={track}>
                   <input type="hidden" name="account" value={account.id} />
                   <label>WhatsApp number <input name="number" inputMode="tel" placeholder="+91 98765 43210" required /></label>{" "}
@@ -100,7 +120,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
                     <form action={untrack}>
                       {account.chatPolicy.names?.[n] ? `${account.chatPolicy.names[n]} · ` : ""}{formatPhone(n)}{" "}
                       <input type="hidden" name="account" value={account.id} />
-                      <input type="hidden" name="number" value={n} />
+                      <input type="hidden" name="number" value={`+${n}`} />
                       <button type="submit" className="tf-button">Stop tracking and delete</button>
                     </form>
                   </li>

@@ -208,6 +208,7 @@
     "test:communications": "node --import tsx scripts/communications-tests.ts",
     "test:communication-lab": "node --import tsx scripts/communication-lab-tests.ts",
     "test:communication-pilot": "node --import tsx scripts/communication-pilot-tests.ts",
+    "test:hq-whatsapp-mac": "npm --prefix hq-whatsapp-mac test",
     "communication-pilot": "node --import tsx scripts/communication-pilot.ts",
     "dev:comms": "node scripts/dev-comms.mjs",
     "communications:worker": "node --import tsx scripts/communications-worker.ts",

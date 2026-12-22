@@ -42,7 +42,7 @@ export type Capabilities = Record<CapabilityKey, { support: Support; note?: stri
 
 // ── Provider-side shapes (what a provider hands the engine after normalising) ─
 
-export type ProviderKind = "simulated_linked_device" | "simulated_cloud_api" | "periskope" | "meta_cloud_api";
+export type ProviderKind = "simulated_linked_device" | "simulated_cloud_api" | "periskope" | "meta_cloud_api" | "linked_device";
 
 export type NormalizedEvent =
   | {

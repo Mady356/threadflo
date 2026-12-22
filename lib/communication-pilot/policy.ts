@@ -21,14 +21,19 @@ export type FilterResult = {
   skipped: { chatNotAllowed: number; groupNotAllowed: number; unknownMessage: number };
 };
 
-export function parsePolicy(raw: unknown): ChatPolicy {
+/** Digits a provider or our own storage gives are already international; a bare 10-digit one is not an Indian mobile. */
+export const internationalPhone = (digits: string | null | undefined) => (digits ? normalisePhone(`+${String(digits).replace(/\D/g, "")}`) : null);
+
+/** `stored`: read back from the database, where numbers are already international digits. */
+export function parsePolicy(raw: unknown, { stored = false } = {}): ChatPolicy {
+  const parse = stored ? internationalPhone : normalisePhone;
   const p = raw as Partial<ChatPolicy> | null;
   if (!p || (p.mode !== "allowlist" && p.mode !== "denylist")) throw Error("Chat policy needs mode 'allowlist' or 'denylist'");
-  const numbers = (Array.isArray(p.numbers) ? p.numbers : []).map((n) => normalisePhone(String(n))).filter((n): n is string => Boolean(n));
+  const numbers = (Array.isArray(p.numbers) ? p.numbers : []).map((n) => parse(String(n))).filter((n): n is string => Boolean(n));
   const groups = (Array.isArray(p.groups) ? p.groups : []).map(String).filter(Boolean);
   const names: Record<string, string> = {};
   for (const [k, v] of Object.entries(p.names && typeof p.names === "object" ? p.names : {})) {
-    const phone = normalisePhone(k);
+    const phone = parse(k);
     const name = typeof v === "string" ? v.replace(/[\r\n]+/g, " ").trim().slice(0, 60) : "";
     if (phone && name) names[phone] = name;
   }
@@ -37,7 +42,7 @@ export function parsePolicy(raw: unknown): ChatPolicy {
 
 export function chatAllowed(policy: ChatPolicy, event: Extract<NormalizedEvent, { type: "message" }>) {
   if (event.conversationKind === "group") return policy.groups.includes(event.providerConversationId);
-  const phone = normalisePhone(event.counterpartPhone);
+  const phone = internationalPhone(event.counterpartPhone);
   if (!phone) return false; // a direct chat we cannot identify is never stored
   const listed = policy.numbers.includes(phone);
   return policy.mode === "allowlist" ? listed : !listed;
