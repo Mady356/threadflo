@@ -1,6 +1,7 @@
 import { atlas, frameTitles } from "./atlas";
 import { designFrame } from "./atlas-index";
 import { JOURNEYS, journeyParents, type Journey } from "./journeys";
+import { pullRequests, type PullNumber, type PullRecord, type PullState } from "./pull-requests";
 
 type Frame = { id: string; label: string; title: string; href: string };
 
@@ -12,6 +13,7 @@ const highlights: Record<string, string[]> = {
   production: ["productionorders", "jobreceive", "transfers"],
   sales: ["orders", "exchanges", "cart"],
   more: ["masters", "inventory", "connections"],
+  bridge: ["printing", "sync"],
 };
 const labels: Record<string, string> = {
   purchase: "Purchase home", newpurchase: "Scan invoice", capture: "Scan invoice",
@@ -61,53 +63,34 @@ export function journeyFrames(entry: Journey, visible: ReadonlySet<string>): Fra
   return [...frames.values()];
 }
 
-type State = "Merged" | "Draft" | "Open" | "Closed";
-export type PullRequest = { number: number; title: string; state: State; href: string; inherited: boolean };
+export type PullRequest = { number: number; title: string; state: PullState; href: string; inherited: boolean; absorbedBy?: number };
 
-// GitHub snapshot, 12 December 2026. A merged PR is not deployment evidence.
-const reviews = {
-  21: ["Partial receipts and supplier returns", "Merged"],
-  23: ["Job amendments and stock recovery", "Merged"],
-  41: ["Connect the More screens", "Merged"],
-  44: ["Review uncertain print jobs", "Draft"],
-  65: ["Pause Tally reads while offline", "Merged"],
-  75: ["Open a scanned piece in Production", "Open"],
-  77: ["Import items, suppliers and customers", "Draft"],
-  79: ["Prepare a customer reply from product facts", "Draft"],
-  84: ["Review advertising proposals", "Draft"],
-  88: ["Test WhatsApp messages in the communication lab", "Draft"],
-  89: ["Review stock recommendations before posting", "Draft"],
-  90: ["Track order handoffs and exceptions", "Draft"],
-  92: ["Reconcile bank statements and courier payments", "Draft"],
-  98: ["Check overlapping courier remittances", "Draft"],
-  100: ["Recover interrupted saves", "Draft"],
-  102: ["Receive stock by colourway", "Draft"],
-  103: ["Faster catalogue search", "Draft"],
-  104: ["Verify a cap match against reference photos", "Draft"],
-  106: ["Staging walkthrough", "Draft"],
-  107: ["Test storefront changes in a local preview", "Draft"],
-  108: ["Verify storefront variants", "Draft"],
-  110: ["Combine merchant pilot changes", "Draft"],
-  111: ["Restore catalogue photos", "Merged"],
-  112: ["Confirm Shopify variant mappings", "Draft"],
-  114: ["Correct the supplier return date", "Draft"],
-  115: ["Cap photo attribute study", "Draft"],
-  117: ["Load the full purchase catalogue", "Merged"],
-  119: ["Offline storefront reasoning study", "Draft"],
-  124: ["Consolidate and test the pilot candidate", "Draft"],
-  126: ["Check storefront answers against their evidence", "Draft"],
-  127: ["Check business dates and concurrent posting", "Draft"],
-} satisfies Record<number, [string, State]>;
-
-const direct: Record<string, (keyof typeof reviews)[]> = {
-  modules: [106, 110, 124], purchase: [21, 100, 117], review: [104], receive: [21, 102], confirm: [100],
-  supplierreturn: [21, 114], returnreview: [114, 127],
-  production: [23, 75], jobs: [23, 75], jobreceive: [100, 127], transfers: [127],
-  sales: [111, 103], sell: [111, 103, 127], checkout: [127], orders: [124], cart: [75, 103], salesrecords: [100],
-  more: [77, 41], inventory: [102, 112], connections: [112], bridge: [65, 44], printing: [44], sync: [65],
-  whatsapp: [88], help: [79], stock: [89], ops: [90], cash: [92, 98], ads: [84],
-  storefront: [108, 107, 119, 126], invoice: [21], scanner: [75], vision: [115, 104],
-  match: [104], attributes: [115],
+// Curated links, per journey. States come from the 21 December 2026 snapshot in
+// pull-requests.ts. A merged or absorbed PR is not deployment evidence.
+const direct: Record<string, PullNumber[]> = {
+  modules: [106, 110, 124, 136], purchase: [21, 100, 117, 136], review: [104], receive: [21, 102], confirm: [100],
+  capture: [4], supplierreturn: [21, 114], returnreview: [114, 127],
+  production: [23, 75, 136], jobs: [23, 75], jobreceive: [100, 127], transfers: [127],
+  sales: [111, 103, 136], sell: [111, 103, 127], checkout: [127], orders: [124], cart: [75, 103], salesrecords: [100],
+  more: [77, 41, 136], inventory: [102, 112], connections: [112, 160], bridge: [65, 44, 136], printing: [44], sync: [65],
+  whatsapp: [88], help: [79, 144], stock: [89, 85, 87, 137, 148], ops: [90, 137, 148, 158], cash: [92, 91, 98, 137, 148, 158],
+  ads: [84, 81, 83],
+  storefront: [108, 107, 119, 126, 120, 128, 129], invoice: [21], scanner: [75], vision: [115, 104, 150],
+  match: [104, 150], attributes: [115],
+  // The second HQ linked these, in its order. #119 and #126 stay with Storefront
+  // alone, so a follow-up to either still has one owner.
+  external: [96, 109, 97, 99], competitors: [109, 151], geography: [97], signals: [93, 99, 96], comms: [88],
+  decisions: [125], reorder: [125], assortment: [125, 109], categories: [115, 104],
+  datasync: [65, 100, 123], coordination: [101, 116], models: [115, 150],
+  tally: [65, 6, 7, 8, 10, 51, 160], shopify: [112, 160], razorpay: [160], zoho: [160], metaads: [160],
+  intelligence: [136],
+  // Added on 21 December 2026.
+  passport: [136], tax: [13], smartcapture: [2, 19], channelsync: [112, 123], offline: [162, 64],
+  founderhq: [139, 140, 161, 11, 66, 133], stacklibrarian: [145, 161], releasesteward: [145, 161],
+  evalsteward: [146, 161], triage: [146, 161], handoff: [147], brainkeeper: [147], agentnetwork: [159],
+  listing: [152], gst: [155], festive: [154], karigar: [154], wholesale: [153], buyers: [153],
+  returnsinsight: [156], costing: [156], onboarding: [157], connectionhealth: [142], booksposting: [142],
+  exportformat: [143], mappinglinking: [143],
 };
 
 export function journeyPullRequests(entry: Journey): PullRequest[] {
@@ -116,9 +99,9 @@ export function journeyPullRequests(entry: Journey): PullRequest[] {
   let source = entry.id;
   while (!direct[source] && journeyParents[source]) source = journeyParents[source];
   return (direct[source] ?? []).map(number => {
-    const [title, state] = reviews[number];
+    const { title, state, absorbedBy } = pullRequests[number] as PullRecord;
     return { number, title, state, inherited: source !== entry.id,
-      href: "https://github.com/Mady356/threadflo/pull/" + number };
+      href: "https://github.com/Mady356/threadflo/pull/" + number, ...(absorbedBy ? { absorbedBy } : {}) };
   });
 }
 

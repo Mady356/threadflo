@@ -3,7 +3,7 @@ import { merchantMetaAdsReleased } from "@/lib/integrations/meta-ads/availabilit
 import { notFound, redirect } from "next/navigation";
 import { getBridgePageAccess } from "@/lib/bridge/context";
 import { Screen } from "@/components/threadflo/ui";
-import { MetaAdsSettings } from "@/components/integrations/MetaAdsSettings";
+import { MetaConnection } from "@/components/threadflo/connections/MetaConnection";
 
 export const dynamic = "force-dynamic";
 export default async function Page() {
@@ -16,5 +16,5 @@ export default async function Page() {
         <p>Only an owner or admin can manage Meta Ads.</p>
       </Screen>
     );
-  return <Suspense><MetaAdsSettings /></Suspense>;
+  return <Suspense><MetaConnection /></Suspense>;
 }

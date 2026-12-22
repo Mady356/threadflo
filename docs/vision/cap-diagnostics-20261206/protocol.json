@@ -1,0 +1,2375 @@
+{
+  "version": "cap-diagnostics-v1",
+  "base_sha": "568c5b5cb7600c57352364d7922c2a5afe581d7b",
+  "source_manifest_sha256": "cc33532699690ca51801484353d8101a1cddc413c29c576ec9c9b0aff33052ce",
+  "comparison_cases_sha256": "9af800dfa5bd9c364d6ddb7af54ad0443d102cef0814425c089bfd5010eb3826",
+  "scope": "public-development-only",
+  "models_may_see": "upright RGB pixels and anonymous crop geometry only",
+  "methods": [
+    "palette_shape",
+    "fingerprint_whole",
+    "fingerprint_overall",
+    "fingerprint_repeat_structure",
+    "automatic_region_rgb",
+    "automatic_region_gray",
+    "marked_region_rgb",
+    "marked_region_gray"
+  ],
+  "analysis_max_side": 512,
+  "automatic_crop_limit": 6,
+  "sam_prompt": "fixed central 5%-95% box, no category/text input",
+  "automatic_regions": "existing contrast proposals, cap SAM parent, quality order; regions stay unverified",
+  "crop_preprocess": "existing 224px DINO RGB and gray-autocontrast-context-v1, Hungarian set ranker",
+  "near_duplicate_policy": {
+    "phash_max_hamming": 4,
+    "matches": [],
+    "self_excluded": true,
+    "source_series_different_photos_retained": true
+  },
+  "rows": [
+    {
+      "id": "C01",
+      "sha256": "889c0bd7565cdb51195413c1d26b085a6efbc0c658f3610c63f4e7ff2317c100",
+      "size": [
+        2048,
+        1362
+      ],
+      "source_group": "C01",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "visible",
+      "skip": "group scene",
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C02",
+      "sha256": "2de170f69b98807e6d1c40fb5df9e8244df586b6178f545d10c78cfa22ae98c0",
+      "size": [
+        1640,
+        2048
+      ],
+      "source_group": "C02",
+      "view": "oblique/front",
+      "pool": [
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.34,
+            0.4,
+            0.75,
+            0.66
+          ],
+          "bbox_packaged_xyxy": [
+            558,
+            819,
+            1230,
+            1352
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C03",
+      "sha256": "0619322d4ddb7f51697122dc64dc41a313b03a69edef85d4fae210114f8e5374",
+      "size": [
+        1536,
+        2048
+      ],
+      "source_group": "BFP",
+      "view": "front",
+      "pool": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C04",
+        "C05",
+        "C06"
+      ],
+      "decoration_mate_hypotheses": [
+        "C04"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.33,
+            0.14,
+            0.67,
+            0.55
+          ],
+          "bbox_packaged_xyxy": [
+            507,
+            287,
+            1029,
+            1126
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C04",
+      "sha256": "56d9a05b3f562e48766d38e8d3901227614b979bef1fe03eadfec2544afe005f",
+      "size": [
+        2048,
+        1536
+      ],
+      "source_group": "BFP",
+      "view": "side",
+      "pool": [
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C03",
+        "C05",
+        "C06"
+      ],
+      "decoration_mate_hypotheses": [
+        "C03"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.23,
+            0.12,
+            0.34,
+            0.53
+          ],
+          "bbox_packaged_xyxy": [
+            471,
+            184,
+            696,
+            814
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": true
+        },
+        {
+          "bbox_normalized_xyxy": [
+            0.43,
+            0.51,
+            0.69,
+            0.76
+          ],
+          "bbox_packaged_xyxy": [
+            881,
+            783,
+            1413,
+            1167
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": true
+        }
+      ],
+      "visibility": "partial",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C05",
+      "sha256": "f90c0b0227c13d21497f3869deef952534e96f25f68be5bfded44706208df60e",
+      "size": [
+        1536,
+        2048
+      ],
+      "source_group": "BFP",
+      "view": "rear",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C03",
+        "C04",
+        "C06"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.28,
+            0.36,
+            0.75,
+            0.53
+          ],
+          "bbox_packaged_xyxy": [
+            430,
+            737,
+            1152,
+            1085
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C06",
+      "sha256": "d60338207a5686d1cd15c229204656c9798d6ccc25a5f4881701033a616e7f4a",
+      "size": [
+        2048,
+        1536
+      ],
+      "source_group": "BFP",
+      "view": "side",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C03",
+        "C04",
+        "C05"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.28,
+            0.56,
+            0.66,
+            0.75
+          ],
+          "bbox_packaged_xyxy": [
+            573,
+            860,
+            1352,
+            1152
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C07",
+      "sha256": "bb24d114487744803e3c28f591d9eea9afd8d7646c825bbf88d5b0e2679887af",
+      "size": [
+        2048,
+        1366
+      ],
+      "source_group": "C07",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.53,
+            0.49,
+            0.66,
+            0.6
+          ],
+          "bbox_packaged_xyxy": [
+            1085,
+            669,
+            1352,
+            820
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C08",
+      "sha256": "9cf5f6c7179b7a8e81144a0e136c8b39499d958e8db956f4f1d81dbd21493c64",
+      "size": [
+        1525,
+        2048
+      ],
+      "source_group": "becherovka",
+      "view": "top/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C09"
+      ],
+      "decoration_mate_hypotheses": [
+        "C09"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.74,
+            0.69,
+            0.81,
+            0.85
+          ],
+          "bbox_packaged_xyxy": [
+            1128,
+            1413,
+            1235,
+            1741
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C09",
+      "sha256": "ce10dbd9b06df5e6a6a2b750fb0d5001983e01749cff88ad43f658dcf500085c",
+      "size": [
+        2048,
+        1536
+      ],
+      "source_group": "becherovka",
+      "view": "side",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C08"
+      ],
+      "decoration_mate_hypotheses": [
+        "C08"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.16,
+            0.57,
+            0.32,
+            0.65
+          ],
+          "bbox_packaged_xyxy": [
+            328,
+            876,
+            655,
+            998
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C10",
+      "sha256": "ee80a22263aa12105f9cb75195da9aa59c63987049aa0e4afd6e6a49770d1e5f",
+      "size": [
+        1536,
+        2048
+      ],
+      "source_group": "C10",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "not_visible_or_unassessable",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C12",
+      "sha256": "72bf6e95cbcc2c02c986d879a03cb9fb378bf22a936d20f567f6a7b6a29fa585",
+      "size": [
+        1512,
+        2016
+      ],
+      "source_group": "C12",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.48,
+            0.3,
+            0.66,
+            0.54
+          ],
+          "bbox_packaged_xyxy": [
+            726,
+            605,
+            998,
+            1089
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C13",
+      "sha256": "245030f7729974fa9aa8bd6688d4fd27fdba041facb0fafe4ec95e404860a888",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "C13",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.38,
+            0.22,
+            0.68,
+            0.49
+          ],
+          "bbox_packaged_xyxy": [
+            190,
+            147,
+            340,
+            327
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C14",
+      "sha256": "7b8778f4f416891e11462357ad0496313511b8ba550a5b1fc42abdec701907f5",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "C14",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.27,
+            0.28,
+            0.88,
+            0.53
+          ],
+          "bbox_packaged_xyxy": [
+            135,
+            187,
+            440,
+            354
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C15",
+      "sha256": "6987e7e7e1adefcfba176f3a32f8ad29e0d2c2dfd46724ecc2f01f98abc91a50",
+      "size": [
+        960,
+        720
+      ],
+      "source_group": "fsb-group",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "visible",
+      "skip": "three caps",
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C16",
+      "sha256": "25fc884884523c1374f02f3c54e41fb6422069ce9604318442a29e719b2aedc5",
+      "size": [
+        960,
+        720
+      ],
+      "source_group": "fsb-group",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "visible",
+      "skip": "three caps",
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C17",
+      "sha256": "d3201d9494c1f85a2d3ff6d9c7e3a677c88517af627a8f534143916cf29e5844",
+      "size": [
+        960,
+        761
+      ],
+      "source_group": "games-maker",
+      "view": "side",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C18"
+      ],
+      "decoration_mate_hypotheses": [
+        "C18"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.73,
+            0.32,
+            0.83,
+            0.56
+          ],
+          "bbox_packaged_xyxy": [
+            701,
+            244,
+            797,
+            426
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": true
+        }
+      ],
+      "visibility": "partial",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C18",
+      "sha256": "47d98777d40776c849b2d6b63d604606154781420cd9ea9541e192f611df12eb",
+      "size": [
+        500,
+        697
+      ],
+      "source_group": "games-maker",
+      "view": "front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C17"
+      ],
+      "decoration_mate_hypotheses": [
+        "C17"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.1,
+            0.45,
+            0.34,
+            0.64
+          ],
+          "bbox_packaged_xyxy": [
+            50,
+            314,
+            170,
+            446
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C19",
+      "sha256": "e3af214cc59969c2bfbbf0cc2b6cb94cf55cf664f99d15ba95b7ad699e2539c7",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "C19",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.15,
+            0.2,
+            0.79,
+            0.57
+          ],
+          "bbox_packaged_xyxy": [
+            75,
+            133,
+            395,
+            380
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C20",
+      "sha256": "f57cb1651e21be7dcece0ceec9c8d7ceb094999c759d074ccad288f2489cdbbb",
+      "size": [
+        960,
+        960
+      ],
+      "source_group": "C20",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.3,
+            0.33,
+            0.69,
+            0.52
+          ],
+          "bbox_packaged_xyxy": [
+            288,
+            317,
+            662,
+            499
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C21",
+      "sha256": "813bc7f7290ed426912ed46284616d45be9c5477d8729a0d2d13ed8b4462395c",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "C21",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.26,
+            0.45,
+            0.65,
+            0.66
+          ],
+          "bbox_packaged_xyxy": [
+            130,
+            300,
+            325,
+            440
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C22",
+      "sha256": "9315e7c516613077d7f7bfe48b9da63e0512243546168247bfac09e11dc4c690",
+      "size": [
+        960,
+        640
+      ],
+      "source_group": "C22",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.3,
+            0.33,
+            0.62,
+            0.58
+          ],
+          "bbox_packaged_xyxy": [
+            288,
+            211,
+            595,
+            371
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C23",
+      "sha256": "0eb5ce8462606714843e3df63ff1c13b577644096df59470b563633eb24e0b48",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "C23",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.35,
+            0.5,
+            0.7,
+            0.7
+          ],
+          "bbox_packaged_xyxy": [
+            175,
+            334,
+            350,
+            467
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C24",
+      "sha256": "4c5b55c23e246768cfc8b3f57636ba9620499758e328f0f6acd962bf972837a7",
+      "size": [
+        960,
+        720
+      ],
+      "source_group": "C24",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.23,
+            0.12,
+            0.58,
+            0.49
+          ],
+          "bbox_packaged_xyxy": [
+            221,
+            86,
+            557,
+            353
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C25",
+      "sha256": "48498e5516d39ce3d84a3b059bccebb70eb17cba7ff5b89f63606dbfec5dcb01",
+      "size": [
+        500,
+        630
+      ],
+      "source_group": "C25",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.31,
+            0.38,
+            0.68,
+            0.63
+          ],
+          "bbox_packaged_xyxy": [
+            155,
+            239,
+            340,
+            397
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C27",
+      "sha256": "21db0b487ea3d9ab1418cf65498a3d0708c6770029f19c60523f24b96ea70b57",
+      "size": [
+        960,
+        582
+      ],
+      "source_group": "pokerstars",
+      "view": "top/side",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.29,
+            0.24,
+            0.38,
+            0.61
+          ],
+          "bbox_packaged_xyxy": [
+            278,
+            140,
+            365,
+            355
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": true
+        }
+      ],
+      "visibility": "partial",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C28",
+      "sha256": "05d59bf9277d9a0dc1cb9bf257f2f1d35910843bd50a2b56454d6595caf45554",
+      "size": [
+        960,
+        720
+      ],
+      "source_group": "pbs",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C29"
+      ],
+      "decoration_mate_hypotheses": [
+        "C29"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.28,
+            0.22,
+            0.64,
+            0.57
+          ],
+          "bbox_packaged_xyxy": [
+            269,
+            158,
+            614,
+            410
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C29",
+      "sha256": "7cd1c45770016c739274ee34c3819e8ef06ba73041a2e55eedb10ea0399cea18",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "pbs",
+      "view": "side/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C28"
+      ],
+      "decoration_mate_hypotheses": [
+        "C28"
+      ],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.2,
+            0.36,
+            0.44,
+            0.59
+          ],
+          "bbox_packaged_xyxy": [
+            100,
+            240,
+            220,
+            394
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C30",
+      "sha256": "6966ca129ffe2ddca70552c524173a672ed6fb0437c354dba7ed68e9eec7c01d",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "scdf",
+      "view": "front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C31"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.35,
+            0.14,
+            0.69,
+            0.41
+          ],
+          "bbox_packaged_xyxy": [
+            175,
+            93,
+            345,
+            273
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C31",
+      "sha256": "82e9f55a725c432902335e506cf9e38645df18790d6e0ab7e74d822998ac3123",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "scdf",
+      "view": "rear",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C30"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.28,
+            0.4,
+            0.68,
+            0.55
+          ],
+          "bbox_packaged_xyxy": [
+            140,
+            267,
+            340,
+            367
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C32",
+      "sha256": "d1f6f333ec57ae4d5d29e900f144b4c5c8f5490d8ef294cf3c2e0fa4bb1b5319",
+      "size": [
+        960,
+        720
+      ],
+      "source_group": "sco-related",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C33"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "visible",
+      "skip": "two caps",
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C33",
+      "sha256": "60b6ec81f66c33a9b6891b1fc4f642ef8640e2f024219d404924f40ea6215f5c",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "sco-related",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.56,
+            0.4,
+            0.86,
+            0.61
+          ],
+          "bbox_packaged_xyxy": [
+            280,
+            267,
+            430,
+            407
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C34",
+      "sha256": "53ba6310770c4b0270efb2a7ab8f6706935baf4c0c81062c353e12491218ab89",
+      "size": [
+        500,
+        649
+      ],
+      "source_group": "C34",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "visible",
+      "skip": "view collage",
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C35",
+      "sha256": "ff26e32bd7da48464383f2fda73544e49d847d9ce53774edf31bcb9db388253b",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "C35",
+      "view": "oblique/front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.38,
+            0.39,
+            0.59,
+            0.59
+          ],
+          "bbox_packaged_xyxy": [
+            190,
+            260,
+            295,
+            394
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C36",
+      "sha256": "c83c62cd58ae66baeb51f163fe2b5440f9da796183c630e1db2c36b1f6533051",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "138",
+      "view": "rear/top",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C37",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C37",
+        "C38"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "not_visible_or_unassessable",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C37",
+      "sha256": "7b5a73eb7fc9fafdf56f260b37f2da4c78df042dfb497efe097aaca364793dca",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "138",
+      "view": "rear/interior",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C38"
+      ],
+      "appearance_mate_hypotheses": [
+        "C36",
+        "C38"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [],
+      "visibility": "not_visible_or_unassessable",
+      "skip": null,
+      "independent_human_labels": 0
+    },
+    {
+      "id": "C38",
+      "sha256": "e695590e2b964443bf1c7e8ec07e52f9b132d929a5152264937826c100cc54da",
+      "size": [
+        500,
+        667
+      ],
+      "source_group": "138",
+      "view": "front",
+      "pool": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C33",
+        "C35",
+        "C36",
+        "C37"
+      ],
+      "appearance_mate_hypotheses": [
+        "C36",
+        "C37"
+      ],
+      "decoration_mate_hypotheses": [],
+      "marked_regions": [
+        {
+          "bbox_normalized_xyxy": [
+            0.34,
+            0.47,
+            0.77,
+            0.65
+          ],
+          "bbox_packaged_xyxy": [
+            170,
+            313,
+            385,
+            434
+          ],
+          "provenance": "assistant_manual_pre_score",
+          "partial": false
+        }
+      ],
+      "visibility": "visible",
+      "skip": null,
+      "independent_human_labels": 0
+    }
+  ],
+  "gallery_ids": [
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C12",
+    "C13",
+    "C14",
+    "C17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C27",
+    "C28",
+    "C29",
+    "C30",
+    "C31",
+    "C33",
+    "C35",
+    "C36",
+    "C37",
+    "C38"
+  ],
+  "scene_diagnostic": {
+    "parent": "C32",
+    "regions": [
+      [
+        0.1,
+        0.35,
+        0.42,
+        0.51
+      ],
+      [
+        0.65,
+        0.33,
+        0.93,
+        0.47
+      ]
+    ],
+    "provenance": "supplied_assistant_proposed_dev_only",
+    "independent_photo_metric": false
+  },
+  "slices": {
+    "independent_natural_lighting": "NOT_EVALUATED: no verified lighting pairs",
+    "commercial_colorways": "NOT_EVALUATED: no supplier verification",
+    "reviewed_no_match": "NOT_EVALUATED: no independent reviewed no-match labels",
+    "verifier": "NOT_EVALUATED: Jev kept offline"
+  },
+  "validation": "PENDING_TWO_INDEPENDENT_HUMANS_AND_ADJUDICATION",
+  "protocol_sha256": "3daa790bca4d9a652202f73282e9e1c7a1a6256aa675cbda3eb4879b77fcbacd"
+}

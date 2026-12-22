@@ -18,6 +18,9 @@ type Cache = {
 };
 const minute = 60_000;
 const byteLimit = 2 * 1024 * 1024;
+/** Recent pull requests are read newest-updated first, in pages, up to a fixed bound. */
+export const RECENT_PAGE = 50;
+export const RECENT_LIMIT = 100;
 
 function check(condition: unknown): asserts condition {
   if (!condition) throw new Error("github_read_unavailable");
@@ -33,6 +36,10 @@ function validNumber(n: unknown): n is number {
 }
 
 const fields = "number state isDraft headRefOid updatedAt isCrossRepository";
+const recentPage = (after: string) => `recent: pullRequests(first: ${RECENT_PAGE}${after}, orderBy: { field: UPDATED_AT, direction: DESC }) {
+        nodes { ${fields} baseRefName files(first: 100) { nodes { path } pageInfo { hasNextPage } } }
+        pageInfo { hasNextPage endCursor }
+      }`;
 function query(ids: number[]) {
   // Only integer literals from the server's reviewed list can enter this query.
   check(ids.length <= 100 && ids.every(validNumber));
@@ -40,12 +47,17 @@ function query(ids: number[]) {
     repository(owner: "Mady356", name: "threadflo") {
       nameWithOwner
       ${ids.map(id => `p${id}: pullRequest(number: ${id}) { ${fields} headRefName }`).join("\n")}
-      recent: pullRequests(first: 20, orderBy: { field: UPDATED_AT, direction: DESC }) {
-        nodes { ${fields} baseRefName files(first: 100) { nodes { path } pageInfo { hasNextPage } } }
-      }
+      ${recentPage("")}
     }
   }` });
 }
+// Later pages carry GitHub's opaque cursor as a variable, never inside the query text.
+const nextQuery = `query LivingMapRecent($after: String!) {
+    repository(owner: "Mady356", name: "threadflo") {
+      nameWithOwner
+      ${recentPage(", after: $after")}
+    }
+  }`;
 
 function pull(row: Record<string, unknown>): GitHubPull {
   const { number, state, headRefOid: head, isDraft, updatedAt } = row;
@@ -58,31 +70,35 @@ function pull(row: Record<string, unknown>): GitHubPull {
     state: state === "MERGED" ? "Merged" : state === "CLOSED" ? "Closed" : isDraft ? "Draft" : "Open" };
 }
 
-function parse(payload: unknown, ids: number[]) {
+function repository(payload: unknown) {
   const result = record(payload);
   check(result.errors === undefined || (Array.isArray(result.errors) && !result.errors.length));
   const repo = record(record(result.data).repository);
   check(repo.nameWithOwner === "Mady356/threadflo");
-  // A stack hints at related work only for an unambiguous, same-repository
-  // branch. Never forward branch names, which may contain unrelated details.
-  const branches = new Map<string, number | null>();
-  const tracked = ids.map(id => {
-    const raw = record(repo["p" + id]);
-    const item = pull(raw);
-    if (raw.isCrossRepository === false && typeof raw.headRefName === "string" && raw.headRefName &&
-        (item.state === "Open" || item.state === "Draft")) {
-      branches.set(raw.headRefName, branches.has(raw.headRefName) ? null : id);
-    }
-    check(item.number === id);
-    return item;
-  });
-  const rows = record(repo.recent).nodes;
-  check(Array.isArray(rows) && rows.length <= 20);
-  const recent = rows.map(node => {
+  return repo;
+}
+
+type Recent = GitHubResult["recent"][number];
+type Page = { rows: Recent[]; next: string | null };
+
+/**
+ * One page of recent pull requests. On the first page a pinned row must agree with the
+ * tracked read in the same response. A later page is a separate read, so a pinned row
+ * there is dropped: the tracked reading already represents it.
+ */
+function parsePage(repo: Record<string, unknown>, tracked: GitHubPull[], branches: Map<string, number | null>, later = false): Page {
+  const recent = record(repo.recent);
+  const rows = recent.nodes;
+  check(Array.isArray(rows) && rows.length <= RECENT_PAGE);
+  const page = recent.pageInfo === undefined ? { hasNextPage: false, endCursor: null } : record(recent.pageInfo);
+  check(typeof page.hasNextPage === "boolean");
+  const next = page.hasNextPage ? page.endCursor : null;
+  check(next === null || (typeof next === "string" && next.length > 0 && next.length <= 200 && !/\p{Cc}/u.test(next)));
+  const parsed = rows.map(node => {
     const row = record(node);
     const item = pull(row);
     const pinned = tracked.find(p => p.number === item.number);
-    check(!pinned || (item.state === pinned.state && item.head === pinned.head && item.updatedAt === pinned.updatedAt));
+    check(later || !pinned || (item.state === pinned.state && item.head === pinned.head && item.updatedAt === pinned.updatedAt));
     const files = record(row.files);
     const truncated = record(files.pageInfo).hasNextPage;
     check(typeof truncated === "boolean" && Array.isArray(files.nodes) && files.nodes.length <= 100);
@@ -96,8 +112,27 @@ function parse(payload: unknown, ids: number[]) {
       ? branches.get(row.baseRefName) : null;
     return { ...item, paths: [...new Set(paths)], truncated, ...(parent ? { basedOn: parent } : {}) };
   });
-  check(new Set(recent.map(p => p.number)).size === recent.length);
-  return { tracked, recent };
+  check(new Set(parsed.map(p => p.number)).size === parsed.length);
+  return { next: next as string | null,
+    rows: later ? parsed.filter(p => !tracked.some(t => t.number === p.number)) : parsed };
+}
+
+function parse(payload: unknown, ids: number[]) {
+  const repo = repository(payload);
+  // A stack hints at related work only for an unambiguous, same-repository
+  // branch. Never forward branch names, which may contain unrelated details.
+  const branches = new Map<string, number | null>();
+  const tracked = ids.map(id => {
+    const raw = record(repo["p" + id]);
+    const item = pull(raw);
+    if (raw.isCrossRepository === false && typeof raw.headRefName === "string" && raw.headRefName &&
+        (item.state === "Open" || item.state === "Draft")) {
+      branches.set(raw.headRefName, branches.has(raw.headRefName) ? null : id);
+    }
+    check(item.number === id);
+    return item;
+  });
+  return { tracked, branches, page: parsePage(repo, tracked, branches) };
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -140,18 +175,33 @@ export function createGitHubReader(numbers: number[], options: Options = {}) {
   const getToken = options.token ?? (() => process.env.THREADFLO_MAP_GITHUB_TOKEN);
   let cache: Cache | undefined;
 
+  async function post(slot: Cache, token: string, payload: string) {
+    const response = await (options.fetch ?? fetch)("https://api.github.com/graphql", {
+      method: "POST", body: payload, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8_000),
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json",
+        "User-Agent": "Threadflo-Living-Map" },
+    });
+    slot.retryAt = Math.max(slot.retryAt, rateLimit(response.headers, now()));
+    return readJson(response);
+  }
+
   async function load(slot: Cache, token: string): Promise<GitHubResult> {
     try {
-      const response = await (options.fetch ?? fetch)("https://api.github.com/graphql", {
-        method: "POST", body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8_000),
-        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json",
-          "User-Agent": "Threadflo-Living-Map" },
-      });
-      slot.retryAt = rateLimit(response.headers, now());
-      const data = parse(await readJson(response), ids);
+      slot.retryAt = 0;
+      const { tracked, branches, page } = parse(await post(slot, token, body), ids);
+      const recent = [...page.rows];
+      // Page further back only while GitHub says there is more, up to a fixed number of reads.
+      for (let next = page.next, reads = 1; next && reads < RECENT_LIMIT / RECENT_PAGE; reads++) {
+        const more = parsePage(repository(await post(slot, token, JSON.stringify({ query: nextQuery, variables: { after: next } }))), tracked, branches, true);
+        recent.push(...more.rows);
+        next = more.next;
+      }
+      // An update between pages can move a pull request; keep its first, newest reading.
+      const seen = new Set<number>();
+      const rows = recent.filter(p => !seen.has(p.number) && Boolean(seen.add(p.number))).slice(0, RECENT_LIMIT);
       const at = now();
       slot.expires = at + 5 * minute;
-      return { ...data, source: "github", checkedAt: new Date(at).toISOString() };
+      return { tracked, recent: rows, source: "github", checkedAt: new Date(at).toISOString() };
     } catch {
       slot.expires = 0;
       return slot.value?.checkedAt ? { ...slot.value, source: "stale" } : empty("unavailable");

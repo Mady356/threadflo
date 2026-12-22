@@ -13,7 +13,13 @@ import { JourneyDetail } from "./journey-detail";
 import { journeyState } from "./journey-model";
 import { journeyByComponent } from "@/lib/living-map/journeys";
 import { useReviewFeed } from "./github-changes";
-import { Overview } from "./overview";
+import { Work } from "./overview";
+import { Today } from "./today";
+import { Logistics } from "./logistics";
+import { useWorkerQueue } from "./hq-work";
+import { useWaitingBadge } from "./hq-notify";
+import { attentionCount } from "@/lib/living-map/hq-today";
+import { manifestoFor } from "@/lib/living-map/manifesto";
 import { AtlasIndex } from "./atlas-index";
 import { AtlasPage, explorerHref } from "./atlas-page";
 import { KnowledgeDialog } from "./knowledge-dialog";
@@ -52,7 +58,11 @@ export function LivingMapWorkspace() {
   const requestedId = params.get("component");
   const session = params.get("session");
   const savedSession = session !== "new" ? session : null;
-  const inbox = !session && params.get("area") === "overview";
+  const work = !session && params.get("area") === "work";
+  const logistics = !session && params.get("area") === "logistics";
+  // The HQ opens on Today. A part, branch, component or tool has to be named to leave it.
+  const home = !["area", "component", "group", "catalog", "directory", "branch"].some(key => params.has(key));
+  const inbox = !session && (params.get("area") === "overview" || home);
   const requestedFocus = params.get("focus");
   const focus = requestedFocus === "goal" || requestedFocus === "assessment" || requestedFocus === "audit" ? requestedFocus : undefined;
   const overview = requestedId === ROOT_ID;
@@ -82,7 +92,9 @@ export function LivingMapWorkspace() {
       setData(null);
       setLoadState("loading");
     }
-    if (!inbox || document.visibilityState === "visible") fetch("/api/internal/living-map/workspace", { cache: "no-store", signal: request.signal }).then(async response => {
+    // Opening Today records the founder's visit, once. Every other load, and each refresh below, only reads.
+    const visit = inbox ? { method: "POST", headers: { "content-type": "application/json" }, body: "{}" } : {};
+    if (!inbox || document.visibilityState === "visible") fetch("/api/internal/living-map/workspace", { ...visit, cache: "no-store", signal: request.signal }).then(async response => {
       if (!response.ok) throw new Error(response.status === 404 ? "denied" : "unavailable");
       const result = await response.json();
       if (!request.signal.aborted) { setData(result); setLoadState("ready"); }
@@ -102,7 +114,7 @@ export function LivingMapWorkspace() {
   // The page 10 explorer is the default view of a component. The earlier V2 shell
   // is reached explicitly through Tools → Component index (catalog=1) or explore=0.
   const explore = params.get("explore") !== "0" && params.get("catalog") !== "1";
-  const monitoring = Boolean(data?.author && !session && (inbox || (explore && requestedId)));
+  const monitoring = Boolean(data?.author && !session && (inbox || work || logistics || (explore && requestedId)));
   const viewer = data?.author;
   useEffect(() => {
     if (!monitoring) return;
@@ -121,7 +133,8 @@ export function LivingMapWorkspace() {
         const next: MapSnapshot = await res.json();
         if (controller.signal.aborted) return;
         if (next.author !== viewer || !next.notesAllowed) return onAccessChanged();
-        setData(next);
+        // "Since you were last here" stays measured from the visit that opened the page.
+        setData(previous => previous?.today && next.today ? { ...next, today: { ...next.today, since: previous.today.since } } : next);
         setLoadState("ready");
       } catch {
         if (!controller.signal.aborted) setLoadState("unavailable");
@@ -194,14 +207,23 @@ export function LivingMapWorkspace() {
         </div>;
   const catalog = params.get("catalog") === "1";
   const journey = !catalog && exploring && component && journeyByComponent[component.id];
-  const reviews = useReviewFeed(Boolean(data && (inbox || exploring)), onAccessChanged);
+  const reviews = useReviewFeed(Boolean(data && (inbox || work || exploring)), onAccessChanged);
   const landing = !catalog && map && !requestedId && !session && !group;
+  // One read of the Mac queue for the whole HQ page, on the snapshot's refresh: Today, Work, the count beside Today
+  // and the tab title all show the same jobs.
+  const queue = useWorkerQueue(Boolean(data?.notesAllowed && data.author && (inbox || landing || journey)), null, data);
+  // Everything in Today's "Needs attention", shown or folded: the count beside Today and in the tab title.
+  const waiting = queue.status === "ready" && queue.data ? attentionCount(queue.data, id => manifestoFor(id)?.revision) : 0;
+  useWaitingBadge(waiting);
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
-      <JourneyShell selection={selection} overview={inbox} detail={journey ? component?.id : undefined} fixture={data?.designFixture}>
+      <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : logistics ? "logistics" : "map"} waiting={waiting}
+        detail={journey ? component?.id : undefined} fixture={data?.designFixture} snapshot={data}>
         {notice}
-        {data && (inbox ? <Overview reviews={reviews} snapshot={data} onAccessChanged={onAccessChanged} />
+        {data && (inbox ? <Today reviews={reviews} snapshot={data} queue={queue} />
+          : work ? <Work reviews={reviews} snapshot={data} queue={queue} job={params.get("job")} macs={params.get("macs") === "1"} />
+          : logistics ? <Logistics snapshot={data} queue={queue} />
           : <>
             <JourneyMap selection={selection} snapshot={data} detail={journey ? journey.id : undefined} />
             {journey && component && <JourneyDetail key={JSON.stringify([component.id, data.author])}

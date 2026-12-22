@@ -1,0 +1,93 @@
+// Runs inside the isolated engine with no host bindings.
+const assert={
+ ok(v){if(!v)throw Error("fixture table")},
+ equal(a,b){if(a!==b)throw Error("fixture scope")},
+ deepEqual(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw Error("fixture scope")}
+};
+const id=n=>'b1050000-0000-4000-8000-'+String(n).padStart(12,'0');
+const actor={businessId:'B',businessGroupId:'G',role:'test'};
+function fixture(count, mixed){
+ const products=[],profiles=new Map(),unit=new Map(),master=new Map();
+ const fields=Array.from({length:8},(_,i)=>({attribute:'cap_attribute_'+i,selected:{availability:'value',value:i===0?'oceanblue':'cotton',basis:'staff_observed'}}));
+ for(let i=0;i<count;i++){
+  const key=id(i),other=mixed&&i%9===0;
+  const p={id:key,title:'Cap '+(i%31),price:100+i%6,current_entity_id:other?'other':'E',category:i%3?'trucker':'dad',color_note:'gold',business_group_id:'G',status:mixed&&i%29===0?'archived':'active'};
+  if(mixed&&i%4===0){p.item_master_id='m'+i;master.set(p.item_master_id,{id:p.item_master_id,occasion:'summer',business_group_id:'G'})}
+  if(mixed&&i%8===1)p.parent_product_id=id(i-1);
+  products.push(p);
+  unit.set(key,{product_id:key,location_id:i%3?'L':'S',status:i%5?'in_stock':'reserved',quantity:2});
+  const entry={target_id:key,document:{subject:{scope:'design'},fields,invalid:mixed&&i%17===0}};
+  profiles.set(key,mixed&&i%11===0?[entry,entry]:[entry]);
+ }
+ return {products,unit,master,profiles};
+}
+function load(js){
+ let data,calls,failProfile,local;
+ const lib={
+  number:Number,AuthError:class extends Error{},saleableUnit:u=>u.status==='in_stock',
+  validateProfile:p=>{if(p.invalid)throw Error('invalid');return p},
+  resolveProductKnowledge:p=>p,canAccessFunction:()=>false,
+  loadTaxProfiles:async()=>new Map(),profileAt:()=>undefined,
+  actualVariantFacts:p=>({colour:p.colour,size:p.size}),filterCatalogueCandidates:(arr,f)=>arr.filter(x=>(!f.category||x.product.category===f.category)&&(f.maxPrice==null||x.line.rate<=f.maxPrice)),
+  variantOptions:arr=>({count:arr.length}),salesPublicProduct:p=>p,
+  receiptSellingPrice:(u,p)=>p.price,stockReceiptOrder:()=>0,businessDisplayCode:(...args)=>args.find(Boolean),
+  salesLocalDB:()=>local,createSupabaseAdminClient:()=>db,salesDatabase:()=>db
+ };
+ const db={from(table){
+  const scope={};let part=[],from=0,to=Infinity,one=false;
+  return {select(){return this},order(){return this},eq(k,v){scope[k]=v;return this},in(k,ids){part=ids;return this},limit(n){to=n;return this},
+    range(i,j){from=i;to=j+1;return this},maybeSingle(){one=true;return this},
+    then(resolve,reject){try{
+     let rows=[];
+     if(table==='inventory_locations'){
+      assert.equal(scope.company_entity_id,'E');
+      rows=[{id:'L',name:'Current'},{id:'S',name:'Other'}].filter(x=>!scope.id||scope.id===x.id);
+     }else if(table==='products'){
+      assert.equal(scope.business_group_id,'G');rows=data.products;
+     }else if(table==='clothing_profiles'){
+      assert.deepEqual(scope,{business_id:'B',entity_id:'E',target_type:'product'});
+      calls.push(part);if(failProfile)return resolve({error:'synthetic'});
+      rows=part.flatMap(k=>data.profiles.get(k)??[]);
+     }else if(table==='inventory_units')rows=part.map(k=>data.unit.get(k)).filter(Boolean);
+     else if(table==='item_masters')rows=part.map(k=>data.master.get(k)).filter(Boolean);
+     else assert.ok(['media_assets','purchase_line_items','sale_line_items'].includes(table),table);
+     resolve({count:rows.length,data:one?rows[0]:rows.slice(from,to),error:null});
+    }catch(e){reject(e)}}
+  }
+ }};
+ const run=Function(...Object.keys(lib),'"use strict";\n'+js+'\nreturn salesCataloguePage;')(...Object.values(lib));
+ return async (dataset,input,options={})=>{
+  data=dataset;calls=[];failProfile=options.failProfile;local=options.local;
+  const start=Date.now();const result=await run(actor,input);
+  return {elapsed:Date.now()-start,result,calls};
+ };
+}
+const input=(liked,query='oceanblue',occasion='',offset=0,extra={})=>({entity:'E',location:'L',filters:{query,occasion,category:'',maxPrice:null,liked,...extra},offset});
+const run=load(source);
+const data=fixture(415,true),ids=Array.from({length:200},(_,i)=>id(i*2));
+const results=[];
+for(const likes of [null,undefined,[],[id(0)],[id(1),id(1),id(18),'missing',id(22),id(17)],ids]){
+ for(const [q,occ] of [['',''],['oceanblue',''],['CAP','summer'],['','OCEANBLUE'],['gold',''],['no-match',''],['cap','']]){
+  for(const offset of [0,40,400]){
+   const x=input(likes,q,occ,offset,offset===400?{category:'dad',maxPrice:102}:{});
+   const {result,calls}=await run(data,x);
+   results.push([result,calls.flat()]);
+  }
+ }
+}
+const controls=[];
+for(const [req,opts] of [[{...input(ids),location:'unknown'},{}],[input(ids),{failProfile:true}],[input(ids),{local:true}]]){
+ try{const r=await run(data,req,opts);controls.push(r.calls.length)}
+ catch(e){controls.push(/authorised/.test(e.message)?'location':/reviewed product/.test(e.message)?'profile':'other')}
+}
+const large=fixture(5000,false),bench=[];
+for(const likes of [ids.slice(0,40),ids,null]){
+ const times=[];
+ let sample;
+ for(let i=-1;i<7;i++){
+  sample=await run(large,input(likes));
+  if(i>=0)times.push(sample.elapsed);
+ }
+ bench.push({ms:times.sort((a,b)=>a-b)[3],batches:sample.calls.length,ids:sample.calls.flat(),result:sample.result});
+}
+return {results,controls,bench};

@@ -171,6 +171,17 @@ export async function status(businessId: string) {
 }
 
 /** The account must be one Meta lists for this grant; Login for Business asset selection decides that list. */
+/** Stored state only, with no call to Meta. Used by the Connections directory. */
+export async function summary(businessId: string) {
+  const c = metaConfig();
+  if (!c.configured || !c.key) return { state: "unavailable" as const };
+  const row = await loadRow(businessId);
+  if (!row) return { state: "not_connected" as const };
+  const base = { adAccountId: row.ad_account_id, adAccountName: row.ad_account_name, expiresAt: row.token_expires_at, updatedAt: row.updated_at };
+  if (row.token_expires_at && new Date(row.token_expires_at).getTime() <= Date.now()) return { state: "expired" as const, ...base };
+  return { state: row.ad_account_id ? ("connected" as const) : ("choose_account" as const), ...base };
+}
+
 export async function selectAdAccount(businessId: string, adAccountId: string) {
   const c = requireConfig();
   const row = await loadRow(businessId);

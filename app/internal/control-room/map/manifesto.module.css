@@ -1,0 +1,38 @@
+/* Manifesto and agent-verdict blocks. Used in the item brief and on the job page, so nothing here leans on a parent. */
+.box { margin-top: 14px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.head h2 { font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: 0; color: var(--hq-ink); }
+.sub { display: block; margin-top: 14px; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 500; }
+.box p { margin-top: 3px; font-size: 14px; line-height: 21px; color: var(--hq-ink); max-width: none; white-space: pre-line; }
+.box p.small, .small { color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.tag {
+  padding: 2px 8px; border-radius: 6px; background: var(--hq-hover); color: var(--hq-muted);
+  font-size: 12px; line-height: 18px; font-weight: 600; font-style: normal; white-space: nowrap;
+}
+.tag[data-tone="accent"] { background: var(--hq-soft); color: var(--hq-accent); }
+.tag[data-tone="warn"] { background: var(--hq-warn-bg); color: var(--hq-warn); }
+.tag[data-tone="ok"] { background: var(--hq-ok-bg); color: var(--hq-ok); }
+ol.list { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
+.list li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 2px 8px; align-items: start; padding-block: 8px; font-size: 13px; line-height: 20px; }
+.list li + li { border-top: 1px solid var(--hq-rule); }
+.list b { color: var(--hq-muted); font-size: 12px; line-height: 20px; font-weight: 600; }
+.list span { color: var(--hq-ink); font-weight: 500; }
+.list small { grid-column: 2 / -1; display: block; color: var(--hq-muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.list small a { font-weight: 600; }
+.verdict { margin-top: 18px; padding: 14px 16px 16px; border-radius: 12px; background: var(--hq-hover); }
+.verdict > .head strong { font-size: 15px; line-height: 22px; font-weight: 700; color: var(--hq-ink); }
+.verdict > .head > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.box button.btn, .actions button.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; width: auto; margin: 0;
+  padding: 0 12px; border: 1px solid var(--hq-rule); border-radius: 9px; background: var(--hq-paper);
+  color: var(--hq-accent); font-size: 13px; line-height: 20px; font-weight: 600; cursor: pointer;
+}
+.box button.btn:hover:not(:disabled), .actions button.btn:hover:not(:disabled) { background: var(--hq-soft); }
+.box button.btn:disabled, .actions button.btn:disabled { opacity: .56; cursor: default; }
+.counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12px; line-height: 18px; color: var(--hq-muted); }
+.counts b { color: var(--hq-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.box details.more { margin-top: 12px; padding: 0; border: 0; }
+.more > summary { color: var(--hq-accent); font-size: 12px; line-height: 18px; font-weight: 600; cursor: pointer; }
+.more h3 { margin-top: 12px; font-size: 13px; line-height: 20px; font-weight: 700; color: var(--hq-ink); }
+.more p, .more li { white-space: pre-wrap; }

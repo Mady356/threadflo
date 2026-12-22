@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-18T09:00:00Z",
+  "repository": "example-org/threadflo-fixture",
+  "defaultBranch": "main",
+  "branches": [
+    {
+      "name": "main",
+      "sha": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    },
+    {
+      "name": "feat/a",
+      "sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "name": "feat/b",
+      "sha": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+    },
+    {
+      "name": "feat/c",
+      "sha": "cccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "name": "feat/d",
+      "sha": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+    },
+    {
+      "name": "fix/x",
+      "sha": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+    },
+    {
+      "name": "integration/shared",
+      "sha": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+    },
+    {
+      "name": "topic/one",
+      "sha": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1"
+    },
+    {
+      "name": "topic/two",
+      "sha": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2"
+    },
+    {
+      "name": "consolidate/all",
+      "sha": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a"
+    },
+    {
+      "name": "old/scratch",
+      "sha": "3232323232323232323232323232323232323232"
+    }
+  ],
+  "pulls": [
+    {
+      "number": 101,
+      "title": "Fixture stack base: tidy kurta sizes",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "feat/a",
+        "sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 0,
+      "commits": {
+        "ahead": 4,
+        "behind": 7
+      },
+      "containedIn": []
+    },
+    {
+      "number": 102,
+      "title": "Fixture stack middle: dupatta pricing",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "feat/b",
+        "sha": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+      },
+      "base": {
+        "ref": "feat/a",
+        "sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 0,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": []
+    },
+    {
+      "number": 103,
+      "title": "Fixture stack top: lehenga labels",
+      "body": null,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": {
+        "ref": "feat/c",
+        "sha": "cccccccccccccccccccccccccccccccccccccccc"
+      },
+      "base": {
+        "ref": "feat/b",
+        "sha": "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "reviewCount": 0,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": []
+    },
+    {
+      "number": 104,
+      "title": "Fixture split of stack middle",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "feat/d",
+        "sha": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 1,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": ["feat/b"]
+    },
+    {
+      "number": 120,
+      "title": "Fixture topic one",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "topic/one",
+        "sha": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 1,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": []
+    },
+    {
+      "number": 121,
+      "title": "Fixture topic two",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "topic/two",
+        "sha": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2"
+      },
+      "base": {
+        "ref": "integration/shared",
+        "sha": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 1,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": []
+    },
+    {
+      "number": 130,
+      "title": "Fixture consolidation",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "consolidate/all",
+        "sha": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 1,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": []
+    },
+    {
+      "number": 131,
+      "title": "Fixture folded into consolidation",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "fold/131",
+        "sha": "3131313131313131313131313131313131313131"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 1,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": ["consolidate/all"]
+    },
+    {
+      "number": 132,
+      "title": "Fixture abandoned experiment",
+      "body": null,
+      "state": "closed",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "old/scratch",
+        "sha": "3232323232323232323232323232323232323232"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 1,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": ["old/scratch"]
+    },
+    {
+      "number": 140,
+      "title": "Fixture PR outside the current window",
+      "body": null,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "head": {
+        "ref": "old/140",
+        "sha": "4040404040404040404040404040404040404040"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+      },
+      "updatedAt": "2026-12-19T08:00:00Z",
+      "checks": [
+        {
+          "name": "fast-checks",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "reviewCount": 1,
+      "commits": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "containedIn": []
+    }
+  ]
+}
