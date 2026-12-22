@@ -1,0 +1,16 @@
+HQ V5: objective
+Goal: Verify independent cap inventory and purchase calculations on synthetic values.
+Component: module:inventory
+Files: hq-checks/available-v5.mjs
+Checks: {"fn":"available","cases":[[[28,3],25],[[10,10],0],[[0,0],0]]}
+Export only function available(received, credited) returning received minus credited. No imports.
+---
+Component: module:inventory
+Files: hq-checks/reserved-v5.mjs
+Checks: {"fn":"sellable","cases":[[[25,6],19],[[5,5],0],[[0,0],0]]}
+Export only function sellable(onHand, reserved) returning onHand minus reserved. No imports.
+---
+Component: module:purchase
+Files: hq-checks/pending-v5.mjs
+Checks: {"fn":"pending","cases":[[[30,28],2],[[8,8],0],[[4,0],4]]}
+Export only function pending(ordered, received) returning ordered minus received. No imports.

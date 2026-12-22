@@ -1,6 +1,6 @@
-.panel { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 18px; }
+.panel { border-top: 1px solid var(--hq-rule); margin-top: 28px; padding-top: 22px; }
 .header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; margin-bottom: 5px; }
-.panel .header h2 { font-size: 15px; font-weight: 700; letter-spacing: -.2px; }
+.panel .header h2 { font-size: 15px; line-height: 22px; font-weight: 700; }
 .stamp, .coverage, .item small { color: var(--nav-muted); font-size: 12px; font-weight: 500; }
 .stamp { display: inline-flex; gap: 3px; align-items: center; }
 .stamp button, .panel button.more {
@@ -8,22 +8,22 @@
   background: transparent; border: 0; color: var(--nav-accent); cursor: pointer; font-size: 13px; font-weight: 650;
 }
 .stamp button { width: 28px; }
-.stamp button:hover { background-color: #eef3ff; }
+.stamp button:hover { background-color: var(--hq-soft); }
 .coverage { margin-bottom: 7px; }
 .coverage summary { cursor: pointer; width: fit-content; }
 .coverage p { margin: 6px 0; }
-.panel p.notice { color: #875018; font-size: 13px; margin-top: 11px; }
-.item { padding: 11px 0; }
+.panel p.notice { color: var(--hq-warn); font-size: 13px; margin-top: 11px; }
+.item { padding: 14px 0; }
 .item + .item { border-top: 1px solid var(--nav-line); }
-.item a.title { display: flex; align-items: center; gap: 9px; color: var(--nav-ink); font-weight: 650; text-decoration: none; }
+.item a.title { display: flex; align-items: center; gap: 9px; color: var(--nav-ink); font-weight: 600; text-decoration: none; }
 .title span { flex: 1; min-width: 0; }
 .title:hover span, .refs a:hover, .panel button.more:hover { text-decoration: underline; }
 .title svg { color: var(--nav-muted); flex: none; }
-.title[data-state="Merged"] svg:first-child { color: #7956b4; }
-.title[data-state="Open"] svg:first-child { color: #2d7b55; }
+.title[data-state="Merged"] svg:first-child { color: var(--hq-merged); }
+.title[data-state="Open"] svg:first-child { color: var(--hq-ok); }
 .refs { margin: 4px 0 0 24px; display: flex; gap: 3px 14px; align-items: center; flex-wrap: wrap; font-size: 12px; }
 .refs a { text-decoration: none; color: var(--nav-accent); font-weight: 630; }
-.refs strong { color: #875018; font-weight: 600; }
+.refs strong { color: var(--hq-warn); font-weight: 600; }
 @media (max-width: 665px) {
   .refs { margin-top: 0; gap: 0 17px; font-size: 13px; }
   .refs a, .item .title { display: flex; align-items: center; min-height: 40px; }

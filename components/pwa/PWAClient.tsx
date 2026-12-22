@@ -5,14 +5,16 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
 import { PWAAuthSlotContext } from "@/components/pwa/PWAAuthSlot";
-import { PWAUpdateBanner } from "@/components/pwa/PWAUpdateBanner";
+import { OFFLINE_NOTES_ROUTE, PWAUpdateBanner } from "@/components/pwa/PWAUpdateBanner";
+import { useOfflineNotes } from "@/components/pwa/useOfflineNotes";
+import { useAuth } from "@/lib/auth";
 import { hasRefreshActivity, subscribeRefreshActivity } from "@/lib/pwa-refresh";
 import "./pwa.css";
 
 // Transaction screens can have drafts or unresolved submissions that are not
 // represented by a dirty input. Only these entry/settings screens can refresh.
 const noActivity = () => false;
-const REFRESH_ROUTES = new Set(["/", "/login", "/more", "/more/settings", "/more/settings/install"]);
+const REFRESH_ROUTES = new Set(["/", "/login", "/more", "/more/settings", "/more/settings/install", OFFLINE_NOTES_ROUTE]);
 
 async function latestRelease(signal: AbortSignal) {
   const response = await fetch("/pwa/release", {
@@ -48,6 +50,10 @@ export function PWAClient({ children, releaseId }: { children: React.ReactNode; 
   const [failure, setFailure] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const refreshCheck = useRef<AbortController | null>(null);
+  const { status, user } = useAuth();
+  const signedInBusiness = status === "authenticated" ? user?.businessId ?? null : null;
+  const { notes: offlineNotes } = useOfflineNotes(signedInBusiness);
+  const [notesHiddenAt, setNotesHiddenAt] = useState<number | null>(null);
 
   useEffect(() => {
     dirtyPath.current = null;
@@ -158,6 +164,8 @@ export function PWAClient({ children, releaseId }: { children: React.ReactNode; 
       refreshing={refreshing}
       onRefresh={refresh}
       onDismiss={() => setHiddenUpdate(notice)}
+      pendingNotes={pathname === OFFLINE_NOTES_ROUTE || offlineNotes.length === notesHiddenAt ? 0 : offlineNotes.length}
+      onNotesLater={() => setNotesHiddenAt(offlineNotes.length)}
     />
   );
   return (

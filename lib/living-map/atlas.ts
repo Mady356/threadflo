@@ -1,5 +1,6 @@
 import { GRAPH_NODES } from "./graph";
-import { JOURNEYS, journeyByComponent, journeyReferences } from "./journeys";
+import { HQ_BRANCH_REVISION, JOURNEYS, journeyByComponent, journeyReferences, SOURCE_REVISION } from "./journeys";
+import { describePull, PULLS_CHECKED_ON } from "./pull-requests";
 
 export const ROOT_ID = "infra:threadflo";
 export type AtlasEntry = {
@@ -14,6 +15,8 @@ export type AtlasEntry = {
   families: number[];
   sources: { label: string; href: string }[];
   criteria: string[];
+  /** What a review recorded about a live connection. Absent means nobody has checked. */
+  connection?: [string, string][];
 };
 
 // These are point-in-time observations of the reviewed branch. A link to a test
@@ -211,7 +214,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Order Operations",
     overview: "Help staff identify and resolve an order exception.",
     goal: "Flag order exceptions and guide staff to the right follow-up.",
-    proof: "A hosted order exception has not been verified.",
+    proof: "The agent's profile, server code and three migrations are on main (#90 through #136) with local tests. A hosted order exception has not been verified. The pilot switch is draft #137.",
     next: "Trace one hosted exception from the source order to its resolution.",
     criteria: [
       "A flagged order explains what changed and links to the right record.",
@@ -225,7 +228,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Product & Stock",
     overview: "Help staff decide what to buy using verified stock and demand.",
     goal: "Help staff verify stock availability and review purchase recommendations.",
-    proof: "Inventory records support an availability check. A complete buying recommendation still needs comparison with stock and expected deliveries.",
+    proof: "The agent's forecasting, worker and three migrations are on main (#85, #87 and #89 through #136) with local tests. A complete buying recommendation still needs comparison with stock and expected deliveries. The pilot switch is draft #137.",
     next: "Prove one recommendation with current reservations and incoming supply.",
     criteria: [
       "Available quantities account for current reservations.",
@@ -239,7 +242,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Advertising",
     overview: "Prepare a usable campaign grounded in verified product details.",
     goal: "Help staff review creative and prepare campaigns.",
-    proof: "A Meta Ads integration exists. A staff-reviewed campaign still needs evidence from the product and creative review.",
+    proof: "The creative pipeline, ad research and a read-only Meta Ads connection are on main (#81, #83 and #84 through #136, and #160). Phase 4 used a fictional product. A staff-reviewed campaign still needs evidence from the product and creative review.",
     next: "Review the claims and assets for a single product before publication.",
     criteria: [
       "Each claim links to a verified product detail.",
@@ -253,7 +256,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Customer Assistance",
     overview: "Help staff answer a customer with evidence from the right product or order.",
     goal: "Help staff answer questions using product evidence.",
-    proof: "The reviewed branch includes business intelligence. A staff answer still needs a trace back to the product record.",
+    proof: "Customer replies from reviewed product evidence are on main (#79 through #136) with local tests. A staff answer still needs a trace back to the product record. Help with one pasted message is draft #144.",
     next: "Compare a staff answer with the underlying order, product and stock records.",
     criteria: [
       "An answer refers to the correct product or order.",
@@ -267,7 +270,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Cash & Reconciliation",
     overview: "Follow collections, settlement differences and unresolved amounts.",
     goal: "Explain where each payment went and which differences still need action.",
-    proof: "The reviewed branch includes a reconciliation endpoint and tests. A documented settlement difference still needs a walkthrough.",
+    proof: "The reconciliation endpoint, COD payout and settlement engines are on main (#91, #92 and #98 through #136) with tests. A documented settlement difference still needs a walkthrough. Drafts #137, #148 and #158 extend it.",
     next: "Review one settlement difference against a labelled statement.",
     criteria: [
       "A discrepancy identifies its settlement and amount.",
@@ -281,7 +284,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Storefront & Conversion",
     overview: "Investigate where a customer struggles to complete a shopping task.",
     goal: "Explain a specific shopping obstacle with evidence the merchant can review.",
-    proof: "Company direction and a separate storefront draft describe this agent. The reviewed branch has no verified storefront workflow.",
+    proof: "Company direction and a stack of storefront drafts (#107 to #129) describe this agent. The stack branches from 10 December, more than 400 commits behind main, and needs a rebase. Main has no storefront workflow.",
     next: "Follow a proposed fix through a measured task on an approved storefront.",
     criteria: [
       "A shopping obstacle has a reproducible example.",
@@ -295,7 +298,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Visual matching",
     overview: "Connect photographs that show the same design even when the camera angle or background changes.",
     goal: "Recognize the same cap design across new product photos.",
-    proof: "Exploratory checks do not verify the 27-pair benchmark.",
+    proof: "The cap vision experiments and their scripts reached main through #150. Exploratory checks do not verify the 27-pair benchmark.",
     next: "Review the labelled pairs and separate mistaken matches from missed ones.",
     criteria: [
       "The review includes the full set of 27 labelled pairs.",
@@ -311,7 +314,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Internal intelligence",
     overview: "Bring together purchases, stock and sales to explain what happened to a particular product.",
     goal: "Explain business outcomes through profiles traceable to their source records.",
-    proof: "An end-to-end profile trace has not been reviewed.",
+    proof: "The capability registry, insight rules and report calculator named in the two-track architecture are on main with tests. An end-to-end profile trace has not been reviewed.",
     next: "Trace one product profile to its sources and preserve what is unknown.",
     criteria: [
       "A conclusion links to its source records.",
@@ -985,6 +988,7 @@ const reviews: Record<string, Review> = {
     overview: "Send accounting documents to the selected Zoho Books company.",
     goal: "Keep accepted documents consistent with the connected books.",
     proof: "The integration exists in the repository. The staging check had no test company configured.",
+    connection: [["Staging check", "No test company configured"]],
     next: "Read back a test voucher and reconcile amounts.",
     frames: ["2973:99298"], families: [32],
     criteria: [
@@ -1342,6 +1346,7 @@ export const frameTitles: Record<string, string> = {
 };
 
 const byId = new Map(GRAPH_NODES.map(node => [node.id, node]));
+const HQ_ONLY = /^(lib\/living-map\/agents|scripts\/hq-agents)\//;
 
 // The engineering catalogue retains its original paths, including proposals and
 // historical entries that are not part of the merchant's primary navigation.
@@ -1442,6 +1447,137 @@ register("scanner", "module:vision",
   "Use a label to find a job or select a piece in context.",
   "The release notes map scanner states to code and test cases. Camera performance on physical phones still needs review.");
 
+// Added on 21 December 2026 from code on main, the HQ branch and open pull requests.
+// A proposed item's proof names only the pull request that holds its code.
+const onPull = (numbers: number[], what: string) => pullProof(numbers) + " " + what;
+register("passport", "module:masters",
+  "One record per product that holds its photos, reviewed facts and analysis.",
+  "The passport library, review and photo services and the product API are on main with tests. The old /products pages redirect to More › Products.");
+register("tax", "module:masters",
+  "Review each item's tax profile and apply GST only from reviewed rates.",
+  "Reviewed tax profiles and the sale and purchase GST calculations are on main with tests. No return has been prepared from them.");
+register("smartcapture", "module:vision",
+  "Check a photo or document before it is analysed.",
+  "Quality checks, upload recovery and the capture API are on main with tests. Behaviour on shop phones is not recorded.");
+register("channelsync", "technology:sync",
+  "Confirm how each Shopify variant maps to a Threadflo item before a sync relies on it.",
+  pullProof([112, 123]) + " Variant review, its API and screen are on main with fixture and local database tests. No connected store has confirmed a mapping.");
+register("offline", "technology:sync",
+  "Write down sales and receipts while offline without changing stock or money.",
+  pullProof([64, 162]) + " Offline notes stay in one browser and are never posted. The device test is recorded separately.");
+register("founderhq", "module:observability",
+  "Today, the five-part Map and the Work queue for both founders.",
+  pullProof([139, 140, 161]) + " Today, the Map and the worker queue are on main. Read-only checks and notifications are on the HQ branch.");
+for (const [key, what] of [
+  ["stacklibrarian", "Propose-only. Its code and tests are on the HQ branch, not on main."],
+  ["releasesteward", "Propose-only. Its code and tests are on the HQ branch, not on main."],
+  ["evalsteward", "Propose-only. Its code and tests are on the HQ branch, not on main."],
+  ["triage", "Propose-only. Its code and tests are on the HQ branch, not on main."],
+] as const) {
+  const node = byId.get(JOURNEYS[key].componentId)!;
+  register(key, "technology:founder-hq", node.summary, onPull(node.reviews ?? [], what));
+}
+for (const [key, parent] of [
+  ["handoff", "technology:founder-hq"], ["brainkeeper", "technology:founder-hq"], ["agentnetwork", "technology:agents"],
+  ["listing", "module:masters"], ["onboarding", "module:masters"], ["gst", "module:accounting"],
+  ["connectionhealth", "module:accounting"], ["booksposting", "module:accounting"], ["exportformat", "module:accounting"],
+  ["mappinglinking", "module:accounting"], ["festive", "module:intelligence"], ["costing", "module:intelligence"],
+  ["karigar", "module:production"], ["wholesale", "module:sales"], ["buyers", "module:sales"], ["returnsinsight", "module:sales"],
+] as const) {
+  const node = byId.get(JOURNEYS[key].componentId)!;
+  register(key, parent, node.summary, onPull(node.reviews ?? [], "Its code is on that branch only. Nothing is on main."));
+}
+
+// Twelve items from the second HQ, under its parents. The goal, next check and
+// criteria are its wording. The proof is each pull request's state, read again
+// on 21 December 2026, and what the code on main now holds where that changed.
+export function pullProof(numbers: number[]) {
+  return "Pull requests checked on " + PULLS_CHECKED_ON + ": " + numbers.map(describePull).join("; ") + ".";
+}
+function adopt(id: string, parent: string, numbers: number[], next: string, criteria: string[], fact?: string) {
+  const node = byId.get(id);
+  if (!node || reviews[id]) throw new Error("Invalid adopted component " + id);
+  reviews[id] = { parent, name: node.name, overview: node.summary, goal: node.summary,
+    proof: pullProof(numbers) + (fact ? " " + fact : ""), next, criteria, sources: [] };
+}
+const external = "intelligence:external", decisions = "intelligence:decisions";
+adopt(external, "module:intelligence", [96, 109, 97, 99],
+  "Compare a buyer question with the product page and show what the evidence cannot tell us.",
+  ["Every claim links to its source and date.", "An isolated comment cannot establish a trend.", "Examples and real observations stay separate."]);
+adopt("intelligence:competitors", external, [109, 136, 151],
+  "Compare two captures of the same cap and separate a sale price from a permanent change.",
+  ["Each change has a before and after record.", "A missing page is not a stockout."],
+  "Capture, diffs and the competitor store are on main with tests and a migration. No app screen reads the store yet.");
+adopt("intelligence:geography", external, [97],
+  "Compare two PIN codes with different delivery histories and explain when district data is too coarse.",
+  ["District estimates are labelled.", "A low order count is flagged before drawing conclusions."]);
+adopt("intelligence:signals", external, [93, 99, 96],
+  "Check whether several independent buyers ask about cap fit after duplicate posts are removed.",
+  ["One source cannot count as several buyers.", "Questions are matched to the correct product."]);
+adopt("intelligence:communications", "module:intelligence", [88],
+  "Show a size request followed later by a stockout reply. Compare it with an in-stock reply.",
+  ["Quoted messages do not create false demand.", "A delayed answer resolves the right question.", "The shop still works without connected messaging."]);
+adopt(decisions, "module:intelligence", [125, 136],
+  "Decide whether to reorder one cap. Remove the sales history and check that the answer changes.",
+  ["Each recommendation cites the records behind it.", "Missing evidence and conflicting signals are visible.", "No order is placed automatically."],
+  "The decision questions and read-only founder pages are on main. They read a committed pack built from synthetic merchants.");
+adopt("intelligence:reorder", decisions, [125, 136],
+  "Compare sales, remaining stock, pending deliveries and demand for one colourway.",
+  ["Already ordered units count once.", "A stockout is distinguished from slow demand."],
+  "The reorder question is on main and runs on synthetic merchants only.");
+adopt("intelligence:assortment", decisions, [125, 109, 136],
+  "Compare two similar caps and show how the answer changes without a comparable competitor price.",
+  ["Prices are compared on equivalent terms.", "Unknown margins are disclosed."],
+  "The assortment and pricing questions are on main and run on synthetic merchants and recorded captures only.");
+adopt("intelligence:categories", "module:vision", [115, 104],
+  "Test a baseball cap and a flat cap with unfamiliar photos and inspect the mistakes.",
+  ["Staff can correct the proposed category.", "Uncertain types remain unclassified.", "Artwork tags stay subject to review."]);
+adopt("technology:sync", ROOT_ID, [123, 65, 100],
+  "Replay a Shopify update twice, then disconnect it and check local sales.",
+  ["An imported record does not change native stock twice.", "A missing integration does not block local work."]);
+adopt("technology:agents", ROOT_ID, [101, 116],
+  "Trace a single task from the founder request through review and a retry.",
+  ["A duplicate request cannot create a second action.", "A draft does not approve itself."]);
+adopt("technology:models", ROOT_ID, [115, 119, 126, 150],
+  "Compare two models on the same unseen questions. Check incorrect answers and refusals.",
+  ["Compare on the same examples.", "Record cost and speed alongside accuracy."]);
+
+// Outside systems with no founder-written goal. The proof repeats what the
+// repository's own notes record. None of them records a live connection.
+function outside(id: string, parent: string, overview: string, proof: string, notes: string) {
+  const node = byId.get(id);
+  if (!node || reviews[id]) throw new Error("Invalid integration " + id);
+  reviews[id] = { parent, name: node.name, overview, goal: null, proof, criteria: [],
+    next: "Write the goal, then check a live connection.", sources: [source("Recorded notes", reviewed + notes)] };
+}
+outside("integration:tally", "module:accounting", "Send accounting vouchers to TallyPrime through the shop computer.",
+  "The research adapters ran against fixtures only. Their notes record no connected Tally company on that path. The pairing screen from #160 is built; no live connection verified.",
+  "docs/integrations/research/tally-zoho/README.md");
+outside("integration:shopify", "workflow:more.connections", "Read orders, products and stock from a Shopify store.",
+  "OAuth connect built (#160); inactive until PROVIDER_TOKEN_ENCRYPTION_KEY and provider settings are set; no live connection verified. The research adapter ran against fixture transports only.",
+  "docs/integrations/research/shopify-razorpay/README.md");
+outside("integration:razorpay", "workflow:more.connections", "Read payments and settlements from Razorpay.",
+  "OAuth connect built (#160); inactive until PROVIDER_TOKEN_ENCRYPTION_KEY and provider settings are set; no live connection verified. The research adapter ran against fixture transports only.",
+  "docs/integrations/research/shopify-razorpay/README.md");
+outside("integration:whatsapp", "workflow:more.connections", "Send and receive WhatsApp messages through the Cloud API.",
+  "Tested locally against a fake Graph API. The runbook records that no real WhatsApp message has been sent.",
+  "docs/communications/README.md");
+// Checked against main 13683148 on 21 December 2026.
+const current = repository + "blob/" + SOURCE_REVISION + "/";
+function later(id: string, parent: string, overview: string, proof: string, notes: string) {
+  outside(id, parent, overview, proof, notes);
+  reviews[id].sources = [source("Recorded notes", current + notes)];
+}
+later("integration:meta-ads", "workflow:more.connections", "Read an owner's ad account and campaign performance from Meta Ads.",
+  "OAuth connect is built (#160); inactive until META_TOKEN_ENCRYPTION_KEY and the Meta app settings are set; no live connection verified.",
+  "docs/integrations/research/meta-ads/README.md");
+later("integration:shiprocket", "workflow:more.connections", "Read shipment and COD remittance reports from Shiprocket.",
+  "Research status. The adapter runs against fixtures; no shop's Shiprocket account is connected.",
+  "docs/integrations/research/shiprocket-delhivery/README.md");
+later("integration:delhivery", "workflow:more.connections", "Read shipment and COD remittance reports from Delhivery.",
+  "Research status. The adapter runs against fixtures; no shop's Delhivery account is connected.",
+  "docs/integrations/research/shiprocket-delhivery/README.md");
+
 export const atlas: Record<string, AtlasEntry> = Object.create(null);
 const children = new Map<string, string[]>();
 for (const [id, review] of Object.entries(reviews)) {
@@ -1449,6 +1585,9 @@ for (const [id, review] of Object.entries(reviews)) {
   if (!node) throw new Error("Missing graph node for " + id);
   const sources = [...review.sources];
   const frames = [...(review.frames ?? [])];
+  for (const n of node.reviews ?? []) sources.push(source("Review #" + n, repository + "pull/" + n));
+  // Code on an open pull request is linked to that pull request, never to this branch.
+  for (const plan of node.planned ?? []) sources.push(source("Planned code · #" + plan.pr, repository + "pull/" + plan.pr + "/files"));
   const journey = journeyByComponent[id];
   if (journey) {
     const frame = journey.frame.replace("-", ":");
@@ -1465,7 +1604,9 @@ for (const [id, review] of Object.entries(reviews)) {
     ["Test source", node.evidence.tests?.[0]],
   ] as const) {
     if (!path) continue;
-    const base = /\.[^/]+$/.test(path) ? reviewed : repository + "tree/" + revision + "/";
+    // Checked on 21 December 2026: main 13683148, or the HQ branch for its own agents.
+    const at = HQ_ONLY.test(path) ? HQ_BRANCH_REVISION : SOURCE_REVISION;
+    const base = repository + (/\.[^/]+$/.test(path) ? "blob/" : "tree/") + at + "/";
     const href = base + path;
     if (!sources.some(link => link.href.split("#")[0] === href)) sources.push(source(label, href));
   }
