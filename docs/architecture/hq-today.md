@@ -28,6 +28,7 @@ Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `9
 | Plan to approve | A plan waits for a founder's approval | Approved, replaced or cancelled | Approve plan |
 | Waiting on a Mac | An approved plan waits for a person to confirm it on a Mac | Confirmed or declined on the Mac | Open job |
 | Slack question | A question note is open | Marked answered | Answer (opens the note in place) |
+| WhatsApp: Reply to / Follow up with | On a founder's own number that lists this founder: the contact wrote last over 24 hours ago (amber), or we wrote last and they have not answered for 3 days ([pilot README](../communications/pilot/README.md)) | Someone replies, or the contact is no longer tracked | Open chats |
 | Renewal | An account renews within 30 days or its date has passed (overdue first) | The date is moved on in Logistics | Renew (Logistics) |
 | One person can sign in | An account has nobody besides its owner | Someone is added | Share access |
 | Missing from vault | An account has no vault link or item name | One is recorded | Add link |

@@ -1,3 +1,4 @@
+import type { WhatsAppAttention } from "@/lib/communication-pilot/attention-view";
 import type { AgentVerdict, VerdictSummary } from "./manifesto-verdict";
 import type { SlackView } from "./hq-slack-view";
 import type { NotesView } from "./hq-slack-notes-view";
@@ -49,6 +50,8 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   todos?: TodosView;
   /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */
   logistics?: LogisticsAttentionView;
+  /** Today: WhatsApp chats on a founder's own number that wait for a reply or a follow-up. Absent when WhatsApp is off. */
+  whatsapp?: WhatsAppAttention[];
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
   verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 

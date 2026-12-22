@@ -3,8 +3,6 @@
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
   "git": {
     "deploymentEnabled": {
-      "claude/connection-health-books-posting-agents": false,
-      "main": false,
       "hq-production": false,
       "claude/release-steward-stack-librarian": false,
       "claude/evaluation-steward-findings-triage": false,
@@ -63,7 +61,8 @@
       "codex/tally-bridge-transport-review": false,
       "integration/threadflo-unified-v3": false,
       "staging": false,
-      "codex/founder-staging-1211": false
+      "codex/founder-staging-1211": false,
+      "claude/connection-health-books-posting-agents": false
     }
   }
 }
