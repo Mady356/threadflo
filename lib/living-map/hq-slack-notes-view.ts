@@ -5,6 +5,8 @@
  * becomes a job only when a founder presses "Queue this job" in HQ, and then both approvals still apply.
  */
 
+import { draftLoop } from "./hq-loop";
+
 export const noteKinds = ["decision", "question", "todo", "job"] as const;
 export type NoteKind = (typeof noteKinds)[number];
 export const isNoteKind = (value: unknown): value is NoteKind => typeof value === "string" && (noteKinds as readonly string[]).includes(value);
@@ -90,7 +92,11 @@ export const jobDrafts = (notes: NoteView[]) => notes.filter(note => note.kind =
   .sort((a, b) => b.at.localeCompare(a.at));
 
 /** The objective a founder sees, and may edit, before queueing a job draft: the summary, then the detail. */
-export const draftObjective = (note: Pick<NoteView, "summary" | "detail">) => (note.summary + (note.detail ? "\n\n" + note.detail : "")).slice(0, 850);
+export const draftObjective = (note: Pick<NoteView, "summary" | "detail">) => {
+  // A loop a chat suggested fills in the form instead: it is a limit, not part of the work.
+  const { detail } = draftLoop(note.detail);
+  return (note.summary + (detail ? "\n\n" + detail : "")).slice(0, 850);
+};
 export const objectiveLimit = 850;
 
 /** "Mady · due 24 Dec" for a to-do. */

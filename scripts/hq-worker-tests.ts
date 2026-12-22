@@ -1765,16 +1765,22 @@ test("Slack notes: /hq and Send to HQ save once, understand once, fall back, sta
   await assert.rejects(queueNoteJob(app, mady, { id: question, objective: "x", component: "module:purchase" }, pin), { code: "not_a_job" });
   await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "x", component: "module:purchase" }, { ...pin, baseline: null }), { code: "baseline_configuration_required" });
   const objective = "Show received counts on the receiving screen\n\nEdited by Mady before queueing.";
-  const queued = await queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin);
+  // "Keep going until it works": only inside the caps, whatever a browser sends.
+  const loop = { rounds: "3", hours: "2", until: ["test:zoho"] };
+  for (const bad of [{ ...loop, rounds: "6" }, { ...loop, rounds: 3 }, { ...loop, hours: "24" }, { ...loop, until: ["test:release:runner"] }, { ...loop, approve: true }, [], "5"]) {
+    await assert.rejects(queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive", loop: bad }, pin), { code: "invalid_loop" });
+  }
+  const queued = await queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive", loop }, pin);
   await assert.rejects(queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin), { code: "already_queued" });
   const { rows: [job] } = await admin.query("SELECT packet, state, queued_by FROM threadflo_hq.worker_jobs WHERE goal=$1", [queued.goal]);
-  assert.deepEqual(job.packet, notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline }));
+  assert.deepEqual(job.packet, notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline }, loop));
+  assert.ok(!("loop" in notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline })));
   assert.deepEqual([job.state, job.queued_by], ["queued", mady]);
   assert.deepEqual(await noteGoals(app, [queued.goal, randomUUID()]), [queued.goal]);
   assert.equal((await row(`id='${draft}'`)).queued_goal, queued.goal);
   assert.deepEqual((await notesView(app, { goal: queued.goal }, { ready: true, founders })).notes.map(note => note.id), [draft]);
   const listed = (await workerOverview(app, null)).jobs.find(item => item.goal === queued.goal);
-  assert.deepEqual([listed.kind, listed.title], ["note", "Show received counts on the receiving screen"]);
+  assert.deepEqual([listed.kind, listed.title, listed.loop], ["note", "Show received counts on the receiving screen", loop]);
   // The Mac claims it and plans. Running needs the founder's approval of the exact plan, then a person's on the Mac.
   const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, mady)).code, name: "Notes Mac" });
   const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
@@ -1783,11 +1789,21 @@ test("Slack notes: /hq and Send to HQ save once, understand once, fall back, sta
   assert.deepEqual(claim.packet, job.packet);
   const held = { goal: queued.goal, fence: claim.fence };
   await assert.rejects(report(app, mac, { ...held, state: "running" }), { code: "approval_required" });
-  const plan = { origin: "planned", prose: objective, objective: "HQ V5: objective\nGoal: Show received counts" };
+  const plan = { origin: "planned", prose: objective, objective: "HQ V5: objective\nGoal: Show received counts", loop: { ...loop, text: "In rounds." } };
+  // A plan may repeat only as far as the founder asked.
+  for (const more of [{ ...plan.loop, rounds: "5" }, { ...plan.loop, hours: "4" }, { ...plan.loop, until: [] }, { rounds: "3" }]) {
+    await assert.rejects(report(app, mac, { ...held, state: "awaiting_plan_approval", plan: { ...plan, loop: more } }), { code: "invalid_command" });
+  }
   const parked = await report(app, mac, { ...held, state: "awaiting_plan_approval", plan });
   await founderControl(app, mady, { action: "approve_plan", goal: queued.goal, planSha256: parked.planSha256 });
   const again = (await claimJob(app, mac, repository))!;
   await assert.rejects(report(app, mac, { goal: queued.goal, fence: again.fence, state: "running" }), { code: "mac_approval_required" });
+  // The rounds stay on the page however many progress lines come after them.
+  await report(app, mac, { goal: queued.goal, fence: again.fence, events: [{ seq: 1, kind: "round", details: { round: "1", of: "3", outcome: "tests_failed", text: "Tests failed" } }] });
+  for (let from = 2; from < 252; from += 50) await report(app, mac, { goal: queued.goal, fence: again.fence,
+    events: Array.from({ length: 50 }, (_, k) => ({ seq: from + k, kind: "progress", details: { text: "line" } })) });
+  const { events } = await workerOverview(app, queued.goal);
+  assert.deepEqual([events.length, events[0].kind, events.at(-1)!.seq], [201, "round", 251]);
   // Nothing in Slack moved the job: no Slack call happened while it was queued, planned and approved.
   assert.deepEqual(calls, []);
 });

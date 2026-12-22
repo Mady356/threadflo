@@ -17,6 +17,7 @@ import {backends,cloudArgs,cloudEnv,cloudFlags,cloudLabel,defaultCloudModel,vali
 import {exhaustion} from './exhaustion.mjs';
 import {follow as followCommit,appBehind} from './follow.mjs';
 import {deliveryReady,openDraft} from './deliver.mjs';
+import {runSuites,suitesReady} from './suites.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -349,6 +350,9 @@ export function openPullRequest(request,signal){
  if(!hasSpace())return Promise.resolve({state:'kept',reason:'low_disk_space'});
  return openDraft({...request,repo,parent,env:process.env,ghEnv,signal});
 }
+// The repository tests of a loop (suites.mjs): only inside the macOS sandbox, or not at all.
+export const loopTestsReady=(base,names)=>suitesReady({repo,folder:parent,base,names});
+export const runLoopTests=request=>hasSpace()?runSuites({...request,repo}):Promise.reject(Error('Low disk space'));
 // '' when this Mac can run the check, else the reason code the job fails with.
 export function stewardReady(agent){
  if(!Object.hasOwn(stewards,agent))return 'packet_invalid';

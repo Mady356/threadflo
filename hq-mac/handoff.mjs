@@ -168,6 +168,21 @@ export function summary(m,review){
  return lines.join('\n');
 }
 
+// The reviewed drafts together in a new clone that stays, for the repository tests of a loop (suites.mjs).
+// The clone is thrown away after them: nothing is ever read back from it.
+export function placeSet(repo,dest,base,items){
+ clone(repo,dest,base);
+ for(const {dir,m} of items){
+  const patch=localFile(join(dir,'draft.patch'),maxBytes);
+  requireThat(m.base===base&&digest(patch)===m.sha256,'Combined replay checksum mismatch.');
+  const path=join(dirname(dest),'verified-'+randomUUID()+'.patch');
+  try{
+   writeFileSync(path,patch,{flag:'wx',mode:0o400});
+   git(dest,['apply','--index','--whitespace=error',path]);
+  }finally{rmSync(path,{force:true})}
+ }
+ return tree(dest);
+}
 // Reconstruct the exact reviewed bytes in a throwaway checkout. Never apply
 // patches to the original repo, run project scripts or keep the temporary tree.
 export function replaySet(repo,folder,base,items,inspect){

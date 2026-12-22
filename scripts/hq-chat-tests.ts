@@ -171,6 +171,12 @@ test("six tools with closed schemas; only hq_add writes and none is destructive"
     const input = tool.inputSchema as { type: string; additionalProperties: boolean; properties: Record<string, { type: string; maxLength?: number; enum?: string[]; format?: string; pattern?: string }>; required: string[] };
     assert.deepEqual([input.type, input.additionalProperties], ["object", false], tool.name);
     for (const [name, property] of Object.entries(input.properties)) {
+      // The one field that is not text: a suggested loop, closed and bounded itself.
+      if (tool.name === "hq_add" && name === "loop") {
+        const { additionalProperties, properties: { rounds, hours, until } } = property as unknown as { additionalProperties: boolean; properties: Record<string, { minimum: number; maximum: number; maxItems: number; items: { enum: string[] } }> };
+        assert.deepEqual([additionalProperties, rounds.minimum, rounds.maximum, hours.minimum, hours.maximum, until.maxItems, until.items.enum.length > 0], [false, 2, 5, 1, 4, 3, true]);
+        continue;
+      }
       assert.equal(property.type, "string", name);
       assert.ok(property.maxLength || property.enum || property.format || property.pattern, tool.name + "." + name + " is bounded");
     }

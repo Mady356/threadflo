@@ -8,6 +8,9 @@ import {
 
 import { canRequestPullRequest, deliveryReason, jobDelivery, pullRequestNumber, pullRequestUrl, readDeliveryReport } from "../lib/living-map/hq-delivery";
 import { endsWith } from "../lib/living-map/hq-work";
+import { defaultLoop, draftLoop, loopChecks, loopHours, loopLimits, loopRounds, loopRoundsOf, loopSuites, planLoop, readLoop, suggestLoop, suites } from "../lib/living-map/hq-loop";
+import { draftObjective } from "../lib/living-map/hq-slack-notes-view";
+import * as mac10 from "../hq-mac/rounds.mjs";
 
 const a = "a".repeat(64), b = "b".repeat(64);
 const mac = "11111111-1111-4111-8111-111111111111", other = "22222222-2222-4222-8222-222222222222";
@@ -376,4 +379,35 @@ test("the plan says how the job ends; an older plan says nothing", () => {
   assert.match(end({ mode: "keep", reason: "gh_missing" })!.detail, /gh\) is not installed/);
   // Another repository or branch is not what HQ would let a Mac do, so it is never described as a pull request to main.
   assert.equal(end({ ...opens, base: "production" })!.title, "Patches stay on the Mac");
+});
+
+test("loops: HQ and the Mac app hold the same limits and tests, and read them the same way", () => {
+  assert.deepEqual(Object.keys(suites).sort(), [...mac10.suiteNames].sort());
+  assert.deepEqual([loopRounds[0], loopRounds.at(-1), loopHours[0], loopHours.at(-1), loopSuites].map(Number),
+    [...mac10.loopLimits.rounds, ...mac10.loopLimits.hours, mac10.loopLimits.suites]);
+  const good = { rounds: "3", hours: "1", until: ["test:zoho", "test:sales-refunds"] };
+  for (const value of [good, defaultLoop, null, [], { ...good, rounds: "1" }, { ...good, rounds: 3 }, { ...good, hours: "5" }, { ...good, until: ["test:zoho", "test:zoho"] },
+    { ...good, until: ["toString"] }, { ...good, until: Object.keys(suites).slice(0, 4) }, { ...good, extra: "x" }]) assert.deepEqual(readLoop(value), mac10.readLoop(value), JSON.stringify(value));
+  assert.deepEqual([defaultLoop.rounds, defaultLoop.hours], ["5", "2"]);
+});
+
+test("loops: a plan, a suggestion and the rounds are read strictly and said plainly", () => {
+  const loop = { rounds: "2", hours: "1", until: ["test:zoho"] };
+  assert.deepEqual(planLoop({ loop: { ...loop, text: "In rounds." } }), { ...loop, text: "In rounds." });
+  for (const plan of [null, {}, { loop: "yes" }, { loop: { ...loop, rounds: "50", text: "" } }]) assert.equal(planLoop(plan), null);
+  assert.equal(loopLimits(loop), "Up to 2 rounds or 1 hour");
+  assert.match(loopChecks(loop), /Zoho bridge \(test:zoho\)/);
+  assert.match(loopChecks(defaultLoop), /only by the example checks/);
+  for (const value of [loop, defaultLoop, { ...loop, until: ["test:zoho", "test:sales:v2:fulfilment"] }]) {
+    assert.deepEqual(draftLoop("What done means.\n\n" + suggestLoop(value)), { detail: "What done means.", loop: value });
+    assert.deepEqual(draftLoop(suggestLoop(value)), { detail: null, loop: value });
+  }
+  assert.equal(draftObjective({ summary: "Fix it", detail: "Done means X.\n\n" + suggestLoop(loop) }), "Fix it\n\nDone means X.");
+  for (const text of [null, "Plain words", "Suggested loop: up to 9 rounds or 1 hour.", "Suggested loop: up to 2 rounds or 1 hour, until test:fast pass.", suggestLoop(loop) + "\nmore"])
+    assert.deepEqual(draftLoop(text), { detail: text, loop: null });
+  const at = "2026-12-22T10:00:00.000Z", event = (details: unknown, kind = "round") => ({ kind, details, at });
+  assert.deepEqual(loopRoundsOf([event({ round: "0", of: "2", outcome: "before_failed", text: "Before" }), event({ text: "x" }, "progress"), event({ round: "77", of: "2" }),
+    event({ round: "2", of: "2", outcome: "passed", text: "Passed" })]).map(row => [row.title, row.ok, row.text]), [["Before the first round", false, "Before"], ["Round 2 of 2", true, "Passed"]]);
+  for (const code of ["loop_scope", "loop_rounds_used", "loop_time_used", "loop_no_progress", "loop_needs_founder", "loop_round_stopped", "loop_tests_unavailable", "loop_dependencies", "sandbox_unavailable", "loop_invalid"])
+    assert.notEqual(reasonText(code), code.replaceAll("_", " "), code);
 });

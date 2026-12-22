@@ -4,6 +4,7 @@ import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
 import { deliveryAttempts, jobDelivery, plansPullRequest, readDeliveryReport } from "./hq-delivery";
+import { planLoop, readLoop, type Loop } from "./hq-loop";
 import { readVerdict, type AgentVerdict, type VerdictSummary } from "./manifesto-verdict";
 
 /**
@@ -163,6 +164,14 @@ export async function revokeDevice(db: Pool, id: unknown) {
   if (!rowCount) throw new WorkerError("unknown_device", 404);
 }
 
+/** The loop a founder chose with "Queue this job", inside the caps, or null for a job that runs once. */
+export function queuedLoop(value: unknown): Loop | null {
+  if (value === undefined || value === null) return null;
+  const loop = readLoop(value);
+  if (!loop) throw new WorkerError("invalid_loop", 400);
+  return loop;
+}
+
 /** One row per handoff. The caller has already checked that this founder may read the handoff. */
 export async function queueJob(db: Pick<Pool, "query">, founder: string, goal: string, packet: { spec: { repository: string } } & Json) {
   if (!agentId.test(goal) || typeof packet.spec?.repository !== "string") throw new WorkerError("invalid_command", 400);
@@ -247,13 +256,13 @@ export async function heartbeat(db: Pool, device: WorkerDevice, input: Json) {
 }
 
 type Held = { state: string; control: string | null; spec: unknown; plan_sha256: string | null; approved_plan_sha256: string | null;
-  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null };
+  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null; loop: unknown };
 
 /** The job this Mac holds under this fence, or the parked plan it proposed under this fence. */
 async function held(client: PoolClient, device: WorkerDevice, input: Json) {
   const [goal, fence] = claimOf(input);
   const { rows: [job] } = await client.query<Held>(`SELECT state, control, packet->'spec' AS spec, plan_sha256, approved_plan_sha256,
-      worker IS NULL AS parked, candidate, json_build_object('delivery', plan->'delivery') AS opens, packet->>'kind' AS kind
+      worker IS NULL AS parked, candidate, json_build_object('delivery', plan->'delivery') AS opens, packet->>'kind' AS kind, packet->'loop' AS loop
     FROM ${jobs} WHERE goal=$1 AND fence=$2 AND ((worker=$3 AND lease_expires_at > clock_timestamp()) OR
       (proposed_by=$3 AND ${parked})) FOR UPDATE`, [goal, fence, device.id]);
   if (!job) throw new WorkerError("stale_claim");
@@ -317,6 +326,11 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
       let plan: string | null = null, digest = job.plan_sha256;
       if (park) {
         plan = bounded(input.plan, 16000);
+        // A plan may repeat only as the founder asked. One without the loop is allowed: the page says so before anyone approves it.
+        const proposed = (input.plan as Json).loop, asked = readLoop(job.loop), taken = planLoop(input.plan);
+        if (proposed !== undefined && (!asked || !taken || taken.rounds !== asked.rounds || taken.hours !== asked.hours || taken.until.join() !== asked.until.join())) {
+          throw new WorkerError("invalid_command", 400);
+        }
         digest = contractDigest(job.spec, JSON.parse(plan));
       }
       if (next === "running") {
@@ -476,7 +490,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         j.approved_at AS "approvedAt", j.proposed_by AS "proposedBy", p.name AS "proposedByName", j.any_device AS "anyDevice",
         m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt",
         j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt",
-        j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind,
+        j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, j.packet->'loop' AS loop,
         CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
           'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
           'baseline', j.packet->'spec'->>'baseline') END AS assess,
@@ -487,7 +501,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
       ORDER BY j.queued_at DESC LIMIT 200`, [goal]),
     goal ? db.query(`SELECT id::int AS id, fence::int AS fence, seq, worker, kind, details, at FROM threadflo_hq.worker_events
-      WHERE goal=$1 ORDER BY id DESC LIMIT 200`, [goal]) : { rows: [] },
+      WHERE goal=$1 AND (kind='round' OR id IN (SELECT id FROM threadflo_hq.worker_events WHERE goal=$1 ORDER BY id DESC LIMIT 200)) ORDER BY id DESC LIMIT 230`, [goal]) : { rows: [] },
     // A cancelled job's verdict is discarded. The receipt must be about the item and revision its own packet pinned.
     db.query(`SELECT DISTINCT ON (packet->'spec'->>'component') goal, candidate, updated_at AS at, packet->'spec' AS spec
       FROM ${jobs} WHERE packet->>'kind'='assess' AND state='awaiting_delivery' AND candidate IS NOT NULL

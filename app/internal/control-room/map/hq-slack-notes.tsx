@@ -6,6 +6,7 @@ import { CircleHelp, Gavel, ListTodo, Send } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { errorText } from "@/lib/living-map/hq-work";
+import { defaultLoop, draftLoop, loopHours, loopRounds, loopSuites, suites, type Loop } from "@/lib/living-map/hq-loop";
 import { draftObjective, groupNotes, isChatNote, jobDrafts, noteKindLabel, notesBoundary, notesFrom, notesStateText, noteUnderstoodText, objectiveLimit, readNotesView,
   todayNotes, todoLine, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { command, jobUrl, Tag, type Queue } from "./hq-work";
@@ -149,6 +150,30 @@ export function NotesBlock({ queue, snapshot, className }: { queue: Queue; snaps
   </section>;
 }
 
+/** "Keep going until it works": off unless a founder ticks it, or a chat suggested it. Limits only: both approvals still apply. */
+function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested: boolean; change: (loop: Loop | null) => void }) {
+  return <div data-loop={loop ? "on" : "off"}>
+    <label className={styles.tick}><input type="checkbox" checked={Boolean(loop)} onChange={event => change(event.target.checked ? defaultLoop : null)} />
+      <span>Keep going until it works{suggested && <small> · suggested by the chat</small>}</span></label>
+    {loop && <>
+      <div className={styles.file}>
+        <select className={styles.select} aria-label="Most rounds" value={loop.rounds} onChange={event => change({ ...loop, rounds: event.target.value })}>
+          {loopRounds.map(value => <option key={value} value={value}>Up to {value} rounds</option>)}</select>
+        <select className={styles.select} aria-label="Most time" value={loop.hours} onChange={event => change({ ...loop, hours: event.target.value })}>
+          {loopHours.map(value => <option key={value} value={value}>Up to {value} {value === "1" ? "hour" : "hours"}</option>)}</select>
+        <select className={styles.select} aria-label="Add a repository test" value="" disabled={loop.until.length >= loopSuites}
+          onChange={event => { if (event.target.value) change({ ...loop, until: [...loop.until, event.target.value] }); }}>
+          <option value="">{loop.until.length ? "Add another test…" : "Until which tests pass…"}</option>
+          {Object.entries(suites).filter(([name]) => !loop.until.includes(name)).map(([name, label]) => <option key={name} value={name}>{label}</option>)}</select>
+        {loop.until.map(name => <button key={name} type="button" className={styles.btn} aria-label={"Remove " + suites[name]}
+          onClick={() => change({ ...loop, until: loop.until.filter(item => item !== name) })}>{suites[name]} ×</button>)}
+      </div>
+      <small>{loop.until.length ? "The Mac runs these tests, sealed off from the network, after each round." : "Without a test, only the example checks and the review decide. That says little about how the app behaves."}
+        {" "}It stops at whichever limit comes first. One approval covers every round, and nothing is merged.</small>
+    </>}
+  </div>;
+}
+
 /**
  * "Queue this job" for a job draft: the objective as the founder will see it run, editable first, and the item it is
  * for. Queueing uses the normal queue: a Mac plans it, a founder approves the plan here, and a person confirms it on the Mac.
@@ -156,6 +181,9 @@ export function NotesBlock({ queue, snapshot, className }: { queue: Queue; snaps
 function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSnapshot; queue: Queue }) {
   const [objective, setObjective] = useState(draftObjective(note));
   const [component, setComponent] = useState(note.component ?? "");
+  // A chat may suggest a loop. It only fills in the form: the founder still decides here.
+  const suggested = draftLoop(note.detail).loop;
+  const [loop, setLoop] = useState<Loop | null>(suggested);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [queued, setQueued] = useState<string | null>(null);
@@ -163,7 +191,7 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   return <form onSubmit={async event => {
     event.preventDefault();
     setBusy(true);
-    const result = await command({ action: "note_queue", id: note.id, objective, component });
+    const result = await command({ action: "note_queue", id: note.id, objective, component, ...(loop && { loop }) });
     setBusy(false);
     if (!result.ok) return setProblem(errorText(result.error));
     setProblem(null);
@@ -172,6 +200,7 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   }}>
     <label><small>What the job should do · {objective.length}/{objectiveLimit}</small>
       <textarea className={styles.field} value={objective} maxLength={objectiveLimit} rows={4} required onChange={event => setObjective(event.target.value)} /></label>
+    <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />
     <div className={styles.file}>
       <select className={styles.select} aria-label="Map item" value={component} required onChange={event => setComponent(event.target.value)}>
         <option value="">Which map item…</option>

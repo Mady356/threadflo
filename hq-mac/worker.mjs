@@ -21,6 +21,8 @@ import {followReasons} from './follow.mjs';
 import {isSteward,stewardPlan,stewardReceipt,stewards} from './steward.mjs';
 import {usageSummary} from './usage.mjs';
 import {deliveryPlan,opensPullRequest,plannedReady,pullRequestText} from './deliver.mjs';
+import {examFiles,loopPlan,readLoop} from './rounds.mjs';
+import {suiteReasons} from './suites.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -153,7 +155,12 @@ export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unava
   files:x.files,checks:label(x.checks),difficulty:x.difficulty,builder:x.builder,reviewer:x.reviewer,instructions:x.task.split('\n').slice(1).join('\n')})));
  const {team:t,used,unavailable:out}=assign(tasks,chosen,unavailable);
  const {local,cloud}=used,small={corrections:String(localLimits.corrections),minutes:String(localLimits.minutes)};
- const maxStarts=tasks.reduce((n,x)=>n+2+2*repairsFor(x.builder,2),0);
+ // A loop the founder asked for when queueing. It changes how often this plan may run, never what it may do.
+ const asked=packet.loop===undefined?null:readLoop(packet.loop);
+ if(packet.loop!==undefined&&!asked)throw new Refuse('loop_invalid');
+ if(asked){const own=examFiles(tasks.flatMap(x=>x.files));if(own.length)throw new Refuse('loop_scope','A loop cannot change tests or their settings: '+own.slice(0,3).join(', '))}
+ // The worst case: every round starts over. A later round usually needs fewer.
+ const maxStarts=tasks.reduce((n,x)=>n+2+2*repairsFor(x.builder,2),0)*(asked?+asked.rounds:1);
  const ends=delivery===undefined?null:deliveryPlan({goal:packet.goal,files:tasks.flatMap(t=>t.files),ready:delivery});
  // Strings only: the digest is over JSON text, and numbers invite drift.
  return {format,base:c.base,key:c.key,goal:c.goal,objective:text,tasks,
@@ -162,7 +169,7 @@ export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unava
    ...(cloud?{cloudCorrections:small.corrections,cloudMinutes:small.minutes}:{})},
   boundary:ends?.mode==='draft_pull_request'?'Agents work in isolated clones under ~/Threadflo-HQ-sessions with no remote and cannot push. Only a finished result that passes its checks leaves this Mac, as one draft pull request. No merge or deployment.'
    :'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
-  ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{}),...(ends?{delivery:ends}:{})};
+  ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{}),...(ends?{delivery:ends}:{}),...(asked?{loop:loopPlan(asked,maxStarts)}:{})};
 }
 // Prose is what a founder types in HQ. Text in any HQ format other than a V5
 // objective is not prose and is refused as before, without a planner.
@@ -200,11 +207,15 @@ const plannedEntry=p=>p&&valid(p.goal)&&/^[a-f0-9]{40}$/.test(p.baseline)&&diges
 // Read from the verified local records only. No patch text.
 // What the job used, from the saved run: per task and role, bounded (usage.mjs).
 // plan: the approved plan, for the open model's name. planning: the one planning start.
-export function jobUsage({root,id,plan,planning=null}){
+// ids: every round of a loop, each its own saved run.
+export function jobUsage({root,id,ids=[id],plan,planning=null}){
  try{
-  const saved=JSON.parse(readFileSync(join(root,'objective-'+id,'objective.json'),'utf8'));
-  if(saved.id!==id)return null;
-  const summary=usageSummary({groups:saved.plan?.groups,runs:saved.runs,planning,
+  const all=ids.map(one=>{
+   const saved=JSON.parse(readFileSync(join(root,'objective-'+one,'objective.json'),'utf8'));
+   if(saved.id!==one)throw new Stop('Unexpected record.');
+   return saved;
+  });
+  const summary=usageSummary({groups:all.flatMap(s=>s.plan?.groups||[]),runs:all.flatMap(s=>s.runs||[]),planning,
    models:{...(typeof plan?.localModel==='string'?{local:plan.localModel}:{}),...(typeof plan?.openModel?.model==='string'?{cloud:plan.openModel.model}:{})}});
   // An event holds 4,096 bytes and a receipt 16,000. Rows are dropped before either is at risk.
   if(summary&&JSON.stringify(summary).length>3000)summary.rows=[];
@@ -214,7 +225,7 @@ export function jobUsage({root,id,plan,planning=null}){
 export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=null}){
  const rows=evidence(root,{id,type:'objective'},false);
  const saved=JSON.parse(readFileSync(join(root,'objective-'+id,'objective.json'),'utf8'));
- if(saved.id!==id||saved.status!=='Founder review'||!rows.length||rows.some(r=>r.state!=='review'))throw new Stop('Incomplete evidence.');
+ if(saved.id!==id||saved.status!=='Founder review'||!rows.length||rows.some(r=>r.state!=='review')||saved.loop&&saved.loop.passed!==true)throw new Stop('Incomplete evidence.');
  const patches=[],parts=[];
  for(const row of rows)for(const r of row.rounds){
   if(Object.hasOwn(r,'patch')||!valid(row.session)||!digest.test(r.sha256))throw new Stop('Unexpected evidence.');
@@ -231,10 +242,13 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=
  const tree=saved.combined?.tree||'';
  const verificationKey=sha256(JSON.stringify({source:spec.baseline,repository:spec.repository,artifact:artifactSha256,
   inputs:{planSha256,tree,patches:patches.map(p=>p.sha256),cases,staticOnly}}));
+ // The repository tests a loop ran on exactly this combined result.
+ const ran=Array.isArray(saved.loop?.results)?saved.loop.results:[];
  const body={format:'threadflo-hq-mac/receipt/1',objective:id,base:saved.plan.base,planSha256,tree,
   artifact:'SHA-256 of the saved draft.patch files, concatenated in the order listed',
   sessions:rows.map(r=>({id:r.session,component:r.component,state:r.state})),patches,
-  tests:{cases,staticOnly,summary:cases+' example checks passed · '+staticOnly+' static only. Application integration untested.'},
+  tests:{cases,staticOnly,summary:cases+' example checks passed · '+staticOnly+' static only.'+(ran.length?' Repository tests passed: '+ran.join(', ')+'.':'')+' Application integration untested.',...(ran.length?{suites:ran}:{})},
+  ...(saved.loop?{loop:{round:String(saved.loop.round),of:String(saved.loop.of),until:saved.loop.until}}:{}),
   starts,...(usage?{usage}:{}),kept:'Patch files are kept on this Mac under ~/Threadflo-HQ-sessions/. No patch text is sent to HQ.'};
  if(unsafe(JSON.stringify(body))){
   // A file name tripped a screen. Keep the digests, withhold the names.
@@ -253,10 +267,13 @@ const noJudge=async()=>({error:'No judge on this Mac'});
 const noSteward={ready:()=>'steward_unavailable',run:async()=>null};
 /** Draft pull requests (deliver.mjs). ready(base): '' or a reason. open: {state:'opened',…} or {state:'kept',reason}. Null: this Mac has no delivery, and a plan does not mention it. @type {null|{ready:(base:string)=>string,open:(request:any,signal:AbortSignal)=>Promise<any>}} */
 const noDelivery=null;
+/** Repository tests of a loop (suites.mjs). ready(base,names): '' or a reason. run: {ok,results,suite?,detail?}. @type {{ready:(base:string,names:string[])=>string,run:(request:any)=>Promise<any>}} */
+const noSuites={ready:(base,names)=>names.length?'sandbox_unavailable':'',run:async()=>{throw new Stop('No repository tests on this Mac.')}};
+const loopReasons=['loop_rounds_used','loop_time_used','loop_no_progress','loop_needs_founder','loop_round_stopped'];
 const live=['held','running','delivering'];
 const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
- team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,delivery=noDelivery,usage=()=>({}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,delivery=noDelivery,suites=noSuites,usage=()=>({}),
  pending=()=>false,allow=()=>{},notify=()=>{},alert=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
@@ -365,6 +382,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  async function derive(packet,planned,unavailable,ready){
   const env={base:local.revision(),repository,team:current(),unavailable,delivery:ready};
   const plan=planned?plannedPlan(packet,env,planned):packetPlan(packet,env);
+  // A loop's tests must be able to run here before anybody is asked to approve them.
+  if(plan.loop){const why=suites.ready(plan.base,plan.loop.until);if(why)throw new Refuse(suiteReasons.includes(why)?why:'loop_tests_unavailable')}
   allow(plan.tasks.map(t=>t.component));
   // The app's own preflight: scope, pending work, verified agents, earlier receipt.
   // The plan's own builder and reviewer for each task are the ones that run.
@@ -393,7 +412,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   let reply;
   const began=now();
   try{
-   reply=await planner({provider,prompt:planPrompt({prose,components,base:spec.baseline}),base:spec.baseline},
+   reply=await planner({provider,prompt:planPrompt({prose,components,base:spec.baseline,loop:packet.loop!==undefined}),base:spec.baseline},
     {signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
   }catch{reply=null}
   finally{planning=null}
@@ -622,14 +641,18 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   let result,error;
   try{
    // Corrections are fixed by the approved plan: two per task, as the plan's limits say.
-   result=await objectives.start(offer.token,true,{maxRepairs:2,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
+   const options={maxRepairs:2,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}},{loop}=j.plan;
+   // Rounds, hours and tests are the approved plan's. One approval, one run: the loop is that run.
+   result=loop?await objectives.repeat(offer.token,{...options,rounds:Number(loop.rounds),hours:Number(loop.hours),until:loop.until,onRound:round,
+     test:request=>suites.run({...request,base:j.plan.base,names:loop.until})})
+    :await objectives.start(offer.token,true,options);
   }catch(e){error=e}
   // What the run used so far, also when it stopped early: one bounded event, no CLI text.
-  const used=result?.id?jobUsage({root,id:result.id,plan:j.plan,planning}):null;
+  const used=result?.id?jobUsage({root,id:result.id,ids:result.ids,plan:j.plan,planning}):null;
   const usedEvent=used?[{kind:'usage',details:used}]:[];
   if(halt)return halted(usedEvent);
   if(error)return fail(error instanceof Stop?'run_refused':'run_failed',error instanceof Stop?error.message:'');
-  if(!result?.complete)return fail('run_incomplete',result?.message,usedEvent);
+  if(!result?.complete)return fail(loopReasons.includes(result?.reason)?result.reason:'run_incomplete',result?.message,usedEvent);
   let candidate;
   try{candidate=receipt({root,id:result.id,spec:j.packet.spec,planSha256:mine,starts:result.starts,evidence,usage:used})}
   catch{return fail('evidence_invalid')}
@@ -731,6 +754,12 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    if(!next)return 'Waiting for HQ jobs';
    return await take(next);
   }finally{active=false}
+ }
+ // One event for each round of a loop, with room for progress lines again after it.
+ function round({round:n,of,outcome,text}){
+  if(job?.phase!=='running'||halt)return;
+  progressed=0;
+  report({events:[{seq:seq(),kind:'round',details:{round:String(n),of:String(of),outcome,text:screened(text,300)}}]}).catch(e=>{if(e.code==='stale_claim')stopNow('stale')});
  }
  // Bounded, screened progress. Dropped rather than delayed.
  function progress(text){

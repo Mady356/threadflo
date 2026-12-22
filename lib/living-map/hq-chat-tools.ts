@@ -5,6 +5,7 @@ import { mapHref, mapRoute, type ComponentRegistry } from "./component-workspace
 import { type ChatCaller } from "./hq-chat-oauth";
 import { chatName } from "./hq-chat-view";
 import { jobDelivery } from "./hq-delivery";
+import { loopHours, loopRounds, loopSuites, readLoop, suggestLoop, suites } from "./hq-loop";
 import { looksSecret, secretMessage } from "./hq-logistics-view";
 import { isChatNote, noteKindPhrase, noteKinds, type NotesView, type NoteView } from "./hq-slack-notes-view";
 import { attentionItems, defaultContext, recentDecisions, type TodayActivityView } from "./hq-today";
@@ -161,18 +162,27 @@ export const chatTools: Record<string, Tool> = {
       item: itemField,
       owner: { type: "string", maxLength: 30, description: "To-dos only: the founder who will do it, by first name in lower case. The signed-in founder when left out." },
       due: { type: "string", format: "date", description: "To-dos only: the due date, YYYY-MM-DD." },
+      loop: { type: "object", additionalProperties: false, required: ["rounds", "hours"],
+        description: "Jobs only, and only when the founder asks for the work to repeat until it passes. A suggestion saved on the draft: a founder still chooses it when queueing.",
+        properties: { rounds: { type: "integer", minimum: 2, maximum: 5, description: "At most this many rounds." }, hours: { type: "integer", minimum: 1, maximum: 4, description: "At most this many hours." },
+          until: { type: "array", maxItems: loopSuites, uniqueItems: true, items: { type: "string", enum: Object.keys(suites) }, description: "Repository tests that have to pass." } } },
       key: { type: "string", pattern: "^[A-Za-z0-9_-]{8,100}$", description: "A new random id (a UUID) for this entry. If a call fails or times out, retry with the same key and the same fields: HQ saves it once." },
     }, ["kind", "text", "key"]),
     async run(input, deps) {
-      only(input, ["kind", "text", "details", "item", "owner", "due", "key"]);
+      only(input, ["kind", "text", "details", "item", "owner", "due", "loop", "key"]);
       const kind = noteKinds.find(name => name === input.kind);
       if (!kind) throw new ChatToolError("kind must be job, decision, question or todo.");
       if (typeof input.key !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(input.key)) throw new ChatToolError("key must be a new random id of 8 to 100 letters, digits, - or _.");
       const line = words(input.text, "text", chatLimits.text, true);
       if (!line) throw new ChatToolError("text is empty.");
-      const details = input.details === undefined ? null : words(input.details, "details", chatLimits.details, false) || null;
+      const written = input.details === undefined ? null : words(input.details, "details", chatLimits.details, false) || null;
       const component = input.item === undefined ? null : item(input.item, deps).id;
       if (kind !== "todo" && (input.owner !== undefined || input.due !== undefined)) throw new ChatToolError("Only a to-do has an owner or a due date.");
+      if (input.loop !== undefined && kind !== "job") throw new ChatToolError("Only a job can have a loop.");
+      const wanted = object(input.loop);
+      const loop = input.loop === undefined ? null : readLoop({ ...wanted, rounds: String(wanted.rounds), hours: String(wanted.hours), until: wanted.until ?? [] });
+      if (input.loop !== undefined && !loop) throw new ChatToolError(`A loop has ${loopRounds[0]} to ${loopRounds.at(-1)} rounds, ${loopHours[0]} to ${loopHours.at(-1)} hours and at most ${loopSuites} tests from: ${Object.keys(suites).join(", ")}.`);
+      const details = loop ? (written ? written + "\n\n" : "") + suggestLoop(loop) : written;
       const owner = kind !== "todo" ? null : input.owner === undefined ? deps.caller.label : typeof input.owner === "string" ? input.owner.toLowerCase() : null;
       if (kind === "todo" && (!owner || !deps.people.includes(owner))) throw new ChatToolError("Say whose to-do it is: " + deps.people.join(" or ") + ".");
       if (input.due !== undefined && !isTodoDate(input.due)) throw new ChatToolError("due must be a real date, YYYY-MM-DD.");
@@ -199,7 +209,7 @@ export const chatTools: Record<string, Tool> = {
       } finally { client.release(); }
       const link = deps.origin + (kind === "job" ? mapRoute + "?area=work" : kind !== "todo" && component ? mapHref(component) + "&explore=1" : mapRoute + "?area=overview");
       return { saved: true, ...(again && { note: "This was already saved by an earlier call. Nothing new was added." }), as: noteKindPhrase[kind].replace(/^an? /, ""), item: component ? itemName(deps, component) : null, link,
-        next: kind === "job" ? "It is a draft under Job drafts on Work. It is NOT queued and nothing is running. A founder checks the wording there and presses Queue this job; the plan then needs approval in HQ and a confirmation on the Mac."
+        next: kind === "job" ? "It is a draft under Job drafts on Work. It is NOT queued and nothing is running. A founder checks the wording there and presses Queue this job; " + (loop ? "the loop is only a suggestion filled in there; " : "") + "the plan then needs approval in HQ and a confirmation on the Mac."
           : kind === "todo" ? "It is on " + personName(owner!) + "’s list on Today." : component ? "It is on the item’s page in HQ." : "It has no map item yet. A founder can attach it in HQ." };
     },
   },

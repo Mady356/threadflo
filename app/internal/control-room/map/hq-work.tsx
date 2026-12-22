@@ -12,6 +12,7 @@ import {
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
 import { canRequestPullRequest, deliveryReason, jobDelivery, type JobDelivery } from "@/lib/living-map/hq-delivery";
+import { loopChecks, loopLimits, loopRoundsOf, readLoop } from "@/lib/living-map/hq-loop";
 import { itemGoal } from "@/lib/living-map/directory-items";
 import { manifestoFor, sourceUrl } from "@/lib/living-map/manifesto";
 import { readAssessPlan, readVerdict, type AgentVerdict, type AssessPlan } from "@/lib/living-map/manifesto-verdict";
@@ -303,8 +304,9 @@ function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | nul
 
 function Tasks({ plan }: { plan: KnownPlan }) {
   const { limits } = plan;
-  const summary = [plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks", limits.starts && limits.starts + " agent starts",
-    limits.minutes && limits.minutes + " min"].filter(Boolean).join(" · ");
+  const summary = [plan.tasks.length === 1 ? "1 task" : plan.tasks.length + " tasks",
+    limits.starts && (plan.loop ? "up to " + limits.maxStarts : limits.starts) + " agent starts",
+    plan.loop ? "up to " + plan.loop.rounds + " rounds" : limits.minutes && limits.minutes + " min"].filter(Boolean).join(" · ");
   return <section className={styles.block} aria-label="Tasks">
     <h2>Tasks<small>{summary}</small></h2>
     {plan.tasks.map((task, index) => <div key={index} className={styles.task}>
@@ -321,6 +323,23 @@ function Tasks({ plan }: { plan: KnownPlan }) {
     {sentTo(plan) && <p className={styles.note} data-sent-to>{sentTo(plan)}</p>}
     {plan.unavailable.length > 0 && <p className={styles.note} data-unavailable>{plannedAround(plan.unavailable)}</p>}
     {plan.boundary && <p className={styles.note}>{plan.boundary}</p>}
+  </section>;
+}
+
+/** "Keep going until it works": the approved limits, what decides that it works, and how each round went. */
+function LoopBlock({ job, plan, events }: { job: WorkerJobView; plan: KnownPlan | null; events: WorkerEventView[] }) {
+  const loop = plan?.loop, asked = readLoop(job.loop);
+  if (!loop && !asked) return null;
+  // The plan is what runs. A Mac whose app is older than loops proposes a plan that runs once.
+  if (plan && !loop) return <p className={styles.notice} data-tone="warn" data-loop="missing" role="note">You asked HQ to keep going until this works, but this plan runs once: the app on the Mac
+    does not know loops yet. Cancel it, run install.sh on that Mac and queue the job again, or approve one run.</p>;
+  const shown = loop ?? asked!, rounds = loopRoundsOf(events);
+  return <section className={styles.block} aria-label="Rounds" data-loop="on">
+    <h2>Keeps going until it works<small>{loopLimits(shown)}{plan ? " · at most " + plan.limits.maxStarts + " agent starts in all" : ""}</small></h2>
+    <p className={styles.note}>{loopChecks(shown)} One approval covers every round. Each stays inside the same tasks and files, and nothing is merged.</p>
+    {rounds.map((round, index) => <div key={index} className={styles.approval}>
+      {round.ok ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Info size={16} aria-hidden="true" />}
+      <span><strong>{round.title}</strong><small>{round.text}</small></span><small>{clock(round.at)}</small></div>)}
   </section>;
 }
 
@@ -443,9 +462,11 @@ function StewardResult({ report }: { report: StewardReport }) {
 
 function Limits({ plan }: { plan: KnownPlan }) {
   const { limits } = plan;
-  const rows: [string, string][] = [["Agent starts", limits.starts], ["Most starts with corrections", limits.maxStarts],
-    ["Sessions", limits.sessions], ["Tasks", limits.tasks], ["Time limit", limits.minutes && limits.minutes + " min"],
-    ["Corrections", limits.corrections && limits.corrections + " per task"],
+  const rows: [string, string][] = [["Agent starts", limits.starts && limits.starts + (plan.loop ? " in the first round" : "")],
+    [plan.loop ? "Most starts, all rounds" : "Most starts with corrections", limits.maxStarts],
+    ["Rounds", plan.loop?.rounds ?? ""], ["Time for all rounds", plan.loop ? plan.loop.hours + " h" : ""],
+    ["Sessions", limits.sessions], ["Tasks", limits.tasks], [plan.loop ? "Time for one round" : "Time limit", limits.minutes && limits.minutes + " min"],
+    ["Corrections", limits.corrections && limits.corrections + " per task" + (plan.loop ? " and round" : "")],
     ["Local model tasks", limits.localCorrections && limits.localCorrections + " correction · " + limits.localMinutes + " min per start"],
     ["Cloud model tasks", limits.cloudCorrections && limits.cloudCorrections + " correction · " + limits.cloudMinutes + " min per start"],
     ["Output", plan.delivery?.opens ? "Draft pull request" : "Local patch"]];
@@ -457,7 +478,7 @@ function Limits({ plan }: { plan: KnownPlan }) {
 }
 
 const eventName: Record<string, string> = { plan_proposed: "Plan proposed", mac_approved: "Confirmed on the Mac",
-  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", provider_exhausted: "Out of tokens", usage: "Usage" };
+  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", provider_exhausted: "Out of tokens", usage: "Usage", round: "Loop" };
 function History({ events, devices }: { events: WorkerEventView[]; devices: WorkerDeviceView[] }) {
   const [all, setAll] = useState(false);
   if (!events.length) return null;
@@ -467,6 +488,7 @@ function History({ events, devices }: { events: WorkerEventView[]; devices: Work
     <ul className={styles.history}>{(all ? rows : rows.slice(0, 8)).map(event => {
       const details = event.details && typeof event.details === "object" ? event.details as Record<string, unknown> : {};
       const detail = event.kind === "progress" && typeof details.text === "string" ? details.text
+        : event.kind === "round" ? loopRoundsOf([event]).map(round => round.title + (round.text ? " · " + round.text : "")).join("")
         : event.kind === "failed" && typeof details.reason === "string" ? reasonText(details.reason)
           : event.kind === "stopped" && typeof details.control === "string" ? "after a founder’s " + details.control
             : (event.kind === "mac_approved" || event.kind === "plan_proposed") && typeof details.planSha256 === "string"
@@ -628,6 +650,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {/* Where code goes, said outside the plan too: an approved plan is folded away below. */}
       {known && sentTo(known) && <p className={styles.notice} role="note" data-sent-to>{sentTo(known)}</p>}
       {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
+      {!judge && !steward && <LoopBlock job={job} plan={known} events={queue.data?.events ?? []} />}
       {known && !job.candidate && <PlanEnd plan={known} />}
       {!judge && !steward && Boolean(job.candidate) && <PullRequest delivery={delivery} mac={holder ?? proposer} online={Boolean(mac && isOnline(mac))} can={canDeliver} busy={busy}
         open={() => act("open_pull_request")} />}

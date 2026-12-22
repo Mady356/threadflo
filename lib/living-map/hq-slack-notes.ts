@@ -5,7 +5,8 @@ import { mapHref, mapRoute } from "./component-workspace";
 import { slackPermalink, verifySlackSignature, type SlackConfig } from "./hq-slack";
 import { isNoteKind, noteKindLabel, noteKindPhrase, objectiveLimit, type NoteKind, type NoteStatus, type NotesView, type NoteUnderstood,
   type NoteView } from "./hq-slack-notes-view";
-import { queueJob, WorkerError } from "./hq-worker";
+import type { Loop } from "./hq-loop";
+import { queuedLoop, queueJob, WorkerError } from "./hq-worker";
 import { todoFromNote } from "./hq-todos";
 import { chatStored } from "./hq-chat-oauth";
 
@@ -645,11 +646,11 @@ export async function deleteNote(db: Pool, founder: string, id: unknown) {
 }
 
 /** The packet of a job queued from a note: the founder's prose, one map item, the deployed commit. The Mac plans it. */
-export function notePacket(goal: string, note: string, objective: string, component: string, pin: { repository: string; baseline: string }) {
+export function notePacket(goal: string, note: string, objective: string, component: string, pin: { repository: string; baseline: string }, loop: Loop | null = null) {
   if (!/^[0-9a-f]{40}$/.test(pin.baseline)) throw new WorkerError("baseline_configuration_required", 503);
   return { goal, kind: "note" as const,
     spec: { objective, priority: "normal", baseline: pin.baseline, repository: pin.repository, ref: pin.baseline, note },
-    knowledge: { pinned: { components: [component] } } };
+    knowledge: { pinned: { components: [component] } }, ...(loop && { loop }) };
 }
 
 /** What a founder may send as a job's objective: plain lines, at most 850 characters, nothing that looks private. */
@@ -670,9 +671,10 @@ export async function queueNoteJob(db: Pool, founder: string, input: Json, pin: 
   if (typeof input.id !== "string" || !uuid.test(input.id)) throw new NoteError("invalid_command");
   const objective = readObjective(input.objective);
   if (typeof input.component !== "string" || !pin.components.has(input.component)) throw new NoteError("item_required");
+  const loop = queuedLoop(input.loop);
   const { table } = await findNote(db, input.id);
   const goal = randomUUID();
-  const packet = notePacket(goal, input.id, objective, input.component, { repository: pin.repository, baseline: pin.baseline ?? "" });
+  const packet = notePacket(goal, input.id, objective, input.component, { repository: pin.repository, baseline: pin.baseline ?? "" }, loop);
   const client: PoolClient = await db.connect();
   try {
     await client.query("BEGIN");

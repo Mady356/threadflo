@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
-import { createEnrolment, founderControl, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
+import { createEnrolment, founderControl, queuedLoop, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
 import { announce, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
@@ -154,12 +154,13 @@ export async function POST(req: NextRequest) {
     }
     if (body.action === "queue") {
       // Queueing is the founder's explicit decision. Creating a handoff never queues it.
+      const loop = queuedLoop(body.loop);
       const packet = await withHostedLedger(false, (_ledger, store) => {
         const knowledge = store.knowledgeHandoff(goal);
         if (!knowledge || !store.canReadKnowledgeHandoff(goal, founder.id)) throw new WorkerError("unknown_goal", 404);
         const phase = store.workspace(goal);
         if (!("stage" in phase) || phase.stage !== "handoff" || !store.knowledgeCurrent(knowledge)) throw new WorkerError("revalidation_required");
-        return { goal, spec: store.get(goal).spec, knowledge };
+        return { goal, spec: store.get(goal).spec, knowledge, ...(loop && { loop }) };
       });
       await queueJob(db, founder.id, goal, packet);
       return workerReply({ state: "queued", control: null });
