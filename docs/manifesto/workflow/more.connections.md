@@ -4,7 +4,7 @@ name: Connections
 part: App
 parent: module:more
 status: draft
-revision: 7ec05f33cd067465e865afa6acf2f6e2d596065d4fea2e9eb216a7aa3f2f06df
+revision: 979543bbe4779c7888fadc240e82e7530877608928c868f61f0029f253743016
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -26,7 +26,7 @@ An owner can distinguish an active connection from successful delivery of a spec
 
 ## Out of scope
 
-Each of these has its own manifesto and is judged there: Bridge status, Shopify, Razorpay, WhatsApp.
+Each of these has its own manifesto and is judged there: Bridge status, Shopify, Razorpay, WhatsApp, Meta Ads, Shiprocket, Delhivery.
 
 ## Evidence so far
 

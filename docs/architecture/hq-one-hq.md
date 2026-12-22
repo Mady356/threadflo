@@ -8,9 +8,9 @@ Two HQs existed and did not sync: the repository HQ (Vercel project `threadflo-h
 
 ## Shape
 
-Three places, one top navigation:
+Four places, one top navigation:
 
-- **Today**: Needs you, Since you were last here, Running now, Next up. An empty section is hidden.
+- **Today** (v2, 21 December 2026): Needs attention, Running now, one to-do list per founder, Recent decisions, Since you were last here ([hq-today.md](hq-today.md)). The number of things that need attention is shown beside Today on every page and in the tab title.
 - **Map**: five parts, shown as tabs. Every item has one home. Other parts link to it.
   - **App**: what a shop can do. Purchase, Production, Sales, More.
   - **Intelligence**: what the business data and outside evidence can explain.
@@ -18,6 +18,7 @@ Three places, one top navigation:
   - **Technologies**: what Threadflo built and runs underneath.
   - **Integrations**: someone else's system that can break without a Threadflo change.
 - **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
+- **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, document links and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)).
 
 Vocabulary shown to founders: goal, note, work, decision.
 
@@ -38,6 +39,7 @@ Founders' decision, 20 December 2026. Ratings come from a manifesto.
 - A founder asks two agents to judge an item against its manifesto. That is a read-only job on the Mac queue with both approvals ([hq-shared-worker.md](hq-shared-worker.md), "Judging an item against its manifesto").
 - The result is an agent verdict: Achieved or Not yet. It is shown beside the rating and never as the rating. Rule 1 holds: only a founder's approval publishes a rating.
 - A verdict belongs to one manifesto revision (the SHA-256 of the file's body) and one commit. Editing the body makes it stale.
+- A founder asks for one of four read-only checks from Work: releases, pull request stacks, findings and evaluations. Each is a job on the Mac queue with both approvals and no agent ([hq-shared-worker.md](hq-shared-worker.md), "Steward jobs"). A report is a suggestion and changes nothing.
 
 ## Design tokens
 
@@ -82,3 +84,9 @@ Layout: header 72px with a bottom rule. Parts bar 52px. Inspector `clamp(353px, 
 5. **Import.** Map the Site's owner to a verified founder identity, then import the 86 records as history. Retire the Site only after counts reconcile. One scan cache was truncated in the export and nine assignment contexts were reconstructed.
 
 The Site's source and private export are held outside this repository. Never commit the private export.
+
+## Deploying HQ
+
+HQ deploys itself (set up 22 Dec 2026). The `threadflo-hq` Vercel project builds every push to `claude/hq-worker-queue` as a **Preview** deployment, and `hq.threadflo.in` is attached to that branch, so it always shows the latest build. Keep that branch after PRs from it merge. `scripts/vercel-ignore-build.mjs` (vercel.json `ignoreCommand`) decides: threadflo-hq builds only that branch, and the merchant app skips it.
+
+`main` stays `false` in vercel.json. It is the merchant app's production branch, both projects share the file, and a Git build of `main` would deploy the merchant app to production. So a merge to `main` does not reach HQ by itself: bring `main` into `claude/hq-worker-queue` and push. The HQ project's own production branch is `hq-production`, a placeholder nobody pushes to and vercel.json never builds; HQ's settings live in Preview.

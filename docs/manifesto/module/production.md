@@ -4,7 +4,7 @@ name: Production
 part: App
 parent: infra:threadflo
 status: draft
-revision: 84f9542d0a97f69b7f12d0b2712f2fbfe4f14499915ad6ad95e50c1d1a9dd830
+revision: db0723f061aa304d4c33b8549237747f9c97dde4d32a30097e8b2ae9ffc9b3a5
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -29,7 +29,7 @@ Next check recorded in the Living Map: Reconcile a correction after receipt and 
 
 ## Out of scope
 
-Each of these has its own manifesto and is judged there: Production Orders, Issue job to karigar, Receive job output, Production workspace commands, Production job, WhatsApp.
+Each of these has its own manifesto and is judged there: Production Orders, Issue job to karigar, Receive job output, Production workspace commands, Production job, WhatsApp, Karigar planner.
 
 ## Evidence so far
 

@@ -160,7 +160,7 @@ export async function revokeDevice(db: Pool, id: unknown) {
 }
 
 /** One row per handoff. The caller has already checked that this founder may read the handoff. */
-export async function queueJob(db: Pool, founder: string, goal: string, packet: { spec: { repository: string } } & Json) {
+export async function queueJob(db: Pick<Pool, "query">, founder: string, goal: string, packet: { spec: { repository: string } } & Json) {
   if (!agentId.test(goal) || typeof packet.spec?.repository !== "string") throw new WorkerError("invalid_command", 400);
   const { rowCount } = await db.query(`INSERT INTO ${jobs}(goal, packet, repository, queued_by) VALUES ($1, $2, $3, $4)
     ON CONFLICT DO NOTHING`, [goal, JSON.stringify(packet), packet.spec.repository, founder]);
@@ -392,7 +392,8 @@ export function workerJobTitle(objective: unknown): string | null {
 
 /**
  * What a founder sees: enrolled Macs, jobs without their packets, and the plan and recent progress of one job.
- * A judge job also says which item, manifesto revision and commit it is about. `verdicts` is the latest finished
+ * A judge job also says which item, manifesto revision and commit it is about, and a steward job which check and commit
+ * (its report is the job's `candidate`, read again by `readStewardReport`). `verdicts` is the latest finished
  * verdict for each item, as a summary; `component` adds the full verdict of that one item.
  */
 export async function workerOverview(db: Pool, goal: string | null, component: string | null = null) {
@@ -411,7 +412,9 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind,
         CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
           'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
-          'baseline', j.packet->'spec'->>'baseline') END AS assess
+          'baseline', j.packet->'spec'->>'baseline') END AS assess,
+        CASE WHEN j.packet->>'kind'='steward' THEN json_build_object('agent', j.packet->'spec'->>'agent',
+          'baseline', j.packet->'spec'->>'baseline') END AS steward
       FROM ${jobs} j LEFT JOIN threadflo_hq.worker_devices p ON p.id=j.proposed_by
       LEFT JOIN LATERAL (SELECT e.worker, e.at FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
         AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
@@ -424,7 +427,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
       ORDER BY packet->'spec'->>'component', updated_at DESC`),
   ]);
   // The prompt is read only to make the title. It is not returned.
-  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" ? "assess" : "handoff", title: workerJobTitle(objective) }));
+  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" || kind === "steward" || kind === "note" ? kind : "handoff", title: workerJobTitle(objective) }));
   const verdicts: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] = [];
   for (const row of judged.rows) {
     const verdict = readVerdict(row.candidate);
@@ -434,4 +437,32 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
     verdicts.push({ ...summary, goal: row.goal, at: new Date(row.at).toISOString(), ...(verdict.component === component && { criteria, gaps, nextCheck }) });
   }
   return { devices: devices.rows, jobs: titled, events: events.rows.reverse(), verdicts };
+}
+
+/**
+ * What Today's "Running now" and "Needs attention" read besides the job list: the latest progress line of each job a
+ * Mac holds or lost (from the Mac's own screened `progress` events), the agents each planned task is built by, and the
+ * subscriptions that ran out of tokens in the last day (`provider_exhausted` events). No packet, prompt or plan leaves.
+ */
+export async function todayActivity(db: Pick<Pool, "query">) {
+  const [progress, builders, exhausted] = await Promise.all([
+    db.query<{ goal: string; text: string; at: Date }>(`SELECT DISTINCT ON (e.goal) e.goal::text AS goal, e.details->>'text' AS text, e.at
+      FROM threadflo_hq.worker_events e JOIN ${jobs} j ON j.goal=e.goal AND j.fence=e.fence
+      WHERE e.kind='progress' AND j.state IN ('claimed', 'discovery', 'running', 'candidate_ready', 'stalled') AND e.details ? 'text'
+      ORDER BY e.goal, e.id DESC`),
+    db.query<{ goal: string; builders: string[] }>(`SELECT j.goal::text AS goal,
+        (SELECT coalesce(array_agg(coalesce(t->>'builder', '') ORDER BY n), '{}') FROM json_array_elements(j.plan->'tasks') WITH ORDINALITY AS x(t, n)) AS builders
+      FROM ${jobs} j WHERE j.state IN ('awaiting_plan_approval', 'running', 'candidate_ready', 'stalled') AND json_typeof(j.plan->'tasks')='array'`),
+    db.query<{ goal: string; worker: string; provider: string | null; until: string | null; at: Date }>(`SELECT e.goal::text AS goal, e.worker::text AS worker,
+        e.details->>'provider' AS provider, e.details->>'until' AS until, e.at
+      FROM threadflo_hq.worker_events e WHERE e.kind='provider_exhausted' AND e.at > clock_timestamp() - interval '1 day' ORDER BY e.id DESC LIMIT 20`),
+  ]);
+  const plain = (value: unknown, limit: number) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, limit) : null;
+  return {
+    progress: progress.rows.flatMap(row => { const text = plain(row.text, 160); return text && !containsPrivateMaterial(text)
+      ? [{ goal: row.goal, text, at: new Date(row.at).toISOString() }] : []; }),
+    builders: builders.rows.map(row => ({ goal: row.goal, builders: row.builders.map(name => plain(name, 24) ?? "") })),
+    exhausted: exhausted.rows.map(row => ({ goal: row.goal, worker: row.worker, provider: plain(row.provider, 24),
+      until: row.until && !Number.isNaN(Date.parse(row.until)) ? new Date(row.until).toISOString() : null, at: new Date(row.at).toISOString() })),
+  };
 }

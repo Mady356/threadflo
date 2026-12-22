@@ -4,7 +4,7 @@ name: AI models
 part: Technologies
 parent: infra:threadflo
 status: draft
-revision: 59b2fc9f24fbb0a8b4d14c19961705f4ecf028ddffb3f0a175a9f25770c827be
+revision: 428831c4a148e3f53427461cde9f232807ab5b49f9c61a2c938a2d8db1a20db7
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -31,5 +31,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #115 Draft, #119 Draft, #126 Draft.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Cap attribute evaluation is on this branch. The storefront model comparisons in #119 and #126 are separate drafts.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #115 closed, on main through #136; #119 draft; #126 draft; #150 merged.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Cap attribute evaluation reached main through #136, and the cap vision experiments through #150. The storefront model comparisons in #119 and #126 are separate drafts.

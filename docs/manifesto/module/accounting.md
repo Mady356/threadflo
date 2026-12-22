@@ -4,7 +4,7 @@ name: Accounting
 part: App
 parent: infra:threadflo
 status: draft
-revision: d07b6d05b2301ef093188dcfcb4cfee43a108b20982c1c6eca8a809a1616eb6e
+revision: 276dbf4e6583e513e15a33e067d615c270e5c61ab9162fcc07d0773511ce48c0
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -29,7 +29,7 @@ Next check recorded in the Living Map: Post to a designated test company and com
 
 ## Out of scope
 
-Each of these has its own manifesto and is judged there: Accounting sync, Zoho Books, Accounting sync event, Tally.
+Each of these has its own manifesto and is judged there: Accounting sync, Zoho Books, Accounting sync event, GST & compliance, Connection Health, Books Posting, Export Format, Mapping & Linking, Tally.
 
 ## Evidence so far
 

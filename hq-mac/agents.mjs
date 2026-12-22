@@ -10,6 +10,7 @@ export function linked(brief,base,options){
 import {classify,modelAccess} from './diagnostics.mjs';
 import {plannerProviders,plannerArgs,planLimits} from './planning.mjs';
 import {judgeProviders,judgeLimits,readManifesto,judgePrompt,readAnswer,checkEvidence} from './judge.mjs';
+import {stewards,stewardLimits,repoSlug} from './steward.mjs';
 import {geminiFlags,geminiEnv,geminiArgs,geminiResult,prepareGemini,systemPolicyPresent,requestName,requestInstruction,checkInstruction} from './gemini.mjs';
 import {defaultModel,validModel,localEnv,localArgs,localFlags,localIssue,warmModel} from './local.mjs';
 import {backends,cloudArgs,cloudEnv,cloudFlags,cloudLabel,defaultCloudModel,validCloudModel,validKey} from './cloud.mjs';
@@ -325,6 +326,63 @@ export function judgeItem(provider,spec,signal,screen){
    if(answer.error)return {error:answer.error,reason:'verdict_rejected'};
    return {answer:checkEvidence(answer,path=>inClone(dest,path)),criteria};
   }});
+}
+// ---- Steward jobs (steward.mjs): read-only checks with no agent and no model.
+// gh is the GitHub CLI a person installed and signed in on this Mac. The app
+// never asks for, reads, prints or stores a token: gh keeps its own sign-in, and
+// only gh's exit status is looked at here. Nothing from the app's environment
+// that could hold a token is passed on (safeEnv is a fixed list).
+const ghEnv={...safeEnv,GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1',GH_PAGER:'cat',NO_COLOR:'1'};
+// '' when this Mac can run the check, else the reason code the job fails with.
+export function stewardReady(agent){
+ if(!Object.hasOwn(stewards,agent))return 'packet_invalid';
+ if(!stewards[agent].github)return '';
+ const quiet={env:ghEnv,stdio:'ignore',timeout:20000};
+ const version=spawnSync('gh',['--version'],quiet);
+ if(version.error||version.status!==0)return 'gh_missing';
+ return spawnSync('gh',['auth','status','--hostname','github.com'],quiet).status===0?'':'gh_not_signed_in';
+}
+// One steward check: steward-run.mjs as a short-lived Node process in a fresh
+// clone of the job's commit with no remote, removed afterwards. The clone must
+// be unchanged when it exits. Returns {report} or {error, reason}.
+export async function runSteward(agent,spec,signal,ranAt){
+ const repoName=repoSlug(spec?.repository);
+ if(!Object.hasOwn(stewards,agent)||!repoName)return {error:'Unknown check',reason:'packet_invalid'};
+ if(current||concurrent.size||revision()!==spec.baseline)return {error:'Busy or branch changed',reason:'steward_busy'};
+ if(!hasSpace())return {error:'Low disk space',reason:'steward_failed'};
+ const blocked=stewardReady(agent);
+ if(blocked)return {error:'GitHub CLI not ready',reason:blocked};
+ const folder=join(parent,'steward-'+randomUUID()),dest=join(folder,'clone');
+ mkdirSync(folder,{mode:0o700});
+ const job={phase:'testing',provider:'steward'};current=job;
+ try{
+  git('-c','core.hooksPath=/dev/null','clone','--quiet','--no-local','--depth=1','--',repo,dest);
+  if(git('-C',dest,'rev-parse','HEAD')!==spec.baseline)return {error:'Source branch changed',reason:'steward_failed'};
+  git('-C',dest,'remote','remove','origin');
+  const out=await new Promise(done=>{
+   let text='',failure='';
+   const proc=spawn(process.execPath,[join(import.meta.dirname,'steward-run.mjs')],{cwd:dest,env:stewards[agent].github?ghEnv:safeEnv,detached:true,stdio:['pipe','pipe','ignore']});
+   job.proc=proc;
+   const fail=why=>{if(!failure){failure=why;stop(job)}};
+   const timer=setTimeout(()=>fail('Check time limit ('+stewardLimits.minutes+' min)'),stewardLimits.minutes*60000);
+   if(signal?.aborted)fail('Stopped');
+   signal?.addEventListener('abort',()=>fail('Stopped'));
+   proc.on('error',()=>fail('Could not start the check'));
+   proc.stdin.on('error',()=>{});
+   proc.stdin.end(JSON.stringify({agent,repo:repoName,base:spec.baseline,ranAt,history:Array.isArray(spec.history)?spec.history:[]}));
+   proc.stdout.setEncoding('utf8').on('data',part=>{if(text.length+part.length>stewardLimits.bytes)fail('Report too large');else text+=part});
+   proc.on('close',()=>{clearTimeout(timer);job.proc=undefined;done(failure?{error:failure,reason:'steward_failed'}:{text})});
+  });
+  if(out.error)return out;
+  // Read only: nothing in the clone may have changed.
+  if(git('-C',dest,'status','--porcelain','--untracked-files=all')!=='')return {error:'The check changed files',reason:'steward_failed'};
+  let data;
+  try{data=JSON.parse(out.text.trim().split('\n').at(-1))}catch{return {error:'The check gave no report',reason:'steward_failed'}}
+  if(data?.report&&typeof data.report==='object')return {report:data.report};
+  return {error:typeof data?.error==='string'?data.error.slice(0,200):'The check did not finish',
+   reason:['github_read_failed','report_rejected','packet_invalid'].includes(data?.reason)?data.reason:'steward_failed'};
+ }catch{return {error:'The check failed',reason:'steward_failed'}}
+ finally{current=undefined;rmSync(folder,{recursive:true,force:true})}
 }
 // A cited path counts only when it is a real file or folder inside the clone.
 function inClone(dest,path){

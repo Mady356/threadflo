@@ -12,7 +12,8 @@ import { bodyRevision, manifestoRevision } from "../lib/living-map/manifesto-rev
 import { bundlePath, draft, partOf, plan } from "./manifesto-generate.mjs";
 
 const ids = GRAPH_NODES.map(node => node.id);
-const goalless = ["integration:razorpay", "integration:shopify", "integration:tally", "integration:whatsapp"];
+const goalless = ["integration:razorpay", "integration:shopify", "integration:tally", "integration:whatsapp",
+  "integration:meta-ads", "integration:shiprocket", "integration:delhivery"];
 
 test("every map item id has one safe manifesto path, and the path leads back to it", () => {
   const paths = ids.map(id => manifestoPath(id));
@@ -58,7 +59,7 @@ test("every registered map item has a manifesto that parses, on disk and in the 
     }
     assert.deepEqual(loaded.criteria.map(item => item.id), loaded.criteria.map((_, index) => "D" + (index + 1)));
   }
-  assert.equal(ids.filter(id => !judgeable(manifestoFor(id))).length, 4);
+  assert.equal(ids.filter(id => !judgeable(manifestoFor(id))).length, 7);
   const root = manifestoFor(ROOT_ID)!;
   assert.deepEqual(root.criteria.map(item => item.text), atlas[ROOT_ID].criteria);
   assert.deepEqual(root.extra.map(part => part.title), ["Principles", "What achieved means", "How item manifestos roll up", "Editing a manifesto"]);
