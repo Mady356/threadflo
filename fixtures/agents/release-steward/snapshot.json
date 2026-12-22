@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-19T09:00:00Z",
+  "repository": "example-org/threadflo-fixture",
+  "main": {
+    "sha": "a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2"
+  },
+  "branches": [
+    {
+      "name": "main",
+      "sha": "a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2"
+    },
+    {
+      "name": "staging",
+      "sha": "5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f"
+    }
+  ],
+  "comparisons": [
+    {
+      "base": "0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e",
+      "head": "a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2",
+      "status": "ahead",
+      "aheadBy": 212,
+      "behindBy": 0
+    },
+    {
+      "base": "a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2",
+      "head": "5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f",
+      "status": "diverged",
+      "aheadBy": 3,
+      "behindBy": 18
+    }
+  ],
+  "migrations": [
+    {
+      "sha": "a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2",
+      "files": [
+        "001_synthetic_step_1.sql",
+        "002_synthetic_step_2.sql",
+        "003_synthetic_step_3.sql",
+        "004_synthetic_step_4.sql",
+        "005_synthetic_step_5.sql",
+        "006_synthetic_step_6.sql",
+        "007_synthetic_step_7.sql",
+        "008_synthetic_step_8.sql",
+        "009_synthetic_step_9.sql",
+        "010_synthetic_step_10.sql",
+        "011_synthetic_step_11.sql",
+        "012_synthetic_step_12.sql",
+        "013_synthetic_step_13.sql",
+        "014_synthetic_step_14.sql",
+        "015_synthetic_step_15.sql",
+        "016_synthetic_step_16.sql",
+        "017_synthetic_step_17.sql",
+        "018_synthetic_step_18.sql",
+        "019_synthetic_step_19.sql",
+        "020_synthetic_step_20.sql",
+        "20261210000000_synthetic_change_1.sql",
+        "20261210020000_synthetic_change_2.sql",
+        "20261210040000_synthetic_change_3.sql",
+        "20261210060000_synthetic_change_4.sql",
+        "20261210080000_synthetic_change_5.sql",
+        "20261210100000_synthetic_change_6.sql",
+        "20261211000000_synthetic_change_7.sql",
+        "20261211020000_synthetic_change_8.sql",
+        "20261211040000_synthetic_change_9.sql",
+        "20261211060000_synthetic_change_10.sql",
+        "20261211080000_synthetic_change_11.sql",
+        "20261211100000_synthetic_change_12.sql",
+        "20261212000000_synthetic_change_13.sql",
+        "20261212020000_synthetic_change_14.sql",
+        "20261212040000_synthetic_change_15.sql",
+        "20261212060000_synthetic_change_16.sql",
+        "20261212080000_synthetic_change_17.sql",
+        "20261212100000_synthetic_change_18.sql",
+        "20261213000000_synthetic_change_19.sql",
+        "20261213020000_synthetic_change_20.sql",
+        "20261213040000_synthetic_change_21.sql",
+        "20261213060000_synthetic_change_22.sql",
+        "20261213080000_synthetic_change_23.sql",
+        "20261213100000_synthetic_change_24.sql",
+        "20261214000000_synthetic_change_25.sql",
+        "20261214020000_synthetic_change_26.sql",
+        "20261214040000_synthetic_change_27.sql",
+        "20261214060000_synthetic_change_28.sql",
+        "20261214080000_synthetic_change_29.sql",
+        "20261214100000_synthetic_change_30.sql",
+        "20261215000000_synthetic_change_31.sql",
+        "20261215020000_synthetic_change_32.sql",
+        "20261215040000_synthetic_change_33.sql",
+        "20261215060000_synthetic_change_34.sql",
+        "20261215080000_synthetic_change_35.sql",
+        "20261215100000_synthetic_change_36.sql",
+        "20261216000000_synthetic_change_37.sql",
+        "20261216020000_synthetic_change_38.sql",
+        "20261216040000_synthetic_change_39.sql",
+        "20261216060000_synthetic_change_40.sql",
+        "20261216080000_synthetic_change_41.sql",
+        "20261216100000_synthetic_change_42.sql",
+        "20261217000000_synthetic_change_43.sql",
+        "20261217020000_synthetic_change_44.sql",
+        "20261217040000_synthetic_change_45.sql",
+        "20261217060000_synthetic_change_46.sql",
+        "README.md"
+      ]
+    },
+    {
+      "sha": "0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e",
+      "files": [
+        "001_synthetic_step_1.sql",
+        "002_synthetic_step_2.sql",
+        "003_synthetic_step_3.sql",
+        "004_synthetic_step_4.sql",
+        "005_synthetic_step_5.sql",
+        "006_synthetic_step_6.sql",
+        "007_synthetic_step_7.sql",
+        "008_synthetic_step_8.sql",
+        "009_synthetic_step_9.sql",
+        "010_synthetic_step_10.sql",
+        "011_synthetic_step_11.sql",
+        "012_synthetic_step_12.sql",
+        "013_synthetic_step_13.sql",
+        "014_synthetic_step_14.sql",
+        "015_synthetic_step_15.sql",
+        "016_synthetic_step_16.sql",
+        "017_synthetic_step_17.sql",
+        "018_synthetic_step_18.sql",
+        "019_synthetic_step_19.sql",
+        "020_synthetic_step_20.sql"
+      ]
+    },
+    {
+      "sha": "5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f",
+      "files": [
+        "001_synthetic_step_1.sql",
+        "002_synthetic_step_2.sql",
+        "003_synthetic_step_3.sql",
+        "004_synthetic_step_4.sql",
+        "005_synthetic_step_5.sql",
+        "006_synthetic_step_6.sql",
+        "007_synthetic_step_7.sql",
+        "008_synthetic_step_8.sql",
+        "009_synthetic_step_9.sql",
+        "010_synthetic_step_10.sql",
+        "011_synthetic_step_11.sql",
+        "012_synthetic_step_12.sql",
+        "013_synthetic_step_13.sql",
+        "014_synthetic_step_14.sql",
+        "015_synthetic_step_15.sql",
+        "016_synthetic_step_16.sql",
+        "017_synthetic_step_17.sql",
+        "018_synthetic_step_18.sql",
+        "019_synthetic_step_19.sql",
+        "020_synthetic_step_20.sql",
+        "20261210000000_synthetic_change_1.sql",
+        "20261210020000_synthetic_change_2.sql",
+        "20261210040000_synthetic_change_3.sql",
+        "20261210060000_synthetic_change_4.sql",
+        "20261210080000_synthetic_change_5.sql",
+        "20261210100000_synthetic_change_6.sql",
+        "20261211000000_synthetic_change_7.sql",
+        "20261211020000_synthetic_change_8.sql",
+        "20261211040000_synthetic_change_9.sql",
+        "20261211060000_synthetic_change_10.sql",
+        "20261211080000_synthetic_change_11.sql",
+        "20261211100000_synthetic_change_12.sql",
+        "20261212000000_synthetic_change_13.sql",
+        "20261212020000_synthetic_change_14.sql",
+        "20261212040000_synthetic_change_15.sql",
+        "20261212060000_synthetic_change_16.sql",
+        "20261212080000_synthetic_change_17.sql",
+        "20261212100000_synthetic_change_18.sql",
+        "20261213000000_synthetic_change_19.sql",
+        "20261213020000_synthetic_change_20.sql",
+        "20261213040000_synthetic_change_21.sql",
+        "20261213060000_synthetic_change_22.sql",
+        "20261213080000_synthetic_change_23.sql",
+        "20261213100000_synthetic_change_24.sql",
+        "20261214000000_synthetic_change_25.sql",
+        "20261214020000_synthetic_change_26.sql",
+        "20261214040000_synthetic_change_27.sql",
+        "20261214060000_synthetic_change_28.sql",
+        "20261214080000_synthetic_change_29.sql",
+        "20261214100000_synthetic_change_30.sql"
+      ]
+    }
+  ],
+  "environments": [
+    {
+      "name": "production",
+      "kind": "production",
+      "appliedMigrations": {
+        "versions": [
+          "001",
+          "002",
+          "003",
+          "004",
+          "005",
+          "006",
+          "007",
+          "008",
+          "009",
+          "010",
+          "011",
+          "012",
+          "013",
+          "014",
+          "015",
+          "016",
+          "017",
+          "018",
+          "019",
+          "020"
+        ],
+        "observedAt": "2026-12-19T06:00:00Z",
+        "source": "operator:migration_history"
+      }
+    },
+    {
+      "name": "staging",
+      "kind": "staging",
+      "appliedMigrations": {
+        "versions": [
+          "001",
+          "002",
+          "003",
+          "004",
+          "005",
+          "006",
+          "007",
+          "008",
+          "009",
+          "010",
+          "011",
+          "012",
+          "013",
+          "014",
+          "015",
+          "016",
+          "017",
+          "018",
+          "019",
+          "020",
+          "20261210000000",
+          "20261210020000",
+          "20261210040000",
+          "20261210060000",
+          "20261210080000",
+          "20261210100000",
+          "20261211000000",
+          "20261211020000",
+          "20261211040000",
+          "20261211060000",
+          "20261211080000",
+          "20261211100000",
+          "20261212000000",
+          "20261212020000",
+          "20261212040000",
+          "20261212060000",
+          "20261212080000",
+          "20261212100000",
+          "20261213000000",
+          "20261213020000",
+          "20261213040000",
+          "20261213060000",
+          "20261213080000",
+          "20261213100000",
+          "20261214000000"
+        ],
+        "observedAt": "2026-12-19T08:30:00Z",
+        "source": "operator:migration_history"
+      }
+    },
+    {
+      "name": "preview",
+      "kind": "preview",
+      "appliedMigrations": null
+    }
+  ],
+  "deployments": [
+    {
+      "id": "dpl_fixtureProd001",
+      "project": "threadflo-app",
+      "environment": "production",
+      "sha": "0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e0d1e",
+      "state": "READY",
+      "createdAt": "2026-11-19T10:00:00Z",
+      "current": true
+    },
+    {
+      "id": "dpl_fixtureProd002",
+      "project": "threadflo-app",
+      "environment": "production",
+      "sha": "a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2",
+      "state": "CANCELED",
+      "createdAt": "2026-12-18T10:00:00Z"
+    },
+    {
+      "id": "dpl_fixtureStg001",
+      "project": "threadflo-app",
+      "environment": "staging",
+      "sha": "5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f",
+      "state": "READY",
+      "createdAt": "2026-12-18T12:00:00Z"
+    },
+    {
+      "id": "dpl_fixturePrv001",
+      "project": "threadflo-app",
+      "environment": "preview",
+      "branch": "claude/fixture-feature",
+      "sha": null,
+      "state": "READY",
+      "createdAt": "2026-12-18T15:00:00Z"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G1",
+      "kind": "operator_inspection",
+      "title": "Operator read-only inspection",
+      "status": "open",
+      "evidence": [
+        {
+          "kind": "operator_readonly_output",
+          "reference": "evidence/fixture-closeout.json"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "kind": "fresh_metadata",
+      "title": "Fresh production metadata",
+      "status": "open",
+      "evidence": [
+        {
+          "kind": "migration_history_observation",
+          "reference": "evidence/fixture-history.json",
+          "observedAt": "2026-12-19T06:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "kind": "data_preflight",
+      "title": "Data preflight all zero",
+      "status": "satisfied",
+      "evidence": []
+    },
+    {
+      "id": "G4",
+      "kind": "security_phase",
+      "title": "Security phase",
+      "status": "waived"
+    },
+    {
+      "id": "G5",
+      "kind": "deployment_authorization",
+      "title": "Founder authorizes deployment",
+      "status": "open"
+    },
+    {
+      "id": "G6",
+      "kind": "vibe_check",
+      "title": "Unknown gate",
+      "status": "open"
+    }
+  ]
+}

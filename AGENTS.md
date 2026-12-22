@@ -5,3 +5,15 @@
 Use the [original Figma wireframes](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=454-30) for design. Verify approval before changing a business workflow or the information it records. Keep design, implementation, test evidence, and deployment status distinct.
 
 When asked to update the brain, follow DEC-010 / UPD-01 in [08 Decisions & Lessons](https://docs.google.com/document/d/1BdZkSM-xQZrUFpFvNwiVzhQPin08TTl4g0dyTlxqffo/edit). Update the affected native Brain records, link the PR or test evidence, preserve prior decisions, and verify saved changes. Reading the Brain is not permission to edit it, deploy code, or mutate merchant data. Keep credentials and raw customer evidence out of commits and pull requests.
+
+## Founder HQ
+
+[Threadflo HQ](https://hq.threadflo.in) is the founders' shared operating hub (Mady and Advik): what is being built and how far each part is, the work queue for agents on the founders' Macs, decisions, questions and to-dos saved from Slack, and housekeeping. Before planning, building or reporting on Threadflo work, check HQ for the current state and refer to it in your answer:
+
+- **Map**: the five parts (App, Intelligence, Agents, Technologies, Integrations), each item's manifesto in `docs/manifesto/` and its rating. Judge "done" against the item's manifesto.
+- **Work**: jobs queued to the founders' Macs. Every job needs a founder's approval of the exact plan in HQ *and* a confirmation on the Mac. Never route around either approval.
+- **Notes from Slack**: decisions, open questions and to-dos the founders saved with **Send to HQ** or `/hq`. A decision recorded there is the latest founder instruction on that item unless the Brain records a later one.
+- **Design**: HQ's design source of truth is Figma file `ma4D4N0ZqiLaChtxI3g50W`, page "13 · Threadflo HQ · One HQ (source of truth)". Design changes go there first.
+- **Code and docs**: `docs/architecture/hq-one-hq.md`, `hq-shared-worker.md`, `hq-slack.md`; the Mac app is `hq-mac/`.
+
+HQ never stores secrets (passwords, keys, tokens). Keep them in the founders' password manager and in Vercel or Supabase settings, never in HQ, Slack, chats, commits or screenshots. HQ's Vercel settings belong in **Preview**, not Production.
