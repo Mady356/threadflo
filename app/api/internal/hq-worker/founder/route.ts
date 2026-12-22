@@ -2,20 +2,24 @@ import { NextRequest } from "next/server";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
-import { createEnrolment, founderControl, queueJob, revokeDevice, WorkerError, workerOverview } from "@/lib/living-map/hq-worker";
-import { workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { createEnrolment, founderControl, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
+import { announce, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
+import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
+import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
+import { deleteNote, editNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
+import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
+import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
+import { addTodo, deleteTodo, editTodo, todosView, todoStatus } from "@/lib/living-map/hq-todos";
+import { founderLabelFor, TodoError } from "@/lib/living-map/hq-todos-view";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
 // The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
 export const preferredRegion = "iad1";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-/** A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ. */
-const readable = async (founder: string, goals: string[]) => goals.length ? withHostedLedger(false, (_ledger, store) =>
-  goals.filter(goal => store.knowledgeHandoff(goal) && store.canReadKnowledgeHandoff(goal, founder))) : [];
 
 // Refusals of the session ledger that a founder can act on. Anything else stays "unavailable".
 const ledgerErrors = ["decision_changed", "decision_conflict", "session_conflict", "invalid_transition", "scope_denied", "invalid_command"];
@@ -26,12 +30,38 @@ export async function GET(req: NextRequest) {
   if (!db) return workerReply({ error: "not_found" }, 404);
   try {
     const goal = req.nextUrl.searchParams.get("goal");
-    const overview = await workerOverview(db, goal, req.nextUrl.searchParams.get("component"));
-    // Judge jobs are about the map itself: every founder reads them. Handoffs follow session membership.
-    const allowed = new Set([...overview.jobs.filter(job => job.kind === "assess").map(job => job.goal),
-      ...await readable(founder.id, overview.jobs.filter(job => job.kind !== "assess").map(job => job.goal))]);
+    // Whether this founder can be notified, and on which of their browsers. It never fails the page.
+    // Messages from the founders' Slack channel about this job, this item, or (on Today) the latest and the unfiled.
+    // Display only. It never fails the page either.
+    const component = req.nextUrl.searchParams.get("component");
+    // Notes the founders sent to HQ from Slack: this item's, the draft this job came from, or (on Today and Work) the open ones.
+    // Today (docs/architecture/hq-today.md), read with the rest so the count beside Today is right on every page: what
+    // runs on the Macs, the founders' to-do lists, and the Logistics entries and settings that can need attention.
+    // None of these fails the page: each says "not set up" or "unavailable" instead.
+    const people = founderLabels();
+    const viewer = { id: founder.id, label: founderLabelFor(people, { id: founder.id, email: founder.email }) };
+    const today = indiaToday();
+    const settings = settingsStatus(process.env, { oidc: Boolean(req.headers.get("x-vercel-oidc-token")) });
+    const [overview, notifications, slack, notes, activity, todos, logistics] = await Promise.all([workerOverview(db, goal, component),
+      pushStatus(db, founder.id), slackView(db, { goal, component }),
+      notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders() }),
+      goal || component ? null : todayActivity(db).catch(() => null),
+      goal || component ? null : todosView(db, { people, viewer, today, jobTitle: workerJobTitle }),
+      goal || component ? null : logisticsView(db, { people, settings, today }).then(({ state, today: day, accounts, settings: list }) =>
+        ({ state, today: day, accounts, settings: list }))]);
+    // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
+    // Handoffs follow session membership.
+    // Jobs queued from a Slack note are about one map item, and every founder reads them too.
+    const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note";
+    const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
+      ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
+    // Progress and token events only for jobs this founder can read, like the jobs themselves.
+    const mine = activity && { progress: activity.progress.filter(row => allowed.has(row.goal)), builders: activity.builders.filter(row => allowed.has(row.goal)),
+      exhausted: activity.exhausted.filter(row => allowed.has(row.goal)) };
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
-      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts });
+      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
+      slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes,
+      ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }) });
   } catch (error) { return workerFailure(error); }
 }
 
@@ -45,9 +75,68 @@ export async function POST(req: NextRequest) {
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new WorkerError("invalid_command", 400);
     if (body.action === "enrol_code") return workerReply(await createEnrolment(db, founder.id));
     if (body.action === "revoke_device") return workerReply({ ok: await revokeDevice(db, body.device).then(() => true) });
+    // "Notify me on this device": a founder's own browser, switched on and off by them.
+    if (["push_subscribe", "push_unsubscribe", "push_test"].includes(String(body.action))) {
+      try {
+        if (body.action === "push_subscribe") return workerReply({ notifications: await savePushSubscription(db, founder.id, body.subscription) });
+        if (body.action === "push_unsubscribe") return workerReply({ notifications: await removePushSubscription(db, founder.id, body.endpoint) });
+        return workerReply(await testPush(db, founder.id, body.endpoint));
+      } catch (error) {
+        throw error instanceof NotifyError ? new WorkerError(error.code, error.code === "invalid_subscription" ? 400 : 409) : error;
+      }
+    }
+    // A founder files a Slack message by hand. This only changes where HQ shows it; nothing is sent to Slack.
+    if (body.action === "slack_file") {
+      const target = body.target === "unfile" || body.target === "dismiss" ? body.target : "attach";
+      const component = typeof body.component === "string" && body.component ? body.component : null;
+      const goal = typeof body.goal === "string" && body.goal ? body.goal.toLowerCase() : null;
+      if (goal && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(goal)) throw new WorkerError("invalid_command", 400);
+      if (component && !componentRegistry().components.some(item => item.id === component)) throw new WorkerError("invalid_command", 400);
+      if (goal && !(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length &&
+          !(await noteGoals(db, [goal])).length) {
+        throw new WorkerError("unknown_goal", 404);
+      }
+      try {
+        return workerReply(await fileSlackMessage(db, founder.id, { ts: body.ts, component, goal, target }));
+      } catch (error) {
+        throw error instanceof SlackError ? new WorkerError(error.code, error.code === "invalid_command" ? 400 : error.code === "unknown_message" ? 404 : 409) : error;
+      }
+    }
+    // A founder edits, files, closes, deletes or queues a note sent from Slack. Nothing is sent to Slack. Queueing goes
+    // through the normal queue as a prose goal for one item: the Mac plans it, and both approvals still apply.
+    if (["note_edit", "note_delete", "note_queue"].includes(String(body.action))) {
+      const founders = slackFounders();
+      if (!slackConfig() || !founders) throw new WorkerError("notes_unset");
+      const components = new Set(componentRegistry().components.map(item => item.id));
+      try {
+        if (body.action === "note_edit") return workerReply(await editNote(db, founder.id, body, { components, founders: [...founders.values()] }));
+        if (body.action === "note_delete") return workerReply(await deleteNote(db, founder.id, body.id));
+        return workerReply(await queueNoteJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components }));
+      } catch (error) {
+        throw error instanceof NoteError ? new WorkerError(error.code, ["invalid_command", "private_text", "item_required"].includes(error.code) ? 400
+          : error.code === "unknown_note" ? 404 : 409) : error;
+      }
+    }
+    // Today's to-do lists: any founder adds, changes or deletes any to-do on either list. Every text is screened for
+    // secrets. A change made on an older copy is refused, so one founder never silently overwrites the other.
+    if (["todo_add", "todo_edit", "todo_delete"].includes(String(body.action))) {
+      const people = founderLabels();
+      const who = { id: founder.id, label: founderLabelFor(people, { id: founder.id, email: founder.email }) };
+      try {
+        if (body.action === "todo_add") return workerReply(await addTodo(db, who, body, people));
+        if (body.action === "todo_edit") return workerReply(await editTodo(db, who, body, people));
+        return workerReply(await deleteTodo(db, who, body));
+      } catch (error) {
+        throw error instanceof TodoError ? new WorkerError(error.code, todoStatus(error.code)) : error;
+      }
+    }
     // A judge job needs no session: it reads one item's manifesto at the deployed commit. It still needs both approvals.
     if (body.action === "queue_assessment") {
       return workerReply(await queueAssessment(db, founder.id, body.component, { repository, baseline: componentRegistry().revision }));
+    }
+    // A steward job needs no session either: one of four read-only checks at the deployed commit. Both approvals still apply.
+    if (body.action === "queue_check") {
+      return workerReply(await queueSteward(db, founder.id, body.agent, { repository, baseline: componentRegistry().revision }));
     }
     const goal = String(body.goal ?? "");
     if (body.action === "use_verdict") {
@@ -71,7 +160,13 @@ export async function POST(req: NextRequest) {
       await queueJob(db, founder.id, goal, packet);
       return workerReply({ state: "queued", control: null });
     }
-    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length) throw new WorkerError("unknown_goal", 404);
-    return workerReply(await founderControl(db, founder.id, body));
+    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length &&
+        !(await noteGoals(db, [goal])).length) {
+      throw new WorkerError("unknown_goal", 404);
+    }
+    const answer = await founderControl(db, founder.id, body);
+    // An approved plan now waits on a Mac. The other founder is told; the one who approved it is not.
+    announce(db, noticeFrom("founder", body, answer, founder.id));
+    return workerReply(answer);
   } catch (error) { return workerFailure(error); }
 }

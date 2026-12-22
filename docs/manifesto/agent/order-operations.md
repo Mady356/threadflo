@@ -4,7 +4,7 @@ name: Order Operations
 part: Agents
 parent: infra:threadflo
 status: draft
-revision: 2b0470b5ad5bdecda923f6365c5f94b7464d589d76963e303cfbaab4be3272a3
+revision: fbd1db40948b68338712376ebf2d2e4b126999829e78a7f72267fa61c18ec85d
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -33,5 +33,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): A hosted order exception has not been verified.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: A hosted order exception has not been verified.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The agent's profile, server code and three migrations are on main (#90 through #136) with local tests. A hosted order exception has not been verified. The pilot switch is draft #137.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: A hosted order exception has not been verified. The pilot switch (#137), finance safety tests (#148) and RTO risk and alteration tracking (#158) are open pull requests.

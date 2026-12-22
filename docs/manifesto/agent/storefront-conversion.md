@@ -4,7 +4,7 @@ name: Storefront & Conversion
 part: Agents
 parent: infra:threadflo
 status: draft
-revision: 3d59af997e28410b6379bd17c513a68c66e93aa150cd965cd733f2a5001e7edf
+revision: 1bdcdffcf4126d1e9efd5177a77f02dc148d6646e0c10999337094f57227b535
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -33,5 +33,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Company direction and a separate storefront draft describe this agent. The reviewed branch has no verified storefront workflow.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): proposed. Gap recorded: The storefront draft is separate from this branch.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Company direction and a stack of storefront drafts (#107 to #129) describe this agent. The stack branches from 10 December, more than 400 commits behind main, and needs a rebase. Main has no storefront workflow.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): proposed. Gap recorded: The storefront drafts (#107 to #129) are a stack separate from this branch. Its base is from 10 December, more than 400 commits behind main, and it needs a rebase before review.

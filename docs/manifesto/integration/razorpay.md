@@ -4,7 +4,7 @@ name: Razorpay
 part: Integrations
 parent: workflow:more.connections
 status: draft
-revision: eb1668367bbf4065581d71f61cd0c76f49b7c79ea092ae74dc1f333b43f25fcb
+revision: 794200d2ab4cda5f75b3a3e4d1f4027b7689ac61ae2a616a3f1aeebf195290c6
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -30,5 +30,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The adapter ran against fixture transports only. Its notes record zero live verification.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Fixture transports only. No partner application, merchant consent or live connection.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): OAuth connect built (#160); inactive until PROVIDER_TOKEN_ENCRYPTION_KEY and provider settings are set; no live connection verified. The research adapter ran against fixture transports only.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: OAuth connect is built (#160) and inactive until PROVIDER_TOKEN_ENCRYPTION_KEY and the Razorpay partner settings are set. No live connection has been verified.

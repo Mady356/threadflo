@@ -1,0 +1,119 @@
+# HQ Today v2
+
+Founders' decision, 21 December 2026. Today is the founder HQ's first place: what waits on a founder, what runs on the Macs, one to-do list per founder, recent decisions and what changed since the last visit.
+
+Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `92 · Today · v2` (node 171:386), `93 · Today · v2 · Quiet` (171:1090), `94 · To-do item · states` (169:335), `95 · Needs attention · item kinds` (170:386) and `96 · Running now · card` (170:582); components `HQ / Attention row`, `HQ / Running card`, `HQ / To-do row`, `HQ / To-do source` and `HQ / To-do quick add`.
+
+## Rules
+
+1. **Real data only.** Every row comes from a job, a Mac's event, a Slack note, a Logistics entry, one of HQ's own settings or an agent verdict. Nothing is example data.
+2. **Nothing on Today starts or changes anything by itself.** Each attention row has one action, and it opens the place where a founder decides: the job page (approve, release, cancel), Logistics, the item's brief, or the Slack note in place (answer or attach). The first founder to act clears the row for both.
+3. **Founders only**, like the rest of the founder API. Anyone else sees "Sign in as a founder" and Since you were last here.
+4. **Plain words.** No codes, no fingerprints, no values of settings.
+5. **Every to-do's text is screened** with Logistics' `looksSecret`, in the page while typing and on the server. Something that looks like a password is refused with "This looks like a password. Put it in the vault and link it here."
+
+## The page, top to bottom
+
+`?area=overview` or no area (`today.tsx`, `today.module.css`). The page reads nothing of its own: it uses the one founder API read (`GET /api/internal/hq-worker/founder`) the workspace makes for the whole HQ when it opens and on its 60-second refresh, plus the workspace snapshot for Since you were last here.
+
+### Needs attention
+
+`attentionItems` in `lib/living-map/hq-today.ts`. In this order, and within a kind the most urgent first:
+
+| Kind | Shows when | Clears when | Action |
+| --- | --- | --- | --- |
+| Job stopped | A job failed in the last three days (the queue cannot close a failed job), or is paused | Three days pass, or it is resumed or cancelled | Open job |
+| Out of tokens | A Mac reported `provider_exhausted` in the last day, until the time it gave (a day when it gave none) | The subscription resets | Open job |
+| Job stalled | The Mac lost the job and has been silent for 30 minutes (the lease lapses 90 seconds after the last heartbeat; before 30 minutes the job is a Running now card, "Not heard from") | The same Mac reclaims it, or a founder releases or cancels it | Release (opens the job, where Release asks first) |
+| Plan to approve | A plan waits for a founder's approval | Approved, replaced or cancelled | Approve plan |
+| Waiting on a Mac | An approved plan waits for a person to confirm it on a Mac | Confirmed or declined on the Mac | Open job |
+| Slack question | A question note is open | Marked answered | Answer (opens the note in place) |
+| Renewal | An account renews within 30 days or its date has passed (overdue first) | The date is moved on in Logistics | Renew (Logistics) |
+| One person can sign in | An account has nobody besides its owner | Someone is added | Share access |
+| Missing from vault | An account has no vault link or item name | One is recorded | Add link |
+| HQ setting | A required setting is missing or malformed (`settingsStatus`, names only) | It is set on Vercel and the HQ redeploys | Open settings |
+| Unfiled Slack note | An open to-do or job draft note is not filed under an item | Attached to an item | Attach (opens the note in place) |
+| Rating out of date | The latest agent verdict for an item was judged against an older manifesto | The item is judged again | Re-rate (the item's brief) |
+
+The five most urgent are shown; the rest fold into one line: "3 more, less urgent: 1 unfiled Slack note, 1 rating out of date, 1 one-person account". The number beside **Today** in the top bar, in the tab title and on the app icon counts every row, shown or folded (`attentionCount`).
+
+HQ checks its own settings and Logistics' entries itself; it never asks a founder to look in Vercel or the vault. It cannot read Vercel or the vault, so the design's "Setting HQ cannot see · Mark checked" row is not built.
+
+### Running now
+
+`runningCards` and `macRows`. One card per job a Mac holds, plus approved plans that wait for a person at a Mac and jobs whose Mac has been silent for less than 30 minutes. Newest first. A card leaves when the job finishes.
+
+| Step (tag) | When | Line |
+| --- | --- | --- |
+| Planning | `claimed`, `discovery` | "Writing the plan" and the Mac's latest progress line |
+| Confirm on Mac (amber) | Approved in HQ, not yet confirmed on the Mac | "Approved in HQ. Waiting for someone to confirm it on <Mac>." Time reads "waiting 12 min". |
+| Building | `running` | "Task 2 of 3" from the Mac's progress line ("V5 · 1/1 · 1/3 done") |
+| Reviewing | `running`, the progress line mentions review | The progress line |
+| Reading (judge job) | `running` | "… · read-only, changes nothing" |
+| Checking (steward job) | `running` | "… · read-only" |
+| Finishing | `candidate_ready` | "Recording the result" |
+| Not heard from | `stalled`, under 30 minutes | "The Mac has been silent since 10:02. It may pick the job up again." |
+
+The bar shows Plan · Build · Review · Done for a job that builds. A read-only job shows a bar only when the Mac's line says "n of m". The footer shows how long it has run (since the Mac confirmed it; planning since it was claimed), the Mac and the agent that builds the current task (from the plan; "Judge · …" or "Check"). Under the cards, the Macs: Busy with how many jobs, Free, or Offline since when. With nothing running: "Nothing is running" and whether the Macs are free, with **New work**.
+
+The founder API adds `activity: { progress, builders, exhausted }` (`todayActivity` in `lib/living-map/hq-worker.ts`): the latest screened `progress` line of each held or stalled job, the builder of each planned task, and the `provider_exhausted` events of the last day. All three only for jobs the founder can read. No packet, prompt or plan is returned.
+
+### To-dos
+
+One list per founder side by side, "Mady's to-dos" and "Advik's to-dos", the signed-in founder's first. Labels come from `THREADFLO_HQ_SLACK_FOUNDERS` (else `mady` and `advik`), the same labels Logistics uses (`founderLabels` in `lib/living-map/hq-logistics.ts`). Which list is the signed-in founder's is worked out from their e-mail address (`founderLabelFor`: the label their address starts with, or the longest shared beginning of three letters or more; nobody is guessed when two fit equally). The address is not stored.
+
+- **Any founder can do anything on either list:** add (quick add at the top of each list, owner and due date pickers), edit the words, reassign (picker, the row menu, or drag to the other list), set or clear a due date (Today, Tomorrow, This Friday, Next week, Pick a date…, No date), reorder by dragging (a blue line shows where it lands), mark done and back, delete.
+- **Who changed it.** When the other founder changed a to-do after your previous visit to Today, the row says "Edited by Advik · changed the date · today 10:12", or "Moved here by Mady" for a reassignment. Each row stores who last changed it, as which founder, what they changed and when.
+- **Order.** Overdue to-dos first (amber "Overdue · was due Thu 17 Dec"), then the founders' order. "Due today" is blue.
+- **Done.** Done to-dos fold into "N done this week · Show". Done more than seven days ago they leave Today and stay stored.
+- **Sources.** Every to-do says where it came from:
+  - **Slack** ("From Slack · Mady", linked to the message): every note of kind `todo` (`/hq todo …`, or Send to HQ → To-do) becomes a to-do once HQ has read it (`finishNote` → `todoFromNote`). The owner is the one the note names, else whoever sent it. The first time HQ sees migration 008, every to-do note already sent is copied once (`backfillNoteTodos`). A note read again rewrites its to-do only while no founder has changed it in HQ. Changing the to-do never rewrites the note.
+  - **HQ** ("Added in HQ by Mady").
+  - **Jobs** ("From job · <title>", linked to the job): when a job's result, verdict or report is ready (`candidate_ready` or `awaiting_delivery`, finished in the last fourteen days), "Review the result of “<title>”" goes on the list of the founder who queued it, once (`syncJobTodos`, run on the founder API read). HQ must know which founder that is: they opened HQ once since 008. A handoff job belongs to a session, so its to-do reads "Review the result of a session job" and does not name it.
+- One to-do per Slack note and per job (`unique (source, source_ref)`), so reading a note again, seeing a finished job again, or a deleted to-do never makes a second one.
+
+### Recent decisions and Since you were last here
+
+**Recent decisions**: decision notes sent from Slack in the last fourteen days, newest first, four at most, each with its item, who decided, when, and how HQ read it.
+
+**Since you were last here**: four rows, then "Show all": other people's ledger entries and pull requests as before (`sinceLastVisit`), jobs that finished or stopped since the previous visit, and "Advik changed 2 to-dos". With nothing new: "Quiet since 09:15".
+
+### Not on Today any more
+
+Map at a glance, Integrations, Founders, the Threadflo goal card, Next up, "Notify me on this device" (still on Work), "Notes from Slack" (its to-dos are the to-do lists, its questions and unfiled notes are attention rows, its decisions are Recent decisions; every note is still on its item's brief), the passive "From Slack" list, and the session approval and active thread lists (still in Work's queue and on each item).
+
+## Storage
+
+`supabase/hq/008_todos.sql`, additive and safe to run again; 001–007 are unchanged. Take a manual backup before applying it.
+
+- `threadflo_hq.todos`: `owner` (a label), `text` (one line, at most 200 characters), `due`, `position` (order within the owner's list), `status` (`open`, `done`), `source` (`slack`, `hq`, `job`), `source_ref` (the note's id or the job's goal, unique per source; empty for HQ), `created_by`/`created_label`, `updated_by`/`updated_label`/`last_change`/`updated_at`, `done_at`, `deleted_by`/`deleted_at`.
+- `threadflo_hq.todo_founders`: which label a verified founder is, recorded when they open HQ, written only when it changes.
+- Grants follow 004–007: RLS on, everything revoked from `public`, `anon`, `authenticated` and `service_role`; `threadflo_hq_writer` can select and insert, update only the editable columns (never where a to-do came from or who made it) and cannot delete.
+
+**Before 008 is applied** Needs attention and Running now work; the to-do area says "Not set up yet"; Slack to-do notes stay on their items' briefs; to-do actions answer `todos_unstored` (503). HQ checks `to_regclass` first, so no query fails and nothing reaches the database log.
+
+## API
+
+Founder API (`/api/internal/hq-worker/founder`), founders only, on the hosted HQ only.
+
+- `GET` (without `goal` or `component`) adds `activity`, `todos: { state, people, viewer: { id, label }, today, todos }` and `logistics: { state, today, accounts, settings }`. `today` is the date in India.
+- `POST { action: "todo_add", text, owner, due? }`, `POST { action: "todo_edit", id, since, fields: { text?, owner?, due?, position?, status? } }`, `POST { action: "todo_delete", id, since }`. `since` is the `updatedAt` the page was shown. Refusals: `invalid_command` and `private_text` (400), `unknown_entry` (404), `entry_changed` (409: the other founder changed it first; the page shows their change), `todos_unstored` (503).
+
+## Tests
+
+- `scripts/hq-today-tests.ts` in `test:atlas`: attention ranking, counts per kind, the folded line and the badge; what clears a row; stalled detection; the running steps; the Macs strip; the to-do lists, due words, "Edited by", where a dragged row lands; strict input and the secret screen; which list is the viewer's; founder-only API.
+- `scripts/hq-worker-tests.ts` (`test:hq-worker`, real Postgres): before 008 nothing fails; 008 twice and its grants; the backfill and Slack notes once; add, edit, reassign, reorder, done and back, stale changes refused, soft delete; job to-dos once, for the founder who queued it.
+
+## Differences from the frames
+
+- No "Example data" tag: only real data is shown.
+- "Out of tokens" offers **Open job**, not "Move job": a job that stopped for tokens has failed and cannot be moved.
+- "Setting HQ cannot see · Mark checked" is not built: HQ shows only what it checks itself (missing or malformed settings, vault links, owners, renewals).
+- "Rating out of date" uses the agent verdicts: a verdict is out of date when its manifesto changed. Approved ratings with merged changes since are not counted (that needs the GitHub feed, which only some pages read).
+- "All decisions →" is not shown: there is no decisions page yet.
+- Pickers are native selects styled as the frame's chips; the row menu has Edit, Move to <founder>'s list, Set due date, Open in Slack or Open job, and Delete.
+- The Slack source reads "From Slack · Mady", not "From #founders": HQ does not keep the channel's name.
+
+### Which list is yours
+
+`THREADFLO_HQ_FOUNDER_LABELS` (Vercel **Preview**, not secret) names each founder's list by HQ user id: `<user id>:mady,<user id>:advik`. The labels must be ones `THREADFLO_HQ_SLACK_FOUNDERS` uses. A founder not listed there falls back to a guess from their email, which often fails (an email like `aharlalka28@…` says nothing about "advik").

@@ -10,7 +10,8 @@ export async function requireEngineeringFounder(verifiedUser?: { id: string }) {
   if (isHostedHqDeployment()) {
     const config = hostedHqConfig();
     const founder = config && await getHostedFounder();
-    return founder && { id: founder.id, origin: config.origin };
+    // The e-mail address only tells HQ which founder label (Today's to-do lists) is this founder. It is never stored.
+    return founder && { id: founder.id, origin: config.origin, email: founder.email as string | null };
   }
   const origin = process.env.THREADFLO_ENGINEERING_ORIGIN;
   if (process.env.SATVASEEKR_APP_ENV !== "development" || process.env.VERCEL || process.env.VERCEL_ENV || !origin || !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(origin)
@@ -19,7 +20,7 @@ export async function requireEngineeringFounder(verifiedUser?: { id: string }) {
   if (host !== new URL(origin).host) return null;
   const user = verifiedUser ?? await getCurrentUser();
   return user && isOperator(user.id) && isOperator(user.id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? "")
-    ? { id: user.id.toLowerCase(), origin }
+    ? { id: user.id.toLowerCase(), origin, email: (user as { email?: string | null }).email ?? null }
     : null;
 }
 

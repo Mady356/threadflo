@@ -4,7 +4,7 @@ name: Agent coordination
 part: Technologies
 parent: infra:threadflo
 status: draft
-revision: 7fc317d00ad55f50521f39ec7154d184225fb099fb5d419e590f22dca8d92e5f
+revision: e7e0e44bccc88a129d992a2495e7c16680607c4e0de837c85937c5f171a94657
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -27,9 +27,9 @@ Trace a single task from the founder request through review and a retry.
 
 ## Out of scope
 
-Nothing is written yet.
+Each of these has its own manifesto and is judged there: Agent network.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #101 Draft, #116 Draft.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #101 closed, on main through #136; #116 closed, on main through #136.
 - 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Founder-approved sessions are recorded. Automatic pickup, retries and handoffs between agents are unverified.

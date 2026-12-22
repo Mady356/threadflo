@@ -102,6 +102,9 @@ details.block > .block > h2 { display: none; }
 .approval + .approval { border-top: 1px solid var(--hq-rule); }
 .approval > svg { align-self: start; margin-top: 3px; color: var(--hq-muted); }
 .approval > svg[data-done] { color: var(--hq-ok); }
+/* A row of a steward report: the same row, with the icon in the colour of what it says. */
+.approval[data-tone="attention"] > svg { color: var(--hq-warn); }
+.approval a { color: inherit; }
 .approval strong { display: block; color: var(--hq-ink); font-weight: 600; }
 .approval small { display: block; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
 
@@ -150,3 +153,18 @@ details.block > .block > h2 { display: none; }
 @media (pointer: coarse) {
   .hq .btn, .dialog .btn, .hq .link { min-height: 44px; }
 }
+
+/* From Slack: a message, what it is filed under, and the founder's attach control. No Figma frame yet (hq-slack.md). */
+.slack { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--hq-ink); font-size: 13px; line-height: 20px; margin: 2px 0 0; }
+.slack[data-withheld] { color: var(--hq-muted); font-style: italic; }
+.approval .file { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.hq .select {
+  min-height: 36px; max-width: 100%; margin: 0; padding: 0 10px; border: 1px solid var(--hq-rule); border-radius: 9px;
+  background: var(--hq-paper); color: var(--hq-ink); font-size: 13px; line-height: 20px;
+}
+/* Notes from Slack: a founder edits a note's words, or a job draft's objective, in place. */
+.hq .field {
+  display: block; width: 100%; margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--hq-rule); border-radius: 9px;
+  background: var(--hq-paper); color: var(--hq-ink); font: inherit; font-size: 13px; line-height: 20px; resize: vertical;
+}
+.noteGroup { margin: 14px 0 0; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; text-transform: none; }

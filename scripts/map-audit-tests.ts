@@ -8,14 +8,14 @@ import registry from "../docs/implementation/2026-11-27-v3/parity/state-registry
 
 const rows = auditRows(new Set(Object.keys(atlas)));
 
-test("all 129 components resolve to one scoped review with evidence and a next action", () => {
-  assert.equal(rows.length, 129);
+test("all 158 components resolve to one scoped review with evidence and a next action", () => {
+  assert.equal(rows.length, 158);
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length);
   for (const { id, audit } of rows) {
     assert.ok(audit.headline && audit.requirement && audit.observed && audit.gap && audit.action, id);
     const urls = audit.sources.map(([label, url]) => {
       assert.ok(label.trim());
-      assert.match(url, /^https:\/\/github\.com\/Mady356\/threadflo\/((?:blob|tree)\/[a-f0-9]{40}\/|pull\/\d+$)/);
+      assert.match(url, /^https:\/\/github\.com\/Mady356\/threadflo\/((?:blob|tree)\/[a-f0-9]{40}\/|pull\/\d+(\/files)?$)/);
       return url;
     });
     assert.ok(urls.length && new Set(urls).size === urls.length, id);
@@ -36,17 +36,24 @@ test("a partial registry cannot leak priority rows, proposed orders never prompt
   assert.deepEqual(auditRows(new Set(["module:more", "unknown"])).map(row => row.id), ["module:more"]);
   assert.deepEqual(rows.filter(row => row.rank >= 0).map(row => row.id), reviewFirst.map(id => JOURNEYS[id].componentId));
   const decisions = rows.filter(row => row.audit.kind === "Decision");
-  // Supplier ordering, plus the four second-HQ items whose draft is not on this branch.
-  assert.equal(decisions.length, 7);
+  // Supplier ordering (three), plus the sixteen items whose code is only on an open pull request.
+  // The four second-HQ items reached main through #136 and are now references.
+  assert.equal(decisions.length, 19);
   decisions.forEach(row => assert.match(row.audit.action, /Do not implement/));
-  assert.equal(rows.filter(row => row.audit.kind === "Reference").length, 56);
+  for (const id of ["intelligence:competitors", "intelligence:decisions", "intelligence:reorder", "intelligence:assortment"])
+    assert.equal(rows.find(row => row.id === id)!.audit.kind, "Reference", id);
+  // Planned code links its pull request's files instead of the generic proposal scope.
+  const listing = rows.find(row => row.id === "agent:listing-studio")!.audit;
+  assert.deepEqual(listing.sources.map(([label]) => label), ["Review #152", "Planned code · #152"]);
+  assert.ok(rows.find(row => row.id === "workflow:purchase.orders")!.audit.sources.some(([label]) => label === "Proposal scope"));
+  assert.equal(rows.filter(row => row.audit.kind === "Reference").length, 73);
   // A later addition is reviewed against its recorded gap and carries no suggested score.
   for (const id of ["technology:agents", "intelligence:external", "integration:tally", "integration:razorpay"]) {
     const { audit } = rows.find(row => row.id === id)!;
     assert.equal(audit.kind, "Reference");
     assert.equal(audit.score, undefined);
   }
-  assert.match(rows.find(row => row.id === "integration:shopify")!.audit.gap, /No app registration/);
+  assert.match(rows.find(row => row.id === "integration:shopify")!.audit.gap, /OAuth connect is built \(#160\).*No live connection has been verified/);
   assert.equal(rows.find(row => row.id === "integration:shopify")!.audit.group, "Integrations");
   assert.equal(rows.find(row => row.id === "technology:sync")!.audit.group, "Technologies");
 });

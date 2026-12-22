@@ -1,6 +1,7 @@
 import {SITE_FEATURES,retired,siteCall} from './site.mjs';
 import {ledger,components} from './ledger.mjs';
 import {worker,team,participants,screened,cloudChoice} from './worker.mjs';
+import {stewards} from './steward.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
@@ -11,7 +12,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {write} from './handoff.mjs';
 import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
-import {usageBook} from './exhaustion.mjs';
+import {usageBook,names as exhaustedNames} from './exhaustion.mjs';
 import {validModel} from './local.mjs';
 import {backends,cloudLabel,sentTo,validCloudModel} from './cloud.mjs';
 process.umask(0o077);
@@ -74,7 +75,15 @@ local.setKeySource(backend=>new Promise(resolve=>{
 }));
 // Subscriptions out of tokens on this Mac (hq-usage.json): provider and reset time only.
 const book=usageBook({file:join(dir,'hq-usage.json')});
-local.watchExhaustion(entry=>{book.record(entry);jobs?.exhausted(entry);send({usage:book.lines()})});
+// A notification on this Mac (main.swift). One line when a subscription runs out outside an
+// HQ job; a job that stops for it says so itself (worker.mjs).
+local.watchExhaustion(entry=>{
+ const known=Object.hasOwn(book.active(),entry?.provider);
+ book.record(entry);
+ const taken=jobs?.exhausted(entry)===true,line=book.lines().find(l=>l.startsWith((exhaustedNames[entry?.provider]||'\0')+' '));
+ if(!known&&!taken&&line)send({notice:{title:entry.provider==='cloud'?'Free-tier limit reached':'Out of tokens',body:line.slice(0,200)}});
+ send({usage:book.lines()});
+});
 // The on-Mac approval. Swift shows the existing V5 dialog with this exact text.
 let asked=0,confirmed=false;
 const asks=new Map();
@@ -83,6 +92,18 @@ function confirm(request,signal){
   const id=++asked,{plan,limits}=request;
   asks.set(id,ok=>{asks.delete(id);if(ok)confirmed=true;resolve(ok)});
   signal?.addEventListener('abort',()=>{if(asks.delete(id)){send({confirmCancel:id});resolve(false)}});
+  // A steward job only reads and reports. No agent starts. Its dialog says what it reads.
+  if(request.steward){
+   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:1,planned:false,steward:true,text:[
+    'This job only reads and reports. No agent or model starts, and nothing is built or changed.',
+    '\nCheck\n'+(stewards[plan.agent]?.name||plan.agent),
+    '\nWhat it reads\n'+plan.reads+(plan.source==='github'?'\nThrough the gh command already signed in on this Mac, with read requests only. The app never sees a token.':'\nFrom a throwaway clone of this commit. GitHub is not read.')+
+     (plan.compares!==undefined?'\nEarlier runs from HQ to compare with: '+plan.compares:''),
+    '\nCommit\n'+plan.base,
+    '\nLimits\nNo agent starts · '+limits.minutes+' minutes',
+    '\n'+plan.boundary].join('\n')}});
+   return;
+  }
   // A judge job only reads. Its dialog says so and names the two judges.
   if(request.assess){
    const who=id=>({codex:'Codex',claude:'Claude Code',gemini:'Gemini'})[id]||id;
@@ -118,7 +139,9 @@ const locks=['objective-pending.json','pending.json','verification-pending.json'
 jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:verified,agents:()=>ready,team:()=>crew,usage:()=>book.active(),
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
- pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState})});
+ steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
+ pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),
+ alert:notice=>send({notice})});
 let lease='null';
 setInterval(()=>{
  // Swift keeps the lease alive on its own timer too, for when this process is busy in Git.
