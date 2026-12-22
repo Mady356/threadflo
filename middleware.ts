@@ -11,6 +11,8 @@ import { bridgeUrl, isBridgeHost, isBridgePassthroughPath } from "@/lib/bridge/h
 import { hostedHqConfig, isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
 import { hostedHqChatGptReader, hqChatGptConsentPath, hqChatGptMcpPath, hqChatGptMetadataPath } from "@/lib/observability/hosted-hq-chatgpt-config";
 
+import { hqChatConnectionsPath, hqChatConsentPath, hqChatDecidePath, hqChatOpenRoutes } from "@/lib/observability/hosted-hq-chat-config";
+
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
 const PUBLIC_ASSETS = new Set([
@@ -85,7 +87,7 @@ async function handleRequest(request: NextRequest) {
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
       "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/auth/me", "/api/auth/signout",
-      "/internal/communication-pilot"];
+      "/internal/communication-pilot", ...(config?.pilot ? [] : [hqChatConsentPath, hqChatDecidePath, hqChatConnectionsPath])];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
@@ -106,6 +108,11 @@ async function handleRequest(request: NextRequest) {
     // Meta also sends a GET to confirm the subscription; Periskope only POSTs.
     if (HQ_WHATSAPP_ROUTES.includes(pathname)) {
       return request.method === "POST" || (request.method === "GET" && pathname.endsWith("/meta")) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
+    }
+    // The HQ connector for Claude chats: discovery, sign-in and the connector itself. Claude has no founder session here;
+    // each route checks its own proof (docs/architecture/hq-chat-connector.md). The consent page needs a session, above.
+    if (Object.hasOwn(hqChatOpenRoutes, pathname)) {
+      return !config.pilot && hqChatOpenRoutes[pathname].includes(request.method) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     }
     // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.
     const livingMapReads = pathname === "/api/internal/living-map/atlas" || /^\/api\/internal\/living-map\/nodes\/[^/]+$/.test(pathname);
@@ -251,6 +258,12 @@ export async function middleware(request: NextRequest) {
   if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname)
     && !isMarketingHost(request.headers.get("host"))) {
     response.headers.set("Cache-Control", "private, no-store");
+  }
+  if (pathname === hqChatConsentPath) {
+    // Nobody can put the Allow button inside their own page. same-origin, not no-referrer: the form must send its Origin.
+    response.headers.set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
+    response.headers.set("X-Frame-Options", "DENY");
+    response.headers.set("Referrer-Policy", "same-origin");
   }
   return response;
 }

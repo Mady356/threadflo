@@ -33,8 +33,8 @@ export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "as
 export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
 /** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
 export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only"
-  : isNoteJob(job) ? "HQ job · from a Slack note" : "HQ job";
-/** A job a founder queued from a Slack job draft: a prose goal for one map item, planned on the Mac, with both approvals. */
+  : isNoteJob(job) ? "HQ job · from a note" : "HQ job";
+/** A job a founder queued from a job draft (Slack or a chat): a prose goal for one map item, planned on the Mac, with both approvals. */
 export const isNoteJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "note";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
