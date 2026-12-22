@@ -1,14 +1,17 @@
 import {
-  ArrowLeft, ChevronDown, ArrowRightLeft, ArrowUpRight, BookOpen, Bot, Boxes,
-  CheckCheck, ChevronRight, ClipboardList, ClipboardPen, Clock3, Contact,
+  Activity, ArrowLeft, Brain, ChartColumn, ChevronDown, ArrowRightLeft, ArrowUpRight, BookOpen, Bot, Boxes,
+  CheckCheck, ChevronRight, CircleHelp, ClipboardList, ClipboardPen, Clock3, Contact, CreditCard,
   Ellipsis, Factory, FileCheck2, FilePlus2, FileSearch, FileText,
   Files, History, Images, Inbox, Landmark, Layers,
-  LayoutGrid, ListChecks, MapPin, Megaphone, MessageCircle, MessagesSquare,
+  LayoutGrid, Lightbulb, ListChecks, Map, MapPin, Megaphone, MessageCircle, MessageCircleQuestion, MessagesSquare,
   Monitor, Network, NotebookTabs, PackageCheck, PackageOpen, Plug,
-  Printer, Receipt, RefreshCcw, RefreshCw, Repeat2, Scale,
+  Printer, Radar, Receipt, RefreshCcw, RefreshCw, Repeat2, Scale,
   ScanBarcode, ScanEye, ScanLine, ScanText, Scissors, SearchCheck,
-  Send, Shirt, ShoppingBag, ShoppingCart, Store, Tags,
+  Send, ShieldCheck, Shirt, ShoppingBag, ShoppingCart, Store, Sun, Tags,
   Truck, Undo2, UserRound, Users, Wallet, Warehouse, type LucideIcon,
+  ArrowRight, Briefcase, Calendar, Check, ExternalLink, GitPullRequest, Hash, IndianRupee, KeyRound, Laptop, Link, Lock, Pencil, Plus,
+  SlidersHorizontal, Trash2, TriangleAlert, User, X,
+  CircleCheck, Eye, Flag, GripVertical, Play, Settings,
 } from "lucide-react";
 
 const icons: Record<string, LucideIcon> = {
@@ -32,9 +35,18 @@ const icons: Record<string, LucideIcon> = {
   "shopping-cart": ShoppingCart, "store": Store, "tags": Tags,
   "truck": Truck, "undo-2": Undo2, "user-round": UserRound,
   "users": Users, "wallet": Wallet, "warehouse": Warehouse,
+  "activity": Activity, "brain": Brain, "chart-column": ChartColumn, "circle-help": CircleHelp,
+  "lightbulb": Lightbulb, "map": Map, "message-circle-question": MessageCircleQuestion,
+  "radar": Radar, "shield-check": ShieldCheck, "sun": Sun, "credit-card": CreditCard,
+  // Logistics (Figma page 13, frames 80–82).
+  "arrow-right": ArrowRight, "briefcase": Briefcase, "check": Check, "calendar": Calendar, "external-link": ExternalLink, "git-pull-request": GitPullRequest, "hash": Hash,
+  "indian-rupee": IndianRupee, "key-round": KeyRound, "laptop": Laptop, "link": Link, "lock": Lock, "pencil": Pencil, "plus": Plus,
+  "sliders-horizontal": SlidersHorizontal, "trash-2": Trash2, "triangle-alert": TriangleAlert, "user": User, "x": X,
+  // Today v2 (Figma page 13, frames 92–96).
+  "circle-check": CircleCheck, "eye": Eye, "flag": Flag, "grip-vertical": GripVertical, "play": Play, "settings": Settings,
 };
 
 export function Glyph({ name }: { name: string }) {
   const Icon = icons[name] ?? Layers;
-  return <Icon size={17} strokeWidth={1.8} aria-hidden="true" />;
+  return <Icon size={16} strokeWidth={1.8} aria-hidden="true" />;
 }

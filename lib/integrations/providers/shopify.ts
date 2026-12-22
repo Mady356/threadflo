@@ -1,0 +1,153 @@
+/**
+ * Shopify (read-only) for merchants. Threadflo asks for read_* scopes only and refuses any other grant.
+ * The only write call is DELETE api_permissions/current, which removes Threadflo's own access on disconnect.
+ */
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patchRow, publicConnection, saveRow, seal, storageReady, type Row } from "./store";
+
+export const SHOPIFY_VERSION = "2026-10";
+export const SHOP_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/;
+/** Products, orders and stock by location: what the Connect Shopify screen promises (Figma 3051:145). */
+export const SHOPIFY_SCOPES = ["read_products", "read_orders", "read_locations", "read_inventory"];
+const CALLBACK_TTL_MS = 90_000;
+type Fetch = typeof fetch;
+
+export function shopifyConfig() {
+  const clientId = process.env.SHOPIFY_CLIENT_ID?.trim() ?? "";
+  const clientSecret = process.env.SHOPIFY_CLIENT_SECRET?.trim() ?? "";
+  const redirectUri = process.env.SHOPIFY_REDIRECT_URI?.trim() ?? "";
+  return { clientId, clientSecret, redirectUri, configured: Boolean(clientId && clientSecret && redirectUri) && storageReady() };
+}
+function requireConfig() {
+  const c = shopifyConfig();
+  if (!c.configured) throw new ProviderError("Shopify is not set up in Threadflo yet", "not_configured", 503);
+  return c;
+}
+/** Accepts "example", "example.myshopify.com" or a pasted admin URL; returns the canonical shop domain. */
+export function normaliseShop(input: string) {
+  let value = input.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const admin = /^admin\.shopify\.com$/.test(value) ? input.trim().toLowerCase().match(/\/store\/([a-z0-9-]+)/)?.[1] : null;
+  if (admin) value = admin;
+  if (value && !value.includes(".")) value += ".myshopify.com";
+  if (!SHOP_DOMAIN.test(value)) throw new ProviderError("Enter your store address, like your-store.myshopify.com", "shop_invalid", 400);
+  return value;
+}
+/** Throws unless every granted scope is a read scope and the ones the screens rely on are present. */
+export function assertReadOnlyScopes(value: unknown) {
+  const scopes = typeof value === "string" ? value.split(",").map((s) => s.trim()).filter(Boolean) : [];
+  if (!scopes.length) throw new ProviderError("Shopify did not confirm what it granted", "scope_missing", 403);
+  if (scopes.some((s) => !/^read_[a-z0-9_]+$/.test(s))) throw new ProviderError("Threadflo only accepts read access to Shopify", "extra_permissions", 403);
+  if (!scopes.includes("read_products")) throw new ProviderError("Allow Threadflo to read your products to connect", "scope_missing", 403);
+  return [...new Set(scopes)];
+}
+/** Shopify signs the callback query with the app secret; the shop must be the one this sign-in started with. */
+export function verifyCallback(query: URLSearchParams, shop: string, secret: string, now = Date.now()) {
+  const refused = () => new ProviderError("Shopify sign-in could not be verified. Try again.", "invalid_callback", 400);
+  const keys = [...query.keys()], supplied = query.get("hmac") ?? "", timestamp = query.get("timestamp") ?? "";
+  if (new Set(keys).size !== keys.length || query.get("shop") !== shop || !query.get("code") || !/^\d{10}$/.test(timestamp) ||
+      Math.abs(now - Number(timestamp) * 1000) > CALLBACK_TTL_MS || !/^[0-9a-f]{64}$/i.test(supplied)) throw refused();
+  const rest = new URLSearchParams(query); rest.delete("hmac"); rest.delete("signature");
+  const message = new URLSearchParams([...rest.entries()].sort(([a], [b]) => a.localeCompare(b))).toString().replaceAll("+", "%20");
+  const expected = createHmac("sha256", secret).update(message).digest();
+  if (!timingSafeEqual(expected, Buffer.from(supplied, "hex"))) throw refused();
+}
+
+export async function beginConnect(businessId: string, userId: string, shopInput: string) {
+  const c = requireConfig();
+  const shop = normaliseShop(shopInput);
+  const state = await beginState("shopify", businessId, userId, shop);
+  const params = new URLSearchParams({ client_id: c.clientId, scope: SHOPIFY_SCOPES.join(","), state, redirect_uri: c.redirectUri });
+  return `https://${shop}/admin/oauth/authorize?${params}`;
+}
+
+async function tokenRequest(shop: string, params: Record<string, string | number>, http: Fetch) {
+  const c = requireConfig();
+  const res = await http(`https://${shop}/admin/oauth/access_token`, { method: "POST", cache: "no-store",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ client_id: c.clientId, client_secret: c.clientSecret, ...params }) });
+  const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; scope?: string; expires_in?: number; refresh_token_expires_in?: number };
+  if (!res.ok || typeof body.access_token !== "string") throw new ProviderError(`Shopify sign-in failed (${res.status})`, "exchange_failed", 502);
+  return body;
+}
+async function admin<T>(shop: string, token: string, query: string, http: Fetch): Promise<T> {
+  const res = await http(`https://${shop}/admin/api/${SHOPIFY_VERSION}/graphql.json`, { method: "POST", cache: "no-store",
+    headers: { "content-type": "application/json", accept: "application/json", "x-shopify-access-token": token }, body: JSON.stringify({ query }) });
+  if (res.status === 401 || res.status === 403) throw new ProviderError("Shopify no longer accepts this connection. Connect again.", "reauthorise", 401);
+  const body = (await res.json().catch(() => null)) as { data?: T; errors?: unknown } | null;
+  if (!res.ok || !body?.data || body.errors) throw new ProviderError(`Shopify could not be read (${res.status})`, "read_failed", 502);
+  return body.data;
+}
+const SHOP_QUERY = "query ThreadfloConnectionCheck { shop { name myshopifyDomain currencyCode } productsCount { count } locations(first: 50) { nodes { id } } }";
+type ShopRead = { shop: { name: string; myshopifyDomain: string; currencyCode: string }; productsCount: { count: number } | null; locations: { nodes: { id: string }[] } };
+
+export async function completeConnect(input: { query: URLSearchParams; businessId: string; userId: string }, http: Fetch = fetch) {
+  const c = requireConfig();
+  const shop = await finishState("shopify", input.query.get("state"), { businessId: input.businessId, userId: input.userId });
+  if (!SHOP_DOMAIN.test(shop)) throw new ProviderError("The sign-in expired. Try again.", "oauth_state_invalid", 400);
+  verifyCallback(input.query, shop, c.clientSecret);
+  const token = await tokenRequest(shop, { code: input.query.get("code")!, expiring: 1 }, http);
+  const scopes = assertReadOnlyScopes(token.scope);
+  const read = await admin<ShopRead>(shop, token.access_token!, SHOP_QUERY, http);
+  // The token must belong to the shop the owner typed, not another store.
+  if (read.shop.myshopifyDomain !== shop) throw new ProviderError("Shopify answered for a different store. Try again.", "shop_mismatch", 403);
+  const now = Date.now();
+  await saveRow({
+    business_id: input.businessId, provider: "shopify", connected_by: input.userId, account_id: shop, account_name: read.shop.name,
+    access_ciphertext: seal(token.access_token!), refresh_ciphertext: token.refresh_token ? seal(token.refresh_token) : null,
+    access_expires_at: token.expires_in ? new Date(now + token.expires_in * 1000).toISOString() : null,
+    refresh_expires_at: token.refresh_token_expires_in ? new Date(now + token.refresh_token_expires_in * 1000).toISOString() : null,
+    granted_scope: scopes, last_read_at: new Date(now).toISOString(), last_read_summary: summarise(read), last_error: null, created_at: new Date(now).toISOString(),
+  });
+}
+const summarise = (read: ShopRead) => ({ products: read.productsCount?.count ?? null, locations: read.locations.nodes.length, currency: read.shop.currencyCode });
+
+/** A usable access token, refreshed first when Shopify issued an expiring one. */
+async function freshToken(row: Row, http: Fetch) {
+  if (!row.access_expires_at || Date.parse(row.access_expires_at) - Date.now() > 60_000) return open(row.access_ciphertext);
+  if (!row.refresh_ciphertext || (row.refresh_expires_at && Date.parse(row.refresh_expires_at) <= Date.now()))
+    throw new ProviderError("Shopify access has expired. Connect again.", "reauthorise", 401);
+  const token = await tokenRequest(row.account_id, { grant_type: "refresh_token", refresh_token: open(row.refresh_ciphertext) }, http);
+  assertReadOnlyScopes(token.scope ?? row.granted_scope.join(","));
+  const now = Date.now();
+  await patchRow(row.business_id, "shopify", {
+    access_ciphertext: seal(token.access_token!), refresh_ciphertext: token.refresh_token ? seal(token.refresh_token) : row.refresh_ciphertext,
+    access_expires_at: token.expires_in ? new Date(now + token.expires_in * 1000).toISOString() : null,
+    refresh_expires_at: token.refresh_token_expires_in ? new Date(now + token.refresh_token_expires_in * 1000).toISOString() : row.refresh_expires_at,
+  });
+  return token.access_token!;
+}
+
+export async function status(businessId: string, userId?: string) {
+  const c = shopifyConfig();
+  if (!c.configured) return { configured: false as const };
+  const row = await loadRow(businessId, "shopify");
+  return { configured: true as const, connection: row ? publicConnection(row, userId) : null };
+}
+/** One live, read-only check against the store. Records when it worked, or why it did not. */
+export async function readNow(businessId: string, http: Fetch = fetch) {
+  requireConfig();
+  const row = await loadRow(businessId, "shopify");
+  if (!row) throw new ProviderError("Connect Shopify first", "not_connected", 409);
+  try {
+    const read = await admin<ShopRead>(row.account_id, await freshToken(row, http), SHOP_QUERY, http);
+    await patchRow(businessId, "shopify", { account_name: read.shop.name, last_read_at: new Date().toISOString(), last_read_summary: summarise(read), last_error: null });
+    return { ok: true as const };
+  } catch (error) {
+    const message = error instanceof ProviderError ? error.message : "Shopify could not be read";
+    await patchRow(businessId, "shopify", { last_error: message });
+    throw error;
+  }
+}
+/** Removes Threadflo's access at Shopify (best effort) and deletes the stored tokens either way. */
+export async function disconnect(businessId: string, http: Fetch = fetch) {
+  const row = await loadRow(businessId, "shopify");
+  if (!row) return { revokedAtProvider: false };
+  let revokedAtProvider = false;
+  try {
+    const res = await http(`https://${row.account_id}/admin/api/${SHOPIFY_VERSION}/api_permissions/current.json`, { method: "DELETE", cache: "no-store",
+      headers: { "x-shopify-access-token": await freshToken(row, http) } });
+    revokedAtProvider = res.ok;
+  } catch { /* the token may already be invalid; deleting our copy below still ends the connection */ }
+  await deleteRow(businessId, "shopify");
+  return { revokedAtProvider };
+}

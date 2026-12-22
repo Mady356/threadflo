@@ -11,7 +11,7 @@ import { clientPrincipal } from "./scoped-session-service";
 const maximumBytes = 8 * 1024 * 1024;
 let pool: Pool | undefined;
 
-function database() {
+export function hostedDatabase() {
   const config = hostedHqConfig();
   if (!config || !process.env.THREADFLO_HQ_DATABASE_URL) throw new Error("workspace_unavailable");
   if (pool) return pool;
@@ -30,7 +30,7 @@ function database() {
 
 export async function hostedClientPrincipal(header: string | null) {
   if (!header || !/^Bearer [A-Za-z0-9_-]{43,100}$/.test(header)) return null;
-  return readHostedGrant(database(), header);
+  return readHostedGrant(hostedDatabase(), header);
 }
 
 export async function readHostedGrant(db: Pool, header: string) {
@@ -94,5 +94,5 @@ export async function withPostgresLedger<T>(db: Pool, write: boolean,
 
 export function withHostedLedger<T>(write: boolean, run: (store: SharedKnowledge, goals: WorkspaceStore) => T | Promise<T>) {
   if (write && process.env.THREADFLO_HQ_CHATGPT_READER === "1") throw new Error("scope_denied");
-  return withPostgresLedger(database(), write, run);
+  return withPostgresLedger(hostedDatabase(), write, run);
 }

@@ -13,4 +13,7 @@ design_handoff_threadflo_mobile
 bridge-agent
 scripts/.bridge-test-build
 
+# Threadflo HQ Mac menu-bar app (Swift + Node modules in its own style, with its own tests)
+hq-mac
+
 .threadflo-local

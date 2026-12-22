@@ -48,7 +48,7 @@ test("a founder can opt into live note links and retry creation without duplicat
   assert.deepEqual(view(sessionId).notes.map(n => n.id), [a.id, b.id]);
   const purchase = view(sessionId).components[0];
   assert.equal(purchase.id, component);
-  assert.deepEqual(purchase.references?.pullRequests.map(pr => pr.href.split("/").at(-1)), ["21", "100", "117"]);
+  assert.deepEqual(purchase.references?.pullRequests.map(pr => pr.href.split("/").at(-1)), ["21", "100", "117", "136"]);
   assert.deepEqual(purchase.references?.designs.map(f => new URL(f.href).searchParams.get("node-id")), ["2931-22227"]);
   assert.ok(purchase.references?.nextCheck);
   store.save(founder.id, { ...a, text: "Two boxes arrived.", status: "open", links: {} });
