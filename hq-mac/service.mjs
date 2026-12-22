@@ -21,7 +21,7 @@ const repository='https://github.com/Mady356/threadflo.git';
 const idle='Ready · HQ jobs paused';
 const dir=join(homedir(),'Library/Application Support/Threadflo HQ'),root=join(homedir(),'Threadflo-HQ-sessions');
 const send=value=>process.stdout.write(JSON.stringify(value)+'\n');
-let exiting=false,seq=0,ready={},nextProbe=0,timer,running=false,accepting=false,enrolled=false;
+let stale=false,exiting=false,seq=0,ready={},nextProbe=0,timer,running=false,accepting=false,enrolled=false;
 // Network calls go to Swift, which owns the base URL, the device secret and the
 // access token. This process names one of four worker routes and a JSON body. It
 // never sees a credential. The body travels as text so key order is kept for the
@@ -233,9 +233,10 @@ async function loop(){
   else if(!accepting){state=idle;delay=60000}
   else if(!enrolled){state='Not enrolled · HQ jobs unavailable';delay=60000}
   else{
-   if(Date.now()>=nextProbe){ready=local.probe(participants(crew));nextProbe=Date.now()+300000}
+   if(Date.now()>=nextProbe){ready=local.probe(participants(crew));stale=local.outdated();nextProbe=Date.now()+300000}
    confirmed=false;
    state=await jobs.tick();
+   if(state==='Waiting for HQ jobs'&&stale)state+=' · app update ready, run install.sh';
    // A person confirmed a job in this tick: release the menu, as an objective does when it ends.
    if(confirmed)send({objectiveEnd:state});
    // The claim is a long poll, so an idle Mac asks again at once. A parked plan or an unready Mac waits.

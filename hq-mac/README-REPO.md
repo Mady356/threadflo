@@ -44,7 +44,13 @@ To stop taking jobs, choose **Pause HQ jobs**. To remove the key, choose **Forge
 
 ## What it can run today
 
-A job must be pinned to the commit installed on this Mac, with components the HQ session covers.
+A job names the exact version of the code it is for, with components the HQ session covers. **The Mac moves its checkout to that version by itself** (`follow.mjs`), before it plans and again after the approval, so nobody has to run `git pull` after a merge. It downloads `main` with this Mac's own GitHub sign-in and moves only between commits already on `main`, with no hook. It leaves the checkout alone, and the job stops with the reason, when:
+
+- there are uncommitted changes or commits that exist only here (`checkout_changed`),
+- the version is not on `main` (`baseline_not_on_main`),
+- `main` could not be downloaded (`update_failed`).
+
+Use a checkout kept for HQ, such as `~/threadflo-hq-app`, not one you work in: it can also move back for a job queued before a merge. The app itself changes only with `install.sh`. The menu says "app update ready, run install.sh" when the app is older than the checkout.
 
 - **A V5 objective**, the same text you would paste into **Review V5 objective from clipboard…**, is used as it is.
 - **A prose goal**, which is what HQ creates today, is planned on this Mac first. One read-only agent (the planner chosen under HQ job agents, Codex by default; never Cursor) reads a fresh clone of that commit, with no remote, for up to 10 minutes, and proposes a V5 objective for the pinned components. The proposal must pass the same rules as a pasted objective and a private-text screen, or the job fails with `plan_rejected` (never retried). HQ then shows "Planned on <this Mac> by <agent> from the prose goal" with the prose and the exact objective, and a founder approves that. This Mac keeps the objective text in `worker-job.json` and, after the approval, rebuilds the plan from it without planning again. A different Mac, or this Mac after a reinstall, cannot run it: the job fails with `plan_unavailable`. Queue it again to plan afresh.

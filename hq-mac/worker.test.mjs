@@ -1392,3 +1392,35 @@ test('Swift and service source: notifications are shown as text, open only HQ, a
  const code=swift.replace(/"(?:\\.|[^"\\\n])*"/g,'""').replace(/\/\/[^\n]*/g,'');
  for(const [a,b] of ['{}','()','[]'])assert.equal(code.split(a).length,code.split(b).length,a+b);
 });
+
+// ---- This Mac follows HQ's version (follow.mjs), so a merge does not strand a job.
+const newer='4'.repeat(40);
+test('a job for a newer HQ version moves this Mac there first, both before the plan and after the approval',async t=>{
+ const h=hq();let m;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async commit=>{m.followed.push(commit);m.revision=commit;return ''}}});
+ m.followed=[];m.revision=newer;
+ const j=h.queue(packetFor(tiny));
+ await m.w.tick();
+ assert.equal(j.state,'awaiting_plan_approval');assert.deepEqual(m.followed,[base]);
+ assert.ok(m.states.includes('HQ job · updating this Mac to HQ\'s version'));
+ // Another merge moves the checkout while the founder decides. The approved plan is still for its own commit.
+ h.approve(j);m.revision=newer;m.clock+=61000;
+ await m.w.tick();
+ assert.deepEqual(m.followed,[base,base]);assert.equal(m.dialogs.length,1);assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
+ // Already there: nothing is asked for.
+ const k=h.queue(packetFor(tiny));await m.w.tick();assert.equal(m.followed.length,2);assert.equal(k.state,'awaiting_plan_approval');
+});
+test('when this Mac cannot move, the job stops with the reason and nothing is planned; a job for another repository never moves it',async t=>{
+ for(const [why,reason] of [['checkout_changed','checkout_changed'],['baseline_not_on_main','baseline_not_on_main'],['something else','update_failed']]){
+  const h=hq();let m;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async()=>why}});m.revision=newer;
+  const j=h.queue(packetFor(tiny));await m.w.tick();
+  assert.deepEqual([j.state,j.reason,m.dialogs.length,m.starts.length],['failed',reason,0,0]);
+ }
+ const h=hq();let m;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async()=>assert.fail('moved')}});m.revision=newer;
+ const packet=packetFor(tiny);packet.spec.repository='https://github.com/other/repo.git';
+ const j=h.queue(packet);await m.w.tick();assert.equal(j.reason,'repository_mismatch');
+});
+test('a founder can cancel while this Mac is updating',async t=>{
+ const h=hq();let m,j;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async commit=>{j.control='cancel';m.revision=commit;return ''}}});m.revision=newer;
+ j=h.queue(packetFor(tiny));await m.w.tick();
+ assert.equal(j.state,'cancelled');assert.equal(j.plan,null);assert.equal(m.starts.length,0);
+});

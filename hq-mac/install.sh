@@ -68,11 +68,12 @@ contents="$stage/$bundle/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 echo "Building Threadflo HQ..."
 xcrun swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -framework Cocoa -framework Security -framework UserNotifications "$src/main.swift" -o "$contents/MacOS/HQ"
-for part in service site ledger digest worker judge steward steward-run steward-hooks planning gemini local cloud exhaustion difficulty agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
+for part in service site ledger digest worker follow judge steward steward-run steward-hooks planning gemini local cloud exhaustion difficulty agents checks diagnostics handoff profile contract cycle evaluate plan batch sales objective review recovery continuation gallery tally sync planner performance usage operations release discovery generated loop-intent loops promote; do
  node --check "$src/$part.mjs"
  cp "$src/$part.mjs" "$contents/Resources/"
 done
-cp "$src/drill.txt" "$src/sales.fixture.txt" "$src/receipt.fixture.txt" "$contents/Resources/"
+# main.swift is kept beside the modules only so the app can tell when it is older than the checkout.
+cp "$src/main.swift" "$src/drill.txt" "$src/sales.fixture.txt" "$src/receipt.fixture.txt" "$contents/Resources/"
 bash "$src/build-engine.sh" "$contents/MacOS/hq-engine"
 codesign --force --sign - "$contents/MacOS/hq-engine"
 node "$src/precheck.mjs" "$contents"

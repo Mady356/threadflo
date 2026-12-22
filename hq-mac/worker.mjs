@@ -16,6 +16,7 @@ import {defaultModel,validModel,localLimits,repairsFor} from './local.mjs';
 import {backends,usableBackends,validCloudModel,cloudSafe} from './cloud.mjs';
 import {exhaustedEvent} from './exhaustion.mjs';
 import {isAssess,assessPlan,combine,assessReceipt} from './judge.mjs';
+import {followReasons} from './follow.mjs';
 import {isSteward,stewardPlan,stewardReceipt,stewards} from './steward.mjs';
 import {usageSummary} from './usage.mjs';
 
@@ -401,7 +402,25 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(made.error)throw new Refuse(made.error);
   return made.plan;
  }
+ // HQ moves with every merge to main. Before anything is derived from this checkout it
+ // moves to the job's own commit. Null when it is there, or cannot be asked to move:
+ // identity() then refuses the job as before.
+ async function align(j){
+  const want=j.packet?.spec?.baseline;
+  if(!local.follow||typeof want!=='string'||!/^[a-f0-9]{40}$/.test(want)||j.packet.spec.repository!==repository)return null;
+  try{if(local.revision()===want)return null}catch{return null}
+  say('HQ job · updating this Mac to HQ\'s version');
+  planning=new AbortController();
+  let why;
+  try{why=await local.follow(want,planning.signal)}catch{why='update_failed'}
+  finally{planning=null}
+  if(!halt)await beat(true);
+  if(halt)return halted();
+  return why?fail(followReasons.includes(why)?why:'update_failed'):null;
+ }
  async function propose(j){
+  const moved=await align(j);
+  if(moved!==null)return moved;
   let plan,planned=null;
   try{
    if(isAssess(j.packet))plan=judgePlan(j.packet,exhausted());
@@ -550,6 +569,9 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   try{mine=planDigest(j.packet?.spec,j.plan)}catch{}
   if(!digest.test(mine)||mine!==j.planSha256||mine!==j.approvedPlanSha256)return fail('digest_mismatch');
   save({...job,planSha256:mine});
+  // Merges may have moved this checkout since the plan was made. The plan is still for its own commit.
+  const moved=await align(j);
+  if(moved!==null)return moved;
   if(isAssess(j.packet))return approvedAssess(j,mine);
   if(isSteward(j.packet))return approvedSteward(j,mine);
   let plan,offer,planned=null;

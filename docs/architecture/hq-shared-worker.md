@@ -416,3 +416,9 @@ A founder is never told about their own action: approving a plan tells the other
 8. The Mac's approval is an event, not a column: it is append-only, tied to a fence and a device, and visible in the job's history. A `mac_approved` for any digest other than the current plan is refused, not recorded.
 9. Delivery authorization and the mirrored delivery receipt are not built. A job stops at awaiting delivery.
 10. A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ. Plans are readable by those founders. Packets are never returned to founders by this API.
+
+## Following HQ's version
+
+HQ deploys every merge to `main`, and a job is pinned to the commit HQ was running when it was queued. The Mac moves its checkout to that commit before it derives anything (`align()` in `hq-mac/worker.mjs`, `hq-mac/follow.mjs`), at the proposal and again after the founder's approval. Only commits already on `origin/main` are followed, and never over local changes or local-only commits. The digest, both approvals and every other check are unchanged.
+
+Reason codes: `checkout_changed`, `baseline_not_on_main`, `update_failed`. `baseline_mismatch` remains for a Mac running an app from before this.
