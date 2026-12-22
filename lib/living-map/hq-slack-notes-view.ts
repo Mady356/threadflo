@@ -2,7 +2,7 @@
  * Pure helpers for HQ notes from Slack (docs/architecture/hq-slack.md, "Notes"). Safe for the browser: no Node module,
  * no secret. A founder tells HQ which Slack message matters, with the "Send to HQ" shortcut or `/hq`; HQ keeps it as a
  * note: a decision, a question, a to-do or a job draft. Nothing in a note approves, queues or runs anything. A job draft
- * becomes a job only when a founder presses "Queue this job" in HQ, and then both approvals still apply.
+ * becomes a job only when a founder presses "Queue this job" in HQ, or gives HQ the task in Slack (hq-slack-plans.ts). Its plan then still needs a founder's approval and the Mac's go-ahead.
  */
 
 import { draftLoop } from "./hq-loop";
@@ -31,7 +31,7 @@ export const noteKindLabel: Record<NoteKind, string> = { decision: "Decision", q
 /** "a decision", "a question", "a to-do", "a job draft": as the acknowledgement in Slack says it. */
 export const noteKindPhrase: Record<NoteKind, string> = { decision: "a decision", question: "a question", todo: "a to-do", job: "a job draft" };
 
-export const notesBoundary = "Saved only when a founder sends something to HQ, from Slack or a connected chat. Nothing in a note approves, queues or runs anything: a job draft runs only after a founder queues it here and both approvals are given.";
+export const notesBoundary = "Saved only when a founder sends something to HQ, from Slack or a connected chat. Nothing in a note approves or runs anything: a job runs only after a founder queues it, its plan is approved and the Mac gives its go-ahead.";
 
 /** A note a founder added from a Claude chat (docs/architecture/hq-chat-connector.md) rather than from Slack. */
 export const isChatNote = (note: Pick<NoteView, "source">) => note.source === "chat";

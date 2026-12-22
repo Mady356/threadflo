@@ -9,7 +9,8 @@ import type { SlackMessageView, SlackView } from "./hq-slack-view";
  * 1. HQ posts the queue's notices (plan to approve, confirm on a Mac, result ready, job stopped, out of tokens) to one
  *    channel: a fixed title, the job's title and a link to the job. Sent from `deliverNotice`, once per notice.
  * 2. HQ keeps what people write in that channel, shown in HQ next to the map item or job it mentions. Display only:
- *    nothing here approves, queues, cancels or runs anything, and no Slack text is put into a plan, prompt or packet.
+ *    nothing in this file approves, queues, cancels or runs anything. A founder's own `@HQ …` starts a task instead, and
+ *    only those words reach a plan (hq-slack-plans.ts).
  *
  * Every Events API request is signed by Slack. Only the configured workspace and channel are read; bots, direct
  * messages, files and everything else are ignored. Secrets come from the environment and are never logged.
@@ -59,7 +60,8 @@ export function verifySlackSignature(secret: string, timestamp: string | null, s
 
 export type SlackInbound =
   | { kind: "challenge"; challenge: string }
-  | { kind: "message"; eventId: string; channel: string; ts: string; threadTs: string | null; user: string; text: string; files: boolean }
+  | { kind: "message"; eventId: string; channel: string; ts: string; threadTs: string | null; user: string; text: string; files: boolean;
+      /** HQ's own user id in this workspace, as Slack names it in the signed event. What "@HQ" looks like in the text. */ bot: string | null }
   | { kind: "edit"; eventId: string; channel: string; ts: string; user: string; text: string }
   | { kind: "ignore"; reason: string };
 
@@ -67,6 +69,10 @@ type Json = Record<string, unknown>;
 const object = (value: unknown): Json | null => value && typeof value === "object" && !Array.isArray(value) ? value as Json : null;
 const slackTs = /^\d{9,11}\.\d{6}$/;
 const slackUser = /^[UW][A-Z0-9]{2,20}$/;
+function botOf(input: Json) {
+  const own = Array.isArray(input.authorizations) ? input.authorizations.map(object).find(entry => entry?.is_bot === true && typeof entry.user_id === "string" && slackUser.test(entry.user_id)) : null;
+  return own ? own.user_id as string : null;
+}
 const fromBot = (event: Json) => "bot_id" in event || "bot_profile" in event || "app_id" in event || event.subtype === "bot_message";
 export const textLimit = 4000;
 
@@ -103,7 +109,7 @@ export function readSlackEvent(body: unknown, config: Pick<SlackConfig, "team" |
       typeof event.text !== "string") return { kind: "ignore", reason: "shape" };
   const threadTs = typeof event.thread_ts === "string" && slackTs.test(event.thread_ts) && event.thread_ts !== event.ts ? event.thread_ts : null;
   return { kind: "message", eventId, channel: config.channel, ts: event.ts, threadTs, user: event.user, text: event.text,
-    files: event.subtype === "file_share" || Array.isArray(event.files) };
+    files: event.subtype === "file_share" || Array.isArray(event.files), bot: botOf(input) };
 }
 
 const controls = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g;
@@ -365,7 +371,9 @@ export const slackBodyLimit = 65536;
  * `later` runs the display-name lookup after the answer.
  */
 export async function answerSlackEvent(db: Pool, config: SlackConfig, raw: string, headers: { timestamp: string | null; signature: string | null },
-  { items, now = Date.now(), send = slackApi(config), later }: { items: () => MatchItem[]; now?: number; send?: SlackSend; later: (task: () => Promise<unknown>) => void }): Promise<SlackAnswer> {
+  { items, now = Date.now(), send = slackApi(config), later, heard }: { items: () => MatchItem[]; now?: number; send?: SlackSend; later: (task: () => Promise<unknown>) => void;
+    /** Tasks (hq-slack-plans.ts): called once for each new message of a person, after Slack has its answer. */
+    heard?: (event: Extract<SlackInbound, { kind: "message" }>) => Promise<unknown> }): Promise<SlackAnswer> {
   if (raw.length > slackBodyLimit) return { status: 413, body: { error: "too_large" } };
   const signed = verifySlackSignature(config.signingSecret, headers.timestamp, headers.signature, raw, now);
   if (signed !== "ok") return { status: 401, body: { error: "signature_" + signed } };
@@ -379,6 +387,10 @@ export async function answerSlackEvent(db: Pool, config: SlackConfig, raw: strin
     const user = result.lookup;
     later(() => rememberSlackName(db, user, send).catch(error =>
       console.error("[hq-slack] name", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown"))));
+  }
+  if (heard && event.kind === "message" && result.outcome === "stored") {
+    later(() => heard(event).catch(error =>
+      console.error("[hq-slack] task", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown"))));
   }
   return { status: 200, body: { ok: true, outcome: result.outcome } };
 }

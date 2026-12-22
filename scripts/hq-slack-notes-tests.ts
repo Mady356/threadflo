@@ -79,7 +79,7 @@ test("/hq answers founders only, only in the channel, and explains itself before
   assert.deepEqual(parseHqCommand("JOB fix it"), { kind: "job", text: "fix it" });
   assert.equal(parseHqCommand("jobs fix it"), null);
   assert.match(helpText, /\/hq decision/);
-  assert.match(helpText, /both approvals/);
+  assert.match(helpText, /Nothing runs before a founder approves/);
 });
 
 test("the shortcut opens the form for a founder, and a reason for everyone else", async () => {
@@ -290,7 +290,7 @@ test("the page groups notes, says how HQ read them, and drops anything malformed
   assert.match(noteUnderstoodText(note({ understood: "pending" }), now + 600_000), /couldn’t read/);
   assert.equal(noteUnderstoodText(note({})), "");
   assert.match(notesStateText({ state: "unstored" }), /migration 006/);
-  assert.match(notesBoundary, /approves, queues or runs anything/);
+  assert.match(notesBoundary, /approves or runs anything/);
   assert.deepEqual(readNotesView(undefined), { state: "unset", founders: [], notes: [] });
   const view = readNotesView({ state: "ready", founders: ["mady", 3], notes: [notes[0], { ...notes[1], kind: "approve" }, { ...notes[2], permalink: "javascript:x" }, null] });
   assert.deepEqual([view.founders, view.notes.length], [["mady"], 1]);

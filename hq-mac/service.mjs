@@ -2,6 +2,7 @@ import {SITE_FEATURES,retired,siteCall} from './site.mjs';
 import {ledger,components} from './ledger.mjs';
 import {worker,team,participants,screened,cloudChoice} from './worker.mjs';
 import {stewards} from './steward.mjs';
+import {jobSize,smallJobsOn} from './size.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
@@ -84,8 +85,12 @@ local.watchExhaustion(entry=>{
  if(!known&&!taken&&line)send({notice:{title:entry.provider==='cloud'?'Free-tier limit reached':'Out of tokens',body:line.slice(0,200)}});
  send({usage:book.lines()});
 });
+// "Run small jobs without asking". Off unless a person at this Mac switched it on in the menu. Kept in its own file
+// here; HQ has no route to it, and which jobs are small is decided by size.mjs alone.
+const smallFile=join(dir,'hq-small-jobs.json');
+let smallJobs=(()=>{try{return smallJobsOn(readFileSync(smallFile,'utf8'))}catch{return false}})();
 // The on-Mac approval. Swift shows the existing V5 dialog with this exact text.
-let asked=0,confirmed=false;
+let asked=0,confirmed=false,automatic=false;
 const asks=new Map();
 function confirm(request,signal){
  return new Promise(resolve=>{
@@ -124,6 +129,7 @@ function confirm(request,signal){
    ...(plan.loop?{loop:'This job repeats until it passes: at most '+plan.loop.rounds+' rounds, '+plan.loop.hours+(plan.loop.hours==='1'?' hour':' hours')+' and '+limits.maxStarts+' agent starts in all. '+(plan.loop.until.length?'It also runs this repository\'s own tests on the drafts, sealed off from the network and your files.':'No repository test is run.')}:{}),text:[
    // What happens to a finished result, said first: it is the only way code from this job leaves this Mac for GitHub.
    ...(plan.delivery?['When it finishes\n'+plan.delivery.text+'\n']:[]),
+   'Big or small, decided by this Mac\n'+(size=>(size.size==='big'?'Big: '+size.reason+'. This one click covers the whole job.':'Small: '+size.reason+'. "Run small jobs without asking" is off on this Mac.'))(jobSize(plan))+'\n',
    // A loop runs more than once on this one approval: said before the plan itself, with its limits.
    ...(plan.loop?['This job repeats until it passes\n'+plan.loop.text+'\nThis confirmation covers every round. A pause or cancel in HQ, or Stop in this menu, ends it.\n']:[]),
    ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
@@ -147,6 +153,7 @@ jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:veri
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
  delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal)},
  suites:{ready:(base,names)=>local.loopTestsReady(base,names),run:request=>local.runLoopTests(request)},
+ small:()=>smallJobs,started:()=>{confirmed=automatic=true;send({autoStarted:true})},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),
  alert:notice=>send({notice})});
 let lease='null';
@@ -219,7 +226,8 @@ async function verify(provider,id){
  }
 }
 // The only source of work from HQ is the worker queue: one claimed job at a time,
-// planned here, approved by a founder in HQ and confirmed again on this Mac.
+// planned here, approved by a founder in HQ and confirmed again on this Mac (by a person,
+// or by the Mac itself for a small job where a person switched that on).
 async function loop(){
  if(exiting||running||verifying||objectiveMode)return;
  running=true;
@@ -241,11 +249,11 @@ async function loop(){
   else if(!enrolled){state='Not enrolled · HQ jobs unavailable';delay=60000}
   else{
    if(Date.now()>=nextProbe){ready=local.probe(participants(crew));stale=local.outdated();nextProbe=Date.now()+300000}
-   confirmed=false;
+   confirmed=automatic=false;
    state=await jobs.tick();
    if(state==='Waiting for HQ jobs'&&stale)state+=' · app update ready, run install.sh';
    // A person confirmed a job in this tick: release the menu, as an objective does when it ends.
-   if(confirmed)send({objectiveEnd:state});
+   if(confirmed)send({objectiveEnd:state,quiet:automatic});
    // The claim is a long poll, so an idle Mac asks again at once. A parked plan or an unready Mac waits.
    delay=jobs.phase==='waiting'||state.startsWith('HQ jobs paused')?15000:1000;
   }
@@ -253,7 +261,7 @@ async function loop(){
   state=[401,403].includes(e.status)?'Enrol this Mac in HQ':'HQ unreachable · retrying';
   delay=20000;
  }finally{
-  send({state,ready,base,checks:checks.last(),team:crew,usage:book.lines()});
+  send({state,ready,base,checks:checks.last(),team:crew,smallJobs,usage:book.lines()});
   running=false;timer=setTimeout(loop,delay);
  }
 }
@@ -272,6 +280,11 @@ lines.on('line',line=>{
  else if(msg.objectiveStop){jobs.stop();site?.loops8.stop();site?.desk7.stop();retries.stop();objectives.stop()}
  else if(msg.loopPreview||msg.loopStart||msg.deskPreview||msg.deskStart||msg.planPreview===true||msg.reviewPreview!==undefined||msg.reviewStart||msg.objectivePreview!==undefined||msg.objectiveStart){
   if(!objectiveMode)void handleObjective(msg);
+ }
+ // From the menu only, at any time: it is read once, right before a job would start.
+ else if(typeof msg.smallJobs==='boolean'){
+  try{write(smallFile,{smallJobs:msg.smallJobs});smallJobs=msg.smallJobs}catch{smallJobs=false}
+  send({smallJobs});
  }
  else if(objectiveMode)return;
  else if(msg.verify)void verify(msg.verify,msg.id);

@@ -1,6 +1,7 @@
 // The shared HQ worker queue (docs/architecture/hq-shared-worker.md).
-// A job runs only after BOTH a founder approved the exact plan digest in HQ AND a
-// person confirmed that same digest on this Mac. Text from HQ is never executed.
+// A job runs only after BOTH a founder approved the exact plan digest in HQ AND this Mac
+// confirmed that same digest: a person here, or for a small job (size.mjs) this Mac by itself,
+// where a person switched that on in its menu. Text from HQ is never executed.
 // It can reach an agent only as the objective text of a plan that passed the
 // app's own compile() rules, through the existing fixed V5 wrapper, after both
 // approvals. No patch text is sent to HQ. A finished result may open one draft pull
@@ -21,6 +22,7 @@ import {followReasons} from './follow.mjs';
 import {isSteward,stewardPlan,stewardReceipt,stewards} from './steward.mjs';
 import {usageSummary} from './usage.mjs';
 import {deliveryPlan,opensPullRequest,plannedReady,pullRequestText} from './deliver.mjs';
+import {jobSize} from './size.mjs';
 import {examFiles,loopPlan,readLoop} from './rounds.mjs';
 import {suiteReasons} from './suites.mjs';
 
@@ -53,6 +55,7 @@ export function jobTitle(j){
 export function notice({kind,goal,title='',reason=''}){
  const name=screened(title,120)||'An HQ job';
  const text=kind==='confirm'?['Confirm the plan on this Mac',name+' · approved in HQ. Nothing runs until you confirm it here.']
+  :kind==='auto'?['Small job started',name+' · started without a click. Stop it from the HQ menu.']
   :kind==='result'?['Result recorded',name+' · patches kept on this Mac']
   :kind==='opened'?['Draft pull request ready',name+' · review it on GitHub']
   :kind==='kept'?['Pull request not opened',name+' · patches kept on this Mac']
@@ -274,7 +277,7 @@ const live=['held','running','delivering'];
 const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
  team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,delivery=noDelivery,suites=noSuites,usage=()=>({}),
- pending=()=>false,allow=()=>{},notify=()=>{},alert=()=>{},evidence=bundle,now=Date.now,
+ small=()=>false,started=()=>{},pending=()=>false,allow=()=>{},notify=()=>{},alert=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
  const file=join(dir,'worker-job.json');
@@ -509,6 +512,13 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  // The second approval and the move to running, for any kind of job. Null means
  // both approvals are recorded and the job is running; otherwise what happened.
  async function bothApprovals(mine,request){
+  // Small, and a person switched this on here: no dialog. Judged on the plan this Mac derived again, read at this
+  // moment. Everything else is the same: both digests, the fence, and any pause or cancel.
+  if(small()===true&&jobSize(request.plan).size==='small'){
+   await beat(true);
+   if(halt)return halted();
+   return begin(mine,true);
+  }
   say('HQ job · confirm the plan on this Mac');
   tell('confirm');
   let yes=false,waiting=true;
@@ -523,13 +533,18 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(yes!==true)return fail('mac_declined');
   await beat(true);
   if(halt)return halted();
+  return begin(mine,false);
+ }
+ // Records this Mac's own approval under this fence, saying honestly whether a person gave it, and moves to running.
+ async function begin(mine,automatic){
   let recorded;
-  try{({recorded}=await report({events:[{seq:seq(),kind:'mac_approved',details:{planSha256:mine}}]}))}
+  try{({recorded}=await report({events:[{seq:seq(),kind:'mac_approved',details:{planSha256:mine,...(automatic?{automatic:true}:{})}}]}))}
   catch(e){return refused(e)}
   if(recorded!==1)return fail('mac_approval_unrecorded');
   try{if((await report({state:'running'}))?.state!=='running')return fail('hq_refused')}
   catch(e){return refused(e)}
   save({...job,phase:'running'});
+  if(automatic){try{started()}catch{}tell('auto')}
   return null;
  }
  // An approved judge job. The plan is derived again and must equal the approved

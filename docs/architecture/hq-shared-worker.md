@@ -89,7 +89,7 @@ All routes require a worker access token (see Security) and reject a fence or at
 
 ## Decisions (founders, 19 December 2026)
 
-5. **Two approvals before anything runs.** A founder approves the exact plan in HQ, by digest, and a person confirms the same plan on the Mac that will run it. Neither replaces the other.
+5. **Two approvals before anything runs.** A founder approves the exact plan in HQ, by digest, and a person confirms the same plan on the Mac that will run it. Neither replaces the other. (Changed on 22 December 2026: a Mac can be set to skip the click for small jobs. See "Big and small jobs".)
 6. **The Mac client is the existing menu-bar app.** It plans locally, then waits for approval. The wait can last hours and the Mac can be asleep.
 
 ## Built so far: the phase 1 queue
@@ -122,9 +122,22 @@ Figma page 13, frames 51 (Work), 54 (Review the plan), 55 (Waiting for the Mac) 
 1. A Mac claims a queued job and plans. It reports `awaiting_plan_approval` with the plan. The server computes the plan digest and **parks** the job: no holder, no lease. A parked job cannot stall, however long the wait. The Mac's fence stops being a claim. Until the job is claimed again it is good for two things only: `heartbeat` (which returns the parked job's state and digests with `parked: true`) and replacing the plan.
 2. A founder approves the digest in HQ while the job is parked. The Mac that proposed the plan may replace it while it is parked. A changed plan clears the founder's approval.
 3. Once approved, the job is claimable again. `claim` returns it with a **new fence**, its state (`awaiting_plan_approval`), the stored `plan`, `planSha256` and `approvedPlanSha256`. Only the Mac that proposed the plan can claim it, because the plan was made against that Mac's checkout. A founder can open it to any enrolled Mac with `release_to_any_mac`.
-4. The Mac shows the plan, recomputes the digest and compares it with both digests. When a person confirms, it reports the event `mac_approved` with `{ "planSha256": "<digest>" }`, then reports `running`.
+4. The Mac shows the plan, recomputes the digest and compares it with both digests. When a person confirms, it reports the event `mac_approved` with `{ "planSha256": "<digest>" }`, then reports `running`. For a small job on a Mac set to skip the click it reports the same event by itself, with `"automatic": true`.
 5. `running` is refused unless both hold: `approvedPlanSha256` equals `planSha256` (else `approval_required`), and a `mac_approved` event for that digest exists from the holding Mac under the current fence (else `mac_approval_required`). A new plan or a new fence makes earlier Mac approvals worthless. The event row records which Mac approved.
 6. If the Mac's lease lapses between claiming the approved plan and reporting `running`, nothing has run, so the job parks again instead of stalling. The founder's approval stays. The Mac claims again, gets a new fence and confirms again.
+
+### Big and small jobs
+
+Founders' decision, 22 December 2026: one click on the Mac for a big job, none for a small one.
+
+- **The switch.** "Run small jobs without asking" in the Mac app's menu. Off until a person at that Mac turns it on, kept in `hq-small-jobs.json` on that Mac, and read right before a job would start. HQ has no route to it. With it off everything is as before.
+- **The Mac decides**, in `hq-mac/size.mjs`, from the plan it derived again itself and that equals the approved one. Nothing HQ, a chat or Slack says counts. What cannot be read is big.
+- **Big** is any of: files about money, stock, sign-in or access, the database, server code, settings, scripts or what is installed and deployed; more than 2 tasks; more than 12 agent starts in the worst case; repository tests to run on the Mac; code sent to an outside model. The file list is the one that already keeps work from open models and from GitHub (`difficulty.mjs`), with a few words added, so a small job is never one whose result could not be delivered. It covers about half of the app's files: sales, purchase and order screens count as money.
+- **Read-only jobs** (judge and steward) are small: they build nothing.
+- **One click covers a whole big job**, every round of a loop included.
+- **Nothing else changes** for a small job: a founder's approval of the exact digest, the fence, the `mac_approved` event the server insists on, the pause and cancel check right before, and Stop. The Mac shows a notification when one starts.
+- **Said honestly.** The event carries `automatic: true`, and HQ shows "Small job, started without a click". HQ shows big or small on a plan as a hint (`lib/living-map/hq-job-size.ts`, held equal to the Mac's rule by a test) and says that the Mac decides.
+- Deploy HQ before reinstalling the Mac app: an older HQ refuses the new event and the job stops with `hq_refused`.
 
 ### Job states
 
@@ -264,7 +277,7 @@ The baseline is the commit HQ runs (`componentRegistry().revision`), as for a ho
 
 The judges are the first two agents chosen under HQ job agents on that Mac that are subscription agents and not out of tokens (then `unavailable` lists the ones left out). Two different agents, or the job fails with `subscriptions_exhausted`. The local model and Cursor never judge.
 
-**Both approvals still apply.** The plan parks, a founder approves its digest in HQ, the Mac claims it again, derives the plan again, requires it to equal the approved one, and a person confirms it on the Mac. The HQ job page and the Mac dialog both say that this job only reads and judges.
+**Both approvals still apply.** The plan parks, a founder approves its digest in HQ, the Mac claims it again, derives the plan again, requires it to equal the approved one, and the Mac gives its go-ahead (a person's click, or by itself where small jobs run without asking). The HQ job page and the Mac dialog both say that this job only reads and judges.
 
 **Judging.** One judge after the other. Each gets a fresh clone of the commit under `~/Threadflo-HQ-sessions/judge-<id>/` with the remote removed, deleted afterwards, and the planner's read-only start: Codex `--sandbox read-only`, Claude Code `--tools Read,Glob,Grep --permission-mode dontAsk`, Gemini its read role. The Mac reads the manifesto from the clone and refuses unless its revision is the one HQ pinned (`manifesto_mismatch`). The prompt is fixed text with the manifesto inside it as a JSON string. Limits: 10 minutes and 2 MB of output for each judge, one start each, no retry. A judge that changes the clone is refused.
 
@@ -322,7 +335,7 @@ For `evaluation-steward` only, `spec.history` may hold up to four score lines fr
 
 `source` is `github` or `checkout`. An evaluation plan adds `compares`: how many earlier score lines the packet carries.
 
-**Both approvals still apply**, although nothing is written. The plan parks, a founder approves its digest in HQ, the Mac claims it again, derives the plan again, requires it to equal the approved one, and a person confirms it on the Mac. The dialog says "Run this read-only check on this Mac?" and names the check, what it reads and the commit.
+**Both approvals still apply**, although nothing is written. The plan parks, a founder approves its digest in HQ, the Mac claims it again, derives the plan again, requires it to equal the approved one, and the Mac gives its go-ahead (a person's click, or by itself where small jobs run without asking). The dialog says "Run this read-only check on this Mac?" and names the check, what it reads and the commit.
 
 **GitHub on the Mac.** The two GitHub checks use `gh`, the GitHub CLI a person installed and signed in on that Mac. The app never asks for, reads, prints or stores a token: `gh` keeps its own sign-in, the app looks only at its exit status, and the environment it passes on is a fixed list with no token variable in it. Before the plan is proposed, and again before the dialog, the Mac runs `gh --version` and `gh auth status --hostname github.com`. The job fails with `gh_missing` or `gh_not_signed_in` (the second also when GitHub cannot be reached), so a founder is never asked to approve a check that Mac cannot run. Every read goes through `ghGet` in `scripts/hq-agents/snapshot-github.mjs`: `gh api --method GET repos/Mady356/threadflo/…` and nothing else. No GraphQL, no write verb, 600 calls at most.
 

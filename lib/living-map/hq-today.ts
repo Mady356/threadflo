@@ -140,7 +140,7 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
     } else if (awaitsMac(job)) {
       const target = job.worker ? macOf(data.devices, job.worker) : job.anyDevice ? "any Mac" : macOf(data.devices, job.proposedBy, job.proposedByName);
       push({ key: "mac:" + job.goal, kind: "mac", tone: "accent", icon: "laptop", eyebrow: eyebrow("Waiting on a Mac", item), title,
-        detail: ["Approved in HQ " + relative(job.approvedAt, now), "confirm on " + target + " to start"].filter(text => !/^Approved in HQ $/.test(text)).join(" · "),
+        detail: ["Approved in HQ " + relative(job.approvedAt, now), job.small ? "a small job: starts by itself on " + target + " if that is allowed there, else confirm it there" : "confirm on " + target + " to start"].filter(text => !/^Approved in HQ $/.test(text)).join(" · "),
         action: "Open job", href }, Date.parse(job.approvedAt ?? job.updatedAt));
     }
   }
@@ -280,7 +280,7 @@ export function runningStep(job: WorkerJobView, progress: string | null, builder
   if (job.state === "awaiting_plan_approval") {
     const target = job.worker ? mac : job.anyDevice ? "any Mac" : macOf(devices, job.proposedBy, job.proposedByName);
     return { tag: "Confirm on Mac", tone: "warn" as const, phase: judge || steward ? null : 1, fraction: null,
-      line: "Approved in HQ. Waiting for someone to confirm it on " + target + ".", elapsed: "waiting " + since(job.approvedAt ?? job.updatedAt), agent: agent(0) };
+      line: job.small ? "Approved. Waiting for " + target + " to start it, or to ask someone there." : "Approved in HQ. Waiting for someone to confirm it on " + target + ".", elapsed: "waiting " + since(job.approvedAt ?? job.updatedAt), agent: agent(0) };
   }
   if (job.state === "stalled") {
     const heard = lastHeard(job);
@@ -306,7 +306,7 @@ export function runningStep(job: WorkerJobView, progress: string | null, builder
     elapsed, agent: agent(parsed ? parsed.task - 1 : 0) };
 }
 
-/** Jobs on a Mac now, and approved plans waiting for a person at a Mac, newest first. A finished job leaves. */
+/** Jobs on a Mac now, and approved plans waiting for a Mac, newest first. A finished job leaves. */
 export function runningCards(data: TodayData, ctx: TodayContext = defaultContext()): RunningCard[] {
   const progress = new Map((data.activity?.progress ?? []).map(row => [row.goal, row.text]));
   const builders = new Map((data.activity?.builders ?? []).map(row => [row.goal, row.builders]));

@@ -26,7 +26,7 @@ Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `9
 | Out of tokens | A Mac reported `provider_exhausted` in the last day, until the time it gave (a day when it gave none) | The subscription resets | Open job |
 | Job stalled | The Mac lost the job and has been silent for 30 minutes (the lease lapses 90 seconds after the last heartbeat; before 30 minutes the job is a Running now card, "Not heard from") | The same Mac reclaims it, or a founder releases or cancels it | Release (opens the job, where Release asks first) |
 | Plan to approve | A plan waits for a founder's approval | Approved, replaced or cancelled | Approve plan |
-| Waiting on a Mac | An approved plan waits for a person to confirm it on a Mac | Confirmed or declined on the Mac | Open job |
+| Waiting on a Mac | An approved plan waits for a Mac: for a person's click there, or for its own start of a small job | Confirmed or declined on the Mac | Open job |
 | Question from Slack or a [chat](hq-chat-connector.md) | A question note is open | Marked answered | Answer (opens the note in place) |
 | WhatsApp: Reply to / Follow up with | On a founder's own number that lists this founder: the contact wrote last over 24 hours ago (amber), or we wrote last and they have not answered for 3 days ([pilot README](../communications/pilot/README.md)) | Someone replies, or the contact is no longer tracked | Open chats |
 | WhatsApp has stopped updating | The connector on a founder's Mac was refused or unlinked by WhatsApp, or has not been connected for a day. Shown first: the other WhatsApp rows may be out of date | It connects again | Open chats |
@@ -43,7 +43,7 @@ HQ checks its own settings and Logistics' entries itself; it never asks a founde
 
 ### Running now
 
-`runningCards` and `macRows`. One card per job a Mac holds, plus approved plans that wait for a person at a Mac and jobs whose Mac has been silent for less than 30 minutes. Newest first. A card leaves when the job finishes.
+`runningCards` and `macRows`. One card per job a Mac holds, plus approved plans that wait for a Mac and jobs whose Mac has been silent for less than 30 minutes. Newest first. A card leaves when the job finishes.
 
 | Step (tag) | When | Line |
 | --- | --- | --- |

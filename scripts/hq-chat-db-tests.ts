@@ -425,7 +425,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.deepEqual([shownPlan.approval, shownPlan.plan.tasks[0].files, shownPlan.plan.tasks[0].does], [clear.planSha256, ["lib/refund-rounding.ts"], "Round half up, as lib/invoice does."]);
   assert.equal((await use(me, "hq_plan", { job: started.job })).approval, null);
   assert.match(await refused(runner, "hq_approve", { job: started.job, approval: veiled.planSha256 }), /plan changed/);
-  assert.match((await use(runner, "hq_approve", { job: started.job, approval: shownPlan.approval })).next, /Nothing runs yet/);
+  assert.match((await use(runner, "hq_approve", { job: started.job, approval: shownPlan.approval })).next, /The Mac decides/);
   assert.match((await use(runner, "hq_approve", { job: started.job, approval: shownPlan.approval })).note, /already approved/);
   // The approver is told as well, and the job says where the approval came from.
   assert.deepEqual(told.filter(Boolean).map(notice => (notice as { kind: string }).kind), ["confirm"]);

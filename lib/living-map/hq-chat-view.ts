@@ -19,7 +19,7 @@ export const chatRuns = [
   "Pause, resume or cancel a job",
 ];
 export const chatCannot = [
-  "Confirm a job on the Mac. A person still presses Run there, and nothing runs before that",
+  "Confirm a job on the Mac. A person presses Run there. Only small jobs skip that, and only where someone at that Mac switched it on",
   "Merge anything, or open a pull request the approved plan didn’t include",
   "Change a rating, or edit or delete anything already in HQ",
   "See passwords, keys, Mac credentials, email addresses, Logistics or WhatsApp chats",

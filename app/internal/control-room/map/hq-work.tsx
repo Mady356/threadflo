@@ -12,6 +12,7 @@ import {
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
 import { canRequestPullRequest, deliveryReason, jobDelivery, type JobDelivery } from "@/lib/living-map/hq-delivery";
+import { jobSize, sizeLine } from "@/lib/living-map/hq-job-size";
 import { loopChecks, loopLimits, loopRoundsOf, readLoop } from "@/lib/living-map/hq-loop";
 import { itemGoal } from "@/lib/living-map/directory-items";
 import { manifestoFor, sourceUrl } from "@/lib/living-map/manifesto";
@@ -137,7 +138,7 @@ export function HqJobs({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queu
 
 /**
  * "Read-only checks" on Work: four buttons, one for each steward check. Pressing one queues a job. Nothing runs until a
- * Mac proposes the plan, a founder approves it here and a person confirms it on that Mac. One open job for each check.
+ * Mac proposes the plan, a founder approves it here and that Mac gives its go-ahead (a person's click, or by itself for a small job). One open job for each check.
  */
 export function StewardChecks({ queue }: { queue: Queue }) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -148,7 +149,7 @@ export function StewardChecks({ queue }: { queue: Queue }) {
     setBusy(agent); setMessage(null);
     const result = await command({ action: "queue_check", agent });
     setBusy(null);
-    setMessage(result.ok ? { tone: "ok", text: "Queued. A Mac proposes the plan next; nothing runs until you approve it and a person confirms it on the Mac.",
+    setMessage(result.ok ? { tone: "ok", text: "Queued. A Mac proposes the plan next; nothing runs until you approve it. Then a person confirms it on the Mac, unless that Mac runs small jobs without asking.",
       href: typeof result.value.goal === "string" ? jobUrl(result.value.goal) : undefined } : { tone: "warn", text: errorText(result.error) });
     queue.reload();
   }
@@ -576,6 +577,8 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
   const target = holder ?? (job.anyDevice ? "any enrolled Mac" : proposer);
   const approver = founderLabel(snapshot, job.approvedBy);
   const byChat = queue.data?.chatActions?.some(item => item.action === "approve_plan" && item.planSha256 === job.approvedPlanSha256) ?? false;
+  // A hint only: the Mac decides from the plan it derives itself.
+  const size = isDigest(job.planSha256) ? jobSize(job.plan) : null;
   const prompt = snapshot.work.goals.find(item => item.id === job.goal)?.objective ?? null;
   // A judge job reads and judges one map item. It has its own plan and its own result, and the same two approvals.
   const judge = isJudgeJob(job);
@@ -597,7 +600,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     const result = await command({ action, goal, ...extra });
     setBusy(false);
     if (result.ok) {
-      setMessage({ tone: "ok", text: { approve_plan: "Plan approved. The Mac asks a person to confirm the same plan before it runs.",
+      setMessage({ tone: "ok", text: { approve_plan: "Plan approved. " + (size?.size === "small" ? "It starts by itself where the Mac runs small jobs without asking. Otherwise the Mac asks a person first." : "The Mac asks a person to confirm the same plan before it runs."),
         pause: "Pause sent.", resume: "Resumed.", cancel: "Cancel sent.", release_to_any_mac: "Any enrolled Mac can now take this plan.",
         open_pull_request: "Asked. The Mac that has the patches checks them again and opens the draft.",
         release_stalled: "Released. The job is back in the queue and starts over." }[action] ?? "Done." });
@@ -609,23 +612,23 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
 
   const heading = asking ? "Review the plan" : job.state === "awaiting_plan_approval" ? "Waiting for the Mac"
     : status.label.startsWith("Failed") ? "Failed" : status.label;
-  const lead = judge && asking ? `${proposer} proposed this plan: two agents judge the item against its manifesto, reading only. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before either agent starts.`
+  const lead = judge && asking ? `${proposer} proposed this plan: two agents judge the item against its manifesto, reading only. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} start it: by itself where that Mac runs small jobs without asking, otherwise after a person confirms the same plan there.`
     : judge && job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes the plan: which two agents judge."
     : judge && job.state === "running" ? `${holder ?? "A Mac"} is judging: two agents read the code, one after the other, and change nothing.`
     : judge && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? "Both agents answered. Their verdict is below. It is a suggestion until a founder approves a rating."
-    : steward && asking ? `${proposer} proposed this plan: one read-only check, with no agent. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before the check runs.`
+    : steward && asking ? `${proposer} proposed this plan: one read-only check, with no agent. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} start it: by itself where that Mac runs small jobs without asking, otherwise after a person confirms the same plan there.`
     : steward && job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes the plan. A check that needs GitHub stops here if that Mac has no signed-in gh."
     : steward && job.state === "running" ? `${holder ?? "A Mac"} is running ${checkName}. It only reads.`
     : steward && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? (report ? "The check finished. Its report is below. It is a suggestion: nothing was changed and nothing is approved by it."
       : "The check finished, but what the Mac sent is not a report HQ accepts for this job, so nothing is shown.")
-    : asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} ask a person to confirm the same plan before anything runs.`
-    : job.state === "awaiting_plan_approval" ? `${approver} approved this plan in HQ${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. Nothing runs until someone confirms the same plan on ${target}.`
+    : asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} start it: ${size?.size === "small" ? "by itself where that Mac runs small jobs without asking, otherwise after a person confirms the same plan there" : "after a person confirms the same plan there"}.`
+    : job.state === "awaiting_plan_approval" ? `${approver} approved this plan in HQ${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. It waits for ${target}: ${size?.size === "small" ? "a small job starts by itself where that is switched on, otherwise someone confirms the same plan there" : "nothing runs until someone confirms the same plan there"}.`
     : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
-    : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved here and confirmed on the Mac.`
+    : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved.`
     : job.state === "running" ? `${holder ?? "A Mac"} is running the approved plan and reports to HQ every 20 seconds.`
     : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? (delivery?.state === "opened" ? "The run finished and its draft pull request is ready to review on GitHub. Nothing is merged."
       : "The run finished and its result is recorded. HQ keeps the fingerprints and the receipt; the patches are on the Mac.")
-    : job.state === "paused" ? (job.planSha256 ? "No Mac is working on this job. Resuming returns the plan to the approval wait, and the Mac that proposed it must confirm it again."
+    : job.state === "paused" ? (job.planSha256 ? "No Mac is working on this job. Resuming returns the plan to the approval wait, and the Mac that proposed it must give its go-ahead again."
       : "No Mac is working on this job. Resuming returns it to the queue.")
     : job.state === "stalled" ? `${holder ?? "The Mac"} stopped reporting${job.stalledAt ? " at " + clock(job.stalledAt) : ""}. The same Mac can pick it up again within 10 minutes. After that, release it to start over, or cancel it.`
     : job.state === "failed" ? `The job stopped because ${reasonText(job.reason)}. Nothing more runs for it.`
@@ -652,6 +655,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {known && sentTo(known) && <p className={styles.notice} role="note" data-sent-to>{sentTo(known)}</p>}
       {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
       {!judge && !steward && <LoopBlock job={job} plan={known} events={queue.data?.events ?? []} />}
+      {size && !job.candidate && !job.macApproved && !judge && !steward && <p className={styles.notice} role="note" data-size={size.size}>{sizeLine(size)}</p>}
       {known && !job.candidate && <PlanEnd plan={known} />}
       {!judge && !steward && Boolean(job.candidate) && <PullRequest delivery={delivery} mac={holder ?? proposer} online={Boolean(mac && isOnline(mac))} can={canDeliver} busy={busy}
         open={() => act("open_pull_request")} />}
@@ -661,11 +665,11 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
           <span><strong>Approved in HQ</strong><small>{approver}{byChat && " · from a chat"} · {day(job.approvedAt)} {clock(job.approvedAt)} · fingerprint {job.approvedPlanSha256?.slice(0, 12)}</small></span>
           <Tag tone="ok">Done</Tag></div>
         <div className={styles.approval}>{job.macApproved ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Clock3 size={16} aria-hidden="true" />}
-          <span><strong>Confirm on {target}</strong><small>{job.macApproved ? "Confirmed " + day(job.macApprovedAt) + " " + clock(job.macApprovedAt)
+          <span><strong>{job.macAutomatic ? "Small job, started without a click" : "Confirm on " + target}</strong><small>{job.macApproved ? (job.macAutomatic ? target + " started it by itself " : "Confirmed ") + day(job.macApprovedAt) + " " + clock(job.macApprovedAt)
             : "The Mac shows the plan, files, limits and the same fingerprint"}</small></span>
           <Tag tone={job.macApproved ? "ok" : "accent"}>{job.macApproved ? "Done" : "Waiting"}</Tag></div>
         <div className={styles.approval}><Play size={16} aria-hidden="true" />
-          <span><strong>{judge ? "Judge, read only" : steward ? "Run check, read only" : "Run"}</strong><small>Starts only after both approvals</small></span>
+          <span><strong>{judge ? "Judge, read only" : steward ? "Run check, read only" : "Run"}</strong><small>Starts only after the approval and the Mac’s go-ahead</small></span>
           <Tag tone={job.state === "running" ? "accent" : job.candidate ? "ok" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : steward ? "Checking" : "Running") : job.candidate ? "Done" : "Not started"}</Tag></div>
       </section>}
       {judgePlan ? <JudgePlan plan={judgePlan} /> : stewardPlan ? <StewardPlanSection plan={stewardPlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
@@ -683,7 +687,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
         {canCancel && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("cancel")}>{verdict ? "Discard verdict" : report ? "Discard report" : "Cancel"}</button>}
         {canRelease && !asking && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
         {job.state === "stalled" && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_stalled")}>Release stalled job</button>}
-        {asking && <small>Approving runs nothing. The Mac still asks before it starts.</small>}
+        {asking && <small>{size?.size === "small" ? "A small job starts by itself if that Mac allows it. Otherwise the Mac asks first." : "Approving runs nothing. The Mac still asks before it starts."}</small>}
         {busy && <small role="status">Sending…</small>}
       </div>
       <History events={queue.data?.events ?? []} devices={devices} />
@@ -809,7 +813,7 @@ export function MacsPage({ tick }: { tick: unknown }) {
         <h2>What an enrolled Mac can do</h2>
         <ul className={styles.howto}>
           <li>· Claim a queued job and propose a plan</li>
-          <li>· Run a plan only after it is approved in HQ and confirmed on that Mac</li>
+          <li>· Run a plan only after it is approved, and after a person confirms it there. A Mac can be set to skip that click for small jobs</li>
           <li>· Work in throwaway copies; never pushes or deploys</li>
           <li>· Send back a fingerprint and a receipt, not code</li>
         </ul>
@@ -823,7 +827,7 @@ export function MacsPage({ tick }: { tick: unknown }) {
 
 /**
  * Rows for Today's "Needs you": jobs whose plan waits for a founder's approval, then approved plans that wait for a
- * person at a Mac. Together they are the count beside Today and in the tab title.
+ * Mac. Together they are the count beside Today and in the tab title.
  */
 export function approvalRows(snapshot: MapSnapshot, queue: Queue, rowClass: string, actionClass: string) {
   if (queue.status !== "ready" || !queue.data) return [];
@@ -837,7 +841,7 @@ export function approvalRows(snapshot: MapSnapshot, queue: Queue, rowClass: stri
   </Link>), ...jobs.filter(awaitsMac).map(job => <Link key={"mac:" + job.goal} href={jobUrl(job.goal)} prefetch={false} className={rowClass} data-awaits-mac>
     <Glyph name="monitor" />
     <span><strong>{titleOf(snapshot, job)}</strong>
-      <small>Approved in HQ · {kind(job)} · confirm on {job.anyDevice ? "an enrolled Mac" : deviceName(devices, job.worker ?? job.proposedBy, job.proposedByName)}</small></span>
+      <small>{job.small ? "Approved, small" : "Approved, confirm it there"} · {kind(job)} · waiting for {job.anyDevice ? "an enrolled Mac" : deviceName(devices, job.worker ?? job.proposedBy, job.proposedByName)}</small></span>
     <span className={actionClass}>Open</span>
   </Link>)];
 }

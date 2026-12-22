@@ -3,7 +3,7 @@ import { requireEngineeringFounder } from "@/lib/observability/engineering-acces
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { createEnrolment, founderControl, queuedLoop, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
-import { announce, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { announce, redrawPlan, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
       }
     }
     // A founder edits, files, closes, deletes or queues a note sent from Slack or a chat. Nothing is sent to either. Queueing goes
-    // through the normal queue as a prose goal for one item: the Mac plans it, and both approvals still apply.
+    // through the normal queue as a prose goal for one item: the Mac plans it, and its approval and the Mac's go-ahead still apply.
     if (["note_edit", "note_delete", "note_queue"].includes(String(body.action))) {
       // Notes from chats need no Slack settings.
       if ((!slackConfig() || !slackFounders()) && !(await isChatNote(db, body.id))) throw new WorkerError("notes_unset");
@@ -175,6 +175,7 @@ export async function POST(req: NextRequest) {
     const answer = await founderControl(db, founder.id, body);
     // An approved plan now waits on a Mac. The other founder is told; the one who approved it is not.
     announce(db, noticeFrom("founder", body, answer, founder.id));
+    redrawPlan(db, body.goal);
     return workerReply(answer);
   } catch (error) { return workerFailure(error); }
 }

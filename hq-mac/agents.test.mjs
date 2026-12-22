@@ -763,3 +763,27 @@ test('service pipe: a plan with cloud-built tasks names the service through both
  assert.ok(!JSON.stringify(reports).includes(cloudKey)&&!s.lines.some(l=>l.includes(cloudKey)));
  assert.deepEqual(filesWith(s.f.home,cloudKey),[]);
 });
+
+test('service pipe: the small-jobs switch is off, follows only the menu, and is kept on this Mac',{timeout:60000},async t=>{
+ const f=fixture(t),app=join(f.home,'Library/Application Support/Threadflo HQ'),file=join(app,'hq-small-jobs.json');
+ mkdirSync(app,{recursive:true});
+ const seen=[];let proc;
+ const start=()=>{
+  proc=spawn(process.execPath,[fileURLToPath(new URL('./service.mjs',import.meta.url))],{cwd:f.home,env:f.env,stdio:['pipe','pipe','inherit']});
+  createInterface({input:proc.stdout}).on('line',line=>{const m=JSON.parse(line);if('smallJobs' in m)seen.push(m.smallJobs)});
+ };
+ const say=async x=>{const n=seen.length;proc.stdin.write(JSON.stringify(x)+'\n');for(let i=0;i<200&&seen.length===n;i++)await new Promise(r=>setTimeout(r,25));return seen.at(-1)};
+ t.after(()=>proc?.kill('SIGKILL'));
+ start();
+ assert.equal(await say({accepting:false,enrolled:false}),false);
+ assert.equal(existsSync(file),false);
+ assert.equal(await say({smallJobs:true}),true);
+ assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),{smallJobs:true});
+ // Anything but a plain yes or no from the menu changes nothing.
+ proc.stdin.write(JSON.stringify({smallJobs:'false'})+'\n');
+ proc.kill('SIGKILL');await new Promise(r=>setTimeout(r,200));
+ start();
+ assert.equal(await say({accepting:false,enrolled:false}),true);
+ assert.equal(await say({smallJobs:false}),false);
+ assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),{smallJobs:false});
+});
