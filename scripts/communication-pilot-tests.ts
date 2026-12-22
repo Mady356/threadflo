@@ -418,10 +418,10 @@ await test("today: only replies and follow-ups, only for founders the account li
   await feed(inbound("i2", RAVI, "2026-12-19T10:00:00Z", "Price list please, secret detail"));  // needs our reply (2 days)
   await feed(echo("e3", "919000000203", "2026-12-21T10:00:00Z", "Hi"));                    // waiting: not on Today
   await feed(inbound("i4", "919000000204", "2026-12-21T11:30:00Z", "Hello"));              // reply soon: not on Today
-  const rows = await whatsappAttention(store, "advik", NOW);
+  const rows = (await whatsappAttention(store, "advik", NOW))!;
   assert.deepEqual(rows.map((r) => [r.kind, r.contact, r.waited, r.mine]), [["reply", "+91 90•••••102", "2 days", true], ["follow_up", "Anita", "3 days", true]]);
   assert.ok(!JSON.stringify(rows).includes("secret") && !JSON.stringify(rows).includes(RAVI), "no message text and no full number");
-  assert.deepEqual(await whatsappAttention(store, "mady", NOW), [], "a founder the account does not list sees nothing");
+  assert.deepEqual(await whatsappAttention(store, "mady", NOW), null, "a founder the account does not list sees nothing");
   assert.deepEqual(await whatsappAttention(new MemoryPilotStore([{ ...a, state: "revoked" }]), "advik", NOW), []);
 
   const items = attentionItems({ jobs: [], devices: [], whatsapp: rows }, defaultContext(NOW.getTime()));
@@ -452,7 +452,7 @@ await test("connector: what the Mac reads arrives in HQ, HQ filters it again, an
   assert.deepEqual([sent.status, sent.body.kept, sent.body.skippedChat, sent.body.malformed], [200, 2, 1, 1]);
   assert.equal((await handleConnector(store, a, { action: "events", events })).body.duplicate, 2, "sending again stores nothing new");
   assert.ok(!JSON.stringify(store.rows).includes(FAMILY) && !JSON.stringify(store.rows).includes("Dinner"));
-  assert.deepEqual((await whatsappAttention(store, "advik", NOW)).map((r) => [r.kind, r.contact]), [["reply", maskOf(SG)], ["follow_up", maskOf(ANITA)]]);
+  assert.deepEqual((await whatsappAttention(store, "advik", NOW))!.map((r) => [r.kind, r.contact]), [["reply", maskOf(SG)], ["follow_up", maskOf(ANITA)]]);
   const view = await loadAccountView(store, a, NOW);
   assert.deepEqual(view.outreach.map((r) => r.contactPhone).sort(), [ANITA, SG].sort());
   assert.equal(await untrackNumber(store, a, `+${SG}`), 1, "stopping deletes a foreign contact's chat too");
@@ -490,15 +490,15 @@ await test("connector: Today says when the Mac has stopped, before the rows that
   const a = mac();
   const store = new MemoryPilotStore([a], () => new Date("2026-12-19T00:00:00Z"));
   await handleConnector(store, a, { action: "events", events: [said(ANITA, "A", false, "2026-12-18T09:00:00Z", "Hi")] });
-  assert.deepEqual((await whatsappAttention(store, "advik", NOW)).map((r) => r.kind), ["reply"], "not set up yet is not a problem");
+  assert.deepEqual((await whatsappAttention(store, "advik", NOW))!.map((r) => r.kind), ["reply"], "not set up yet is not a problem");
   await createConnectorKey(store, a);
   await store.connectorSeen(a.id, "connected");
   const items = attentionItems({ jobs: [], devices: [], whatsapp: await whatsappAttention(store, "advik", NOW) }, defaultContext(NOW.getTime()));
   assert.deepEqual(items.map((i) => i.title), ["WhatsApp has stopped updating", `Reply to ${maskOf(ANITA)}`]);
   assert.match(items[0].detail, /2 days/);
-  assert.deepEqual((await whatsappAttention(store, "advik", new Date("2026-12-19T20:00:00Z"))).map((r) => r.kind), ["reply"], "a night asleep is normal");
+  assert.deepEqual((await whatsappAttention(store, "advik", new Date("2026-12-19T20:00:00Z")))!.map((r) => r.kind), ["reply"], "a night asleep is normal");
   await store.connectorSeen(a.id, "restricted");
-  assert.match((await whatsappAttention(store, "advik", new Date("2026-12-19T00:01:00Z")))[0].contact, /refused the connection/);
+  assert.match((await whatsappAttention(store, "advik", new Date("2026-12-19T00:01:00Z")))![0].contact, /refused the connection/);
 });
 
 // ── SQL (optional: needs a disposable loopback Postgres; recreates the threadflo_hq schema there) ──

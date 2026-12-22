@@ -215,9 +215,12 @@ export async function untrackNumber(store: PilotStore, account: PilotAccount, in
 /**
  * Rows for HQ Today: chats on accounts this founder may see where a reply or a follow-up is due.
  * Built from who wrote when, so no message text leaves the database. Unnamed contacts show a masked number.
+ * Null when no account lists this founder, so Today does not link to a page they cannot open.
  */
-export async function whatsappAttention(store: PilotStore, founderId: string, now: Date, opts: OutreachOptions = {}): Promise<WhatsAppAttention[]> {
-  const accounts = visibleAccounts(await store.accounts(), founderId).filter((a) => a.state === "active");
+export async function whatsappAttention(store: PilotStore, founderId: string, now: Date, opts: OutreachOptions = {}): Promise<WhatsAppAttention[] | null> {
+  const visible = visibleAccounts(await store.accounts(), founderId);
+  if (!visible.length) return null;
+  const accounts = visible.filter((a) => a.state === "active");
   if (!accounts.length) return [];
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const names = (accountId: string, phone: string | null) => (phone && byId.get(accountId)?.chatPolicy.names?.[internationalPhone(phone) ?? ""]) || null;

@@ -118,7 +118,7 @@ export function classify(chat: { lastAt: string; lastIsOurs: boolean; ours: numb
       reason = `No reply for ${days} days${chat.unanswered ? ` to ${chat.unanswered === 1 ? "our message" : `our last ${chat.unanswered} messages`}` : ""}`;
     } else {
       status = "waiting_for_reply";
-      reason = `We wrote ${days === 0 ? "today" : `${days} day(s) ago`}`;
+      reason = `We wrote ${hours < 24 ? "in the last day" : days === 1 ? "a day ago" : `${days} days ago`}`;
     }
   } else if (ageMs >= replyDueHours * 60 * 60 * 1000) {
     status = "needs_our_reply";
