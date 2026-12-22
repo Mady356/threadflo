@@ -13,6 +13,7 @@ When asked to update the brain, follow DEC-010 / UPD-01 in [08 Decisions & Lesso
 - **Map**: the five parts (App, Intelligence, Agents, Technologies, Integrations), each item's manifesto in `docs/manifesto/` and its rating. Judge "done" against the item's manifesto.
 - **Work**: jobs queued to the founders' Macs. Every job needs a founder's approval of the exact plan in HQ *and* a confirmation on the Mac. Never route around either approval.
 - **Notes from Slack**: decisions, open questions and to-dos the founders saved with **Send to HQ** or `/hq`. A decision recorded there is the latest founder instruction on that item unless the Brain records a later one.
+- **In a chat**: when the Threadflo HQ connector (`hq_status`, `hq_job`, `hq_today`, `hq_find_item`, `hq_item`, `hq_add`) is available, use it to check the current state before answering, and to add a job draft, decision, question or to-do when a founder asks. It can only add drafts and notes and read. Never say a draft is queued or running: a founder checks it in HQ and queues it. See `docs/architecture/hq-chat-connector.md`.
 - **Design**: HQ's design source of truth is Figma file `ma4D4N0ZqiLaChtxI3g50W`, page "13 · Threadflo HQ · One HQ (source of truth)". Design changes go there first.
 - **Code and docs**: `docs/architecture/hq-one-hq.md`, `hq-shared-worker.md`, `hq-slack.md`; the Mac app is `hq-mac/`.
 

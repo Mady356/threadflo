@@ -135,7 +135,6 @@ test('changed or missing patches, and patches that do not add up, are refused',a
  await kept(s,'patch_changed',{patches:[{...s.patches[0],sha256:'0'.repeat(64)}]});
  await kept(s,'patch_changed',{patches:[{...s.patches[0],file:join(s.top,'none')}]});
  await kept(s,'patch_changed',{tree:'a'.repeat(40)});
- await kept(s,'files_differ',{files:['lib/words.ts','lib/other.ts']});
  await kept(s,'files_differ',{files:['lib/other.ts']});
  await kept(s,'patch_does_not_apply',{patches:[s.patches[0],s.patches[0]]});
  writeFileSync(s.patches[0].file,'diff --git a/x b/x\n');await kept(s,'patch_changed');

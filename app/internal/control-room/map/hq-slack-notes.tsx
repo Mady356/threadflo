@@ -6,7 +6,7 @@ import { CircleHelp, Gavel, ListTodo, Send } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { errorText } from "@/lib/living-map/hq-work";
-import { draftObjective, groupNotes, jobDrafts, noteKindLabel, notesBoundary, notesStateText, noteUnderstoodText, objectiveLimit, readNotesView,
+import { draftObjective, groupNotes, isChatNote, jobDrafts, noteKindLabel, notesBoundary, notesFrom, notesStateText, noteUnderstoodText, objectiveLimit, readNotesView,
   todayNotes, todoLine, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { command, jobUrl, Tag, type Queue } from "./hq-work";
 import type { MapSnapshot } from "./map-model";
@@ -26,7 +26,7 @@ function ItemOptions({ snapshot }: { snapshot: MapSnapshot }) {
 }
 
 /**
- * One note: what it is, its summary and detail, who sent it, how HQ read it, and a link back to Slack. A founder can
+ * One note: what it is, its summary and detail, who sent it (from Slack or a chat), how HQ read it, and a link back to Slack. A founder can
  * edit it, file it under another item, close it (a question answered, a to-do done) or delete it from HQ.
  */
 export function Note({ note, snapshot, queue, where, founders, children }: { note: NoteView; snapshot: MapSnapshot; queue: Queue; where: boolean;
@@ -72,7 +72,7 @@ export function Note({ note, snapshot, queue, where, founders, children }: { not
       </form> : <>
         <strong>{note.summary}</strong>
         <small>{noteKindLabel[note.kind]}{closed && " · " + capital(note.status)}{note.kind === "todo" && " · " + todoLine(note)}
-          {" · "}{note.author ? capital(note.author) : "A founder"} · {when(note.at)}{note.editedAt && " · edited in HQ"}</small>
+          {isChatNote(note) && " · From a chat"}{" · "}{note.author ? capital(note.author) : "A founder"} · {when(note.at)}{note.editedAt && " · edited in HQ"}</small>
         {note.detail && <p className={styles.slack}>{note.detail}</p>}
         {where && note.component && <small>About <Link href={mapHref(note.component) + "&explore=1"} prefetch={false}>{itemName(snapshot, note.component)}</Link></small>}
         {note.queuedGoal && <small><Link href={jobUrl(note.queuedGoal)} prefetch={false}>Queued as an HQ job ›</Link></small>}
@@ -91,7 +91,7 @@ export function Note({ note, snapshot, queue, where, founders, children }: { not
           <optgroup label="Map items"><ItemOptions snapshot={snapshot} /></optgroup>
         </select>
         <button type="button" className={styles.btn} data-danger disabled={busy} onClick={() => {
-          if (window.confirm("Delete this note from HQ? The message stays in Slack.")) void send({ action: "note_delete" });
+          if (window.confirm("Delete this note from HQ? " + (isChatNote(note) ? "The chat it came from does not change." : "The message stays in Slack."))) void send({ action: "note_delete" });
         }}>Delete</button>
       </div>}
       {children}
@@ -139,8 +139,8 @@ export function NotesBlock({ queue, snapshot, className }: { queue: Queue; snaps
   if (view.state !== "ready" || !view.notes.length) return null;
   const groups = groupNotes(view.notes);
   const props = { snapshot, queue, founders: view.founders, where: false };
-  return <section className={`${className ?? styles.block} ${styles.hq}`} aria-label="Notes from Slack" data-notes={view.notes.length}>
-    <h2>Notes from Slack<Tag tone="neutral">{view.notes.length === 1 ? "1 note" : view.notes.length + " notes"}</Tag></h2>
+  return <section className={`${className ?? styles.block} ${styles.hq}`} aria-label={"Notes from " + notesFrom(view.notes)} data-notes={view.notes.length}>
+    <h2>Notes from {notesFrom(view.notes)}<Tag tone="neutral">{view.notes.length === 1 ? "1 note" : view.notes.length + " notes"}</Tag></h2>
     <Group title="Decisions" notes={groups.decisions} {...props} />
     <Group title="Open questions" notes={groups.questions} {...props} />
     <Group title="To-dos" notes={groups.todos} {...props} />
@@ -184,14 +184,14 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   </form>;
 }
 
-/** Job drafts from Slack on Work. Hidden when there are none. */
+/** Job drafts from Slack and chats on Work, together. Hidden when there are none. */
 export function JobDrafts({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   if (queue.status !== "ready" || !queue.data) return null;
   const view = readNotesView(queue.data.notes);
   const drafts = view.state === "ready" ? jobDrafts(view.notes) : [];
   if (!drafts.length) return null;
-  return <section className={`${base.section} ${styles.hq}`} aria-label="Job drafts from Slack" data-drafts={drafts.length}>
-    <h2>Job drafts from Slack<small>{drafts.length === 1 ? "1 draft" : drafts.length + " drafts"}</small></h2>
+  return <section className={`${base.section} ${styles.hq}`} aria-label={"Job drafts from " + notesFrom(drafts)} data-drafts={drafts.length}>
+    <h2>Job drafts from {notesFrom(drafts)}<small>{drafts.length === 1 ? "1 draft" : drafts.length + " drafts"}</small></h2>
     {drafts.map(note => <Note key={note.id} note={note} snapshot={snapshot} queue={queue} where founders={view.founders}>
       <QueueDraft note={note} snapshot={snapshot} queue={queue} />
     </Note>)}

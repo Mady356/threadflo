@@ -101,7 +101,7 @@ Only on these explicit actions, once per action, HQ calls a model through **Verc
 
 - **Item brief → Notes from Slack**: the item's Decisions, Open questions, To-dos and Job drafts. Hidden when there are none.
 - **Today** (v2, [hq-today.md](hq-today.md)): every to-do note becomes a to-do on its owner's list (or the sender's, when it names nobody), once; open questions and unfiled notes are rows in Needs attention that open the note in place (**Answer**, **Attach**); decisions of the last fourteen days are Recent decisions.
-- **Work → Job drafts from Slack**: each open job draft with its objective in an editable box (the summary, then the detail, at most 850 characters), a **Which map item…** choice, and **Queue this job**.
+- **Work → Job drafts from Slack** (with drafts from [connected chats](hq-chat-connector.md) in the same list): each open job draft with its objective in an editable box (the summary, then the detail, at most 850 characters), a **Which map item…** choice, and **Queue this job**.
 - On every note: **Edit** (summary, detail; owner and due for a to-do), **Move to… / Attach to…** (another item or Unfiled), **Mark answered** (question) / **Mark done** (to-do) and back, **Delete** (hidden from HQ; kept in the database), and **Open in Slack ↗** (the message, or HQ's reply for `/hq`). A note edited in HQ is never overwritten by a late model answer.
 - The passive "From Slack" list above keeps working as before. Notes are what founders act on.
 

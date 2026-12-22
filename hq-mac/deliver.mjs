@@ -166,7 +166,8 @@ export async function openDraft({repo,parent,record,goal,base,tree,files,patches
   }
   for(const f of changed)try{safePath(f)}catch{throw new Kept('sensitive_files')}
   need(!undeliverable(changed).length,'sensitive_files',undeliverable(changed).slice(0,4).join(', '));
-  need(JSON.stringify([...changed].sort())===JSON.stringify([...files].sort()),'files_differ');
+  // Nothing outside the plan. A planned file an agent had no reason to change is fine.
+  need(changed.length>0&&changed.every(f=>files.includes(f)),'files_differ');
   const added=(await get(['diff','--cached','--no-renames','--no-ext-diff','--no-textconv','--no-color','--text','--unified=0',base])).split('\n').filter(l=>l.startsWith('+')).join('\n');
   need(!unsafe(added)&&!unsafe(changed.join('\n')),'private_text');
   const made=(await get(['write-tree'])).trim();

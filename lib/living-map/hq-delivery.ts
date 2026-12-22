@@ -87,7 +87,7 @@ const reasons: Record<string, string> = {
   baseline_not_on_main: "the version the job started from is not on main",
   sensitive_files: "it changes files HQ never sends to GitHub, such as settings, database, sign-in, money or stock code",
   private_text: "the change contains something that looks like a key, an email address or a private path",
-  files_differ: "the changed files are not exactly the files in the approved plan",
+  files_differ: "the job changed a file that is not in the approved plan",
   patch_changed: "the patches on the Mac are missing or no longer match the recorded fingerprints",
   patch_does_not_apply: "the patches no longer apply cleanly to the version the job started from",
   digest_mismatch: "the plan fingerprint did not match",

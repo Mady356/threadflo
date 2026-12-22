@@ -87,6 +87,13 @@ export async function recordFounder(db: Db, founder: string, label: string) {
 
 // A job's to-do as HQ wrote it, before its pull request was opened and with no founder's change.
 const untouchedReview = "t.updated_by IS NULL AND t.deleted_at IS NULL AND t.text LIKE 'Review the result of %'";
+
+/** The to-do of a to-do a founder added from a Claude chat, in the same transaction as the chat's note (migration 011). */
+export async function insertChatTodo(db: Db, founder: { id: string; label: string | null }, todo: { note: string; owner: string; text: string; due: string | null }) {
+  await db.query(`INSERT INTO threadflo_hq.todos(id, owner, text, due, position, source, source_ref, created_by, created_label)
+    VALUES ($1, $2, $3, $4::date, ${nextPosition}, 'chat', $5, $6, $7)`, [randomUUID(), todo.owner, todo.text, todo.due, todo.note, founder.id, founder.label]);
+}
+
 const jobKinds = new Set(["assess", "steward", "note"]);
 /**
  * "Review the result of …" for the founder who queued a job, once, when its result, verdict or report is ready. Only
@@ -125,6 +132,20 @@ const view = (row: Row): TodoView => ({ id: row.id, owner: row.owner, text: row.
   source: row.source, sourceRef: row.source_ref, permalink: row.permalink, createdBy: row.created_by, createdLabel: row.created_label, createdAt: row.created_at,
   updatedBy: row.updated_by, updatedLabel: row.updated_label, lastChange: row.last_change, updatedAt: row.updated_at, doneAt: row.done_at });
 
+const todoSelect = (notes: boolean) => `SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
+    t.source_ref, ${notes ? "n.permalink" : "NULL::text AS permalink"}, t.created_by::text AS created_by, t.created_label, ${stamp("t.created_at")} AS created_at,
+    t.updated_by::text AS updated_by, t.updated_label, t.last_change, ${stamp("t.updated_at")} AS updated_at,
+    CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at
+  FROM threadflo_hq.todos t ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
+  WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days')
+  ORDER BY t.owner, t.position, t.created_at LIMIT 500`;
+
+/** The open to-dos only, for a connected chat: a plain read that records nobody and makes nothing. Null before 008. */
+export async function openTodos(db: Db): Promise<TodoView[] | null> {
+  if (!(await todosStored(db))) return null;
+  return (await db.query<Row>(todoSelect(false))).rows.map(view).filter(todo => todo.status === "open");
+}
+
 /**
  * What Today's to-do lists show: open to-dos and those done in the last seven days. Never throws: the rest of Today
  * must load whatever the database says. Records which founder label the viewer is, and adds the to-dos of finished jobs.
@@ -137,14 +158,7 @@ export async function todosView(db: Pool | null, { people, viewer, today, jobTit
     if (!(await todosStored(db))) return { state: "unstored", ...empty };
     if (viewer.label) await recordFounder(db, viewer.id, viewer.label);
     await syncJobTodos(db, jobTitle);
-    const notes = await has(db, "threadflo_hq.slack_notes");
-    const { rows } = await db.query<Row>(`SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
-        t.source_ref, ${notes ? "n.permalink" : "NULL::text AS permalink"}, t.created_by::text AS created_by, t.created_label, ${stamp("t.created_at")} AS created_at,
-        t.updated_by::text AS updated_by, t.updated_label, t.last_change, ${stamp("t.updated_at")} AS updated_at,
-        CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at
-      FROM threadflo_hq.todos t ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
-      WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days')
-      ORDER BY t.owner, t.position, t.created_at LIMIT 500`);
+    const { rows } = await db.query<Row>(todoSelect(await has(db, "threadflo_hq.slack_notes")));
     return { state: "ready", ...empty, todos: rows.map(view) };
   } catch (error) {
     console.error("[hq-todos] view", (error as { code?: unknown })?.code ?? "unknown");

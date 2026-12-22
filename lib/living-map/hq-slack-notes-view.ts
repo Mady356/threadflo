@@ -13,7 +13,7 @@ export type NoteStatus = "open" | "answered" | "done";
 export type NoteUnderstood = "pending" | "model" | "fallback";
 
 export type NoteView = {
-  id: string; kind: NoteKind; source: "shortcut" | "command";
+  id: string; kind: NoteKind; source: "shortcut" | "command" | "chat";
   summary: string; detail: string | null;
   component: string | null; owner: string | null; due: string | null;
   confidence: "high" | "low" | null; understood: NoteUnderstood; withheld: boolean;
@@ -29,7 +29,15 @@ export const noteKindLabel: Record<NoteKind, string> = { decision: "Decision", q
 /** "a decision", "a question", "a to-do", "a job draft": as the acknowledgement in Slack says it. */
 export const noteKindPhrase: Record<NoteKind, string> = { decision: "a decision", question: "a question", todo: "a to-do", job: "a job draft" };
 
-export const notesBoundary = "Saved only when a founder sends a message to HQ. Nothing in a note approves, queues or runs anything: a job draft runs only after a founder queues it here and both approvals are given.";
+export const notesBoundary = "Saved only when a founder sends something to HQ, from Slack or a connected chat. Nothing in a note approves, queues or runs anything: a job draft runs only after a founder queues it here and both approvals are given.";
+
+/** A note a founder added from a Claude chat (docs/architecture/hq-chat-connector.md) rather than from Slack. */
+export const isChatNote = (note: Pick<NoteView, "source">) => note.source === "chat";
+/** "Slack", "chats" or "Slack and chats": where the notes shown together came from. */
+export function notesFrom(notes: Pick<NoteView, "source">[]) {
+  const chats = notes.some(isChatNote), slack = notes.some(note => !isChatNote(note));
+  return chats ? slack ? "Slack and chats" : "chats" : "Slack";
+}
 
 /** What the notes card says before it can show anything. Never a value, only which setting is missing. */
 export function notesStateText(view: Pick<NotesView, "state">) {
