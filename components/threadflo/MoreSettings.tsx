@@ -24,6 +24,11 @@ export function MoreSettings() {
           detail="Add to your home screen or desktop"
           href="/more/settings/install"
         />
+        <DirectoryRecord
+          name="Offline notes"
+          detail="Sales and receipts written down while offline"
+          href="/more/settings/offline-notes"
+        />
       </div>
     </MoreSurface>
   );

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGitHubReader } from "../lib/living-map/github-read";
+import { createGitHubReader, RECENT_LIMIT, RECENT_PAGE } from "../lib/living-map/github-read";
 
 const start = Date.parse("2026-12-12T00:00:00Z");
 const secret = "synthetic-test-value";
@@ -32,7 +32,8 @@ test("read-only fixed query returns a narrow projection and ignores duplicates",
   assert.match(query, /repository\(owner: "Mady356", name: "threadflo"\)/);
   assert.equal(query.match(/p21:/g).length, 1);
   assert.match(query, /p75: pullRequest\(number: 75\)/);
-  assert.match(query, /pullRequests\(first: 20, orderBy: \{ field: UPDATED_AT, direction: DESC/);
+  assert.match(query, /pullRequests\(first: 50, orderBy: \{ field: UPDATED_AT, direction: DESC/);
+  assert.match(query, /pageInfo \{ hasNextPage endCursor \}/);
   assert.match(query, /files\(first: 100\)/);
   assert.doesNotMatch(query, /mutation|title|author|body|synthetic/i);
   assert.equal(result.source, "github");
@@ -120,7 +121,9 @@ test("rejects incomplete, mismatched, malformed and oversized responses without 
     () => rows({ nameWithOwner: "different/repository" }), () => rows({ p75: null }),
     () => rows({ p21: p75 }), () => rows({ p21: { ...p21, headRefOid: "bogus" } }),
     () => rows({ p75: { ...p75, state: "CLOSED" } }),
-    () => rows({ recent: { nodes: Array(21).fill(recent.nodes[0]) } }),
+    () => rows({ recent: { nodes: Array(51).fill(recent.nodes[0]) } }),
+    () => rows({ recent: { nodes: [recent.nodes[0], recent.nodes[0]] } }),
+    () => rows({ recent: { ...recent, pageInfo: { hasNextPage: true, endCursor: 7 } } }),
     () => rows({ recent: { nodes: [{ ...p21, files: { ...files, nodes: [{ path: "../private" }] } }] } }),
     () => new Response("{malformed"),
     () => new Response(" ".repeat(2 * 1024 * 1024) + JSON.stringify({ data })),
@@ -132,4 +135,44 @@ test("rejects incomplete, mismatched, malformed and oversized responses without 
     time += 300_000;
     assert.deepEqual(await read(), { ...initial, source: "stale" });
   }
+});
+
+test("pages through recent pull requests with a cursor variable, up to a fixed bound", async () => {
+  const row = (number: number) => ({ ...p21, number, state: "OPEN", isDraft: false, files });
+  const page = (from: number, next: string | null) => ({ nodes: Array.from({ length: RECENT_PAGE }, (_, i) => row(from + i)),
+    pageInfo: { hasNextPage: next !== null, endCursor: next } });
+  const bodies: { query: string; variables?: { after?: string } }[] = [];
+  const read = createGitHubReader([21, 75], { token, now: () => start, fetch: async (url, init) => {
+    const body = JSON.parse(String(init?.body));
+    bodies.push(body);
+    if (bodies.length === 1) return Response.json({ data: { repository: { ...repo, recent: page(1000, "cursor-1") } } });
+    // A tracked pull request on a later page is dropped: the tracked reading represents it.
+    const later = page(2000, "cursor-" + bodies.length);
+    later.nodes[0] = { ...p21, files, updatedAt: new Date(start + 1000).toISOString() };
+    return Response.json({ data: { repository: { nameWithOwner: "Mady356/threadflo", recent: later } } });
+  } });
+  const result = await read();
+  assert.equal(result.source, "github");
+  // Two reads reach the bound, and the cursor travels as a variable, never inside the query.
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[1].variables?.after, "cursor-1");
+  assert.match(bodies[1].query, /after: \$after/);
+  assert.doesNotMatch(bodies[1].query, /cursor-1|pullRequest\(number/);
+  assert.equal(result.recent.length, RECENT_LIMIT - 1);
+  assert.ok(!result.recent.some(p => p.number === 21));
+  assert.equal(new Set(result.recent.map(p => p.number)).size, result.recent.length);
+});
+
+test("a failed later page keeps the last successful result instead of a partial scan", async () => {
+  let time = start, calls = 0;
+  const read = createGitHubReader([21, 75], { token, now: () => time, fetch: async () => {
+    calls++;
+    if (calls === 1) return ok();
+    if (calls === 2) return Response.json({ data: { repository: { ...repo, recent: { ...recent, pageInfo: { hasNextPage: true, endCursor: "next" } } } } });
+    return new Response("unavailable", { status: 502 });
+  } });
+  const initial = await read();
+  time += 300_000;
+  assert.deepEqual(await read(), { ...initial, source: "stale" });
+  assert.equal(calls, 3);
 });

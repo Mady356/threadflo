@@ -63,7 +63,7 @@ for (const owner of [ownerA, ownerB]) {
           fetch("/api/workspace/bootstrap", { cache: "no-store" }),
           fetch("/more/settings?_rsc=pwa-fixture", { headers: { RSC: "1" } }),
         ]);
-        const cache = await caches.open("threadflo-pwa-static-v2");
+        const cache = await caches.open("threadflo-pwa-static-v3");
         return { bootstrap: bootstrap.ok, rsc: rsc.ok, entries: (await cache.keys()).length,
           storedReads: Object.keys(localStorage).some(key => key.startsWith("threadflo:cache:v1:")) };
       });

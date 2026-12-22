@@ -81,15 +81,18 @@ export function ChangeIcon({ state }: { state: string }) {
   return state === "Draft" ? <GitPullRequestDraft size={15} /> : <GitPullRequest size={15} />;
 }
 
-export function RepositoryChanges({ reviews, visible }: { reviews: Reviews; visible: ReadonlySet<string> }) {
+export function RepositoryChanges({ reviews, visible, title = "GitHub changes" }: {
+  reviews: Reviews; visible: ReadonlySet<string>; title?: string;
+}) {
   const { feed } = reviews;
   const [expanded, setExpanded] = useState(false);
   const rows = reviewRows(feed, visible);
   const linked = rows.filter(r => r.direct.length > 0).length;
   const changed = rows.filter(r => r.changes.length).length;
   const updates = Math.max(4, changed);
+  if (!rows.length) return null;
   return <section className={styles.panel} aria-label="GitHub changes">
-    <div className={styles.header}><h2>GitHub changes</h2><ReviewStamp {...reviews} /></div>
+    <div className={styles.header}><h2>{title}</h2><ReviewStamp {...reviews} /></div>
     <details className={styles.coverage}>
       <summary>{linked} linked pull requests · {feed.scanned} recent requests checked for file matches</summary>
       <p>{feed.source === "snapshot" ? "Showing the saved review. Automatic GitHub checks are off." :

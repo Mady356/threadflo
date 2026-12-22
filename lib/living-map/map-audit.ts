@@ -1,4 +1,5 @@
 import { atlas } from "./atlas";
+import { getNode } from "./graph";
 import { JOURNEYS, journeyByComponent } from "./journeys";
 import { purchaseAudit, type PurchaseAudit } from "./purchase-audit";
 
@@ -604,7 +605,7 @@ export function journeyAudit(id: string): Audit | undefined {
   const purchase = purchaseAudit(id);
   if (purchase) return { ...purchase, group: "Purchase", kind: "Journey" };
   if (!Object.hasOwn(reviews, id)) return;
-  return { ...reviews[id], kind: "Journey", requirement: JOURNEYS[id].goal };
+  return { ...reviews[id], kind: "Journey", requirement: JOURNEYS[id].goal ?? "" };
 }
 
 const referenceQuestions: Record<string, string> = {
@@ -661,12 +662,16 @@ const referenceQuestions: Record<string, string> = {
 // fresh runtime evidence. Unapproved supplier-order ideas stay decision-only.
 export function componentAudit(id: string): Audit | undefined {
   if (!Object.hasOwn(atlas, id)) return;
+  // A map item without a journey review keeps its reference review.
   const journey = journeyByComponent[id];
-  if (journey) return journeyAudit(journey.id);
+  const review = journey && journeyAudit(journey.id);
+  if (review) return review;
   const entry = atlas[id];
   const decision = entry.proposed;
   const group = /:purchase\.|:invoice\./.test(id) ? "Purchase"
+    : /^integration:(shopify|razorpay|whatsapp)$/.test(id) ? "Integrations"
     : /^(integration:|entity:accounting)/.test(id) ? "Bridge"
+    : id.startsWith("technology:") ? "Technologies"
     : /^(infra:|module:observability|workflow:observability)/.test(id) ? "Operations"
     : /vision|invoice-document/.test(id) ? "Technologies"
     : /:masters|:inventory|:product/.test(id) ? "More"
@@ -674,7 +679,8 @@ export function componentAudit(id: string): Audit | undefined {
   const sources: Audit["sources"] = entry.sources
     .filter(source => source.href.startsWith("https://github.com/Mady356/threadflo/"))
     .map(({ label, href }) => [label, href]);
-  if (decision) sources.push(["Proposal scope", repo + "c13674528074a5291ca3ac9b4e450e8a39ead305/lib/living-map/atlas.ts"]);
+  // A proposal whose code sits on an open pull request already links that pull request's files.
+  if (decision && !getNode(id)?.planned?.length) sources.push(["Proposal scope", repo + "c13674528074a5291ca3ac9b4e450e8a39ead305/lib/living-map/atlas.ts"]);
   if (id === "model:internal-intelligence" || id === "module:intelligence") {
     sources.push(["Decision experiments · #125", repo + "4dfbd36a63a200289bd47bac75475cf0ca96f83f/docs/intelligence-decisions/README.md"]);
     sources.push(["External signals · #109", repo + "52093848242b2ae6d6a19ed68c4f7fe91906e3c6/docs/external-intelligence/signal-eval.md"]);
@@ -683,7 +689,8 @@ export function componentAudit(id: string): Audit | undefined {
     kind: decision ? "Decision" : "Reference", group,
     requirement: entry.goal ?? entry.overview, observed: entry.proof,
     headline: entry.name,
-    gap: referenceQuestions[id],
+    // A later addition has no reference question. Its recorded gap stands in.
+    gap: referenceQuestions[id] ?? getNode(id)?.gap ?? "",
     action: (decision ? "Prepare an owner decision only. Do not implement this proposal. " : "Use an isolated example. ")
       + entry.next + " " + entry.criteria.join(" "),
     sources,
