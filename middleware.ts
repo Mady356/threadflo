@@ -22,6 +22,11 @@ const PUBLIC_ASSETS = new Set([
   "/icon.svg",
 ]);
 
+const HQ_SERVICE_WORKER = "/hq-sw.js";
+// The HQ routes without a founder session, besides the Mac worker's: Slack signs its requests instead. Events (what
+// people write), the /hq slash command and interactivity (the "Send to HQ" shortcut and its form).
+const HQ_SLACK_ROUTES = ["/api/internal/hq-slack/events", "/api/internal/hq-slack/commands", "/api/internal/hq-slack/interactions"];
+
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
     || pathname.startsWith("/marketing/")
@@ -77,10 +82,12 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/internal/hq-worker/founder", "/api/auth/me", "/api/auth/signout"];
+      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/auth/me", "/api/auth/signout"];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
+    // The HQ notification worker: a static script with no data in it. Browsers re-fetch it without a session.
+    if (pathname === HQ_SERVICE_WORKER) return NextResponse.next();
     if (pathname === FOUNDER_INVITE_PATH && !config.pilot) return NextResponse.next();
     if (pathname === hqChatGptConsentPath && !config.pilot) return NextResponse.next();
     // Each approved HQ route verifies its own session or scoped tool credential.
@@ -89,11 +96,17 @@ async function handleRequest(request: NextRequest) {
     if (["enrol", "token", "claim", "heartbeat", "report", "result"].some(name => pathname === `/api/internal/hq-worker/${name}`)) {
       return NextResponse.next();
     }
+    // Slack for the founders' channel. Slack signs every request; each route checks the signature. POST only.
+    if (HQ_SLACK_ROUTES.includes(pathname)) {
+      return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
+    }
     // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.
     const livingMapReads = pathname === "/api/internal/living-map/atlas" || /^\/api\/internal\/living-map\/nodes\/[^/]+$/.test(pathname);
     if (!staffRoutes.includes(pathname) && !livingMapReads && !signin.includes(pathname) &&
         !isPublicAsset(pathname) && !PUBLIC_ASSETS.has(pathname)) return new NextResponse("Not found", { status: 404 });
   }
+  // Only the hosted HQ serves its notification worker. The merchant app has its own worker and never this one.
+  if (pathname === HQ_SERVICE_WORKER && !isHostedHqDeployment()) return new NextResponse("Not found", { status: 404 });
   if (pathname === inspectionPath) {
     const hosted = isHostedInspection(request.headers.get("host"));
     const local = process.env.NODE_ENV === "development" && process.env.RESEARCH_EXPLORER_ENABLED === "1" && !process.env.VERCEL_ENV;

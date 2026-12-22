@@ -13,6 +13,7 @@ export const directories = {
 };
 export const todayUrl = mapRoute + "?area=overview";
 export const workUrl = mapRoute + "?area=work";
+export const logisticsUrl = mapRoute + "?area=logistics";
 export type MapDirectory = keyof typeof directories;
 export const directoryKeys = Object.keys(directories) as MapDirectory[];
 export function pathFor(id: string) {

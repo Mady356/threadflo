@@ -13,7 +13,13 @@ import { JourneyDetail } from "./journey-detail";
 import { journeyState } from "./journey-model";
 import { journeyByComponent } from "@/lib/living-map/journeys";
 import { useReviewFeed } from "./github-changes";
-import { Today, Work } from "./overview";
+import { Work } from "./overview";
+import { Today } from "./today";
+import { Logistics } from "./logistics";
+import { useWorkerQueue } from "./hq-work";
+import { useWaitingBadge } from "./hq-notify";
+import { attentionCount } from "@/lib/living-map/hq-today";
+import { manifestoFor } from "@/lib/living-map/manifesto";
 import { AtlasIndex } from "./atlas-index";
 import { AtlasPage, explorerHref } from "./atlas-page";
 import { KnowledgeDialog } from "./knowledge-dialog";
@@ -53,6 +59,7 @@ export function LivingMapWorkspace() {
   const session = params.get("session");
   const savedSession = session !== "new" ? session : null;
   const work = !session && params.get("area") === "work";
+  const logistics = !session && params.get("area") === "logistics";
   // The HQ opens on Today. A part, branch, component or tool has to be named to leave it.
   const home = !["area", "component", "group", "catalog", "directory", "branch"].some(key => params.has(key));
   const inbox = !session && (params.get("area") === "overview" || home);
@@ -107,7 +114,7 @@ export function LivingMapWorkspace() {
   // The page 10 explorer is the default view of a component. The earlier V2 shell
   // is reached explicitly through Tools → Component index (catalog=1) or explore=0.
   const explore = params.get("explore") !== "0" && params.get("catalog") !== "1";
-  const monitoring = Boolean(data?.author && !session && (inbox || work || (explore && requestedId)));
+  const monitoring = Boolean(data?.author && !session && (inbox || work || logistics || (explore && requestedId)));
   const viewer = data?.author;
   useEffect(() => {
     if (!monitoring) return;
@@ -202,14 +209,21 @@ export function LivingMapWorkspace() {
   const journey = !catalog && exploring && component && journeyByComponent[component.id];
   const reviews = useReviewFeed(Boolean(data && (inbox || work || exploring)), onAccessChanged);
   const landing = !catalog && map && !requestedId && !session && !group;
+  // One read of the Mac queue for the whole HQ page, on the snapshot's refresh: Today, Work, the count beside Today
+  // and the tab title all show the same jobs.
+  const queue = useWorkerQueue(Boolean(data?.notesAllowed && data.author && (inbox || landing || journey)), null, data);
+  // Everything in Today's "Needs attention", shown or folded: the count beside Today and in the tab title.
+  const waiting = queue.status === "ready" && queue.data ? attentionCount(queue.data, id => manifestoFor(id)?.revision) : 0;
+  useWaitingBadge(waiting);
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
-      <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : "map"}
+      <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : logistics ? "logistics" : "map"} waiting={waiting}
         detail={journey ? component?.id : undefined} fixture={data?.designFixture} snapshot={data}>
         {notice}
-        {data && (inbox ? <Today reviews={reviews} snapshot={data} onAccessChanged={onAccessChanged} />
-          : work ? <Work reviews={reviews} snapshot={data} job={params.get("job")} macs={params.get("macs") === "1"} />
+        {data && (inbox ? <Today reviews={reviews} snapshot={data} queue={queue} />
+          : work ? <Work reviews={reviews} snapshot={data} queue={queue} job={params.get("job")} macs={params.get("macs") === "1"} />
+          : logistics ? <Logistics snapshot={data} queue={queue} />
           : <>
             <JourneyMap selection={selection} snapshot={data} detail={journey ? journey.id : undefined} />
             {journey && component && <JourneyDetail key={JSON.stringify([component.id, data.author])}

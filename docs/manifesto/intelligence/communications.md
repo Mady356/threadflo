@@ -4,7 +4,7 @@ name: Communication intelligence
 part: Intelligence
 parent: module:intelligence
 status: draft
-revision: 7432e84a3825c7739458dbe0a097e3571d742070dc772a637d8f8b5c2e197572
+revision: 32a1aa5827cc4a2ff1b95eceda7e0f94229be9e982e439ff7a8e56691d0fb1f3
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -32,5 +32,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests on 12 December 2026: #88 Draft.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): Pull requests checked on 21 December 2026: #88 closed, on main through #136.
 - 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: Synthetic foundation only. No WhatsApp account is connected.
