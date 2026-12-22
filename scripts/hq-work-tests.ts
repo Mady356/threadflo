@@ -10,6 +10,7 @@ import { canRequestPullRequest, deliveryReason, jobDelivery, pullRequestNumber, 
 import { endsWith } from "../lib/living-map/hq-work";
 import { defaultLoop, draftLoop, loopChecks, loopHours, loopLimits, loopRounds, loopRoundsOf, loopSuites, planLoop, readLoop, suggestLoop, suites } from "../lib/living-map/hq-loop";
 import { draftObjective } from "../lib/living-map/hq-slack-notes-view";
+// @ts-ignore The Mac app is plain JavaScript with no type declarations, and is left out of the Vercel upload.
 import * as mac10 from "../hq-mac/rounds.mjs";
 
 const a = "a".repeat(64), b = "b".repeat(64);
