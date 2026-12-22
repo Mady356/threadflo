@@ -6,7 +6,8 @@ import { CircleHelp, Gavel, ListTodo, Send } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { errorText } from "@/lib/living-map/hq-work";
-import { draftObjective, groupNotes, jobDrafts, noteKindLabel, notesBoundary, notesStateText, noteUnderstoodText, objectiveLimit, readNotesView,
+import { defaultLoop, draftLoop, loopHours, loopRounds, loopSuites, suites, type Loop } from "@/lib/living-map/hq-loop";
+import { draftObjective, groupNotes, isChatNote, jobDrafts, noteKindLabel, notesBoundary, notesFrom, notesStateText, noteUnderstoodText, objectiveLimit, readNotesView,
   todayNotes, todoLine, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { command, jobUrl, Tag, type Queue } from "./hq-work";
 import type { MapSnapshot } from "./map-model";
@@ -26,7 +27,7 @@ function ItemOptions({ snapshot }: { snapshot: MapSnapshot }) {
 }
 
 /**
- * One note: what it is, its summary and detail, who sent it, how HQ read it, and a link back to Slack. A founder can
+ * One note: what it is, its summary and detail, who sent it (from Slack or a chat), how HQ read it, and a link back to Slack. A founder can
  * edit it, file it under another item, close it (a question answered, a to-do done) or delete it from HQ.
  */
 export function Note({ note, snapshot, queue, where, founders, children }: { note: NoteView; snapshot: MapSnapshot; queue: Queue; where: boolean;
@@ -72,7 +73,7 @@ export function Note({ note, snapshot, queue, where, founders, children }: { not
       </form> : <>
         <strong>{note.summary}</strong>
         <small>{noteKindLabel[note.kind]}{closed && " · " + capital(note.status)}{note.kind === "todo" && " · " + todoLine(note)}
-          {" · "}{note.author ? capital(note.author) : "A founder"} · {when(note.at)}{note.editedAt && " · edited in HQ"}</small>
+          {isChatNote(note) && " · From a chat"}{" · "}{note.author ? capital(note.author) : "A founder"} · {when(note.at)}{note.editedAt && " · edited in HQ"}</small>
         {note.detail && <p className={styles.slack}>{note.detail}</p>}
         {where && note.component && <small>About <Link href={mapHref(note.component) + "&explore=1"} prefetch={false}>{itemName(snapshot, note.component)}</Link></small>}
         {note.queuedGoal && <small><Link href={jobUrl(note.queuedGoal)} prefetch={false}>Queued as an HQ job ›</Link></small>}
@@ -91,7 +92,7 @@ export function Note({ note, snapshot, queue, where, founders, children }: { not
           <optgroup label="Map items"><ItemOptions snapshot={snapshot} /></optgroup>
         </select>
         <button type="button" className={styles.btn} data-danger disabled={busy} onClick={() => {
-          if (window.confirm("Delete this note from HQ? The message stays in Slack.")) void send({ action: "note_delete" });
+          if (window.confirm("Delete this note from HQ? " + (isChatNote(note) ? "The chat it came from does not change." : "The message stays in Slack."))) void send({ action: "note_delete" });
         }}>Delete</button>
       </div>}
       {children}
@@ -139,14 +140,38 @@ export function NotesBlock({ queue, snapshot, className }: { queue: Queue; snaps
   if (view.state !== "ready" || !view.notes.length) return null;
   const groups = groupNotes(view.notes);
   const props = { snapshot, queue, founders: view.founders, where: false };
-  return <section className={`${className ?? styles.block} ${styles.hq}`} aria-label="Notes from Slack" data-notes={view.notes.length}>
-    <h2>Notes from Slack<Tag tone="neutral">{view.notes.length === 1 ? "1 note" : view.notes.length + " notes"}</Tag></h2>
+  return <section className={`${className ?? styles.block} ${styles.hq}`} aria-label={"Notes from " + notesFrom(view.notes)} data-notes={view.notes.length}>
+    <h2>Notes from {notesFrom(view.notes)}<Tag tone="neutral">{view.notes.length === 1 ? "1 note" : view.notes.length + " notes"}</Tag></h2>
     <Group title="Decisions" notes={groups.decisions} {...props} />
     <Group title="Open questions" notes={groups.questions} {...props} />
     <Group title="To-dos" notes={groups.todos} {...props} />
     <Group title="Job drafts · queue them from Work" notes={groups.jobs} {...props} />
     <p className={styles.note}>{notesBoundary}</p>
   </section>;
+}
+
+/** "Keep going until it works": off unless a founder ticks it, or a chat suggested it. Limits only: both approvals still apply. */
+function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested: boolean; change: (loop: Loop | null) => void }) {
+  return <div data-loop={loop ? "on" : "off"}>
+    <label className={styles.tick}><input type="checkbox" checked={Boolean(loop)} onChange={event => change(event.target.checked ? defaultLoop : null)} />
+      <span>Keep going until it works{suggested && <small> · suggested by the chat</small>}</span></label>
+    {loop && <>
+      <div className={styles.file}>
+        <select className={styles.select} aria-label="Most rounds" value={loop.rounds} onChange={event => change({ ...loop, rounds: event.target.value })}>
+          {loopRounds.map(value => <option key={value} value={value}>Up to {value} rounds</option>)}</select>
+        <select className={styles.select} aria-label="Most time" value={loop.hours} onChange={event => change({ ...loop, hours: event.target.value })}>
+          {loopHours.map(value => <option key={value} value={value}>Up to {value} {value === "1" ? "hour" : "hours"}</option>)}</select>
+        <select className={styles.select} aria-label="Add a repository test" value="" disabled={loop.until.length >= loopSuites}
+          onChange={event => { if (event.target.value) change({ ...loop, until: [...loop.until, event.target.value] }); }}>
+          <option value="">{loop.until.length ? "Add another test…" : "Until which tests pass…"}</option>
+          {Object.entries(suites).filter(([name]) => !loop.until.includes(name)).map(([name, label]) => <option key={name} value={name}>{label}</option>)}</select>
+        {loop.until.map(name => <button key={name} type="button" className={styles.btn} aria-label={"Remove " + suites[name]}
+          onClick={() => change({ ...loop, until: loop.until.filter(item => item !== name) })}>{suites[name]} ×</button>)}
+      </div>
+      <small>{loop.until.length ? "The Mac runs these tests, sealed off from the network, after each round." : "Without a test, only the example checks and the review decide. That says little about how the app behaves."}
+        {" "}It stops at whichever limit comes first. One approval covers every round, and nothing is merged.</small>
+    </>}
+  </div>;
 }
 
 /**
@@ -156,6 +181,9 @@ export function NotesBlock({ queue, snapshot, className }: { queue: Queue; snaps
 function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSnapshot; queue: Queue }) {
   const [objective, setObjective] = useState(draftObjective(note));
   const [component, setComponent] = useState(note.component ?? "");
+  // A chat may suggest a loop. It only fills in the form: the founder still decides here.
+  const suggested = draftLoop(note.detail).loop;
+  const [loop, setLoop] = useState<Loop | null>(suggested);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [queued, setQueued] = useState<string | null>(null);
@@ -163,7 +191,7 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   return <form onSubmit={async event => {
     event.preventDefault();
     setBusy(true);
-    const result = await command({ action: "note_queue", id: note.id, objective, component });
+    const result = await command({ action: "note_queue", id: note.id, objective, component, ...(loop && { loop }) });
     setBusy(false);
     if (!result.ok) return setProblem(errorText(result.error));
     setProblem(null);
@@ -172,6 +200,7 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   }}>
     <label><small>What the job should do · {objective.length}/{objectiveLimit}</small>
       <textarea className={styles.field} value={objective} maxLength={objectiveLimit} rows={4} required onChange={event => setObjective(event.target.value)} /></label>
+    <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />
     <div className={styles.file}>
       <select className={styles.select} aria-label="Map item" value={component} required onChange={event => setComponent(event.target.value)}>
         <option value="">Which map item…</option>
@@ -184,14 +213,14 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   </form>;
 }
 
-/** Job drafts from Slack on Work. Hidden when there are none. */
+/** Job drafts from Slack and chats on Work, together. Hidden when there are none. */
 export function JobDrafts({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   if (queue.status !== "ready" || !queue.data) return null;
   const view = readNotesView(queue.data.notes);
   const drafts = view.state === "ready" ? jobDrafts(view.notes) : [];
   if (!drafts.length) return null;
-  return <section className={`${base.section} ${styles.hq}`} aria-label="Job drafts from Slack" data-drafts={drafts.length}>
-    <h2>Job drafts from Slack<small>{drafts.length === 1 ? "1 draft" : drafts.length + " drafts"}</small></h2>
+  return <section className={`${base.section} ${styles.hq}`} aria-label={"Job drafts from " + notesFrom(drafts)} data-drafts={drafts.length}>
+    <h2>Job drafts from {notesFrom(drafts)}<small>{drafts.length === 1 ? "1 draft" : drafts.length + " drafts"}</small></h2>
     {drafts.map(note => <Note key={note.id} note={note} snapshot={snapshot} queue={queue} where founders={view.founders}>
       <QueueDraft note={note} snapshot={snapshot} queue={queue} />
     </Note>)}

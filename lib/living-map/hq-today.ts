@@ -1,8 +1,9 @@
 import type { WhatsAppAttention } from "@/lib/communication-pilot/attention-view";
 import { accountFlags, daysUntil, formatMoney, minor, personName, type LogisticsView } from "./hq-logistics-view";
-import type { NoteView, NotesView } from "./hq-slack-notes-view";
+import { isChatNote, type NoteView, type NotesView } from "./hq-slack-notes-view";
 import { agentName, awaitsMac, formatDuration, isExhausted, isJudgeJob, isLeased, isStewardJob, jobPath, needsApproval, reasonText,
   isOnline, type WorkerDeviceView, type WorkerJobView } from "./hq-work";
+import { jobDelivery } from "./hq-delivery";
 import type { VerdictSummary } from "./manifesto-verdict";
 
 /**
@@ -36,9 +37,9 @@ export type AttentionItem = {
 export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "whatsapp", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
 const nouns: Record<AttentionKind, [string, string]> = {
   stopped: ["stopped job", "stopped jobs"], tokens: ["subscription out of tokens", "subscriptions out of tokens"], stalled: ["stalled job", "stalled jobs"],
-  plan: ["plan to approve", "plans to approve"], mac: ["job waiting on a Mac", "jobs waiting on a Mac"], question: ["Slack question", "Slack questions"], whatsapp: ["WhatsApp chat", "WhatsApp chats"],
+  plan: ["plan to approve", "plans to approve"], mac: ["job waiting on a Mac", "jobs waiting on a Mac"], question: ["open question", "open questions"], whatsapp: ["WhatsApp chat", "WhatsApp chats"],
   renewal: ["renewal", "renewals"], owner_only: ["one-person account", "one-person accounts"], vault: ["account missing from the vault", "accounts missing from the vault"],
-  setting: ["setting to fix", "settings to fix"], unfiled: ["unfiled Slack note", "unfiled Slack notes"], stale: ["rating out of date", "ratings out of date"],
+  setting: ["setting to fix", "settings to fix"], unfiled: ["unfiled note", "unfiled notes"], stale: ["rating out of date", "ratings out of date"],
 };
 
 /** A job that failed is shown for three days: the queue has no way to close a failed job. */
@@ -148,13 +149,14 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
   const notes = data.notes?.state === "ready" ? data.notes.notes : [];
   for (const note of notes) {
     const by = note.author ? personName(note.author) : "a founder";
+    const chat = isChatNote(note);
     if (note.kind === "question" && note.status === "open") {
       push({ key: "question:" + note.id, kind: "question", tone: "warn", icon: "circle-help",
-        eyebrow: "Question from Slack" + (note.component ? " · " + ctx.itemName(note.component) : ""), title: note.summary,
+        eyebrow: (chat ? "Question from a chat" : "Question from Slack") + (note.component ? " · " + ctx.itemName(note.component) : ""), title: note.summary,
         detail: "Asked by " + by + " · " + ctx.day(note.at) + " · no answer yet", action: "Answer", href: null, note: note.id }, Date.parse(note.at));
     } else if (!note.component && note.status === "open" && note.kind !== "decision") {
-      push({ key: "unfiled:" + note.id, kind: "unfiled", tone: "quiet", icon: "inbox", eyebrow: "Unfiled Slack note", title: note.summary,
-        detail: (note.kind === "todo" ? "To-do" : "Job draft") + " from " + by + " · HQ could not match it to an item", action: "Attach", href: null, note: note.id }, Date.parse(note.at));
+      push({ key: "unfiled:" + note.id, kind: "unfiled", tone: "quiet", icon: "inbox", eyebrow: chat ? "Unfiled note from a chat" : "Unfiled Slack note", title: note.summary,
+        detail: (note.kind === "todo" ? "To-do" : "Job draft") + " from " + by + (chat ? " · no map item chosen yet" : " · HQ could not match it to an item"), action: "Attach", href: null, note: note.id }, Date.parse(note.at));
     }
   }
 
@@ -222,7 +224,7 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
 export const attentionCount = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now = Date.now()) =>
   data ? attentionItems(data, { ...defaultContext(now), revisionOf }).length : 0;
 
-/** "3 more, less urgent: 1 unfiled Slack note, 1 rating out of date, 1 one-person account". */
+/** "3 more, less urgent: 1 unfiled note, 1 rating out of date, 1 one-person account". */
 export function foldedSummary(rest: Pick<AttentionItem, "kind">[]) {
   if (!rest.length) return "";
   const counts = attentionOrder.map(kind => [kind, rest.filter(item => item.kind === kind).length] as const).filter(([, count]) => count > 0);
@@ -287,6 +289,7 @@ export function runningStep(job: WorkerJobView, progress: string | null, builder
       elapsed: since(heard), agent: null };
   }
   if (job.state === "candidate_ready") {
+    if (jobDelivery(job)) return { tag: "Finishing", tone: "ok" as const, phase: 3, fraction: null, line: "Opening a draft pull request on GitHub", elapsed: since(job.updatedAt), agent: null };
     return { tag: "Finishing", tone: "ok" as const, phase: judge || steward ? null : 3, fraction: judge || steward ? 1 : null,
       line: judge ? "Writing up the verdict · read-only" : steward ? "Writing up the report · read-only" : "Recording the result", elapsed: since(job.macApprovedAt ?? job.updatedAt), agent: null };
   }
@@ -341,6 +344,6 @@ export function runningCount(cards: Pick<RunningCard, "readOnly">[]) {
   return [jobs ? (jobs === 1 ? "1 job" : jobs + " jobs") : "", checks ? (checks === 1 ? "1 check" : checks + " checks") : ""].filter(Boolean).join(" · ");
 }
 
-/** Recent decisions sent from Slack: the last fourteen days, newest first. */
+/** Recent decisions sent from Slack or a chat: the last fourteen days, newest first. */
 export const recentDecisions = (notes: NoteView[], now = Date.now()) => notes.filter(note => note.kind === "decision" && now - Date.parse(note.at) < 14 * 86_400_000)
   .sort((a, b) => b.at.localeCompare(a.at));
