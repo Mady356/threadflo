@@ -24,6 +24,7 @@ export const SUITES = [
   { name: 'production-contracts', area: 'production planning and transfers', cmd: npm('test:production:contracts'), script: 'test:production:contracts' },
   { name: 'sales-v2', area: 'Sales cart, finance, fulfilment, returns', cmd: npm('test:sales:v2'), script: 'test:sales:v2' },
   { name: 'sharing-v2', area: 'shared links and permissions', cmd: npm('test:sharing-v2'), script: 'test:sharing-v2' },
+  { name: 'pwa-offline-notes', area: 'offline notes stay on the device, scoped to one business, never posted', cmd: tsx('scripts/pwa-offline-notes-tests.ts'), requires: ['scripts/pwa-offline-notes-tests.ts'] },
   { name: 'business-calendar', area: 'transaction dates on the business timezone on any device', cmd: tsx('scripts/business-calendar-device-tests.ts'), requires: ['scripts/business-calendar-device-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
   { name: 'merchant-recovery-messages', area: 'staff told whether a transaction happened; conflicts answer at once', cmd: tsx('scripts/merchant-recovery-message-tests.ts'), requires: ['scripts/merchant-recovery-message-tests.ts'] },
@@ -40,6 +41,12 @@ export const SUITES = [
   { name: 'product-stock-v3', area: 'Product & Stock agent posting safety', cmd: tsx('scripts/product-stock-v3-tests.ts'), requires: ['scripts/product-stock-v3-tests.ts'] },
   { name: 'cash-import-format', area: 'Cash agent courier/bank import', cmd: nodeTest('scripts/cash-import-format.test.mjs'), requires: ['scripts/cash-import-format.test.mjs'] },
   { name: 'cash-reconciliation-v2', area: 'Cash agent settlement matching', cmd: nodeTest('scripts/cash-reconciliation-v2.test.mjs'), requires: ['scripts/cash-reconciliation-v2.test.mjs'] },
+  // HQ Control Room agents (read/propose only; synthetic fixtures).
+  { name: 'release-steward', area: 'HQ release ledger: deployed SHA, pending migrations, gate evidence', cmd: npm('test:agents:release-steward'), script: 'test:agents:release-steward' },
+  { name: 'stack-librarian', area: 'HQ pull request stacks and since-last-visit diff', cmd: npm('test:agents:stack-librarian'), script: 'test:agents:stack-librarian' },
+  // HQ agents (read/propose only).
+  { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
+  { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
   { name: 'festive-planner', area: 'Festive & season planner (build-for-review)', cmd: npm('test:agents:festive-planner'), script: 'test:agents:festive-planner' },
   { name: 'karigar-planner', area: 'Karigar & production planner (build-for-review)', cmd: npm('test:agents:karigar-planner'), script: 'test:agents:karigar-planner' },
   { name: 'fabric-yield', area: 'Fabric yield (build-for-review)', cmd: npm('test:agents:fabric-yield'), script: 'test:agents:fabric-yield' },

@@ -4,7 +4,7 @@ name: Cash & Reconciliation
 part: Agents
 parent: infra:threadflo
 status: draft
-revision: 6347829df8c7f229b10916f9b720654b61972ff0e991f13263d36ec40a10067d
+revision: 78a667b320c3af4bbafa5c9185c6704cfd89a82f7d8703fa903752d6fc853880
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -33,5 +33,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The reviewed branch includes a reconciliation endpoint and tests. A documented settlement difference still needs a walkthrough.
-- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: A labelled statement still needs to be reconciled against a real discrepancy.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The reconciliation endpoint, COD payout and settlement engines are on main (#91, #92 and #98 through #136) with tests. A documented settlement difference still needs a walkthrough. Drafts #137, #148 and #158 extend it.
+- 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: A labelled statement still needs to be reconciled against a real discrepancy. The 38-case evaluation (#137), finance safety tests (#148) and COD calendar and payment-claim matching (#158) are open pull requests.

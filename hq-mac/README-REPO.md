@@ -13,6 +13,7 @@ This folder is the founders' menu-bar app, Threadflo HQ 9.0.0, changed to work w
 - A job runs only after both approvals: a founder approves the exact plan in HQ, and a person confirms the same plan, by digest, on this Mac.
 - The device key is in the macOS keychain. The Node process never sees the key or an access token.
 - Patches stay on this Mac under `~/Threadflo-HQ-sessions/`. HQ gets digests and a receipt.
+- The Mac shows a notification when a plan a founder approved waits for confirmation here, when a job it ran has a result or verdict, when a job stops, and when a subscription runs out of tokens. macOS asks once whether Threadflo HQ may show notifications (System Settings › Notifications › Threadflo HQ changes it later). Clicking one opens the job in HQ. Only the job's title is shown. Nothing is announced about what a person did at this Mac: a declined or stopped job is silent here. Run `install.sh` again to get this.
 
 ## Install
 
@@ -48,6 +49,18 @@ A job must be pinned to the commit installed on this Mac, with components the HQ
 - **A V5 objective**, the same text you would paste into **Review V5 objective from clipboard…**, is used as it is.
 - **A prose goal**, which is what HQ creates today, is planned on this Mac first. One read-only agent (the planner chosen under HQ job agents, Codex by default; never Cursor) reads a fresh clone of that commit, with no remote, for up to 10 minutes, and proposes a V5 objective for the pinned components. The proposal must pass the same rules as a pasted objective and a private-text screen, or the job fails with `plan_rejected` (never retried). HQ then shows "Planned on <this Mac> by <agent> from the prose goal" with the prose and the exact objective, and a founder approves that. This Mac keeps the objective text in `worker-job.json` and, after the approval, rebuilds the plan from it without planning again. A different Mac, or this Mac after a reinstall, cannot run it: the job fails with `plan_unavailable`. Queue it again to plan afresh.
 - Text in a retired `HQ V2`/`V3`/`V4` format is refused with `packet_unsupported`.
+
+## Read-only checks (steward jobs)
+
+A founder can ask this Mac, from HQ's Work page, to run one of four checks: **Check releases**, **Check PR stacks**, **Triage findings** and **Compare evaluations**. They are jobs on the same queue with the same two approvals, and they only read.
+
+- **No agent or model starts.** Each check is code from this repository (`lib/living-map/agents/`), run by Node in a throwaway clone of the job's commit under `~/Threadflo-HQ-sessions/steward-<id>/`, with no remote, deleted afterwards. 10 minutes at most. The plan is fixed by the job, so nothing on this Mac changes it.
+- **The dialog** asks "Run this read-only check on this Mac?" and shows the check, what it reads, the commit and the plan digest. Choose **Run check, read only** or **Cancel**.
+- **GitHub.** Check releases and Check PR stacks read GitHub through `gh`, the GitHub CLI. Install it (`brew install gh`) and sign in once in Terminal with `gh auth login`. The app never asks for, reads, shows or stores a token: `gh` keeps its own sign-in, and the app only checks `gh --version` and `gh auth status`. Every request is `gh api --method GET repos/Mady356/threadflo/…`. Without `gh` the job fails with `gh_missing`; signed out, or with GitHub unreachable, with `gh_not_signed_in`. It fails before a founder is asked to approve.
+- **Triage findings and Compare evaluations** need nothing extra and do not read GitHub. Compare evaluations runs the repository's own scoring scripts in the clone.
+- **What goes to HQ:** a short report of rows (a status, a title, a sentence, and a pull request number or two commit ids for a link), 15,000 characters at most, screened for private-looking text. No file contents. Nothing is written on this Mac or anywhere else.
+- **Still required:** this Mac claims jobs only while the agents chosen under HQ job agents are verified, as for any job, even though a check starts none of them.
+- **Check on a real Mac before relying on it:** that the dialog appears with this wording (the Swift was edited without a compiler), that `gh` signed in through the keychain works from the app's environment (`PATH`, `HOME` and a few others only), and that GitHub lists this repository's deployments. None of this ran here: the tests use a simulated `gh`.
 
 ## HQ job agents
 
@@ -130,9 +143,9 @@ Inspected against `@google/gemini-cli` 0.74.1. The app's settings and flags are 
 
 ## Switched off
 
-Continuous discovery, the work queue, loops, release candidates, the planner and private sync needed the retired site. They are off behind `SITE_FEATURES` in `site.mjs` and `siteFeatures` in `main.swift`, and their menu items are not shown.
+Continuous discovery, the work queue, loops, release candidates, the planner and private sync needed the retired site. They are off behind `SITE_FEATURES` in `site.mjs` and `siteFeatures` in `main.swift`, and their menu items are not shown. The read-only checks above take the place of the scan, loops and releases features.
 
 ## Tests
 
-- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, judge jobs (`judge.mjs`: two read-only judges and the verdict rules), Gemini's settings and argv, the local model, the cloud model and its key, difficulty, out-of-tokens handling and the usage summary, with simulated CLIs, a simulated Ollama and a simulated cloud service on loopback. Offline, no real CLIs.
+- `npm run test:hq-mac` (repository root): the worker queue tests, the planning step, judge jobs (`judge.mjs`: two read-only judges and the verdict rules), steward jobs (`steward.mjs`: the four read-only checks, with this repository's own check code in a fixture checkout and a simulated `gh`), Gemini's settings and argv, the local model, the cloud model and its key, difficulty, out-of-tokens handling and the usage summary, with simulated CLIs, a simulated Ollama and a simulated cloud service on loopback. Offline, no real CLIs.
 - `npm run test:hq-mac:bundled`: every test in this folder. The app's own tests need the check engine: run `bash hq-mac/build-engine.sh` on a Mac first.

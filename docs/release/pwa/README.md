@@ -22,7 +22,20 @@ Use the protected HTTPS pilot URL from the release operator. Confirm the **Stagi
 
 [Apple Safari installation instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios) · [Chrome install documentation](https://developer.chrome.com/docs/devtools/progressive-web-apps)
 
+## Offline guardrails
+
+threadflo needs internet to post anything. While offline, staff are not stuck:
+
+- **Every screen** shows *Network unavailable*: nothing is posted until reconnecting, and work saved on the device is kept. On idle screens the banner links to **Offline notes**.
+- **Opening the installed app offline** shows the offline page, which now includes **Offline notes**: what was sold or received, item, quantity, amount, customer or supplier and a free note. Notes are saved in this browser's storage on the device only. They are never posted, never move stock and never record a payment. The page makes no network requests.
+- **After reconnecting**, signed-in staff see *N offline notes to enter*. **Review** opens **More → Settings → Offline notes**, where each note links to Sales or Purchase. Staff enter it through the normal screen, with its usual stock and duplicate checks, then choose **Mark as entered**. **Discard** asks for confirmation.
+- **Shared devices**: each note carries the business last signed in on that device (an id only). Another business signing in on the same device does not see those notes. Notes written before anyone signed in are shown to whoever signs in next, labelled as such.
+- Drafts already kept on the device are unchanged: Sales visit and order drafts (local storage), Purchase invoice photos (IndexedDB outbox) and saved invoice drafts (server, with a session reference).
+
+Checks: the unit suite `scripts/pwa-offline-notes-tests.ts` (in the fast job as `pwa-offline-notes`) and the offline-notes scenario in `scripts/pwa-pilot-browser-tests.cjs`. The service worker cache is `threadflo-pwa-static-v3`.
+
 ## Pilot gates
 
 - [Acceptance evidence and platform matrix](acceptance.md)
 - [Actual-device and release checklist](device-checklist.md)
+- [Production device test runbook](production-device-test.md)

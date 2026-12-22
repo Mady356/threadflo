@@ -4,7 +4,7 @@ name: Sales
 part: App
 parent: infra:threadflo
 status: draft
-revision: 26a982c09ecb46977613eb72e9708e9b0df5c4a57462741b597e966f5bbb52ef
+revision: 05f3d51537bbf8c3ae124dfb7a02a035ad39563a223a6cd378edaa08963e9def
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -29,7 +29,7 @@ Next check recorded in the Living Map: Trace one customer order through Producti
 
 ## Out of scope
 
-Each of these has its own manifesto and is judged there: Sales Orders, Stock reservations, Post sale, Post sales return, Sale.
+Each of these has its own manifesto and is judged there: Sales Orders, Stock reservations, Post sale, Post sales return, Sale, Wholesale catalogue, Buyer follow-up, Returns & quality insight.
 
 ## Evidence so far
 

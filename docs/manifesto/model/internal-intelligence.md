@@ -4,7 +4,7 @@ name: Internal intelligence
 part: Intelligence
 parent: infra:threadflo
 status: draft
-revision: 94544b5c164d45144b8d15982d7e936393ed46512cc0f9c831bea63792297482
+revision: 5c28ac470e1127ce42d4ec4281d8da192636fbc429e029024bec49959067777e
 ---
 > Draft generated from the Living Map on 2026-12-20. Not founder-approved.
 
@@ -31,5 +31,5 @@ Nothing is written yet.
 
 ## Evidence so far
 
-- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): An end-to-end profile trace has not been reviewed.
+- 2026-12-20 · Living Map review (`lib/living-map/atlas.ts`): The capability registry, insight rules and report calculator named in the two-track architecture are on main with tests. An end-to-end profile trace has not been reviewed.
 - 2026-12-20 · Code status (`lib/living-map/graph.ts`): partial. Gap recorded: An end-to-end profile trace has not been reviewed.

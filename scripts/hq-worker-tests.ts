@@ -27,6 +27,23 @@ import { manifestoFor } from "../lib/living-map/manifesto";
 import { readAssessPlan, readVerdict, verdictStale } from "../lib/living-map/manifesto-verdict";
 import { publishedAssessments, sessionCommand } from "../lib/living-map/scoped-session-service";
 import { jobUsage, readPlan, sentTo, taskAgents, weekUsage } from "../lib/living-map/hq-work";
+// @ts-ignore
+import { compactEvaluations, stewardPlan } from "../hq-mac/steward.mjs";
+import { queueSteward, reusableHistory, stewardGoals, stewardPacket } from "../lib/living-map/hq-steward";
+import { readStewardPlan, readStewardReport, stewardTallyText } from "../lib/living-map/steward-report";
+import { EVALUATIONS } from "../lib/living-map/agents/evaluation-steward/registry";
+import { stewardRun } from "../lib/living-map/agents/evaluation-steward/steward";
+import { deliverNotice, endpointHash, noticeFrom, pushStatus, removePushSubscription, savePushSubscription, testPush,
+  type WorkerNotice } from "../lib/living-map/hq-notify";
+import { pushConfig, type PushOutcome, type PushTarget } from "../lib/living-map/hq-push";
+import { createECDH, createHmac, generateKeyPairSync } from "node:crypto";
+import { answerSlackEvent, fileSlackMessage, slackConfig, slackVariables, slackView, type MatchItem, type SlackSend } from "../lib/living-map/hq-slack";
+import type { SlackChannel } from "../lib/living-map/hq-notify";
+import { answerSlackCommand, answerSlackInteraction, deleteNote, editNote, noteGoals, notePacket, notesView, queueNoteJob, slackFounders,
+  type NotesOptions, type NotesSend, type Understand } from "../lib/living-map/hq-slack-notes";
+import { deleteEntry, forgetLogisticsStored, logisticsView, saveEntry } from "../lib/living-map/hq-logistics";
+import { settingsStatus } from "../lib/living-map/hq-logistics-settings";
+import { addTodo, backfillNoteTodos, deleteTodo, editTodo, forgetTodosStored, todoFromNote, todosView } from "../lib/living-map/hq-todos";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
 const code = (name: string, status = 409) => ({ code: name, status });
@@ -955,4 +972,1133 @@ test("a plan with cloud-built tasks round-trips both approvals with its service 
   assert.deepEqual(stopped.events.filter(event => event.kind === "provider_exhausted").map(event => event.details),
     [{ provider: "cloud", until: new Date(until).toISOString() }]);
   assert.equal(jobUsage(job, stopped.events)?.totals.starts, 6);
+});
+
+// Steward jobs through the real queue: no migration, the same plan digest and both approvals, a simulated check on the
+// Mac, and a report HQ reads again. The evaluation check is compared with the last run HQ recorded and nothing else.
+test("a steward job is queued without a migration, takes both approvals, and its report changes nothing but the job", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  const top = mkdtempSync(join(tmpdir(), "hq-mac-steward-"));
+  t.after(async () => { await app.end(); await admin.end(); rmSync(top, { recursive: true, force: true }); });
+  const founder = randomUUID(), cofounder = randomUUID();
+  const repository = "https://github.com/Mady356/threadflo.git";
+  const baseline = "1".repeat(40);
+  const pin = { repository, baseline };
+  const untouched = async () => (await admin.query(`SELECT (SELECT count(*) FROM threadflo_hq.worker_jobs WHERE packet->>'kind' IS DISTINCT FROM 'steward')::int AS others,
+    (SELECT coalesce(max(updated_at), 'epoch') FROM threadflo_hq.worker_jobs WHERE packet->>'kind' IS DISTINCT FROM 'steward') AS latest`)).rows[0];
+  const before = await untouched();
+
+  // The packet is fixed by HQ: one of four checks at the deployed commit. Nothing else can be asked for.
+  await assert.rejects(queueSteward(app, founder, "scan", pin), code("invalid_command", 400));
+  await assert.rejects(queueSteward(app, founder, { agent: "stack-librarian" }, pin), code("invalid_command", 400));
+  await assert.rejects(queueSteward(app, founder, "stack-librarian", { repository, baseline: null }), code("baseline_configuration_required", 503));
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.worker_jobs WHERE packet->>'kind'='steward'")).rows[0].n, 0);
+  const queued = await queueSteward(app, founder, "stack-librarian", pin);
+  assert.match(queued.goal, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  const packetOf = async (goal: string) => (await admin.query("SELECT packet, repository, queued_by, state FROM threadflo_hq.worker_jobs WHERE goal=$1", [goal])).rows[0];
+  const stored = await packetOf(queued.goal);
+  assert.deepEqual(stored.packet, { goal: queued.goal, kind: "steward",
+    spec: { objective: stored.packet.spec.objective, priority: "normal", baseline, repository, ref: baseline, policy: "read-only-steward-v1", agent: "stack-librarian" },
+    knowledge: { pinned: { components: [] } } });
+  assert.deepEqual(stored.packet, stewardPacket(queued.goal, "stack-librarian", pin));
+  assert.match(stored.packet.spec.objective, /^Check pull request stacks\nRead only\. No agent or model starts\./);
+  assert.deepEqual([stored.repository, stored.queued_by, stored.state], [repository, founder, "queued"]);
+  // One open job for a check. Another check can be queued beside it.
+  await assert.rejects(queueSteward(app, cofounder, "stack-librarian", pin), code("already_queued"));
+  // Every founder reads a steward job: it belongs to the repository, not to a session.
+  assert.deepEqual(await stewardGoals(app, [queued.goal, randomUUID()]), [queued.goal]);
+  const view = async (goal: string) => (await workerOverview(app, goal)).jobs.find(job => job.goal === goal);
+  const listed = await view(queued.goal);
+  assert.deepEqual([listed.title, listed.kind, listed.steward, listed.assess], ["Check pull request stacks", "steward", { agent: "stack-librarian", baseline }, null]);
+  assert.ok(!("packet" in listed) && !("objective" in listed));
+  assert.ok((await workerOverview(app, null)).jobs.filter(job => job.kind !== "steward").every(job => job.steward === null));
+
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, founder)).code, name: "Steward Mac" });
+  const device = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+  const call = async (route: string, body: Record<string, unknown>) => {
+    const input = wire(body);
+    if (route === "claim") return wire({ job: await claimJob(app, device, input.repository) });
+    if (route === "heartbeat") return wire(await heartbeat(app, device, input));
+    if (route === "report") return wire(await report(app, device, input));
+    if (route === "result") return wire(await recordResult(app, device, input));
+    throw new Error("unknown route");
+  };
+  const dir = join(top, "private"), root = join(top, "sessions");
+  mkdirSync(dir); mkdirSync(root);
+  const scores = JSON.parse(readFileSync("fixtures/agents/evaluation-steward/baseline-report.json", "utf8"));
+  const mac = { clock: Date.now(), dialogs: [] as { planSha256: string; steward?: boolean }[], answer: true, ran: [] as string[], started: 0, gh: "",
+    rows: [{ tone: "attention", title: "#7 · stale base", detail: "Base moved. Mail ops@example.com", ref: "pull/7" }, { tone: "info", title: "#6 · closed contained in merge", detail: "Closed.", ref: "pull/6" },
+      { tone: "unverified", title: "#5 · review unknown", detail: "", ref: "https://example.com/" }] as unknown[] };
+  const never = async () => { mac.started++; throw new Error("A steward job starts no agent."); };
+  const client = macWorker({ dir, root, repository, call, objectives: { prepare: never, start: never, defer() {}, stop() {} },
+    confirm: async (request: { planSha256: string }) => { mac.dialogs.push(request); return mac.answer; },
+    local: { revision: () => baseline, hasSpace: () => true }, receipts: () => ({ claude: { status: "Passed" }, codex: { status: "Passed" } }),
+    now: () => mac.clock, pause: async (ms: number) => { mac.clock += ms; }, planner: never, judge: never,
+    // The check, standing in for steward-run.mjs. The evaluation check is the real engine on a recorded score report.
+    steward: { ready: (agent: string) => ["release-steward", "stack-librarian"].includes(agent) ? mac.gh : "",
+      run: async ({ agent, spec, ranAt }: { agent: string; spec: { history?: string[]; baseline: string }; ranAt: string }, context: { heartbeat: () => Promise<void> }) => {
+        mac.ran.push(agent);
+        mac.clock += 25_000; await context.heartbeat();
+        if (agent !== "evaluation-steward") return { report: { headline: "2 open pull requests in 1 stack · 3 pull requests read", rows: mac.rows, caveats: ["One call failed"] } };
+        const evaluation = EVALUATIONS[0];
+        const result = stewardRun({ evaluation, adapter: "oracle", report: scores, historyText: (spec.history ?? []).join("\n"), sha: spec.baseline, recordedAt: ranAt });
+        return { report: compactEvaluations([{ evaluation: evaluation.id, adapter: "oracle", role: "reference", result }]) };
+      } } });
+  const later = async () => { mac.clock += 61_000; return client.tick(); };
+  const approveAndRun = async (goal: string, by = founder) => {
+    await client.tick();
+    await founderControl(app, by, { action: "approve_plan", goal, planSha256: (await view(goal)).planSha256 });
+    return later();
+  };
+
+  // The Mac plans without an agent. HQ and the Mac agree on the digest. Nothing runs before both approvals.
+  await client.tick();
+  const parked = await view(queued.goal);
+  assert.deepEqual([parked.state, parked.parked, parked.proposedBy], ["awaiting_plan_approval", true, device.id]);
+  assert.deepEqual(parked.plan, stewardPlan(stored.packet.spec).plan);
+  assert.deepEqual(readStewardPlan(parked.plan), { kind: "steward", format: "threadflo-hq-mac/steward/1", agent: "stack-librarian", base: baseline, source: "github",
+    reads: parked.plan.reads, compares: null, limits: { starts: "0", minutes: "10" }, boundary: parked.plan.boundary });
+  assert.equal(parked.planSha256, planDigest(stored.packet.spec, parked.plan));
+  await later(); await later();
+  assert.deepEqual([mac.ran.length, mac.dialogs.length], [0, 0]);
+  await assert.rejects(founderControl(app, founder, { action: "approve_plan", goal: queued.goal, planSha256: "0".repeat(64) }), code("stale_plan"));
+  // HQ approved, the Mac declined: nothing runs, and the check can be queued again.
+  await founderControl(app, founder, { action: "approve_plan", goal: queued.goal, planSha256: parked.planSha256 });
+  mac.answer = false;
+  await later();
+  assert.deepEqual([(await view(queued.goal)).state, (await view(queued.goal)).reason, mac.ran.length, mac.dialogs.length], ["failed", "mac_declined", 0, 1]);
+  assert.equal(mac.dialogs[0].steward, true);
+
+  // No gh on the Mac: a check that needs GitHub fails with a plain reason before any founder is asked to approve.
+  mac.answer = true; mac.gh = "gh_not_signed_in";
+  const blocked = await queueSteward(app, cofounder, "release-steward", pin);
+  await client.tick();
+  const refused = await view(blocked.goal);
+  assert.deepEqual([refused.state, refused.reason, refused.plan, refused.planSha256, mac.dialogs.length], ["failed", "gh_not_signed_in", null, null, 1]);
+  mac.gh = "";
+
+  // Both approvals: one check, and a report. The founder's approval alone never runs it.
+  const second = await queueSteward(app, cofounder, "stack-librarian", pin);
+  await client.tick();
+  await founderControl(app, cofounder, { action: "approve_plan", goal: second.goal, planSha256: (await view(second.goal)).planSha256 });
+  assert.equal(mac.ran.length, 0);
+  assert.equal(await later(), "HQ job · report recorded · nothing was changed");
+  const done = await view(second.goal);
+  assert.deepEqual([done.state, done.macApproved, mac.ran, mac.started, done.candidate.verdict], ["awaiting_delivery", true, ["stack-librarian"], 0, "human_review"]);
+  const read = readStewardReport(done.candidate, done.steward)!;
+  assert.deepEqual([read.agent, read.base, read.headline, read.caveats], ["stack-librarian", baseline, "2 open pull requests in 1 stack · 3 pull requests read", ["One call failed"]]);
+  // The e-mail address never left the Mac, and the link that was not a pull request or a compare is not a link.
+  assert.deepEqual(read.rows, [{ tone: "attention", title: "#7 · stale base", detail: "", href: "https://github.com/Mady356/threadflo/pull/7" },
+    { tone: "info", title: "#6 · closed contained in merge", detail: "Closed.", href: "https://github.com/Mady356/threadflo/pull/6" },
+    { tone: "unverified", title: "#5 · review unknown", detail: "", href: null }]);
+  assert.deepEqual([read.tally, read.withheld, stewardTallyText(read)], [{ attention: 1, unverified: 1, info: 1, ok: 0 }, 1, "1 needs attention · 1 not verified · 1 for information"]);
+  assert.ok(!JSON.stringify(done.candidate).includes("example.com"));
+  // The receipt is read against the job's own packet: it is not a report for another check or another commit.
+  assert.equal(readStewardReport(done.candidate, { agent: "release-steward", baseline }), null);
+  assert.equal(readStewardReport(done.candidate, { agent: "stack-librarian", baseline: "2".repeat(40) }), null);
+  // It is not a verdict either: nothing reaches the map's ratings.
+  assert.deepEqual((await workerOverview(app, null)).verdicts.filter(verdict => verdict.goal === second.goal), []);
+
+  // Evaluations: the first run has nothing to compare with. HQ keeps its score line in the job's result only.
+  const first = await queueSteward(app, founder, "evaluation-steward", pin);
+  assert.equal("history" in (await packetOf(first.goal)).packet.spec, false);
+  await approveAndRun(first.goal);
+  const firstJob = await view(first.goal);
+  assert.equal(firstJob.plan.compares, "0");
+  const firstReport = readStewardReport(firstJob.candidate, firstJob.steward)!;
+  assert.match(firstReport.rows[0].title, /first recorded run$/);
+  assert.equal(firstReport.history.length, 1);
+  assert.deepEqual(reusableHistory(firstReport.history, baseline), firstReport.history);
+  // A line about another commit, an unregistered adapter, or one that is not a record is never handed to the next run.
+  const record = JSON.parse(firstReport.history[0]);
+  assert.deepEqual(reusableHistory(firstReport.history, "2".repeat(40)), []);
+  assert.deepEqual(reusableHistory([JSON.stringify({ ...record, adapter: "scripts/evil.mjs" }), JSON.stringify({ ...record, evaluationId: "other" }), "{}", "not json",
+    firstReport.history[0] + "\n" + firstReport.history[0]], baseline), []);
+  // The next run is pinned to the earlier score: it is in the packet, so both approvals cover it.
+  const next = await queueSteward(app, cofounder, "evaluation-steward", pin);
+  assert.deepEqual((await packetOf(next.goal)).packet.spec.history, firstReport.history);
+  await approveAndRun(next.goal, cofounder);
+  const nextJob = await view(next.goal);
+  assert.equal(nextJob.plan.compares, "1");
+  const nextReport = readStewardReport(nextJob.candidate, nextJob.steward)!;
+  assert.deepEqual([nextReport.rows[0].tone, nextReport.rows[0].title.split(" · ").at(-1)], ["ok", "unchanged"]);
+  assert.ok(!/accuracy|readiness/i.test(JSON.stringify(nextReport)));
+  // A founder discards both reports by cancelling their jobs. The run after that starts without a baseline again.
+  for (const goal of [first.goal, next.goal]) await founderControl(app, founder, { action: "cancel", goal });
+  const fresh = await queueSteward(app, founder, "evaluation-steward", pin);
+  assert.equal("history" in (await packetOf(fresh.goal)).packet.spec, false);
+  await founderControl(app, founder, { action: "cancel", goal: fresh.goal });
+
+  // Nothing but steward job rows changed, and the schema is the one migration 003 made.
+  assert.deepEqual(await untouched(), before);
+  const { rows: columns } = await admin.query(`SELECT string_agg(column_name, ',' ORDER BY ordinal_position) AS names FROM information_schema.columns
+    WHERE table_schema='threadflo_hq' AND table_name='worker_jobs'`);
+  assert.equal(columns[0].names, "goal,packet,repository,state,control,control_by,fence,worker,lease_expires_at,stalled_at,plan,plan_sha256,approved_plan_sha256,approved_by,approved_at,proposed_by,any_device,candidate,reason,queued_by,queued_at,updated_at");
+  assert.equal(mac.started, 0);
+});
+
+// Notifications ride beside the queue, never inside it. 004 is applied by hand after this code ships, so the first half
+// of this test runs without it.
+test("founders are told once per event on the browsers they switched on, and the queue never depends on it", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  // A key pair made for this test and thrown away. The real one exists only in the founders' Vercel settings.
+  const jwk = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" });
+  const config = pushConfig({ THREADFLO_HQ_PUSH_PRIVATE_KEY: jwk.d,
+    THREADFLO_HQ_PUSH_PUBLIC_KEY: Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x!, "base64url"), Buffer.from(jwk.y!, "base64url")]).toString("base64url") },
+    "https://hq.example.test")!;
+  assert.ok(config);
+  const browser = (service = "https://fcm.googleapis.com/fcm/send/"): PushTarget => {
+    const keys = createECDH("prime256v1");
+    keys.generateKeys();
+    return { endpoint: service + randomUUID(), p256dh: keys.getPublicKey("base64url"), auth: randomBytes(16).toString("base64url") };
+  };
+  const mady = randomUUID(), advik = randomUUID();
+  const laptop = browser(), phone = browser("https://web.push.apple.com/"), adviks = browser("https://updates.push.services.mozilla.com/wpush/v2/");
+  const sent: { endpoint: string; message: { title: string; body: string; url: string; tag: string } }[] = [];
+  let answer: PushOutcome | "throw" = "sent";
+  const send = async (_config: unknown, target: PushTarget, payload: string): Promise<PushOutcome> => {
+    sent.push({ endpoint: target.endpoint, message: JSON.parse(payload) });
+    if (answer === "throw") throw new Error("push service down");
+    return answer;
+  };
+  let readers = (founders: string[]) => founders;
+  const deliver = (notice: WorkerNotice | null) => deliverNotice(app, notice!, { config, send, readers: founders => readers(founders) });
+  const told = () => sent.splice(0).map(item => item.endpoint).sort();
+
+  // Advik's Mac. Mady queues a job; the Mac proposes a plan.
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, advik)).code, name: "Advik's MacBook" });
+  const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const repository = "https://example.com/notify.git";
+  const queue = async (objective: string) => {
+    const goal = randomUUID();
+    const spec = { repository, baseline: "f".repeat(40), objective };
+    await queueJob(app, mady, goal, { goal, spec, knowledge: { session: randomUUID() } });
+    return goal;
+  };
+  const propose = async (goal: string, plan: Record<string, unknown>) => {
+    const claim = await claimJob(app, mac, repository);
+    assert.equal(claim.goal, goal);
+    const input = { goal, fence: claim.fence, state: "awaiting_plan_approval", plan, events: [{ seq: 0, kind: "plan_proposed", details: {} }] };
+    return { fence: claim.fence as number, input, output: await report(app, mac, input) };
+  };
+  const goal = await queue("HQ V5: objective\nGoal: Receive 28 of 30 pieces\nPROMPT-BODY-STAYS-IN-HQ and its files");
+  const proposed = await propose(goal, { tasks: ["PLAN-TEXT-STAYS-IN-HQ"] });
+  const planReady = noticeFrom("report", proposed.input, proposed.output);
+  assert.equal(planReady?.kind, "plan_ready");
+  const digest = planReady!.key;
+
+  // Before 004: HQ says notifications are not set up, sends nothing, and the queue above worked regardless.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.push_subscriptions') AS found")).rows[0].found, null);
+  assert.deepEqual(await pushStatus(app, mady, config), { state: "unstored", publicKey: null, devices: [] });
+  assert.deepEqual(await pushStatus(app, mady, null), { state: "unset", publicKey: null, devices: [] });
+  await assert.rejects(savePushSubscription(app, mady, laptop, config), { code: "push_unstored" });
+  await assert.rejects(removePushSubscription(app, mady, laptop.endpoint), { code: "push_unstored" });
+  await assert.rejects(testPush(app, mady, laptop.endpoint, { config, send }), { code: "push_unstored" });
+  assert.deepEqual(await deliver(planReady), { outcome: "unstored", sent: 0, failed: 0, removed: 0 });
+  assert.equal(sent.length, 0);
+
+  // 004 is additive and can be run again.
+  const migration = await readFile(new URL("../supabase/hq/004_notifications.sql", import.meta.url), "utf8");
+  const before = (await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs;
+  await admin.query(migration);
+  await admin.query(migration);
+  assert.equal((await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs, before);
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try {
+      await client.query(`SET ROLE ${role}`);
+      await assert.rejects(client.query("SELECT endpoint FROM threadflo_hq.push_subscriptions"), { code: "42501" });
+      await assert.rejects(client.query("SELECT goal FROM threadflo_hq.worker_notices"), { code: "42501" });
+    } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+  // Without the keys nothing is stored and nothing is sent, whatever the database holds.
+  await assert.rejects(savePushSubscription(app, mady, laptop, null), { code: "push_unset" });
+  assert.deepEqual(await deliverNotice(app, planReady!, { config: null, send, readers }), { outcome: "unset", sent: 0, failed: 0, removed: 0 });
+  await assert.rejects(testPush(app, mady, laptop.endpoint, { config: null, send }), { code: "push_unset" });
+
+  // "Notify me on this device": Mady on a laptop and a phone, Advik on one browser.
+  assert.deepEqual(await savePushSubscription(app, mady, laptop, config), { state: "ready", publicKey: config.publicKey, devices: [endpointHash(laptop.endpoint)] });
+  assert.deepEqual((await savePushSubscription(app, mady, phone, config)).devices, [laptop, phone].map(item => endpointHash(item.endpoint)));
+  await savePushSubscription(app, advik, adviks, config);
+  await savePushSubscription(app, mady, laptop, config);
+  assert.equal((await pushStatus(app, mady, config)).devices.length, 2);
+  assert.deepEqual((await pushStatus(app, advik, config)).devices, [endpointHash(adviks.endpoint)]);
+  for (const bad of [{ ...laptop, endpoint: "https://hq.example.test/steal" }, { ...laptop, auth: "short" }, null, "x"]) {
+    await assert.rejects(savePushSubscription(app, mady, bad, config), { code: "invalid_subscription" });
+  }
+  // The stored row can be replaced or removed, never pointed at another address.
+  await assert.rejects(app.query("UPDATE threadflo_hq.push_subscriptions SET endpoint='https://example.test/x'"), { code: "42501" });
+
+  // 1. A plan waits for approval: both founders, on every device they switched on. Sent once, however often it is retried.
+  assert.deepEqual(await deliver(planReady), { outcome: "sent", sent: 3, failed: 0, removed: 0 });
+  assert.deepEqual(sent[0].message, { title: "Plan to approve", body: "Receive 28 of 30 pieces · from Advik's MacBook",
+    url: "/internal/control-room/map?area=work&job=" + goal, tag: "hq-job-" + goal });
+  assert.ok(!JSON.stringify(sent).includes("STAYS-IN-HQ"));
+  assert.deepEqual(told(), [laptop, phone, adviks].map(item => item.endpoint).sort());
+  assert.equal((await deliver(planReady)).outcome, "duplicate");
+  // The Mac's request is retried after a lost answer: the same plan, the same fingerprint, no second notification.
+  const retried = await report(app, mac, { ...proposed.input, events: [] });
+  assert.deepEqual(noticeFrom("report", proposed.input, retried), planReady);
+  assert.equal((await deliver(noticeFrom("report", proposed.input, retried))).outcome, "duplicate");
+  assert.equal(sent.length, 0);
+  // A different plan has a different fingerprint and needs a new approval, so it is announced.
+  const replaced = await report(app, mac, { ...proposed.input, plan: { tasks: ["second plan"] }, events: [] });
+  const replacement = noticeFrom("report", proposed.input, replaced)!;
+  assert.notEqual(replacement.key, digest);
+  // Two servers handle the same event at once: exactly one sends.
+  const raced = await Promise.all([deliver(replacement), deliver(replacement), deliver(replacement)]);
+  assert.deepEqual(raced.map(item => item.outcome).sort(), ["duplicate", "duplicate", "sent"]);
+  assert.equal(told().length, 3);
+
+  // A second job, proposed before anything is approved (an approved plan is claimed ahead of the queue).
+  const own = await queue("Goal: Advik's own job");
+  const ownPlan = await propose(own, { tasks: ["own"] });
+
+  // 2. Mady approves: Advik, whose Mac it is, is told to confirm. Mady is not told about her own approval.
+  const approval = { action: "approve_plan", goal, planSha256: replacement.key };
+  const confirm = noticeFrom("founder", approval, await founderControl(app, mady, approval), mady);
+  assert.equal((await deliver(confirm)).sent, 1);
+  assert.equal(sent[0].message.title, "Confirm on Advik's MacBook");
+  assert.deepEqual(told(), [adviks.endpoint]);
+  assert.equal((await deliver(noticeFrom("founder", approval, await founderControl(app, mady, approval), mady))).outcome, "duplicate");
+  // Had Advik approved the plan from his own Mac, nobody would be interrupted.
+  const ownApproval = { action: "approve_plan", goal: own, planSha256: (ownPlan.output as { planSha256: string }).planSha256 };
+  assert.deepEqual(await deliver(noticeFrom("founder", ownApproval, await founderControl(app, advik, ownApproval), advik)), { outcome: "nobody", sent: 0, failed: 0, removed: 0 });
+  assert.equal(sent.length, 0);
+
+  // 3. The Mac confirms, runs and records a result: both founders are told once.
+  const claim = await claimJob(app, mac, repository);
+  assert.equal(claim.goal, goal);
+  const held = { goal, fence: claim.fence };
+  const confirmed = { ...held, events: [{ seq: 0, kind: "mac_approved", details: { planSha256: replacement.key } }] };
+  assert.equal(noticeFrom("report", confirmed, await report(app, mac, confirmed)), null);
+  assert.equal(noticeFrom("report", { ...held, state: "running" }, await report(app, mac, { ...held, state: "running" })), null);
+  const result = { ...held, candidate: { artifactSha256: "a".repeat(64), verificationKey: "b".repeat(64), verdict: "ready", receipt: { tests: { summary: "1 passed" } } } };
+  const finished = noticeFrom("result", result, await recordResult(app, mac, result));
+  assert.deepEqual(finished, { kind: "result", goal, key: String(claim.fence) });
+  // A founder who cannot read the job (not in its session) hears nothing about it.
+  readers = founders => founders.filter(founder => founder === mady);
+  assert.equal((await deliver(finished)).sent, 2);
+  assert.deepEqual(sent[0].message, { title: "Result ready", body: "Receive 28 of 30 pieces", url: "/internal/control-room/map?area=work&job=" + goal, tag: "hq-job-" + goal });
+  assert.deepEqual(told(), [laptop.endpoint, phone.endpoint].sort());
+  readers = founders => founders;
+  assert.equal((await deliver(finished)).outcome, "duplicate");
+  // The Mac retries the result after a lost answer: the queue refuses it, so there is nothing to announce.
+  await assert.rejects(recordResult(app, mac, result), code("stale_claim"));
+
+  // 4. A job stops because an agent ran out of tokens. One notification, and it says so.
+  const ownClaim = await claimJob(app, mac, repository);
+  assert.equal(ownClaim.goal, own);
+  const failure = { goal: own, fence: ownClaim.fence, state: "failed", reason: "provider_exhausted",
+    events: [{ seq: 0, kind: "provider_exhausted", details: { provider: "claude" } }] };
+  const spent = noticeFrom("report", failure, await report(app, mac, failure));
+  // A push service that is down, or one that throws, costs the notification and nothing else.
+  answer = "failed";
+  assert.deepEqual(await deliver(spent), { outcome: "sent", sent: 0, failed: 3, removed: 0 });
+  assert.deepEqual(sent[0].message, { title: "Out of tokens · job stopped", body: "Advik's own job · on Advik's MacBook",
+    url: "/internal/control-room/map?area=work&job=" + own, tag: "hq-job-" + own });
+  sent.length = 0;
+  assert.equal((await deliver(spent)).outcome, "duplicate");
+  answer = "throw";
+  const third = await queue("Fix /Users/mady/threadflo/lib/secret.ts and sk-" + "a".repeat(30));
+  const thirdPlan = await propose(third, { tasks: ["third"] });
+  const leaky = noticeFrom("report", thirdPlan.input, thirdPlan.output);
+  assert.deepEqual(await deliver(leaky), { outcome: "sent", sent: 0, failed: 3, removed: 0 });
+  // A title that looks like a path or a key never leaves HQ.
+  assert.equal(sent[0].message.body, "An HQ job · from Advik's MacBook");
+  assert.ok(!/Users|sk-|secret/.test(JSON.stringify(sent)));
+  sent.length = 0;
+  // A job a person declined at the Mac: that Mac's founder is not told what he just did.
+  const thirdApproval = { action: "approve_plan", goal: third, planSha256: leaky!.key };
+  await founderControl(app, mady, thirdApproval);
+  const thirdClaim = await claimJob(app, mac, repository);
+  const declined = { goal: third, fence: thirdClaim.fence, state: "failed", reason: "mac_declined" };
+  answer = "sent";
+  assert.equal((await deliver(noticeFrom("report", declined, await report(app, mac, declined)))).sent, 2);
+  assert.equal(sent[0].message.title, "Job stopped");
+  assert.deepEqual(told(), [laptop.endpoint, phone.endpoint].sort());
+
+  // A browser whose subscription has expired is forgotten the first time its push service says so.
+  const fourth = await queue("Goal: Fourth job");
+  const fourthPlan = await propose(fourth, { tasks: ["fourth"] });
+  const gone = async (_config: unknown, target: PushTarget): Promise<PushOutcome> => target.endpoint === phone.endpoint ? "gone" : "sent";
+  assert.deepEqual(await deliverNotice(app, noticeFrom("report", fourthPlan.input, fourthPlan.output)!, { config, send: gone, readers }),
+    { outcome: "sent", sent: 2, failed: 0, removed: 1 });
+  assert.deepEqual((await pushStatus(app, mady, config)).devices, [endpointHash(laptop.endpoint)]);
+  // A notice about a job that does not exist is dropped without a row.
+  assert.equal((await deliver({ kind: "result", goal: randomUUID(), key: "1" })).outcome, "unknown_job");
+  // The record of what was sent cannot be rewritten or removed by the app.
+  await assert.rejects(app.query("UPDATE threadflo_hq.worker_notices SET key='0'"), { code: "42501" });
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.worker_notices"), { code: "42501" });
+  assert.equal((await admin.query("SELECT count(*)::int AS notices FROM threadflo_hq.worker_notices")).rows[0].notices, 9);
+
+  // "Send a test" goes to the founder's own browser only.
+  assert.deepEqual(await testPush(app, mady, laptop.endpoint, { config, send }), { sent: true, gone: false });
+  assert.deepEqual(sent.splice(0).map(item => [item.endpoint, item.message.body]), [[laptop.endpoint, "Notifications are on for this device."]]);
+  await assert.rejects(testPush(app, mady, adviks.endpoint, { config, send }), { code: "unknown_subscription" });
+  assert.equal(sent.length, 0);
+  // "Turn off" removes only the founder's own device. The same browser signing in as the other founder moves to them.
+  assert.equal((await removePushSubscription(app, mady, adviks.endpoint)).devices.length, 1);
+  assert.equal((await pushStatus(app, advik, config)).devices.length, 1);
+  await savePushSubscription(app, advik, laptop, config);
+  assert.deepEqual((await pushStatus(app, mady, config)).devices, []);
+  assert.equal((await pushStatus(app, advik, config)).devices.length, 2);
+  assert.deepEqual((await removePushSubscription(app, advik, laptop.endpoint)).devices, [endpointHash(adviks.endpoint)]);
+  // At most eight devices each: the oldest drops off.
+  const many = Array.from({ length: 9 }, () => browser());
+  for (const item of many) await savePushSubscription(app, mady, item, config);
+  assert.deepEqual((await pushStatus(app, mady, config)).devices, many.slice(1).map(item => endpointHash(item.endpoint)));
+});
+
+test("Slack: posted once per notice, signed messages kept once and filed, and nothing breaks before migration 005", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  const origin = "https://hq.example.test";
+  // Settings made for this test and thrown away. Slack itself is a local fake: nothing here reaches slack.com.
+  const config = slackConfig({ THREADFLO_HQ_SLACK_BOT_TOKEN: "xoxb-" + randomBytes(12).toString("hex"), THREADFLO_HQ_SLACK_SIGNING_SECRET: randomBytes(16).toString("hex"),
+    THREADFLO_HQ_SLACK_CHANNEL_ID: "C0HQFOUNDERS", THREADFLO_HQ_SLACK_TEAM_ID: "T0THREADFLO" }, origin)!;
+  assert.ok(config);
+  const posts: Record<string, unknown>[] = [];
+  let slackAnswer: "ok" | "refuse" | "throw" = "ok";
+  let postCount = 0;
+  const slack: SlackSend = async (method, body) => {
+    if (method === "users.info") return { ok: true, user: { name: "mady", profile: { display_name: body.user === "U0MADY" ? "Mady" : "", real_name: "Advik H" } } };
+    posts.push(body);
+    if (slackAnswer === "throw") throw new Error("slack down");
+    if (slackAnswer === "refuse") return null;
+    return { ok: true, channel: config.channel, ts: "17663" + String(10000 + ++postCount).padStart(5, "0") + ".000100" };
+  };
+  const mady = randomUUID(), advik = randomUUID();
+  const channel = (over: Partial<SlackChannel> = {}): SlackChannel => ({ config, send: slack, founders: [mady, advik], ...over });
+  const everyone = (founders: string[]) => founders;
+  // Every query the app makes, so the "not applied" path can show it never puts an error in the database log.
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, advik)).code, name: "Advik's Mac mini" });
+  const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const repository = "https://example.com/slack.git";
+  const queue = async (objective: string) => {
+    const goal = randomUUID();
+    const spec = { repository, baseline: "f".repeat(40), objective };
+    await queueJob(app, mady, goal, { goal, spec, knowledge: { session: randomUUID() } });
+    return goal;
+  };
+  const propose = async (goal: string, plan: Record<string, unknown>) => {
+    const claim = await claimJob(app, mac, repository);
+    assert.equal(claim.goal, goal);
+    const input = { goal, fence: claim.fence, state: "awaiting_plan_approval", plan, events: [] };
+    return noticeFrom("report", input, await report(app, mac, input))!;
+  };
+  const items: MatchItem[] = [{ id: "module:purchase", names: ["Purchase"] }, { id: "workflow:purchase.orders", names: ["Purchase Orders"] }];
+  const tasks: (() => Promise<unknown>)[] = [];
+  let next = 0;
+  const event = (fields: Record<string, unknown>, eventId = "Ev" + randomBytes(5).toString("hex").toUpperCase()) => ({ type: "event_callback", team_id: config.team,
+    event_id: eventId, event: { type: "message", channel: config.channel, channel_type: "channel", user: "U0MADY", ts: String(1766311200 + ++next) + ".000100",
+      text: "hello", ...fields } });
+  const signed = (db: Pool, body: unknown) => {
+    const raw = JSON.stringify(body), timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = "v0=" + createHmac("sha256", config.signingSecret).update(`v0:${timestamp}:${raw}`).digest("hex");
+    return answerSlackEvent(db, config, raw, { timestamp, signature }, { items: () => items, send: slack, later: task => { tasks.push(task); } });
+  };
+  const goal = await queue("HQ V5: objective\nGoal: Fix the purchase flow\nPROMPT-BODY-STAYS-IN-HQ");
+  const first = await propose(goal, { tasks: ["PLAN-TEXT-STAYS-IN-HQ"] });
+
+  // Before 005: "not set up", nothing posted, events answered 200 so Slack keeps the subscription, and no failed query.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.slack_messages') AS found")).rows[0].found, null);
+  assert.deepEqual(await slackView(watched, {}, { config }), { state: "unstored", missing: [],
+    channelUrl: "https://slack.com/app_redirect?team=T0THREADFLO&channel=C0HQFOUNDERS", messages: [] });
+  assert.deepEqual(await slackView(watched, {}, { config: null, env: {} }), { state: "unset", missing: [...slackVariables], channelUrl: null, messages: [] });
+  assert.deepEqual(await deliverNotice(watched, first, { config: null, readers: everyone, slack: channel() }),
+    { outcome: "unset", sent: 0, failed: 0, removed: 0, slack: "unstored" });
+  assert.equal(posts.length, 0);
+  assert.deepEqual(await signed(watched, event({ text: "module:purchase before the table" })), { status: 200, body: { ok: true, outcome: "unstored" } });
+  await assert.rejects(fileSlackMessage(watched, mady, { ts: "1766311200.000100", target: "dismiss" }, config), { code: "slack_unstored" });
+  assert.deepEqual(failures, []);
+  // Without the settings nothing is posted and the notice is not even claimed.
+  assert.deepEqual(await deliverNotice(app, first, { config: null, readers: everyone, slack: channel({ config: null }) }),
+    { outcome: "unset", sent: 0, failed: 0, removed: 0, slack: "unset" });
+
+  // 005 is additive and can be run again. Only the app's login can use it, and not to rewrite history.
+  const migration = await readFile(new URL("../supabase/hq/005_slack.sql", import.meta.url), "utf8");
+  const jobs = (await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs;
+  await admin.query(migration);
+  await admin.query(migration);
+  assert.equal((await admin.query("SELECT count(*)::int AS jobs FROM threadflo_hq.worker_jobs")).rows[0].jobs, jobs);
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try {
+      await client.query(`SET ROLE ${role}`);
+      for (const table of ["slack_messages", "slack_events", "slack_posts"]) await assert.rejects(client.query(`SELECT 1 FROM threadflo_hq.${table}`), { code: "42501" });
+    } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+
+  // Posting: the first plan's notice was already claimed above, so it is never posted. A new plan is posted once.
+  assert.equal((await deliverNotice(app, first, { config: null, readers: everyone, slack: channel() })).slack, "skipped");
+  const secondGoal = await queue("Goal: Purchase Orders screen\nPROMPT-BODY-STAYS-IN-HQ");
+  const second = { goal: secondGoal, notice: await propose(secondGoal, { tasks: ["second"] }) };
+  const raced = await Promise.all([1, 2, 3].map(() => deliverNotice(app, second.notice, { config: null, readers: everyone, slack: channel() })));
+  assert.deepEqual(raced.map(item => item.slack).sort(), ["posted", "skipped", "skipped"]);
+  assert.equal(posts.length, 1);
+  assert.deepEqual(posts[0], { channel: config.channel, text: "Plan to approve: Purchase Orders screen", unfurl_links: false, unfurl_media: false,
+    blocks: [{ type: "section", text: { type: "mrkdwn", text: `*Plan to approve*\nPurchase Orders screen\n<${origin}/internal/control-room/map?area=work&amp;job=${second.goal}|Open in HQ>` } }] });
+  assert.ok(!JSON.stringify(posts).includes("STAYS-IN-HQ") && !JSON.stringify(posts).includes("Mac mini"));
+  const { rows: [post] } = await admin.query("SELECT ts, goal, kind FROM threadflo_hq.slack_posts");
+  assert.deepEqual({ goal: post.goal, kind: post.kind }, { goal: second.goal, kind: "plan_ready" });
+  assert.equal((await deliverNotice(app, second.notice, { config: null, readers: everyone, slack: channel() })).slack, "skipped");
+  posts.length = 0;
+
+  // A Slack that refuses or is down costs the post and nothing else. A handoff not every founder can read is not named.
+  const third = await queue("Goal: Third job title");
+  const thirdNotice = await propose(third, { tasks: ["third"] });
+  slackAnswer = "refuse";
+  assert.equal((await deliverNotice(app, thirdNotice, { config: null, readers: founders => founders.filter(founder => founder === mady), slack: channel() })).slack, "failed");
+  assert.equal((posts.pop() as { text: string }).text, "Plan to approve: An HQ job");
+  slackAnswer = "throw";
+  const fourth = await queue("Goal: Fourth job");
+  assert.equal((await deliverNotice(app, await propose(fourth, { tasks: ["fourth"] }), { config: null, readers: everyone, slack: channel() })).slack, "failed");
+  slackAnswer = "ok";
+  posts.length = 0;
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_posts")).rows[0].n, 1);
+
+  // Reading. A reply in the thread of HQ's post is filed under that job; Slack's retry of the same event changes nothing.
+  const reply = event({ thread_ts: post.ts, text: "Approve after lunch?" });
+  assert.deepEqual(await signed(app, reply), { status: 200, body: { ok: true, outcome: "stored" } });
+  assert.deepEqual(await signed(app, reply), { status: 200, body: { ok: true, outcome: "duplicate" } });
+  assert.deepEqual(await signed(app, { ...reply, event_id: "EvRETRYSAMEMSG" }), { status: 200, body: { ok: true, outcome: "duplicate" } });
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_messages")).rows[0].n, 1);
+  // The author's name is looked up once, after the answer.
+  assert.equal(tasks.length, 1);
+  await tasks.splice(0)[0]();
+  // A link to a job on this HQ; a link to a job that does not exist; an item by id; an item by its full name; nothing.
+  await signed(app, event({ text: `see <${origin}/internal/control-room/map?area=work&amp;job=${third}|this>` }));
+  await signed(app, event({ text: `see <${origin}/internal/control-room/map?area=work&amp;job=${randomUUID()}|this>` }));
+  await signed(app, event({ text: "module:purchase is slow on phones" }));
+  await signed(app, event({ user: "U0ADVIK", text: "the purchase orders list needs a filter" }));
+  const lunch = event({ user: "U0ADVIK", text: "lunch?" });
+  await signed(app, lunch);
+  // Mady's name is already known, so her messages need no lookup. Advik's two messages arrived before his was known.
+  assert.equal(tasks.length, 2);
+  await Promise.all(tasks.splice(0).map(task => task()));
+  // Private-looking text is withheld; bots, other channels and direct messages are not kept at all.
+  await signed(app, event({ text: "the key is sk-" + "a".repeat(30) }));
+  for (const ignored of [event({ bot_id: "B0HQ", text: "module:purchase" }), event({ channel: "C0ELSEWHERE", text: "module:purchase" }),
+    event({ channel_type: "im", text: "module:purchase" }), event({ subtype: "channel_join" })]) {
+    assert.equal((await signed(app, ignored)).body.ignored !== undefined, true);
+  }
+  const rows = (await admin.query(`SELECT text, withheld, user_name, goal, component, filed_by, filed_reason FROM threadflo_hq.slack_messages ORDER BY posted_at`)).rows;
+  assert.deepEqual(rows, [
+    { text: "Approve after lunch?", withheld: false, user_name: "Mady", goal: second.goal, component: null, filed_by: "auto", filed_reason: "is a reply to HQ’s post about this job" },
+    { text: `see <${origin}/internal/control-room/map?area=work&amp;job=${third}|this>`, withheld: false, user_name: "Mady", goal: third, component: null, filed_by: "auto", filed_reason: "links to this job" },
+    { text: `see <${origin}/internal/control-room/map?area=work&amp;job=${rows[2].text.match(/job=([0-9a-f-]{36})/)![1]}|this>`, withheld: false, user_name: "Mady", goal: null, component: null, filed_by: null, filed_reason: null },
+    { text: "module:purchase is slow on phones", withheld: false, user_name: "Mady", goal: null, component: "module:purchase", filed_by: "auto", filed_reason: "names module:purchase" },
+    { text: "the purchase orders list needs a filter", withheld: false, user_name: "Advik H", goal: null, component: "workflow:purchase.orders", filed_by: "auto", filed_reason: "names “Purchase Orders”" },
+    { text: "lunch?", withheld: false, user_name: "Advik H", goal: null, component: null, filed_by: null, filed_reason: null },
+    { text: null, withheld: true, user_name: "Mady", goal: null, component: null, filed_by: null, filed_reason: null },
+  ]);
+  // A simple edit replaces the words.
+  const edited = event({ subtype: "message_changed", user: undefined, message: { user: "U0ADVIK", ts: lunch.event.ts, text: "lunch at 2?", edited: { user: "U0ADVIK", ts: lunch.event.ts } } });
+  assert.equal((await signed(app, edited)).body.outcome, "edited");
+
+  // What founders see: per job, per item, and on Today the latest filed and the unfiled.
+  const jobView = await slackView(app, { goal: second.goal }, { config });
+  assert.deepEqual(jobView.messages.map(item => item.text), ["Approve after lunch?"]);
+  assert.equal(jobView.messages[0].permalink, "https://slack.com/archives/C0HQFOUNDERS/p" + reply.event.ts.replace(".", ""));
+  assert.deepEqual((await slackView(app, { component: "module:purchase" }, { config })).messages.map(item => item.text), ["module:purchase is slow on phones"]);
+  const today = await slackView(app, {}, { config });
+  assert.equal(today.messages.length, 7);
+  const unfiled = today.messages.filter(item => !item.goal && !item.component);
+  assert.deepEqual(unfiled.map(item => item.text), [null, "lunch at 2?", unfiled[2].text]);
+  assert.equal(unfiled[0].withheld, true);
+  assert.equal(unfiled[1].edited, true);
+
+  // A founder files by hand, hides one, and moves a wrong match back to Unfiled.
+  await fileSlackMessage(app, mady, { ts: unfiled[1].ts, target: "attach", component: "module:purchase" }, config);
+  await fileSlackMessage(app, mady, { ts: unfiled[0].ts, target: "dismiss" }, config);
+  await fileSlackMessage(app, advik, { ts: jobView.messages[0].ts, target: "unfile" }, config);
+  const after = await slackView(app, {}, { config });
+  assert.deepEqual(after.messages.filter(item => !item.goal && !item.component).map(item => item.text).sort(), [unfiled[2].text, "Approve after lunch?"].sort());
+  const purchase = await slackView(app, { component: "module:purchase" }, { config });
+  assert.deepEqual(purchase.messages.map(item => [item.text, item.filedBy]), [["lunch at 2?", "founder"], ["module:purchase is slow on phones", "auto"]]);
+  await assert.rejects(fileSlackMessage(app, mady, { ts: "1700000000.000001", target: "dismiss" }, config), { code: "unknown_message" });
+  await assert.rejects(fileSlackMessage(app, mady, { ts: "bad", target: "dismiss" }, config), { code: "invalid_command" });
+  await assert.rejects(fileSlackMessage(app, mady, { ts: unfiled[2].ts, target: "attach" }, config), { code: "invalid_command" });
+  await assert.rejects(fileSlackMessage(app, mady, { ts: unfiled[2].ts, target: "dismiss" }, null), { code: "slack_unset" });
+
+  // The app cannot delete a message, move it to another author or channel, or rewrite what was handled or posted.
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.slack_messages"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_messages SET user_id='U0OTHER'"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_messages SET channel='C0OTHER1'"), { code: "42501" });
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.slack_events"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_posts SET goal=goal"), { code: "42501" });
+  // Withheld text cannot come back by accident: the table refuses a withheld row with words in it.
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_messages SET text='x' WHERE withheld"), { code: "23514" });
+});
+
+test("Slack notes: /hq and Send to HQ save once, understand once, fall back, stay private, and a job draft still needs both approvals", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  const origin = "https://hq.example.test";
+  // Settings made for this test and thrown away. Slack and the AI Gateway are local fakes: nothing here leaves the machine.
+  const config = slackConfig({ THREADFLO_HQ_SLACK_BOT_TOKEN: "xoxb-" + randomBytes(12).toString("hex"), THREADFLO_HQ_SLACK_SIGNING_SECRET: randomBytes(16).toString("hex"),
+    THREADFLO_HQ_SLACK_CHANNEL_ID: "C0HQFOUNDERS", THREADFLO_HQ_SLACK_TEAM_ID: "T0THREADFLO" }, origin)!;
+  const founders = slackFounders({ THREADFLO_HQ_SLACK_FOUNDERS: "U0MADY:mady,U0ADVIK:advik" })!;
+  const items = [{ id: "module:purchase", name: "Purchase" }, { id: "workflow:purchase.receive", name: "Purchase receiving" }];
+  const components = new Set(items.map(item => item.id));
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+
+  // Slack: views.open, conversations.replies and chat.postMessage, recorded.
+  const calls: [string, Record<string, unknown>][] = [];
+  let thread: unknown[] = [];
+  let posted = 0;
+  const send: NotesSend = async (method, body) => {
+    calls.push([method, body]);
+    if (method === "conversations.replies") return { ok: true, messages: thread };
+    if (method === "chat.postMessage") return { ok: true, ts: String(1766320000 + ++posted) + ".000100" };
+    return { ok: true };
+  };
+  // The model: what it was given, and what it answers.
+  const asked: { kind: string; founderText: string | null; lines: { who: string; text: string }[] }[] = [];
+  let answer: (kind: string) => unknown = kind => ({ kind, summary: "Receive the indigo lot on Friday", detail: "Agreed in the channel.",
+    component: "workflow:purchase.receive", owner: kind === "todo" ? "advik" : null, due: kind === "todo" ? "2026-12-26" : null, confidence: "high" });
+  const understand: Understand = async input => { asked.push(input); return answer(input.kind); };
+  const tasks: (() => Promise<unknown>)[] = [];
+  const opts = (over: Partial<NotesOptions> = {}): NotesOptions => ({ founders, send, understand, items: () => items, later: task => { tasks.push(task); }, ...over });
+  const signed = (answerFn: typeof answerSlackCommand, db: Pool, raw: string, over: Partial<NotesOptions> = {}) => {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = "v0=" + createHmac("sha256", config.signingSecret).update(`v0:${timestamp}:${raw}`).digest("hex");
+    return answerFn(db, config, raw, { timestamp, signature }, opts(over));
+  };
+  let triggers = 0;
+  const slash = (text: string, fields: Record<string, string> = {}) => new URLSearchParams({ team_id: config.team, channel_id: config.channel, user_id: "U0MADY",
+    command: "/hq", text, trigger_id: "1334522460" + ++triggers + ".738474920.8088930838d88f008e0", ...fields }).toString();
+  const payload = (value: Record<string, unknown>) => new URLSearchParams({ payload: JSON.stringify({ team: { id: config.team }, user: { id: "U0ADVIK" }, ...value }) }).toString();
+  const submission = (viewId: string, kind: string, ts: string, th: string | null, note = "") => payload({ type: "view_submission",
+    view: { id: viewId, callback_id: "hq_note", private_metadata: JSON.stringify({ c: config.channel, ts, th }),
+      state: { values: { kind: { kind: { selected_option: { value: kind } } }, note: { note: { value: note } } } } } });
+  const run = async () => { const pending = tasks.splice(0); for (const task of pending) await task(); return pending.length; };
+  const row = async (where = "true") => (await admin.query(`SELECT * FROM threadflo_hq.slack_notes WHERE ${where} ORDER BY created_at DESC LIMIT 1`)).rows[0];
+
+  // Before 006: the command says so, the shortcut's form says so, nothing is kept, and no query fails.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.slack_notes') AS found")).rows[0].found, null);
+  assert.deepEqual(await signed(answerSlackCommand, watched, slash("decision ship friday")), { status: 200, body: { response_type: "ephemeral",
+    text: "HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)." } });
+  const shortcut = payload({ type: "message_action", callback_id: "send_to_hq", trigger_id: "13345224609.738474920.abcdef", channel: { id: config.channel },
+    message: { type: "message", user: "U0MADY", ts: "1766311300.000100", text: "receiving friday" } });
+  assert.deepEqual(await signed(answerSlackInteraction, watched, shortcut), { status: 200, body: null });
+  assert.match(JSON.stringify(calls.pop()), /migration 006/);
+  assert.deepEqual(await signed(answerSlackInteraction, watched, submission("V0BEFORE006", "decision", "1766311300.000100", null)), { status: 200,
+    body: { response_action: "errors", errors: { kind: "HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)." } } });
+  assert.deepEqual(await notesView(watched, {}, { ready: true, founders }), { state: "unstored", founders: ["mady", "advik"], notes: [] });
+  assert.deepEqual(await notesView(watched, {}, { ready: false, founders }), { state: "unset", founders: ["mady", "advik"], notes: [] });
+  await assert.rejects(editNote(watched, randomUUID(), { id: randomUUID(), summary: "x" }, { components, founders: ["mady"] }), { code: "notes_unstored" });
+  assert.equal(tasks.length, 0);
+  assert.deepEqual(failures, []);
+
+  // 006 is additive and can be run again; only the app's login can use it, and it cannot delete a note or change who sent it.
+  const migration = await readFile(new URL("../supabase/hq/006_slack_notes.sql", import.meta.url), "utf8");
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.slack_messages') AS found")).rows[0].found) {
+    await admin.query(await readFile(new URL("../supabase/hq/005_slack.sql", import.meta.url), "utf8"));
+  }
+  await admin.query(migration);
+  await admin.query(migration);
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try {
+      await client.query(`SET ROLE ${role}`);
+      await assert.rejects(client.query("SELECT 1 FROM threadflo_hq.slack_notes"), { code: "42501" });
+    } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+
+  // /hq: founders only, saved at once with their words, a retry saves nothing new, then one model call and one reply.
+  assert.equal((await signed(answerSlackCommand, app, slash("todo receive the lot", { user_id: "U0STRANGER" }))).body?.text, "Only the founders can send to HQ.");
+  const todo = slash("todo Advik receives the indigo lot by Friday");
+  assert.deepEqual(await signed(answerSlackCommand, app, todo), { status: 200, body: { response_type: "ephemeral",
+    text: "Working on it… HQ will reply in the channel as a to-do." } });
+  assert.deepEqual(await signed(answerSlackCommand, app, todo), { status: 200, body: { response_type: "ephemeral", text: "Already saved." } });
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_notes")).rows[0].n, 1);
+  let saved = await row();
+  assert.deepEqual([saved.kind, saved.source, saved.summary, saved.founder_text, saved.understood, saved.author_label, saved.ts],
+    ["todo", "command", "Advik receives the indigo lot by Friday", "Advik receives the indigo lot by Friday", "pending", "mady", null]);
+  assert.equal(await run(), 1);
+  assert.deepEqual(asked.pop(), { kind: "todo", founderText: "Advik receives the indigo lot by Friday", lines: [] });
+  saved = await row();
+  assert.deepEqual([saved.summary, saved.component, saved.owner, saved.due.toISOString().slice(0, 10), saved.confidence, saved.understood],
+    ["Receive the indigo lot on Friday", "workflow:purchase.receive", "advik", "2026-12-26", "high", "model"]);
+  const [method, reply] = calls.pop()!;
+  assert.equal(method, "chat.postMessage");
+  assert.deepEqual(Object.keys(reply).sort(), ["channel", "text", "unfurl_links", "unfurl_media"]);
+  assert.match(String(reply.text), /^Saved as a to-do on \*Purchase receiving\*: “Receive the indigo lot on Friday” · <https:\/\/hq\.example\.test\/internal\/control-room\/map\?component=workflow%3Apurchase\.receive/);
+  assert.ok(!String(reply.text).includes("Agreed in the channel"));
+  assert.equal(saved.permalink, "https://slack.com/archives/C0HQFOUNDERS/p" + saved.ack_ts.replace(".", ""));
+
+  // The model unavailable, answering badly, or naming an item that does not exist: the founder's words, unfiled, and the reply says so.
+  for (const broken of [() => null, (kind: string) => ({ kind, summary: "x", detail: null, component: "module:made-up", owner: null, due: null, confidence: "high" }),
+    () => { throw new Error("gateway down"); }]) {
+    answer = broken;
+    await signed(answerSlackCommand, app, slash("question who pays for the dye"));
+    await run();
+    saved = await row();
+    assert.deepEqual([saved.kind, saved.summary, saved.component, saved.understood], ["question", "who pays for the dye", null, "fallback"]);
+    assert.match(String(calls.pop()![1].text), /^Saved as a question in Unfiled — pick where it belongs in HQ: “who pays for the dye”.*reader wasn’t available/s);
+  }
+  // No model at all (no key, no OIDC token): the same.
+  await signed(answerSlackCommand, app, slash("decision no model today"), { understand: null });
+  await run();
+  assert.deepEqual([(await row()).understood, (await row()).summary], ["fallback", "no model today"]);
+  assert.match(String(calls.pop()![1].text), /“no model today”.*reader wasn’t available/s);
+  answer = kind => ({ kind, summary: "Pay the dyer on delivery", detail: null, component: "module:purchase", owner: null, due: null, confidence: "low" });
+
+  // Private-looking words are neither kept nor sent to the model.
+  const before = asked.length;
+  await signed(answerSlackCommand, app, slash("decision use sk-" + "a".repeat(30) + " for the shop"));
+  await run();
+  saved = await row();
+  assert.deepEqual([saved.founder_text, saved.withheld, saved.summary, saved.understood], [null, true, "A message from Slack", "fallback"]);
+  assert.equal(asked.length, before);
+  assert.match(String(calls.pop()![1].text), /reader wasn’t available/);
+
+  // Send to HQ: the form, then the note from the message and its thread, bounded, without bots or private text.
+  assert.deepEqual(await signed(answerSlackInteraction, app, shortcut), { status: 200, body: null });
+  const [opened, form] = calls.pop()!;
+  assert.equal(opened, "views.open");
+  assert.equal((form.view as { callback_id: string }).callback_id, "hq_note");
+  const ts = (n: number) => String(1766311000 + n) + ".000100";
+  thread = [...Array.from({ length: 35 }, (_v, n) => ({ type: "message", user: n % 2 ? "U0MADY" : "U0ADVIK", ts: ts(n), text: "thread " + n })),
+    { type: "message", bot_id: "B0HQ", user: "U0BOT", ts: ts(40), text: "Saved as a decision" },
+    { type: "message", user: "U0ADVIK", ts: ts(41), text: "the token is ghp_" + "e".repeat(36) }];
+  const submit = submission("V0SHORTCUT1", "decision", ts(3), ts(0), "pay on delivery");
+  assert.deepEqual(await signed(answerSlackInteraction, app, submit), { status: 200, body: null });
+  assert.deepEqual(await signed(answerSlackInteraction, app, submit), { status: 200, body: null });
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_notes WHERE source='shortcut'")).rows[0].n, 1);
+  assert.equal(await run(), 1);
+  assert.deepEqual(calls.shift(), ["conversations.replies", { channel: config.channel, ts: ts(0), limit: 200, inclusive: true }]);
+  const given = asked.pop()!;
+  assert.equal(given.lines.length, 30);
+  assert.ok(given.lines.some(line => line.text === "thread 3"));
+  assert.ok(!JSON.stringify(given).includes("Saved as") && !JSON.stringify(given).includes("ghp_"));
+  assert.equal(given.founderText, "pay on delivery");
+  saved = await row("source='shortcut'");
+  assert.deepEqual([saved.kind, saved.summary, saved.component, saved.confidence, saved.withheld, saved.permalink],
+    ["decision", "Pay the dyer on delivery", "module:purchase", "low", true, "https://slack.com/archives/C0HQFOUNDERS/p" + ts(3).replace(".", "")]);
+  const [, threaded] = calls.pop()!;
+  assert.equal(threaded.thread_ts, ts(0));
+  assert.match(String(threaded.text), /^Saved as a decision on \*Purchase\* \(HQ wasn’t sure — check it in HQ\): “Pay the dyer on delivery”/);
+  assert.match(String(threaded.text), /looked like a path or a key/);
+  thread = [];
+
+  // Founders in HQ: edit, re-file, close and delete. A late model answer never overwrites a founder's edit.
+  const mady = randomUUID();
+  const question = (await row("kind='question'")).id;
+  await editNote(app, mady, { id: question, summary: "Who pays for the dye?", component: "module:purchase" }, { components, founders: ["mady", "advik"] });
+  await editNote(app, mady, { id: question, status: "answered" }, { components, founders: ["mady", "advik"] });
+  saved = await row(`id='${question}'`);
+  assert.deepEqual([saved.summary, saved.component, saved.confidence, saved.status, saved.edited_by], ["Who pays for the dye?", "module:purchase", "high", "answered", mady]);
+  const edit = (input: Record<string, unknown>) => editNote(app, mady, input, { components, founders: ["mady", "advik"] });
+  await assert.rejects(edit({ id: question, status: "done" }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: question, owner: "mady" }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: question, component: "module:made-up" }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: question, summary: "see /Users/mady/x" }), { code: "private_text" });
+  await assert.rejects(edit({ id: question }), { code: "invalid_command" });
+  await assert.rejects(edit({ id: randomUUID(), summary: "x" }), { code: "unknown_note" });
+  await signed(answerSlackCommand, app, slash("question late answer"));
+  const late = (await row()).id;
+  await edit({ id: late, summary: "Founder's own words" });
+  await run();
+  saved = await row(`id='${late}'`);
+  assert.deepEqual([saved.summary, saved.understood], ["Founder's own words", "fallback"]);
+  assert.match(String(calls.pop()![1].text), /“Founder's own words”/);
+  await deleteNote(app, mady, late);
+  await assert.rejects(deleteNote(app, mady, late), { code: "unknown_note" });
+  assert.ok((await row(`id='${late}'`)).deleted_at);
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.slack_notes"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_notes SET author_id='U0OTHER'"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.slack_notes SET founder_text='x'"), { code: "42501" });
+
+  // What founders see: an item's notes, Today's open ones, and nothing deleted.
+  const purchase = await notesView(app, { component: "module:purchase" }, { ready: true, founders });
+  assert.deepEqual(purchase.notes.map(note => [note.kind, note.summary, note.status]).sort(),
+    [["decision", "Pay the dyer on delivery", "open"], ["question", "Who pays for the dye?", "answered"]]);
+  const today = await notesView(app, {}, { ready: true, founders });
+  assert.ok(today.notes.every(note => note.id !== late));
+  assert.ok(today.notes.some(note => note.kind === "todo" && note.owner === "advik" && note.due === "2026-12-26"));
+
+  // A job draft: saved as a draft, queued only by a founder's click, through the normal queue, and it still needs both approvals.
+  answer = kind => ({ kind, summary: "Show received counts on the receiving screen", detail: "Mady asked for it.", component: "workflow:purchase.receive",
+    owner: null, due: null, confidence: "high" });
+  await signed(answerSlackCommand, app, slash("job show received counts on receiving"));
+  await run();
+  calls.length = 0;
+  const draft = (await row("kind='job'")).id;
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.worker_jobs WHERE packet->>'kind'='note'")).rows[0].n, 0);
+  const repository = "https://example.com/notes.git", baseline = "c".repeat(40);
+  const pin = { repository, baseline, components };
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "x", component: "module:made-up" }, pin), { code: "item_required" });
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "use ghp_" + "f".repeat(36), component: "module:purchase" }, pin), { code: "private_text" });
+  await assert.rejects(queueNoteJob(app, mady, { id: question, objective: "x", component: "module:purchase" }, pin), { code: "not_a_job" });
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "x", component: "module:purchase" }, { ...pin, baseline: null }), { code: "baseline_configuration_required" });
+  const objective = "Show received counts on the receiving screen\n\nEdited by Mady before queueing.";
+  const queued = await queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin);
+  await assert.rejects(queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin), { code: "already_queued" });
+  const { rows: [job] } = await admin.query("SELECT packet, state, queued_by FROM threadflo_hq.worker_jobs WHERE goal=$1", [queued.goal]);
+  assert.deepEqual(job.packet, notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline }));
+  assert.deepEqual([job.state, job.queued_by], ["queued", mady]);
+  assert.deepEqual(await noteGoals(app, [queued.goal, randomUUID()]), [queued.goal]);
+  assert.equal((await row(`id='${draft}'`)).queued_goal, queued.goal);
+  assert.deepEqual((await notesView(app, { goal: queued.goal }, { ready: true, founders })).notes.map(note => note.id), [draft]);
+  const listed = (await workerOverview(app, null)).jobs.find(item => item.goal === queued.goal);
+  assert.deepEqual([listed.kind, listed.title], ["note", "Show received counts on the receiving screen"]);
+  // The Mac claims it and plans. Running needs the founder's approval of the exact plan, then a person's on the Mac.
+  const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, mady)).code, name: "Notes Mac" });
+  const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
+  const claim = (await claimJob(app, mac, repository))!;
+  assert.equal(claim.goal, queued.goal);
+  assert.deepEqual(claim.packet, job.packet);
+  const held = { goal: queued.goal, fence: claim.fence };
+  await assert.rejects(report(app, mac, { ...held, state: "running" }), { code: "approval_required" });
+  const plan = { origin: "planned", prose: objective, objective: "HQ V5: objective\nGoal: Show received counts" };
+  const parked = await report(app, mac, { ...held, state: "awaiting_plan_approval", plan });
+  await founderControl(app, mady, { action: "approve_plan", goal: queued.goal, planSha256: parked.planSha256 });
+  const again = (await claimJob(app, mac, repository))!;
+  await assert.rejects(report(app, mac, { goal: queued.goal, fence: again.fence, state: "running" }), { code: "mac_approval_required" });
+  // Nothing in Slack moved the job: no Slack call happened while it was queued, planned and approved.
+  assert.deepEqual(calls, []);
+});
+
+test("Logistics: nothing breaks before migration 007, then founders add, edit and delete entries, secrets are refused and a stale edit loses", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  assert.match(host ?? "", /^\/(?:private\/)?tmp\/threadflo-hq-pg\.[a-zA-Z0-9]+$/);
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  if (!(await admin.query("SELECT to_regnamespace('threadflo_hq') AS found")).rows[0].found) {
+    await admin.query("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE threadflo_hq_runtime LOGIN");
+    await admin.query(await readFile(new URL("../supabase/hq/001_private_ledger.sql", import.meta.url), "utf8"));
+    await admin.query("GRANT threadflo_hq_writer TO threadflo_hq_runtime");
+  }
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+  const people = ["mady", "advik"];
+  const settings = settingsStatus({});
+  const today = "2026-12-21";
+  const mady = randomUUID();
+  const advik = randomUUID();
+  forgetLogisticsStored();
+
+  // Before 007: the page shows its "not set up" state with the settings, saving says so, and no query fails.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.logistics_accounts') AS found")).rows[0].found, null);
+  assert.deepEqual(await logisticsView(watched, { people, settings, today }),
+    { state: "unstored", people, today, settings, accounts: [], costs: [], contacts: [], documents: [], rules: [] });
+  assert.equal((await logisticsView(null, { people, settings, today })).state, "unavailable");
+  await assert.rejects(saveEntry(watched, mady, { kind: "contact", fields: { name: "Ritu Sharma" } }, people), { code: "logistics_unstored" });
+  await assert.rejects(deleteEntry(watched, mady, { kind: "contact", id: randomUUID(), since: new Date().toISOString() }), { code: "logistics_unstored" });
+  // A secret is refused before HQ even looks at the database.
+  await assert.rejects(saveEntry(watched, mady, { kind: "account", fields: { service: "Vercel", owner: "mady", sharedWith: [], loginWhere: "Hunter2024!" } }, people),
+    { code: "private_text" });
+  assert.deepEqual(failures, []);
+
+  // 007 is additive and can be run again; only the app's login can use it, and it cannot delete a row or change who made it.
+  const migration = await readFile(new URL("../supabase/hq/007_logistics.sql", import.meta.url), "utf8");
+  await admin.query(migration);
+  await admin.query(migration);
+  for (const table of ["accounts", "costs", "contacts", "documents", "rules"]) {
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      const client = await admin.connect();
+      try {
+        await client.query(`SET ROLE ${role}`);
+        await assert.rejects(client.query(`SELECT 1 FROM threadflo_hq.logistics_${table}`), { code: "42501" });
+      } finally { await client.query("RESET ROLE"); client.release(); }
+    }
+    await assert.rejects(app.query(`DELETE FROM threadflo_hq.logistics_${table}`), { code: "42501" });
+    await assert.rejects(app.query(`UPDATE threadflo_hq.logistics_${table} SET created_by=$1`, [advik]), { code: "42501" });
+  }
+  const empty = await logisticsView(app, { people, settings, today });
+  assert.equal(empty.state, "ready");
+  assert.deepEqual([empty.accounts, empty.costs, empty.contacts, empty.documents, empty.rules], [[], [], [], [], []]);
+
+  // Add: every founder can add anything. Amounts and dates come back exactly as entered.
+  const vercel = { service: "Vercel", purpose: "Hosts HQ and the merchant app", owner: "mady", sharedWith: ["advik"], loginWhere: "1Password · Threadflo vault",
+    twoFactor: "Mady's phone", plan: "Pro", costAmount: "20", costCurrency: "USD", costCadence: "month", payer: "shared", renewsOn: "2027-01-14", notes: null };
+  const { id: account } = await saveEntry(app, mady, { kind: "account", fields: vercel }, people);
+  await saveEntry(app, advik, { kind: "account", fields: { ...vercel, service: "Supabase · merchant", owner: "advik", sharedWith: [], loginWhere: null,
+    costAmount: "25.00", renewsOn: "2027-01-03" } }, people);
+  await saveEntry(app, advik, { kind: "cost", fields: { name: "GoDaddy · threadflo.in", amount: "1,099", currency: "INR", cadence: "year", payer: "mady",
+    renewsOn: "2027-01-06", note: "Auto-renew is off · Mady to renew" } }, people);
+  const { id: contact } = await saveEntry(app, mady, { kind: "contact", fields: { name: "Ritu Sharma", role: "CA", detail: "GST returns, TDS · WhatsApp first" } }, people);
+  await saveEntry(app, mady, { kind: "document", fields: { title: "GST registration", detail: "GSTIN certificate · Karnataka",
+    url: "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view" } }, people);
+  await saveEntry(app, advik, { kind: "rule", fields: { text: "Passwords, keys and codes live in the vault.", position: 0 } }, people);
+  await saveEntry(app, advik, { kind: "rule", fields: { text: "Every account has two people who can sign in.", position: 1 } }, people);
+  let view = await logisticsView(app, { people, settings, today });
+  assert.deepEqual(view.accounts.map(item => [item.service, item.costAmount, item.renewsOn, item.sharedWith, item.loginWhere, item.updatedBy]), [
+    ["Supabase · merchant", "25.00", "2027-01-03", [], null, advik], ["Vercel", "20.00", "2027-01-14", ["advik"], "1Password · Threadflo vault", mady]]);
+  assert.deepEqual(view.costs.map(item => [item.name, item.amount, item.currency, item.cadence, item.payer]), [["GoDaddy · threadflo.in", "1099.00", "INR", "year", "mady"]]);
+  assert.deepEqual(view.rules.map(rule => rule.text), ["Passwords, keys and codes live in the vault.", "Every account has two people who can sign in."]);
+  assert.equal(view.documents[0].url, "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view");
+
+  // Edit: the other founder edits; who last edited is recorded. An edit made on an older copy is refused.
+  const shown = view.accounts.find(item => item.id === account)!;
+  await saveEntry(app, advik, { kind: "account", id: account, since: shown.updatedAt, fields: { ...vercel, plan: "Pro · 2 seats" } }, people);
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: account, since: shown.updatedAt, fields: { ...vercel, plan: "Hobby" } }, people), { code: "entry_changed" });
+  view = await logisticsView(app, { people, settings, today });
+  const edited = view.accounts.find(item => item.id === account)!;
+  assert.deepEqual([edited.plan, edited.updatedBy], ["Pro · 2 seats", advik]);
+  const { rows: [made] } = await admin.query("SELECT created_by FROM threadflo_hq.logistics_accounts WHERE id=$1", [account]);
+  assert.equal(made.created_by, mady);
+  // Secrets and bad input are refused on edit too, and nothing changes.
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: account, since: edited.updatedAt, fields: { ...vercel, notes: "pw: " + "ghp_" + "x".repeat(36) } }, people),
+    { code: "private_text" });
+  await assert.rejects(saveEntry(app, mady, { kind: "contact", id: contact, since: edited.updatedAt, fields: { name: "Ritu", detail: "P@ssw0rd99" } }, people), { code: "private_text" });
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: account, since: edited.updatedAt, fields: { ...vercel, owner: "stranger" } }, people), { code: "invalid_command" });
+  await assert.rejects(saveEntry(app, mady, { kind: "nothing", fields: {} }, people), { code: "invalid_command" });
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: "not-a-uuid", since: edited.updatedAt, fields: vercel }, people), { code: "invalid_command" });
+  await assert.rejects(saveEntry(app, mady, { kind: "account", id: randomUUID(), since: edited.updatedAt, fields: vercel }, people), { code: "unknown_entry" });
+  assert.equal((await logisticsView(app, { people, settings, today })).accounts.find(item => item.id === account)!.updatedAt, edited.updatedAt);
+
+  // Delete is soft: hidden from HQ, kept in the database with who deleted it. A stale delete loses too.
+  const ritu = view.contacts.find(item => item.id === contact)!;
+  await assert.rejects(deleteEntry(app, advik, { kind: "contact", id: contact, since: "2020-01-01T00:00:00.000000Z" }), { code: "entry_changed" });
+  assert.deepEqual(await deleteEntry(app, advik, { kind: "contact", id: contact, since: ritu.updatedAt }), { ok: true });
+  await assert.rejects(deleteEntry(app, advik, { kind: "contact", id: contact, since: ritu.updatedAt }), { code: "unknown_entry" });
+  assert.deepEqual((await logisticsView(app, { people, settings, today })).contacts, []);
+  const { rows: [gone] } = await admin.query("SELECT name, deleted_by, deleted_at IS NOT NULL AS deleted FROM threadflo_hq.logistics_contacts WHERE id=$1", [contact]);
+  assert.deepEqual(gone, { name: "Ritu Sharma", deleted_by: advik, deleted: true });
+  // The database refuses what the app would never send.
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.logistics_documents (id, title, url, created_by, updated_by) VALUES ($1, 'x', 'http://x', $2, $2)`,
+    [randomUUID(), mady]), { code: "23514" });
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.logistics_accounts (id, service, owner, cost_amount, created_by, updated_by) VALUES ($1, 'x', 'mady', 5, $2, $2)`,
+    [randomUUID(), mady]), { code: "23514" });
+});
+
+test("To-dos: nothing breaks before migration 008, then one list whatever the source, Slack and jobs once each, both founders edit either list and a stale change loses", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  assert.match(host ?? "", /^\/(?:private\/)?tmp\/threadflo-hq-pg\.[a-zA-Z0-9]+$/);
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  const sql = async (name: string) => admin.query(await readFile(new URL("../supabase/hq/" + name, import.meta.url), "utf8"));
+  if (!(await admin.query("SELECT to_regnamespace('threadflo_hq') AS found")).rows[0].found) {
+    await admin.query("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE threadflo_hq_runtime LOGIN");
+    await sql("001_private_ledger.sql");
+    await admin.query("GRANT threadflo_hq_writer TO threadflo_hq_runtime");
+  }
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.worker_jobs') AS found")).rows[0].found) await sql("003_worker.sql");
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.slack_messages') AS found")).rows[0].found) await sql("005_slack.sql");
+  if (!(await admin.query("SELECT to_regclass('threadflo_hq.slack_notes') AS found")).rows[0].found) await sql("006_slack_notes.sql");
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+  const people = ["mady", "advik"];
+  const today = "2026-12-21";
+  const mady = { id: randomUUID(), label: "mady" }, advik = { id: randomUUID(), label: "advik" };
+  const view = (who = mady, db: Pool = app) => todosView(db, { people, viewer: who, today, jobTitle: workerJobTitle });
+  // Notes already sent from Slack before 008: three to-dos (one names Advik, one names nobody, one is done), a deleted one and a decision.
+  let ack = 0;
+  // Notes an earlier test left behind are copied too; this test looks only at its own.
+  const ours: string[] = [];
+  const slackNote = async (over: Record<string, unknown>) => {
+    const id = randomUUID();
+    const row = { kind: "todo", author_label: "mady", summary: "A to-do from Slack", owner: null, due: null, status: "open", deleted_at: null, ...over };
+    await admin.query(`INSERT INTO threadflo_hq.slack_notes(id, source_key, kind, source, channel, author_id, author_label, summary, owner, due, status, understood,
+        permalink, deleted_at) VALUES ($1, $2, $3, 'command', 'C0HQFOUNDERS', 'U0MADY', $4, $5, $6, $7::date, $8, 'model', $9, $10)`,
+      [id, "cmd:todo" + Date.now() + ++ack, row.kind, row.author_label, row.summary, row.owner, row.due, row.status,
+        "https://slack.com/archives/C0HQFOUNDERS/p17663" + String(ack).padStart(8, "0"), row.deleted_at]);
+    ours.push(id);
+    return id;
+  };
+  const named = await slackNote({ summary: "Ask Meena ji for photos of the December GRNs", owner: "advik", due: "2026-12-26" });
+  const unnamed = await slackNote({ summary: "Send Pooja the November Razorpay settlement report" });
+  await slackNote({ summary: "Already done in Slack", status: "done" });
+  await slackNote({ summary: "Deleted in HQ", deleted_at: new Date() });
+  await slackNote({ kind: "decision", summary: "Not a to-do" });
+  forgetTodosStored();
+
+  // Before 008: Today says "not set up", every change says so, a note is not copied, and no query fails.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.todos') AS found")).rows[0].found, null);
+  assert.deepEqual(await view(mady, watched), { state: "unstored", people, viewer: mady, today, todos: [] });
+  assert.equal((await todosView(null, { people, viewer: mady, today, jobTitle: workerJobTitle })).state, "unavailable");
+  await assert.rejects(addTodo(watched, mady, { text: "Renew the domain", owner: "mady" }, people), { code: "todos_unstored" });
+  await assert.rejects(editTodo(watched, mady, { id: randomUUID(), since: new Date().toISOString(), fields: { status: "done" } }, people), { code: "todos_unstored" });
+  await assert.rejects(deleteTodo(watched, mady, { id: randomUUID(), since: new Date().toISOString() }), { code: "todos_unstored" });
+  assert.equal(await todoFromNote(watched, named), false);
+  // A secret is refused before HQ looks at the database, with the same code Logistics uses.
+  await assert.rejects(addTodo(watched, mady, { text: "the login is Hunter2024!", owner: "mady" }, people), { code: "private_text" });
+  assert.deepEqual(failures, []);
+
+  // 008 is additive and can be run again; only the app's login can use it, and it cannot delete a row or change where a to-do came from.
+  await sql("008_todos.sql");
+  await sql("008_todos.sql");
+  for (const table of ["todos", "todo_founders"]) {
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      const client = await admin.connect();
+      try {
+        await client.query(`SET ROLE ${role}`);
+        await assert.rejects(client.query(`SELECT 1 FROM threadflo_hq.${table}`), { code: "42501" });
+      } finally { await client.query("RESET ROLE"); client.release(); }
+    }
+    await assert.rejects(app.query(`DELETE FROM threadflo_hq.${table}`), { code: "42501" });
+  }
+  for (const column of ["source", "source_ref", "created_by", "created_label", "created_at"]) {
+    await assert.rejects(app.query(`UPDATE threadflo_hq.todos SET ${column}=NULL`), { code: "42501" }, column);
+  }
+
+  // The first look copies the to-do notes once: the owner it names, else whoever sent it; a done note is a done to-do.
+  let shown = await view();
+  assert.equal(shown.state, "ready");
+  const bySlack = (id: string) => shown.todos.find(item => item.sourceRef === id)!;
+  assert.deepEqual(shown.todos.filter(item => ours.includes(item.sourceRef ?? "")).map(item => [item.owner, item.text, item.status, item.source]).sort(), [
+    ["advik", "Ask Meena ji for photos of the December GRNs", "open", "slack"], ["mady", "Already done in Slack", "done", "slack"],
+    ["mady", "Send Pooja the November Razorpay settlement report", "open", "slack"]]);
+  assert.equal(bySlack(named).due, "2026-12-26");
+  assert.match(bySlack(named).permalink ?? "", /^https:\/\/slack\.com\/archives\//);
+  assert.equal(bySlack(unnamed).createdLabel, "mady");
+  assert.equal(await backfillNoteTodos(app), 0);
+  assert.equal(await todoFromNote(app, named), true);
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.todos WHERE source='slack' AND source_ref=ANY($1)", [ours])).rows[0].n, 3);
+  // A note read again rewrites its to-do only while no founder has touched it.
+  await admin.query("UPDATE threadflo_hq.slack_notes SET summary='Ask Meena ji for the GRN photos' WHERE id=$1", [named]);
+  await todoFromNote(app, named);
+  shown = await view();
+  assert.equal(bySlack(named).text, "Ask Meena ji for the GRN photos");
+
+  // Adding in HQ: on any founder's list, at the bottom, screened. Owners must be founders.
+  const { id: added } = await addTodo(app, mady, { text: "Renew the GoDaddy card before threadflo.in renews", owner: "mady", due: "2026-12-17" }, people);
+  await assert.rejects(addTodo(app, mady, { text: "x", owner: "stranger" }, people), { code: "invalid_command" });
+  await assert.rejects(addTodo(app, mady, { text: "pw: " + "ghp_" + "x".repeat(36), owner: "mady" }, people), { code: "private_text" });
+  const { id: forAdvik } = await addTodo(app, mady, { text: "Call Meena ji about the Diwali returns", owner: "advik", due: null }, people);
+  shown = await view();
+  const row = (id: string) => shown.todos.find(item => item.id === id)!;
+  assert.deepEqual([row(added).source, row(added).createdBy, row(added).createdLabel, row(added).updatedBy], ["hq", mady.id, "mady", null]);
+  assert.ok(row(forAdvik).position > bySlack(named).position);
+
+  // Advik changes Mady's to-do: the row says who and what. Mady's edit on the older copy is refused and changes nothing.
+  const before = row(added);
+  await editTodo(app, advik, { id: added, since: before.updatedAt, fields: { due: "2026-12-23" } }, people);
+  await assert.rejects(editTodo(app, mady, { id: added, since: before.updatedAt, fields: { text: "Something else" } }, people), { code: "entry_changed" });
+  shown = await view();
+  assert.deepEqual([row(added).due, row(added).text, row(added).updatedBy, row(added).updatedLabel, row(added).lastChange],
+    ["2026-12-23", "Renew the GoDaddy card before threadflo.in renews", advik.id, "advik", "due"]);
+  // Clearing a date, a secret, a stranger and a bad id are refused or applied exactly.
+  await assert.rejects(editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { text: "Hunter2024!" } }, people), { code: "private_text" });
+  await assert.rejects(editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { owner: "stranger" } }, people), { code: "invalid_command" });
+  await assert.rejects(editTodo(app, mady, { id: randomUUID(), since: row(added).updatedAt, fields: { due: null } }, people), { code: "unknown_entry" });
+  await editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { due: null } }, people);
+  shown = await view();
+  assert.equal(row(added).due, null);
+
+  // Reassign: moved to Advik's list goes to its bottom; a drag puts it exactly where it was dropped. Reorder within a list.
+  await editTodo(app, mady, { id: added, since: row(added).updatedAt, fields: { owner: "advik" } }, people);
+  shown = await view();
+  assert.deepEqual([row(added).owner, row(added).lastChange], ["advik", "owner"]);
+  assert.ok(row(added).position > row(forAdvik).position);
+  await editTodo(app, advik, { id: added, since: row(added).updatedAt, fields: { position: row(forAdvik).position - 0.5 } }, people);
+  shown = await view(advik);
+  const advikOpen = shown.todos.filter(item => item.owner === "advik" && item.status === "open").sort((a, b) => a.position - b.position).map(item => item.id);
+  assert.ok(advikOpen.indexOf(added) < advikOpen.indexOf(forAdvik));
+  assert.equal(row(added).lastChange, "position");
+
+  // Done and back: the time it was finished is kept while it is done.
+  await editTodo(app, advik, { id: forAdvik, since: row(forAdvik).updatedAt, fields: { status: "done" } }, people);
+  shown = await view();
+  assert.deepEqual([row(forAdvik).status, Boolean(row(forAdvik).doneAt), row(forAdvik).lastChange], ["done", true, "done"]);
+  await editTodo(app, mady, { id: forAdvik, since: row(forAdvik).updatedAt, fields: { status: "open" } }, people);
+  shown = await view();
+  assert.deepEqual([row(forAdvik).status, row(forAdvik).doneAt, row(forAdvik).lastChange], ["open", null, "reopened"]);
+  // Done more than seven days ago: off Today, still stored.
+  await admin.query("UPDATE threadflo_hq.todos SET done_at=clock_timestamp() - interval '8 days' WHERE status='done'");
+  shown = await view();
+  assert.equal(shown.todos.some(item => item.status === "done"), false);
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.todos WHERE status='done' AND source_ref=ANY($1)", [ours])).rows[0].n, 1);
+  // Editing a to-do in HQ never rewrites the Slack note, and reading the note again does not undo the founder's change.
+  await editTodo(app, advik, { id: bySlack(named).id, since: bySlack(named).updatedAt, fields: { text: "Ask Meena ji for GRN photos today" } }, people);
+  await todoFromNote(app, named);
+  shown = await view();
+  assert.equal(bySlack(named).text, "Ask Meena ji for GRN photos today");
+  assert.equal((await admin.query("SELECT summary FROM threadflo_hq.slack_notes WHERE id=$1", [named])).rows[0].summary, "Ask Meena ji for the GRN photos");
+
+  // Delete is soft, and a stale delete loses.
+  const gone = row(forAdvik);
+  await assert.rejects(deleteTodo(app, mady, { id: forAdvik, since: "2020-01-01T00:00:00.000000Z" }), { code: "entry_changed" });
+  assert.deepEqual(await deleteTodo(app, mady, { id: forAdvik, since: gone.updatedAt }), { ok: true });
+  await assert.rejects(deleteTodo(app, mady, { id: forAdvik, since: gone.updatedAt }), { code: "unknown_entry" });
+  shown = await view();
+  assert.equal(shown.todos.some(item => item.id === forAdvik), false);
+  const { rows: [kept] } = await admin.query("SELECT text, deleted_by, deleted_at IS NOT NULL AS deleted FROM threadflo_hq.todos WHERE id=$1", [forAdvik]);
+  assert.deepEqual(kept, { text: "Call Meena ji about the Diwali returns", deleted_by: mady.id, deleted: true });
+
+  // Jobs: "Review the result of …" for the founder who queued it, once, when its result is ready. A handoff is not named.
+  const finished = async (kind: string, by: string, objective: string, age = "1 hour") => {
+    const goal = randomUUID();
+    await admin.query(`INSERT INTO threadflo_hq.worker_jobs(goal, packet, repository, state, queued_by, updated_at, candidate)
+      VALUES ($1, $2::json, 'Mady356/threadflo', 'awaiting_delivery', $3, clock_timestamp() - $4::interval, '{}'::json)`,
+      [goal, JSON.stringify({ kind, spec: { objective, repository: "Mady356/threadflo" } }), by, age]);
+    return goal;
+  };
+  const check = await finished("steward", mady.id, "Stock counts match Tally for the Jaipur shop");
+  const session = await finished("handoff", mady.id, "Goal: private session work");
+  const old = await finished("steward", mady.id, "Finished long ago", "20 days");
+  // Queued by a founder HQ has not seen since 008 (Advik signed in with a second account, say).
+  const unseen = { id: randomUUID(), label: "advik" };
+  const advikJob = await finished("note", unseen.id, "Receive 28 of 30 caps");
+  await admin.query(`INSERT INTO threadflo_hq.worker_jobs(goal, packet, repository, state, queued_by) VALUES ($1, '{"kind":"steward","spec":{}}'::json, 'Mady356/threadflo', 'queued', $2)`,
+    [randomUUID(), mady.id]);
+  shown = await view();
+  const fromJob = (goal: string) => shown.todos.filter(item => item.source === "job" && item.sourceRef === goal);
+  assert.deepEqual(fromJob(check).map(item => [item.owner, item.text]), [["mady", "Review the result of “Stock counts match Tally for the Jaipur shop”"]]);
+  assert.deepEqual(fromJob(session).map(item => item.text), ["Review the result of a session job"]);
+  assert.deepEqual(fromJob(old), []);
+  // That job waits until HQ knows which founder its queuer is: the first time they open HQ.
+  assert.deepEqual(fromJob(advikJob), []);
+  shown = await view(unseen);
+  assert.deepEqual(fromJob(advikJob).map(item => [item.owner, item.text]), [["advik", "Review the result of “Receive 28 of 30 caps”"]]);
+  await view(); await view(unseen);
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.todos WHERE source='job'")).rows[0].n, 3);
+  // Deleting a job's to-do keeps it deleted: seeing the job again never makes a second one.
+  const review = fromJob(check)[0];
+  await deleteTodo(app, mady, { id: review.id, since: review.updatedAt });
+  shown = await view();
+  assert.deepEqual(fromJob(check), []);
+  const key = (row: { founder: string; label: string }) => row.label + ":" + row.founder;
+  assert.deepEqual((await admin.query("SELECT founder::text, label FROM threadflo_hq.todo_founders")).rows.map(key).sort(),
+    [{ founder: advik.id, label: "advik" }, { founder: unseen.id, label: "advik" }, { founder: mady.id, label: "mady" }].map(key).sort());
+  // The database refuses what the app would never send.
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source) VALUES ($1, 'mady', 'x', 'slack')`, [randomUUID()]), { code: "23514" });
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source) VALUES ($1, 'mady', 'two\nlines', 'hq')`, [randomUUID()]), { code: "23514" });
+  await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source, source_ref) VALUES ($1, 'mady', 'x', 'job', $2)`, [randomUUID(), check]), { code: "23505" });
 });
