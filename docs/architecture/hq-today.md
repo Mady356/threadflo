@@ -107,6 +107,10 @@ Founder API (`/api/internal/hq-worker/founder`), founders only, on the hosted HQ
 - `scripts/hq-today-tests.ts` in `test:atlas`: attention ranking, counts per kind, the folded line and the badge; what clears a row; stalled detection; the running steps; the Macs strip; the to-do lists, due words, "Edited by", where a dragged row lands; strict input and the secret screen; which list is the viewer's; founder-only API.
 - `scripts/hq-worker-tests.ts` (`test:hq-worker`, real Postgres): before 008 nothing fails; 008 twice and its grants; the backfill and Slack notes once; add, edit, reassign, reorder, done and back, stale changes refused, soft delete; job to-dos once, for the founder who queued it.
 
+## WhatsApp button
+
+Today's header shows **WhatsApp** beside **New work** when WhatsApp is on and at least one account lists the reading founder. It opens the outreach page (frames 97–99).
+
 ## Differences from the frames
 
 - No "Example data" tag: only real data is shown.

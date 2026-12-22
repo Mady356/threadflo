@@ -67,7 +67,10 @@ export function Today({ snapshot, reviews, queue }: { reviews: Reviews; snapshot
       <div><h1>Today</h1>
         <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}.
           {today && (today.since ? " You were last here " + visitTime(today.since) + "." : " This is your first visit.")}</p></div>
-      {founder && <Link className={work.btn} data-primary href={workUrl} prefetch={false}><Glyph name="plus" />New work</Link>}
+      {founder && <div className={styles.headActions}>
+        {data?.whatsapp && <Link className={work.btn} href="/internal/communication-pilot" prefetch={false}><Glyph name="message-circle" />WhatsApp</Link>}
+        <Link className={work.btn} data-primary href={workUrl} prefetch={false}><Glyph name="plus" />New work</Link>
+      </div>}
     </header>
     {!founder ? <>
       <p role="status" className={styles.quietText}>Sign in as a founder to see what needs attention, what is running and the to-do lists.</p>

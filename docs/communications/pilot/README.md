@@ -41,7 +41,7 @@ Periskope webhook ─┐ x-periskope-signature          Meta webhook ─┐ X-Hu
 | HQ storage | `lib/communication-pilot/store.ts` (`SqlPilotStore`), `supabase/hq/009_whatsapp.sql` |
 | Webhooks, tracking, Today digest | `lib/communication-pilot/service.ts`, `app/api/internal/hq-whatsapp/*` |
 | Today rows | `lib/living-map/hq-today.ts` (kind `whatsapp`), founder API `GET /api/internal/hq-worker/founder` |
-| Page | `app/internal/communication-pilot/page.tsx` (HQ host, founders only) |
+| Page | `app/internal/communication-pilot/` (HQ host, founders only), inside HQ's own shell. Design: Figma page 13, frames `97 · WhatsApp outreach` (176:962, phone 176:1641, small states 177:962), `98 · Set up` (176:1228), `99 · Stopped` (176:1385) |
 | Admin CLI | `scripts/communication-pilot.ts` |
 | Tests | `npm run test:communication-pilot` |
 
@@ -52,7 +52,7 @@ Both providers share **every** chat on the number. The account's policy decides 
 - `denylist`: every 1:1 chat except the listed numbers.
 - Groups are kept only when their chat id is listed.
 
-A chat the policy excludes leaves nothing behind: no text, message id or number, only counts in the delivery log. **Stop tracking and delete** removes the contact and everything stored from that chat.
+A chat the policy excludes leaves nothing behind: no text, message id or number, only counts in the delivery log. **Stop tracking**, then **Stop and delete**, removes the contact and everything stored from that chat.
 
 ### HQ Today
 
@@ -102,6 +102,7 @@ Coexistence onboarding is for Meta **Tech Providers / Solution Partners**, or go
 Verified, synthetic only:
 - `npm run test:communication-pilot` 35/35, and `npm test` in `hq-whatsapp-mac` 18/18, including the HQ SQL on Postgres 16, run as `threadflo_hq_writer`.
 - `npm run test:communication-lab` 36/36.
+- The page in Chromium with made-up data: connected, set up, stopped, phone width, a viewer who is not the owner, a stranger (404), and track, create key, stop and delete.
 - HQ's `test:atlas` (153), `hosted-hq-tests` (3) and `test:hq-worker` (14).
 - `tsc` and eslint clean.
 
