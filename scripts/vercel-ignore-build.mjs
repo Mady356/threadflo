@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Vercel's ignore step for both projects that build from this repository (vercel.json "ignoreCommand").
 // Exit 1 = build, exit 0 = skip. Branches listed as false in vercel.json never reach this script.
+// `main` MUST stay false there: it is the merchant app's production branch, so a Git build of it would be a
+// production deploy. This script cannot tell that apart from a production deploy a founder makes by hand.
 //
 // - threadflo-hq (the founder HQ) builds only the branches HQ follows, as Preview deployments, so
 //   hq.threadflo.in updates by itself on every merge. Every other branch is skipped there.
 // - Any other project (the merchant app) keeps its old rule for those branches: never built from Git.
 //   Its production deploys stay manual and always build. Every other branch builds as before.
 export const HQ_PROJECT_ID = "prj_6QTZfmBrh7pkJ8s3g7Qnn95sr7cW";
-export const HQ_BRANCHES = ["main", "claude/hq-worker-queue"];
+export const HQ_BRANCHES = ["claude/hq-worker-queue"];
 
 export function shouldBuild({ project, branch, env }) {
   if (project === HQ_PROJECT_ID) return HQ_BRANCHES.includes(branch);
