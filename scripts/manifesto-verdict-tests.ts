@@ -56,7 +56,7 @@ test("HQ recounts a verdict from its criteria and never trusts what the Mac clai
 test("items are counted Achieved, Not yet or Not judged from verdicts that are not stale", () => {
   const ids = manifestoIds();
   const revisionOf = (id: string) => manifestoFor(id)?.revision;
-  assert.deepEqual(verdictCounts(ids, [], revisionOf), { achieved: 0, notYet: 0, notJudged: 129 });
+  assert.deepEqual(verdictCounts(ids, [], revisionOf), { achieved: 0, notYet: 0, notJudged: 158 });
   const latest = [
     { component: "module:purchase", overall: "achieved" as const, manifestoRevision: purchase.revision },
     { component: "module:sales", overall: "not_yet" as const, manifestoRevision: manifestoFor("module:sales")!.revision },
@@ -65,8 +65,8 @@ test("items are counted Achieved, Not yet or Not judged from verdicts that are n
     { component: "module:not-on-the-map", overall: "achieved" as const, manifestoRevision: "0".repeat(64) },
   ];
   const counts = verdictCounts(ids, latest, revisionOf);
-  assert.deepEqual(counts, { achieved: 1, notYet: 1, notJudged: 127 });
-  assert.equal(countsLine(counts), "1 achieved · 1 not yet · 127 not judged");
+  assert.deepEqual(counts, { achieved: 1, notYet: 1, notJudged: 156 });
+  assert.equal(countsLine(counts), "1 achieved · 1 not yet · 156 not judged");
 });
 
 test("the verdict block says who judged, at which commit and revision, and never calls a verdict a rating", () => {

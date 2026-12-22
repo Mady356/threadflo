@@ -1,14 +1,23 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
   "git": {
     "deploymentEnabled": {
       "main": false,
-      "claude/customer-inbox-agent": false,
+      "hq-production": false,
+      "claude/release-steward-stack-librarian": false,
+      "claude/evaluation-steward-findings-triage": false,
+      "claude/hq-steward-jobs": false,
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
       "claude/hq-one-shared-ledger": false,
       "claude/hq-one-hq": false,
-      "claude/hq-worker-queue": false,
+      "claude/hq-map-sync": false,
+      "claude/hq-logistics": false,
+      "claude/hq-today-v2": false,
+      "claude/hq-notifications": false,
+      "claude/hq-slack": false,
+      "claude/hq-slack-commands": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,
@@ -53,7 +62,8 @@
       "codex/tally-bridge-transport-review": false,
       "integration/threadflo-unified-v3": false,
       "staging": false,
-      "codex/founder-staging-1211": false
+      "codex/founder-staging-1211": false,
+      "claude/customer-inbox-agent": false
     }
   }
 }

@@ -1,5 +1,5 @@
 // Bump this version when the offline page or its assets change.
-const CACHE = "threadflo-pwa-static-v2";
+const CACHE = "threadflo-pwa-static-v3";
 const LEGACY_CACHE = "satvaseekr-static-v1";
 const PUBLIC_FILES = new Map([
   ["/offline.html", "text/html"],

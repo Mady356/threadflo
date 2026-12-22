@@ -11,7 +11,15 @@ import { journeyEvidence } from "../lib/living-map/journey-evidence";
 const adopted = ["technology:models", "technology:sync", "technology:agents", "intelligence:external", "intelligence:competitors",
   "intelligence:geography", "intelligence:signals", "intelligence:communications", "intelligence:decisions", "intelligence:reorder",
   "intelligence:assortment", "intelligence:categories"];
-const outside = ["integration:tally", "integration:shopify", "integration:razorpay", "integration:whatsapp"];
+const outside = ["integration:tally", "integration:shopify", "integration:razorpay", "integration:whatsapp",
+  "integration:meta-ads", "integration:shiprocket", "integration:delhivery"];
+// Proposed until their pull requests merge. Their code is planned, never evidence.
+const openAgents: Record<string, number> = {
+  "agent:listing-studio": 152, "agent:gst-compliance": 155, "agent:festive-planner": 154, "agent:karigar-planner": 154,
+  "agent:wholesale-catalogue": 153, "agent:buyer-followup": 153, "agent:returns-insight": 156, "agent:costing-pricing": 156,
+  "agent:merchant-onboarding": 157, "agent:connection-health": 142, "agent:books-posting": 142, "agent:export-format": 143,
+  "agent:mapping-linking": 143, "agent:handoff-worker": 147, "agent:brain-keeper": 147, "technology:agent-network": 159,
+};
 
 test("each graph node has a single path, an outcome, evidence and a next step", () => {
   assert.deepEqual(validateGraph(), []);
@@ -29,7 +37,7 @@ test("each graph node has a single path, an outcome, evidence and a next step", 
     if (entry.parent) assert.ok(childrenOf(entry.parent).includes(node.id));
     assert.ok(entry.name && entry.overview && entry.proof && entry.next, node.id);
     assert.ok(entry.sources.length > 0);
-    // Only the four outside systems lack a goal. Nobody but a founder may write one.
+    // Only the outside systems lack a goal. Nobody but a founder may write one.
     if (outside.includes(node.id)) {
       assert.equal(entry.goal, null, node.id);
       assert.deepEqual(entry.criteria, [], node.id);
@@ -42,7 +50,7 @@ test("each graph node has a single path, an outcome, evidence and a next step", 
 });
 
 test("the second HQ's twelve items keep their ids, and new kinds obey the graph's rules", () => {
-  assert.equal(GRAPH_NODES.length, 129);
+  assert.equal(GRAPH_NODES.length, 158);
   for (const id of adopted) {
     const node = getNode(id)!, entry = atlas[id], journey = journeyByComponent[id];
     assert.equal(node.kind, id.split(":")[0], id);
@@ -51,12 +59,18 @@ test("the second HQ's twelve items keep their ids, and new kinds obey the graph'
     // A pull request is the only evidence unless code is on this branch.
     assert.ok(node.reviews?.length, id);
     for (const n of node.reviews!) assert.ok(entry.sources.some(s => s.href.endsWith("/pull/" + n)), id);
-    assert.match(entry.proof, /^Pull requests on 12 December 2026: #\d+ (Draft|Merged)/, id);
+    assert.match(entry.proof, /^Pull requests checked on 21 December 2026: #\d+ (draft|merged|open|closed)/, id);
+    assert.ok(!entry.proof.includes("12 December"), id);
     assert.ok(node.status === "partial" || node.status === "proposed", id);
     assert.equal(Boolean(entry.proposed), node.evidence.code.length === 0, id);
   }
-  assert.deepEqual(adopted.filter(id => getNode(id)!.status === "proposed"),
-    ["intelligence:competitors", "intelligence:decisions", "intelligence:reorder", "intelligence:assortment"]);
+  // Competitor capture and the decision questions reached main through #136.
+  assert.deepEqual(adopted.filter(id => getNode(id)!.status === "proposed"), []);
+  for (const id of ["intelligence:competitors", "intelligence:decisions", "intelligence:reorder", "intelligence:assortment"]) {
+    assert.ok(getNode(id)!.reviews!.includes(136), id);
+    assert.match(atlas[id].proof, /#\d+ closed, on main through #136/, id);
+    assert.equal(journeyByComponent[id].badge, "", id);
+  }
   assert.equal(getNode("technology:sync")!.name, "Data sync");
   assert.equal(JOURNEYS.datasync.componentId, "technology:sync");
   assert.deepEqual(childrenOf("intelligence:external"), ["intelligence:competitors", "intelligence:geography", "intelligence:signals"]);
@@ -73,14 +87,46 @@ test("the second HQ's twelve items keep their ids, and new kinds obey the graph'
   assert.ok(problems([{ ...node, gap: undefined }], []).includes("missing_gap"));
   assert.ok(problems([{ ...node, evidence: { code: [] } }], []).includes("missing_code_evidence"));
   assert.ok(problems([{ ...node, reviews: [96, 96] }], []).includes("bad_review"));
-  assert.ok(problems([{ ...getNode("intelligence:reorder")!, evidence: { code: ["lib/intelligence/ask.ts"] } }], []).includes("proposal_claims_implementation"));
+  assert.ok(problems([{ ...getNode("workflow:purchase.orders")!, evidence: { code: ["lib/intelligence/ask.ts"] } }], []).includes("proposal_claims_implementation"));
+  const planned = getNode("agent:listing-studio")!;
+  assert.deepEqual(problems([planned], [{ from: planned.id, kind: "belongs_to", to: planned.id }]).filter(p => p === "bad_planned_code"), []);
+  assert.ok(problems([{ ...planned, reviews: [] }], []).includes("bad_planned_code"));
+  assert.ok(problems([{ ...planned, planned: [{ pr: 152, paths: [] }] }], []).includes("bad_planned_code"));
+  assert.ok(problems([{ ...getNode("agent:customer-assistance")!, planned: [{ pr: 144, paths: ["lib/intelligence/product-evidence.ts"] }] }], []).includes("bad_planned_code"));
   // Shared technology has no owning module, and nothing may claim to belong to it.
   assert.deepEqual(problems([tech], []), []);
   assert.ok(problems([tech, node], [{ from: node.id, kind: "belongs_to", to: tech.id }]).includes("invalid_relationship"));
   assert.ok(problems([tech, getNode("entity:sale")!], [{ from: tech.id, kind: "writes_to", to: "entity:sale" }]).includes("invalid_relationship"));
 });
 
-test("four outside systems are registered with what the repository holds and no invented goal", () => {
+test("open agent pull requests are proposed items whose code is planned, never evidence", () => {
+  for (const [id, pr] of Object.entries(openAgents)) {
+    const node = getNode(id)!, entry = atlas[id], journey = journeyByComponent[id];
+    assert.equal(node.status, "proposed", id);
+    assert.deepEqual(node.evidence, { code: [] }, id);
+    assert.deepEqual(node.reviews, [pr], id);
+    assert.deepEqual(node.planned?.map(plan => plan.pr), [pr], id);
+    assert.ok(entry.proposed && journey && journey.badge === "Open PR", id);
+    assert.ok(entry.sources.some(s => s.href.endsWith("/pull/" + pr + "/files")), id);
+    assert.match(entry.proof, new RegExp("#" + pr + " (draft|open)"), id);
+  }
+  // Pull requests that extend agents with code on main stay planned on those agents.
+  assert.deepEqual(getNode("agent:order-operations")!.planned?.map(p => p.pr), [137, 148, 158]);
+  assert.deepEqual(getNode("agent:cash-reconciliation")!.planned?.map(p => p.pr), [137, 148, 158]);
+  assert.deepEqual(getNode("agent:product-stock")!.planned?.map(p => p.pr), [137, 148]);
+  assert.deepEqual(getNode("agent:customer-assistance")!.planned?.map(p => p.pr), [144]);
+  assert.deepEqual(getNode("intelligence:competitors")!.planned?.map(p => p.pr), [151]);
+  // The catch-all intelligence directory is never an agent's evidence.
+  for (const id of ["agent:customer-assistance", "model:internal-intelligence"]) assert.ok(!getNode(id)!.evidence.code.includes("lib/intelligence"), id);
+  // HQ agents on this branch are partial; the two on #147 are proposed.
+  for (const id of ["agent:stack-librarian", "agent:release-steward", "agent:evaluation-steward", "agent:findings-triage"]) {
+    assert.equal(getNode(id)!.status, "partial", id);
+    assert.ok(getNode(id)!.reviews!.includes(161), id);
+    assert.equal(trail(id)[1], "module:observability", id);
+  }
+});
+
+test("outside systems are registered with what the repository holds and no invented goal", () => {
   for (const id of outside) {
     const node = getNode(id)!, entry = atlas[id], journey = journeyByComponent[id];
     assert.equal(node.kind, "integration", id);
@@ -169,17 +215,18 @@ test("the product map mirrors the merchant journeys and hides proposed supplier 
   assert.deepEqual(labels("sales"), ["Sell", "Sales Orders", "Returns & exchanges"]);
   assert.deepEqual(labels("more"), ["Records", "Masters", "Inventory & locations", "Connections"]);
   assert.deepEqual(labels("connections"), ["Accounting", "Accounting sync", "Bridge status"]);
-  assert.deepEqual(labels("tech"), ["Invoice capture", "Barcode scanning", "AI models", "Data sync", "Agent coordination", "Monitoring & reliability", "Sign-in & permissions"]);
+  assert.deepEqual(labels("tech"), ["Invoice capture", "Barcode scanning", "AI models", "Data sync", "Agent coordination", "Monitoring & reliability", "Sign-in & permissions", "Smart capture", "Founder HQ"]);
+  assert.deepEqual(labels("founderhq"), ["Stack Librarian", "Release Steward", "Evaluation Steward", "Findings Triage", "Handoff Worker", "Brain Keeper"]);
   assert.deepEqual(labels("models"), ["Visual intelligence", "Visual matching", "Garment attributes"]);
-  assert.deepEqual(labels("datasync"), ["Connections", "Accounting sync", "Zoho Books"]);
-  assert.deepEqual(labels("coordination"), ["Order Operations", "Customer Assistance", "Cash & Reconciliation"]);
+  assert.deepEqual(labels("datasync"), ["Connections", "Accounting sync", "Zoho Books", "Channel sync & variants", "Offline notes & reconnect"]);
+  assert.deepEqual(labels("coordination"), ["Order Operations", "Customer Assistance", "Cash & Reconciliation", "Agent network"]);
   assert.deepEqual(labels("intelligence"), ["Internal intelligence", "External intelligence", "Visual intelligence", "Communication intelligence", "Decision intelligence"]);
   assert.deepEqual(labels("internal"), ["Ask", "Reports", "Insight evaluation"]);
   assert.deepEqual(labels("external"), ["Competitors", "Local demand", "Buyer questions & trends"]);
   assert.deepEqual(labels("vision"), ["Visual matching", "Garment attributes", "Cap categories"]);
   assert.deepEqual(labels("comms"), ["WhatsApp", "Customer Assistance"]);
   assert.deepEqual(labels("decisions"), ["Reordering", "Assortment & pricing"]);
-  assert.deepEqual(labels("integrations"), ["Zoho Books", "Tally", "Shopify", "Razorpay", "WhatsApp", "Printers & labels", "Shop computer (Bridge)"]);
+  assert.deepEqual(labels("integrations"), ["Zoho Books", "Tally", "Shopify", "Razorpay", "WhatsApp", "Printers & labels", "Shop computer (Bridge)", "Meta Ads", "Shiprocket", "Delhivery"]);
   // A shortcut never becomes a second home.
   for (const [id, home] of [["vision", "intelligence"], ["zoho", "integrations"], ["help", "agents"], ["whatsapp", "agents"], ["sync", "connections"], ["stock", "agents"]])
     assert.equal(journeyParents[id], home, id);
@@ -189,7 +236,8 @@ test("the product map mirrors the merchant journeys and hides proposed supplier 
   assert.equal(JOURNEYS.bridge.badge, "Unfinished");
   assert.equal(getNode(JOURNEYS.bridge.componentId)?.status, "partial");
   assert.equal(getNode(JOURNEYS.whatsapp.componentId)?.kind, "workflow");
-  assert.equal(JOURNEYS.agents.kids.filter(id => getNode(JOURNEYS[id].componentId)?.kind === "agent").length, 6);
+  assert.equal(JOURNEYS.agents.kids.filter(id => getNode(JOURNEYS[id].componentId)?.kind === "agent").length, 19);
+  assert.equal(JOURNEYS.agents.kids.filter(id => getNode(JOURNEYS[id].componentId)?.status === "proposed").length, 14);
   assert.equal(journeyByComponent["workflow:purchase.orders"], undefined);
   assert.ok(atlas["workflow:purchase.orders"].proposed);
 });
