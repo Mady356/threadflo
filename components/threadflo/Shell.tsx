@@ -65,7 +65,7 @@ export function ThreadfloShell({ children, environment }: { children: React.Reac
   const printDocument = /^\/print\/[^/]+\/[^/]+$/.test(pathname);
   const showHelp = false; // Help remains in Settings, not an extra operational toolbar.
   const routeContent = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
-    : migrated || publicPage || pathname === "/internal/ops" || pathname === "/internal/research" || pathname === "/internal/communication-lab" || pathname === "/internal/geography" || pathname === "/internal/intelligence/external" || pathname.startsWith("/internal/intelligence/external/") || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
+    : migrated || publicPage || pathname === "/internal/ops" || pathname === "/internal/research" || pathname === "/internal/communication-lab" || pathname === "/internal/communication-pilot" || pathname === "/internal/geography" || pathname === "/internal/intelligence/external" || pathname.startsWith("/internal/intelligence/external/") || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
   const taskScreen=['/purchase/purchase-entry','/purchase/purchase-returns','/sales/history','/sales/drafts','/sales/services','/sales/orders/fulfilment','/sales/corrections','/sales/sales-returns'].includes(pathname)||/^\/more\/(products|staff|karigars|suppliers|customers|parties|locations|purchases|production|stock-movements|naming-logic|integrations|settings)(\/|$)/.test(pathname);
   const navigationVisible = showTabs && !publicPage && !printDocument && !taskScreen;

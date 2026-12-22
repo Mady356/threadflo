@@ -26,6 +26,8 @@ const HQ_SERVICE_WORKER = "/hq-sw.js";
 // The HQ routes without a founder session, besides the Mac worker's: Slack signs its requests instead. Events (what
 // people write), the /hq slash command and interactivity (the "Send to HQ" shortcut and its form).
 const HQ_SLACK_ROUTES = ["/api/internal/hq-slack/events", "/api/internal/hq-slack/commands", "/api/internal/hq-slack/interactions"];
+// WhatsApp providers for founders' own numbers. Each request is signed; each route checks the signature itself.
+const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-whatsapp/periskope"];
 
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
@@ -82,7 +84,8 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/auth/me", "/api/auth/signout"];
+      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/auth/me", "/api/auth/signout",
+      "/internal/communication-pilot"];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
@@ -99,6 +102,10 @@ async function handleRequest(request: NextRequest) {
     // Slack for the founders' channel. Slack signs every request; each route checks the signature. POST only.
     if (HQ_SLACK_ROUTES.includes(pathname)) {
       return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
+    }
+    // Meta also sends a GET to confirm the subscription; Periskope only POSTs.
+    if (HQ_WHATSAPP_ROUTES.includes(pathname)) {
+      return request.method === "POST" || (request.method === "GET" && pathname.endsWith("/meta")) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     }
     // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.
     const livingMapReads = pathname === "/api/internal/living-map/atlas" || /^\/api\/internal\/living-map\/nodes\/[^/]+$/.test(pathname);
