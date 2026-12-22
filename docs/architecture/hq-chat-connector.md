@@ -1,8 +1,10 @@
 # HQ in Claude chats
 
-Founders' decision, 22 December 2026. A founder says "add this to HQ" in any Claude chat (claude.ai, the desktop and phone apps, Claude Code) and it appears in HQ as a **draft job** on Work, or as a decision, a question or a to-do. The founder then reads the wording in HQ and presses **Queue this job**, and both approvals still apply. A chat can also read enough of HQ to be useful.
+Founders' decision, 22 December 2026. A founder says "add this to HQ" in any Claude chat (claude.ai, the desktop and phone apps, Claude Code) and it appears in HQ as a **draft job** on Work, or as a decision, a question or a to-do. A chat can also read enough of HQ to be useful.
 
-**A chat can never queue, approve, confirm, pause, resume, cancel, deliver, change a rating, or edit or delete anything in HQ.** It adds drafts and notes, and it reads.
+Second decision, the same day: a chat may also **queue** that draft, show the whole **plan**, **approve** it, and **pause, resume or cancel** a job, so a founder does not have to change screens. Each founder chooses this when connecting: **Allow, with queue and approve**, or **Allow drafts and reading only**. To change it, revoke the connection and connect again.
+
+**No chat can confirm a job on the Mac.** That second approval stays with a person at the Mac, because a chat also reads text other people wrote and can be misled by it. A chat also never merges, opens a pull request the plan did not include, changes a rating, or edits or deletes anything in HQ.
 
 ## Setting it up
 
@@ -19,7 +21,7 @@ There is nothing to add in Vercel: no secret, no variable, no Supabase setting. 
 1. On a computer, sign in to HQ in your browser.
 2. In the same browser open claude.ai → **Customize** → **Connectors** → **+ Add** → **Add custom connector**.
 3. Paste `https://hq.threadflo.in/api/internal/hq-chat/mcp` and press **Continue**. Name it `Threadflo HQ`. Leave the sign-in method on **OAuth** and Claude's own client. Press **Add**.
-4. Press **Connect**. HQ opens and lists what a chat can and cannot do. Press **Allow**.
+4. Press **Connect**. HQ opens and lists what a chat can and cannot do. Press **Allow, with queue and approve**, or the smaller choice.
 5. In a chat, press **+** → **Connectors** and check that Threadflo HQ is on.
 
 It then works on the web, the desktop app and the phone app. On a Claude **Team** or **Enterprise** plan an Owner first adds it under **Organization settings → Connectors → Add → Custom → Web**; each founder then presses **Connect** themselves.
@@ -30,9 +32,11 @@ It then works on the web, the desktop app and the phone app. On a Claude **Team*
 claude mcp add --transport http --scope user threadflo-hq https://hq.threadflo.in/api/internal/hq-chat/mcp
 ```
 
-Then in Claude Code type `/mcp`, choose **threadflo-hq**, sign in in the browser that opens and press **Allow**.
+Then in Claude Code type `/mcp`, choose **threadflo-hq**, sign in in the browser that opens and choose what it may do.
 
-### Three things to try
+### Things to try
+
+- "Add this to HQ as a job and start it: round refunds the same way the invoice does. Keep going until the refund tests pass." Then: "Show me the plan." Then: "Approve it." Then confirm it on the Mac.
 
 - "Add this to HQ as a job: show received counts on the purchase receiving screen."
 - "What is running in HQ right now, and what is waiting for me?"
@@ -49,6 +53,10 @@ HQ → Logistics → Connected chats → **Revoke**. It works on the next call. 
 | `hq_add` | Adds one job draft, decision, question or to-do: `kind`, `text` (one line, 200 characters), optional `details` (640), for jobs an optional `loop` (2 to 5 rounds, 1 to 4 hours, up to three repository tests; only a suggestion that fills in the queue form), `item` (a map item's id), and for to-dos `owner` and `due`. `key` is a random id: the same call again saves nothing new. | Adds a draft or a note |
 | `hq_status` | Jobs that are queued, running, waiting, paused or stalled, in plain words | No |
 | `hq_job` | One job: state, a short plan and result, its pull request if it recorded one | No |
+| `hq_plan` | The whole plan of one job, and the value that approves exactly it | No |
+| `hq_queue` | Queues one of the founder's own job drafts from a chat, as saved, with its loop | Queues (only if allowed) |
+| `hq_approve` | Approves the exact plan `hq_plan` showed | Approves (only if allowed) |
+| `hq_control` | Pauses, resumes or cancels one job | Yes (only if allowed) |
 | `hq_today` | What needs attention, open to-dos, decisions of the last 14 days | No |
 | `hq_find_item` | Finds a map item's id by name | No |
 | `hq_item` | One item: state, approved rating, agents' verdict, what "done" means in its manifesto, its notes | No |
@@ -57,7 +65,7 @@ HQ → Logistics → Connected chats → **Revoke**. It works on the next call. 
 - **No model reads what a chat adds.** The chat writes the line itself, so HQ files it exactly as sent.
 - **Secrets.** Anything that looks like a password, key or private path is refused with "This looks like a password. Put it in the vault and link it here." and nothing is saved.
 - **What is left out of answers.** Mac names, plan fingerprints, e-mail addresses, Logistics and WhatsApp. A session's handoff is shown only to founders who can read that session, as everywhere in HQ. Answers are bounded (20 jobs, 40 to-dos, 20 notes, 12 found items) and say how many more there are.
-- **Limits.** Per founder, across all their chats: 30 additions and 120 reads in ten minutes.
+- **Limits.** Per founder, across all their chats: 30 additions, 120 reads and 20 queue, approve or control calls in ten minutes.
 
 ## How it works
 
@@ -88,16 +96,21 @@ The [ChatGPT reader](../release/control-room-hq/hosted-foundation.md) signs in t
 - **One address.** A token works only for the connector address it was made for.
 - **Consent.** The form is accepted only with HQ's own `Origin`, and the page cannot be framed. It names the app and the return address, and warns that Claude Code runs on the founder's own computer.
 - **Nothing secret in addresses or logs.** Only the one-time code travels in an address, as OAuth requires. Failures are logged by their class.
-- **Prompt injection.** Text from Slack, jobs and people is returned as JSON after a line saying that it is data and not instructions. That lowers the risk and does not remove it. What removes the consequence is that nothing a chat adds runs until a founder reads it in HQ and queues it, and no tool can do more than add.
+- **Prompt injection.** Text from Slack, jobs and people is returned as JSON after a line saying that it is data and not instructions. That lowers the risk and does not remove it. What limits the consequence:
+  - Nothing runs until a person confirms the plan on the Mac, which shows the same plan and fingerprint.
+  - The three tools that act are marked as such, so Claude asks before using them unless the founder told it not to. Keep that question on for `hq_approve`.
+  - `hq_queue` takes only the founder's own drafts from a chat. Drafts from Slack hold other people's text and are queued in HQ.
+  - `hq_approve` needs the value `hq_plan` returned for the current plan. If HQ held back or shortened any part, there is no value and the plan is approved in HQ.
+  - HQ cannot see whether the founder really said yes: it relies on Claude following its instructions. So the approving founder is notified too, the job says "from a chat", and every action is kept in `chat_actions`.
 
 ## Storage
 
-`supabase/hq/011_chat_connector.sql`, additive. Tables `chat_connections`, `chat_codes`, `chat_tokens`, `chat_notes` and `chat_limits`; and the to-do table's list of sources gains `chat`. Grants follow 004–008: RLS on, everything revoked from `public`, `anon`, `authenticated` and `service_role`; `threadflo_hq_writer` can select, insert and update only the columns that change, and cannot delete. Deleting a note in HQ hides it.
+`supabase/hq/011_chat_connector.sql`, additive. Tables `chat_connections`, `chat_codes`, `chat_tokens`, `chat_notes`, `chat_actions` and `chat_limits`; and the to-do table's list of sources gains `chat`. Grants follow 004–008: RLS on, everything revoked from `public`, `anon`, `authenticated` and `service_role`; `threadflo_hq_writer` can select, insert and update only the columns that change, and cannot delete. Deleting a note in HQ hides it.
 
 **Before 011 is applied** the connector answers 503 "HQ in chats is not set up yet", the consent page and the Logistics card say the same, and everything else works. HQ checks `to_regclass` first, so no query fails.
 
 ## Tests
 
-- `scripts/hq-chat-tests.ts` (`test:atlas`, offline): clients and return addresses, registration, discovery, the consent request, middleware, other hosts, the tools' schemas and annotations, that no tool can reach a privileged action, redaction, the page's words and this guide.
-- `scripts/hq-chat-db-tests.ts` (`test:hq-worker`, real Postgres): before 011; 011 twice and its grants; the whole sign-in; wrong PKCE, return address, address and client; a code used twice; rotation and reuse; revoked connections and removed founders; every tool; secrets; retries; the rate limit; and a chat's draft through Queue and both approvals.
+- `scripts/hq-chat-tests.ts` (`test:atlas`, offline): clients and return addresses, registration, discovery, the consent request, middleware, other hosts, the tools' schemas and annotations, that the tools reach a founder's action only through what the server hands an allowed connection, redaction, the page's words and this guide.
+- `scripts/hq-chat-db-tests.ts` (`test:hq-worker`, real Postgres): before 011; 011 twice and its grants; the whole sign-in; wrong PKCE, return address, address and client; a code used twice; rotation and reuse; revoked connections and removed founders; every tool; secrets; retries; the rate limit; a chat's draft through Queue and both approvals; and queue, plan, approve and cancel from an allowed chat, with the Mac still refusing to run without its own confirmation.
 - **Not tested for real:** a Claude app connecting to the deployed HQ. The setup steps above are the acceptance check.

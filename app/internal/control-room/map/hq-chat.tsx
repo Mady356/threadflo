@@ -38,7 +38,7 @@ export function ConnectedChats({ tick }: { tick: unknown }) {
     return () => controller.abort();
   }, [tick, again]);
   const revoke = useCallback(async (connection: string) => {
-    if (!window.confirm("Revoke this connection? That chat can no longer read or add to HQ. Drafts it already added stay.")) return;
+    if (!window.confirm("Revoke this connection? That chat can no longer read, add to or run anything in HQ. What it already did stays.")) return;
     setBusy(true);
     const ok = await fetch(endpoint, { method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
       body: JSON.stringify({ action: "revoke", connection }) }).then(response => response.ok || response.status === 404, () => false);
@@ -49,21 +49,21 @@ export function ConnectedChats({ tick }: { tick: unknown }) {
   const view = state.view;
   return <section className={base.card} aria-labelledby="logistics-chats" data-state={view?.state ?? state.status}>
     <h2 id="logistics-chats">Connected chats</h2>
-    <small>Claude chats that can add drafts to HQ and read it. They can never queue, approve or run anything.</small>
+    <small>Claude chats that can add drafts to HQ and read it. Those you allowed to can also queue and approve jobs. A person still confirms each job on the Mac.</small>
     {state.status === "loading" ? <p>Loading…</p> : !view ? <p>Connected chats couldn’t be loaded.</p>
       : view.state === "unstored" ? <p role="status"><strong>Not set up yet.</strong> HQ’s database is missing the chat tables (migration 011).</p>
       : view.state === "unavailable" ? <p role="status">HQ can’t reach its database right now.</p>
       : <>
         {view.connections.length ? <ul className={styles.devices}>{view.connections.map(chat => <li key={chat.id}>
           <Glyph name="message-circle" />
-          <span><strong>{chat.app} · {chat.mine ? "You" : chatName(chat.label)}</strong><small>{chat.lastUsedAt ? "Used " + relativeTime(chat.lastUsedAt) : "Not used yet"}</small></span>
+          <span><strong>{chat.app} · {chat.mine ? "You" : chatName(chat.label)}</strong><small>{chat.runs ? "Can queue and approve" : "Drafts and reading only"} · {chat.lastUsedAt ? "Used " + relativeTime(chat.lastUsedAt) : "Not used yet"}</small></span>
           <button type="button" className={work.btn} data-danger disabled={busy} aria-label={"Revoke " + chat.app + " for " + (chat.mine ? "you" : chatName(chat.label))}
             onClick={() => void revoke(chat.id)}>Revoke</button>
         </li>)}</ul> : <p>No chat is connected yet.</p>}
         {problem && <p role="alert">HQ couldn’t revoke it. Try again.</p>}
         <details className={styles.optional} open={!view.connections.length}>
           <summary>Connect a chat</summary>
-          <p><strong>Claude on the web, desktop or phone.</strong> On claude.ai open Customize → Connectors → Add → Add custom connector, paste this address, then sign in to HQ and press Allow. It then works in every Claude app you use.</p>
+          <p><strong>Claude on the web, desktop or phone.</strong> On claude.ai open Customize → Connectors → Add → Add custom connector, paste this address, then sign in to HQ and choose what it may do. It then works in every Claude app you use.</p>
           <Copy value={view.url} label="the connector address" />
           <p><strong>Claude Code.</strong> Run this once, then type /mcp and sign in.</p>
           <Copy value={claudeCodeCommand(view.url)} label="the Claude Code command" />

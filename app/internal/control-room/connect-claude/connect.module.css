@@ -9,7 +9,7 @@
 .card li { margin: 0 0 6px; }
 .warn { padding: 10px 12px; border-radius: 10px; background: #fdf3e3; color: #8a5a14; }
 .note { margin-top: 18px !important; color: #646779; font-size: 12px; line-height: 18px; }
-.actions { display: flex; gap: 10px; margin-top: 18px; }
-.actions button { flex: 1; min-height: 44px; border: 1px solid #e3e5ec; border-radius: 10px; background: #fff; color: #1b1f35; font: inherit; font-weight: 700; cursor: pointer; }
-.actions button[value="allow"] { border-color: #405f9e; background: #405f9e; color: #fff; }
+.actions { display: grid; gap: 10px; margin-top: 18px; }
+.actions button { min-height: 44px; border: 1px solid #e3e5ec; border-radius: 10px; background: #fff; color: #1b1f35; font: inherit; font-weight: 700; cursor: pointer; }
+.actions button[value="allow_run"] { border-color: #405f9e; background: #405f9e; color: #fff; }
 .actions button:focus-visible { outline: 2px solid #405f9e; outline-offset: 2px; }

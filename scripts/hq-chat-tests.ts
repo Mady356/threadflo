@@ -6,7 +6,7 @@ import { hostedHqChat, hqChatClient, hqChatClients, hqChatConnectionsPath, hqCha
   hqChatResourceMetadataPath, hqChatServerMetadataPath, hqChatTokenPath } from "../lib/observability/hosted-hq-chat-config";
 import { chatChallenge, chatResourceMetadata, chatServerMetadata, denyChatRequest, readChatRequest, registerChatClient } from "../lib/living-map/hq-chat-oauth";
 import { answerChat, chatLimits, chatToolList, chatTools, forChat, type ChatDeps } from "../lib/living-map/hq-chat-tools";
-import { chatCan, chatCannot, claudeCodeCommand, readChatConnections } from "../lib/living-map/hq-chat-view";
+import { chatCan, chatCannot, chatRuns, claudeCodeCommand, readChatConnections } from "../lib/living-map/hq-chat-view";
 import { attentionItems } from "../lib/living-map/hq-today";
 import { draftObjective, isChatNote, notesFrom, objectiveLimit, type NoteView } from "../lib/living-map/hq-slack-notes-view";
 import { readTodosView, sourceText } from "../lib/living-map/hq-todos-view";
@@ -164,9 +164,11 @@ test("every route answers 404 off the HQ host, and fails closed without a databa
   assert.equal("GET" in await import("../app/api/internal/hq-chat/mcp/route"), false);
 }));
 
-test("six tools with closed schemas; only hq_add writes and none is destructive", () => {
-  const tools = chatToolList();
-  assert.deepEqual(tools.map(tool => tool.name), ["hq_add", "hq_status", "hq_job", "hq_today", "hq_find_item", "hq_item"]);
+test("closed schemas; a chat sees queue, approve and control only when its founder allowed them", () => {
+  const plain = ["hq_add", "hq_status", "hq_job", "hq_plan", "hq_today", "hq_find_item", "hq_item"], running = ["hq_queue", "hq_approve", "hq_control"];
+  assert.deepEqual(chatToolList().map(tool => tool.name), plain);
+  const tools = chatToolList(true);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), [...plain, ...running].sort());
   for (const tool of tools) {
     const input = tool.inputSchema as { type: string; additionalProperties: boolean; properties: Record<string, { type: string; maxLength?: number; enum?: string[]; format?: string; pattern?: string }>; required: string[] };
     assert.deepEqual([input.type, input.additionalProperties], ["object", false], tool.name);
@@ -181,13 +183,13 @@ test("six tools with closed schemas; only hq_add writes and none is destructive"
       assert.ok(property.maxLength || property.enum || property.format || property.pattern, tool.name + "." + name + " is bounded");
     }
     assert.ok(input.required.every(name => name in input.properties));
-    assert.deepEqual([tool.annotations.readOnlyHint, tool.annotations.destructiveHint, tool.annotations.openWorldHint], [tool.name !== "hq_add", false, false], tool.name);
+    assert.deepEqual([tool.annotations.readOnlyHint, tool.annotations.destructiveHint, tool.annotations.openWorldHint], [!["hq_add", ...running].includes(tool.name), running.includes(tool.name), false], tool.name);
   }
   assert.match(tools[0].description, /DRAFT/);
   assert.match(tools[0].description, /Never say a draft is queued/);
 });
 
-test("no tool can reach a privileged action", () => {
+test("the tools reach a privileged action only through what the server hands a connection allowed to run jobs", () => {
   const source = read("lib/living-map/hq-chat-tools.ts");
   const imported = [...source.matchAll(/^import (?:type )?\{([^}]+)\} from "([^"]+)";/gm)].flatMap(([, names, from]) => names.split(",").map(name => [name.trim().replace(/^type /, ""), from]));
   // Everything it takes from the modules that hold founders' actions, by name.
@@ -198,14 +200,16 @@ test("no tool can reach a privileged action", () => {
   for (const file of ["./hq-slack-notes", "./hq-assess", "./hq-steward", "./hq-logistics", "./hq-worker-http", "./hosted-ledger", "./scoped-session-service", "./hq-notify"]) assert.deepEqual(from(file), [], file);
   assert.doesNotMatch(source, /\bimport\(|\brequire\(/);
   for (const action of ["founderControl", "queueJob", "queueNoteJob", "queueAssessment", "queueSteward", "editNote", "deleteNote", "editTodo", "deleteTodo", "saveEntry", "deleteEntry", "proposeFromVerdict",
-    "sessionCommand", "createEnrolment", "revokeDevice", "approve_plan", "release_stalled", "release_to_any_mac"]) assert.ok(!source.includes(action), action);
+    "sessionCommand", "createEnrolment", "revokeDevice", "mac_approved", "release_stalled", "release_to_any_mac"]) assert.ok(!source.includes(action), action);
   // Its own SQL adds a note and counts calls. It writes to no other table, and never updates or deletes an entry.
   const writes = [...source.matchAll(/\b(INSERT INTO|UPDATE|DELETE FROM|TRUNCATE)\s+(threadflo_hq\.\w+)/g)].map(([, verb, table]) => verb + " " + table);
   assert.deepEqual([...new Set(writes)].sort(), ["INSERT INTO threadflo_hq.chat_limits", "INSERT INTO threadflo_hq.chat_notes"]);
   // What the server passes in can only read.
   const http = read("lib/living-map/hq-chat-http.ts");
   assert.match(http, /withHostedLedger\(false,/);
-  assert.doesNotMatch(http, /withHostedLedger\(true|founderControl|queueJob|queueNoteJob/);
+  assert.doesNotMatch(http, /withHostedLedger\(true|mac_approved|release_|open_pull_request/);
+  assert.match(http, /if \(!caller\.runs\) return/);
+  assert.match(http, /caller\.runs && \{ act: chatActions/);
 });
 
 test("the protocol: initialize, list, ping, notifications and refusals, before any database is touched", async () => {
@@ -219,7 +223,8 @@ test("the protocol: initialize, list, ping, notifications and refusals, before a
   assert.equal(((await ask({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999-01-01" } })).body!.result as { protocolVersion: string }).protocolVersion, "2025-11-25");
   assert.deepEqual(await ask({ jsonrpc: "2.0", id: "a", method: "ping" }), { status: 200, body: { jsonrpc: "2.0", id: "a", result: {} } });
   assert.deepEqual(await ask({ jsonrpc: "2.0", method: "notifications/initialized" }), { status: 202, body: null });
-  assert.equal(((await ask({ jsonrpc: "2.0", id: 2, method: "tools/list" })).body!.result as { tools: unknown[] }).tools.length, 6);
+  assert.equal(((await ask({ jsonrpc: "2.0", id: 2, method: "tools/list" })).body!.result as { tools: unknown[] }).tools.length, 7);
+  assert.match(((await answerChat({ jsonrpc: "2.0", id: 1, method: "initialize" }, never as () => ChatDeps, true)).body!.result as { instructions: string }).instructions, /wait for their answer/);
   for (const bad of [null, [], "x", {}, { jsonrpc: "1.0", id: 1, method: "ping" }, { jsonrpc: "2.0", id: {}, method: "ping" }, { jsonrpc: "2.0", id: 1 }]) assert.equal((await ask(bad)).status, 400);
   for (const name of ["hq_queue", "hq_approve", "constructor", "__proto__", "toString", 3, undefined]) {
     assert.equal(((await ask({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name } })).body!.error as { code: number }).code, -32602, String(name));
@@ -255,7 +260,8 @@ test("HQ's pages say what came from a chat", () => {
   assert.equal(view.connections.length, 1);
   for (const bad of [null, {}, { state: "ready" }, { state: "x", url: config.resource }, { state: "ready", url: "javascript:x" }]) assert.equal(readChatConnections(bad), null);
   assert.equal(chatCan.length, 2);
-  for (const word of ["Queue", "approve", "confirm", "pause", "resume", "cancel", "deliver", "rating", "edit or delete"]) assert.ok(chatCannot.join(" ").includes(word), word);
+  for (const word of ["Queue", "approve", "Pause, resume or cancel"]) assert.ok(chatRuns.join(" ").includes(word), word);
+  for (const word of ["Confirm a job on the Mac", "Merge", "rating", "edit or delete"]) assert.ok(chatCannot.join(" ").includes(word), word);
 });
 
 test("the guide has the address, the command and the migration; 011 only adds; nothing holds a token", () => {

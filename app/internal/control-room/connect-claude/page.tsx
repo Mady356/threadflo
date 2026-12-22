@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { hostedDatabase } from "@/lib/living-map/hosted-ledger";
 import { chatHost } from "@/lib/living-map/hq-chat-http";
 import { chatRequestFields, chatStored, chatUnstoredText, readChatRequest } from "@/lib/living-map/hq-chat-oauth";
-import { chatCan, chatCannot, chatName } from "@/lib/living-map/hq-chat-view";
+import { chatCan, chatCannot, chatName, chatRuns } from "@/lib/living-map/hq-chat-view";
 import { founderLabels } from "@/lib/living-map/hq-logistics";
 import { founderLabelFor } from "@/lib/living-map/hq-todos-view";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
@@ -47,12 +47,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {client === "claude-code" && <p role="note" className={styles.warn}>Claude Code runs on your own computer. Allow this only if you started it there a moment ago.</p>}
       <h2>A chat can</h2>
       <ul>{chatCan.map(line => <li key={line}>{line}</li>)}</ul>
+      <h2>With “queue and approve” it can also</h2>
+      <ul>{chatRuns.map(line => <li key={line}>{line}</li>)}</ul>
       <h2>A chat can never</h2>
       <ul>{chatCannot.map(line => <li key={line}>{line}</li>)}</ul>
       <p className={styles.note}>What it reads becomes part of that chat. You can end the connection at any time in HQ: Logistics → Connected chats → Revoke.</p>
       {chatRequestFields.flatMap(name => query.getAll(name).map(value => <input key={name} type="hidden" name={name} value={value} />))}
       <div className={styles.actions}>
-        <button type="submit" name="decision" value="allow">Allow</button>
+        <button type="submit" name="decision" value="allow_run">Allow, with queue and approve</button>
+        <button type="submit" name="decision" value="allow">Allow drafts and reading only</button>
         <button type="submit" name="decision" value="deny">Cancel</button>
       </div>
     </form>

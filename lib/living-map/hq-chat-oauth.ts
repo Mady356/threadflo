@@ -33,7 +33,7 @@ export const isCurrentFounder = (id: string) => isOperator(id) && isOperator(id,
 let stored = false;
 export async function chatStored(db: Pick<Pool, "query">) {
   if (stored) return true;
-  stored = Boolean((await db.query("SELECT to_regclass('threadflo_hq.chat_connections') IS NOT NULL AND to_regclass('threadflo_hq.chat_notes') IS NOT NULL AS found")).rows[0]?.found);
+  stored = Boolean((await db.query("SELECT to_regclass('threadflo_hq.chat_connections') IS NOT NULL AND to_regclass('threadflo_hq.chat_actions') IS NOT NULL AS found")).rows[0]?.found);
   return stored;
 }
 export const chatUnstoredText = "HQ in chats is not set up yet: HQ’s database is missing the chat tables (migration 011).";
@@ -119,11 +119,11 @@ export function readChatRequest(params: URLSearchParams, config: HqChatConfig): 
 }
 
 /** The founder pressed Allow: a code that lives two minutes, is used once, and works only for this exact request. */
-export async function approveChatRequest(db: Pool, founder: { id: string; label: string | null }, request: ChatRequest, config: HqChatConfig) {
+export async function approveChatRequest(db: Pool, founder: { id: string; label: string | null }, request: ChatRequest, config: HqChatConfig, runs = false) {
   const code = mint("c");
-  await db.query(`INSERT INTO threadflo_hq.chat_codes(code_hash, founder, label, client, redirect_uri, challenge, resource, expires_at)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, clock_timestamp() + interval '${chatLifetimes.codeSeconds} seconds')`,
-    [hash(code), founder.id, founder.label, request.client, request.redirectUri, request.challenge, request.resource]);
+  await db.query(`INSERT INTO threadflo_hq.chat_codes(code_hash, founder, label, client, redirect_uri, challenge, resource, runs, expires_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp() + interval '${chatLifetimes.codeSeconds} seconds')`,
+    [hash(code), founder.id, founder.label, request.client, request.redirectUri, request.challenge, request.resource, runs]);
   return returnTo(config, request, { code });
 }
 export const denyChatRequest = (request: ChatRequest, config: HqChatConfig) => returnTo(config, request, { error: "access_denied" });
@@ -175,7 +175,7 @@ export async function chatTokens(db: Pool, form: URLSearchParams, config: HqChat
     if (!credential("c", code) || !verifier || !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) throw refused();
     return settled(db, async tx => {
       const { rows: [row] } = await tx.query<{ founder: string; label: string | null; client: string; redirect_uri: string; challenge: string; resource: string;
-        live: boolean; used: boolean; connection: string | null }>(`SELECT founder, label, client, redirect_uri, challenge, resource, connection,
+        live: boolean; used: boolean; runs: boolean; connection: string | null }>(`SELECT founder, label, client, redirect_uri, challenge, resource, runs, connection,
           expires_at > clock_timestamp() AS live, used_at IS NOT NULL AS used FROM threadflo_hq.chat_codes WHERE code_hash=$1 FOR UPDATE`, [hash(code)]);
       if (!row) return refused();
       // A code used twice may have been stolen: whatever it opened is closed.
@@ -185,8 +185,8 @@ export async function chatTokens(db: Pool, form: URLSearchParams, config: HqChat
       if (!row.live || row.client !== client || (redirectUri !== null && redirectUri !== row.redirect_uri) || row.resource !== config.resource ||
           !same(createHash("sha256").update(verifier).digest("base64url"), row.challenge) || !isCurrentFounder(row.founder)) return refused();
       const connection = randomUUID();
-      await tx.query("INSERT INTO threadflo_hq.chat_connections(id, founder, label, client, resource) VALUES ($1, $2, $3, $4, $5)",
-        [connection, row.founder, row.label, row.client, row.resource]);
+      await tx.query("INSERT INTO threadflo_hq.chat_connections(id, founder, label, client, resource, runs) VALUES ($1, $2, $3, $4, $5, $6)",
+        [connection, row.founder, row.label, row.client, row.resource, row.runs]);
       await tx.query("UPDATE threadflo_hq.chat_codes SET connection=$2 WHERE code_hash=$1", [hash(code), connection]);
       return issue(tx, connection);
     });
@@ -213,31 +213,40 @@ export async function chatTokens(db: Pool, form: URLSearchParams, config: HqChat
   throw new ChatOAuthError("unsupported_grant_type", "Only authorization_code and refresh_token are supported.");
 }
 
-export type ChatCaller = { founder: string; label: string | null; connection: string; client: HqChatClient };
+export type ChatCaller = { founder: string; label: string | null; connection: string; client: HqChatClient;
+  /** The founder let this chat queue, approve, pause, resume and cancel jobs. */ runs: boolean };
 
 /** Who is calling: a live access token of a connection nobody revoked, made for this address, of someone who is a founder now. */
 export async function chatCaller(db: Pick<Pool, "query">, authorization: string | null, config: HqChatConfig): Promise<ChatCaller | null> {
   const token = authorization?.match(/^Bearer (\S+)$/i)?.[1];
   if (!credential("a", token)) return null;
-  const { rows: [row] } = await db.query<ChatCaller & { resource: string; stale: boolean }>(`SELECT c.founder::text AS founder, c.label, c.id::text AS connection, c.client, c.resource,
+  const { rows: [row] } = await db.query<ChatCaller & { resource: string; stale: boolean }>(`SELECT c.founder::text AS founder, c.label, c.id::text AS connection, c.client, c.resource, c.runs,
       (c.last_used_at IS NULL OR c.last_used_at < clock_timestamp() - interval '1 minute') AS stale
     FROM threadflo_hq.chat_tokens t JOIN threadflo_hq.chat_connections c ON c.id=t.connection
     WHERE t.token_hash=$1 AND t.kind='access' AND t.expires_at > clock_timestamp() AND c.revoked_at IS NULL`, [hash(token)]);
   if (!row || row.resource !== config.resource || !isCurrentFounder(row.founder)) return null;
   if (row.stale) await db.query("UPDATE threadflo_hq.chat_connections SET last_used_at=clock_timestamp() WHERE id=$1", [row.connection]);
-  return { founder: row.founder, label: row.label, connection: row.connection, client: row.client };
+  return { founder: row.founder, label: row.label, connection: row.connection, client: row.client, runs: row.runs === true };
 }
 
 // ------------------------------------------------------------------ Connected chats in HQ
 
 /** Every live connection, both founders'. One nobody has used for as long as a refresh token lives has lapsed. */
 export async function chatConnections(db: Pick<Pool, "query">, viewer: string): Promise<ChatConnectionView[]> {
-  const { rows } = await db.query<{ id: string; founder: string; label: string | null; client: HqChatClient; created_at: Date; last_used_at: Date | null }>(
-    `SELECT c.id::text AS id, c.founder::text AS founder, c.label, c.client, c.created_at, c.last_used_at FROM threadflo_hq.chat_connections c
+  const { rows } = await db.query<{ id: string; founder: string; label: string | null; client: HqChatClient; runs: boolean; created_at: Date; last_used_at: Date | null }>(
+    `SELECT c.id::text AS id, c.founder::text AS founder, c.label, c.client, c.runs, c.created_at, c.last_used_at FROM threadflo_hq.chat_connections c
      WHERE c.revoked_at IS NULL AND EXISTS (SELECT 1 FROM threadflo_hq.chat_tokens t WHERE t.connection=c.id AND t.kind='refresh'
        AND t.replaced_at IS NULL AND t.expires_at > clock_timestamp()) ORDER BY c.created_at DESC LIMIT 50`);
-  return rows.map(row => ({ id: row.id, label: row.label, mine: row.founder === viewer, app: hqChatClients[row.client].name,
+  return rows.map(row => ({ id: row.id, label: row.label, mine: row.founder === viewer, app: hqChatClients[row.client].name, runs: row.runs,
     connectedAt: row.created_at.toISOString(), lastUsedAt: row.last_used_at?.toISOString() ?? null }));
+}
+
+/** What chats did to one job: shown on the job, so an approval given in a chat is never mistaken for one given in HQ. */
+export async function chatJobActions(db: Pick<Pool, "query">, goal: string) {
+  if (!(await chatStored(db))) return [];
+  const { rows } = await db.query<{ action: string; plan: string | null; label: string | null; at: Date }>(`SELECT a.action, a.plan_sha256 AS plan, c.label, a.at
+    FROM threadflo_hq.chat_actions a JOIN threadflo_hq.chat_connections c ON c.id=a.connection WHERE a.goal=$1 AND a.done_at IS NOT NULL ORDER BY a.at DESC LIMIT 20`, [goal]);
+  return rows.map(row => ({ action: row.action, planSha256: row.plan, label: row.label, at: row.at.toISOString() }));
 }
 
 /** Either founder can end any connection. It takes effect on the next call. */

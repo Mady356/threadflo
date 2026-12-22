@@ -3,7 +3,7 @@
  * Safe for the browser: no Node module, no secret.
  */
 
-export type ChatConnectionView = { id: string; label: string | null; mine: boolean; app: string; connectedAt: string; lastUsedAt: string | null };
+export type ChatConnectionView = { id: string; label: string | null; mine: boolean; app: string; runs: boolean; connectedAt: string; lastUsedAt: string | null };
 /** ready: migration 011 is applied. unstored: it is not. unavailable: the database could not be read. */
 export type ChatConnectionsView = { state: "ready" | "unstored" | "unavailable"; url: string; connections: ChatConnectionView[] };
 
@@ -12,8 +12,15 @@ export const chatCan = [
   "Add a job draft, a decision, a question or a to-do to HQ, marked as coming from you in a chat",
   "Read what is running or waiting, a job’s plan and result in short, open to-dos, recent decisions and map items",
 ];
+/** Only with "Allow, with queue and approve". */
+export const chatRuns = [
+  "Queue a job draft you added from a chat",
+  "Read a whole plan to you and approve exactly that plan when you say so",
+  "Pause, resume or cancel a job",
+];
 export const chatCannot = [
-  "Queue, approve, confirm, pause, resume, cancel or deliver a job",
+  "Confirm a job on the Mac. A person still presses Run there, and nothing runs before that",
+  "Merge anything, or open a pull request the approved plan didn’t include",
   "Change a rating, or edit or delete anything already in HQ",
   "See passwords, keys, Mac credentials, email addresses, Logistics or WhatsApp chats",
 ];

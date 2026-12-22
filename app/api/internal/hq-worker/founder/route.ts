@@ -9,6 +9,7 @@ import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-m
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
+import { chatJobActions } from "@/lib/living-map/hq-chat-oauth";
 import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
 import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
@@ -59,13 +60,15 @@ export async function GET(req: NextRequest) {
     const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
+    // Never fails the page.
+    const chatActions = goal && allowed.has(goal) && /^[0-9a-f-]{36}$/.test(goal) ? await chatJobActions(db, goal).catch(() => []) : [];
     // Progress and token events only for jobs this founder can read, like the jobs themselves.
     const mine = activity && { progress: activity.progress.filter(row => allowed.has(row.goal)), builders: activity.builders.filter(row => allowed.has(row.goal)),
       exhausted: activity.exhausted.filter(row => allowed.has(row.goal)) };
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
       events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
       slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes,
-      ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }), ...(whatsapp && { whatsapp }) });
+      ...(chatActions.length && { chatActions }), ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }), ...(whatsapp && { whatsapp }) });
   } catch (error) { return workerFailure(error); }
 }
 

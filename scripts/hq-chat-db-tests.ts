@@ -5,8 +5,8 @@ import { test } from "node:test";
 import { NextRequest } from "next/server";
 import { Pool } from "pg";
 import { hqChatClients, hqChatDecidePath, hqChatMcpPath, hqChatTokenPath, type HqChatConfig } from "../lib/observability/hosted-hq-chat-config";
-import { answerChatRequest, answerConsent, answerTokenRequest } from "../lib/living-map/hq-chat-http";
-import { chatConnections, chatStored, revokeChatConnection, type ChatCaller } from "../lib/living-map/hq-chat-oauth";
+import { chatActions, answerChatRequest, answerConsent, answerTokenRequest } from "../lib/living-map/hq-chat-http";
+import { chatConnections, chatStored, chatJobActions, revokeChatConnection, type ChatCaller } from "../lib/living-map/hq-chat-oauth";
 import { chatDataNotice, chatLimits, type ChatDeps } from "../lib/living-map/hq-chat-tools";
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { draftLoop } from "../lib/living-map/hq-loop";
@@ -58,7 +58,9 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   let db = watched;
   const deps = (caller: ChatCaller): ChatDeps => ({ db, caller, origin, registry, people, today: "2026-12-22", readable: async (founder, goals) => goals.filter(goal => handoffs.get(goal) === founder),
     rating: async (_founder, component) => component === "module:purchase" ? { score: 3, next: "Check returns" } : null,
-    notes: scope => notesView(db, scope, { ready: false, founders: null, people }) });
+    notes: scope => notesView(db, scope, { ready: false, founders: null, people }),
+    ...(caller.runs && { act: chatActions(app, caller, { repository: "https://example.com/chat.git", baseline: "c".repeat(40), components }, (_db, notice) => { told.push(notice); }) }) });
+  const told: unknown[] = [];
   const post = (path: string, headers: Record<string, string>, body: string) => new NextRequest(origin + path, { method: "POST", headers: { host: config.host, ...headers }, body });
   const form = (fields: Record<string, string>) => new URLSearchParams(fields).toString();
   const formType = { "content-type": "application/x-www-form-urlencoded" };
@@ -82,7 +84,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
     const result = await raw(access, name, args);
     assert.equal(result.isError, undefined, result.content[0].text);
     const text = result.content[0].text;
-    if (name !== "hq_add") assert.ok(text.startsWith(chatDataNotice + "\n"), name);
+    if (!["hq_add", "hq_queue", "hq_approve", "hq_control"].includes(name)) assert.ok(text.startsWith(chatDataNotice + "\n"), name);
     assert.ok(text.length < 24_000, name);
     return JSON.parse(text.slice(text.indexOf("{"))) as any;
   };
@@ -91,14 +93,14 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
     assert.equal(result.isError, true, result.content[0].text);
     return result.content[0].text;
   };
-  const codeFor = async (founder: typeof mady, proof: string, over: Record<string, string> = {}) => {
-    const response = await consent(founder, { ...request(proof, over), decision: "allow" });
+  const codeFor = async (founder: typeof mady, proof: string, over: Record<string, string> = {}, decision = "allow") => {
+    const response = await consent(founder, { ...request(proof, over), decision });
     assert.equal(response.status, 303);
     return new URL(response.headers.get("location")!).searchParams.get("code")!;
   };
-  const connect = async (founder: typeof mady, over: Record<string, string> = {}) => {
+  const connect = async (founder: typeof mady, over: Record<string, string> = {}, decision = "allow") => {
     const proof = verifier();
-    const answer = await token({ grant_type: "authorization_code", code: await codeFor(founder, proof, over), code_verifier: proof, redirect_uri: over.redirect_uri ?? callback, ...(over.client_id && { client_id: over.client_id }) });
+    const answer = await token({ grant_type: "authorization_code", code: await codeFor(founder, proof, over, decision), code_verifier: proof, redirect_uri: over.redirect_uri ?? callback, ...(over.client_id && { client_id: over.client_id }) });
     assert.equal(answer.status, 200, JSON.stringify(answer.body));
     return { access: answer.body.access_token, refresh: answer.body.refresh_token };
   };
@@ -121,7 +123,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   await sql("011_chat_connector.sql");
   await sql("011_chat_connector.sql");
   await sql("008_todos.sql");
-  const tables = ["chat_connections", "chat_codes", "chat_tokens", "chat_notes", "chat_limits"];
+  const tables = ["chat_connections", "chat_codes", "chat_tokens", "chat_notes", "chat_actions", "chat_limits"];
   for (const role of ["anon", "authenticated", "service_role"]) {
     const client = await admin.connect();
     try {
@@ -130,7 +132,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
     } finally { await client.query("RESET ROLE"); client.release(); }
   }
   for (const table of tables) await assert.rejects(app.query(`DELETE FROM threadflo_hq.${table}`), { code: "42501" });
-  for (const change of ["chat_connections SET founder=gen_random_uuid()", "chat_connections SET resource='https://x'", "chat_codes SET expires_at=now()", "chat_tokens SET expires_at=now()",
+  for (const change of ["chat_connections SET founder=gen_random_uuid()", "chat_connections SET resource='https://x'", "chat_connections SET runs=true", "chat_actions SET founder=gen_random_uuid()", "chat_codes SET expires_at=now()", "chat_tokens SET expires_at=now()",
     "chat_notes SET author=gen_random_uuid()", "chat_notes SET key='xxxxxxxxx'"]) await assert.rejects(app.query("UPDATE threadflo_hq." + change), { code: "42501" });
 
   // ---------------------------------------------------------------- Consent
@@ -202,7 +204,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal((await mcp(m.access, ping, { "mcp-protocol-version": "2026-07-28" })).status, 400);
   assert.equal((await mcp(m.access, ping, { "content-type": "text/plain" })).status, 415);
   assert.equal((await mcp(m.access, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
-  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 6);
+  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 7);
   // Refresh replaces the token. The old one at once is refused; later it ends the connection.
   const refresh = (refreshToken: string, over: Record<string, string> = {}) => token({ grant_type: "refresh_token", refresh_token: refreshToken, ...over });
   assert.equal((await refresh(m.refresh, { client_id: hqChatClients["claude-code"].id })).body.error, "invalid_grant");
@@ -381,11 +383,66 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   const parked = await report(app, mac, { goal: queued.goal, fence: claim.fence, state: "awaiting_plan_approval", plan: { origin: "planned", prose: objective, objective: "HQ V5: objective\nGoal: Show received counts" } });
   const digest = parked.planSha256!;
   const waiting = await use(me, "hq_job", { job: queued.goal });
-  assert.deepEqual([waiting.state, waiting.waitingFor], ["Needs a founder’s approval", "A founder has to read the plan and approve it in HQ."]);
+  assert.deepEqual([waiting.state, waiting.waitingFor], ["Needs a founder’s approval", "A founder has to read the plan and approve it."]);
   assert.ok(!JSON.stringify(waiting).includes("Chat Mac") && !JSON.stringify(waiting).includes(digest));
   await founderControl(app, mady.id, { action: "approve_plan", goal: queued.goal, planSha256: digest });
   const again = (await claimJob(app, mac, repository))!;
   await assert.rejects(report(app, mac, { goal: queued.goal, fence: again.fence, state: "running" }), { code: "mac_approval_required" });
+
+  // ---------------------------------------------------------------- A chat its founder allowed to run jobs
+  await admin.query("DELETE FROM threadflo_hq.chat_limits");
+  const runner = (await connect(mady, {}, "allow_run")).access;
+  assert.deepEqual((await chatConnections(app, mady.id)).map(item => item.runs).sort(), [false, true]);
+  // The other connection cannot even name these tools.
+  for (const name of ["hq_queue", "hq_approve", "hq_control"]) {
+    assert.equal((await (await mcp(me, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: {} } })).json()).error.code, -32602);
+  }
+  const quick = await use(runner, "hq_add", { kind: "job", text: "Round refunds like the invoice", item: "module:sales", loop: { rounds: 3, hours: 1 }, key: key() });
+  assert.match(quick.next, /call hq_queue/);
+  const started = await use(runner, "hq_queue", { draft: quick.draft });
+  assert.deepEqual([started.queued, started.loop], [true, { rounds: "3", hours: "1", until: [] }]);
+  assert.match((await use(runner, "hq_queue", { draft: quick.draft })).note, /already queued/);
+  // Only one's own drafts from a chat, and only jobs.
+  const advikDraft = await use((await connect(advik)).access, "hq_add", { kind: "job", text: "Advik's draft", item: "module:sales", key: key() });
+  assert.match(await refused(runner, "hq_queue", { draft: advikDraft.draft }), /no job draft of yours/);
+  assert.match(await refused(runner, "hq_queue", { draft: question.id }), /no job draft of yours/);
+  const { rows: [packetRow] } = await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [started.job]);
+  assert.deepEqual([packetRow.packet.loop, packetRow.packet.spec.objective], [{ rounds: "3", hours: "1", until: [] }, "Round refunds like the invoice"]);
+  assert.match(await refused(runner, "hq_plan", { job: started.job }), /no plan yet/);
+  await admin.query("UPDATE threadflo_hq.worker_jobs SET state='cancelled' WHERE state='queued' AND goal<>$1", [started.job]);
+  const taken = (await claimJob(app, mac, repository))!;
+  assert.equal(taken.goal, started.job);
+  const macPlan = (instructions: string) => ({ format: "threadflo-hq-mac/v5-objective/1", base: baseline, key: "k", goal: "Round refunds", objective: "HQ V5: objective\nGoal: Round refunds", boundary: "No merge.",
+    tasks: [{ component: "module:sales", order: "ordered", files: ["lib/refund-rounding.ts"], checks: "round · 3 cases", difficulty: "hard", builder: "claude", reviewer: "codex", instructions }],
+    limits: { sessions: "1", tasks: "1", starts: "2", maxStarts: "6", corrections: "2", minutes: "45" } });
+  // A plan with a part HQ holds back has no approval value: it is approved in HQ or not at all.
+  const veiled = await report(app, mac, { goal: started.job, fence: taken.fence, state: "awaiting_plan_approval", plan: macPlan("Write to meena@shop.example.com first") });
+  const partly = await use(runner, "hq_plan", { job: started.job });
+  assert.deepEqual([partly.approval, /only be approved in HQ/.test(partly.next)], [null, true]);
+  assert.match(await refused(runner, "hq_approve", { job: started.job, approval: veiled.planSha256 }), /only be approved in HQ/);
+  const clear = await report(app, mac, { goal: started.job, fence: taken.fence, state: "awaiting_plan_approval", plan: macPlan("Round half up, as lib/invoice does.") });
+  const shownPlan = await use(runner, "hq_plan", { job: started.job });
+  assert.deepEqual([shownPlan.approval, shownPlan.plan.tasks[0].files, shownPlan.plan.tasks[0].does], [clear.planSha256, ["lib/refund-rounding.ts"], "Round half up, as lib/invoice does."]);
+  assert.equal((await use(me, "hq_plan", { job: started.job })).approval, null);
+  assert.match(await refused(runner, "hq_approve", { job: started.job, approval: veiled.planSha256 }), /plan changed/);
+  assert.match((await use(runner, "hq_approve", { job: started.job, approval: shownPlan.approval })).next, /Nothing runs yet/);
+  assert.match((await use(runner, "hq_approve", { job: started.job, approval: shownPlan.approval })).note, /already approved/);
+  // The approver is told as well, and the job says where the approval came from.
+  assert.deepEqual(told.filter(Boolean).map(notice => (notice as { kind: string }).kind), ["confirm"]);
+  assert.ok(!JSON.stringify(told).includes(mady.id));
+  assert.deepEqual((await chatJobActions(app, started.job)).map(item => [item.action, item.label]), [["approve_plan", "mady"], ["queue", "mady"]]);
+  // The Mac still needs its own person.
+  const mine2 = (await claimJob(app, mac, repository))!;
+  await assert.rejects(report(app, mac, { goal: started.job, fence: mine2.fence, state: "running" }), { code: "mac_approval_required" });
+  assert.match((await use(runner, "hq_control", { job: started.job, action: "cancel" })).next, /The Mac has been told/);
+  assert.match(await refused(runner, "hq_control", { job: started.job, action: "release_to_any_mac" }), /action must be/);
+  assert.match(await refused(runner, "hq_control", { job: hidden, action: "cancel" }), /that you can read/);
+  assert.match(await refused(runner, "hq_control", { job: done, action: "pause" }), /not possible.*Nothing was changed/);
+  assert.equal(await count("chat_actions", "action='pause' AND done_at IS NULL"), 1);
+  await admin.query("UPDATE threadflo_hq.chat_limits SET used=$1 WHERE action='run'", [chatLimits.run]);
+  assert.match(await refused(runner, "hq_control", { job: started.job, action: "pause" }), /too many requests/);
+  await admin.query("DELETE FROM threadflo_hq.chat_limits");
+  await admin.query("INSERT INTO threadflo_hq.chat_limits(founder, action) VALUES ($1, 'read'), ($1, 'add')", [mady.id]);
 
   // ---------------------------------------------------------------- Limits, per founder across chats
   await admin.query("UPDATE threadflo_hq.chat_limits SET used=$1, window_start=clock_timestamp()", [chatLimits.add]);

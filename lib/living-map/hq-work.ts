@@ -50,6 +50,8 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   notes?: NotesView;
   /** Today: progress lines, planned builders and subscriptions out of tokens. Absent on older servers. */
   activity?: TodayActivityView;
+  /** What a founder's connected chat did to this job, newest first (hq-chat-connector.md). Absent on older servers. */
+  chatActions?: { action: string; planSha256: string | null; label: string | null; at: string }[];
   /** Today: the founders' to-do lists. Absent on older servers. */
   todos?: TodosView;
   /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */

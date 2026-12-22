@@ -575,6 +575,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
   const proposer = deviceName(devices, job.proposedBy, job.proposedByName);
   const target = holder ?? (job.anyDevice ? "any enrolled Mac" : proposer);
   const approver = founderLabel(snapshot, job.approvedBy);
+  const byChat = queue.data?.chatActions?.some(item => item.action === "approve_plan" && item.planSha256 === job.approvedPlanSha256) ?? false;
   const prompt = snapshot.work.goals.find(item => item.id === job.goal)?.objective ?? null;
   // A judge job reads and judges one map item. It has its own plan and its own result, and the same two approvals.
   const judge = isJudgeJob(job);
@@ -657,7 +658,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
         <h2>Approvals</h2>
         <div className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done />
-          <span><strong>Approved in HQ</strong><small>{approver} · {day(job.approvedAt)} {clock(job.approvedAt)} · fingerprint {job.approvedPlanSha256?.slice(0, 12)}</small></span>
+          <span><strong>Approved in HQ</strong><small>{approver}{byChat && " · from a chat"} · {day(job.approvedAt)} {clock(job.approvedAt)} · fingerprint {job.approvedPlanSha256?.slice(0, 12)}</small></span>
           <Tag tone="ok">Done</Tag></div>
         <div className={styles.approval}>{job.macApproved ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Clock3 size={16} aria-hidden="true" />}
           <span><strong>Confirm on {target}</strong><small>{job.macApproved ? "Confirmed " + day(job.macApprovedAt) + " " + clock(job.macApprovedAt)
