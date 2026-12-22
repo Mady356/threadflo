@@ -1,0 +1,235 @@
+import { CommunicationEngine } from "@/lib/communication-lab/engine";
+import { MetaCloudProvider, metaBodyFor, metaRoutingKeys, verifyMetaSignature } from "@/lib/communication-lab/providers/meta-cloud";
+import { PeriskopeProvider, periskopeRoutingKey, verifyPeriskopeSignature } from "@/lib/communication-lab/providers/periskope";
+import type { CommunicationProvider, NormalizedEvent } from "@/lib/communication-lab/types";
+import { maskPhone, normalisePhone } from "@/lib/communications/phone";
+import { verifyCloudChallenge } from "@/lib/communications/providers/cloud";
+import type { WhatsAppAttention } from "./attention-view";
+import { filterEvents } from "./policy";
+import { outreachDigest, outreachTracker, type OutreachOptions } from "./outreach";
+import type { IngestCounts, PilotAccount, PilotStore, StoredEvent } from "./store";
+
+/**
+ * Communication pilot: read a founder's own WhatsApp number into Threadflo.
+ *
+ * Read-only end to end: providers have no send method, and the only outbound
+ * request in this module is Periskope's history GET for allowed chats.
+ * Every payload is normalised, then filtered by the account's chat policy,
+ * and only then stored. The engine is rebuilt from stored events on read.
+ */
+
+export const PILOT_MERCHANT = "threadflo-pilot";
+
+export const pilotEnabled = () => process.env.THREADFLO_HQ_WHATSAPP === "1";
+
+const ZERO: IngestCounts = { kept: 0, duplicate: 0, skippedChat: 0, skippedGroup: 0, skippedUnknown: 0, rejected: 0 };
+
+export function providerFor(account: PilotAccount, env: NodeJS.ProcessEnv = process.env, fetchImpl?: typeof fetch): CommunicationProvider {
+  if (account.providerKind === "meta_cloud_api") return new MetaCloudProvider();
+  return new PeriskopeProvider({
+    token: env.THREADFLO_HQ_WHATSAPP_PERISKOPE_API_KEY ?? "",
+    phone: account.routingKey,
+    // History is only ever requested for chats the policy names; a denylist names no chat to read.
+    historyChats: account.chatPolicy.mode === "allowlist" ? [...account.chatPolicy.numbers, ...account.chatPolicy.groups] : [],
+    fetch: fetchImpl,
+  });
+}
+
+/** Normalise → filter by policy → store. Returns what happened, as counts only. */
+export async function ingestPayload(store: PilotStore, account: PilotAccount, provider: CommunicationProvider, raw: unknown, via: StoredEvent["via"]): Promise<IngestCounts> {
+  if (account.state !== "active") {
+    const counts = { ...ZERO, rejected: 1 };
+    await store.log(account.id, account.providerKind, via, counts, "Account revoked");
+    return counts;
+  }
+  let events: NormalizedEvent[];
+  try {
+    events = provider.normalize(raw);
+  } catch (error) {
+    const counts = { ...ZERO, rejected: 1 };
+    await store.log(account.id, account.providerKind, via, counts, `Could not read payload: ${(error as Error).message}`);
+    return counts;
+  }
+  const referenced = events.flatMap((e) => (e.type !== "message" && "providerMessageId" in e ? [e.providerMessageId] : []));
+  const known = referenced.length ? await store.knownMessageIds(account.id, [...new Set(referenced)]) : new Set<string>();
+  const { kept, skipped } = filterEvents(account.chatPolicy, events, known);
+  const inserted = await store.append(account, via, kept);
+  const counts: IngestCounts = { kept: inserted, duplicate: kept.length - inserted, skippedChat: skipped.chatNotAllowed, skippedGroup: skipped.groupNotAllowed, skippedUnknown: skipped.unknownMessage, rejected: 0 };
+  await store.log(account.id, account.providerKind, via, counts);
+  return counts;
+}
+
+type WebhookResult = { status: number; body: string };
+const json = (status: number, body: unknown): WebhookResult => ({ status, body: JSON.stringify(body) });
+
+/** Meta: verify the signature on the raw bytes, route by phone_number_id, store. Unknown numbers are acknowledged and dropped. */
+export async function handleMetaWebhook(store: PilotStore, rawBody: Uint8Array, signature: string | null, env: NodeJS.ProcessEnv = process.env): Promise<WebhookResult> {
+  if (env.THREADFLO_HQ_WHATSAPP !== "1") return json(404, { error: "Not found" });
+  const secret = env.THREADFLO_HQ_WHATSAPP_META_APP_SECRET ?? "";
+  if (!secret) return json(503, { error: "Webhook not configured" });
+  if (!verifyMetaSignature(rawBody, signature, secret)) return json(401, { error: "Invalid signature" });
+  let body: unknown;
+  try {
+    body = JSON.parse(Buffer.from(rawBody).toString("utf8"));
+  } catch {
+    return json(400, { error: "Invalid JSON" });
+  }
+  const totals = { ...ZERO };
+  for (const key of metaRoutingKeys(body)) {
+    const account = await store.accountByRoute("meta_cloud_api", key);
+    if (!account) {
+      await store.log(null, "meta_cloud_api", "webhook", { ...ZERO, rejected: 1 }, "No pilot account for this phone number id");
+      totals.rejected++;
+      continue;
+    }
+    // A history webhook is still a webhook delivery, but it is labelled so the log shows the one-time sync.
+    const mine = metaBodyFor(body, key);
+    const via = mine.entry.every((e: any) => e.changes.every((c: any) => c?.field === "history")) ? "history" : "webhook";
+    add(totals, await ingestPayload(store, account, providerFor(account, env), mine, via));
+  }
+  return json(200, { ok: true, ...totals });
+}
+
+export function handleMetaChallenge(params: URLSearchParams, env: NodeJS.ProcessEnv = process.env): WebhookResult {
+  if (env.THREADFLO_HQ_WHATSAPP !== "1") return { status: 404, body: "Not found" };
+  const token = env.THREADFLO_HQ_WHATSAPP_META_VERIFY_TOKEN ?? "";
+  if (!token) return { status: 503, body: "Webhook not configured" };
+  const challenge = verifyCloudChallenge(params, token);
+  return challenge ? { status: 200, body: challenge } : { status: 403, body: "Forbidden" };
+}
+
+/** Periskope: verify `x-periskope-signature`, route by org_phone, store. */
+export async function handlePeriskopeWebhook(store: PilotStore, rawBody: Uint8Array, signature: string | null, env: NodeJS.ProcessEnv = process.env): Promise<WebhookResult> {
+  if (env.THREADFLO_HQ_WHATSAPP !== "1") return json(404, { error: "Not found" });
+  const secret = env.THREADFLO_HQ_WHATSAPP_PERISKOPE_SIGNING_SECRET ?? "";
+  if (!secret) return json(503, { error: "Webhook not configured" });
+  if (!verifyPeriskopeSignature(rawBody, signature, secret)) return json(401, { error: "Invalid signature" });
+  let body: unknown;
+  try {
+    body = JSON.parse(Buffer.from(rawBody).toString("utf8"));
+  } catch {
+    return json(400, { error: "Invalid JSON" });
+  }
+  const key = periskopeRoutingKey(body);
+  const account = key ? await store.accountByRoute("periskope", key) : null;
+  if (!account) {
+    await store.log(null, "periskope", "webhook", { ...ZERO, rejected: 1 }, "No pilot account for this number");
+    return json(200, { ok: true, ...ZERO, rejected: 1 });
+  }
+  return json(200, { ok: true, ...(await ingestPayload(store, account, providerFor(account, env), body, "webhook")) });
+}
+
+/** Pull Periskope history for the chats an allowlist names. Safe to rerun: stored events are deduplicated. */
+export async function pullPeriskopeHistory(store: PilotStore, account: PilotAccount, provider: CommunicationProvider, opts: { maxPages?: number } = {}) {
+  if (account.providerKind !== "periskope") throw Error("History pull is for Periskope accounts; Meta pushes history by webhook");
+  const totals = { ...ZERO };
+  const engineAccount = { ...toEngineAccount(account), state: "connected" as const, stateReason: "", historyCursor: null, historyComplete: false, historyIssue: null, revocation: [] };
+  let cursor: string | null = null;
+  let pages = 0;
+  do {
+    const page = await provider.fetchHistory(engineAccount, cursor);
+    for (const raw of page.events) add(totals, await ingestPayload(store, account, provider, raw, "history"));
+    cursor = page.nextCursor;
+    pages++;
+  } while (cursor && pages < (opts.maxPages ?? 500));
+  return { pages, complete: cursor === null, ...totals };
+}
+
+const toEngineAccount = (account: PilotAccount) => ({ id: account.id, merchantId: PILOT_MERCHANT, providerKind: account.providerKind, label: account.label, purpose: "authorized_test_number" as const, consent: account.consent });
+
+/** Rebuild one account from storage and read it: conversations, messages and the outreach tracker. */
+export async function loadAccountView(store: PilotStore, account: PilotAccount, now: Date, opts: OutreachOptions = {}) {
+  const engine = new CommunicationEngine({ clock: () => now });
+  const provider = account.providerKind === "meta_cloud_api" ? new MetaCloudProvider() : new PeriskopeProvider({ token: "-", phone: account.routingKey, historyChats: [] });
+  await engine.addAccount(toEngineAccount(account), provider);
+  const stored = await store.events(account.id);
+  for (const row of stored) engine.ingestNormalized(PILOT_MERCHANT, account.id, [row.event], row.via, row.providerKind);
+  const view = engine.merchantView(PILOT_MERCHANT);
+  const engineAccount = view.accounts[0];
+  // A Periskope account has no completeness signal: we cannot know how much of the past the phone kept.
+  if (account.providerKind === "periskope") engineAccount.historyComplete = false;
+  return {
+    engine,
+    view,
+    outreach: outreachTracker(engine, PILOT_MERCHANT, now, opts),
+    history: account.providerKind === "meta_cloud_api"
+      ? engineAccount.historyProgress?.declined ? "declined" : engineAccount.historyComplete ? "complete" : engineAccount.historyProgress ? `in progress (${engineAccount.historyProgress.percent ?? "?"}%)` : "not received yet"
+      : "unknown depth (Periskope does not report completeness)",
+    storedEvents: stored.length,
+  };
+}
+
+/** Accounts a signed-in user may see: only those that list them as a viewer, and only active or revoked ones they were given. */
+export function visibleAccounts(accounts: PilotAccount[], userId: string | null | undefined) {
+  if (!userId) return [];
+  return accounts.filter((a) => a.viewerUserIds.includes(userId));
+}
+
+function add(into: IngestCounts, c: IngestCounts) {
+  for (const k of Object.keys(into) as (keyof IngestCounts)[]) into[k] += c[k];
+}
+
+// ── Choosing which chats are tracked (owner only) ──────────────────────────
+
+/** Only the account's owner decides which of their chats Threadflo reads. Viewers cannot. */
+export const canManage = (account: PilotAccount, userId: string | null | undefined) => Boolean(userId) && account.ownerUserId === userId && account.state === "active";
+
+/**
+ * Start tracking one contact on an allowlist account: add the number to the policy, then
+ * (Periskope) pull that chat's past messages. Nothing else is requested from the provider.
+ */
+export async function trackNumber(store: PilotStore, account: PilotAccount, input: string, provider?: CommunicationProvider, name?: string | null) {
+  if (account.state !== "active") throw Error("This account is revoked");
+  if (account.chatPolicy.mode !== "allowlist") throw Error("This account stores every chat except excluded numbers; tracking a single number applies to allowlist accounts");
+  const phone = normalisePhone(input);
+  if (!phone) throw Error("Enter a WhatsApp number with country code, e.g. +91 98765 43210");
+  if (phone === normalisePhone(account.routingKey)) throw Error("That is the account's own number");
+  const label = (name ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 60);
+  const names = { ...(account.chatPolicy.names ?? {}) };
+  if (label) names[phone] = label;
+  const policy = { ...account.chatPolicy, numbers: [...new Set([...account.chatPolicy.numbers, phone])], ...(Object.keys(names).length ? { names } : {}) };
+  await store.setPolicy(account.id, policy);
+  const updated = { ...account, chatPolicy: policy };
+  if (account.providerKind !== "periskope") return { phone, history: null }; // Meta history arrives once, by webhook
+  const reader = provider ?? new PeriskopeProvider({ token: process.env.THREADFLO_HQ_WHATSAPP_PERISKOPE_API_KEY ?? "", phone: account.routingKey, historyChats: [phone] });
+  return { phone, history: await pullPeriskopeHistory(store, updated, reader) };
+}
+
+/** Stop tracking one contact: remove the number and delete everything stored from that chat. */
+export async function untrackNumber(store: PilotStore, account: PilotAccount, input: string) {
+  const phone = normalisePhone(input);
+  if (!phone) throw Error("Not a valid number");
+  if (account.chatPolicy.mode !== "allowlist") throw Error("Only allowlist accounts track single numbers");
+  const names = { ...(account.chatPolicy.names ?? {}) };
+  delete names[phone];
+  await store.setPolicy(account.id, { mode: account.chatPolicy.mode, numbers: account.chatPolicy.numbers.filter((n) => n !== phone), groups: account.chatPolicy.groups, ...(Object.keys(names).length ? { names } : {}) });
+  // Meta keys a chat by the bare number, Periskope by number@c.us.
+  return (await store.forgetChat(account.id, phone)) + (await store.forgetChat(account.id, `${phone}@c.us`));
+}
+
+// ── HQ Today ───────────────────────────────────────────────────────────────
+
+
+/**
+ * Rows for HQ Today: chats on accounts this founder may see where a reply or a follow-up is due.
+ * Built from who wrote when, so no message text leaves the database. Unnamed contacts show a masked number.
+ */
+export async function whatsappAttention(store: PilotStore, founderId: string, now: Date, opts: OutreachOptions = {}): Promise<WhatsAppAttention[]> {
+  const accounts = visibleAccounts(await store.accounts(), founderId).filter((a) => a.state === "active");
+  if (!accounts.length) return [];
+  const byId = new Map(accounts.map((a) => [a.id, a]));
+  const names = (accountId: string, phone: string | null) => (phone && byId.get(accountId)?.chatPolicy.names?.[normalisePhone(phone) ?? ""]) || null;
+  return outreachDigest(await store.chatSummaries(accounts.map((a) => a.id)), names, now, opts)
+    .filter((r) => r.status === "needs_our_reply" || r.status === "follow_up_due")
+    .map((r) => {
+      const account = byId.get(r.accountId)!;
+      return {
+        account: account.label,
+        mine: account.ownerUserId === founderId,
+        contact: r.name ?? maskPhone(r.phone),
+        kind: r.status === "needs_our_reply" ? "reply" as const : "follow_up" as const,
+        waited: r.hours < 48 ? `${r.hours} hours` : `${r.days} days`,
+        since: r.lastAt,
+      };
+    });
+}

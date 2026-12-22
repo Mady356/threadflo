@@ -15,6 +15,8 @@ import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
 import { addTodo, deleteTodo, editTodo, todosView, todoStatus } from "@/lib/living-map/hq-todos";
 import { founderLabelFor, TodoError } from "@/lib/living-map/hq-todos-view";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
+import { pilotEnabled, whatsappAttention } from "@/lib/communication-pilot/service";
+import { SqlPilotStore } from "@/lib/communication-pilot/store";
 
 // The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
 export const preferredRegion = "iad1";
@@ -42,13 +44,15 @@ export async function GET(req: NextRequest) {
     const viewer = { id: founder.id, label: founderLabelFor(people, { id: founder.id, email: founder.email }) };
     const today = indiaToday();
     const settings = settingsStatus(process.env, { oidc: Boolean(req.headers.get("x-vercel-oidc-token")) });
-    const [overview, notifications, slack, notes, activity, todos, logistics] = await Promise.all([workerOverview(db, goal, component),
+    const [overview, notifications, slack, notes, activity, todos, logistics, whatsapp] = await Promise.all([workerOverview(db, goal, component),
       pushStatus(db, founder.id), slackView(db, { goal, component }),
       notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders() }),
       goal || component ? null : todayActivity(db).catch(() => null),
       goal || component ? null : todosView(db, { people, viewer, today, jobTitle: workerJobTitle }),
       goal || component ? null : logisticsView(db, { people, settings, today }).then(({ state, today: day, accounts, settings: list }) =>
-        ({ state, today: day, accounts, settings: list }))]);
+        ({ state, today: day, accounts, settings: list })),
+      // WhatsApp on a founder's own number: only accounts that list this founder, and only who wrote when (no text).
+      goal || component || !pilotEnabled() ? null : whatsappAttention(new SqlPilotStore(db), founder.id, new Date()).catch(() => null)]);
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
     // Jobs queued from a Slack note are about one map item, and every founder reads them too.
@@ -61,7 +65,7 @@ export async function GET(req: NextRequest) {
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
       events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
       slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes,
-      ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }) });
+      ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }), ...(whatsapp && { whatsapp }) });
   } catch (error) { return workerFailure(error); }
 }
 

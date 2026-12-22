@@ -1,3 +1,4 @@
+import type { WhatsAppAttention } from "@/lib/communication-pilot/attention-view";
 import { accountFlags, daysUntil, formatMoney, minor, personName, type LogisticsView } from "./hq-logistics-view";
 import type { NoteView, NotesView } from "./hq-slack-notes-view";
 import { agentName, awaitsMac, formatDuration, isExhausted, isJudgeJob, isLeased, isStewardJob, jobPath, needsApproval, reasonText,
@@ -18,7 +19,7 @@ export type TodayActivityView = { progress: ProgressView[]; builders: BuildersVi
 /** The part of Logistics that can need attention. */
 export type LogisticsAttentionView = Pick<LogisticsView, "state" | "today" | "accounts" | "settings">;
 
-export type AttentionKind = "stopped" | "tokens" | "stalled" | "plan" | "mac" | "question" | "renewal" | "owner_only" | "vault" | "setting" | "unfiled" | "stale";
+export type AttentionKind = "stopped" | "tokens" | "stalled" | "plan" | "mac" | "question" | "whatsapp" | "renewal" | "owner_only" | "vault" | "setting" | "unfiled" | "stale";
 export type AttentionItem = {
   key: string; kind: AttentionKind;
   /** warn: amber eyebrow and tile. accent: a founder's next step on a job. quiet: grey. */
@@ -31,11 +32,11 @@ export type AttentionItem = {
   note?: string;
 };
 
-/** Order on Today: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then Logistics, then unfiled notes and stale ratings. */
-export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
+/** Order on Today: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then WhatsApp chats, then Logistics, then unfiled notes and stale ratings. */
+export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "whatsapp", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
 const nouns: Record<AttentionKind, [string, string]> = {
   stopped: ["stopped job", "stopped jobs"], tokens: ["subscription out of tokens", "subscriptions out of tokens"], stalled: ["stalled job", "stalled jobs"],
-  plan: ["plan to approve", "plans to approve"], mac: ["job waiting on a Mac", "jobs waiting on a Mac"], question: ["Slack question", "Slack questions"],
+  plan: ["plan to approve", "plans to approve"], mac: ["job waiting on a Mac", "jobs waiting on a Mac"], question: ["Slack question", "Slack questions"], whatsapp: ["WhatsApp chat", "WhatsApp chats"],
   renewal: ["renewal", "renewals"], owner_only: ["one-person account", "one-person accounts"], vault: ["account missing from the vault", "accounts missing from the vault"],
   setting: ["setting to fix", "settings to fix"], unfiled: ["unfiled Slack note", "unfiled Slack notes"], stale: ["rating out of date", "ratings out of date"],
 };
@@ -66,7 +67,7 @@ export const defaultContext = (now = Date.now()): TodayContext => ({
 
 export type TodayData = {
   jobs: WorkerJobView[]; devices: WorkerDeviceView[]; activity?: TodayActivityView | null; notes?: NotesView | null;
-  logistics?: LogisticsAttentionView | null; verdicts?: Pick<VerdictSummary, "component" | "manifestoRevision" | "goal" | "at" | "overall">[] | null;
+  logistics?: LogisticsAttentionView | null; whatsapp?: WhatsAppAttention[] | null; verdicts?: Pick<VerdictSummary, "component" | "manifestoRevision" | "goal" | "at" | "overall">[] | null;
 };
 
 const macOf = (devices: Pick<WorkerDeviceView, "id" | "name">[], id: string | null | undefined, fallback?: string | null) =>
@@ -157,6 +158,15 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
     }
   }
 
+  // WhatsApp on a founder's own number: replies first (oldest wait first), then follow-ups. Only accounts this founder may see.
+  for (const row of data.whatsapp ?? []) {
+    const reply = row.kind === "reply";
+    push({ key: "whatsapp:" + row.kind + ":" + row.account + ":" + row.contact + ":" + row.since, kind: "whatsapp", tone: reply ? "warn" : "accent",
+      icon: reply ? "message-circle-question" : "send", eyebrow: "WhatsApp · " + row.account,
+      title: (reply ? "Reply to " : "Follow up with ") + row.contact,
+      detail: reply ? "Their message has waited " + row.waited + (row.mine ? "" : " · not your number") : "No answer for " + row.waited + (row.mine ? "" : " · not your number"),
+      action: "Open chats", href: "/internal/communication-pilot" }, (reply ? 0 : 1e15) + Date.parse(row.since));
+  }
   // Logistics: worked out by HQ from what the founders entered and from this HQ's own settings.
   const logistics = data.logistics;
   if (logistics?.state === "ready") {

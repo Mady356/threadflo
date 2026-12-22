@@ -48,10 +48,11 @@ export class CommunicationEngine {
 
   // ── Accounts ──────────────────────────────────────────────────────────────
 
-  async addAccount(input: Omit<CommAccount, "id" | "state" | "stateReason" | "historyCursor" | "historyComplete" | "historyIssue" | "revocation">, provider: CommunicationProvider) {
+  async addAccount(input: Omit<CommAccount, "id" | "state" | "stateReason" | "historyCursor" | "historyComplete" | "historyIssue" | "revocation"> & { id?: string }, provider: CommunicationProvider) {
     if (input.purpose === "authorized_test_number" && !input.consent) throw Error("A test number needs recorded consent before it is connected.");
     if (provider.kind !== input.providerKind) throw Error("Provider does not match the account.");
-    const account: CommAccount = { ...input, id: randomUUID(), state: "disconnected", stateReason: "Not connected yet", historyCursor: null, historyComplete: false, historyIssue: null, revocation: [] };
+    if (input.id && this.accounts.has(input.id)) throw Error("Account already exists.");
+    const account: CommAccount = { ...input, id: input.id ?? randomUUID(), state: "disconnected", stateReason: "Not connected yet", historyCursor: null, historyComplete: false, historyIssue: null, revocation: [] };
     this.accounts.set(account.id, account);
     this.providers.set(account.id, provider);
     const result = await provider.connect(account);
@@ -158,6 +159,29 @@ export class CommunicationEngine {
     } catch (error) {
       return [record("rejected", `Could not normalise: ${(error as Error).message}`)];
     }
+    return this.applyEvents(account, kind, events, record);
+  }
+
+  /**
+   * Apply events a provider has already normalised, e.g. replayed from durable storage.
+   * Same idempotency, routing and revocation rules as `ingest`; the payload size is unknown (0).
+   */
+  ingestNormalized(merchantId: string, accountId: string, events: NormalizedEvent[], via: RawEvent["via"] = "webhook", origin?: ProviderKind) {
+    const account = this.accounts.get(accountId);
+    const kind = origin ?? account?.providerKind ?? "simulated_cloud_api";
+    const record = (outcome: RawEvent["outcome"], detail: string, key: string | null = null) => {
+      const row: RawEvent = { id: randomUUID(), merchantId, accountId, providerKind: kind, providerEventKey: key, receivedAt: this.now(), via, payloadBytes: 0, outcome, detail };
+      this.rawEvents.push(row);
+      return row;
+    };
+    if (!account || account.merchantId !== merchantId) return [record("rejected", "Unknown account for this merchant")];
+    if (account.state === "revoked") return [record("rejected", "Account revoked")];
+    if (!this.providerOf(accountId, kind)) return [record("rejected", `No ${kind} provider for this account`)];
+    return this.applyEvents(account, kind, events, record);
+  }
+
+  private applyEvents(account: CommAccount, kind: ProviderKind, events: NormalizedEvent[], record: (outcome: RawEvent["outcome"], detail: string, key?: string | null) => RawEvent) {
+    const accountId = account.id;
     return events.map((event) => {
       const dedupeKey = `${accountId}:${kind}:${event.providerEventKey}`;
       if (this.eventKeys.has(dedupeKey)) return record("duplicate", event.type, event.providerEventKey);
@@ -173,6 +197,8 @@ export class CommunicationEngine {
     const account = this.account(accountId);
     const provider = this.providerFor(accountId);
     const kind = account.providerKind;
+    // Push-style providers deliver history as events; there is nothing to fetch, and completeness comes from their progress.
+    if (provider.historyMode === "push") return { pages: 0, complete: account.historyComplete, error: null };
     // Late answers (pages or errors) from a replaced, revoked or deleted connection change nothing.
     const live = this.owns(account, provider);
     const discarded = (pages: number) => ({ pages, complete: false, error: "Connection replaced or revoked during sync; response discarded" });
@@ -269,6 +295,15 @@ export class CommunicationEngine {
       case "connection":
         this.setState(account, event.state, event.reason);
         return "applied";
+      case "history_progress": {
+        // Chunks can arrive out of order: progress only moves forward, and only a report of 100 completes history.
+        const before = account.historyProgress;
+        const percent = event.progress === null ? before?.percent ?? null : Math.max(before?.percent ?? 0, event.progress);
+        account.historyProgress = { percent, declined: event.declined || Boolean(before?.declined), detail: event.declined ? event.detail : before?.declined ? before.detail : event.detail };
+        if (account.historyProgress.declined) account.historyComplete = false;
+        else if (percent === 100) account.historyComplete = true;
+        return "applied";
+      }
       case "message":
         this.applyMessage(account, kind, event, rawEventId);
         return "applied";
@@ -378,7 +413,7 @@ export class CommunicationEngine {
       candidates[0].aliases.push({ providerKind: kind, providerConversationId: event.providerConversationId, basis: "Same counterpart number on the same account after a provider switch" });
       return candidates[0];
     }
-    const conversation: Conversation = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerConversationId: event.providerConversationId, providerKind: kind, aliases: [], possibleSameAs: candidates.map((c) => c.id), kind: event.conversationKind, title: event.conversationTitle, participantIds: [], access: "lab_reviewers", lastSequence: null, gaps: [] };
+    const conversation: Conversation = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerConversationId: event.providerConversationId, providerKind: kind, aliases: [], possibleSameAs: candidates.map((c) => c.id), kind: event.conversationKind, title: event.conversationTitle, counterpartPhone: event.conversationKind === "direct" ? phone : null, participantIds: [], access: "lab_reviewers", lastSequence: null, gaps: [] };
     this.conversations.set(conversation.id, conversation);
     return conversation;
   }
