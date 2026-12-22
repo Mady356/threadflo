@@ -16,6 +16,8 @@ import {defaultModel,validModel,localEnv,localArgs,localFlags,localIssue,warmMod
 import {backends,cloudArgs,cloudEnv,cloudFlags,cloudLabel,defaultCloudModel,validCloudModel,validKey} from './cloud.mjs';
 import {exhaustion} from './exhaustion.mjs';
 import {follow as followCommit,appBehind} from './follow.mjs';
+import {deliveryReady,openDraft} from './deliver.mjs';
+import {runSuites,suitesReady} from './suites.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -342,6 +344,15 @@ export function judgeItem(provider,spec,signal,screen){
 // only gh's exit status is looked at here. Nothing from the app's environment
 // that could hold a token is passed on (safeEnv is a fixed list).
 const ghEnv={...safeEnv,GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1',GH_PAGER:'cat',NO_COLOR:'1'};
+// The draft pull request of a finished job (deliver.mjs): gh as above, and git with this Mac's own sign-in for the push.
+export const pullRequestReady=base=>deliveryReady({repo,base,env:process.env,ghEnv});
+export function openPullRequest(request,signal){
+ if(!hasSpace())return Promise.resolve({state:'kept',reason:'low_disk_space'});
+ return openDraft({...request,repo,parent,env:process.env,ghEnv,signal});
+}
+// The repository tests of a loop (suites.mjs): only inside the macOS sandbox, or not at all.
+export const loopTestsReady=(base,names)=>suitesReady({repo,folder:parent,base,names});
+export const runLoopTests=request=>hasSpace()?runSuites({...request,repo}):Promise.reject(Error('Low disk space'));
 // '' when this Mac can run the check, else the reason code the job fails with.
 export function stewardReady(agent){
  if(!Object.hasOwn(stewards,agent))return 'packet_invalid';

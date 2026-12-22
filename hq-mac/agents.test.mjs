@@ -288,7 +288,10 @@ test('service pipe: prose → planned → approved → the Mac asks, without pla
  await failed;
  assert.equal(confirms.length,1);
  assert.equal(confirms[0].digest,job.planSha256);assert.equal(confirms[0].planned,true);
- assert.match(confirms[0].text,/^Planned on this Mac by codex \(one read-only start\)/);
+ // First what happens to a finished result (no gh sign-in in this fixture), then where the plan came from.
+ assert.equal(job.plan.delivery.mode,'keep');
+ assert.ok(confirms[0].text.startsWith('When it finishes\n'+job.plan.delivery.text+'\n'));
+ assert.match(confirms[0].text,/\nPlanned on this Mac by codex \(one read-only start\)/);
  assert.ok(confirms[0].text.includes(prose)&&confirms[0].text.includes('Exact objective approved in HQ\n\n'+drill));
  assert.deepEqual(reports.at(-1),{goal:job.goal,fence:2,state:'failed',reason:'mac_declined'});
  // Planned once, and no builder or reviewer started.

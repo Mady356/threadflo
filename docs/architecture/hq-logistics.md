@@ -66,6 +66,10 @@ The other `THREADFLO_ENGINEERING_*` settings (state directory, Docker, images, d
 
 The Macs enrolled in the Mac queue, from the founder API's existing read (no new query). "Macs →" opens Work's Macs page. Without the Mac queue it says "The Mac queue isn't set up on this HQ yet."
 
+## Connected chats
+
+Under Devices: the Claude chats that can add drafts to HQ and read it, who connected each, when it was last used, **Revoke**, and how to connect one with the address to copy. It says "Not set up yet" before migration 011. See [hq-chat-connector.md](hq-chat-connector.md).
+
 ## Storage
 
 `supabase/hq/007_logistics.sql`, additive and safe to run again; 001–006 are unchanged. Tables in `threadflo_hq`: `logistics_accounts`, `logistics_costs`, `logistics_contacts`, `logistics_documents` (links only, `https`), `logistics_rules`. Each has `created_by`, `updated_by`, `updated_at`, `deleted_by`, `deleted_at`. Grants follow 004–006: RLS on, everything revoked from `public`, `anon`, `authenticated` and `service_role`; `threadflo_hq_writer` can select, insert and update the editable columns only (never `id`, `created_by`, `created_at`) and cannot delete. Take a manual backup before applying (Supabase Free has no scheduled backups).

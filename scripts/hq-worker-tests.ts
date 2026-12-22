@@ -43,6 +43,8 @@ import { answerSlackCommand, answerSlackInteraction, deleteNote, editNote, noteG
   type NotesOptions, type NotesSend, type Understand } from "../lib/living-map/hq-slack-notes";
 import { deleteEntry, forgetLogisticsStored, logisticsView, saveEntry } from "../lib/living-map/hq-logistics";
 import { settingsStatus } from "../lib/living-map/hq-logistics-settings";
+import { jobDelivery } from "../lib/living-map/hq-delivery";
+import { noticeMessage } from "../lib/living-map/hq-notify";
 import { addTodo, backfillNoteTodos, deleteTodo, editTodo, forgetTodosStored, todoFromNote, todosView } from "../lib/living-map/hq-todos";
 
 process.env.THREADFLO_HQ_WORKER_TOKEN_SECRET = randomBytes(32).toString("hex");
@@ -1763,16 +1765,22 @@ test("Slack notes: /hq and Send to HQ save once, understand once, fall back, sta
   await assert.rejects(queueNoteJob(app, mady, { id: question, objective: "x", component: "module:purchase" }, pin), { code: "not_a_job" });
   await assert.rejects(queueNoteJob(app, mady, { id: draft, objective: "x", component: "module:purchase" }, { ...pin, baseline: null }), { code: "baseline_configuration_required" });
   const objective = "Show received counts on the receiving screen\n\nEdited by Mady before queueing.";
-  const queued = await queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin);
+  // "Keep going until it works": only inside the caps, whatever a browser sends.
+  const loop = { rounds: "3", hours: "2", until: ["test:zoho"] };
+  for (const bad of [{ ...loop, rounds: "6" }, { ...loop, rounds: 3 }, { ...loop, hours: "24" }, { ...loop, until: ["test:release:runner"] }, { ...loop, approve: true }, [], "5"]) {
+    await assert.rejects(queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive", loop: bad }, pin), { code: "invalid_loop" });
+  }
+  const queued = await queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive", loop }, pin);
   await assert.rejects(queueNoteJob(app, mady, { id: draft, objective, component: "workflow:purchase.receive" }, pin), { code: "already_queued" });
   const { rows: [job] } = await admin.query("SELECT packet, state, queued_by FROM threadflo_hq.worker_jobs WHERE goal=$1", [queued.goal]);
-  assert.deepEqual(job.packet, notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline }));
+  assert.deepEqual(job.packet, notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline }, loop));
+  assert.ok(!("loop" in notePacket(queued.goal, draft, objective, "workflow:purchase.receive", { repository, baseline })));
   assert.deepEqual([job.state, job.queued_by], ["queued", mady]);
   assert.deepEqual(await noteGoals(app, [queued.goal, randomUUID()]), [queued.goal]);
   assert.equal((await row(`id='${draft}'`)).queued_goal, queued.goal);
   assert.deepEqual((await notesView(app, { goal: queued.goal }, { ready: true, founders })).notes.map(note => note.id), [draft]);
   const listed = (await workerOverview(app, null)).jobs.find(item => item.goal === queued.goal);
-  assert.deepEqual([listed.kind, listed.title], ["note", "Show received counts on the receiving screen"]);
+  assert.deepEqual([listed.kind, listed.title, listed.loop], ["note", "Show received counts on the receiving screen", loop]);
   // The Mac claims it and plans. Running needs the founder's approval of the exact plan, then a person's on the Mac.
   const enrolled = await enrolDevice(app, { code: (await createEnrolment(app, mady)).code, name: "Notes Mac" });
   const mac = await authenticateWorker(app, `Bearer ${enrolled.accessToken}`);
@@ -1781,11 +1789,21 @@ test("Slack notes: /hq and Send to HQ save once, understand once, fall back, sta
   assert.deepEqual(claim.packet, job.packet);
   const held = { goal: queued.goal, fence: claim.fence };
   await assert.rejects(report(app, mac, { ...held, state: "running" }), { code: "approval_required" });
-  const plan = { origin: "planned", prose: objective, objective: "HQ V5: objective\nGoal: Show received counts" };
+  const plan = { origin: "planned", prose: objective, objective: "HQ V5: objective\nGoal: Show received counts", loop: { ...loop, text: "In rounds." } };
+  // A plan may repeat only as far as the founder asked.
+  for (const more of [{ ...plan.loop, rounds: "5" }, { ...plan.loop, hours: "4" }, { ...plan.loop, until: [] }, { rounds: "3" }]) {
+    await assert.rejects(report(app, mac, { ...held, state: "awaiting_plan_approval", plan: { ...plan, loop: more } }), { code: "invalid_command" });
+  }
   const parked = await report(app, mac, { ...held, state: "awaiting_plan_approval", plan });
   await founderControl(app, mady, { action: "approve_plan", goal: queued.goal, planSha256: parked.planSha256 });
   const again = (await claimJob(app, mac, repository))!;
   await assert.rejects(report(app, mac, { goal: queued.goal, fence: again.fence, state: "running" }), { code: "mac_approval_required" });
+  // The rounds stay on the page however many progress lines come after them.
+  await report(app, mac, { goal: queued.goal, fence: again.fence, events: [{ seq: 1, kind: "round", details: { round: "1", of: "3", outcome: "tests_failed", text: "Tests failed" } }] });
+  for (let from = 2; from < 252; from += 50) await report(app, mac, { goal: queued.goal, fence: again.fence,
+    events: Array.from({ length: 50 }, (_, k) => ({ seq: from + k, kind: "progress", details: { text: "line" } })) });
+  const { events } = await workerOverview(app, queued.goal);
+  assert.deepEqual([events.length, events[0].kind, events.at(-1)!.seq], [201, "round", 251]);
   // Nothing in Slack moved the job: no Slack call happened while it was queued, planned and approved.
   assert.deepEqual(calls, []);
 });
@@ -2101,4 +2119,108 @@ test("To-dos: nothing breaks before migration 008, then one list whatever the so
   await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source) VALUES ($1, 'mady', 'x', 'slack')`, [randomUUID()]), { code: "23514" });
   await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source) VALUES ($1, 'mady', 'two\nlines', 'hq')`, [randomUUID()]), { code: "23514" });
   await assert.rejects(app.query(`INSERT INTO threadflo_hq.todos(id, owner, text, source, source_ref) VALUES ($1, 'mady', 'x', 'job', $2)`, [randomUUID(), check]), { code: "23505" });
+});
+
+// The draft pull request of a finished build job, through the real queue and roles. No migration: 003 already has the states.
+test("a finished build job is handed back to its own Mac to open the draft pull request, once", async t => {
+  const options = { host: process.env.THREADFLO_HQ_TEST_SOCKET, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await app.end(); await admin.end(); });
+  const founder = randomUUID();
+  const enrol = async (name: string) => authenticateWorker(app, "Bearer " + (await enrolDevice(app, { code: (await createEnrolment(app, founder)).code, name })).accessToken);
+  const mac = await enrol("Delivery Mac"), other = await enrol("Other Mac");
+  const repository = "https://github.com/Mady356/threadflo.git#" + randomUUID();
+  const pull = (goal: string, number = 41) => ({ state: "opened", url: "https://github.com/Mady356/threadflo/pull/" + number, branch: "hq/job-" + goal.slice(0, 8), commit: "c".repeat(40) });
+  const opens = { mode: "draft_pull_request", repository: "Mady356/threadflo", base: "main", branch: "hq/job-00000000" };
+  const candidate = { artifactSha256: "a".repeat(64), verificationKey: "b".repeat(64), verdict: "ready", receipt: { objective: randomUUID() } };
+  const finish = async (delivery: unknown, kind = "note") => {
+    const goal = randomUUID(), spec = { repository, baseline: "f".repeat(40), objective: "Receive 28 of 30 caps" };
+    const plan = { tasks: [], ...(delivery ? { delivery } : {}) }, planSha256 = contractDigest(spec, plan);
+    await queueJob(app, founder, goal, { goal, kind, spec });
+    const first = (await claimJob(app, mac, repository, true))!;
+    assert.equal(first.goal, goal);
+    await report(app, mac, { goal, fence: 1, state: "awaiting_plan_approval", plan });
+    await founderControl(app, founder, { action: "approve_plan", goal, planSha256 });
+    await claimJob(app, mac, repository, true);
+    await report(app, mac, { goal, fence: 2, state: "running", events: [{ seq: 1, kind: "mac_approved", details: { planSha256 } }] });
+    return { goal, answer: await recordResult(app, mac, { goal, fence: 2, candidate }) };
+  };
+  const view = async (goal: string) => (await workerOverview(app, goal)).jobs.find(job => job.goal === goal);
+  const lapse = (goal: string) => admin.query("UPDATE threadflo_hq.worker_jobs SET lease_expires_at=clock_timestamp() - interval '1 second' WHERE goal=$1", [goal]);
+  const ask = (goal: string) => founderControl(app, founder, { action: "open_pull_request", goal });
+
+  // The approved plan says so: the result is safe first, then the same Mac gets the job back. An older app never does.
+  const { goal, answer } = await finish(opens);
+  assert.deepEqual(answer, { state: "awaiting_delivery", delivery: "planned" });
+  assert.equal(noticeFrom("result", { goal, fence: 2 }, answer), null);
+  assert.equal(await claimJob(app, mac, repository), null);
+  assert.equal(await claimJob(app, other, repository, true), null);
+  await assert.rejects(ask(goal), code("invalid_transition"));
+  const held = (await claimJob(app, mac, repository, true))!;
+  assert.deepEqual([held.goal, held.fence, held.state, held.candidate.artifactSha256, held.candidate.delivery], [goal, 3, "candidate_ready", candidate.artifactSha256, { state: "opening", attempt: 1 }]);
+  assert.equal(contractDigest(held.packet.spec, held.plan), held.approvedPlanSha256);
+  assert.equal(await claimJob(app, mac, repository, true), null);
+  assert.equal((await heartbeat(app, mac, { goal, fence: 3 })).state, "candidate_ready");
+  // Nothing about delivery can fail, pause, cancel or replace the finished result.
+  for (const state of ["failed", "paused", "cancelled", "running"]) await assert.rejects(report(app, mac, { goal, fence: 3, state, reason: "x" }), code("invalid_transition"));
+  for (const action of ["pause", "cancel"]) await assert.rejects(founderControl(app, founder, { action, goal }), code("delivery_in_progress"));
+  await assert.rejects(recordResult(app, mac, { goal, fence: 3, candidate }), code("invalid_transition"));
+  // The Mac dies: the job keeps its result and the same Mac is asked again, under a new fence.
+  await lapse(goal);
+  assert.deepEqual([(await view(goal)).state, (await view(goal)).stalledAt, (await view(goal)).candidate.receipt], ["awaiting_delivery", null, candidate.receipt]);
+  assert.equal((await claimJob(app, mac, repository, true))!.fence, 4);
+  await assert.rejects(recordResult(app, mac, { goal, fence: 3, delivery: pull(goal) }), code("stale_claim"));
+  await assert.rejects(recordResult(app, other, { goal, fence: 4, delivery: pull(goal) }), code("stale_claim"));
+  for (const bad of [{ ...pull(goal), url: "https://github.com/evil/threadflo/pull/41" }, { ...pull(goal), branch: "main" }, pull(randomUUID()), { state: "merged" }, null]) {
+    await assert.rejects(recordResult(app, mac, { goal, fence: 4, delivery: bad }), code("invalid_command", 400));
+  }
+  await assert.rejects(recordResult(app, mac, { goal, fence: 4, delivery: { state: "kept", reason: "x", detail: "/Users/me" } }), code("invalid_command", 400));
+  const opened = await recordResult(app, mac, { goal, fence: 4, delivery: pull(goal) });
+  assert.deepEqual(opened, { state: "awaiting_delivery", delivery: "opened" });
+  const done = await view(goal);
+  assert.deepEqual([done.state, done.leaseExpiresAt, jobDelivery(done)!.url, done.candidate.artifactSha256], ["awaiting_delivery", null, "https://github.com/Mady356/threadflo/pull/41", candidate.artifactSha256]);
+  assert.equal(JSON.stringify(done.candidate).includes("https://"), false);
+  assert.equal(await claimJob(app, mac, repository, true), null);
+  await assert.rejects(ask(goal), code("invalid_transition"));
+  const notice = noticeFrom("result", { goal, fence: 4 }, opened)!;
+  assert.deepEqual([notice.kind, notice.key, noticeMessage(notice, { goal, kind: "note", title: "Receive 28 of 30 caps", mac: null, macOwner: null, anyDevice: false }).title], ["result", "4", "Draft pull request ready"]);
+
+  // A plan that kept its patches: a founder asks, only the Mac that built it answers, and may be asked again.
+  const { goal: later } = await finish({ mode: "keep", reason: "gh_missing" });
+  assert.equal(await claimJob(app, mac, repository, true), null);
+  await ask(later);
+  await assert.rejects(ask(later), code("invalid_transition"));
+  assert.equal(await claimJob(app, other, repository, true), null);
+  assert.equal((await claimJob(app, mac, repository, true))!.candidate.delivery.by, founder);
+  const kept = await recordResult(app, mac, { goal: later, fence: 3, delivery: { state: "kept", reason: "push_failed" } });
+  assert.match(noticeMessage(noticeFrom("result", { goal: later, fence: 3 }, kept)!, { goal: later, kind: "note", title: "Caps", mac: null, macOwner: null, anyDevice: false }).body, /not opened/);
+  await ask(later);
+  // Three tries with no answer, then it waits for a founder.
+  for (let attempt = 1; attempt <= 3; attempt++) { assert.equal((await claimJob(app, mac, repository, true))!.candidate.delivery.attempt, attempt); await lapse(later); }
+  assert.equal(await claimJob(app, mac, repository, true), null);
+  assert.equal(jobDelivery(await view(later))!.reason, "delivery_interrupted");
+
+  // To-dos: the pull request by name once it is open; a job whose pull request is still due waits for it.
+  forgetTodosStored();
+  const who = { id: founder, label: "mady" };
+  const texts = async (ref: string) => (await todosView(app, { people: ["mady", "advik"], viewer: who, today: "2026-12-22", jobTitle: workerJobTitle })).todos.filter(item => item.sourceRef === ref).map(item => item.text);
+  assert.deepEqual(await texts(goal), ["Review the draft pull request for “Receive 28 of 30 caps”"]);
+  const { goal: old } = await finish(null);
+  assert.deepEqual(await texts(old), ["Review the result of “Receive 28 of 30 caps”"]);
+  const { goal: due } = await finish(opens);
+  assert.deepEqual(await texts(due), []);
+  await ask(old);
+  for (let job = await claimJob(app, mac, repository, true); job; job = await claimJob(app, mac, repository, true)) await recordResult(app, mac, { goal: job.goal, fence: job.fence, delivery: pull(job.goal, 42) });
+  assert.deepEqual([await texts(due), await texts(old), await texts(old)], Array(3).fill(["Review the draft pull request for “Receive 28 of 30 caps”"]));
+
+  // Judge jobs and checks never deliver, whatever their plan says, and a revoked Mac cannot be asked.
+  for (const kind of ["assess", "steward"]) {
+    const { goal: read, answer: plain } = await finish(opens, kind);
+    assert.deepEqual(plain, { state: "awaiting_delivery" });
+    await assert.rejects(ask(read), code("invalid_transition"));
+    assert.equal(await claimJob(app, mac, repository, true), null);
+  }
+  await revokeDevice(app, mac.id);
+  await assert.rejects(ask(later), code("mac_unavailable"));
 });

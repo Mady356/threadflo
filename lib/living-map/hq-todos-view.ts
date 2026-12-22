@@ -4,12 +4,12 @@ import { looksSecret } from "./hq-logistics-view";
  * Pure helpers for the founders' to-do lists on Today (docs/architecture/hq-today.md). Safe for the browser: no Node
  * module, no secret.
  *
- * One list per founder, one table whatever the source: added in HQ, made from a Slack note of kind "todo", or made by
- * HQ when a job's result is ready. Either founder can add, edit, reassign, date, reorder, finish and delete any to-do,
+ * One list per founder, one table whatever the source: added in HQ or from a Claude chat, made from a Slack note of kind
+ * "todo", or made by HQ when a job's result is ready. Either founder can add, edit, reassign, date, reorder, finish and delete any to-do,
  * on either list. Every text is screened with Logistics' `looksSecret` in the page and again on the server.
  */
 
-export const todoSources = ["slack", "hq", "job"] as const;
+export const todoSources = ["slack", "hq", "job", "chat"] as const;
 export type TodoSource = (typeof todoSources)[number];
 export const todoChanges = ["text", "owner", "due", "position", "done", "reopened"] as const;
 export type TodoChange = (typeof todoChanges)[number];
@@ -18,7 +18,7 @@ export type TodoStatus = "open" | "done";
 export type TodoView = {
   id: string; owner: string; text: string; due: string | null; position: number; status: TodoStatus;
   source: TodoSource;
-  /** The Slack note's id, or the job's goal. Null for a to-do added in HQ. */
+  /** The Slack or chat note's id, or the job's goal. Null for a to-do added in HQ. */
   sourceRef: string | null;
   /** The Slack message the note came from, when HQ has its link. */
   permalink: string | null;
@@ -222,6 +222,7 @@ export function editedBy(todo: Pick<TodoView, "updatedBy" | "updatedLabel" | "la
 /** "Added in HQ by Mady", "From Slack" or "From job". The page links the last two. */
 export function sourceText(todo: Pick<TodoView, "source" | "createdLabel">) {
   if (todo.source === "slack") return "From Slack" + (todo.createdLabel ? " · " + personName(todo.createdLabel) : "");
+  if (todo.source === "chat") return "From a chat" + (todo.createdLabel ? " · " + personName(todo.createdLabel) : "");
   if (todo.source === "job") return "From job";
   return "Added in HQ" + (todo.createdLabel ? " by " + personName(todo.createdLabel) : "");
 }

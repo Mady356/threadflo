@@ -141,7 +141,9 @@ Figma page 13, frames 51 (Work), 54 (Review the plan), 55 (Waiting for the Mac) 
 | `awaiting_plan_approval` held | parked | Lease lapse | A pending pause or cancel takes effect instead. |
 | `running` | `candidate_ready` | Holding Mac | Fence. |
 | `running`, `candidate_ready` | `awaiting_delivery` | Holding Mac `result` | Both digests equal, no pending control. |
-| Any held state | `paused`, `cancelled` | Holding Mac | Only to acknowledge a founder's `pause` or `cancel`. |
+| `awaiting_delivery`, pull request due | `candidate_ready` with a candidate, held | Mac `claim` with `deliver: true` | The Mac that built it. New fence, 90 s lease. |
+| `candidate_ready` with a candidate | `awaiting_delivery` | Holding Mac `result` with `delivery`, or lease lapse | Pause, cancel and failure are refused here: the result is already recorded. |
+| Any other held state | `paused`, `cancelled` | Holding Mac | Only to acknowledge a founder's `pause` or `cancel`. |
 | Any held state | `failed` | Holding Mac | A reason code. |
 | Any held state except held `awaiting_plan_approval` | `stalled` | Lease lapse | |
 | `queued`, parked | `paused` | Founder `pause` | At once: no Mac holds it. |
@@ -151,7 +153,7 @@ Figma page 13, frames 51 (Work), 54 (Review the plan), 55 (Waiting for the Mac) 
 | `stalled` | `claimed` | The same Mac `claim` | Within 10 minutes. New fence. |
 | `stalled` | `queued` | Founder `release_stalled` | Clears the holder, the plan and the founder's approval. The packet and the fence are unchanged, and the next claim gets a new fence. |
 
-"Held" means a Mac has the lease. "Parked" means `awaiting_plan_approval` with no holder. `failed` and `cancelled` are final. `awaiting_delivery` waits for delivery, which is not built.
+"Held" means a Mac has the lease. "Parked" means `awaiting_plan_approval` with no holder. `failed` and `cancelled` are final. `awaiting_delivery` is a finished job; see "Delivery" for its draft pull request.
 
 Errors a Mac should expect: `stale_claim` (the fence is not a current claim; claim again), `approval_required`, `mac_approval_required`, `stale_plan` (a `mac_approved` or `approve_plan` for a digest that is not the current plan), `control_pending` (acknowledge the pause or cancel first), `invalid_transition`, `invalid_command`.
 
@@ -213,7 +215,7 @@ Every objective goes through the app's own `compile()` rules (16 paths at most, 
 
 **Subscriptions out of tokens.** The Mac recognises each CLI's usage-limit failure (`hq-mac/exhaustion.mjs`) and keeps `{provider, until}` in `hq-usage.json`. Planning leaves those subscriptions out and records them in the plan as `unavailable` (sorted), so the approved plan re-derives the same way after they reset. No two subscriptions left for a hard task: `failed` with `subscriptions_exhausted`. Every subscription out: the Mac does not claim. Out of tokens after approval or during a run: `failed` with `provider_exhausted` and one event `provider_exhausted` with `{ provider, until? }`. The builder is never switched after approval. Neither needs a server change: event kinds and reason codes are free-form within the existing checks.
 
-**The plan.** `{ format, base, key, goal, objective, tasks, limits, boundary }`, strings only, and for a planned prose goal `{ format, origin, prose, planner, base, key, goal, objective, tasks, limits, boundary }` with `limits.planningStarts`. `tasks` lists each component, files, check, builder, reviewer and instructions. `limits` gives sessions, tasks, starts, the most starts with corrections, two corrections for each task and 45 minutes. When the approved plan comes back, the Mac derives the plan from the packet again and refuses unless the two are equal.
+**The plan.** `{ format, base, key, goal, objective, tasks, limits, boundary }`, strings only, and for a planned prose goal `{ format, origin, prose, planner, base, key, goal, objective, tasks, limits, boundary }` with `limits.planningStarts`. `tasks` lists each component, files, check, builder, reviewer and instructions. `limits` gives sessions, tasks, starts, the most starts with corrections, two corrections for each task and 45 minutes, and a job that keeps going until it works also has `loop` ("Loops" below). When the approved plan comes back, the Mac derives the plan from the packet again and refuses unless the two are equal.
 
 **The flow** (`hq-mac/worker.mjs`):
 
@@ -414,8 +416,45 @@ A founder is never told about their own action: approving a plan tells the other
 6. A stalled job can be cancelled, reclaimed by the same Mac within 10 minutes, or released by a founder to the queue. Release starts the work over: the lapsed Mac may have left work half done, so its plan and approvals are not carried to the next Mac.
 7. A revoked Mac cannot claim. A plan it proposed stays parked until a founder opens it to any Mac or cancels it.
 8. The Mac's approval is an event, not a column: it is append-only, tied to a fence and a device, and visible in the job's history. A `mac_approved` for any digest other than the current plan is refused, not recorded.
-9. Delivery authorization and the mirrored delivery receipt are not built. A job stops at awaiting delivery.
+9. Delivery is part of the plan a founder approves, or a founder's later request. It adds no state and no migration: see "Delivery".
 10. A founder sees and controls only handoffs from sessions they created or joined, as elsewhere in HQ. Plans are readable by those founders. Packets are never returned to founders by this API.
+
+## Delivery: a draft pull request
+
+A finished build job opens one **draft** pull request against `main`. Nothing merges it, marks it ready, comments on it, deletes a branch or force-pushes. Judge jobs and checks never deliver.
+
+**What is approved.** A plan carries `delivery`, so it is inside the digest that both approvals cover and is shown in HQ and in the Mac dialog. Either `{mode: "draft_pull_request", repository, base: "main", branch, text}` or `{mode: "keep", reason, text}` when this Mac cannot open one (no `gh`, `gh` signed out, no git name and email, files that are never delivered, or a commit from before `hq/**` was switched off in `vercel.json`). The job still runs in the second case. An approved plan derives again with the readiness it was made with, so signing `gh` in or out later does not change it. A plan without the field, made by an older app, behaves as before.
+
+**Asking later.** A founder can press **Open draft pull request** on a finished build job that has none (founder action `open_pull_request`). Only the Mac that built the job has the patches, so only that Mac gets it. There is no second dialog on the Mac: the Mac shows a notification.
+
+**How it moves.** The result is recorded first, so it can never be lost to a GitHub problem. HQ keeps the delivery beside it in `candidate.delivery`: `planned` or `requested`, then `opening` (with an attempt count), then `opened` (number, branch, commit) or `kept` (reason). The Mac's next `claim`, with `deliver: true`, hands the job back in `candidate_ready` under a new fence. An older app does not send `deliver` and is never given one. When a lease lapses the job returns to `awaiting_delivery` and the same Mac is asked again, three times at most; then a founder decides. The Mac reports through the `result` route with `delivery` in place of `candidate`. HQ accepts only `https://github.com/Mady356/threadflo/pull/<n>` and this job's own branch name, stores the number, and builds the link itself.
+
+**What the Mac checks before it pushes** (`hq-mac/deliver.mjs`): both digests; the receipt worked out again from the files on disk equals the one HQ holds; each patch's SHA-256; a clean apply on the job's own commit in a throwaway clone; the resulting tree; every changed file is one of the plan's files; no secret, email address or private path in the added lines or the pull request's words; the commit is on `main`; `vercel.json` at that commit switches `hq/**` off; the origin is this repository.
+
+**Never delivered:** `.github/`, `vercel.json`, `.vercel*`, `scripts/vercel-ignore-build*`, `package.json` and lockfiles, `middleware.*`, `supabase/`, `.env*`, `hq-mac/`, and every path on the sensitive list in `hq-mac/difficulty.mjs` (money, stock, orders, sign-in, database, server routes, build settings). The plan says so before it is approved, and the patches stay on the Mac.
+
+**The push.** One commit with the Mac's git name and email, on a new branch `hq/job-<first 8 of the goal>`, with `-2` to `-9` when the name is taken. One ref, no tags, no hooks, no force. Git's own sign-in pushes and `gh api` opens the draft; no token is read. If GitHub does not allow drafts, nothing is opened. If `main` has moved, the branch still starts at the job's commit and GitHub shows conflicts.
+
+**Trying again.** The branch and commit are noted beside the objective before the push, and the commit is the same on every try. A second try looks for the job's pull request (open or closed) on its branches first, then for its branch, and opens nothing twice. A branch someone else changed before the pull request existed is left alone (`branch_changed`).
+
+**No previews.** Vercel builds no `hq/**` branch in any project: `vercel.json` (`git.deploymentEnabled`) and `scripts/vercel-ignore-build.mjs` both say so, because a preview would run unreviewed code with preview settings.
+
+**Notices.** The first `result` of a job whose pull request is due is not announced. "Draft pull request ready", or "Result ready · the pull request was not opened", follows as the job's one `result` notice.
+
+## Loops: keep going until it works
+
+A founder ticks **Keep going until it works** when queueing a job draft and chooses the limits: 2 to 5 rounds, 1 to 4 hours, and up to three repository tests that have to pass. A chat can suggest a loop with `hq_add`. That is one fixed last line in the draft's details, and it only fills in the form.
+
+- **One approval, one run.** The choice is stored as `packet.loop` `{ rounds, hours, until }`, strings only, and the Mac puts it in the plan as `loop` with a sentence of its own, so it is inside the digest both approvals cover. `limits.maxStarts` is the worst case over all rounds. HQ refuses a plan whose loop differs from what the founder asked. A plan without the field is a job that runs once, with the same digest as before. An app older than loops proposes such a plan, and the job page says so. No migration.
+- **A round** (`repeat()` in `hq-mac/objective.mjs`, `hq-mac/rounds.mjs`) is one pass over the approved plan: same tasks, files, agents and instructions, in new sessions and fresh clones of the same pinned commit. Each task starts from its last patch. Findings a reviewer still had open go to its builder. When a repository test failed, its output goes to the tasks whose files it names (or to all) as findings in the fixed wrapper: bounded, screened, and data only. Every other patch goes on byte for byte and is reviewed again. A round keeps its own 45 minutes.
+- **It works** when the example checks and the independent review pass on the combined patches and every chosen test passes on them. The last round's objective is the result: one patch set against the pinned commit, so the receipt and the draft pull request work as before. An earlier round is never a result.
+- **Repository tests** (`hq-mac/suites.mjs`) come from a fixed list of scripts that need no network, database, secret or browser. `lib/living-map/hq-loop.ts` holds the same list. The script text is read from the pinned commit and must be plain `node` runs. A loop may not change tests, fixtures, anything under `scripts/`, test or build configuration, `package.json` or a lock file (`loop_scope`).
+- **They execute code agents wrote**, so they run only under macOS `sandbox-exec`: no network, no program other than Node and the installed esbuild, writes only in a throwaway clone and a temporary home, none of the person's files readable, a bare environment, 10 minutes for each test. The app tries the sandbox before a plan is proposed and again before each run; if any wall does not hold, it refuses (`sandbox_unavailable`). It never runs them without it. The checkout's `node_modules` must match the pinned lock file (`loop_dependencies`): run `npm ci` in the app's checkout. The app installs nothing.
+- **Without a chosen test** a loop is checked only by the example checks and the review. The plan, the Mac dialog and the job page say so.
+- **It stops** when it passes, when its rounds or its time are used, when a round changes no patch and gets no further, when a reviewer asks for a founder's decision, on pause or cancel, when an agent is out of tokens, when HQ cannot be reached or the claim is lost, and when the Mac restarts (`interrupted`; it never resumes). Anything but a pass is a failed job with its reason: patches stay on the Mac and no pull request opens.
+- **What HQ sees:** one `round` event for each round, and one before the first saying whether the tests already passed, on the job page under "Keeps going until it works". Usage adds up every round.
+
+**Limits of this.** The tests run in the same process as the changed code, so code written to fool them could: a patch that ends the process is refused, and the reviewer reads every patch, but a pass is evidence, not proof. `sandbox-exec` is deprecated by Apple, though it still ships with macOS. The sandbox rules and the Swift dialog have not been run on a Mac yet.
 
 ## Following HQ's version
 

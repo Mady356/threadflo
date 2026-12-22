@@ -2,14 +2,15 @@ import { NextRequest } from "next/server";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
-import { createEnrolment, founderControl, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
+import { createEnrolment, founderControl, queuedLoop, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
 import { announce, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
-import { deleteNote, editNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
+import { chatJobActions } from "@/lib/living-map/hq-chat-oauth";
+import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
 import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
 import { addTodo, deleteTodo, editTodo, todosView, todoStatus } from "@/lib/living-map/hq-todos";
@@ -36,7 +37,7 @@ export async function GET(req: NextRequest) {
     // Messages from the founders' Slack channel about this job, this item, or (on Today) the latest and the unfiled.
     // Display only. It never fails the page either.
     const component = req.nextUrl.searchParams.get("component");
-    // Notes the founders sent to HQ from Slack: this item's, the draft this job came from, or (on Today and Work) the open ones.
+    // Notes the founders sent to HQ from Slack or a chat: this item's, the draft this job came from, or (on Today and Work) the open ones.
     // Today (docs/architecture/hq-today.md), read with the rest so the count beside Today is right on every page: what
     // runs on the Macs, the founders' to-do lists, and the Logistics entries and settings that can need attention.
     // None of these fails the page: each says "not set up" or "unavailable" instead.
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest) {
     const settings = settingsStatus(process.env, { oidc: Boolean(req.headers.get("x-vercel-oidc-token")) });
     const [overview, notifications, slack, notes, activity, todos, logistics, whatsapp] = await Promise.all([workerOverview(db, goal, component),
       pushStatus(db, founder.id), slackView(db, { goal, component }),
-      notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders() }),
+      notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders(), people }),
       goal || component ? null : todayActivity(db).catch(() => null),
       goal || component ? null : todosView(db, { people, viewer, today, jobTitle: workerJobTitle }),
       goal || component ? null : logisticsView(db, { people, settings, today }).then(({ state, today: day, accounts, settings: list }) =>
@@ -55,17 +56,19 @@ export async function GET(req: NextRequest) {
       goal || component || !pilotEnabled() ? null : whatsappAttention(new SqlPilotStore(db), founder.id, new Date()).catch(() => null)]);
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
-    // Jobs queued from a Slack note are about one map item, and every founder reads them too.
+    // Jobs queued from a note are about one map item, and every founder reads them too.
     const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
+    // Never fails the page.
+    const chatActions = goal && allowed.has(goal) && /^[0-9a-f-]{36}$/.test(goal) ? await chatJobActions(db, goal).catch(() => []) : [];
     // Progress and token events only for jobs this founder can read, like the jobs themselves.
     const mine = activity && { progress: activity.progress.filter(row => allowed.has(row.goal)), builders: activity.builders.filter(row => allowed.has(row.goal)),
       exhausted: activity.exhausted.filter(row => allowed.has(row.goal)) };
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
       events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
       slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes,
-      ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }), ...(whatsapp && { whatsapp }) });
+      ...(chatActions.length && { chatActions }), ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }), ...(whatsapp && { whatsapp }) });
   } catch (error) { return workerFailure(error); }
 }
 
@@ -106,14 +109,14 @@ export async function POST(req: NextRequest) {
         throw error instanceof SlackError ? new WorkerError(error.code, error.code === "invalid_command" ? 400 : error.code === "unknown_message" ? 404 : 409) : error;
       }
     }
-    // A founder edits, files, closes, deletes or queues a note sent from Slack. Nothing is sent to Slack. Queueing goes
+    // A founder edits, files, closes, deletes or queues a note sent from Slack or a chat. Nothing is sent to either. Queueing goes
     // through the normal queue as a prose goal for one item: the Mac plans it, and both approvals still apply.
     if (["note_edit", "note_delete", "note_queue"].includes(String(body.action))) {
-      const founders = slackFounders();
-      if (!slackConfig() || !founders) throw new WorkerError("notes_unset");
+      // Notes from chats need no Slack settings.
+      if ((!slackConfig() || !slackFounders()) && !(await isChatNote(db, body.id))) throw new WorkerError("notes_unset");
       const components = new Set(componentRegistry().components.map(item => item.id));
       try {
-        if (body.action === "note_edit") return workerReply(await editNote(db, founder.id, body, { components, founders: [...founders.values()] }));
+        if (body.action === "note_edit") return workerReply(await editNote(db, founder.id, body, { components, founders: founderLabels() }));
         if (body.action === "note_delete") return workerReply(await deleteNote(db, founder.id, body.id));
         return workerReply(await queueNoteJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components }));
       } catch (error) {
@@ -154,12 +157,13 @@ export async function POST(req: NextRequest) {
     }
     if (body.action === "queue") {
       // Queueing is the founder's explicit decision. Creating a handoff never queues it.
+      const loop = queuedLoop(body.loop);
       const packet = await withHostedLedger(false, (_ledger, store) => {
         const knowledge = store.knowledgeHandoff(goal);
         if (!knowledge || !store.canReadKnowledgeHandoff(goal, founder.id)) throw new WorkerError("unknown_goal", 404);
         const phase = store.workspace(goal);
         if (!("stage" in phase) || phase.stage !== "handoff" || !store.knowledgeCurrent(knowledge)) throw new WorkerError("revalidation_required");
-        return { goal, spec: store.get(goal).spec, knowledge };
+        return { goal, spec: store.get(goal).spec, knowledge, ...(loop && { loop }) };
       });
       await queueJob(db, founder.id, goal, packet);
       return workerReply({ state: "queued", control: null });

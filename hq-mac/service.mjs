@@ -120,7 +120,12 @@ function confirm(request,signal){
   const planned=plan.origin==='planned';
   const agent=id=>id==='local'?'Local model ('+plan.localModel+')':id==='cloud'?'Open model on '+(backends[plan.openModel?.backend]?.name||'a cloud service')+' ('+(plan.openModel?.model||'model not named')+')'
    :({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id;
-  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,...(plan.openModel?{sentTo:sentTo(plan.openModel)}:{}),text:[
+  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,...(plan.openModel?{sentTo:sentTo(plan.openModel)}:{}),
+   ...(plan.loop?{loop:'This job repeats until it passes: at most '+plan.loop.rounds+' rounds, '+plan.loop.hours+(plan.loop.hours==='1'?' hour':' hours')+' and '+limits.maxStarts+' agent starts in all. '+(plan.loop.until.length?'It also runs this repository\'s own tests on the drafts, sealed off from the network and your files.':'No repository test is run.')}:{}),text:[
+   // What happens to a finished result, said first: it is the only way code from this job leaves this Mac for GitHub.
+   ...(plan.delivery?['When it finishes\n'+plan.delivery.text+'\n']:[]),
+   // A loop runs more than once on this one approval: said before the plan itself, with its limits.
+   ...(plan.loop?['This job repeats until it passes\n'+plan.loop.text+'\nThis confirmation covers every round. A pause or cancel in HQ, or Stop in this menu, ends it.\n']:[]),
    ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
     '\nProse goal from HQ\n\n'+plan.prose,'']:[]),
    request.preview,
@@ -129,7 +134,7 @@ function confirm(request,signal){
    '\nWho works on each task\n'+plan.tasks.map((t,k)=>'Task '+(k+1)+' · '+(t.difficulty||'hard')+' · built by '+agent(t.builder)+' · reviewed by '+agent(t.reviewer)).join('\n')+
     (plan.unavailable?'\nPlanned around: '+plan.unavailable.map(id=>id==='cloud'?'the cloud model (free-tier limit reached)':agent(id)+' (out of tokens)').join(', '):''),
    '\nFiles\n'+request.files.join('\n'),
-   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes'+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':'')+
+   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+(plan.loop?' over all '+plan.loop.rounds+' rounds':'')+' with '+limits.corrections+' corrections per task'+(plan.loop?' in each round · '+limits.minutes+' minutes a round, '+plan.loop.hours+(plan.loop.hours==='1'?' hour':' hours')+' in all':' · '+limits.minutes+' minutes')+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':'')+
     (limits.localCorrections?' · local-model tasks: '+limits.localCorrections+' correction, '+limits.localMinutes+' minutes per start':'')+
     (limits.cloudCorrections?' · cloud-model tasks: '+limits.cloudCorrections+' correction, '+limits.cloudMinutes+' minutes per start':''),
    '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
@@ -140,6 +145,8 @@ jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:veri
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
+ delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal)},
+ suites:{ready:(base,names)=>local.loopTestsReady(base,names),run:request=>local.runLoopTests(request)},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),
  alert:notice=>send({notice})});
 let lease='null';

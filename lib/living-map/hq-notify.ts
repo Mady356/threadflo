@@ -18,7 +18,9 @@ import { recordSlackPost, slackApi, slackStored, type SlackConfig, type SlackSen
  */
 
 export type NoticeKind = "plan_ready" | "confirm" | "result" | "failed";
-export type WorkerNotice = { kind: NoticeKind; goal: string; key: string; actor?: string; reason?: string };
+export type WorkerNotice = { kind: NoticeKind; goal: string; key: string; actor?: string; reason?: string;
+  /** A result whose draft pull request was opened, or was due and was not. */
+  delivery?: "opened" | "kept" };
 export type NoticeJob = { goal: string; kind: "assess" | "steward" | "note" | "handoff"; title: string | null; mac: string | null; macOwner: string | null; anyDevice: boolean };
 export type NoticeMessage = { title: string; body: string; url: string; tag: string };
 export type PushStatus = { state: "ready" | "unset" | "unstored"; publicKey: string | null; devices: string[] };
@@ -40,7 +42,11 @@ export function noticeFrom(route: "report" | "result" | "founder", input: Json, 
       ? { kind: "confirm", goal, key: input.planSha256, actor: founder } : null;
   }
   const fence = Number.isSafeInteger(input.fence) && (input.fence as number) > 0 ? String(input.fence) : null;
-  if (route === "result") return fence && out.state === "awaiting_delivery" ? { kind: "result", goal, key: fence } : null;
+  if (route === "result") {
+    // A plan that ends in a draft pull request is announced once, when that is settled.
+    if (!fence || out.state !== "awaiting_delivery" || out.delivery === "planned") return null;
+    return { kind: "result", goal, key: fence, ...((out.delivery === "opened" || out.delivery === "kept") && { delivery: out.delivery }) };
+  }
   if (input.state === "awaiting_plan_approval" && out.parked === true && typeof out.planSha256 === "string" && sha.test(out.planSha256)) {
     return { kind: "plan_ready", goal, key: out.planSha256 };
   }
@@ -63,7 +69,8 @@ export function noticeMessage(notice: WorkerNotice, job: NoticeJob): NoticeMessa
   const mac = clip(safe(job.mac), 60);
   const [title, body] = notice.kind === "plan_ready" ? [judge ? "Judge plan to approve" : check ? "Check plan to approve" : "Plan to approve", name + (mac ? " · from " + mac : "")]
     : notice.kind === "confirm" ? ["Confirm on " + (job.anyDevice || !mac ? "a Mac" : mac), name + " · approved in HQ. It starts when someone confirms it on the Mac."]
-      : notice.kind === "result" ? [judge ? "Verdict ready" : check ? "Report ready" : "Result ready", name]
+      : notice.kind === "result" ? [judge ? "Verdict ready" : check ? "Report ready" : notice.delivery === "opened" ? "Draft pull request ready" : "Result ready",
+        name + (notice.delivery === "kept" ? " · the pull request was not opened" : "")]
         : isExhausted(notice.reason) ? ["Out of tokens · job stopped", name + (mac ? " · on " + mac : "")]
           : ["Job stopped", name + " · " + reasonText(notice.reason)];
   return { title, body: clip(body, 200), url: jobPath(notice.goal), tag: "hq-job-" + notice.goal };

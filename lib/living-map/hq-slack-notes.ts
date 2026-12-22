@@ -5,8 +5,10 @@ import { mapHref, mapRoute } from "./component-workspace";
 import { slackPermalink, verifySlackSignature, type SlackConfig } from "./hq-slack";
 import { isNoteKind, noteKindLabel, noteKindPhrase, objectiveLimit, type NoteKind, type NoteStatus, type NotesView, type NoteUnderstood,
   type NoteView } from "./hq-slack-notes-view";
-import { queueJob, WorkerError } from "./hq-worker";
+import type { Loop } from "./hq-loop";
+import { queuedLoop, queueJob, WorkerError } from "./hq-worker";
 import { todoFromNote } from "./hq-todos";
+import { chatStored } from "./hq-chat-oauth";
 
 /**
  * Notes from Slack (docs/architecture/hq-slack.md, "Notes"). The founders tell HQ which messages matter:
@@ -521,11 +523,32 @@ export async function answerSlackInteraction(db: Pool, config: SlackConfig, raw:
 
 // ------------------------------------------------------------------ Founders in HQ
 
-type Row = { id: string; kind: NoteKind; source: "shortcut" | "command"; summary: string; detail: string | null; component: string | null;
+// Notes added from a Claude chat (migration 011, docs/architecture/hq-chat-connector.md) live in their own table and are
+// shown, edited, filed, deleted and queued by founders exactly like the ones from Slack.
+type NoteTable = "slack_notes" | "chat_notes";
+/** The table a note is in and its kind. Checks which tables exist first, so no query fails before 006 or 011. */
+async function findNote(db: Pool, id: string): Promise<{ table: NoteTable; kind: NoteKind }> {
+  const tables: NoteTable[] = [...(await notesStored(db).catch(() => false) ? ["slack_notes" as const] : []), ...(await chatStored(db).catch(() => false) ? ["chat_notes" as const] : [])];
+  if (!tables.length) throw new NoteError("notes_unstored");
+  for (const table of tables) {
+    const { rows: [note] } = await db.query<{ kind: NoteKind }>(`SELECT kind FROM threadflo_hq.${table} WHERE id=$1 AND deleted_at IS NULL`, [id]);
+    if (note) return { table, kind: note.kind };
+  }
+  throw new NoteError("unknown_note");
+}
+/** Whether a note came from a chat: those can be edited on an HQ without Slack. */
+export async function isChatNote(db: Pool, id: unknown) {
+  return typeof id === "string" && uuid.test(id) && (await findNote(db, id).catch(() => null))?.table === "chat_notes";
+}
+
+type Row = { id: string; kind: NoteKind; source: NoteView["source"]; summary: string; detail: string | null; component: string | null;
   owner: string | null; due: string | null; confidence: "high" | "low" | null; understood: NoteUnderstood; withheld: boolean; status: NoteStatus;
   queued_goal: string | null; permalink: string | null; author_label: string | null; created_at: Date; edited_at: Date | null };
 const columns = `id, kind, source, summary, detail, component, owner, to_char(due, 'YYYY-MM-DD') AS due, confidence, understood, withheld, status,
   queued_goal, permalink, author_label, created_at, edited_at`;
+// A chat note has the same shape. Nobody had to read or guess it, so it is certain and has no Slack link.
+const chatColumns = `id, kind, 'chat' AS source, summary, detail, component, owner, to_char(due, 'YYYY-MM-DD') AS due, 'high' AS confidence, 'model' AS understood,
+  false AS withheld, status, queued_goal, NULL::text AS permalink, author_label, created_at, edited_at`;
 const view = (row: Row): NoteView => ({ id: row.id, kind: row.kind, source: row.source, summary: row.summary, detail: row.detail, component: row.component,
   owner: row.owner, due: row.due, confidence: row.confidence, understood: row.understood, withheld: row.withheld, status: row.status,
   queuedGoal: row.queued_goal, permalink: row.permalink, author: row.author_label, at: row.created_at.toISOString(),
@@ -533,21 +556,25 @@ const view = (row: Row): NoteView => ({ id: row.id, kind: row.kind, source: row.
 
 /**
  * The notes a founder's page shows: one item's, one job's (the draft it was queued from), or for Today and Work every
- * open note, recent decisions and job drafts. Never throws: the page it is part of must still load.
+ * open note, recent decisions and job drafts. Never throws: the page it is part of must still load. Notes from chats
+ * need no Slack: with migration 011 they show even when Slack is not set up. `people` are the owners a to-do can have then.
  */
 export async function notesView(db: Pool, scope: { goal?: string | null; component?: string | null },
-  { ready, founders }: { ready: boolean; founders: SlackFounders | null }): Promise<NotesView> {
+  { ready, founders, people = [] }: { ready: boolean; founders: SlackFounders | null; people?: string[] }): Promise<NotesView> {
   const labels = founders ? [...founders.values()] : [];
-  if (!ready || !founders) return { state: "unset", founders: labels, notes: [] };
   try {
-    if (!(await notesStored(db))) return { state: "unstored", founders: labels, notes: [] };
-    const live = "deleted_at IS NULL";
-    const { rows } = scope.goal ? await db.query<Row>(`SELECT ${columns} FROM threadflo_hq.slack_notes WHERE ${live} AND queued_goal=$1`, [scope.goal])
-      : scope.component ? await db.query<Row>(`SELECT ${columns} FROM threadflo_hq.slack_notes WHERE ${live} AND component=$1
-          ORDER BY created_at DESC LIMIT 100`, [scope.component])
-        : await db.query<Row>(`SELECT ${columns} FROM threadflo_hq.slack_notes WHERE ${live} AND (status='open' OR
-            (kind='decision' AND created_at > clock_timestamp() - interval '14 days')) ORDER BY created_at DESC LIMIT 200`);
-    return { state: "ready", founders: labels, notes: rows.map(view) };
+    const slack = ready && founders ? await notesStored(db) : null;
+    const chat = await chatStored(db);
+    if (!slack && !chat) return { state: slack === null ? "unset" : "unstored", founders: labels, notes: [] };
+    const read = async (table: NoteTable, fields: string) => {
+      const from = `SELECT ${fields} FROM threadflo_hq.${table} WHERE deleted_at IS NULL`;
+      return (scope.goal ? await db.query<Row>(`${from} AND queued_goal=$1`, [scope.goal])
+        : scope.component ? await db.query<Row>(`${from} AND component=$1 ORDER BY created_at DESC LIMIT 100`, [scope.component])
+          : await db.query<Row>(`${from} AND (status='open' OR (kind='decision' AND created_at > clock_timestamp() - interval '14 days'))
+              ORDER BY created_at DESC LIMIT 200`)).rows;
+    };
+    const rows = [...(slack ? await read("slack_notes", columns) : []), ...(chat ? await read("chat_notes", chatColumns) : [])];
+    return { state: "ready", founders: labels.length ? labels : people, notes: rows.sort((a, b) => b.created_at.getTime() - a.created_at.getTime()).map(view) };
   } catch (error) {
     if (!unstored(error)) console.error("[hq-slack-notes] view", (error as { code?: unknown })?.code ?? "unknown");
     return { state: "unstored", founders: labels, notes: [] };
@@ -566,9 +593,7 @@ const kindStatuses: Record<NoteKind, NoteStatus[]> = { decision: ["open"], quest
  */
 export async function editNote(db: Pool, founder: string, input: Json, { components, founders }: { components: ReadonlySet<string>; founders: readonly string[] }) {
   if (typeof input.id !== "string" || !uuid.test(input.id)) throw new NoteError("invalid_command");
-  if (!(await notesStored(db).catch(() => false))) throw new NoteError("notes_unstored");
-  const { rows: [note] } = await db.query<{ kind: NoteKind }>("SELECT kind FROM threadflo_hq.slack_notes WHERE id=$1 AND deleted_at IS NULL", [input.id]);
-  if (!note) throw new NoteError("unknown_note");
+  const note = await findNote(db, input.id);
   const sets: string[] = [], values: unknown[] = [input.id, founder];
   const set = (column: string, value: unknown, cast = "") => { values.push(value); sets.push(`${column}=$${values.length}${cast}`); };
   if ("summary" in input) {
@@ -589,7 +614,7 @@ export async function editNote(db: Pool, founder: string, input: Json, { compone
     if (input.component !== null && (typeof input.component !== "string" || !components.has(input.component))) throw new NoteError("invalid_command");
     set("component", input.component);
     // A founder's choice of item is certain.
-    if (input.component) set("confidence", "high");
+    if (input.component && note.table === "slack_notes") set("confidence", "high");
   }
   if ("status" in input) {
     if (typeof input.status !== "string" || !kindStatuses[note.kind].includes(input.status as NoteStatus)) throw new NoteError("invalid_command");
@@ -605,7 +630,7 @@ export async function editNote(db: Pool, founder: string, input: Json, { compone
   }
   if (!sets.length) throw new NoteError("invalid_command");
   // Once a founder has edited it, a late model answer never overwrites what they wrote.
-  await db.query(`UPDATE threadflo_hq.slack_notes SET ${sets.join(", ")}, understood=CASE WHEN understood='pending' THEN 'fallback' ELSE understood END,
+  await db.query(`UPDATE threadflo_hq.${note.table} SET ${sets.join(", ")}, ${note.table === "slack_notes" ? "understood=CASE WHEN understood='pending' THEN 'fallback' ELSE understood END," : ""}
     edited_by=$2, edited_at=clock_timestamp(), updated_at=clock_timestamp() WHERE id=$1 AND deleted_at IS NULL`, values);
   return { ok: true };
 }
@@ -613,19 +638,19 @@ export async function editNote(db: Pool, founder: string, input: Json, { compone
 /** Deleting is soft: the note disappears from HQ and stays in the database (see "Retention"). */
 export async function deleteNote(db: Pool, founder: string, id: unknown) {
   if (typeof id !== "string" || !uuid.test(id)) throw new NoteError("invalid_command");
-  if (!(await notesStored(db).catch(() => false))) throw new NoteError("notes_unstored");
-  const { rowCount } = await db.query(`UPDATE threadflo_hq.slack_notes SET deleted_at=clock_timestamp(), deleted_by=$2, updated_at=clock_timestamp()
+  const { table } = await findNote(db, id);
+  const { rowCount } = await db.query(`UPDATE threadflo_hq.${table} SET deleted_at=clock_timestamp(), deleted_by=$2, updated_at=clock_timestamp()
     WHERE id=$1 AND deleted_at IS NULL`, [id, founder]);
   if (!rowCount) throw new NoteError("unknown_note");
   return { ok: true };
 }
 
 /** The packet of a job queued from a note: the founder's prose, one map item, the deployed commit. The Mac plans it. */
-export function notePacket(goal: string, note: string, objective: string, component: string, pin: { repository: string; baseline: string }) {
+export function notePacket(goal: string, note: string, objective: string, component: string, pin: { repository: string; baseline: string }, loop: Loop | null = null) {
   if (!/^[0-9a-f]{40}$/.test(pin.baseline)) throw new WorkerError("baseline_configuration_required", 503);
   return { goal, kind: "note" as const,
     spec: { objective, priority: "normal", baseline: pin.baseline, repository: pin.repository, ref: pin.baseline, note },
-    knowledge: { pinned: { components: [component] } } };
+    knowledge: { pinned: { components: [component] } }, ...(loop && { loop }) };
 }
 
 /** What a founder may send as a job's objective: plain lines, at most 850 characters, nothing that looks private. */
@@ -646,19 +671,20 @@ export async function queueNoteJob(db: Pool, founder: string, input: Json, pin: 
   if (typeof input.id !== "string" || !uuid.test(input.id)) throw new NoteError("invalid_command");
   const objective = readObjective(input.objective);
   if (typeof input.component !== "string" || !pin.components.has(input.component)) throw new NoteError("item_required");
-  if (!(await notesStored(db).catch(() => false))) throw new NoteError("notes_unstored");
+  const loop = queuedLoop(input.loop);
+  const { table } = await findNote(db, input.id);
   const goal = randomUUID();
-  const packet = notePacket(goal, input.id, objective, input.component, { repository: pin.repository, baseline: pin.baseline ?? "" });
+  const packet = notePacket(goal, input.id, objective, input.component, { repository: pin.repository, baseline: pin.baseline ?? "" }, loop);
   const client: PoolClient = await db.connect();
   try {
     await client.query("BEGIN");
     const { rows: [note] } = await client.query<{ kind: NoteKind; queued_goal: string | null; status: NoteStatus }>(
-      "SELECT kind, queued_goal, status FROM threadflo_hq.slack_notes WHERE id=$1 AND deleted_at IS NULL FOR UPDATE", [input.id]);
+      `SELECT kind, queued_goal, status FROM threadflo_hq.${table} WHERE id=$1 AND deleted_at IS NULL FOR UPDATE`, [input.id]);
     if (!note) throw new NoteError("unknown_note");
     if (note.kind !== "job") throw new NoteError("not_a_job");
     if (note.queued_goal) throw new NoteError("already_queued");
     await queueJob(client, founder, goal, packet);
-    await client.query(`UPDATE threadflo_hq.slack_notes SET queued_goal=$2, component=$3, queued_by=$4, queued_at=clock_timestamp(),
+    await client.query(`UPDATE threadflo_hq.${table} SET queued_goal=$2, component=$3, queued_by=$4, queued_at=clock_timestamp(),
       updated_at=clock_timestamp() WHERE id=$1`, [input.id, goal, input.component, founder]);
     await client.query("COMMIT");
   } catch (error) {

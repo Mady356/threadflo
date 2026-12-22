@@ -5,6 +5,8 @@
  * becomes a job only when a founder presses "Queue this job" in HQ, and then both approvals still apply.
  */
 
+import { draftLoop } from "./hq-loop";
+
 export const noteKinds = ["decision", "question", "todo", "job"] as const;
 export type NoteKind = (typeof noteKinds)[number];
 export const isNoteKind = (value: unknown): value is NoteKind => typeof value === "string" && (noteKinds as readonly string[]).includes(value);
@@ -13,7 +15,7 @@ export type NoteStatus = "open" | "answered" | "done";
 export type NoteUnderstood = "pending" | "model" | "fallback";
 
 export type NoteView = {
-  id: string; kind: NoteKind; source: "shortcut" | "command";
+  id: string; kind: NoteKind; source: "shortcut" | "command" | "chat";
   summary: string; detail: string | null;
   component: string | null; owner: string | null; due: string | null;
   confidence: "high" | "low" | null; understood: NoteUnderstood; withheld: boolean;
@@ -29,7 +31,15 @@ export const noteKindLabel: Record<NoteKind, string> = { decision: "Decision", q
 /** "a decision", "a question", "a to-do", "a job draft": as the acknowledgement in Slack says it. */
 export const noteKindPhrase: Record<NoteKind, string> = { decision: "a decision", question: "a question", todo: "a to-do", job: "a job draft" };
 
-export const notesBoundary = "Saved only when a founder sends a message to HQ. Nothing in a note approves, queues or runs anything: a job draft runs only after a founder queues it here and both approvals are given.";
+export const notesBoundary = "Saved only when a founder sends something to HQ, from Slack or a connected chat. Nothing in a note approves, queues or runs anything: a job draft runs only after a founder queues it here and both approvals are given.";
+
+/** A note a founder added from a Claude chat (docs/architecture/hq-chat-connector.md) rather than from Slack. */
+export const isChatNote = (note: Pick<NoteView, "source">) => note.source === "chat";
+/** "Slack", "chats" or "Slack and chats": where the notes shown together came from. */
+export function notesFrom(notes: Pick<NoteView, "source">[]) {
+  const chats = notes.some(isChatNote), slack = notes.some(note => !isChatNote(note));
+  return chats ? slack ? "Slack and chats" : "chats" : "Slack";
+}
 
 /** What the notes card says before it can show anything. Never a value, only which setting is missing. */
 export function notesStateText(view: Pick<NotesView, "state">) {
@@ -82,7 +92,11 @@ export const jobDrafts = (notes: NoteView[]) => notes.filter(note => note.kind =
   .sort((a, b) => b.at.localeCompare(a.at));
 
 /** The objective a founder sees, and may edit, before queueing a job draft: the summary, then the detail. */
-export const draftObjective = (note: Pick<NoteView, "summary" | "detail">) => (note.summary + (note.detail ? "\n\n" + note.detail : "")).slice(0, 850);
+export const draftObjective = (note: Pick<NoteView, "summary" | "detail">) => {
+  // A loop a chat suggested fills in the form instead: it is a limit, not part of the work.
+  const { detail } = draftLoop(note.detail);
+  return (note.summary + (detail ? "\n\n" + detail : "")).slice(0, 850);
+};
 export const objectiveLimit = 850;
 
 /** "Mady · due 24 Dec" for a to-do. */

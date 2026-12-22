@@ -4,6 +4,8 @@
   "git": {
     "deploymentEnabled": {
       "hq-production": false,
+      "hq/**": false,
+      "claude/hq-delivery": false,
       "claude/release-steward-stack-librarian": false,
       "claude/evaluation-steward-findings-triage": false,
       "claude/hq-steward-jobs": false,
@@ -17,6 +19,7 @@
       "claude/hq-notifications": false,
       "claude/hq-slack": false,
       "claude/hq-slack-commands": false,
+      "claude/hq-chat-drafts": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,

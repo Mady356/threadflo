@@ -4,6 +4,8 @@ import type { SlackView } from "./hq-slack-view";
 import type { NotesView } from "./hq-slack-notes-view";
 import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
 import type { TodosView } from "./hq-todos-view";
+import { deliveryReason, jobDelivery, planDelivery, type PlanDelivery } from "./hq-delivery";
+import { planLoop, type Loop } from "./hq-loop";
 
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
@@ -26,6 +28,8 @@ export type WorkerJobView = {
   assess?: { component: string; manifestoPath: string; manifestoRevision: string; baseline: string } | null;
   /** Set when `kind` is "steward": one of four read-only checks, with no agent, at this commit. */
   steward?: { agent: string; baseline: string } | null;
+  /** The loop a founder asked for when queueing. The plan says whether the Mac took it. Absent on older servers. */
+  loop?: unknown;
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
@@ -33,8 +37,8 @@ export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "as
 export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
 /** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
 export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only"
-  : isNoteJob(job) ? "HQ job · from a Slack note" : "HQ job";
-/** A job a founder queued from a Slack job draft: a prose goal for one map item, planned on the Mac, with both approvals. */
+  : isNoteJob(job) ? "HQ job · from a note" : "HQ job";
+/** A job a founder queued from a job draft (Slack or a chat): a prose goal for one map item, planned on the Mac, with both approvals. */
 export const isNoteJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "note";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
@@ -46,6 +50,8 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   notes?: NotesView;
   /** Today: progress lines, planned builders and subscriptions out of tokens. Absent on older servers. */
   activity?: TodayActivityView;
+  /** What a founder's connected chat did to this job, newest first (hq-chat-connector.md). Absent on older servers. */
+  chatActions?: { action: string; planSha256: string | null; label: string | null; at: string }[];
   /** Today: the founders' to-do lists. Absent on older servers. */
   todos?: TodosView;
   /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */
@@ -113,6 +119,16 @@ const reasons: Record<string, string> = {
   evidence_invalid: "the run's evidence did not check out",
   interrupted: "the Mac restarted during the run",
   unexpected_state: "the job was in an unexpected state",
+  loop_invalid: "the loop's limits were not ones the Mac accepts",
+  loop_scope: "a job that keeps going until tests pass may not change tests, their settings or package files",
+  loop_rounds_used: "it used all its rounds and still did not pass",
+  loop_time_used: "it used all its time and still did not pass",
+  loop_no_progress: "a round changed nothing and the same thing still failed",
+  loop_needs_founder: "a reviewer asked for a founder's decision",
+  loop_round_stopped: "a round could not finish",
+  loop_tests_unavailable: "a chosen repository test cannot run at this version of the code",
+  loop_dependencies: "the Mac's installed packages do not match this version of the code; run npm ci in its Threadflo folder, then queue it again",
+  sandbox_unavailable: "the Mac could not run the repository tests in a sealed sandbox, so it did not run them",
   manifesto_mismatch: "the manifesto on the Mac's commit is not the revision HQ pinned",
   verdict_rejected: "a judge's answer was not a verdict",
   verdict_withheld: "the verdict could not be sent safely",
@@ -144,8 +160,12 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
       return needsApproval(job) ? { label: "Needs your approval", tone: "warn", needsYou: true }
         : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
     case "running": return { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
-    case "candidate_ready": case "awaiting_delivery":
+    case "candidate_ready": case "awaiting_delivery": {
+      const delivery = jobDelivery(job)?.state;
+      if (delivery === "opened") return { label: "Draft pull request ready", tone: "ok", needsYou: false };
+      if (delivery === "opening" || delivery === "requested" || delivery === "planned") return { label: "Opening a draft pull request", tone: "accent", needsYou: false };
       return { label: isJudgeJob(job) ? "Verdict ready" : isStewardJob(job) ? "Report ready" : "Result ready", tone: "ok", needsYou: false };
+    }
     case "paused": return { label: "Paused", tone: "neutral", needsYou: false };
     case "stalled": return { label: "Stalled", tone: "warn", needsYou: false };
     case "failed": return { label: "Failed · " + reasonText(job.reason), tone: "warn", needsYou: false };
@@ -201,7 +221,11 @@ export type KnownPlan = { kind: "plan"; format: string; base: string; key: strin
   /** The cloud service and model that build the simple tasks, when the plan uses one. */
   openModel: OpenModel | null;
   /** What the Mac planned around: subscriptions out of tokens, and "cloud" when the free tier was at its limit. */
-  unavailable: string[] };
+  unavailable: string[];
+  /** What happens to a finished result: a draft pull request, or the patches stay on the Mac. Null in an older plan. */
+  delivery: PlanDelivery | null;
+  /** The approved loop: how many rounds and hours, and what it waits for. Null when the plan runs once. */
+  loop: (Loop & { text: string }) | null };
 export type Pair = { key: string; value: string };
 export type FallbackPlan = { kind: "fallback"; pairs: Pair[] };
 
@@ -249,6 +273,8 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       localModel: text(plan.localModel),
       openModel: isObject(plan.openModel) ? { backend: text(plan.openModel.backend), model: text(plan.openModel.model) } : null,
       unavailable: Array.isArray(plan.unavailable) ? plan.unavailable.filter((item): item is string => typeof item === "string") : [],
+      delivery: planDelivery(plan),
+      loop: planLoop(plan),
     };
   }
   return { kind: "fallback", pairs: flatten(plan) };
@@ -263,6 +289,8 @@ const errors: Record<string, string> = {
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",
   invalid_command: "HQ did not accept that request.",
+  delivery_in_progress: "The Mac is opening the draft pull request right now. Try again in a minute.",
+  mac_unavailable: "The Mac that has the patches is no longer enrolled, so it cannot open the pull request.",
   unknown_device: "That Mac is already revoked or no longer enrolled.",
   not_found: "The Mac queue isn't set up on this HQ yet.",
   no_criteria: "This manifesto has no criteria yet, so there is nothing to judge.",
@@ -286,6 +314,7 @@ const errors: Record<string, string> = {
   notes_unstored: "HQ isn't set up for notes yet: its database is missing the notes table (migration 006).",
   unknown_note: "HQ no longer has this note.",
   private_text: "That text looks like it holds a file path or a key. Take it out and try again.",
+  invalid_loop: "Choose 2 to 5 rounds, 1 to 4 hours and at most three tests from the list.",
   not_a_job: "Only a job draft can be queued.",
   item_required: "Choose the map item this job is about first.",
   todos_unstored: "To-dos aren’t set up on this HQ yet: its database is missing the to-do table (migration 008).",
@@ -367,6 +396,14 @@ export function exhaustedDetail(details: Record<string, unknown>, clock: (value:
   const who = typeof details.provider === "string" ? agentName(details.provider) : "An agent";
   const until = typeof details.until === "string" && !Number.isNaN(Date.parse(details.until)) ? " · until " + clock(details.until) : "";
   return who + until;
+}
+
+/** What a plan says happens at the end, in plain words. */
+export function endsWith(plan: Pick<KnownPlan, "delivery">) {
+  if (!plan.delivery) return null;
+  return plan.delivery.opens ? { title: "Opens a draft pull request when it passes",
+    detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. Nothing is merged: a founder reviews it on GitHub.` }
+    : { title: "Patches stay on the Mac", detail: `No pull request is opened because ${deliveryReason(plan.delivery.reason)}.` };
 }
 
 /** "Planned on Advik's Mac by Gemini from the prose goal". */
