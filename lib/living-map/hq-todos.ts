@@ -85,26 +85,34 @@ export async function recordFounder(db: Db, founder: string, label: string) {
     ON CONFLICT (founder) DO UPDATE SET label=excluded.label, seen_at=clock_timestamp() WHERE threadflo_hq.todo_founders.label <> excluded.label`, [founder, label]);
 }
 
+// A job's to-do as HQ wrote it, before its pull request was opened and with no founder's change.
+const untouchedReview = "t.updated_by IS NULL AND t.deleted_at IS NULL AND t.text LIKE 'Review the result of %'";
 const jobKinds = new Set(["assess", "steward", "note"]);
 /**
  * "Review the result of …" for the founder who queued a job, once, when its result, verdict or report is ready. Only
  * jobs finished in the last fourteen days, so turning this on never floods a list. The founder must be known to HQ
  * (they opened HQ once since 008). A job only some founders can read (a session's handoff) is not named.
+ * A job that opened a draft pull request says "Review the draft pull request for …" instead: a job whose pull request is
+ * still due waits up to an hour for it, and one opened later rewrites its to-do while no founder has changed it.
  */
 export async function syncJobTodos(db: Db, title: (objective: unknown) => string | null) {
   if (!(await has(db, "threadflo_hq.worker_jobs"))) return 0;
-  const { rows } = await db.query<{ goal: string; objective: unknown; kind: string | null; label: string }>(`SELECT j.goal::text AS goal,
-      j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, f.label
+  const { rows } = await db.query<{ goal: string; objective: unknown; kind: string | null; label: string; opened: boolean }>(`SELECT j.goal::text AS goal,
+      j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, f.label,
+      coalesce(j.candidate->'delivery'->>'state', '')='opened' AS opened
     FROM threadflo_hq.worker_jobs j JOIN threadflo_hq.todo_founders f ON f.founder=j.queued_by
     WHERE j.state IN ('candidate_ready', 'awaiting_delivery') AND j.updated_at > clock_timestamp() - interval '14 days'
-      AND NOT EXISTS (SELECT 1 FROM threadflo_hq.todos t WHERE t.source='job' AND t.source_ref=j.goal::text)
+      AND NOT (coalesce(j.candidate->'delivery'->>'state', '') IN ('planned', 'opening') AND j.updated_at > clock_timestamp() - interval '1 hour')
+      AND NOT EXISTS (SELECT 1 FROM threadflo_hq.todos t WHERE t.source='job' AND t.source_ref=j.goal::text
+        AND NOT (coalesce(j.candidate->'delivery'->>'state', '')='opened' AND ${untouchedReview}))
     ORDER BY j.updated_at LIMIT 20`);
   let made = 0;
   for (const job of rows) {
     const named = job.kind && jobKinds.has(job.kind) ? title(job.objective) : null;
-    const text = named && !looksSecret(named) ? `Review the result of “${named}”` : "Review the result of a session job";
+    const text = (job.opened ? "Review the draft pull request for " : "Review the result of ") + (named && !looksSecret(named) ? `“${named}”` : "a session job");
     const { rowCount } = await db.query(`INSERT INTO threadflo_hq.todos(id, owner, text, position, source, source_ref, created_label)
-      VALUES ($1, $2, $3, ${nextPosition}, 'job', $4, $2) ON CONFLICT (source, source_ref) DO NOTHING`, [randomUUID(), job.label, text.slice(0, 200), job.goal]);
+      VALUES ($1, $2, $3, ${nextPosition}, 'job', $4, $2) ON CONFLICT (source, source_ref) DO UPDATE SET text=excluded.text, updated_at=clock_timestamp()
+      WHERE $5 AND ${untouchedReview.replaceAll("t.", "threadflo_hq.todos.")}`, [randomUUID(), job.label, text.slice(0, 200), job.goal, job.opened]);
     made += rowCount ?? 0;
   }
   return made;

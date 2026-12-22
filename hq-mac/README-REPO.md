@@ -12,7 +12,8 @@ This folder is the founders' menu-bar app, Threadflo HQ 9.0.0, changed to work w
 - HQ work arrives only from the worker queue, one job at a time.
 - A job runs only after both approvals: a founder approves the exact plan in HQ, and a person confirms the same plan, by digest, on this Mac.
 - The device key is in the macOS keychain. The Node process never sees the key or an access token.
-- Patches stay on this Mac under `~/Threadflo-HQ-sessions/`. HQ gets digests and a receipt.
+- Patch files are kept on this Mac under `~/Threadflo-HQ-sessions/`. HQ gets digests and a receipt, never the text of a patch.
+- A finished build job opens one draft pull request when its approved plan says so, or when a founder asks in HQ (see "Draft pull requests").
 - The Mac shows a notification when a plan a founder approved waits for confirmation here, when a job it ran has a result or verdict, when a job stops, and when a subscription runs out of tokens. macOS asks once whether Threadflo HQ may show notifications (System Settings › Notifications › Threadflo HQ changes it later). Clicking one opens the job in HQ. Only the job's title is shown. Nothing is announced about what a person did at this Mac: a declined or stopped job is silent here. Run `install.sh` again to get this.
 
 ## Install
@@ -41,6 +42,13 @@ To stop taking jobs, choose **Pause HQ jobs**. To remove the key, choose **Forge
 3. When a founder has approved the plan in HQ, the Mac shows the plan, the files, the limits and the plan digest. Check that the digest matches the one in HQ, then choose **Run approved plan** or **Cancel**.
 4. It runs the plan with the agents the plan names, in throwaway clones, for 45 minutes at most.
 5. It reports the result to HQ and keeps the patches on this Mac.
+6. If the approved plan says so, it checks the patches again and opens a draft pull request.
+
+## Draft pull requests
+
+You need the GitHub CLI signed in (`brew install gh`, then `gh auth login`), a git name and email (`git config --global user.name` and `user.email`), and a GitHub sign-in that can push to the repository. The app uses these as they are and never reads a token. When one is missing, the plan says the patches stay on this Mac, and why.
+
+The push goes to a new branch `hq/job-…` and the pull request is always a draft. The app never merges, marks ready, comments, deletes or force-pushes. Some files are never sent: `docs/architecture/hq-shared-worker.md`, "Delivery", has the list and every check. Run `install.sh` again to get this.
 
 ## What it can run today
 

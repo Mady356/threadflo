@@ -3,6 +3,7 @@ import { accountFlags, daysUntil, formatMoney, minor, personName, type Logistics
 import type { NoteView, NotesView } from "./hq-slack-notes-view";
 import { agentName, awaitsMac, formatDuration, isExhausted, isJudgeJob, isLeased, isStewardJob, jobPath, needsApproval, reasonText,
   isOnline, type WorkerDeviceView, type WorkerJobView } from "./hq-work";
+import { jobDelivery } from "./hq-delivery";
 import type { VerdictSummary } from "./manifesto-verdict";
 
 /**
@@ -282,6 +283,7 @@ export function runningStep(job: WorkerJobView, progress: string | null, builder
       elapsed: since(heard), agent: null };
   }
   if (job.state === "candidate_ready") {
+    if (jobDelivery(job)) return { tag: "Finishing", tone: "ok" as const, phase: 3, fraction: null, line: "Opening a draft pull request on GitHub", elapsed: since(job.updatedAt), agent: null };
     return { tag: "Finishing", tone: "ok" as const, phase: judge || steward ? null : 3, fraction: judge || steward ? 1 : null,
       line: judge ? "Writing up the verdict · read-only" : steward ? "Writing up the report · read-only" : "Recording the result", elapsed: since(job.macApprovedAt ?? job.updatedAt), agent: null };
   }

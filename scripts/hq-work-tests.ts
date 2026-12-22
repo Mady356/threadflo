@@ -6,6 +6,9 @@ import {
   serviceName, taskAgents, tierName, titleFor, totalTokens, usageLine, usageRowText, usageTotalsText, weekUsage, type WorkerJobView,
 } from "../lib/living-map/hq-work";
 
+import { canRequestPullRequest, deliveryReason, jobDelivery, pullRequestNumber, pullRequestUrl, readDeliveryReport } from "../lib/living-map/hq-delivery";
+import { endsWith } from "../lib/living-map/hq-work";
+
 const a = "a".repeat(64), b = "b".repeat(64);
 const mac = "11111111-1111-4111-8111-111111111111", other = "22222222-2222-4222-8222-222222222222";
 const devices = [{ id: mac, name: "Mady's Mac" }, { id: other, name: "Advik's Mac" }];
@@ -319,4 +322,58 @@ test("This week adds up the finished jobs of the last seven days: jobs, hours, a
   const silent = weekUsage([finished({}, { format: "threadflo-hq-mac/usage/1", totals: { starts: 1, seconds: 600, input: null, output: null, reported: 0 },
     rows: [{ task: 1, role: "builder", provider: "gemini", model: null, tier: "subscription", starts: 1, seconds: 600, input: null, output: null, reported: 0 }] })], now)!;
   assert.deepEqual([silent.jobs, silent.seconds, silent.tokens, silent.agents[0].tokens], [1, 600, null, null]);
+});
+
+test("a pull request is accepted only as this repository's address, for this job, and HQ builds the link", () => {
+  assert.equal(pullRequestNumber("https://github.com/Mady356/threadflo/pull/41"), 41);
+  for (const url of ["http://github.com/Mady356/threadflo/pull/41", "https://github.com/other/threadflo/pull/41", "https://github.com/Mady356/threadflo/pull/41/files",
+    "https://github.com/Mady356/threadflo/pull/041", "https://github.com/Mady356/threadflo/pull/0", "https://github.com/Mady356/threadflo/pull/41?x=1", "https://github.com/Mady356/threadflo/pull/41\n",
+    "https://github.com.evil.example/Mady356/threadflo/pull/41", "https://github.com/Mady356/threadflo/issues/41", "javascript:alert(1)", "", null, 41]) assert.equal(pullRequestNumber(url), null, String(url));
+  assert.equal(pullRequestUrl(41), "https://github.com/Mady356/threadflo/pull/41");
+  const goal = "33333333-3333-4333-8333-333333333333";
+  const good = { state: "opened", url: pullRequestUrl(41), branch: "hq/job-33333333", commit: "a".repeat(40) };
+  assert.deepEqual(readDeliveryReport(good, goal), { state: "opened", number: 41, branch: good.branch, commit: good.commit });
+  assert.ok(readDeliveryReport({ ...good, branch: "hq/job-33333333-2" }, goal));
+  for (const bad of [{ url: "https://evil.example/pull/41" }, { branch: "main" }, { branch: "hq/job-44444444" }, { branch: "hq/job-33333333/../main" }, { commit: "HEAD" }, { note: "x" }]) {
+    assert.equal(readDeliveryReport({ ...good, ...bad }, goal), null, JSON.stringify(bad));
+  }
+  assert.deepEqual(readDeliveryReport({ state: "kept", reason: "gh_missing" }, goal), { state: "kept", reason: "gh_missing" });
+  for (const bad of [{ state: "kept" }, { state: "kept", reason: "Not a code" }, { state: "kept", reason: "x", detail: "a\nb" }, { state: "kept", reason: "x", url: good.url }, { state: "merged" }, null]) assert.equal(readDeliveryReport(bad, goal), null);
+});
+
+test("a finished job says where its draft pull request stands, and when a founder can ask for one", () => {
+  const receipt = { objective: "x" };
+  const with_ = (delivery: unknown, state = "awaiting_delivery") => job({ state, worker: mac, kind: "note", candidate: { receipt, ...(delivery ? { delivery } : {}) } });
+  const opened = with_({ state: "opened", number: 41, branch: "hq/job-33333333", attempt: 1 });
+  assert.deepEqual([jobDelivery(opened)!.url, jobStatus(opened).label, canRequestPullRequest(opened)], ["https://github.com/Mady356/threadflo/pull/41", "Draft pull request ready", false]);
+  assert.equal(jobDelivery(with_({ state: "opened", number: "41" })), null);
+  assert.equal(jobStatus(with_({ state: "opening", attempt: 1 }, "candidate_ready")).label, "Opening a draft pull request");
+  assert.equal(jobDelivery(with_({ state: "opening", attempt: 2 }))!.state, "opening");
+  // Three tries without an answer: a founder decides.
+  const lost = with_({ state: "opening", attempt: 3 });
+  assert.deepEqual([jobDelivery(lost)!.state, jobDelivery(lost)!.reason, canRequestPullRequest(lost)], ["kept", "delivery_interrupted", true]);
+  for (const [reason, again] of [["gh_not_signed_in", true], ["push_failed", true], ["sensitive_files", false], ["private_text", false], ["patch_changed", false]] as const) {
+    const kept = with_({ state: "kept", reason, attempt: 1 });
+    assert.deepEqual([jobStatus(kept).label, canRequestPullRequest(kept)], ["Result ready", again], reason);
+    assert.doesNotMatch(deliveryReason(reason), /_/);
+  }
+  // Jobs from before this existed can be asked for. Judge jobs and checks never.
+  assert.equal(canRequestPullRequest(with_(null)), true);
+  assert.equal(canRequestPullRequest({ ...with_(null), kind: "assess" }), false);
+  assert.equal(canRequestPullRequest({ ...with_(null), kind: "steward" }), false);
+  assert.equal(canRequestPullRequest(with_({ state: "planned", attempt: 0 })), false);
+  assert.equal(canRequestPullRequest({ ...with_(null), plan: { delivery: { mode: "keep", reason: "sensitive_files" } } }), false);
+  assert.equal(canRequestPullRequest({ ...with_(null), state: "cancelled" }), false);
+});
+
+test("the plan says how the job ends; an older plan says nothing", () => {
+  const shape = { format: "threadflo-hq-mac/v5-objective/1", tasks: [], limits: {} };
+  const end = (delivery?: unknown) => { const plan = readPlan({ ...shape, ...(delivery ? { delivery } : {}) }); return plan?.kind === "plan" ? endsWith(plan) : null; };
+  assert.equal(end(), null);
+  const opens = { mode: "draft_pull_request", repository: "Mady356/threadflo", base: "main", branch: "hq/job-33333333" };
+  assert.equal(end(opens)!.title, "Opens a draft pull request when it passes");
+  assert.match(end(opens)!.detail, /hq\/job-33333333.*Nothing is merged/);
+  assert.match(end({ mode: "keep", reason: "gh_missing" })!.detail, /gh\) is not installed/);
+  // Another repository or branch is not what HQ would let a Mac do, so it is never described as a pull request to main.
+  assert.equal(end({ ...opens, base: "production" })!.title, "Patches stay on the Mac");
 });

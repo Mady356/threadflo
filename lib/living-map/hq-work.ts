@@ -4,6 +4,7 @@ import type { SlackView } from "./hq-slack-view";
 import type { NotesView } from "./hq-slack-notes-view";
 import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
 import type { TodosView } from "./hq-todos-view";
+import { deliveryReason, jobDelivery, planDelivery, type PlanDelivery } from "./hq-delivery";
 
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
@@ -144,8 +145,12 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
       return needsApproval(job) ? { label: "Needs your approval", tone: "warn", needsYou: true }
         : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
     case "running": return { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
-    case "candidate_ready": case "awaiting_delivery":
+    case "candidate_ready": case "awaiting_delivery": {
+      const delivery = jobDelivery(job)?.state;
+      if (delivery === "opened") return { label: "Draft pull request ready", tone: "ok", needsYou: false };
+      if (delivery === "opening" || delivery === "requested" || delivery === "planned") return { label: "Opening a draft pull request", tone: "accent", needsYou: false };
       return { label: isJudgeJob(job) ? "Verdict ready" : isStewardJob(job) ? "Report ready" : "Result ready", tone: "ok", needsYou: false };
+    }
     case "paused": return { label: "Paused", tone: "neutral", needsYou: false };
     case "stalled": return { label: "Stalled", tone: "warn", needsYou: false };
     case "failed": return { label: "Failed · " + reasonText(job.reason), tone: "warn", needsYou: false };
@@ -201,7 +206,9 @@ export type KnownPlan = { kind: "plan"; format: string; base: string; key: strin
   /** The cloud service and model that build the simple tasks, when the plan uses one. */
   openModel: OpenModel | null;
   /** What the Mac planned around: subscriptions out of tokens, and "cloud" when the free tier was at its limit. */
-  unavailable: string[] };
+  unavailable: string[];
+  /** What happens to a finished result: a draft pull request, or the patches stay on the Mac. Null in an older plan. */
+  delivery: PlanDelivery | null };
 export type Pair = { key: string; value: string };
 export type FallbackPlan = { kind: "fallback"; pairs: Pair[] };
 
@@ -249,6 +256,7 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       localModel: text(plan.localModel),
       openModel: isObject(plan.openModel) ? { backend: text(plan.openModel.backend), model: text(plan.openModel.model) } : null,
       unavailable: Array.isArray(plan.unavailable) ? plan.unavailable.filter((item): item is string => typeof item === "string") : [],
+      delivery: planDelivery(plan),
     };
   }
   return { kind: "fallback", pairs: flatten(plan) };
@@ -263,6 +271,8 @@ const errors: Record<string, string> = {
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",
   invalid_command: "HQ did not accept that request.",
+  delivery_in_progress: "The Mac is opening the draft pull request right now. Try again in a minute.",
+  mac_unavailable: "The Mac that has the patches is no longer enrolled, so it cannot open the pull request.",
   unknown_device: "That Mac is already revoked or no longer enrolled.",
   not_found: "The Mac queue isn't set up on this HQ yet.",
   no_criteria: "This manifesto has no criteria yet, so there is nothing to judge.",
@@ -367,6 +377,14 @@ export function exhaustedDetail(details: Record<string, unknown>, clock: (value:
   const who = typeof details.provider === "string" ? agentName(details.provider) : "An agent";
   const until = typeof details.until === "string" && !Number.isNaN(Date.parse(details.until)) ? " · until " + clock(details.until) : "";
   return who + until;
+}
+
+/** What a plan says happens at the end, in plain words. */
+export function endsWith(plan: Pick<KnownPlan, "delivery">) {
+  if (!plan.delivery) return null;
+  return plan.delivery.opens ? { title: "Opens a draft pull request when it passes",
+    detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. Nothing is merged: a founder reviews it on GitHub.` }
+    : { title: "Patches stay on the Mac", detail: `No pull request is opened because ${deliveryReason(plan.delivery.reason)}.` };
 }
 
 /** "Planned on Advik's Mac by Gemini from the prose goal". */
