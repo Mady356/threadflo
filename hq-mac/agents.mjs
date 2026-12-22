@@ -15,6 +15,7 @@ import {geminiFlags,geminiEnv,geminiArgs,geminiResult,prepareGemini,systemPolicy
 import {defaultModel,validModel,localEnv,localArgs,localFlags,localIssue,warmModel} from './local.mjs';
 import {backends,cloudArgs,cloudEnv,cloudFlags,cloudLabel,defaultCloudModel,validCloudModel,validKey} from './cloud.mjs';
 import {exhaustion} from './exhaustion.mjs';
+import {follow as followCommit,appBehind} from './follow.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -33,6 +34,14 @@ export function revision(){
  if(branch()!==process.env.HQ_BRANCH)throw Error('Branch changed');
  return git('rev-parse','HEAD');
 }
+// Moves this checkout to the commit an HQ job names (follow.mjs). Never while an agent works from it.
+export async function follow(commit,signal){
+ if(current||concurrent.size)return 'update_failed';
+ try{if(revision()===commit)return ''}catch{return 'checkout_changed'}
+ return followCommit({repo,commit,signal});
+}
+// The checkout moved past the app that is installed: its own code only changes with install.sh.
+export const outdated=()=>appBehind(import.meta.dirname,join(repo,'hq-mac'));
 
 const parent=join(homedir(),'Threadflo-HQ-sessions');
 mkdirSync(parent,{recursive:true,mode:0o700});
