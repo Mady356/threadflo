@@ -10,7 +10,7 @@ import {
   type LogisticsView, type RuleView, type SettingView,
 } from "@/lib/living-map/hq-logistics-view";
 import { settingGroups, settingHint } from "@/lib/living-map/hq-logistics-settings";
-import { ConnectedChats } from "./hq-chat";
+import { connectUrl } from "./journey-model";
 import { macsUrl, Tag, type Queue } from "./hq-work";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
@@ -117,7 +117,10 @@ export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Q
     </div>
     <aside className={base.rail}>
       <Devices queue={queue} />
-      <ConnectedChats tick={snapshot} />
+      <section className={base.card} aria-labelledby="logistics-connections">
+        <h2 id="logistics-connections" className={styles.cardHead}>Connections<Link href={connectUrl} prefetch={false}>Open <Glyph name="arrow-right" /></Link></h2>
+        <small>WhatsApp, Slack, connected chats, notifications and the rest.</small>
+      </section>
       {!empty && <NeedsALook data={data} open={id => { const entry = data.accounts.find(account => account.id === id); if (entry) open({ kind: "account", entry }); }} />}
       {editable && !empty && <Rules rules={data.rules} open={open} />}
     </aside>

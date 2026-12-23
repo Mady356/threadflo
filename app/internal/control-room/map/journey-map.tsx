@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { JOURNEYS, journeyByComponent, type Journey } from "@/lib/living-map/journeys";
 import { mapRoute } from "@/lib/living-map/component-workspace";
-import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, logisticsUrl, researchUrl } from "./journey-model";
+import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, logisticsUrl, researchUrl, connectUrl } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
 import { SearchHq } from "./hq-search";
 import styles from "./journey-map.module.css";
 
 type Selection = ReturnType<typeof journeyState>;
-export type Place = "today" | "map" | "work" | "logistics" | "research";
+export type Place = "today" | "map" | "work" | "logistics" | "research" | "connect";
 const places = [
   ["today", "Today", "sun", todayUrl],
   ["map", "Map", "map", directoryUrl("modules")],
@@ -39,7 +39,7 @@ function Tools({ id }: { id?: string }) {
       <Link href={mapRoute + "?area=relationships" + scope} prefetch={false}>Relationships</Link>
       <Link href={mapRoute + "?area=improvements" + scope} prefetch={false}>Improvements</Link>
       <Link href={mapRoute + "?area=history" + scope} prefetch={false}>History</Link>
-      <Link href={mapRoute + "?area=connections"} prefetch={false}>Workspace connections</Link>
+      <Link href={mapRoute + "?area=connections"} prefetch={false}>Local readiness</Link>
       <Link href="/internal/control-room" prefetch={false}>Operations evidence</Link>
     </nav>
   </details>;
@@ -90,6 +90,7 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
       {fixture && <span className={styles.tag}>Sample data</span>}
       <div className={styles.aside}>
         <SearchHq snapshot={snapshot ?? null} />
+        <Link href={connectUrl} className={styles.connect} prefetch={false} aria-current={place === "connect" ? "page" : undefined}><Glyph name="plug" /><span>Connections</span></Link>
         {founders.length > 0 && <ul className={styles.people} aria-label="Founders">{founders.map((founder, index) =>
           <li key={index} aria-label={founder.name} title={founder.name}>{founder.name[0].toUpperCase()}</li>)}</ul>}
         <Tools id={detail} />

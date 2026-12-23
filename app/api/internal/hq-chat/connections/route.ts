@@ -14,7 +14,7 @@ export const runtime = "nodejs";
 
 const failed = (error: unknown) => console.error("[hq-chat] connections", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown"));
 
-/** "Connected chats" on Logistics: founders only, on the hosted HQ only. A chat's own token never opens this. */
+/** "Connected chats" on Connections: founders only, on the hosted HQ only. A chat's own token never opens this. */
 export async function GET(req: NextRequest) {
   const config = chatHost(req);
   const founder = config && await requireEngineeringFounder();

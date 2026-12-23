@@ -14,7 +14,7 @@ There is nothing to add in Vercel: no secret, no variable, no Supabase setting. 
 
 1. Merge the change and let HQ deploy.
 2. Take a manual backup of the HQ Supabase project. Then open its SQL editor, paste `supabase/hq/011_chat_connector.sql` and press **Run**. It needs 003 and 008, which are already applied, and can be run again.
-3. Open HQ → **Logistics** → **Connected chats**. It should say "No chat is connected yet" and show the address to copy.
+3. Open HQ → **Connections** → **Connected chats**. It should say "No chat is connected yet" and show the address to copy.
 
 ### Each founder, for the Claude apps
 
@@ -57,7 +57,7 @@ Whether ChatGPT offers custom servers depends on its plan and workspace settings
 
 ### Ending a connection
 
-HQ → Logistics → Connected chats → **Revoke**. It works on the next call. Either founder can revoke either's. Removing the connector in Claude also stops that chat; revoke it in HQ as well. Taking a founder out of the HQ allowlists cuts off every chat of theirs at once.
+HQ → Connections → Connected chats → **Revoke**. It works on the next call. Either founder can revoke either's. Removing the connector in Claude also stops that chat; revoke it in HQ as well. Taking a founder out of the HQ allowlists cuts off every chat of theirs at once.
 
 ## The tools
 
@@ -97,7 +97,7 @@ Sign-in is OAuth 2.1 with PKCE, as the [MCP authorization specification](https:/
 | `/api/internal/hq-chat/authorize` | Allow or Cancel, from that page only |
 | `/api/internal/hq-chat/token` | Codes and refresh tokens |
 | `/api/internal/hq-chat/register` | Client registration, for Claude apps that ask for it. Keeps nothing |
-| `/api/internal/hq-chat/connections` | Connected chats on Logistics, and Revoke |
+| `/api/internal/hq-chat/connections` | Connected chats on Connections, and Revoke |
 
 ### Why not the ChatGPT connector's sign-in
 

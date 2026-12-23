@@ -68,7 +68,7 @@ The Macs enrolled in the Mac queue, from the founder API's existing read (no new
 
 ## Connected chats
 
-Under Devices: the Claude chats that can add drafts to HQ and read it, who connected each, when it was last used, **Revoke**, and how to connect one with the address to copy. It says "Not set up yet" before migration 011. See [hq-chat-connector.md](hq-chat-connector.md).
+Moved to [Connections](hq-connections.md). Logistics links there.
 
 ## Storage
 

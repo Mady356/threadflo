@@ -20,7 +20,7 @@ function Copy({ value, label }: { value: string; label: string }) {
 }
 
 /**
- * Connected chats, under Devices on Logistics: which Claude apps can add drafts to HQ and read it, for which founder,
+ * Connected chats, on Connections: which Claude apps can add drafts to HQ and read it, for which founder,
  * when each was last used, Revoke, and how to connect one. See docs/architecture/hq-chat-connector.md.
  */
 export function ConnectedChats({ tick }: { tick: unknown }) {

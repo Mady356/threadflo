@@ -5,6 +5,7 @@ import { PeriskopeProvider, periskopeRoutingKey, verifyPeriskopeSignature } from
 import type { CommunicationProvider, NormalizedEvent } from "@/lib/communication-lab/types";
 import { maskPhone, normalisePhone } from "@/lib/communications/phone";
 import { verifyCloudChallenge } from "@/lib/communications/providers/cloud";
+import type { WhatsAppConnection } from "@/lib/living-map/hq-connections";
 import type { WhatsAppAttention } from "./attention-view";
 import { filterEvents, internationalPhone, label as plain, parsePolicy, type ChatPolicy } from "./policy";
 import { classifyGroup, groupDue, outreachDigest, outreachTracker, type OutreachOptions } from "./outreach";
@@ -307,6 +308,15 @@ export async function whatsappAttention(store: PilotStore, founderId: string, no
       ? [{ account: account.label, mine: account.ownerUserId === founderId, contact: name ?? "a group", group: true, kind: v.status === "asked_us" ? "reply" : "follow_up", waited: v.waited, since: v.since }] : [];
   });
   return [...offline, ...chats, ...groups];
+}
+
+/** The accounts this founder may see, for HQ's Connections page: whether each is working. No numbers, names or text. */
+export async function whatsappConnections(store: PilotStore, founderId: string, now: Date): Promise<WhatsAppConnection[]> {
+  return visibleAccounts(await store.accounts(), founderId).map((a) => {
+    const problem = a.state === "active" ? connectorProblem(a, now) : null, c = a.connector;
+    const state = a.state !== "active" ? "off" : problem ? "problem" : a.providerKind !== "linked_device" ? "on" : !c?.hasKey ? "unset" : c.connectedAt ? "on" : "waiting";
+    return { label: a.label, mine: a.ownerUserId === founderId, state, problem, seenAt: c?.connectedAt ?? c?.seenAt ?? null, tracked: a.chatPolicy.mode === "allowlist" ? a.chatPolicy.numbers.length + a.chatPolicy.groups.length : null };
+  });
 }
 
 /** Why the Mac connector needs its owner, in plain words, or null. A Mac asleep overnight is normal; a day is not. */
