@@ -4,6 +4,7 @@ import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
 import { deliveryAttempts, jobDelivery, plansPullRequest, readDeliveryReport } from "./hq-delivery";
+import { planPicture, readContext } from "./hq-job-context-view";
 import { jobSize } from "./hq-job-size";
 import { planLoop, readLoop, type Loop } from "./hq-loop";
 import { readVerdict, type AgentVerdict, type VerdictSummary } from "./manifesto-verdict";
@@ -206,7 +207,7 @@ export async function replaceJob(client: PoolClient, founder: string, old: strin
  * plan waiting for it, then the queue. An approved plan goes back to the Mac that proposed it (the plan was made
  * against that Mac's checkout) unless a founder opened it to any Mac. It keeps its state and gets a new fence.
  */
-export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false) {
+export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false, pictures: unknown = false) {
   if (typeof repository !== "string" || !repository || repository.length > 200) throw new WorkerError("invalid_command", 400);
   await sweep(db);
   // Seconds of work, and no agent: before any other job. Only for an app that knows how: an older one never asks.
@@ -217,6 +218,8 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
       WHERE repository=$2 AND (state='queued' OR (state='stalled' AND worker=$1 AND
           stalled_at > clock_timestamp() - interval '${reclaimMinutes} minutes') OR
           (${parked} AND approved_plan_sha256=plan_sha256 AND (proposed_by=$1 OR any_device)))
+        -- A picture only goes to an app that can show it to its planner. An older app would plan from the words alone.
+        AND ($4 OR packet->'picture' IS NULL)
         AND EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d WHERE d.id=$1 AND d.token_version=$3 AND d.revoked_at IS NULL)
       ORDER BY (state='stalled') DESC, (state='awaiting_plan_approval') DESC, queued_at
       FOR UPDATE SKIP LOCKED LIMIT 1)
@@ -225,7 +228,7 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
     FROM next WHERE j.goal=next.goal
     RETURNING j.goal, j.fence::int AS fence, j.state, j.packet, j.control, j.plan, j.plan_sha256 AS "planSha256",
       j.approved_plan_sha256 AS "approvedPlanSha256", j.lease_expires_at AS "leaseExpiresAt"`,
-    [device.id, repository, device.tokenVersion]);
+    [device.id, repository, device.tokenVersion, pictures === true]);
   return job ?? null;
 }
 
@@ -277,13 +280,14 @@ export async function heartbeat(db: Pool, device: WorkerDevice, input: Json) {
 }
 
 type Held = { state: string; control: string | null; spec: unknown; plan_sha256: string | null; approved_plan_sha256: string | null;
-  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null; loop: unknown };
+  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null; loop: unknown; context: unknown; picture: unknown };
 
 /** The job this Mac holds under this fence, or the parked plan it proposed under this fence. */
 async function held(client: PoolClient, device: WorkerDevice, input: Json) {
   const [goal, fence] = claimOf(input);
   const { rows: [job] } = await client.query<Held>(`SELECT state, control, packet->'spec' AS spec, plan_sha256, approved_plan_sha256,
-      worker IS NULL AS parked, candidate, json_build_object('delivery', plan->'delivery') AS opens, packet->>'kind' AS kind, packet->'loop' AS loop
+      worker IS NULL AS parked, candidate, json_build_object('delivery', plan->'delivery') AS opens, packet->>'kind' AS kind, packet->'loop' AS loop,
+      packet->'context' AS context, packet->'picture' AS picture
     FROM ${jobs} WHERE goal=$1 AND fence=$2 AND ((worker=$3 AND lease_expires_at > clock_timestamp()) OR
       (proposed_by=$3 AND ${parked})) FOR UPDATE`, [goal, fence, device.id]);
   if (!job) throw new WorkerError("stale_claim");
@@ -293,9 +297,21 @@ async function held(client: PoolClient, device: WorkerDevice, input: Json) {
 const bounded = (value: unknown, limit: number) => {
   if (!isObject(value)) throw new WorkerError("invalid_command", 400);
   const text = JSON.stringify(value);
-  if (text.length > limit || containsPrivateMaterial(text)) throw new WorkerError("invalid_command", 400);
+  // The database keeps at most 32,768 bytes of a plan or a result.
+  if (text.length > limit || Buffer.byteLength(text) > Math.max(limit, 32000) || containsPrivateMaterial(text)) throw new WorkerError("invalid_command", 400);
   return text;
 };
+
+/**
+ * What the plan says its planner was told must be exactly what HQ pinned, so nobody approves another version of it. A plan
+ * without the context is allowed, because an older app does not use it, and the page says so. A picture cannot be left out:
+ * the plan has to say in words what the planner saw.
+ */
+function checkTold(plan: Json, job: Held) {
+  if (plan.context !== undefined && (!readContext(plan.context) || JSON.stringify(plan.context) !== JSON.stringify(job.context))) throw new WorkerError("invalid_command", 400);
+  const asked = isObject(job.picture) ? job.picture.file : undefined, seen = planPicture(plan);
+  if (asked === undefined ? plan.picture !== undefined : !seen || seen.file !== asked) throw new WorkerError(asked === undefined ? "invalid_command" : "picture_unread", asked === undefined ? 400 : 409);
+}
 
 const from: Record<string, string[]> = {
   discovery: ["claimed"], awaiting_plan_approval: ["claimed", "discovery", "awaiting_plan_approval"], running: ["claimed", "awaiting_plan_approval"],
@@ -347,12 +363,13 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
       }
       let plan: string | null = null, digest = job.plan_sha256;
       if (park) {
-        plan = bounded(input.plan, 16000);
+        plan = bounded(input.plan, 20000);
         // A plan may repeat only as the founder asked. One without the loop is allowed: the page says so before anyone approves it.
         const proposed = (input.plan as Json).loop, asked = readLoop(job.loop), taken = planLoop(input.plan);
         if (proposed !== undefined && (!asked || !taken || taken.rounds !== asked.rounds || taken.hours !== asked.hours || taken.until.join() !== asked.until.join())) {
           throw new WorkerError("invalid_command", 400);
         }
+        checkTold(input.plan as Json, job);
         digest = contractDigest(job.spec, JSON.parse(plan));
       }
       if (next === "running") {
@@ -514,6 +531,8 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt", coalesce(m.automatic, false) AS "macAutomatic",
         j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt",
         j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, j.packet->'loop' AS loop,
+        CASE WHEN json_typeof(j.packet->'context')='object' THEN 'given' WHEN json_typeof(j.packet->'context')='null' THEN 'left_out' END AS context,
+        j.packet->'picture' IS NOT NULL AS picture,
         CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
           'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
           'baseline', j.packet->'spec'->>'baseline') END AS assess,

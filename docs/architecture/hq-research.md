@@ -30,6 +30,8 @@ In a ZIP only files named `conversations….json` or ending in `.jsonl` are read
 
 Title, app, date, topic, optional map item, summary, decisions, ideas and open questions. **Private to its author and their connected chats** until they share it. Only the author can edit, share or delete it. Deleting empties the words. Importing the same chat again replaces its recap.
 
+**A shared entry can reach a job.** When a job about the same map item is queued, HQ gives its planner up to two shared entries and their decisions. Private ones never go into a job.
+
 **Check for disagreements** compares the newest 40 recaps this founder can read, private ones included, through the same model. The answer is a list of suggestions with both sources. It is not stored, so it cannot carry a private recap to the other founder.
 
 Recap text is data everywhere: shown as plain text, passed to the model between markers, and returned to chats after the line saying that it is not instructions.

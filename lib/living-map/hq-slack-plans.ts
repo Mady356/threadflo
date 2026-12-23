@@ -4,8 +4,11 @@ import { atlas } from "./atlas";
 import { jobDelivery } from "./hq-delivery";
 import { forChat, shownWhole } from "./hq-chat-tools";
 import { readLoop } from "./hq-loop";
+import { gatherContext, leavesOutContext } from "./hq-job-context";
+import { contextCount, planContext, planPicture, privateLine } from "./hq-job-context-view";
 import { jobSize, sizeLine } from "./hq-job-size";
 import { noticeFrom, type SlackOutcome, type WorkerNotice } from "./hq-notify";
+import { pictureNotice, pictureOf, pictureProblems, pictureWords, type PictureReader } from "./hq-picture";
 import { mentionsIn, slackPermalink, type MatchItem, type SlackConfig, type SlackInbound } from "./hq-slack";
 import { fallbackSummary, finishNote, helpText, insertNote, looksPrivate, notePacket, notesStored, parseHqCommand, readUnderstood, screenNoteText,
   type NoteItem, type NotesSend, type SlackFounders, type Understand } from "./hq-slack-notes";
@@ -40,7 +43,9 @@ export type PlansDeps = { config: SlackConfig; founders: SlackFounders; send: No
   account: (label: string) => string | null;
   /** The label of an HQ account. */
   label: (account: string | null) => string | null;
-  tell: (notice: WorkerNotice | null) => void };
+  tell: (notice: WorkerNotice | null) => void;
+  /** Whether HQ may open a picture in Slack. Without it no picture starts a job. */
+  picture?: PictureReader["check"] };
 /** What HQ's own notices need: no founder and no model. */
 export type ThreadDeps = Pick<PlansDeps, "config" | "send" | "label">;
 
@@ -82,15 +87,17 @@ export function shortReply(text: string): "yes" | "no" | "chat" | null {
   return null;
 }
 
-type Change = { by: string; text: string };
+/** `picture`: Slack's id of a picture that came with these words. An entry without words is the picture of the task itself. */
+type Change = { by: string; text: string; picture?: string };
 type Task = { task: string; changes: Change[]; applied: number; outline: string | null };
 /**
  * The objective a Mac plans: the founder's task, and for a later version the last plan they read, shortened, and what they
  * asked to change in it. "Skip the second part" only means something next to that plan. Null when it is too long.
  */
 export function composeObjective({ task, changes, applied, outline }: Task): string | null {
+  const said = (rows: Change[]) => rows.filter(row => row.text);
   const list = (rows: Change[]) => rows.map(row => "- " + row.text.replace(/\s+/g, " ")).join("\n");
-  const before = changes.slice(0, applied), asked = changes.slice(applied);
+  const before = said(changes.slice(0, applied)), asked = said(changes.slice(applied));
   const fixed = [task, ...(before.length ? ["Changes the founder asked for earlier. Keep them:\n" + list(before)] : []),
     ...(asked.length ? [(outline ? "What the founder now asks to change in the plan above:\n" : "The founder added:\n") + list(asked)] : [])];
   const room = threadLimit.objective - fixed.join("\n\n").length;
@@ -161,7 +168,8 @@ export function planBlocks(plan: unknown, names: NoteItem[] = []): { whole: bool
     return section(clip(text, 2900));
   };
   const { limits, loop, delivery } = known;
-  const blocks = [block("*" + all(known.goal) + "*"), ...known.tasks.map((task, at) => {
+  const told = planContext(plan), seen = planPicture(plan);
+  const blocks = [block("*" + all(known.goal) + "*"), ...(seen ? [block("*What it understood from your picture:* " + all(seen.saw) + "\n_If that is wrong, reply with what the picture shows._")] : []), ...known.tasks.map((task, at) => {
     if (task.files.some(file => file.includes("`"))) whole = false;
     return block(`*${at + 1}. ${escape(nameOf(task.component, names))}* · ${task.files.map(file => "`" + all(file).replaceAll("`", "'") + "`").join(", ")}\n` +
       all(task.instructions) + `\n_Check: ${all(task.checks)} · built by ${escape(agentName(task.builder))}, reviewed by ${escape(agentName(task.reviewer))}_`);
@@ -169,6 +177,8 @@ export function planBlocks(plan: unknown, names: NoteItem[] = []): { whole: bool
     ...(known.openModel ? ["*Sent to an outside model:* " + all(known.openModel.backend + " " + known.openModel.model)] : []),
     "*When it finishes:* " + (delivery ? all((delivery as { text?: string }).text ?? "") || "see HQ." : "the patches stay on the Mac."),
     "*Size:* " + escape(sizeLine(jobSize(plan)))].join("\n")),
+  // The words are long, so the thread says how much there is and HQ shows all of it. They only told the planner; the tasks above are all that runs.
+  ...(told ? [block("*HQ told the planner:* " + escape(contextCount(told)) + ". Open it in HQ to read them.")] : []),
   { type: "context", elements: [{ type: "mrkdwn", text: clip(all(known.boundary), 1900) }] }];
   // Slack shows at most 50 blocks. The length keeps a message readable in a thread.
   if (blocks.length > 40 || length > 12000 || known.boundary.length > 1800) whole = false;
@@ -276,8 +286,26 @@ async function macs(db: Pool) {
     : "A Mac is writing the plan. It will appear here in a few minutes.";
 }
 
+/** What HQ tells the planner of this task. `context` null: the founder left it out. Undefined: HQ found nothing. */
+async function contextFor(db: Pool, row: Row | null, component: string, account: string, more = "") {
+  if (!row) return { context: undefined, privateLeftOut: 0 };
+  const words = [row.task, ...row.changes.map(item => item.text), more].join("\n");
+  if (leavesOutContext(words)) return { context: null, privateLeftOut: 0 };
+  const { context, privateLeftOut } = await gatherContext(db, { component, task: words, founder: account, note: row.note });
+  return { context: context ?? undefined, privateLeftOut };
+}
+const toldLine = (told: string) => told ? ` HQ also tells the planner what it knows about this: ${told}. To leave that out, reply “without HQ context”.` : "";
+/** The number of a founder's own private chats is for that founder. Slack shows an ephemeral message to them alone. */
+const tellPrivate = (deps: PlansDeps, label: string, root: string, count: number) => {
+  const user = [...deps.founders].find(([, name]) => name === label)?.[0];
+  return count && user ? whisper(deps, user, root, privateLine(count)) : null;
+};
+
 /** Queues the thread's task for one map item, once. Another press, or "Queue this job" in HQ, finds it already queued. */
-async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, account: string, component: string, deps: PlansDeps): Promise<string | "already"> {
+async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, account: string, component: string, deps: PlansDeps): Promise<{ goal: string; told: string; privateLeftOut: number; picture: boolean } | "already"> {
+  // Read before the lock. The words may gain a change in between; the context is only background.
+  const draft = await byRoot(db, thread.channel, thread.root_ts);
+  const { context, privateLeftOut } = await contextFor(db, draft, component, account);
   return transaction(db, async client => {
     const row = await byRoot(client, thread.channel, thread.root_ts, "FOR UPDATE");
     if (!row) throw new WorkerError("unknown_goal", 404);
@@ -285,10 +313,11 @@ async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, acc
     const objective = composeObjective(row);
     if (!objective) throw new WorkerError("task_too_long", 400);
     const goal = randomUUID();
-    await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }));
+    await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, null,
+      { ...(context !== undefined && { context }), picture: pictureOf(row.changes) }));
     await client.query(`UPDATE threadflo_hq.slack_notes SET queued_goal=$2, component=$3, confidence='high', queued_by=$4, queued_at=clock_timestamp(), updated_at=clock_timestamp(),
       understood=CASE WHEN understood='pending' THEN 'fallback' ELSE understood END WHERE id=$1`, [row.note, goal, component, account]);
-    return goal;
+    return { goal, told: context ? contextCount(context) : "", privateLeftOut, picture: pictureOf(row.changes) !== null };
   });
 }
 
@@ -306,8 +335,9 @@ export function itemMenu(items: NoteItem[]): Json {
 
 const long = (limit: number, length: number) => `That is ${length} characters. HQ takes at most ${limit}, and it never cuts your words. Say it shorter.`;
 /** Starts one task in its thread: finds its map item, or asks. False: it could not live in a thread, so it stays a draft. */
-async function begin(db: Pool, { note, root, text, label, account }: { note: string; root: string; text: string; label: string; account: string }, deps: PlansDeps) {
-  const kept = await db.query(`INSERT INTO threadflo_hq.slack_threads(channel, root_ts, note, task) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`, [deps.config.channel, root, note, text]);
+async function begin(db: Pool, { note, root, text, label, account, picture }: { note: string; root: string; text: string; label: string; account: string; picture?: string }, deps: PlansDeps) {
+  const kept = await db.query(`INSERT INTO threadflo_hq.slack_threads(channel, root_ts, note, task, changes) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`,
+    [deps.config.channel, root, note, text, JSON.stringify(picture ? [{ by: label, text: "", picture }] : [])]);
   if (!kept.rowCount) return false;
   // Named in the message, by id or full name, is certain. Otherwise one model call may recognise it; anything unsure is asked.
   let component = mentionsIn(text, deps.match, deps.config.origin).component;
@@ -322,7 +352,7 @@ async function begin(db: Pool, { note, root, text, label, account }: { note: str
     WHERE id=$1 AND edited_at IS NULL AND queued_goal IS NULL`, [note, fallbackSummary(text, summary), text.length > 200 ? clip(text, 800) : null, component, component ? "high" : "low",
     summary ? "model" : "fallback", root, slackPermalink(deps.config.channel, root)]);
   if (!component) {
-    const ask = "Got it, " + capital(label) + ". Which part of the app is this for?";
+    const ask = "Got it, " + capital(label) + ". Which part of the app is this for?" + (picture ? " " + pictureNotice : "");
     await say(deps, root, ask, [section(ask), { type: "actions", elements: [itemMenu(deps.items)] }]);
     return true;
   }
@@ -332,9 +362,11 @@ async function begin(db: Pool, { note, root, text, label, account }: { note: str
 async function started(db: Pool, thread: Pick<Row, "channel" | "root_ts">, account: string, component: string, label: string, deps: PlansDeps) {
   const goal = await queueTask(db, thread, account, component, deps);
   if (goal === "already") return goal;
+  const { told, privateLeftOut, picture } = goal;
   const name = deps.items.find(item => item.id === component)?.name ?? component;
-  await say(deps, thread.root_ts, `On it, ${capital(label)}. Filed under *${escape(name)}*. ${await macs(db)} ${link(deps, goal)}`);
-  return goal;
+  await say(deps, thread.root_ts, `On it, ${capital(label)}. Filed under *${escape(name)}*. ${await macs(db)}${picture ? " " + pictureNotice : ""}${toldLine(told)} ${link(deps, goal.goal)}`);
+  await tellPrivate(deps, label, thread.root_ts, privateLeftOut);
+  return goal.goal;
 }
 
 const unlinked = "HQ doesn’t know which HQ account is yours, so it can’t start work for you from Slack. Ask for THREADFLO_HQ_FOUNDER_LABELS to be set. Your message is saved as a draft on Work.";
@@ -380,9 +412,20 @@ export async function heardMessage(db: Pool, event: Message, deps: PlansDeps) {
     return "private";
   }
   try {
+    if (event.picture && "problem" in event.picture) { await say(deps, root, pictureProblems.picture_unsupported); return "picture_refused"; }
     if (thread) return await reply(db, thread, event, text, label, deps);
     return await newTask(db, event, root, text, label, deps);
   } catch (error) { await tellError(deps, root, error); return "refused"; }
+}
+
+const pictureIn = (event: Message) => event.picture && "file" in event.picture ? event.picture.file : undefined;
+const morePictures = (event: Message) => Boolean(event.picture && "file" in event.picture && event.picture.more);
+const onePicture = "HQ takes one picture at a time, so the planner gets only the first one.";
+/** Whether HQ can open this picture is asked before anything starts, so a missing Slack permission is said here and not by a failed job. */
+async function pictureRefused(deps: PlansDeps, root: string, picture: string) {
+  const problem = deps.picture ? await deps.picture(picture) : "picture_scope";
+  if (problem) await say(deps, root, pictureProblems[problem]);
+  return Boolean(problem);
 }
 
 async function newTask(db: Pool, event: Message, root: string, text: string, label: string, deps: PlansDeps) {
@@ -396,19 +439,25 @@ async function newTask(db: Pool, event: Message, root: string, text: string, lab
       return "todos";
     }
   }
-  const parsed = parseHqCommand(text), kind = parsed?.kind ?? (aboutTodos(text) ? "todo" : "job"), words = parsed?.text ?? text;
+  const picture = pictureIn(event);
+  const parsed = parseHqCommand(text), kind = parsed?.kind ?? (aboutTodos(text) ? "todo" : "job"), words = (parsed?.text ?? text) || (picture && kind === "job" ? pictureWords : "");
   if (!words || /^help\W*$/i.test(words) || shortReply(words)) { await say(deps, root, helpText); return "help"; }
   if (!(await notesStored(db))) { await say(deps, root, "HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)."); return "unstored"; }
   if (kind === "job" && words.length > threadLimit.task) { await say(deps, root, long(threadLimit.task, words.length)); return "long"; }
+  if (picture && kind === "job" && await pictureRefused(deps, root, picture)) return "picture_refused";
   const screened = screenNoteText(words);
   const saved = await insertNote(db, { key: "cmd:" + event.eventId, kind, source: "command", channel: event.channel, ts: event.ts, threadTs: event.threadTs, author: event.user, authorLabel: label,
     founderText: screened.text, withheld: screened.withheld, summary: fallbackSummary(screened.text) });
   if (saved === "duplicate" || saved === "unstored") return saved;
   const account = deps.account(label);
-  if (kind === "job" && account && await threadsStored(db) && await begin(db, { note: saved.id, root, text: words, label, account }, deps)) return "started";
+  if (kind === "job" && account && await threadsStored(db) && await begin(db, { note: saved.id, root, text: words, label, account, ...(picture && { picture }) }, deps)) {
+    if (morePictures(event)) await say(deps, root, onePicture);
+    return "started";
+  }
   await finishNote(db, { id: saved.id, kind, source: "command", channel: event.channel, ts: event.ts, threadTs: event.threadTs, founderText: screened.text, founderWithheld: screened.withheld },
     { config: deps.config, founders: deps.founders, send: deps.send, understand: deps.understand, items: deps.items });
   if (kind === "job" && !account) await say(deps, root, unlinked);
+  if (picture) await say(deps, root, "The picture is not part of this draft. HQ takes a picture only with a job it starts itself.");
   return "noted";
 }
 
@@ -417,7 +466,8 @@ async function newTask(db: Pool, event: Message, root: string, text: string, lab
 async function reply(db: Pool, thread: Row, event: Message, text: string, label: string, deps: PlansDeps) {
   // "@someone …" is said to that person, not to HQ.
   if (/^\s*<@[UW][A-Z0-9]+/.test(event.text) && !mentions(event.text, event.bot)) return "ignored";
-  const short = shortReply(text);
+  const picture = pictureIn(event), short = picture ? null : shortReply(text);
+  if (!picture && !text) return "ignored";
   if (short === "chat") return "ignored";
   const account = deps.account(label);
   if (!account) { await say(deps, thread.root_ts, "HQ doesn’t know which HQ account is yours, so it can’t change this from Slack. Open it in HQ."); return "refused"; }
@@ -428,20 +478,28 @@ async function reply(db: Pool, thread: Row, event: Message, text: string, label:
       : "To cancel, press *Cancel* under the plan. Or reply with what to change.");
     return waiting ? "press_button" : "ignored";
   }
-  if (!thread.goal) {
+  if (picture && await pictureRefused(deps, thread.root_ts, picture)) return "picture_refused";
+  if (!thread.goal && !picture) {
     const component = mentionsIn(text, deps.match, deps.config.origin).component;
     if (component) { await started(db, thread, account, component, label, deps); return "started"; }
   }
   if (text.length > threadLimit.change) { await say(deps, thread.root_ts, long(threadLimit.change, text.length)); return "long"; }
-  return revise(db, thread, account, { by: label, text }, deps);
+  if (picture && morePictures(event)) await say(deps, thread.root_ts, onePicture);
+  return revise(db, thread, account, { by: label, text: text || (picture ? "Look at the new picture." : ""), ...(picture && { picture }) }, deps);
 }
 
+const itemOf = async (db: Pool, goal: string | null) => goal ? (await db.query<{ item: string | null }>(
+  "SELECT packet->'knowledge'->'pinned'->'components'->>0 AS item FROM threadflo_hq.worker_jobs WHERE goal=$1", [goal])).rows[0]?.item ?? null : null;
 /**
  * A change to the task: one transaction locks the thread, ends the current job and queues its successor. Two founders at
  * once are taken one after the other, so both changes count. An approval pressed at the same moment either came first, and
  * is worth nothing for the new job, or finds the old job cancelled.
  */
-async function revise(db: Pool, { channel, root_ts }: Row, account: string, asked: Change, deps: PlansDeps) {
+async function revise(db: Pool, before: Row, account: string, asked: Change, deps: PlansDeps) {
+  const { channel, root_ts } = before;
+  // A new version is a new job, so it gets what HQ knows now. The transaction reads the thread again; this is only background.
+  const about = before.component ?? await itemOf(db, before.goal);
+  const known = before.goal && about ? await contextFor(db, before, about, account, asked.text) : { context: undefined, privateLeftOut: 0 };
   const done = await transaction(db, async client => {
     const row = (await byRoot(client, channel, root_ts, "FOR UPDATE"))!;
     if (!row.goal) {
@@ -459,7 +517,7 @@ async function revise(db: Pool, { channel, root_ts }: Row, account: string, aske
     let { task, changes, applied } = row;
     // A founder may have reworded and queued the draft in HQ: those words are the task now.
     const ran = object(old.packet.spec)?.objective;
-    if (!row.revision && typeof ran === "string" && ran !== composeObjective(row) && ran.length <= threadLimit.task) { task = ran; changes = []; applied = 0; }
+    if (!row.revision && typeof ran === "string" && ran !== composeObjective(row) && ran.length <= threadLimit.task) { task = ran; changes = changes.filter(item => item.picture).map(item => ({ ...item, text: "" })); applied = 0; }
     const outline = outlineOf(old.plan, deps.items) ?? row.outline;
     if (old.plan) applied = changes.length;
     changes = [...changes, asked];
@@ -468,17 +526,20 @@ async function revise(db: Pool, { channel, root_ts }: Row, account: string, aske
     const goal = randomUUID(), loop = readLoop(old.packet.loop);
     const pinned = object(object(old.packet.knowledge)?.pinned)?.components;
     const component = row.component ?? (Array.isArray(pinned) ? String(pinned[0]) : "");
-    await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, loop));
+    await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, loop,
+      // Left out once, by a word here or by the tick box in HQ, it stays left out for this task.
+      { ...(old.packet.context === null ? { context: null } : known.context !== undefined && { context: known.context }), picture: pictureOf(changes) }));
     await client.query("UPDATE threadflo_hq.slack_notes SET queued_goal=$2, queued_by=$3, queued_at=clock_timestamp(), updated_at=clock_timestamp() WHERE id=$1", [row.note, goal, account]);
     await client.query(`UPDATE threadflo_hq.slack_threads SET task=$2, changes=$3, applied=$4, outline=$5, revision=revision+1, plan_ts=NULL, plan_goal=NULL, plan_sha256=NULL, status_ts=NULL,
       updated_at=clock_timestamp() WHERE note=$1`, [row.note, task, JSON.stringify(changes), applied, outline]);
-    return { kind: "revised" as const, goal, version: row.revision + 2, left: threadLimit.revisions - row.revision - 1, old: [row.plan_ts, row.status_ts] };
+    return { kind: "revised" as const, goal, version: row.revision + 2, left: threadLimit.revisions - row.revision - 1, old: [row.plan_ts, row.status_ts], leftOut: old.packet.context === null };
   });
   if (done.kind === "noted") await say(deps, root_ts, "Added. Pick the part of the app above and HQ starts.");
   else if (done.kind === "limit") await say(deps, root_ts, `This plan was already changed ${threadLimit.revisions} times. Approve or cancel it, or start a new task that says everything at once.`);
   else {
     for (const ts of done.old) if (ts) await change(deps, ts, replaced);
-    await say(deps, root_ts, `Got it, ${capital(asked.by)}. The earlier plan is cancelled. Version ${done.version}: ${await macs(db)}` + (done.left ? "" : " This was the last change HQ takes for this task.") + " " + link(deps, done.goal));
+    await say(deps, root_ts, `Got it, ${capital(asked.by)}. The earlier plan is cancelled. Version ${done.version}: ${await macs(db)}` + (done.left ? "" : " This was the last change HQ takes for this task.") + (asked.picture ? " " + pictureNotice : "") + " " + link(deps, done.goal));
+    if (!done.leftOut) await tellPrivate(deps, asked.by, root_ts, known.privateLeftOut);
   }
   return done.kind;
 }

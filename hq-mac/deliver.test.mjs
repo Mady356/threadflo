@@ -253,7 +253,7 @@ function finished(t,{delivery='',by}={}){
 test('the worker opens the pull request of a job HQ hands back, with no agent and no dialog',async t=>{
  const m=finished(t);
  assert.match(await m.w.tick(),/draft pull request 41 opened/);
- assert.deepEqual(m.claims[0],{repository,deliver:true});
+ assert.deepEqual(m.claims[0],{repository,deliver:true,pictures:true});
  const [r]=m.results;assert.deepEqual([r.goal,r.fence,r.delivery.state,r.delivery.url],[m.s.goal,4,'opened','https://github.com/Mady356/threadflo/pull/41']);
  assert.deepEqual([m.reports,m.alerts,m.w.phase],[[],['Draft pull request ready'],'idle']);
  const [pr]=m.s.gh({}).prs;assert.match(pr.title,/^HQ: Verify independent cap inventory/);assert.match(pr.body,/hq-checks\/available-v5\.mjs/);

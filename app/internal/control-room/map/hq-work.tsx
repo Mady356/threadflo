@@ -12,6 +12,7 @@ import {
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
 import { canRequestPullRequest, deliveryReason, jobDelivery, type JobDelivery } from "@/lib/living-map/hq-delivery";
+import { contextIgnored, contextRule, kindName } from "@/lib/living-map/hq-job-context-view";
 import { jobSize, sizeLine } from "@/lib/living-map/hq-job-size";
 import { loopChecks, loopLimits, loopRoundsOf, readLoop } from "@/lib/living-map/hq-loop";
 import { itemGoal } from "@/lib/living-map/directory-items";
@@ -301,6 +302,21 @@ function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | nul
       {plan.objective && <details className={styles.more}><summary>Full objective the Mac will run</summary><pre>{plan.objective}</pre></details>}
     </>}
   </>;
+}
+
+/** What the planner was given besides the founder's words. It is in the plan, so the fingerprint covers every line shown here. */
+function Told({ plan, job }: { plan: KnownPlan; job: WorkerJobView }) {
+  const { context, picture } = plan;
+  if (!context && !picture && !(job.context && plan.planned)) return null;
+  return <section className={styles.block} aria-label="What the planner was told" data-told={context ? context.items.length : 0}>
+    <h2>What the planner was told</h2>
+    {picture && <div className={styles.prompt} data-picture><small>What it understood from the picture in Slack</small><p>{picture.saw}</p>
+      <small>If that is wrong, do not approve. Say in Slack what the picture shows.</small></div>}
+    {context ? <>
+      {context.items.map((item, index) => <div key={index} className={styles.prompt} data-kind={item.kind}><small>{kindName[item.kind]}{item.date && " · " + item.date} · {item.by}</small><p>{item.text}</p></div>)}
+      <p className={styles.note}>{contextRule}</p>
+    </> : job.context && plan.planned ? <p className={styles.note}>{job.context === "left_out" ? "A founder left out what HQ knows about this item." : contextIgnored}</p> : null}
+  </section>;
 }
 
 function Tasks({ plan }: { plan: KnownPlan }) {
@@ -623,6 +639,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       : "The check finished, but what the Mac sent is not a report HQ accepts for this job, so nothing is shown.")
     : asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} start it: ${size?.size === "small" ? "by itself where that Mac runs small jobs without asking, otherwise after a person confirms the same plan there" : "after a person confirms the same plan there"}.`
     : job.state === "awaiting_plan_approval" ? `${approver} approved this plan in HQ${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. It waits for ${target}: ${size?.size === "small" ? "a small job starts by itself where that is switched on, otherwise someone confirms the same plan there" : "nothing runs until someone confirms the same plan there"}.`
+    : job.state === "queued" && job.picture ? "No Mac has claimed this job yet. It has a picture, so it waits for a Mac with the newest HQ app that accepts HQ jobs."
     : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
     : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved.`
     : job.state === "running" ? `${holder ?? "A Mac"} is running the approved plan and reports to HQ every 20 seconds.`
@@ -654,6 +671,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {/* Where code goes, said outside the plan too: an approved plan is folded away below. */}
       {known && sentTo(known) && <p className={styles.notice} role="note" data-sent-to>{sentTo(known)}</p>}
       {known && <GoalCard plan={known} mac={proposer} prompt={prompt && !prompt.startsWith("HQ V5:") ? prompt : null} />}
+      {known && <Told plan={known} job={job} />}
       {!judge && !steward && <LoopBlock job={job} plan={known} events={queue.data?.events ?? []} />}
       {size && !job.candidate && !job.macApproved && !judge && !steward && <p className={styles.notice} role="note" data-size={size.size}>{sizeLine(size)}</p>}
       {known && !job.candidate && <PlanEnd plan={known} />}

@@ -138,6 +138,17 @@ Two changes at the same moment are taken one after the other and both count. An 
 
 **Setup.** Run `supabase/hq/012_slack_threads.sql` (after 006; additive, can be run again). **No new Slack scope, event or setting**: mentions already arrive as `message.channels` events, Slack names HQ's own user in each signed event, and `chat.update` and `chat.postEphemeral` are covered by `chat:write`. The two Vercel settings above must both be present, in **Preview**. Until 012 is applied, or for a founder without an account in `THREADFLO_HQ_FOUNDER_LABELS`, a mention or `/hq job` saves a draft as before.
 
+### Pictures
+
+Post a screenshot in the channel and mention HQ, with or without words ("this button is cut off"), or reply with one in a task's thread. HQ starts a job as it does for words; if no map item is clear it shows the item menu. A reply with a picture is a change: the newest picture is the one used. One picture for each message.
+
+- **HQ keeps Slack's file id and nothing else.** Not the picture, its name, title or address: not in the database, the logs or the repository. The Mac that plans the job gets the picture through HQ, shows it to the planning agent (Codex or Claude, which means OpenAI or Anthropic) and deletes it (`hq-shared-worker.md`, "A picture from Slack").
+- **HQ says so when the job starts**, and asks to leave customers' names, numbers and amounts out of pictures.
+- **The plan says in words what the planner understood from the picture.** If that is wrong, reply with what it shows.
+- PNG, JPEG and WebP, and iPhone HEIC through the copy Slack makes. The file must be in the founders' channel and kept by Slack. The bot token goes to `slack.com` and `files.slack.com` only, and no redirect is followed.
+
+**Setup: one new scope, `files:read`.** <https://api.slack.com/apps> → **Threadflo HQ** → **OAuth & Permissions** → Bot Token Scopes → add `files:read` → **Reinstall to Workspace** → Allow. If Slack then shows another Bot User OAuth Token, put it in `THREADFLO_HQ_SLACK_BOT_TOKEN` (Preview) and redeploy. `files:read` lets the app read any file in the channels it is in; HQ opens only the picture of a job, and only from the founders' channel. No new event, migration or Vercel setting. The HQ app on the Mac has to be installed again (`hq-mac/install.sh`). Until the scope is there, HQ answers a picture with exactly that instruction and starts nothing; everything else works.
+
 **Known limits.** HQ handles a message after answering Slack. If the server stops in those seconds the task is lost and the founder sees no reply: write it again. A plan message Slack did not accept is not posted again; the plan is in HQ. Editing a message in Slack changes nothing in HQ. A loop ("keep going until it works") can be chosen only in HQ or a chat; a change keeps the one a task has.
 
 Code: `lib/living-map/hq-slack-plans.ts`. Tests: `scripts/hq-slack-plans-tests.ts` (offline) and `scripts/hq-slack-plans-db-tests.ts` (real Postgres): who may start, change and approve; the menu; retries; wrong fingerprints, stale and forged presses; held-back plans; changes during approval, during planning and by two founders at once; the five-change limit; start, result, pull request and failure.
@@ -158,7 +169,7 @@ Code: `lib/living-map/hq-slack-plans.ts`. Tests: `scripts/hq-slack-plans-tests.t
 
 - Stored per message: Slack user id and display name, text (at most 4,000 characters, control characters removed), timestamps (message, thread), permalink, whether it had files, where it is filed and by whom.
 - Text that looks like a file path, a key or a token (`containsPrivateMaterial`) is **withheld**: no text is stored, and HQ shows "Withheld: it looked like it held a file path or a key. Read it in Slack."
-- No files, attachments, reactions, channel history or member lists are fetched. HQ hears only messages written after the app joined the channel.
+- Files are not kept. The one HQ opens is a picture a founder gave it for a job ("Pictures"). No attachments, reactions, channel history or member lists are fetched. HQ hears only messages written after the app joined the channel.
 - The channel must be **public** in the workspace (HQ subscribes to `message.channels` only). Anyone in the Slack workspace can read a public channel, and every post there is seen by everyone in it. Keep merchant data out of the channel.
 - **Retention.** Messages stay in the HQ database until a founder deletes them; the app's database login cannot delete them. A message deleted in Slack stays in HQ (deletions are ignored). Suggested practice: delete messages older than 90 days by hand in the Supabase SQL editor of the HQ project:
 
@@ -189,8 +200,9 @@ Keep the token and the secret out of chat, logs and git. HQ never logs them.
 - `users:read` — `users.info`, to show the author's display name instead of a user id.
 
 - `commands` — the `/hq` slash command.
+- `files:read` — `files.info` and the download of a picture a founder gives HQ. Needed only for "Pictures".
 
-HQ calls these Web API methods: `chat.postMessage` (to the configured channel only) and `users.info` for notices and "From Slack", for tasks also `chat.update` (HQ's own messages) and `chat.postEphemeral` (covered by `chat:write`), and for notes `views.open` (the form; needs no scope), `conversations.replies` (the chosen message's thread, covered by `channels:history`) and `chat.postMessage`. No `conversations.info`, so no `channels:read`.
+HQ calls `files.info` for a picture, and these Web API methods: `chat.postMessage` (to the configured channel only) and `users.info` for notices and "From Slack", for tasks also `chat.update` (HQ's own messages) and `chat.postEphemeral` (covered by `chat:write`), and for notes `views.open` (the form; needs no scope), `conversations.replies` (the chosen message's thread, covered by `channels:history`) and `chat.postMessage`. No `conversations.info`, so no `channels:read`.
 
 **Notes need two more settings**, same project, **Preview** environment:
 
@@ -230,6 +242,7 @@ HQ calls these Web API methods: `chat.postMessage` (to the configured channel on
          - channels:history
          - users:read
          - commands
+         - files:read
    settings:
      event_subscriptions:
        request_url: https://hq.threadflo.in/api/internal/hq-slack/events
@@ -276,4 +289,4 @@ The app above is live. To add **Send to HQ** and `/hq`:
 
 ## Not built
 
-Reading a private channel or direct messages; files; reactions; honouring deletions from Slack; re-filing a message when it is edited; understanding ordinary messages; agents reading these messages as context; threads longer than one page (200 messages) of `conversations.replies`: only the first page is read.
+Reading a private channel or direct messages; files other than a picture for a job; reactions; honouring deletions from Slack; re-filing a message when it is edited; understanding ordinary messages; agents reading these messages as context; threads longer than one page (200 messages) of `conversations.replies`: only the first page is read.
