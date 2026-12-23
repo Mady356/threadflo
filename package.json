@@ -139,7 +139,7 @@
     "test:living-map": "node --import tsx scripts/living-map-tests.ts",
     "test:hosted-hq": "node --import tsx --test scripts/hosted-hq-tests.ts scripts/hosted-hq-chatgpt-tests.ts",
     "test:hq-worker": "node --import tsx --test scripts/hq-worker-tests.ts && node --import tsx --test scripts/hq-chat-db-tests.ts && node --import tsx --test scripts/hq-slack-plans-db-tests.ts && node --import tsx --test scripts/hq-ship-db-tests.ts && node --import tsx --test scripts/hq-research-db-tests.ts && node --import tsx --test scripts/hq-job-context-db-tests.ts",
-    "test:hq-mac": "node --test scripts/vercel-ignore-build-tests.mjs hq-mac/worker.test.mjs hq-mac/agents.test.mjs hq-mac/local.test.mjs hq-mac/judge.test.mjs hq-mac/cloud.test.mjs hq-mac/steward.test.mjs hq-mac/follow.test.mjs hq-mac/deliver.test.mjs hq-mac/ship.test.mjs hq-mac/rounds.test.mjs hq-mac/context.test.mjs hq-mac/size.test.mjs",
+    "test:hq-mac": "node --test scripts/vercel-ignore-build-tests.mjs hq-mac/worker.test.mjs hq-mac/agents.test.mjs hq-mac/local.test.mjs hq-mac/judge.test.mjs hq-mac/cloud.test.mjs hq-mac/steward.test.mjs hq-mac/follow.test.mjs hq-mac/deliver.test.mjs hq-mac/ship.test.mjs hq-mac/rounds.test.mjs hq-mac/context.test.mjs hq-mac/size.test.mjs hq-mac/cursor.test.mjs",
     "test:hq-mac:bundled": "node --test --test-concurrency=2 hq-mac/*.test.mjs",
     "test:agents:release-steward": "node --import tsx --test scripts/hq-agents/release-steward.test.ts",
     "test:agents:stack-librarian": "node --import tsx --test scripts/hq-agents/stack-librarian.test.ts",

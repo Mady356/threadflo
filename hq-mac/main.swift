@@ -21,7 +21,8 @@ let workerRoutes: Set<String> = ["claim","heartbeat","report","result","picture"
 let keychainService = "in.threadflo.hq.companion.worker"
 let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac", "local":"Local on Mac", "cloud":"Cloud on Mac"]
 // Who builds, reviews and plans HQ jobs on this Mac. Node keeps the choice and checks it.
-let builderChoices: [(title:String, builders:[String])] = [("Claude Code and Codex",["claude","codex"]), ("Claude Code, Codex and Gemini",["claude","codex","gemini"]), ("Gemini and Codex",["gemini","codex"]), ("Gemini and Claude Code",["gemini","claude"])]
+let builderChoices: [(title:String, builders:[String])] = [("Claude Code and Codex",["claude","codex"]), ("Claude Code, Codex and Gemini",["claude","codex","gemini"]), ("Gemini and Codex",["gemini","codex"]), ("Gemini and Claude Code",["gemini","claude"]),
+    ("Cursor builds, Claude Code reviews",["cursor","claude"]), ("Cursor builds, Codex reviews",["cursor","codex"]), ("Cursor builds, Claude Code and Codex review",["cursor","claude","codex"])]
 let plannerChoices: [(title:String, planner:String)] = [("Codex (read only)","codex"), ("Claude Code (read only)","claude"), ("Gemini (read only)","gemini")]
 // The local model (Ollama on this Mac) is a plain model tag, as local.mjs `modelTag` checks again.
 let localModelPattern = "^[a-z0-9][a-z0-9._:-]{0,63}$"
@@ -246,7 +247,7 @@ final class App: NSObject, NSApplicationDelegate {
         let agentsItem = NSMenuItem(title:"HQ job agents", action:nil, keyEquivalent:"")
         let agentsMenu = NSMenu()
         agentsMenu.autoenablesItems = false
-        let buildHeading = NSMenuItem(title:"Build and review, in turn", action:nil, keyEquivalent:"")
+        let buildHeading = NSMenuItem(title:"Build and review", action:nil, keyEquivalent:"")
         buildHeading.isEnabled = false
         agentsMenu.addItem(buildHeading)
         for choice in builderChoices {

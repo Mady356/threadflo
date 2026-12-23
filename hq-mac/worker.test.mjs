@@ -10,7 +10,7 @@ import {execFileSync,spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {planDigest,canonical,sha256} from './digest.mjs';
-import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam,openModels,notice,jobTitle} from './worker.mjs';
+import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam,openModels,notice,jobTitle,assign} from './worker.mjs';
 import {backends} from './cloud.mjs';
 import {planPrompt} from './planning.mjs';
 import {assessPlan,assessPolicy,readAnswer,checkEvidence} from './judge.mjs';
@@ -693,7 +693,7 @@ test('Gemini builds and reviews in turn, never its own work, and the plan names 
  }
  // The default is exactly what compile() assigns, so existing plans and digests are unchanged.
  assert.deepEqual(packetPlan(packetFor(drill),{...env,team:defaultTeam}),packetPlan(packetFor(drill),env));
- for(const bad of [{builders:['gemini'],planner:'codex'},{builders:['gemini','gemini'],planner:'codex'},{builders:['cursor','codex'],planner:'codex'},
+ for(const bad of [{builders:['gemini'],planner:'codex'},{builders:['gemini','gemini'],planner:'codex'},{builders:['cursor'],planner:'codex'},
   {builders:['claude','codex'],planner:'cursor'},{builders:['claude','codex','gemini','claude'],planner:'codex'},{builders:'gemini,codex',planner:'codex'},null])
   assert.deepEqual(team(bad),defaultTeam,JSON.stringify(bad));
  const crew={builders:['gemini','codex'],planner:'gemini'},ready=()=>({claude:'ready',codex:'ready',gemini:'ready'});
@@ -715,6 +715,24 @@ test('Gemini builds and reviews in turn, never its own work, and the plan names 
  await o.w.tick();k.approve(l);o.crew={builders:['claude','codex','gemini'],planner:'codex'};o.clock+=61000;
  await o.w.tick();
  assert.equal(l.reason,'plan_mismatch');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
+});
+
+test('Cursor builds every task and the others take turns reviewing; it never plans, and running out leaves no gap',()=>{
+ const tasks=()=>[1,2,3].map(()=>({difficulty:'hard',files:['lib/a.ts']})),pairs=x=>x.map(t=>t.builder+'>'+t.reviewer);
+ for(const builders of [['cursor','claude','codex'],['claude','cursor','codex']]){
+  const a=tasks();assign(a,{builders,planner:'codex'});
+  assert.deepEqual(pairs(a),['cursor>claude','cursor>codex','cursor>claude']);
+  const b=tasks();assign(b,{builders,planner:'codex'},['claude']);
+  assert.deepEqual(pairs(b),['cursor>codex','cursor>codex','cursor>codex']);
+ }
+ // Nobody left to review: refused. Cursor never reviews its own work.
+ assert.throws(()=>assign(tasks(),{builders:['cursor','claude'],planner:'codex'},['claude']),e=>e.reason==='subscriptions_exhausted');
+ assert.deepEqual(team({builders:['cursor','claude'],planner:'cursor'}),defaultTeam);
+ // The menu offers only teams Node accepts.
+ const swift=readFileSync(new URL('./main.swift',import.meta.url),'utf8');
+ const offered=[...swift.slice(swift.indexOf('let builderChoices'),swift.indexOf('let plannerChoices')).matchAll(/",(\["[^\]]+\])\)/g)].map(m=>JSON.parse(m[1]));
+ assert.equal(offered.length,7);
+ for(const builders of offered)assert.deepEqual(team({builders,planner:'codex'}).builders,builders);
 });
 
 // The planning step. A prose goal becomes a V5 objective through one read-only

@@ -5,7 +5,7 @@
 import {geminiArgs} from './gemini.mjs';
 import {readSaw,sawLimit} from './context.mjs';
 
-// Cursor is review only and never plans. The local model never plans either:
+// Cursor builds and reviews but never plans. The local model never plans either:
 // planning decides what every task does and how hard it is.
 export const plannerProviders=['codex','claude','gemini'];
 // Gemini keeps a record of its chats in its own folder, and this app cannot switch that off. A founder's

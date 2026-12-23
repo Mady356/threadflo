@@ -82,7 +82,9 @@ const label=c=>c.mode==='cases'?c.fn+' · '+c.rows.length+' cases':c.mode;
 // subscription agent from builders reviews each of them. 'off' (the default),
 // 'local' (Ollama on this Mac, localModel) or a cloud service Codex can talk to
 // ('openrouter', openrouterModel). It cannot be switched on before its Verify passes.
-export const jobBuilders=['claude','codex','gemini'];
+// With Cursor in the list, Cursor builds every task that is not an open model's and the
+// others take turns reviewing, so most of the work uses Cursor's allowance.
+export const jobBuilders=['claude','codex','gemini','cursor'];
 export const openModels=['off','local',...usableBackends];
 export const defaultTeam={builders:['claude','codex'],planner:'codex',openModel:'off',localModel:defaultModel,openrouterModel:backends.openrouter.defaultModel};
 export function team(value){
@@ -112,7 +114,7 @@ export function assign(tasks,chosen,unavailable=[]){
  // Subscriptions out of tokens on this Mac are left out. The plan names who works,
  // so a founder approves exactly that, and the runner never switches agents.
  const out=gone.filter(p=>t.builders.includes(p));
- const subs=t.builders.filter(p=>!out.includes(p));
+ const subs=t.builders.filter(p=>!out.includes(p)),reviewers=subs.filter(p=>p!=='cursor');
  // The cloud free tier at its limit: simple tasks go to the subscriptions instead,
  // which is always allowed. Never the other way round.
  const cloudOut=open==='cloud'&&gone.includes('cloud');
@@ -127,11 +129,12 @@ export function assign(tasks,chosen,unavailable=[]){
    else{
     // Built by the open model, always reviewed by a subscription agent.
     if(!subs.length)throw new Refuse('subscriptions_exhausted');
-    x.builder=open;x.reviewer=subs[k%subs.length];used[open]=true;return;
+    x.builder=open;x.reviewer=(reviewers.length?reviewers:subs)[k%(reviewers.length||subs.length)];used[open]=true;return;
    }
   }
   // A hard task needs two different subscription agents. An open model never stands in.
   if(subs.length<2)throw new Refuse('subscriptions_exhausted');
+  if(subs.includes('cursor')){x.builder='cursor';x.reviewer=reviewers[k%reviewers.length];return}
   x.builder=subs[k%subs.length];x.reviewer=subs[(k+1)%subs.length];
  });
  return {team:t,used,unavailable:[...out,...(diverted?['cloud']:[])].sort()};
@@ -326,7 +329,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(!need.every(p=>a[p]==='ready'))return 'check the CLI logins';
   // Nothing could plan or review. Leave jobs queued rather than fail them.
   const out=exhausted();
-  if(current().builders.every(p=>out.includes(p)))return 'every subscription is out of tokens';
+  if(current().builders.filter(p=>p!=='cursor').every(p=>out.includes(p)))return 'every subscription is out of tokens';
   if(!local.hasSpace())return 'low disk space';
   if(pending())return 'finish pending local work first';
   return '';
@@ -464,7 +467,9 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  // The plan of a judge job: fixed by the packet and by the two judges this Mac
  // names. No agent plans it and no objective is compiled.
  function judgePlan(packet,unavailable){
-  const made=assessPlan(identity(packet,{base:local.revision(),repository}),{builders:current().builders,unavailable});
+  // Cursor does not judge. Where it builds, the planner chosen here can be the second judge.
+  const t=current(),judges=t.builders.includes('cursor')?[...new Set([...t.builders.filter(p=>p!=='cursor'),t.planner])]:t.builders;
+  const made=assessPlan(identity(packet,{base:local.revision(),repository}),{builders:judges,unavailable});
   if(made.error)throw new Refuse(made.error);
   return made.plan;
  }

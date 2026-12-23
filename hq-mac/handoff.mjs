@@ -141,7 +141,7 @@ export function loadDraft(root,id,sha,component,base){
  requireThat(lstatSync(path).isDirectory(),'Invalid draft location.');
  const m=JSON.parse(localFile(join(path,'draft.json'),65536));
  requireThat(m.schema===2&&m.id===id&&fingerprint(m)===sha&&m.component===component&&m.base===base&&
-  ['codex','claude','gemini','local','cloud'].includes(m.builder)&&Array.isArray(m.files),'Wrong component, patch or starting commit.');
+  ['codex','claude','gemini','cursor','local','cloud'].includes(m.builder)&&Array.isArray(m.files),'Wrong component, patch or starting commit.');
  requireThat(digest(localFile(join(path,'draft.patch'),maxBytes))===m.sha256,'Patch checksum mismatch.');
  return m;
 }
