@@ -28,18 +28,22 @@ fi
 # An open model in the cloud is optional as well: OpenRouter's free tier, through the Codex CLI.
 # Nothing is installed or contacted here. The key goes into the keychain from the HQ menu.
 echo "Cloud model (optional, free tier): create a key at https://openrouter.ai/settings/keys, then in the HQ menu: HQ job agents > Cloud model key…, Verify Cloud on Mac, Cloud (OpenRouter)."
-# Reuse an intact installation only if both the path and branch still match.
+# The checkout this installer sits in is the one the app uses. Only an installer outside any checkout (a downloaded copy)
+# falls back to the folder of the previous installation, and only if its branch still matches.
+own="$(git -C "$src" rev-parse --show-toplevel 2>/dev/null || true)"
 prior="$HOME/Library/Application Support/Threadflo HQ/config.json"
 prior_hq=""
 if [[ -f "$prior" ]]; then
   prior_hq="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).hq||""' "$prior")"
   prior_repo="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).repo' "$prior")"
   prior_branch="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).branch' "$prior")"
-  if [[ -d "$prior_repo" ]]; then
+  if [[ -n "$own" && "$prior_repo" != "$own" ]]; then echo "Moving HQ from $prior_repo to $own."; fi
+  if [[ -z "$own" && -d "$prior_repo" ]]; then
     cd "$prior_repo"
     [[ "$(git symbolic-ref --short HEAD)" == "$prior_branch" ]] || fail "Your installed branch changed. Switch back before upgrading."
   fi
 fi
+if [[ -n "$own" ]]; then cd "$own"; fi
 if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
   folder="$(osascript -e 'POSIX path of (choose folder with prompt "Choose your Mady356/threadflo Git checkout")')"
   cd "$folder"
