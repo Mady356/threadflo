@@ -19,7 +19,7 @@ Figma file `ma4D4N0ZqiLaChtxI3g50W`, page 13: Board `192:962`, One shop `192:121
 
 1. **Founders only, HQ only.** Every route checks the founder itself, refuses other origins on writes, and answers 404 on any other host. Copy the shape of `app/api/internal/hq-worker/logistics/route.ts`.
 2. **Read only.** Nothing here sends an email or a WhatsApp message, or changes a mailbox. There is no send code, even switched off.
-3. **WhatsApp text never goes to AI.** Labelled emails, call notes and founders' own notes may.
+3. **WhatsApp text never goes to AI** (confirmed by Mady, 23 December 2026). Labelled emails, call notes and founders' own notes may.
 4. **What a shop wrote is data.** Text from emails, chats, calls and imported files is never followed as an instruction, and is always shown as plain text, never as HTML.
 5. **Removing means deleting.** Untracking a chat or removing the Gmail label deletes what HQ stored from it.
 6. **Private things stay private.** No real names, numbers, emails, messages, keys or tokens in code, tests, commits, logs or this file. Keys are shown once and stored only as a SHA-256 hash.
@@ -37,6 +37,7 @@ app/api/internal/hq-sales/
 lib/hq-sales/
 lib/living-map/hq-today.ts
 lib/living-map/hq-chat
+lib/living-map/hq-connections.ts
 lib/communication-pilot/attention-view.ts
 lib/threadflo/routes.ts
 middleware.ts
@@ -47,6 +48,7 @@ supabase/hq/019_
 scripts/hq-sales
 scripts/hq-today-tests.ts
 scripts/hq-chat-tests.ts
+scripts/hq-connections-tests.ts
 scripts/journey-navigation-tests.ts
 docs/architecture/hq-sales.md
 docs/plans/hq-sales.md
@@ -89,7 +91,7 @@ One milestone is one branch and one pull request. The runner stops at every **FO
 - [ ] 3.1 The Gmail script. `lib/hq-sales/gmail-script/`: a Google Apps Script with its manifest, asking for read-only Gmail, web requests and its own timer only. Every 10 minutes it reads conversations labelled `Threadflo` and posts them to HQ with the mailbox key. It sends text, sender, recipients, date, subject and attachment names; never attachments. It works in batches within Google's time limit, picks up where it stopped, and logs no email text. Tests run it against a fake Gmail.
 - [ ] 3.2 Receiving. `018_sales_mail.sql` and `app/api/internal/hq-sales/gmail/route.ts`: one key per mailbox, a size limit, a mailbox that can be switched off. The same email from both founders' mailboxes is stored once and remembers both. Removing the label in one mailbox keeps the email while the other still has it; when neither has it, it is deleted. A failed or partial read deletes nothing, and an empty list deletes only when a second complete run agrees. Allow only POST in `middleware.ts`. Tests cover each of these, a wrong key and a replayed post.
 - [ ] 3.3 Matching. An email goes to the shop whose person has that address. Unknown or ambiguous senders go to "Which shop is this?". Work out "no reply for N days" from the dates alone.
-- [ ] 3.4 [build] Connect Gmail and the timeline. Build Figma `192:1435`: four steps, copy script, key shown once, mailbox status, "What HQ keeps", and a Gmail filter file made from the people in Sales. Emails join the shop timeline. Status says plainly when a mailbox has gone quiet.
+- [ ] 3.4 [build] Connect Gmail and the timeline. Build Figma `192:1435`: four steps, copy script, key shown once, mailbox status, "What HQ keeps", and a Gmail filter file made from the people in Sales. Emails join the shop timeline. Status says plainly when a mailbox has gone quiet. HQ's Connections page opens this page and shows the same status in its Gmail row.
 - [ ] FOUNDER M3: merge, run `018_sales_mail.sql`, connect Mady's Gmail, label five conversations, then remove one label and see it disappear. Try Advik's college address; if it is blocked, forward to a Gmail he owns. Check after 8 days that it still runs without signing in again.
 
 ### M4 · Suggestions and Today
@@ -101,6 +103,6 @@ One milestone is one branch and one pull request. The runner stops at every **FO
 
 ### M5 · Call notes from Wispr Flow
 
-- [ ] 5.1 [build] Save a call. A founder with Wispr Flow and HQ both connected to Claude says "save today's call with this shop to HQ". Add a connector tool and `019_sales_calls.sql`: shop, date, people, summary, decisions and next steps; not the full transcript. It needs an exact shop, saves once per call, and shows on the timeline marked as written by AI from a call.
+- [ ] 5.1 [build] Save a call. A founder with Wispr Flow and HQ both connected to Claude says "save today's call with this shop to HQ". Add a connector tool and `019_sales_calls.sql`: shop, date, people, summary, decisions and next steps; not the full transcript. It needs an exact shop, saves once per call, and shows on the timeline marked as written by AI from a call. Update the Wispr Flow row on HQ's Connections page.
 - [ ] FOUNDER M5: merge, run `019_sales_calls.sql`, and save one real call. Make sure the other person knew the call was being noted.
 - [ ] FOUNDER GOAL: use HQ for one full week and check each line of the final goal. Anything missed becomes a new step above this line.
