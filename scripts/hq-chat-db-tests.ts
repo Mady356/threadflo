@@ -10,6 +10,7 @@ import { chatConnections, chatStored, chatJobActions, revokeChatConnection, type
 import { chatDataNotice, chatLimits, type ChatDeps } from "../lib/living-map/hq-chat-tools";
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { draftLoop } from "../lib/living-map/hq-loop";
+import { deleteRecap } from "../lib/living-map/hq-chat-recaps";
 import { deleteNote, editNote, isChatNote, noteGoals, notesView, queueNoteJob } from "../lib/living-map/hq-slack-notes";
 import { jobDrafts } from "../lib/living-map/hq-slack-notes-view";
 import { todosView } from "../lib/living-map/hq-todos";
@@ -84,7 +85,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
     const result = await raw(access, name, args);
     assert.equal(result.isError, undefined, result.content[0].text);
     const text = result.content[0].text;
-    if (!["hq_add", "hq_queue", "hq_approve", "hq_control"].includes(name)) assert.ok(text.startsWith(chatDataNotice + "\n"), name);
+    if (!["hq_add", "hq_queue", "hq_approve", "hq_control", "hq_save_chat"].includes(name)) assert.ok(text.startsWith(chatDataNotice + "\n"), name);
     assert.ok(text.length < 24_000, name);
     return JSON.parse(text.slice(text.indexOf("{"))) as any;
   };
@@ -204,7 +205,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal((await mcp(m.access, ping, { "mcp-protocol-version": "2026-07-28" })).status, 400);
   assert.equal((await mcp(m.access, ping, { "content-type": "text/plain" })).status, 415);
   assert.equal((await mcp(m.access, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
-  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 7);
+  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 10);
   // Refresh replaces the token. The old one at once is refused; later it ends the connection.
   const refresh = (refreshToken: string, over: Record<string, string> = {}) => token({ grant_type: "refresh_token", refresh_token: refreshToken, ...over });
   assert.equal((await refresh(m.refresh, { client_id: hqChatClients["claude-code"].id })).body.error, "invalid_grant");
@@ -441,6 +442,49 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal(await count("chat_actions", "action='pause' AND done_at IS NULL"), 1);
   await admin.query("UPDATE threadflo_hq.chat_limits SET used=$1 WHERE action='run'", [chatLimits.run]);
   assert.match(await refused(runner, "hq_control", { job: started.job, action: "pause" }), /too many requests/);
+  await admin.query("DELETE FROM threadflo_hq.chat_limits");
+  await admin.query("INSERT INTO threadflo_hq.chat_limits(founder, action) VALUES ($1, 'read'), ($1, 'add')", [mady.id]);
+
+  // ---------------------------------------------------------------- ChatGPT, and chats that find each other
+  const gpt = { client_id: hqChatClients.chatgpt.id, redirect_uri: "https://chatgpt.com/connector_platform_oauth_redirect" };
+  // Before 013: ChatGPT is told, Claude goes on, and nothing fails in the database.
+  assert.match((await (await consent(mady, { ...request(verifier(), gpt), decision: "allow" })).json()).error_description, /migration 013/);
+  await admin.query("DELETE FROM threadflo_hq.chat_limits");
+  const recap = { title: "Refund rounding", recap: "Decided: round half up, as the invoice does.\nOpen: old bills.", share: "me", key: key() };
+  assert.match(await refused(me, "hq_save_chat", recap), /migration 013/);
+  assert.match(await refused(me, "hq_find_chats"), /migration 013/);
+  await sql("013_chat_recaps.sql");
+  await sql("013_chat_recaps.sql");
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.chat_recaps"), { code: "42501" });
+  await assert.rejects(app.query("UPDATE threadflo_hq.chat_recaps SET author=gen_random_uuid()"), { code: "42501" });
+  const madyGpt = (await connect(mady, gpt)).access, advikClaude = (await connect(advik)).access;
+  assert.ok((await chatConnections(app, mady.id)).some(item => item.app === "ChatGPT" && !item.runs));
+  const savedChat = await use(madyGpt, "hq_save_chat", recap);
+  assert.deepEqual([savedChat.replaced, savedChat.readableBy], [false, "only this founder's chats"]);
+  // Saved in ChatGPT, found and read in Claude. Only by the same founder.
+  const [hit] = (await use(me, "hq_find_chats", { query: "refund invoice" })).chats;
+  assert.deepEqual([hit.chat, hit.app, hit.by, hit.shared], [savedChat.chat, "ChatGPT", "this founder", false]);
+  assert.equal((await use(me, "hq_read_chat", { chat: hit.chat })).recap, recap.recap);
+  assert.equal((await use(me, "hq_find_chats", { query: "loom" })).chats.length, 0);
+  assert.equal((await use(advikClaude, "hq_find_chats")).chats.length, 0);
+  assert.match(await refused(advikClaude, "hq_read_chat", { chat: hit.chat }), /that you can read/);
+  assert.equal(await deleteRecap(app, advik.id, hit.chat), false);
+  // The same key replaces it, also from the other app, and sharing shows it to the other founder.
+  const moved = await use(me, "hq_save_chat", { ...recap, recap: "Old bills stay as they are.", share: "founders" });
+  assert.deepEqual([moved.chat, moved.replaced], [savedChat.chat, true]);
+  const [theirsNow] = (await use(advikClaude, "hq_find_chats", { query: "bills" })).chats;
+  assert.deepEqual([theirsNow.by, theirsNow.shared, theirsNow.app], ["Mady", true, "Claude"]);
+  assert.equal(await deleteRecap(app, advik.id, hit.chat), false);
+  await use(me, "hq_save_chat", { ...recap, share: "me" });
+  assert.equal((await use(advikClaude, "hq_find_chats")).chats.length, 0);
+  // Two founders with the same key keep their own.
+  assert.notEqual((await use(advikClaude, "hq_save_chat", recap)).chat, savedChat.chat);
+  assert.match(await refused(me, "hq_save_chat", { ...recap, recap: "password: hunter2222" }), /looks like a password/);
+  assert.match(await refused(me, "hq_save_chat", { ...recap, recap: "x".repeat(4001) }), /at most 4000/);
+  assert.match(await refused(me, "hq_save_chat", { ...recap, share: "everyone" }), /me or founders/);
+  assert.equal(await deleteRecap(app, mady.id, hit.chat), true);
+  assert.match(await refused(me, "hq_save_chat", recap), /deleted this recap/);
+  assert.equal(await count("chat_recaps", "recap LIKE '%invoice%' AND author='" + mady.id + "'"), 0);
   await admin.query("DELETE FROM threadflo_hq.chat_limits");
   await admin.query("INSERT INTO threadflo_hq.chat_limits(founder, action) VALUES ($1, 'read'), ($1, 'add')", [mady.id]);
 

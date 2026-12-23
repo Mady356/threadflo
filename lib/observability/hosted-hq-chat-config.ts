@@ -34,7 +34,7 @@ export function hostedHqChat(env: Record<string, string | undefined> = process.e
 export type HqChatConfig = NonNullable<ReturnType<typeof hostedHqChat>>;
 
 /**
- * The only two clients HQ accepts: Claude's own, by the Client ID Metadata Documents Anthropic publishes (read on
+ * The only clients HQ accepts: ChatGPT (below) and Claude's own two, by the Client ID Metadata Documents Anthropic publishes (read on
  * 22 December 2026). HQ never fetches a client's document: what they say is fixed here, so nobody can make HQ request
  * an address, and no other return address can ever receive a code. Claude Code listens on this computer, on any port.
  */
@@ -46,6 +46,10 @@ export const hqChatClients = {
       const match = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::([1-9]\d{0,4}))?\/callback$/.exec(uri);
       return Boolean(match) && Number(match![1] ?? 80) <= 65535;
     } },
+  // OpenAI's fixed document and return address for servers that name themselves in every answer (`iss`), as HQ does
+  // (developers.openai.com/plugins/build/auth, read on 23 December 2026). Needs migration 013.
+  chatgpt: { id: "https://chatgpt.com/oauth/client.json", name: "ChatGPT",
+    redirect: (uri: string) => uri === "https://chatgpt.com/connector_platform_oauth_redirect" },
 } as const;
 export type HqChatClient = keyof typeof hqChatClients;
 

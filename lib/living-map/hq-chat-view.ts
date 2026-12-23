@@ -5,12 +5,18 @@
 
 export type ChatConnectionView = { id: string; label: string | null; mine: boolean; app: string; runs: boolean; connectedAt: string; lastUsedAt: string | null };
 /** ready: migration 011 is applied. unstored: it is not. unavailable: the database could not be read. */
-export type ChatConnectionsView = { state: "ready" | "unstored" | "unavailable"; url: string; connections: ChatConnectionView[] };
+export type ChatConnectionsView = { state: "ready" | "unstored" | "unavailable"; url: string; connections: ChatConnectionView[];
+  /** Null until migration 013 is applied. */
+  recaps?: ChatRecapView[] | null };
+
+/** A recap a chat saved. Only one's own, and those the other founder shared. */
+export type ChatRecapView = { id: string; title: string; recap: string; app: string; label: string | null; mine: boolean; shared: boolean; updatedAt: string };
 
 /** What a founder agrees to, in the words of the consent page. The tests hold the tools to both lists. */
 export const chatCan = [
   "Add a job draft, a decision, a question or a to-do to HQ, marked as coming from you in a chat",
   "Read what is running or waiting, a job’s plan and result in short, open to-dos, recent decisions and map items",
+  "Save a recap of the chat when you ask, and find and read recaps from your other chats, or ones the other founder shared",
 ];
 /** Only with "Allow, with queue and approve". */
 export const chatRuns = [
@@ -35,5 +41,7 @@ export function readChatConnections(value: unknown): ChatConnectionsView | null 
   if (!input || !["ready", "unstored", "unavailable"].includes(input.state ?? "") || typeof input.url !== "string" || !input.url.startsWith("https://")) return null;
   const connections = Array.isArray(input.connections) ? input.connections.filter((item): item is ChatConnectionView => Boolean(item) &&
     typeof item.id === "string" && uuid.test(item.id) && typeof item.app === "string" && typeof item.connectedAt === "string") : [];
-  return { state: input.state!, url: input.url, connections };
+  const recaps = Array.isArray(input.recaps) ? input.recaps.filter((item): item is ChatRecapView => Boolean(item) && typeof item.id === "string" && uuid.test(item.id) &&
+    typeof item.title === "string" && typeof item.recap === "string" && typeof item.app === "string" && typeof item.updatedAt === "string") : null;
+  return { state: input.state!, url: input.url, connections, recaps };
 }
