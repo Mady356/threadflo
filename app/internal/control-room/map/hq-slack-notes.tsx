@@ -150,7 +150,7 @@ export function NotesBlock({ queue, snapshot, className }: { queue: Queue; snaps
   </section>;
 }
 
-/** "Keep going until it works": off unless a founder ticks it, or a chat suggested it. Limits only: both approvals still apply. */
+/** "Keep going until it works": off unless a founder ticks it, or a chat suggested it. Limits only: the approval and the Mac's go-ahead still apply. */
 function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested: boolean; change: (loop: Loop | null) => void }) {
   return <div data-loop={loop ? "on" : "off"}>
     <label className={styles.tick}><input type="checkbox" checked={Boolean(loop)} onChange={event => change(event.target.checked ? defaultLoop : null)} />
@@ -176,7 +176,7 @@ function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested:
 
 /**
  * "Queue this job" for a job draft: the objective as the founder will see it run, editable first, and the item it is
- * for. Queueing uses the normal queue: a Mac plans it, a founder approves the plan here, and a person confirms it on the Mac.
+ * for. Queueing uses the normal queue: a Mac plans it, a founder approves the plan here, and the Mac gives its go-ahead.
  */
 function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSnapshot; queue: Queue }) {
   const [objective, setObjective] = useState(draftObjective(note));
@@ -208,7 +208,7 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
       </select>
       <button type="submit" className={styles.btn} data-primary disabled={busy || !component || !objective.trim()}>Queue this job</button>
     </div>
-    <small>A Mac plans it first. Nothing runs until a founder approves the plan here and a person confirms it on the Mac.</small>
+    <small>A Mac plans it first. Nothing runs until a founder approves the plan. Then a person confirms it on the Mac, unless it is a small job and that Mac runs those without asking.</small>
     {problem && <p className={styles.notice} data-tone="warn" role="status">{problem}</p>}
   </form>;
 }

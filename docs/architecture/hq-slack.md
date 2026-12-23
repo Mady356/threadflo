@@ -1,13 +1,14 @@
 # HQ and Slack
 
-The founders talk in one Slack channel. HQ does three things with it:
+The founders talk in one Slack channel. HQ does four things with it:
 
 1. **HQ posts to the channel.** The queue's notices — a plan to approve, an approved plan waiting on a Mac, a result, verdict or report ready, a job stopped, out of tokens — also appear in the channel as one short message with a link that opens the job in HQ.
 2. **HQ reads the channel as context.** What people write there is kept in the HQ database and shown in HQ next to what it mentions: a map item, a queue job, or an **Unfiled** list on Today that a founder files by hand.
 
 3. **Founders send messages to HQ on purpose.** The message shortcut **Send to HQ** and the slash command `/hq` save a message as a **note**: a decision, a question, a to-do or a job draft. Only then does HQ ask a model to understand it, and it answers in Slack with where the note went. See "Notes" below.
+4. **Founders give HQ work.** `@Threadflo HQ <what to do>` or `/hq job <what to do>` starts a task: HQ posts the plan in a thread, a founder presses **Approve** or replies with what to change, and the pull request link arrives in the same thread. See "Tasks" below.
 
-**Display only (1 and 2).** Nothing written in Slack can approve, queue, cancel or run anything in HQ, and no Slack text is put into a plan, a prompt, a packet or a job. HQ shows the messages to founders and does nothing else with them. The screens say so. Agents may read these messages as context in a later change; this one does not.
+**Display only (1 and 2).** Ordinary messages approve, queue, cancel and run nothing, and their text is not put into a plan, a prompt, a packet or a job. HQ shows the messages to founders and does nothing else with them. The screens say so. Agents may read these messages as context in a later change; this one does not.
 
 This builds on the queue and its notifications ([hq-shared-worker.md](hq-shared-worker.md), "Notifications") and on One HQ ([hq-one-hq.md](hq-one-hq.md)).
 
@@ -18,7 +19,7 @@ The same four moments as the browser notifications, decided by the same code (`n
 | Notice | Message in the channel |
 | --- | --- |
 | A plan waits for approval | **Plan to approve** (Judge plan / Check plan) · job title · Open in HQ |
-| An approved plan waits on a Mac | **Confirm on a Mac** · job title · Open in HQ |
+| An approved plan waits on a Mac | **Confirm on a Mac**, or **Approved · small job** · job title · Open in HQ |
 | A job finished | **Result ready** (Verdict ready / Report ready) · job title · Open in HQ |
 | A job stopped | **Job stopped**, or **Out of tokens · job stopped** · job title · Open in HQ |
 
@@ -26,7 +27,7 @@ The same four moments as the browser notifications, decided by the same code (`n
 - Everyone in the channel sees a post, so a handoff's title is posted only when every founder can read that job (session membership, as in HQ). Otherwise the post says "An HQ job" and the link still works for those who can open it. Judge jobs and read-only checks are read by every founder and are always named.
 - **Sent once.** The post shares the `worker_notices` row with the browser notifications (migration 004): whoever inserts the row sends to the browsers *and* posts to Slack; a retried request or a second server does neither again. If the server stops between the row and the post, the post is lost; the count in HQ still shows the job.
 - **Never in the way of the queue.** The post happens after the Mac or founder has its answer (`after()`), gives up after four seconds, and any Slack failure is logged by its class and dropped.
-- "Open in HQ" is a plain link, not a Slack button, so Slack never calls HQ back when it is clicked. (The interactivity endpoint added for notes handles only the "Send to HQ" shortcut and its form.)
+- "Open in HQ" is a plain link, not a Slack button, so Slack never calls HQ back when it is clicked. (The interactivity endpoint handles the "Send to HQ" shortcut, its form, and the buttons and menu of tasks.)
 - HQ remembers the timestamp of each of its posts (`slack_posts`), so a reply in the thread of a post is filed under that job.
 
 Code: `slackNotice` and `deliverNotice` in `lib/living-map/hq-notify.ts`; `announce` in `lib/living-map/hq-worker-http.ts`.
@@ -59,7 +60,7 @@ Decided once, when it arrives, conservatively, and the reason is stored and show
 - **Job page → From Slack**: messages about that job. Hidden when there are none.
 - **Item brief → From Slack**: messages about that item, under the agent verdict. Hidden when there are none.
 
-Every place says: "Display only. Nothing written in Slack can approve, queue, cancel or run anything, and Slack text is never put into a plan, a prompt or a job." Message text is shown as plain text: Slack's `<link|label>` becomes "label (link)", and nothing in it becomes a clickable link except HQ's own "Open in Slack" permalink.
+Every place says: "Display only. HQ does nothing with these messages. Work starts in Slack only when a founder writes @Threadflo HQ or /hq job, and a plan is approved there only with its button." Message text is shown as plain text: Slack's `<link|label>` becomes "label (link)", and nothing in it becomes a clickable link except HQ's own "Open in Slack" permalink.
 
 Founder API (`/api/internal/hq-worker/founder`): `GET` adds `slack: { state, missing, channelUrl, messages }` — for `?goal=` that job's messages (empty if the founder cannot read the job), for `?component=` that item's, otherwise the latest filed and the unfiled. `POST { action: "slack_file", ts, target: "attach" | "unfile" | "dismiss", component?, goal? }` files a message by hand; the item must be on the map and the job readable by that founder. Nothing is sent to Slack.
 
@@ -105,7 +106,40 @@ Only on these explicit actions, once per action, HQ calls a model through **Verc
 - On every note: **Edit** (summary, detail; owner and due for a to-do), **Move to… / Attach to…** (another item or Unfiled), **Mark answered** (question) / **Mark done** (to-do) and back, **Delete** (hidden from HQ; kept in the database), and **Open in Slack ↗** (the message, or HQ's reply for `/hq`). A note edited in HQ is never overwritten by a late model answer.
 - The passive "From Slack" list above keeps working as before. Notes are what founders act on.
 
-**Nothing from Slack approves, queues, cancels or runs anything.** A job note is a draft. **Queue this job** is a founder's click in HQ, with the objective as the founder sees and may edit it. It goes through the same queue (`queueJob`) as a prose goal pinned to the chosen item at the deployed commit (`kind: "note"`). The Mac plans it with its read-only planner like any prose handoff, a founder approves the exact plan by digest in HQ, and a person confirms it on the Mac. Every founder can read and control such a job (it belongs to the map, like judge jobs). A draft is queued once. Slack text never enters a plan, prompt or packet by itself.
+**A note approves, queues, cancels and runs nothing.** A job sent with **Send to HQ** is a draft, because the message may be somebody else's words. (`/hq job` and `@Threadflo HQ` are a founder's own words and start a task, below.) **Queue this job** is a founder's click in HQ, with the objective as the founder sees and may edit it. It goes through the same queue (`queueJob`) as a prose goal pinned to the chosen item at the deployed commit (`kind: "note"`). The Mac plans it with its read-only planner like any prose handoff, a founder approves the exact plan by digest in HQ, and the Mac gives its go-ahead. Every founder can read and control such a job (it belongs to the map, like judge jobs). A draft is queued once. Slack text never enters a plan, prompt or packet by itself.
+
+## Tasks
+
+Founders' decision, 22 December 2026. Work can start, be changed and be approved without leaving Slack.
+
+1. A founder writes `@Threadflo HQ round refunds the way the invoice does` in the channel, or `/hq job …`. HQ works in that message's thread (for `/hq`, under a new message it posts).
+2. **Which part of the app.** Named in the message, by id or full name, it is certain. Otherwise one model call may recognise it, and only a sure answer counts. Anything else is asked with a menu in the thread. HQ always says what it filed the task under.
+3. HQ says a Mac is writing the plan, that the Mac is busy, or that no Mac is on (none asked HQ for work in three minutes).
+4. **The plan**: every task with its files, instructions, check and agents; the limits; what happens to the result; big or small with the reason. Under it **Approve** and **Cancel**.
+5. **To change it, reply in the thread** in your own words: "skip the second part, and leave the invoice screen alone". The earlier plan is cancelled, its buttons go, and a new version follows. At most five changes; then approve, cancel or start again.
+6. After approval one message says "Approved", later "started" (and whether anybody clicked on the Mac), and one last message has the result, the failure or the draft pull request's link. These replace the channel notices for that job.
+
+**Who.** Only the founders in `THREADFLO_HQ_SLACK_FOUNDERS`, and only when `THREADFLO_HQ_FOUNDER_LABELS` gives that label exactly one current founder account. Someone else who asks is told no; their other messages are left alone. `@someone …` in a thread is said to that person and changes nothing, nor does "thanks".
+
+**A typed "approve" approves nothing.** HQ says to press the button. A button carries the job and the plan's full fingerprint, and HQ checks again: Slack's signature, the workspace, the channel, the founder, that this is the thread's current plan message, and that the job still has exactly this plan. An older one changes nothing.
+
+**A plan HQ cannot show whole has no Approve button** (an e-mail address or private path held back, or too long for Slack). It links to HQ.
+
+**What reaches the Mac.** Only founders' own messages to HQ: the task (850 characters) and each change (500). HQ never cuts them; it asks for fewer words. For a change, the objective also holds the last plan the founders read, shortened and labelled "only for reference", because "the second part" means nothing without it. That part was written by the Mac's planner. Nobody else's message, no thread and no model summary is ever included. Text that looks like a password, a key or a private path is refused.
+
+**How a change works.** A job's packet never changes and the plan's fingerprint is taken over it, so a change is a **new job**. In one transaction HQ locks the thread, ends the old job and queues the new one pinned to HQ's current commit (`replaceJob` in `lib/living-map/hq-worker.ts`):
+
+- waiting, queued, paused or failed: it is cancelled (a failed one stays failed);
+- held by a Mac, also when already approved: the Mac is told to cancel. It can no longer start, because `running` is refused while a control is pending;
+- running or finished: refused. The thread says so.
+
+Two changes at the same moment are taken one after the other and both count. An approval pressed at that moment is either for the old job, which then ends, or finds it cancelled. If a change arrives while Slack is still accepting the plan's message, that message loses its buttons at once.
+
+**Setup.** Run `supabase/hq/012_slack_threads.sql` (after 006; additive, can be run again). **No new Slack scope, event or setting**: mentions already arrive as `message.channels` events, Slack names HQ's own user in each signed event, and `chat.update` and `chat.postEphemeral` are covered by `chat:write`. The two Vercel settings above must both be present, in **Preview**. Until 012 is applied, or for a founder without an account in `THREADFLO_HQ_FOUNDER_LABELS`, a mention or `/hq job` saves a draft as before.
+
+**Known limits.** HQ handles a message after answering Slack. If the server stops in those seconds the task is lost and the founder sees no reply: write it again. A plan message Slack did not accept is not posted again; the plan is in HQ. Editing a message in Slack changes nothing in HQ. A loop ("keep going until it works") can be chosen only in HQ or a chat; a change keeps the one a task has.
+
+Code: `lib/living-map/hq-slack-plans.ts`. Tests: `scripts/hq-slack-plans-tests.ts` (offline) and `scripts/hq-slack-plans-db-tests.ts` (real Postgres): who may start, change and approve; the menu; retries; wrong fingerprints, stale and forged presses; held-back plans; changes during approval, during planning and by two founders at once; the five-change limit; start, result, pull request and failure.
 
 ### Answers to Slack
 
@@ -155,7 +189,7 @@ Keep the token and the secret out of chat, logs and git. HQ never logs them.
 
 - `commands` — the `/hq` slash command.
 
-HQ calls these Web API methods: `chat.postMessage` (to the configured channel only) and `users.info` for notices and "From Slack", and for notes `views.open` (the form; needs no scope), `conversations.replies` (the chosen message's thread, covered by `channels:history`) and `chat.postMessage`. No `conversations.info`, so no `channels:read`.
+HQ calls these Web API methods: `chat.postMessage` (to the configured channel only) and `users.info` for notices and "From Slack", for tasks also `chat.update` (HQ's own messages) and `chat.postEphemeral` (covered by `chat:write`), and for notes `views.open` (the form; needs no scope), `conversations.replies` (the chosen message's thread, covered by `channels:history`) and `chat.postMessage`. No `conversations.info`, so no `channels:read`.
 
 **Notes need two more settings**, same project, **Preview** environment:
 
@@ -241,4 +275,4 @@ The app above is live. To add **Send to HQ** and `/hq`:
 
 ## Not built
 
-Reading a private channel or direct messages; files; reactions; honouring deletions from Slack; re-filing a message when it is edited; posting anything other than the four notices and the notes' replies; any action from Slack that approves, queues, cancels or runs (buttons, approvals); understanding ordinary messages; agents reading these messages as context; threads longer than one page (200 messages) of `conversations.replies`: only the first page is read.
+Reading a private channel or direct messages; files; reactions; honouring deletions from Slack; re-filing a message when it is edited; understanding ordinary messages; agents reading these messages as context; threads longer than one page (200 messages) of `conversations.replies`: only the first page is read.

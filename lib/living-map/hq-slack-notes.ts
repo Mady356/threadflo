@@ -19,9 +19,9 @@ import { chatStored } from "./hq-chat-oauth";
  *
  * Only then, never for an ordinary message, one model call through Vercel AI Gateway turns the material into a short
  * structured note. If the model is unavailable or answers badly, the note is still saved with the founder's own words.
- * HQ answers in Slack with the note's summary, the item's name and a link. Nothing here approves, queues, cancels or
- * runs anything: a job note is a draft, and only a founder's click in HQ queues it, through the normal queue, where
- * both approvals still apply.
+ * HQ answers in Slack with the note's summary, the item's name and a link. Nothing in this file approves, queues, cancels
+ * or runs anything: a job note is a draft. A task a founder gives HQ by name (`/hq job` or @HQ) goes on in
+ * hq-slack-plans.ts, which queues it and shows its plan in a thread.
  */
 
 export const foundersVariable = "THREADFLO_HQ_SLACK_FOUNDERS";
@@ -129,14 +129,14 @@ export async function insertNote(db: Pool, note: NewNote): Promise<{ id: string 
 
 // ------------------------------------------------------------------ Slack's Web API for notes
 
-export type NotesMethod = "views.open" | "conversations.replies" | "chat.postMessage";
+export type NotesMethod = "views.open" | "conversations.replies" | "chat.postMessage" | "chat.update" | "chat.postEphemeral";
 /** One Slack Web API call. Resolves to Slack's answer when it says ok, else null. Never throws. */
 export type NotesSend = (method: NotesMethod, body: Record<string, unknown>) => Promise<Record<string, unknown> | null>;
-const notesMethods: NotesMethod[] = ["views.open", "conversations.replies", "chat.postMessage"];
+const notesMethods: NotesMethod[] = ["views.open", "conversations.replies", "chat.postMessage", "chat.update", "chat.postEphemeral"];
 
 /**
- * The three calls notes need, each with the bot token, each given up after `timeoutMs`: open the form, read the
- * message and its thread, and answer in the channel. No other method and no other address.
+ * The calls notes and tasks need, each with the bot token, each given up after `timeoutMs`: open the form, read the
+ * message and its thread, answer in the channel, change HQ's own message, and answer one person privately. No other method and no other address.
  */
 export function notesApi(config: Pick<SlackConfig, "token">, { send = fetch, timeoutMs = 2500, base = "https://slack.com/api/" }:
   { send?: typeof fetch; timeoutMs?: number; base?: string } = {}): NotesSend {
@@ -324,7 +324,7 @@ export const helpText = [
   "• `/hq decision <what you decided>`",
   "• `/hq question <what you want answered>`",
   "• `/hq todo <what needs doing, who and by when>`",
-  "• `/hq job <what an HQ job should do>` — saved as a draft; it runs only after a founder queues it in HQ and both approvals are given.",
+  "• `/hq job <what an HQ job should do>`, or `@Threadflo HQ <what to do>` — HQ starts a thread and posts the plan there. Press Approve, or reply with what to change. Nothing runs before a founder approves.",
   "• `/hq help` — this message.",
 ].join("\n");
 
@@ -376,7 +376,7 @@ export async function finishNote(db: Pool, pending: Pending, deps: NotesDeps) {
   const item = saved.component ? deps.items.find(entry => entry.id === saved.component)?.name ?? null : null;
   const ack = acknowledgement({ kind: pending.kind, ...saved }, item, deps.config.origin);
   const posted = await deps.send("chat.postMessage", { channel: deps.config.channel, ...ack,
-    ...(pending.source === "shortcut" && pending.ts ? { thread_ts: pending.threadTs ?? pending.ts } : {}) });
+    ...(pending.ts ? { thread_ts: pending.threadTs ?? pending.ts } : {}) });
   if (posted && typeof posted.ts === "string" && slackTs.test(posted.ts)) {
     // A `/hq` note links back to HQ's own reply in the channel: the command itself has no message in Slack.
     await db.query(`UPDATE threadflo_hq.slack_notes SET ack_ts=$2, permalink=coalesce(permalink, $3) WHERE id=$1`,
@@ -393,7 +393,9 @@ export type SlackAnswer = { status: number; body: Record<string, unknown> | null
 type Headers = { timestamp: string | null; signature: string | null };
 type Later = (task: () => Promise<unknown>) => void;
 export type NotesOptions = { founders: SlackFounders | null; send: NotesSend; understand: Understand | null; items: () => NoteItem[];
-  later: Later; now?: number };
+  later: Later; now?: number;
+  /** Tasks in Slack threads (hq-slack-plans.ts). Absent, or answering false, a job stays a draft as before. */
+  plans?: { command: (task: { note: string; user: string; label: string; text: string }) => Promise<boolean>; action: (payload: Json) => Promise<unknown> } };
 const ephemeral = (text: string): SlackAnswer => ({ status: 200, body: { response_type: "ephemeral", text } });
 const trigger = /^[0-9A-Za-z.]{8,100}$/;
 
@@ -403,9 +405,14 @@ function signed(config: SlackConfig, raw: string, headers: Headers, now: number)
   return check === "ok" ? null : { status: 401, body: { error: "signature_" + check } };
 }
 
-const later = (options: NotesOptions, db: Pool, pending: Pending, config: SlackConfig) => options.later(() =>
+const failed = (error: unknown) => {
+  console.error("[hq-slack-notes] finish", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown"));
+  return false;
+};
+const later = (options: NotesOptions, db: Pool, pending: Pending, config: SlackConfig) => options.later(() => finish(options, db, pending, config));
+const finish = (options: NotesOptions, db: Pool, pending: Pending, config: SlackConfig) =>
   finishNote(db, pending, { config, founders: options.founders!, send: options.send, understand: options.understand, items: options.items() })
-    .catch(error => console.error("[hq-slack-notes] finish", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown"))));
+    .catch(failed);
 
 /** `/hq` subcommands. "to-do" is accepted for "todo". Anything else is help. */
 export function parseHqCommand(text: string): { kind: NoteKind; text: string } | null {
@@ -441,8 +448,14 @@ export async function answerSlackCommand(db: Pool, config: SlackConfig, raw: str
     author: user, authorLabel: label, founderText: screened.text, withheld: screened.withheld, summary: fallbackSummary(screened.text) });
   if (inserted === "unstored") return ephemeral("HQ isn’t set up for notes yet: its database is missing the notes table (migration 006).");
   if (inserted === "duplicate") return ephemeral("Already saved.");
-  later(options, db, { id: inserted.id, kind: parsed.kind, source: "command", channel: config.channel, ts: null, threadTs: null,
-    founderText: screened.text, founderWithheld: screened.withheld }, config);
+  const pending: Pending = { id: inserted.id, kind: parsed.kind, source: "command", channel: config.channel, ts: null, threadTs: null,
+    founderText: screened.text, founderWithheld: screened.withheld };
+  if (parsed.kind === "job" && options.plans && screened.text === parsed.text) {
+    const { plans } = options, text = screened.text;
+    options.later(async () => { if (!(await plans.command({ note: inserted.id, user, label, text }).catch(failed))) await finish(options, db, pending, config); });
+    return ephemeral("Working on it… HQ will start a thread in the channel and post the plan there.");
+  }
+  later(options, db, pending, config);
   return ephemeral("Working on it… HQ will reply in the channel as " + noteKindPhrase[parsed.kind] + ".");
 }
 
@@ -490,6 +503,12 @@ export async function answerSlackInteraction(db: Pool, config: SlackConfig, raw:
     if (typeof ts !== "string" || !slackTs.test(ts)) return open(noticeModal("HQ can’t read this message."));
     if (fromBot(message!)) return open(noticeModal("HQ saves what people write. Pick a person’s message."));
     return open(noteModal({ c: config.channel, ts, th: typeof threadTs === "string" && slackTs.test(threadTs) && threadTs !== ts ? threadTs : null }));
+  }
+  // A button or menu under a plan in a thread. Slack only needs a quick 200; what happened is shown in the thread.
+  if (payload.type === "block_actions" && options.plans) {
+    const { plans } = options, press = payload;
+    options.later(() => plans.action(press).catch(failed));
+    return { status: 200, body: null };
   }
   const view = object(payload.view);
   if (payload.type === "view_submission" && view?.callback_id === modalId) {

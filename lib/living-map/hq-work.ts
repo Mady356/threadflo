@@ -19,6 +19,10 @@ export type WorkerJobView = {
   leaseExpiresAt: string | null; stalledAt: string | null; plan: unknown; planSha256: string | null;
   approvedPlanSha256: string | null; approvedBy: string | null; approvedAt: string | null; proposedBy: string | null;
   proposedByName: string | null; anyDevice: boolean; macApproved: boolean; macApprovedBy: string | null;
+  /** Its waiting plan looks small (hq-job-size.ts): a hint, the Mac decides. Absent on older servers. */
+  small?: boolean;
+  /** A small job this Mac started by itself: nobody clicked there. Absent on older servers. */
+  macAutomatic?: boolean;
   macApprovedAt: string | null; candidate: unknown; reason: string | null; queuedBy: string | null; queuedAt: string;
   updatedAt: string;
   /** From the stored prompt, derived on the server. The prompt itself is never returned. Absent on older servers. */
@@ -73,7 +77,7 @@ export const isApproved = (job: Pick<WorkerJobView, "planSha256" | "approvedPlan
 export const needsApproval = (job: WorkerJobView) =>
   job.state === "awaiting_plan_approval" && !job.control && isDigest(job.planSha256) && !isApproved(job);
 
-/** The plan is approved in HQ and waits for a person to confirm it on a Mac. */
+/** The plan is approved in HQ and waits for the Mac: for a person's click there, or for a small job the Mac's own start. */
 export const awaitsMac = (job: WorkerJobView) =>
   job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved;
 /** Jobs that wait for a person: a founder's approval in HQ, or a confirmation on a Mac. The count on Today and in the tab title. */
@@ -174,11 +178,11 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
   }
 }
 
-export const steps = ["Prompt", "Plan", "Approved in HQ", "Confirmed on Mac", "Run", "Report"] as const;
+export const steps = ["Prompt", "Plan", "Approved in HQ", "Mac’s go-ahead", "Run", "Report"] as const;
 /** A judge job goes through the same two approvals. It then reads and judges; it builds nothing. */
-export const judgeSteps = ["Manifesto", "Plan", "Approved in HQ", "Confirmed on Mac", "Judge (read only)", "Verdict"] as const;
+export const judgeSteps = ["Manifesto", "Plan", "Approved in HQ", "Mac’s go-ahead", "Judge (read only)", "Verdict"] as const;
 /** A steward job: the same two approvals, then one read-only check and its report. */
-export const stewardSteps = ["Check", "Plan", "Approved in HQ", "Confirmed on Mac", "Run (read only)", "Report"] as const;
+export const stewardSteps = ["Check", "Plan", "Approved in HQ", "Mac’s go-ahead", "Run (read only)", "Report"] as const;
 const openStates = ["queued", "claimed", "discovery", "awaiting_plan_approval", "running", "candidate_ready", "paused", "stalled"];
 /** The open job of one check, if there is one: a check is queued once at a time. */
 export const openStewardJob = (jobs: Pick<WorkerJobView, "kind" | "steward" | "state" | "goal">[], agent: string) =>
@@ -286,6 +290,7 @@ const errors: Record<string, string> = {
   stale_plan: "The plan changed while you were reading it. The new plan and its fingerprint are shown now.",
   invalid_transition: "That is not possible in the job's current state. The page now shows the latest state.",
   already_queued: "This is already queued.",
+  already_running: "The job has already started, so its plan can no longer change.",
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",
   invalid_command: "HQ did not accept that request.",

@@ -14,7 +14,7 @@ import { NoteError, notesView, queueNoteJob, slackFounders } from "./hq-slack-no
 import { founderLabelFor } from "./hq-todos-view";
 import { noticeFrom } from "./hq-notify";
 import { founderControl, WorkerError } from "./hq-worker";
-import { announce, readableHandoffs } from "./hq-worker-http";
+import { announce, readableHandoffs, redrawPlan } from "./hq-worker-http";
 import { publishedAssessments } from "./scoped-session-service";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
@@ -120,6 +120,7 @@ export function chatActions(db: Pool, caller: ChatCaller, pin: { repository: str
       const answer = await founderControl(db, caller.founder, input);
       // Unlike a press in HQ, the approving founder is told as well: an approval they did not mean must not go unnoticed.
       tell(db, noticeFrom("founder", input, answer, caller.connection));
+      redrawPlan(db, goal);
       return answer as { state: string; control: string | null };
     }),
   };

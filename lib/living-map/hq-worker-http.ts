@@ -6,6 +6,10 @@ import { isOperator, operatorIds } from "@/lib/observability/operators";
 import { hostedDatabase, withHostedLedger } from "./hosted-ledger";
 import { deliverNotice, type NoticeJob, type WorkerNotice } from "./hq-notify";
 import { slackConfig } from "./hq-slack";
+import { founderLabels } from "./hq-logistics";
+import { notesApi } from "./hq-slack-notes";
+import { refreshPlan, threadNotice, threadStarted, type ThreadDeps } from "./hq-slack-plans";
+import { configuredFounderLabel } from "./hq-todos-view";
 import { authenticateWorker, WorkerError, type WorkerDevice } from "./hq-worker";
 
 export const workerReply = (value: unknown, status = 200) => NextResponse.json(value, { status, headers });
@@ -61,6 +65,32 @@ async function noticeReaders(founders: string[], job: NoticeJob) {
 /** Everyone who may read HQ now: an operator who is also a founder. */
 export const currentFounders = () => [...operatorIds()].filter(id => isOperator(id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? ""));
 
+const labelSetting = () => process.env.THREADFLO_HQ_FOUNDER_LABELS;
+/** The HQ account THREADFLO_HQ_FOUNDER_LABELS gives a label, only if exactly one current founder has it. */
+export function founderAccount(label: string): string | null {
+  const own = currentFounders().filter(id => configuredFounderLabel(founderLabels(), id, labelSetting()) === label);
+  return own.length === 1 ? own[0] : null;
+}
+export const founderOf = (account: string | null) => account ? configuredFounderLabel(founderLabels(), account, labelSetting()) : null;
+function threads(): ThreadDeps | null {
+  const config = slackConfig();
+  return config && { config, send: notesApi(config), label: founderOf };
+}
+const afterwards = (task: () => Promise<unknown>) => {
+  const run = () => task().catch(error => console.error("[hq-slack-plans] not sent", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown")));
+  try { after(run); } catch { void run(); }
+};
+/** A founder approved, paused, resumed or cancelled somewhere else: a plan shown in a Slack thread is redrawn. */
+export function redrawPlan(db: Pool, goal: unknown) {
+  const deps = threads();
+  if (deps && typeof goal === "string") afterwards(() => refreshPlan(db, goal, deps));
+}
+/** A Mac moved a job to running: its Slack thread, if it has one, says so. */
+export function announceStart(db: Pool, input: Record<string, unknown>, output: unknown) {
+  const deps = threads();
+  if (deps && input.state === "running" && typeof input.goal === "string" && (output as { state?: unknown } | null)?.state === "running") afterwards(() => threadStarted(db, input.goal as string, deps));
+}
+
 /**
  * Tells founders about a queue event after the request that caused it has been answered: on their browsers and in the
  * founders' Slack channel when it is set up. The queue never waits for a push service or Slack and never fails because
@@ -68,7 +98,8 @@ export const currentFounders = () => [...operatorIds()].filter(id => isOperator(
  */
 export function announce(db: Pool, notice: WorkerNotice | null) {
   if (!notice) return;
-  const slack = { config: slackConfig(), founders: currentFounders() };
+  const thread = threads();
+  const slack = { config: slackConfig(), founders: currentFounders(), ...(thread && { thread: (one: WorkerNotice) => threadNotice(db, one, thread) }) };
   const task = () => deliverNotice(db, notice, { readers: noticeReaders, slack }).then(() => undefined, error =>
     console.error("[hq-notify] not sent", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown")));
   try { after(task); } catch { void task(); }

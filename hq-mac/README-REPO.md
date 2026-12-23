@@ -10,7 +10,7 @@ This folder is the founders' menu-bar app, Threadflo HQ 9.0.0, changed to work w
 
 - The app talks to one server: the HQ address you give `install.sh`. The ChatGPT-hosted site, the hidden browser window and its sign-in are gone.
 - HQ work arrives only from the worker queue, one job at a time.
-- A job runs only after both approvals: a founder approves the exact plan in HQ, and a person confirms the same plan, by digest, on this Mac.
+- A job runs only after a founder approves its exact plan, and a person confirms the same plan, by digest, on this Mac. With **Run small jobs without asking** switched on in the menu, small jobs skip that click. It is off by default, and this Mac alone decides what is small (`size.mjs`; the rule is in `docs/architecture/hq-shared-worker.md`, "Big and small jobs"). You get a notification when one starts, and **Stop HQ job** works.
 - The device key is in the macOS keychain. The Node process never sees the key or an access token.
 - Patch files are kept on this Mac under `~/Threadflo-HQ-sessions/`. HQ gets digests and a receipt, never the text of a patch.
 - A finished build job opens one draft pull request when its approved plan says so, or when a founder asks in HQ (see "Draft pull requests").
@@ -39,7 +39,7 @@ To stop taking jobs, choose **Pause HQ jobs**. To remove the key, choose **Forge
 
 1. It claims one job and builds a plan from it. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start (see below).
 2. It sends the plan to HQ and waits. The wait can last hours and survives sleep.
-3. When a founder has approved the plan in HQ, the Mac shows the plan, the files, the limits and the plan digest. Check that the digest matches the one in HQ, then choose **Run approved plan** or **Cancel**.
+3. When a founder has approved the plan in HQ, the Mac shows the plan, the files, the limits and the plan digest. Check that the digest matches the one in HQ, then choose **Run approved plan** or **Cancel**. The dialog says whether the Mac counts the job as big or small, and why.
 4. It runs the plan with the agents the plan names, in throwaway clones, for 45 minutes at most.
 5. It reports the result to HQ and keeps the patches on this Mac.
 6. If the approved plan says so, it checks the patches again and opens a draft pull request.

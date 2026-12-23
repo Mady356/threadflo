@@ -1,14 +1,27 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { atlas } from "./atlas";
 import { componentRegistry } from "./component-workspace-server";
-import { slackConfig, type SlackConfig } from "./hq-slack";
-import { gatewayModel, gatewayToken, gatewayUnderstand, notesApi, notesBodyLimit, slackFounders, type NoteItem, type NotesOptions,
+import { slackConfig, type MatchItem, type SlackConfig } from "./hq-slack";
+import { gatewayModel, gatewayToken, gatewayUnderstand, notesApi, notesBodyLimit, slackFounders, type NoteItem, type NotesOptions, type SlackFounders,
   type SlackAnswer } from "./hq-slack-notes";
-import { workerDatabase, workerReply } from "./hq-worker-http";
+import { commandTask, pressed, type PlansDeps } from "./hq-slack-plans";
+import { announce, founderAccount, founderOf, workerDatabase, workerReply } from "./hq-worker-http";
+import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 import type { Pool } from "pg";
 
 /** The map's items as a founder knows them: the id and the name shown on the map. The model may pick only these. */
 export const noteItems = (): NoteItem[] => componentRegistry().components.map(item => ({ id: item.id, name: atlas[item.id]?.name ?? item.name }));
+
+/** The map's items with the names a founder would write: the registry name and the name shown on the map. */
+export const matchItems = (): MatchItem[] => componentRegistry().components.map(item => ({ id: item.id, names: [item.name, atlas[item.id]?.name ?? ""].filter(Boolean) }));
+
+/** What tasks in Slack threads need from this request: the founders and their HQ accounts, the model, the deployed commit. */
+export function plansDeps(db: Pool, config: SlackConfig, founders: SlackFounders, oidc: string | null): PlansDeps {
+  const items = noteItems(), token = gatewayToken(process.env, oidc);
+  return { config, founders, items, match: matchItems(), send: notesApi(config), pin: { repository, baseline: componentRegistry().revision },
+    understand: token ? gatewayUnderstand({ token, model: gatewayModel(), items, founders: [...founders.values()], today: new Date().toISOString().slice(0, 10) }) : null,
+    account: founderAccount, label: founderOf, tell: notice => announce(db, notice) };
+}
 
 type Answer = (db: Pool, config: SlackConfig, raw: string, headers: { timestamp: string | null; signature: string | null }, options: NotesOptions) => Promise<SlackAnswer>;
 
@@ -33,7 +46,8 @@ export function slackNotesRoute(answer: Answer) {
       const understand = token && founders ? gatewayUnderstand({ token, model: gatewayModel(), items, founders: [...founders.values()],
         today: new Date().toISOString().slice(0, 10) }) : null;
       const result = await answer(db, config, raw, { timestamp: req.headers.get("x-slack-request-timestamp"), signature: req.headers.get("x-slack-signature") },
-        { founders, send: notesApi(config), understand, items: () => items, later: task => { try { after(task); } catch { void task(); } } });
+        { ...(founders && { plans: { command: task => commandTask(db, task, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))),
+          action: payload => pressed(db, payload, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))) } }), founders, send: notesApi(config), understand, items: () => items, later: task => { try { after(task); } catch { void task(); } } });
       // Slack closes a form on an empty 200.
       return result.body === null ? new NextResponse(null, { status: result.status }) : workerReply(result.body, result.status);
     } catch (error) {

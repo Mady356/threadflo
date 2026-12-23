@@ -4,6 +4,7 @@ import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
 import { deliveryAttempts, jobDelivery, plansPullRequest, readDeliveryReport } from "./hq-delivery";
+import { jobSize } from "./hq-job-size";
 import { planLoop, readLoop, type Loop } from "./hq-loop";
 import { readVerdict, type AgentVerdict, type VerdictSummary } from "./manifesto-verdict";
 
@@ -17,8 +18,9 @@ import { readVerdict, type AgentVerdict, type VerdictSummary } from "./manifesto
  *    Every request re-reads the device row, so revoking takes effect at once.
  *  - Every report quotes the claim fence. A lapsed lease stalls the job. It never requeues it.
  *  - A reported plan parks the job: no holder and no lease while it waits for a founder, however long that takes.
- *  - Running needs both approvals of the same plan digest: a founder's in HQ, and a `mac_approved` event
- *    from the Mac that holds the current fence.
+ *  - Running needs both approvals of the same plan digest: a founder's in HQ, and a `mac_approved` event from the Mac
+ *    that holds the current fence. A person at the Mac gives it, or for a small job the Mac itself where a person
+ *    switched that on there. The event then says `automatic`, and HQ shows it as such.
  */
 
 export const leaseSeconds = 90;
@@ -181,6 +183,25 @@ export async function queueJob(db: Pick<Pool, "query">, founder: string, goal: s
 }
 
 /**
+ * A founder changed a task before it ran (hq-slack-plans.ts). A job's packet never changes, and the plan's digest is over
+ * it, so the changed task is a NEW job and the old one ends here, in the same transaction: its plan, its approval and its
+ * buttons are worth nothing from this moment. A Mac that holds the old job is told to cancel and can no longer start it:
+ * `running` is refused while a control is pending. A job that is already running, or finished, is never replaced.
+ */
+export async function replaceJob(client: PoolClient, founder: string, old: string): Promise<{ packet: Json; plan: unknown }> {
+  await sweep(client);
+  const { rows: [job] } = await client.query<{ state: string; packet: Json; plan: unknown; waiting: boolean }>(
+    `SELECT state, packet, plan, (${parked}) AS waiting FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [old]);
+  if (!job) throw new WorkerError("unknown_goal", 404);
+  if (["claimed", "discovery"].includes(job.state) || (job.state === "awaiting_plan_approval" && !job.waiting)) {
+    await client.query(`UPDATE ${jobs} SET control='cancel', control_by=$2, updated_at=clock_timestamp() WHERE goal=$1`, [old, founder]);
+  } else if (job.waiting || job.state === "queued" || job.state === "paused") {
+    await client.query(`UPDATE ${jobs} SET state='cancelled', control=NULL, control_by=$2, updated_at=clock_timestamp() WHERE goal=$1`, [old, founder]);
+  } else if (job.state !== "failed") throw new WorkerError(job.state === "running" ? "already_running" : "invalid_transition");
+  return { packet: job.packet, plan: job.plan };
+}
+
+/**
  * One attempt. The route repeats it to long-poll. A worker's own recently stalled job comes first, then an approved
  * plan waiting for it, then the queue. An approved plan goes back to the Mac that proposed it (the plan was made
  * against that Mac's checkout) unless a founder opened it to any Mac. It keeps its state and gets a new fence.
@@ -292,7 +313,8 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
     if (!isObject(event) || !Number.isSafeInteger(event.seq) || (event.seq as number) < 0 || (event.seq as number) > 2147483647 ||
         typeof event.kind !== "string" || !/^[a-z][a-z0-9_.-]{0,63}$/.test(event.kind)) throw new WorkerError("invalid_command", 400);
     const details = JSON.parse(bounded(event.details ?? {}, 4096));
-    if (event.kind === "mac_approved" && (Object.keys(details).join() !== "planSha256" || !sha.test(String(details.planSha256)))) {
+    if (event.kind === "mac_approved" && (!["planSha256", "automatic,planSha256"].includes(Object.keys(details).sort().join()) || !sha.test(String(details.planSha256)) ||
+        ("automatic" in details && details.automatic !== true))) {
       throw new WorkerError("invalid_command", 400);
     }
     return { seq: event.seq, kind: event.kind, details };
@@ -305,7 +327,7 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
     if (job.candidate && job.state === "candidate_ready" && input.state !== undefined) throw new WorkerError("invalid_transition");
     let state = job.state, recorded = 0;
     for (const event of rows) {
-      // A person on this Mac confirmed this exact plan. It counts only for the fence it was given under.
+      // This Mac confirmed this exact plan: a person there, or the Mac itself (`automatic`). It counts only for the fence it was given under.
       if (event.kind === "mac_approved") {
         if (job.parked) throw new WorkerError("stale_claim");
         if (event.details.planSha256 !== job.plan_sha256) throw new WorkerError("stale_plan");
@@ -486,9 +508,10 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
       FROM threadflo_hq.worker_devices ORDER BY enrolled_at`),
     db.query(`SELECT j.goal, j.state, (j.state='awaiting_plan_approval' AND j.worker IS NULL) AS parked, j.control, j.fence::int AS fence, j.worker,
         j.lease_expires_at AS "leaseExpiresAt", j.stalled_at AS "stalledAt", CASE WHEN j.goal=$1 THEN j.plan END AS plan,
+        CASE WHEN j.state='awaiting_plan_approval' THEN j.plan END AS waits,
         j.plan_sha256 AS "planSha256", j.approved_plan_sha256 AS "approvedPlanSha256", j.approved_by AS "approvedBy",
         j.approved_at AS "approvedAt", j.proposed_by AS "proposedBy", p.name AS "proposedByName", j.any_device AS "anyDevice",
-        m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt",
+        m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt", coalesce(m.automatic, false) AS "macAutomatic",
         j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt",
         j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, j.packet->'loop' AS loop,
         CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
@@ -497,7 +520,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         CASE WHEN j.packet->>'kind'='steward' THEN json_build_object('agent', j.packet->'spec'->>'agent',
           'baseline', j.packet->'spec'->>'baseline') END AS steward
       FROM ${jobs} j LEFT JOIN threadflo_hq.worker_devices p ON p.id=j.proposed_by
-      LEFT JOIN LATERAL (SELECT e.worker, e.at FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
+      LEFT JOIN LATERAL (SELECT e.worker, e.at, e.details->>'automatic'='true' AS automatic FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
         AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
       ORDER BY j.queued_at DESC LIMIT 200`, [goal]),
     goal ? db.query(`SELECT id::int AS id, fence::int AS fence, seq, worker, kind, details, at FROM threadflo_hq.worker_events
@@ -508,7 +531,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
       ORDER BY packet->'spec'->>'component', updated_at DESC`),
   ]);
   // The prompt is read only to make the title. It is not returned.
-  const titled = queue.rows.map(({ objective, kind, ...job }) => ({ ...job, kind: kind === "assess" || kind === "steward" || kind === "note" ? kind : "handoff", title: workerJobTitle(objective) }));
+  const titled = queue.rows.map(({ objective, kind, waits, ...job }) => ({ ...job, small: Boolean(waits) && jobSize(waits).size === "small", kind: kind === "assess" || kind === "steward" || kind === "note" ? kind : "handoff", title: workerJobTitle(objective) }));
   const verdicts: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] = [];
   for (const row of judged.rows) {
     const verdict = readVerdict(row.candidate);

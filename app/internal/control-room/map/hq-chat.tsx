@@ -49,7 +49,7 @@ export function ConnectedChats({ tick }: { tick: unknown }) {
   const view = state.view;
   return <section className={base.card} aria-labelledby="logistics-chats" data-state={view?.state ?? state.status}>
     <h2 id="logistics-chats">Connected chats</h2>
-    <small>Claude chats that can add drafts to HQ and read it. Those you allowed to can also queue and approve jobs. A person still confirms each job on the Mac.</small>
+    <small>Claude chats that can add drafts to HQ and read it. Those you allowed to can also queue and approve jobs. The Mac asks a person before a big job, and before a small one unless that is switched off there.</small>
     {state.status === "loading" ? <p>Loading…</p> : !view ? <p>Connected chats couldn’t be loaded.</p>
       : view.state === "unstored" ? <p role="status"><strong>Not set up yet.</strong> HQ’s database is missing the chat tables (migration 011).</p>
       : view.state === "unavailable" ? <p role="status">HQ can’t reach its database right now.</p>

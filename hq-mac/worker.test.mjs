@@ -65,7 +65,7 @@ function hq(){
     assert.ok(Number.isSafeInteger(e.seq)&&/^[a-z][a-z0-9_.-]{0,63}$/.test(e.kind));
     assert.ok(JSON.stringify(e.details??{}).length<=4096);
     if(e.kind==='mac_approved'){
-     assert.deepEqual(Object.keys(e.details),['planSha256']);
+     assert.ok(['planSha256','planSha256,automatic'].includes(Object.keys(e.details).join())&&e.details.automatic!==false);
      if(parked)throw refuse('stale_claim');
      if(e.details.planSha256!==j.planSha256)throw refuse('stale_plan');
     }
@@ -1423,4 +1423,60 @@ test('a founder can cancel while this Mac is updating',async t=>{
  const h=hq();let m,j;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async commit=>{j.control='cancel';m.revision=commit;return ''}}});m.revision=newer;
  j=h.queue(packetFor(tiny));await m.w.tick();
  assert.equal(j.state,'cancelled');assert.equal(j.plan,null);assert.equal(m.starts.length,0);
+});
+
+// ---- Small jobs without a click (size.mjs). The switch is this Mac's own; HQ and the plan cannot turn it on.
+test('with the switch off, a small job asks exactly as before',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ assert.match(await m.through(j),/result recorded/);
+ assert.equal(m.dialogs.length,1);
+ assert.deepEqual(j.events.find(e=>e.kind==='mac_approved').details,{planSha256:j.planSha256});
+});
+test('with the switch on, a small approved job starts by itself, says so, and is still bound to the plan',async t=>{
+ const h=hq(),alerts=[];let began=0;
+ const m=mac(t,h,{small:()=>true,started:()=>{began++},alert:n=>alerts.push(n)}),j=h.queue(packetFor(tiny));
+ // Not before a founder approves.
+ await m.through(j,false);
+ assert.deepEqual([m.starts.length,m.dialogs.length,j.state],[0,0,'awaiting_plan_approval']);
+ h.approve(j);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);
+ assert.deepEqual([m.dialogs.length,m.starts.length,began,j.state],[0,1,1,'awaiting_delivery']);
+ assert.deepEqual(j.events.find(e=>e.kind==='mac_approved').details,{planSha256:j.planSha256,automatic:true});
+ assert.equal(alerts[0].title,'Small job started');
+ assert.match(alerts[0].body,/without a click/);
+ assert.ok(!alerts.some(a=>/Confirm the plan/.test(a.title)));
+});
+test('with the switch on, a big job still asks once, and no means no',async t=>{
+ const h=hq(),m=mac(t,h,{small:()=>true}),big=h.queue(packetFor(drill));
+ m.answer=false;
+ assert.match(await m.through(big),/mac declined/);
+ assert.deepEqual([m.dialogs.length,m.starts.length,big.reason],[1,0,'mac_declined']);
+ const again=h.queue(packetFor(drill.replace('Goal: ','Goal: Again ')));
+ m.answer=true;
+ await m.through(again);
+ assert.deepEqual([m.dialogs.length,m.starts.length],[2,1]);
+ assert.deepEqual(Object.keys(again.events.find(e=>e.kind==='mac_approved').details),['planSha256']);
+});
+test('an automatic start never skips the digest, a pause, or a different plan',async t=>{
+ // HQ returns another plan than the one this Mac derives.
+ const h=hq(),m=mac(t,h,{small:()=>true}),j=h.queue(packetFor(tiny));
+ await m.w.tick();h.approve(j);
+ j.plan={...j.plan,boundary:'Anything goes.'};j.planSha256=j.approvedPlanSha256=planDigest(j.packet.spec,j.plan);
+ m.w=m.make();rmSync(join(m.dir,'worker-job.json'),{force:true});m.w=m.make();
+ await m.w.tick();
+ assert.deepEqual([m.starts.length,j.reason],[0,'plan_mismatch']);
+ // A founder pauses right after approving.
+ const h2=hq(),m2=mac(t,h2,{small:()=>true}),k=h2.queue(packetFor(tiny));
+ await m2.w.tick();h2.approve(k);m2.clock+=61000;
+ const real=h2.call;let claimed=false;
+ h2.call=async(r,b)=>{if(claimed&&r==='heartbeat')k.control='cancel';const v=await real(r,b);if(r==='claim'&&v.job)claimed=true;return v};
+ m2.w=m2.make();await m2.w.tick();
+ assert.equal(m2.starts.length,0);
+ assert.equal(k.state,'cancelled');
+});
+test('Stop in the menu ends an automatic job',async t=>{
+ const h=hq(),m=mac(t,h,{small:()=>true}),j=h.queue(packetFor(tiny));
+ m.during=i=>{if(i===1)m.w.stop()};
+ assert.match(await m.through(j),/stopped on mac/);
+ assert.deepEqual([m.dialogs.length,m.stops>0,j.reason],[0,true,'stopped_on_mac']);
 });

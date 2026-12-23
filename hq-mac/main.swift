@@ -138,6 +138,9 @@ final class App: NSObject, NSApplicationDelegate {
     // HQ worker queue. `accepting` is the one switch: whether this Mac claims HQ jobs.
     var accepting = defaults.bool(forKey:"acceptHQJobs")
     var acceptItem: NSMenuItem?
+    // "Run small jobs without asking", as the worker saved it on this Mac. Off until a person switches it on.
+    var smallJobs = false
+    var smallItem: NSMenuItem?
     let enrolment = NSMenuItem(title:"Not enrolled", action:nil, keyEquivalent:"")
     var baseURL: URL?
     var device: (id:String, secret:String)?
@@ -200,6 +203,7 @@ final class App: NSObject, NSApplicationDelegate {
         // HQ worker queue: enrolment, the one accept switch, and a link to HQ.
         menu.addItem(enrolment)
         acceptItem = option("Accept HQ jobs on this Mac",#selector(toggleAccept))
+        smallItem = option("Run small jobs without asking", #selector(toggleSmallJobs))
         _ = option("Enrol this Mac…",#selector(enrol))
         _ = option("Open HQ",#selector(openHQ))
         menu.addItem(.separator())
@@ -448,13 +452,26 @@ final class App: NSObject, NSApplicationDelegate {
         guard baseURL != nil, device != nil else { explain("Enrol this Mac in HQ first."); return }
         let alert = NSAlert()
         alert.messageText = "Accept HQ jobs on this Mac?"
-        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start in a throwaway clone. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. A run uses the accounts chosen under HQ job agents. When the approved plan says so, or a founder asks in HQ, a finished result opens a draft pull request with this Mac's GitHub sign-in. Otherwise patches stay on this Mac."
+        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start in a throwaway clone. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. If you switch on Run small jobs without asking, small jobs skip that click. A run uses the accounts chosen under HQ job agents. When the approved plan says so, or a founder asks in HQ, a finished result opens a draft pull request with this Mac's GitHub sign-in. Otherwise patches stay on this Mac."
         alert.addButton(withTitle:"Accept jobs")
         alert.addButton(withTitle:"Cancel")
         NSApp.activate(ignoringOtherApps:true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         accepting = true
         check()
+    }
+    // A person's choice at this Mac. Node keeps it and decides which jobs are small (size.mjs). HQ cannot change it.
+    @objc func toggleSmallJobs() {
+        guard child != nil else { explain("The worker is not running. Try again in a minute."); return }
+        if smallJobs { send(["smallJobs":false]); return }
+        let alert = NSAlert()
+        alert.messageText = "Run small jobs without asking on this Mac?"
+        alert.informativeText = "A small job starts here as soon as a founder approves its exact plan, in HQ, in Slack or in a connected chat. This Mac decides what is small: at most 2 tasks and 12 agent starts, and no files about money, stock, sign-in, access, the database, server code or settings, none of the app's own tests and no outside model. Jobs that only read count as small. Every other job still asks here once. You get a notification when one starts, and Stop still works. The most a job can do is open a draft pull request. Agents use this Mac's accounts, so plan limits or paid usage may apply."
+        alert.addButton(withTitle:"Cancel")
+        alert.addButton(withTitle:"Run small jobs without asking")
+        NSApp.activate(ignoringOtherApps:true)
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        send(["smallJobs":true])
     }
     @objc func enrol() {
         guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish the current work first."); return }
@@ -1080,6 +1097,13 @@ final class App: NSObject, NSApplicationDelegate {
                    let fence=l["fence"] as? Int, fence > 0 { lease=(goal,fence) } else { lease=nil }
                 continue
             }
+            if let on=msg["smallJobs"] as? Bool { smallJobs=on; smallItem?.state = on ? .on : .off }
+            // A small job started by itself: the menu is busy, so Stop works, until objectiveEnd.
+            if msg["autoStarted"] as? Bool == true {
+                objectiveBusy = true
+                objectiveStatus.title = "HQ job · running a small job…"
+                continue
+            }
             if let progress=msg["jobState"] as? String {
                 state.title=progress
                 continue
@@ -1135,7 +1159,7 @@ final class App: NSObject, NSApplicationDelegate {
                 objectiveStatus.toolTip = message
                 if msg["loopFinished"] as? Bool == true {
                     DispatchQueue.main.async { [weak self] in self?.showLoop(message) }
-                } else {
+                } else if msg["quiet"] as? Bool != true {
                     // From the run loop, not a main-queue block: replies keep flowing while the note is open.
                     perform(#selector(explainLater(_:)), with:("HQ 10.0 · " + message) as NSString, afterDelay:0, inModes:[.common])
                 }
