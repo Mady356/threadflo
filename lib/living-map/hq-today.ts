@@ -171,8 +171,8 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
     const reply = row.kind === "reply";
     push({ key: "whatsapp:" + row.kind + ":" + row.account + ":" + row.contact + ":" + row.since, kind: "whatsapp", tone: reply ? "warn" : "accent",
       icon: reply ? "message-circle" : "clock-3", eyebrow: "WhatsApp · " + row.account,
-      title: (reply ? "Reply to " : "Follow up with ") + row.contact,
-      detail: reply ? "Their message has waited " + row.waited + (row.mine ? "" : " · not your number") : "No answer for " + row.waited + (row.mine ? "" : " · not your number"),
+      title: (reply ? row.group ? "Reply in " : "Reply to " : row.group ? "Follow up in " : "Follow up with ") + row.contact,
+      detail: reply ? (row.group ? "Someone asked you " + row.waited + " ago" : "Their message has waited " + row.waited) + (row.mine ? "" : " · not your number") : "No answer for " + row.waited + (row.mine ? "" : " · not your number"),
       action: "Open chats", href: "/internal/communication-pilot" }, (reply ? 0 : 1e15) + Date.parse(row.since));
   }
   // Logistics: worked out by HQ from what the founders entered and from this HQ's own settings.

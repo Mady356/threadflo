@@ -52,7 +52,13 @@ export interface PilotStore {
   connectorSeen(accountId: string, state: ConnectorState): Promise<void>;
   /** One line per stored 1:1 chat: who wrote when. Enough for the outreach status without reading message text. */
   chatSummaries(accountIds: string[]): Promise<ChatSummary[]>;
+  /** One line per stored group: who wrote last, and the first time someone asked us since we last wrote. No text or names. */
+  groupSummaries(accountIds: string[]): Promise<GroupSummary[]>;
+  /** The hash HQ keeps of the Mac's key, to make the link to the page on that Mac. Never sent to a browser. */
+  connectorKeyHash(accountId: string): Promise<string | null>;
 }
+
+export type GroupSummary = { accountId: string; conversationKey: string; lastOurs: string | null; lastTheirs: string | null; askedAt: string | null };
 
 export type ChatSummary = {
   accountId: string; conversationKey: string; phone: string | null; firstAt: string; startedByUs: boolean;
@@ -162,6 +168,25 @@ export class SqlPilotStore implements PilotStore {
     return row ? toAccount(row) : null;
   }
 
+  async connectorKeyHash(accountId: string) {
+    const { rows: [row] } = await this.db.query<{ connector_key_hash: string | null }>(`select connector_key_hash from ${this.t("accounts")} where id = $1`, [accountId]);
+    return row?.connector_key_hash ?? null;
+  }
+
+  async groupSummaries(accountIds: string[]) {
+    if (!accountIds.length) return [];
+    const { rows } = await this.db.query(
+      `with m as (
+         select account_id, conversation_key, occurred_at, event->>'fromBusiness' = 'true' as ours, coalesce(event->>'addressedToUs', 'false') = 'true' as asked
+         from ${this.t("events")} where account_id = any($1::uuid[]) and event_type = 'message' and event->>'conversationKind' = 'group'
+       ), g as (
+         select account_id, conversation_key, max(occurred_at) filter (where ours) as last_ours, max(occurred_at) filter (where not ours) as last_theirs from m group by 1, 2
+       )
+       select g.*, (select min(m.occurred_at) from m where m.account_id = g.account_id and m.conversation_key = g.conversation_key and m.asked and not m.ours
+         and (g.last_ours is null or m.occurred_at > g.last_ours)) as asked_at from g`, [accountIds]);
+    return rows.map((r): GroupSummary => ({ accountId: r.account_id, conversationKey: r.conversation_key, lastOurs: iso(r.last_ours), lastTheirs: iso(r.last_theirs), askedAt: iso(r.asked_at) }));
+  }
+
   async setConnectorKey(accountId: string, hash: string) {
     await this.db.query(`update ${this.t("accounts")} set connector_key_hash = $2, connector_state = null, connector_seen_at = null, connector_connected_at = null where id = $1`, [accountId, hash]);
   }
@@ -209,6 +234,20 @@ export class MemoryPilotStore implements PilotStore {
     this.keys.set(accountId, hash);
     const a = this.list.find((x) => x.id === accountId);
     if (a) a.connector = { hasKey: true, state: null, seenAt: null, connectedAt: null };
+  }
+  async connectorKeyHash(accountId: string) {
+    return this.keys.get(accountId) ?? null;
+  }
+  async groupSummaries(accountIds: string[]) {
+    const out = new Map<string, GroupSummary>();
+    const rows = this.rows.flatMap((r) => (accountIds.includes(r.accountId) && r.event.type === "message" && r.event.conversationKind === "group" ? [{ accountId: r.accountId, e: r.event }] : []));
+    for (const { accountId, e } of rows.sort((a, b) => a.e.sentAt.localeCompare(b.e.sentAt))) {
+      const key = `${accountId}:${e.providerConversationId}`;
+      const s = out.get(key) ?? { accountId, conversationKey: e.providerConversationId, lastOurs: null, lastTheirs: null, askedAt: null };
+      if (e.fromBusiness) { s.lastOurs = e.sentAt; s.askedAt = null; } else { s.lastTheirs = e.sentAt; if (e.addressedToUs) s.askedAt ??= e.sentAt; }
+      out.set(key, s);
+    }
+    return [...out.values()];
   }
   async connectorSeen(accountId: string, state: ConnectorState) {
     const a = this.list.find((x) => x.id === accountId);

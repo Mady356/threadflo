@@ -1,11 +1,11 @@
-import { createHash, randomBytes } from "node:crypto";
-import { ingestPayload, providerFor } from "./service";
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { ingestPayload, providerFor, trackChosen } from "./service";
 import { connectorStates, type ConnectorState, type IngestCounts, type PilotAccount, type PilotStore } from "./store";
 
 /**
- * The API for HQ's own connector (hq-whatsapp-mac). A key opens one account and does two things: read which numbers
- * that account tracks, and add events for them. It cannot read chats back, change what is tracked, or reach anything
- * else in HQ. HQ stores only the key's hash; making a new key ends the old one.
+ * The API for HQ's own connector (hq-whatsapp-mac). A key opens one account and does three things: read which
+ * people and groups that account tracks, add ones the owner ticked on that Mac, and add events for them. It cannot stop
+ * or delete anything, read chats back, or reach anything else in HQ. HQ stores only the key's hash; making a new key ends the old one.
  */
 const KEY = /^tfwa_[A-Za-z0-9_-]{43}$/;
 export const connectorKeyHash = (key: string) => createHash("sha256").update(`connector:${key}`).digest("hex");
@@ -19,6 +19,15 @@ export async function createConnectorKey(store: PilotStore, account: PilotAccoun
   return key;
 }
 
+/**
+ * The link to the private page on the owner's Mac, where they tick people and groups. The Mac makes the same token from
+ * its own key (hq-whatsapp-mac/picker.mjs), so HQ stores nothing new. It ends within two hours and opens only that page.
+ */
+export async function pickerLink(store: PilotStore, account: PilotAccount, now: Date) {
+  const hash = account.connector?.hasKey ? await store.connectorKeyHash(account.id) : null;
+  return hash ? `http://127.0.0.1:47821/#${createHmac("sha256", hash).update(`pick:${Math.floor(now.getTime() / 3_600_000)}`).digest("base64url")}` : null;
+}
+
 type Reply = { status: number; body: Record<string, unknown> };
 const refuse = (status: number, error: string): Reply => ({ status, body: { error } });
 
@@ -29,6 +38,9 @@ export async function connectorAccount(store: PilotStore, authorization: string 
   return account?.providerKind === "linked_device" ? account : null;
 }
 
+/** What the Mac needs to know. `account` makes the codes that stand for group members. */
+const tells = (account: PilotAccount, policy: PilotAccount["chatPolicy"]) => ({ label: account.label, phone: account.routingKey, account: account.id, tracked: policy.numbers, groups: policy.groups });
+
 export async function handleConnector(store: PilotStore, account: PilotAccount, body: any): Promise<Reply> {
   // The Mac unlinks its own storage on this answer.
   if (account.state !== "active") return refuse(410, "revoked");
@@ -37,7 +49,12 @@ export async function handleConnector(store: PilotStore, account: PilotAccount, 
   if (body?.action === "sync") {
     if (!connectorStates.includes(body.state)) return refuse(400, "invalid_command");
     await store.connectorSeen(account.id, body.state as ConnectorState);
-    return { status: 200, body: { label: account.label, phone: account.routingKey, tracked: account.chatPolicy.numbers } };
+    return { status: 200, body: tells(account, account.chatPolicy) };
+  }
+
+  if (body?.action === "track") {
+    const chosen = await trackChosen(store, account, body.contacts, body.groups);
+    return chosen ? { status: 200, body: { ...tells(account, chosen.policy), groupsRefused: chosen.groupsRefused } } : refuse(400, "invalid_command");
   }
 
   if (body?.action === "events") {

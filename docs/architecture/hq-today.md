@@ -29,6 +29,7 @@ Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `9
 | Waiting on a Mac | An approved plan waits for a Mac: for a person's click there, or for its own start of a small job | Confirmed or declined on the Mac | Open job |
 | Question from Slack or a [chat](hq-chat-connector.md) | A question note is open | Marked answered | Answer (opens the note in place) |
 | WhatsApp: Reply to / Follow up with | On a founder's own number that lists this founder: the contact wrote last over 24 hours ago (amber), or we wrote last and they have not answered for 3 days ([pilot README](../communications/pilot/README.md)) | Someone replies, or the contact is no longer tracked | Open chats |
+| WhatsApp: Reply in / Follow up in | A group the founder chose: someone mentioned or replied to them over 24 hours ago (amber), or they wrote last and nobody answered for 3 days | They write in the group, or stop tracking it | Open chats |
 | WhatsApp has stopped updating | The connector on a founder's Mac was refused or unlinked by WhatsApp, or has not been connected for a day. Shown first: the other WhatsApp rows may be out of date | It connects again | Open chats |
 | Renewal | An account renews within 30 days or its date has passed (overdue first) | The date is moved on in Logistics | Renew (Logistics) |
 | One person can sign in | An account has nobody besides its owner | Someone is added | Share access |

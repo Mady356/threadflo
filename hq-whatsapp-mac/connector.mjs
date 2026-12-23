@@ -1,4 +1,5 @@
 // The running connector: WhatsApp in, HQ out. Reads only. Everything it needs is passed in, so it is tested without either.
+import { Directory } from './directory.mjs';
 import { Outbox } from './vault.mjs';
 import { translator } from './wire.mjs';
 
@@ -15,15 +16,24 @@ export const explain = {
   revoked: 'This account was revoked in HQ. Run "npm run unlink" to remove it from this Mac.',
 };
 
-export function connector({ vault, auth, hq, connect, normalize, log = () => {}, onQr = null, onOpen = () => {}, onStop = () => {},
+export function connector({ vault, auth, hq, connect, normalize, log = () => {}, onQr = null, hold = false, onOpen = () => {}, onStop = () => {},
   every = 60_000, timer = setTimeout, clear = clearTimeout, clock = Date.now }) {
   const outbox = new Outbox(vault);
   let policy = JSON.parse(vault.read('policy') ?? 'null');
-  let tracked = new Set(policy?.tracked ?? []);
+  const chosen = p => new Set([...(p?.tracked ?? []), ...(p?.groups ?? [])]);
+  let tracked = chosen(policy);
   let socket = null, generation = 0, state = 'connecting', stopped = null, failures = 0, hqFailures = 0;
   let work = Promise.resolve(), flushing = null, reconnect = null, tick = null;
 
-  const wire = translator({ tracked: () => tracked, self: () => policy?.phone ?? null, lookup: jid => socket?.lookup(jid) ?? null, normalize, clock });
+  // While the owner chooses, right after linking, past messages wait in memory: WhatsApp sends them once. Nothing in here
+  // is written to disk, and whatever was not chosen is dropped.
+  let held = hold ? [] : null, heldBytes = 0, lastHistory = null, picked = null;
+  const everyone = { has: () => true };
+
+  const lookup = async jid => (await socket?.lookup(jid)) ?? null;
+  const people = new Directory(vault, { lookup });
+  const wire = translator({ tracked: () => (held ? everyone : tracked), self: () => policy?.phone ?? null, selfLid: () => socket?.selfLid?.() ?? null, account: () => policy?.account ?? null,
+    nameOf: jid => people.name(jid), lookup, normalize, clock });
 
   async function stop(reason, { tell = true } = {}) {
     if (stopped) return;
@@ -31,6 +41,8 @@ export function connector({ vault, auth, hq, connect, normalize, log = () => {},
     clear(reconnect); clear(tick);
     if (tell) { state = reason; await hq.sync(reason).catch(() => {}); }
     try { socket?.close(); } catch { /* already closed */ }
+    held = null;
+    try { people.save(); } catch { /* the vault may be full or gone */ }
     if (reason === 'logged_out') vault.wipe({ outbox: false }); // the old login can never work again
     log(`stopped: ${reason}`);
     onStop(reason, explain[reason] ?? reason);
@@ -43,11 +55,12 @@ export function connector({ vault, auth, hq, connect, normalize, log = () => {},
     return false;
   }
 
+  function adopt(next) { policy = next; tracked = chosen(next); vault.write('policy', JSON.stringify(next)); }
+
   async function sync() {
     try {
       const next = await hq.sync(state);
-      policy = next; tracked = new Set(next.tracked);
-      vault.write('policy', JSON.stringify(next));
+      adopt(next);
       return true;
     } catch (e) { if (!await refused(e)) log(`HQ: ${e.status || 'offline'}`); return false; }
   }
@@ -73,8 +86,17 @@ export function connector({ vault, auth, hq, connect, normalize, log = () => {},
   async function handle(name, value) {
     // Nothing is read until the linked phone is known to be this account's.
     if (socket?.self() !== policy?.phone) return;
+    if (name === 'chats' || name === 'contacts' || name === 'groups') { await people[name](value); return; }
+    if (name === 'history') { lastHistory = clock(); await people.contacts(value.contacts); await people.chats(value.chats); }
+    if (value.messages) await people.messages(value.messages);
     const history = name === 'history' || (name === 'messages' && value.type === 'append');
     const events = name === 'updates' ? await wire.updates(value) : name === 'reactions' ? await wire.reactions(value) : await wire.messages(value.messages);
+    if (events.length && held) {
+      heldBytes += events.reduce((n, e) => n + 200 + (e.text?.length ?? 0) * 2, 0);
+      if (heldBytes < 300_000_000) held.push({ events, history });
+      return;
+    }
+    if (name === 'history') people.save();
     if (events.length) { outbox.add(events, history); log(`${events.length} event(s) from tracked chats`); void flush(); }
   }
 
@@ -117,9 +139,17 @@ export function connector({ vault, auth, hq, connect, normalize, log = () => {},
     } });
   }
 
+  /** Send what was held for the people and groups now tracked, and forget the rest. */
+  function release() {
+    const waiting = held ?? []; held = null; heldBytes = 0;
+    for (const { events, history } of waiting) { const keep = events.filter(e => tracked.has(e.chat)); if (keep.length) outbox.add(keep, history); }
+    people.save();
+    void flush();
+  }
+
   async function beat() {
     if (stopped) return;
-    await sync(); await flush();
+    await sync(); await flush(); people.save();
     if (!stopped) tick = timer(beat, Math.min(every * 2 ** Math.min(hqFailures, 4), 900_000));
   }
 
@@ -133,6 +163,24 @@ export function connector({ vault, auth, hq, connect, normalize, log = () => {},
     },
     stop: () => stop('closed', { tell: false }),
     idle: async () => { await work; await flushing; },
+    /** The owner's own list, for the page on this Mac. */
+    people: () => { const all = people.list(policy?.phone), mark = r => ({ ...r, tracked: tracked.has(r.id) });
+      return { people: all.people.map(mark), groups: all.groups.map(mark), choosing: Boolean(held),
+        receiving: Boolean(held) && (lastHistory === null || clock() - lastHistory < 20_000) }; },
+    /** Only people and groups from that list can be added. */
+    async track(ids) {
+      const all = people.list(policy?.phone), want = new Set(ids), pick = rows => rows.filter(r => want.has(r.id) && !tracked.has(r.id));
+      const contacts = pick(all.people).map(r => ({ phone: r.id, name: r.name })), groups = pick(all.groups).map(r => ({ id: r.id, name: r.name, size: r.size }));
+      let refusedGroups = false;
+      if (contacts.length || groups.length) { const { groupsRefused, ...next } = await hq.track({ contacts, groups }); adopt(next); refusedGroups = groupsRefused; }
+      await work.catch(() => {});
+      if (held) release();
+      picked = clock();
+      return { people: contacts.length, groups: refusedGroups ? 0 : groups.length, groupsRefused: refusedGroups };
+    },
+    release: () => { if (held) release(); },
+    /** Chosen, and WhatsApp has sent nothing more of the past for a while. */
+    settled: () => picked !== null && clock() - Math.max(picked, lastHistory ?? 0) > 90_000,
     policy: () => policy,
     status: () => ({ state, stopped, waiting: outbox.size }),
   };

@@ -54,6 +54,8 @@ export type NormalizedEvent =
       providerMessageId: string;
       sender: ProviderIdentity;
       fromBusiness: boolean; // sent by the connected number itself
+      /** Groups: the message mentions the connected number, or replies to it. */
+      addressedToUs?: boolean;
       sentAt: string;
       sequence: number | null; // only when the provider supplies one
       body: MessageBody;

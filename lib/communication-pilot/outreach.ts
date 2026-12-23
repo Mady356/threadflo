@@ -1,7 +1,7 @@
 import type { CommunicationEngine } from "@/lib/communication-lab/engine";
 import { currentText } from "@/lib/communication-lab/intelligence";
 import type { Message } from "@/lib/communication-lab/types";
-import type { ChatSummary } from "./store";
+import type { ChatSummary, GroupSummary } from "./store";
 
 /**
  * Outreach tracker: for every 1:1 chat on a founder's number, who started it,
@@ -128,6 +128,32 @@ export function classify(chat: { lastAt: string; lastIsOurs: boolean; ours: numb
     reason = "They wrote last, within the reply window";
   }
   return { status, reason, days, hours };
+}
+
+export type GroupStatus = "asked_us" | "asked_recently" | "follow_up_due" | "waiting" | "quiet";
+export const GROUP_LABEL: Record<GroupStatus, string> = {
+  asked_us: "Group · they asked you", asked_recently: "Group · they asked you today", follow_up_due: "Group · follow-up due", waiting: "Group · you wrote last", quiet: "Group",
+};
+export const groupDue = (s: GroupStatus) => s === "asked_us" || s === "follow_up_due";
+
+/**
+ * A group waits for us only when someone mentioned us or replied to us and we have written nothing since, or when we
+ * wrote last and nobody has answered. Everyone else's talk in a group is never a reason to chase a founder.
+ */
+export function classifyGroup(g: Pick<GroupSummary, "lastOurs" | "lastTheirs" | "askedAt">, now: Date, opts: OutreachOptions = {}) {
+  const followUpDays = opts.followUpDays ?? 3, replyDueHours = opts.replyDueHours ?? 24;
+  const hours = (at: string) => Math.max(0, Math.floor((now.getTime() - Date.parse(at)) / 3_600_000));
+  const waited = (h: number) => (h < 48 ? `${h} ${h === 1 ? "hour" : "hours"}` : `${Math.floor(h / 24)} days`);
+  if (g.askedAt) {
+    const h = hours(g.askedAt);
+    return { status: (h >= replyDueHours ? "asked_us" : "asked_recently") as GroupStatus, since: g.askedAt, hours: h, waited: waited(h) };
+  }
+  if (g.lastOurs && (!g.lastTheirs || g.lastOurs >= g.lastTheirs)) {
+    const h = hours(g.lastOurs);
+    return { status: (h >= followUpDays * 24 ? "follow_up_due" : "waiting") as GroupStatus, since: g.lastOurs, hours: h, waited: waited(h) };
+  }
+  const since = g.lastTheirs ?? g.lastOurs ?? now.toISOString(), h = hours(since);
+  return { status: "quiet" as GroupStatus, since, hours: h, waited: waited(h) };
 }
 
 export type DigestRow = {

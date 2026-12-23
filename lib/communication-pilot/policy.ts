@@ -14,6 +14,8 @@ export type ChatPolicy = {
   mode: "allowlist" | "denylist"; numbers: string[]; groups: string[];
   /** What the owner calls a tracked contact ("Anita"), by number. Shown in HQ instead of the number. */
   names?: Record<string, string>;
+  /** Groups the owner picked: what WhatsApp calls them and how many people were in them then, by group id. */
+  groupInfo?: Record<string, { name: string; size: number | null }>;
 };
 
 export type FilterResult = {
@@ -23,6 +25,9 @@ export type FilterResult = {
 
 /** Digits a provider or our own storage gives are already international; a bare 10-digit one is not an Indian mobile. */
 export const internationalPhone = (digits: string | null | undefined) => (digits ? normalisePhone(`+${String(digits).replace(/\D/g, "")}`) : null);
+
+/** One line of plain text, safe to show. */
+export const label = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\p{Cc}\p{Cf}]+/gu, " ").trim().slice(0, max) : "");
 
 /** `stored`: read back from the database, where numbers are already international digits. */
 export function parsePolicy(raw: unknown, { stored = false } = {}): ChatPolicy {
@@ -34,10 +39,16 @@ export function parsePolicy(raw: unknown, { stored = false } = {}): ChatPolicy {
   const names: Record<string, string> = {};
   for (const [k, v] of Object.entries(p.names && typeof p.names === "object" ? p.names : {})) {
     const phone = parse(k);
-    const name = typeof v === "string" ? v.replace(/[\r\n]+/g, " ").trim().slice(0, 60) : "";
+    const name = label(v, 60);
     if (phone && name) names[phone] = name;
   }
-  return { mode: p.mode, numbers: [...new Set(numbers)], groups: [...new Set(groups)], ...(Object.keys(names).length ? { names } : {}) };
+  const listed = new Set(groups);
+  const groupInfo: NonNullable<ChatPolicy["groupInfo"]> = {};
+  for (const [id, v] of Object.entries(p.groupInfo && typeof p.groupInfo === "object" ? p.groupInfo : {})) {
+    const name = label(v?.name, 80);
+    if (listed.has(id) && name) groupInfo[id] = { name, size: Number.isInteger(v.size) && v.size! > 0 && v.size! < 100_000 ? v.size! : null };
+  }
+  return { mode: p.mode, numbers: [...new Set(numbers)], groups: [...new Set(groups)], ...(Object.keys(names).length ? { names } : {}), ...(Object.keys(groupInfo).length ? { groupInfo } : {}) };
 }
 
 export function chatAllowed(policy: ChatPolicy, event: Extract<NormalizedEvent, { type: "message" }>) {
