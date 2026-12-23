@@ -75,17 +75,18 @@ export function sealed({folder,modules,node=process.execPath,user=homedir(),comm
  finally{if(dir)rmSync(dir,{recursive:true,force:true})}
 }
 /** '' when this Mac can run these tests for work that starts at this commit, or why not. No tests named: nothing to run. */
-export function suitesReady({repo,folder,base,names,check=sealed}){
+// source: where the pinned commit can be read, when it is not in the checkout itself (ship.mjs).
+export function suitesReady({repo,source=repo,folder,base,names,check=sealed}){
  if(!names.length)return '';
  try{
-  const scripts=JSON.parse(show(repo,base,'package.json')).scripts||{};
+  const scripts=JSON.parse(show(source,base,'package.json')).scripts||{};
   if(!names.every(n=>suiteNames.includes(n)&&Object.hasOwn(scripts,n)&&suiteCommands(scripts[n])))return 'loop_tests_unavailable';
  }catch{return 'loop_tests_unavailable'}
- try{if(!dependenciesMatch(readFileSync(join(repo,'node_modules/.package-lock.json'),'utf8'),show(repo,base,'package-lock.json')))return 'loop_dependencies'}
+ try{if(!dependenciesMatch(readFileSync(join(repo,'node_modules/.package-lock.json'),'utf8'),show(source,base,'package-lock.json')))return 'loop_dependencies'}
  catch{return 'loop_dependencies'}
  return check({folder,modules:join(repo,'node_modules')})?'':'sandbox_unavailable';
 }
-function once({bin,args,env,cwd,timeout,signal}){
+export function once({bin,args,env,cwd,timeout,signal}){
  return new Promise(done=>{
   let out='',late=false,over=false;
   const child=spawn(bin,args,{cwd,env,detached:true,stdio:['ignore','pipe','pipe']});
@@ -104,11 +105,11 @@ function once({bin,args,env,cwd,timeout,signal}){
  * Runs the named tests in `work`, a clone that already holds the combined patches. The scripts are read from the pinned
  * commit, never from the clone. Resolves to {ok,results:[{name,ok}]} and on the first failure {suite,detail}.
  */
-export async function runSuites({repo,folder,work,base,names,signal,deadline=Infinity,command=sandboxCommand,check=sealed,node=process.execPath,user=homedir(),now=Date.now}){
- const why=suitesReady({repo,folder,base,names,check});
+export async function runSuites({repo,source=repo,folder,work,base,names,signal,deadline=Infinity,command=sandboxCommand,check=sealed,node=process.execPath,user=homedir(),now=Date.now}){
+ const why=suitesReady({repo,source,folder,base,names,check});
  if(why)throw new Stop(why==='sandbox_unavailable'?'The macOS sandbox is not available, so the repository tests were not run.':'The repository tests cannot run on this Mac any more.');
- const scripts=JSON.parse(show(repo,base,'package.json')).scripts,modules=realpathSync(join(repo,'node_modules')),place=realpathSync(work),results=[];
- symlinkSync(modules,join(place,'node_modules'));
+ const scripts=JSON.parse(show(source,base,'package.json')).scripts,modules=realpathSync(join(repo,'node_modules')),place=realpathSync(work),results=[];
+ if(!existsSync(join(place,'node_modules')))symlinkSync(modules,join(place,'node_modules'));
  for(const name of names){
   const home=realpathSync(mkdtempSync(join(folder,'home-'))),limit=Math.min(now()+loopLimits.suiteMinutes*60000,deadline);
   try{

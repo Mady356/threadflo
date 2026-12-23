@@ -594,7 +594,7 @@ else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',[bin,...a].join(' ')+'\\n');
   if(!msg.n)return;
   const body=JSON.parse(msg.payload);
   if(msg.route==='claim'){
-   assert.deepEqual(body,{repository,deliver:true,pictures:true});
+   assert.deepEqual(body,{repository,deliver:true,ship:true,pictures:true});
    if(!queue.length){drained();send({n:msg.n,status:200,data:{job:null}});return}
    claims++;send({n:msg.n,status:200,data:queue.shift()});
   }else if(msg.route==='report'){

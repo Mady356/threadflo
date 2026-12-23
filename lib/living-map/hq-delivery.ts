@@ -10,7 +10,7 @@ export const deliveryBase = "main";
 export const deliveryAttempts = 3;
 
 type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+export const isObject = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const branchOf = /^hq\/job-([0-9a-f]{8})(?:-[2-9])?$/;
 const commitOf = /^[0-9a-f]{40}$/;
 const reasonOf = /^[a-z][a-z0-9_]{0,63}$/;

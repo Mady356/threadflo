@@ -8,7 +8,10 @@ import { deliverNotice, type NoticeJob, type WorkerNotice } from "./hq-notify";
 import { slackConfig } from "./hq-slack";
 import { founderLabels } from "./hq-logistics";
 import { notesApi } from "./hq-slack-notes";
-import { refreshPlan, threadNotice, threadStarted, type ThreadDeps } from "./hq-slack-plans";
+import { componentRegistry } from "./component-workspace-server";
+import { atlas } from "./atlas";
+import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
+import { refreshPlan, refreshResult, threadNotice, threadShip, threadStarted, type PlansDeps, type ThreadDeps } from "./hq-slack-plans";
 import { configuredFounderLabel } from "./hq-todos-view";
 import { authenticateWorker, WorkerError, type WorkerDevice } from "./hq-worker";
 
@@ -76,14 +79,26 @@ function threads(): ThreadDeps | null {
   const config = slackConfig();
   return config && { config, send: notesApi(config), label: founderOf };
 }
+/** What a change asked on the job's page needs. Without Slack set up nothing is posted, and the follow-up is made all the same. */
+export function changeDeps(db: Pool): PlansDeps {
+  const known = threads(), components = componentRegistry();
+  return { config: known?.config ?? { token: "", signingSecret: "", channel: "", team: "", origin: "" }, send: known?.send ?? (async () => null), label: founderOf, account: founderAccount,
+    founders: new Map(), match: [], understand: null, items: components.components.map(item => ({ id: item.id, name: atlas[item.id]?.name ?? item.name })),
+    pin: { repository, baseline: components.revision }, tell: notice => announce(db, notice) };
+}
 const afterwards = (task: () => Promise<unknown>) => {
   const run = () => task().catch(error => console.error("[hq-slack-plans] not sent", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown")));
   try { after(run); } catch { void run(); }
 };
-/** A founder approved, paused, resumed or cancelled somewhere else: a plan shown in a Slack thread is redrawn. */
+/** A founder approved, paused, resumed, cancelled or merged somewhere else: the plan and the result shown in a Slack thread are redrawn. */
 export function redrawPlan(db: Pool, goal: unknown) {
   const deps = threads();
-  if (deps && typeof goal === "string") afterwards(() => refreshPlan(db, goal, deps));
+  if (deps && typeof goal === "string") afterwards(async () => { await refreshPlan(db, goal, deps); await refreshResult(db, goal, deps); });
+}
+/** A Mac answered about a job's open pull request: its Slack thread says so. "Still building" is not news. */
+export function announceShip(db: Pool, input: Record<string, unknown>, output: unknown) {
+  const deps = threads(), out = output as { ship?: unknown; live?: unknown } | null;
+  if (deps && typeof input.goal === "string" && typeof out?.ship === "string" && out.live !== "waiting") afterwards(() => threadShip(db, input.goal as string, deps));
 }
 /** A Mac moved a job to running: its Slack thread, if it has one, says so. */
 export function announceStart(db: Pool, input: Record<string, unknown>, output: unknown) {

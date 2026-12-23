@@ -6,6 +6,7 @@ import { forChat, shownWhole } from "./hq-chat-tools";
 import { readLoop } from "./hq-loop";
 import { gatherContext, leavesOutContext } from "./hq-job-context";
 import { contextCount, planContext, planPicture, privateLine } from "./hq-job-context-view";
+import { canChange, canCheck, changeLimit, checkLines, jobShip, shipText, sizeOf } from "./hq-ship";
 import { jobSize, sizeLine } from "./hq-job-size";
 import { noticeFrom, type SlackOutcome, type WorkerNotice } from "./hq-notify";
 import { pictureNotice, pictureOf, pictureProblems, pictureWords, type PictureReader } from "./hq-picture";
@@ -29,11 +30,16 @@ import { founderControl, queueJob, replaceJob, transaction, WorkerError } from "
  *  - Only the founder's own message becomes the task. Nobody else's text, no thread and no model's summary does.
  *  - Approve carries the exact plan's fingerprint. A plan HQ had to shorten or hold back has no Approve button.
  *  - A change makes a new job and ends the old one in one transaction (`replaceJob`), so an old button approves nothing.
+ *  - A finished pull request is merged only by a founder's press on Merge, which names its exact commit and the exact
+ *    commit of main it was checked with (hq-ship.ts). The Mac that built it checks again and merges; HQ cannot.
  *  - The Mac's own go-ahead is untouched: a person's click there, or its own start for a small job.
  */
 
 export const threadLimit = { task: 850, change: 500, objective: 1990, outline: 1200, revisions: 5 } as const;
-export const actions = { approve: "hq_plan_approve", cancel: "hq_plan_cancel", item: "hq_plan_item" } as const;
+export const actions = { approve: "hq_plan_approve", cancel: "hq_plan_cancel", item: "hq_plan_item",
+  merge: "hq_ship_merge", check: "hq_ship_check", change: "hq_ship_change" } as const;
+/** After "Change this", the next founder reply within this time is the change. */
+const askingHours = 24;
 
 type Json = Record<string, unknown>;
 type Message = Extract<SlackInbound, { kind: "message" }>;
@@ -130,9 +136,9 @@ const byGoal = async (db: Reader, goal: string) => (await (db as Pool).query<Row
   JOIN threadflo_hq.slack_threads t ON t.note::text=j.packet->'spec'->>'note' JOIN threadflo_hq.slack_notes n ON n.id=t.note WHERE j.goal=$1`, [goal])).rows[0] ?? null;
 
 type Job = { goal: string; state: string; control: string | null; waiting: boolean; plan: unknown; plan_sha256: string | null; approved: boolean; approved_by: string | null;
-  reason: string | null; candidate: Json | null; automatic: boolean };
+  reason: string | null; candidate: Json | null; automatic: boolean; worker: string | null };
 const jobOf = async (db: Reader, goal: string) => (await (db as Pool).query<Job>(`SELECT goal::text AS goal, state, control, (state='awaiting_plan_approval' AND worker IS NULL) AS waiting,
-    plan, plan_sha256, coalesce(approved_plan_sha256=plan_sha256, false) AS approved, approved_by::text AS approved_by, reason, candidate,
+    plan, plan_sha256, coalesce(approved_plan_sha256=plan_sha256, false) AS approved, approved_by::text AS approved_by, reason, candidate, worker::text AS worker,
     EXISTS (SELECT 1 FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence AND e.kind='mac_approved' AND e.details->>'automatic'='true') AS automatic
   FROM threadflo_hq.worker_jobs j WHERE goal=$1`, [goal])).rows[0] ?? null;
 
@@ -244,10 +250,18 @@ export async function threadNotice(db: Pool, notice: WorkerNotice, deps: ThreadD
   let text: string;
   if (notice.kind === "confirm") text = "Approved by " + capital(deps.label(job.approved_by)) + ". " + escape(sizeLine(jobSize(job.plan)));
   else if (notice.kind === "failed") text = "This stopped: " + escape(reasonText(notice.reason)) + ". Nothing was changed in the app. " + (thread.revision < threadLimit.revisions ? "Reply with different words to try again, or open it: " : "") + link(deps, job.goal);
-  else {
-    const delivery = jobDelivery(job), tests = forChat(object(object(job.candidate)?.receipt)?.tests ? object(object(object(job.candidate)?.receipt)?.tests)?.summary : "", 240);
-    text = (delivery?.state === "opened" ? "Finished. *<" + escape(delivery.url ?? "") + "|Draft pull request " + delivery.number + ">* is ready to review on GitHub. Nothing is merged."
-      : "Finished. No pull request was opened; the patches are on the Mac. " + link(deps, job.goal)) + (tests ? "\n" + escape(tests) : "");
+  else if (jobDelivery(job)?.state === "opened") {
+    const posted = await deps.send("chat.postMessage", { channel: thread.channel, thread_ts: thread.root_ts, unfurl_links: false, unfurl_media: false, ...resultMessage(deps, thread, job, names) });
+    if (typeof posted?.ts === "string" && slackTs.test(posted.ts)) {
+      await keep(db, job.goal, { message: posted.ts });
+      // The Mac may have answered while Slack did.
+      await refreshResult(db, job.goal, deps, names);
+    }
+    await refreshPlan(db, notice.goal, deps, names);
+    return posted ? "posted" : "failed";
+  } else {
+    const tests = forChat(object(object(job.candidate)?.receipt)?.tests ? object(object(object(job.candidate)?.receipt)?.tests)?.summary : "", 240);
+    text = "Finished. No pull request was opened; the patches are on the Mac. " + link(deps, job.goal) + (tests ? "\n" + escape(tests) : "");
   }
   const posted = await say(deps, thread.root_ts, text);
   if (notice.kind === "confirm" && typeof posted?.ts === "string" && slackTs.test(posted.ts)) {
@@ -257,6 +271,52 @@ export async function threadNotice(db: Pool, notice: WorkerNotice, deps: ThreadD
   }
   await refreshPlan(db, notice.goal, deps, names);
   return posted ? "posted" : "failed";
+}
+
+/**
+ * The result's message as it should look now: what changed, what was checked and what was not, the pull request, and
+ * buttons only for what can still be done with exactly this commit.
+ */
+function resultMessage(deps: ThreadDeps, thread: Row, job: Job, names: NoteItem[] = []) {
+  const known = readPlan(job.plan), delivery = jobDelivery(job)!, ship = jobShip(job), current = thread.goal === job.goal;
+  const tests = forChat(object(object(object(job.candidate)?.receipt)?.tests)?.summary, 240), checks = ship?.checks ? checkLines(ship.checks) : null;
+  const pull = `<${escape(delivery.url ?? "")}|Pull request ${delivery.number}>`;
+  const status = ship ? shipText(ship, ship.by ? capital(deps.label(ship.by)) : null) : { label: "Ready to review", text: "Nothing is merged. Press *Check for merging* and the Mac checks it against main first. If nothing happens, the app on the Mac is too old: run install.sh there." };
+  const changed = known?.kind === "plan" ? known.tasks.slice(0, 8).map(task => `• *${escape(nameOf(task.component, names))}*: ${escape(forChat(task.instructions, 220))}\n   ${escape(clip(task.files.join(", "), 200))}`) : [];
+  const list = (rows: string[]) => rows.map(row => "• " + escape(row) + ".").join("\n");
+  const value = JSON.stringify({ g: job.goal, n: delivery.number, h: ship?.head ?? null, m: ship?.checks?.main ?? null });
+  const open = current && ["awaiting_delivery", "candidate_ready"].includes(job.state);
+  const buttons = [
+    ...(open && ship?.state === "ready" ? [button(actions.merge, "Merge", value, { style: "primary", confirm: { title: plain("Merge this?"),
+      text: plain("The Mac checks it once more, merges it into main and HQ is rebuilt with it. The merchant app is not released."), confirm: plain("Merge"), deny: plain("Not yet") } })] : []),
+    ...(open && canCheck(job) && ship?.state !== "ready" && ship?.state !== "replaced" ? [button(actions.check, ship ? "Check again" : "Check for merging", value)] : []),
+    ...(open && canChange(job) && thread.revision < threadLimit.revisions ? [button(actions.change, "Change this", value)] : [])];
+  const blocks = [section(`*Finished${thread.revision && current ? ", version " + (thread.revision + 1) : ""}: ${escape(known?.kind === "plan" ? forChat(known.goal, 200) : "this task")}*\n${pull}${ship?.checks ? " · " + sizeOf(ship.checks) : ""}`),
+    ...(changed.length ? [section(clip("*What it changes, from the approved plan*\n" + changed.join("\n"), 2900))] : []),
+    ...(tests ? [section("*Checked while building*\n" + escape(tests))] : []),
+    ...(checks ? [section(clip("*Checked on top of main*\n" + list(checks.passed) + "\n*Not checked*\n" + list(checks.not), 2900))] : []),
+    section(`*${status.label}.* ${ship ? escape(status.text) : status.text} ${link(deps, job.goal)}`),
+    ...(buttons.length ? [{ type: "actions", elements: buttons }] : [])];
+  return { text: `Pull request ${delivery.number}: ${status.label}`, blocks };
+}
+const messageOf = (job: Job | null) => { const ts = object(job?.candidate)?.message; return typeof ts === "string" && slackTs.test(ts) ? ts : null; };
+const keep = (db: Reader, goal: string, values: Json) => (db as Pool).query(`UPDATE threadflo_hq.worker_jobs SET candidate=(candidate::jsonb || $2::jsonb)::json WHERE goal=$1 AND candidate IS NOT NULL`, [goal, JSON.stringify(values)]);
+/** Redraws the result's message after anything that changes what can be done with it. */
+export async function refreshResult(db: Pool, goal: string, deps: ThreadDeps, names: NoteItem[] = []) {
+  if (!(await threadsStored(db))) return false;
+  const thread = await byGoal(db, goal), job = thread && await jobOf(db, goal), ts = messageOf(job);
+  if (!thread || !job || !ts || jobDelivery(job)?.state !== "opened") return false;
+  return Boolean(await deps.send("chat.update", { channel: thread.channel, ts, ...resultMessage(deps, thread, job, names) }));
+}
+/** The Mac answered about the pull request: the result's message follows, and one short reply says what a founder would want to know. */
+export async function threadShip(db: Pool, goal: string, deps: ThreadDeps, names: NoteItem[] = []) {
+  if (!(await refreshResult(db, goal, deps, names))) return false;
+  const thread = await byGoal(db, goal), ship = jobShip((await jobOf(db, goal))!);
+  if (!thread || !ship || !["ready", "blocked", "merged", "closed"].includes(ship.state)) return false;
+  const { label, text } = shipText(ship, ship.by ? capital(deps.label(ship.by)) : null);
+  // A draft that was closed because a newer version exists is news only in one line.
+  return Boolean(await say(deps, thread.root_ts, ship.state === "ready" ? `The checks passed for pull request ${ship.number}. *Merge* and *Change this* are under the result above.`
+    : `*Pull request ${ship.number}: ${label}.* ${escape(text)}`));
 }
 
 const startedText = (deps: ThreadDeps, ts: string, job: Job) => change(deps, ts, "Approved by " + capital(deps.label(job.approved_by)) + ". " +
@@ -389,6 +449,7 @@ async function tellError(deps: PlansDeps, root: string, error: unknown) {
   }
   await say(deps, root, error.code === "task_too_long" ? "With all the changes this task is too long for a Mac to plan. Start a new one in fewer words."
     : error.code === "already_running" ? "It is already running, so its plan can’t change any more. Press *Cancel* under the plan to stop it, or wait for the result and start a new task."
+      : error.code === "already_merging" ? "It is being merged or already merged, so it can’t change any more. Start a new task for the next step."
       : error.code === "invalid_transition" ? "This task is over, so HQ changed nothing. Start a new one: write @Threadflo HQ and what to do." : escape(errorText(error.code)));
 }
 
@@ -474,6 +535,10 @@ async function reply(db: Pool, thread: Row, event: Message, text: string, label:
   const job = thread.goal ? await jobOf(db, thread.goal) : null;
   if (short) {
     const waiting = job?.waiting && !job.approved && !job.control;
+    if (!waiting && short === "yes" && job && thread.goal === job.goal && jobShip(job)?.state === "ready") {
+      await say(deps, thread.root_ts, "To merge, press *Merge* under the result. A typed yes doesn’t count.");
+      return "press_button";
+    }
     if (waiting) await say(deps, thread.root_ts, short === "yes" ? "To approve, press *Approve* under the plan. A typed yes doesn’t count, so nobody approves the wrong version."
       : "To cancel, press *Cancel* under the plan. Or reply with what to change.");
     return waiting ? "press_button" : "ignored";
@@ -484,12 +549,61 @@ async function reply(db: Pool, thread: Row, event: Message, text: string, label:
     if (component) { await started(db, thread, account, component, label, deps); return "started"; }
   }
   if (text.length > threadLimit.change) { await say(deps, thread.root_ts, long(threadLimit.change, text.length)); return "long"; }
+  // Talk about a finished result is not a new job. Only a reply after "Change this" is.
+  if (job && canChange(job) && thread.revision < threadLimit.revisions) {
+    const asked = Date.parse(String(object(object(job.candidate)?.asking)?.at ?? ""));
+    if (!(Date.now() - asked < askingHours * 3_600_000)) { await say(deps, thread.root_ts, "To change this result, press *Change this* under it first, then reply with what to change. Nothing was started."); return "press_button"; }
+  }
   if (picture && morePictures(event)) await say(deps, thread.root_ts, onePicture);
   return revise(db, thread, account, { by: label, text: text || (picture ? "Look at the new picture." : ""), ...(picture && { picture }) }, deps);
 }
 
 const itemOf = async (db: Pool, goal: string | null) => goal ? (await db.query<{ item: string | null }>(
   "SELECT packet->'knowledge'->'pinned'->'components'->>0 AS item FROM threadflo_hq.worker_jobs WHERE goal=$1", [goal])).rows[0]?.item ?? null : null;
+
+/** What the next plan is told about a version that was already built: its code is on no branch the Mac starts from. */
+const builtOutline = (outline: string | null, built?: number) => built ? clip(`This was built once as pull request ${built}, which is NOT merged: none of it is in the code yet, so plan all of it again.\n${outline ?? ""}`, threadLimit.outline) : outline;
+
+/**
+ * "Change this" on the job's page in HQ. A task from a Slack thread goes through its thread, so both places agree. A job
+ * from another note becomes a follow-up with the same note. Jobs from a session have no note, and are changed there.
+ */
+export async function changeResult(db: Pool, account: string, label: string, goal: string, value: unknown, deps: PlansDeps): Promise<{ goal: string; state: "queued"; control: null }> {
+  const text = typeof value === "string" ? plainWords(value.replace(/[<>&]/g, " "), null) : "";
+  if (!text || text.length > threadLimit.change) throw new WorkerError("invalid_command", 400);
+  if (looksPrivate(text)) throw new WorkerError("private_text", 400);
+  const thread = await threadsStored(db) ? await byGoal(db, goal) : null;
+  if (thread) {
+    if (thread.goal !== goal) throw new WorkerError("invalid_transition");
+    const job = await jobOf(db, goal);
+    if (!job || !canChange(job)) throw new WorkerError(["merge", "merging", "merged"].includes(job ? jobShip(job)?.state ?? "" : "") ? "already_merging" : "invalid_transition");
+    if (await revise(db, thread, account, { by: label, text }, deps) !== "revised") throw new WorkerError("invalid_transition");
+    return { goal: (await byRoot(db, thread.channel, thread.root_ts))!.goal!, state: "queued", control: null };
+  }
+  // The follow-up is a new job, so it gets what HQ knows now, unless the context was left out of this one.
+  const { rows: [about] } = await db.query<{ item: string | null; note: string | null }>("SELECT packet->'knowledge'->'pinned'->'components'->>0 AS item, packet->'spec'->>'note' AS note FROM threadflo_hq.worker_jobs WHERE goal=$1", [goal]);
+  const context = about?.item && about.note ? (await gatherContext(db, { component: about.item, task: text, founder: account, note: about.note })).context : null;
+  return transaction(db, async client => {
+    const old = await replaceJob(client, account, goal);
+    const spec = object(old.packet.spec), note = spec?.note, pinned = object(object(old.packet.knowledge)?.pinned)?.components;
+    // Only a finished job with a pull request is changed here: anything else has its own controls on the page.
+    if (!old.built || old.packet.kind !== "note" || typeof note !== "string" || typeof spec?.objective !== "string" || !Array.isArray(pinned)) throw new WorkerError("invalid_transition");
+    const { rows: [{ versions }] } = await client.query<{ versions: number }>("SELECT count(*)::int AS versions FROM threadflo_hq.worker_jobs WHERE packet->>'kind'='note' AND packet->'spec'->>'note'=$1", [note]);
+    if (versions > changeLimit) throw new WorkerError("change_limit");
+    const objective = composeObjective({ task: spec.objective, changes: [{ by: label, text }], applied: 0, outline: builtOutline(outlineOf(old.plan, deps.items), old.built) });
+    if (!objective) throw new WorkerError("task_too_long", 400);
+    const next = randomUUID();
+    await queueJob(client, account, next, notePacket(next, note, objective, String(pinned[0]), { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, readLoop(old.packet.loop),
+      { ...(old.packet.context === null ? { context: null } : context && { context }) }));
+    for (const table of ["slack_notes", "chat_notes"]) {
+      if ((await client.query("SELECT to_regclass($1) AS found", ["threadflo_hq." + table])).rows[0].found) {
+        await client.query(`UPDATE threadflo_hq.${table} SET queued_goal=$2, queued_by=$3, queued_at=clock_timestamp(), updated_at=clock_timestamp() WHERE id=$1`, [note, next, account]);
+      }
+    }
+    return { goal: next, state: "queued" as const, control: null };
+  });
+}
+
 /**
  * A change to the task: one transaction locks the thread, ends the current job and queues its successor. Two founders at
  * once are taken one after the other, so both changes count. An approval pressed at the same moment either came first, and
@@ -518,7 +632,7 @@ async function revise(db: Pool, before: Row, account: string, asked: Change, dep
     // A founder may have reworded and queued the draft in HQ: those words are the task now.
     const ran = object(old.packet.spec)?.objective;
     if (!row.revision && typeof ran === "string" && ran !== composeObjective(row) && ran.length <= threadLimit.task) { task = ran; changes = changes.filter(item => item.picture).map(item => ({ ...item, text: "" })); applied = 0; }
-    const outline = outlineOf(old.plan, deps.items) ?? row.outline;
+    const outline = builtOutline(outlineOf(old.plan, deps.items) ?? row.outline, old.built);
     if (old.plan) applied = changes.length;
     changes = [...changes, asked];
     const objective = composeObjective({ task, changes, applied, outline });
@@ -532,13 +646,14 @@ async function revise(db: Pool, before: Row, account: string, asked: Change, dep
     await client.query("UPDATE threadflo_hq.slack_notes SET queued_goal=$2, queued_by=$3, queued_at=clock_timestamp(), updated_at=clock_timestamp() WHERE id=$1", [row.note, goal, account]);
     await client.query(`UPDATE threadflo_hq.slack_threads SET task=$2, changes=$3, applied=$4, outline=$5, revision=revision+1, plan_ts=NULL, plan_goal=NULL, plan_sha256=NULL, status_ts=NULL,
       updated_at=clock_timestamp() WHERE note=$1`, [row.note, task, JSON.stringify(changes), applied, outline]);
-    return { kind: "revised" as const, goal, version: row.revision + 2, left: threadLimit.revisions - row.revision - 1, old: [row.plan_ts, row.status_ts], leftOut: old.packet.context === null };
+    return { kind: "revised" as const, goal, version: row.revision + 2, left: threadLimit.revisions - row.revision - 1, old: [row.plan_ts, row.status_ts], was: row.goal, built: old.built, leftOut: old.packet.context === null };
   });
   if (done.kind === "noted") await say(deps, root_ts, "Added. Pick the part of the app above and HQ starts.");
   else if (done.kind === "limit") await say(deps, root_ts, `This plan was already changed ${threadLimit.revisions} times. Approve or cancel it, or start a new task that says everything at once.`);
   else {
-    for (const ts of done.old) if (ts) await change(deps, ts, replaced);
-    await say(deps, root_ts, `Got it, ${capital(asked.by)}. The earlier plan is cancelled. Version ${done.version}: ${await macs(db)}` + (done.left ? "" : " This was the last change HQ takes for this task.") + (asked.picture ? " " + pictureNotice : "") + " " + link(deps, done.goal));
+    if (done.built) await refreshResult(db, done.was, deps, deps.items);
+    else for (const ts of done.old) if (ts) await change(deps, ts, replaced);
+    await say(deps, root_ts, `Got it, ${capital(asked.by)}. ${done.built ? `Pull request ${done.built} can no longer be merged from here. It is closed when the new version has its own.` : "The earlier plan is cancelled."} Version ${done.version}: ${await macs(db)}` + (done.left ? "" : " This was the last change HQ takes for this task.") + (asked.picture ? " " + pictureNotice : "") + " " + link(deps, done.goal));
     if (!done.leftOut) await tellPrivate(deps, asked.by, root_ts, known.privateLeftOut);
   }
   return done.kind;
@@ -574,6 +689,7 @@ export async function pressed(db: Pool, payload: Json, deps: PlansDeps) {
     }
     let value: Json | null;
     try { value = object(JSON.parse(String(action.value ?? ""))); } catch { value = null; }
+    if (id === actions.merge || id === actions.check || id === actions.change) return await pressedResult(db, { id, value, ts, root, thread, account, label, tell }, deps);
     const { g: goal, p: plan } = value ?? {};
     if (typeof goal !== "string" || !uuid.test(goal) || typeof plan !== "string" || !sha.test(plan)) return "ignored";
     // The button has to be the one under the thread's current plan.
@@ -604,4 +720,35 @@ export async function pressed(db: Pool, payload: Json, deps: PlansDeps) {
     await tell(errorText(error.code) + " Nothing was changed.");
     return "refused";
   }
+}
+
+type ResultPress = { id: string; value: Json | null; ts: string; root: string; thread: Row; account: string; label: string; tell: (text: string) => Promise<unknown> };
+/** Merge, Check again or Change this. The button has to be under this job's own result message, as HQ keeps it. */
+async function pressedResult(db: Pool, { id, value, ts, root, thread, account, label, tell }: ResultPress, deps: PlansDeps) {
+  const { g: goal, n: number, h: head, m: main } = value ?? {};
+  if (typeof goal !== "string" || !uuid.test(goal) || !Number.isSafeInteger(number)) return "ignored";
+  const job = await jobOf(db, goal), own = job && (await byGoal(db, goal))?.note === thread.note;
+  if (!own || thread.goal !== goal || messageOf(job) !== ts || jobDelivery(job)?.number !== number) {
+    if (own && messageOf(job) === ts) await refreshResult(db, goal, deps, deps.items);
+    await tell("That result was replaced by a newer one. Nothing was changed. Use the newest message in this thread.");
+    return "stale";
+  }
+  if (id === actions.change) {
+    if (!canChange(job)) { await refreshResult(db, goal, deps, deps.items); await tell("This result can’t be changed any more. Start a new task."); return "stale"; }
+    if (thread.revision >= threadLimit.revisions) { await tell("HQ already changed this task as often as it can. Start a new one that says everything at once."); return "limit"; }
+    await keep(db, goal, { asking: { by: account, at: new Date().toISOString() } });
+    await say(deps, root, `${capital(label)} wants to change this. Reply here with what to change, in at most ${threadLimit.change} characters. HQ makes a new plan from it, and nothing runs before you approve that.`);
+    return "asked";
+  }
+  try {
+    await founderControl(db, account, id === actions.merge ? { action: "merge_pull_request", goal, number, head, main } : { action: "check_pull_request", goal });
+  } catch (error) {
+    if (!(error instanceof WorkerError)) throw error;
+    await refreshResult(db, goal, deps, deps.items);
+    await tell(errorText(error.code) + (error.code === "already_merging" ? "" : " Nothing was merged."));
+    return error.code === "already_merging" ? "already" : error.code === "stale_merge" ? "stale" : "refused";
+  }
+  await refreshResult(db, goal, deps, deps.items);
+  if (id === actions.merge) await say(deps, root, `${capital(label)} pressed Merge for pull request ${number}. The Mac checks it once more and merges it when its current work is done. HQ says here what happened.`);
+  return id === actions.merge ? "merging" : "checking";
 }

@@ -118,7 +118,8 @@ Founders' decision, 22 December 2026. Work can start, be changed and be approved
 3. HQ says a Mac is writing the plan, that the Mac is busy, or that no Mac is on (none asked HQ for work in three minutes).
 4. **The plan**: every task with its files, instructions, check and agents; the limits; what happens to the result; big or small with the reason. Under it **Approve** and **Cancel**.
 5. **To change it, reply in the thread** in your own words: "skip the second part, and leave the invoice screen alone". The earlier plan is cancelled, its buttons go, and a new version follows. At most five changes; then approve, cancel or start again.
-6. After approval one message says "Approved", later "started" (and whether anybody clicked on the Mac), and one last message has the result, the failure or the draft pull request's link. These replace the channel notices for that job.
+6. After approval one message says "Approved", later "started" (and whether anybody clicked on the Mac), and then the result or the failure. These replace the channel notices for that job.
+7. **The result**: what it changes, the pull request, files and lines, what was checked and what was not. **Merge** appears once the Mac has checked it on top of `main`; **Change this** asks for a reply with what to change. The message is kept up to date, and short replies say when the checks passed, when it is merged and when HQ is live (hq-shared-worker.md, "Merge").
 
 **Who.** Only the founders in `THREADFLO_HQ_SLACK_FOUNDERS`, and only when `THREADFLO_HQ_FOUNDER_LABELS` gives that label exactly one current founder account. Someone else who asks is told no; their other messages are left alone. `@someone …` in a thread is said to that person and changes nothing, nor does "thanks".
 
@@ -132,7 +133,10 @@ Founders' decision, 22 December 2026. Work can start, be changed and be approved
 
 - waiting, queued, paused or failed: it is cancelled (a failed one stays failed);
 - held by a Mac, also when already approved: the Mac is told to cancel. It can no longer start, because `running` is refused while a control is pending;
-- running or finished: refused. The thread says so.
+- finished with a pull request, after **Change this**: it keeps its result, its Merge stops working, and its draft is closed when the new version has its own;
+- running, being merged or merged: refused. The thread says so.
+
+Without a press on **Change this** first (it counts for a day), a reply to a finished result starts nothing. HQ says which button to press.
 
 Two changes at the same moment are taken one after the other and both count. An approval pressed at that moment is either for the old job, which then ends, or finds it cancelled. If a change arrives while Slack is still accepting the plan's message, that message loses its buttons at once.
 

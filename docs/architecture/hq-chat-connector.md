@@ -4,7 +4,7 @@ Founders' decision, 22 December 2026. A founder says "add this to HQ" in any Cla
 
 Second decision, the same day: a chat may also **queue** that draft, show the whole **plan**, **approve** it, and **pause, resume or cancel** a job, so a founder does not have to change screens. Each founder chooses this when connecting: **Allow, with queue and approve**, or **Allow drafts and reading only**. To change it, revoke the connection and connect again.
 
-**No chat can confirm a job on the Mac.** A big job always waits for a person's click there, because a chat also reads text other people wrote and can be misled by it. A small job skips the click only on a Mac where a person switched that on (hq-shared-worker.md, "Big and small jobs"); the most it can lead to is a draft pull request nobody has to merge. A chat also never merges, opens a pull request the plan did not include, changes a rating, or edits or deletes anything in HQ.
+**No chat can confirm a job on the Mac.** A big job always waits for a person's click there, because a chat also reads text other people wrote and can be misled by it. A small job skips the click only on a Mac where a person switched that on (hq-shared-worker.md, "Big and small jobs"); the most it can lead to is a draft pull request nobody has to merge. Merging takes a founder's own press on Merge in HQ or Slack: no chat tool can do it, ask for its check or ask for a change to it. A chat also never opens a pull request the plan did not include, changes a rating, or edits or deletes anything in HQ.
 
 ## Setting it up
 

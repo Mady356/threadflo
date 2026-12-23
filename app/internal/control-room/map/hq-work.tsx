@@ -13,6 +13,7 @@ import {
 } from "@/lib/living-map/hq-work";
 import { canRequestPullRequest, deliveryReason, jobDelivery, type JobDelivery } from "@/lib/living-map/hq-delivery";
 import { contextIgnored, contextRule, kindName } from "@/lib/living-map/hq-job-context-view";
+import { canChange, canCheck, checkLines, commitUrl, jobShip, shipText, shortCommit, sizeOf, type JobShip } from "@/lib/living-map/hq-ship";
 import { jobSize, sizeLine } from "@/lib/living-map/hq-job-size";
 import { loopChecks, loopLimits, loopRoundsOf, readLoop } from "@/lib/living-map/hq-loop";
 import { itemGoal } from "@/lib/living-map/directory-items";
@@ -353,7 +354,7 @@ function LoopBlock({ job, plan, events }: { job: WorkerJobView; plan: KnownPlan 
   const shown = loop ?? asked!, rounds = loopRoundsOf(events);
   return <section className={styles.block} aria-label="Rounds" data-loop="on">
     <h2>Keeps going until it works<small>{loopLimits(shown)}{plan ? " · at most " + plan.limits.maxStarts + " agent starts in all" : ""}</small></h2>
-    <p className={styles.note}>{loopChecks(shown)} One approval covers every round. Each stays inside the same tasks and files, and nothing is merged.</p>
+    <p className={styles.note}>{loopChecks(shown)} One approval covers every round. Each stays inside the same tasks and files, and no round merges anything.</p>
     {rounds.map((round, index) => <div key={index} className={styles.approval}>
       {round.ok ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Info size={16} aria-hidden="true" />}
       <span><strong>{round.title}</strong><small>{round.text}</small></span><small>{clock(round.at)}</small></div>)}
@@ -371,22 +372,51 @@ function PlanEnd({ plan }: { plan: KnownPlan }) {
   </section>;
 }
 
-/** The draft pull request of a finished build job: the link, where it stands, or why there is none. */
-function PullRequest({ delivery, mac, online, can, busy, open }: { delivery: JobDelivery | null; mac: string; online: boolean; can: boolean; busy: boolean; open: () => void }) {
+/** From an open pull request to main: what was checked, Merge for exactly that, or a change. The Mac does the work. */
+function ShipBlock({ ship, checks, change, busy, act, mac, who }: { ship: JobShip | null; checks: boolean; change: boolean; busy: boolean; mac: string; who: string | null;
+  act: (action: string, extra?: Record<string, unknown>) => Promise<void> }) {
+  const [asking, setAsking] = useState(false), [merging, setMerging] = useState(false), [text, setText] = useState("");
+  const status = ship ? shipText(ship, who, mac) : null, lines = ship?.checks ? checkLines(ship.checks) : null;
+  if (!status && !checks && !change) return null;
+  return <div data-ship={ship?.state ?? "none"}>
+    {status && <p className={styles.notice} data-tone={status.tone === "warn" ? "warn" : undefined} role="status"><strong>{status.label}.</strong> {status.text}
+      {ship?.merge && <> <a href={commitUrl(ship.merge)} target="_blank" rel="noreferrer">Merge {shortCommit(ship.merge)} ↗</a></>}</p>}
+    {!ship && checks && <p className={styles.note}>The Mac can check it against main and then offer Merge here. If nothing happens, the app on {mac} is too old: run install.sh there.</p>}
+    {ship?.checks && lines && <>
+      <p className={styles.note}>{sizeOf(ship.checks)}</p>
+      {lines.passed.map(line => <div key={line} className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done /><span><strong>Checked</strong><small>{line}</small></span></div>)}
+      {lines.not.map(line => <div key={line} className={styles.approval}><Info size={16} aria-hidden="true" /><span><strong>Not checked</strong><small>{line}</small></span></div>)}</>}
+    <div className={styles.actions}>
+      {ship?.state === "ready" && <button type="button" className={styles.btn} data-primary disabled={busy} onClick={() => setMerging(true)}>Merge</button>}
+      {checks && ship?.state !== "replaced" && ship?.state !== "ready" && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("check_pull_request")}>{ship ? "Check again" : "Check for merging"}</button>}
+      {change && !asking && <button type="button" className={styles.btn} disabled={busy} onClick={() => setAsking(true)}>Change this</button>}</div>
+    {change && asking && <form onSubmit={event => { event.preventDefault(); void act("change_pull_request", { text }); }}>
+      <label><small>What to change</small><textarea className={styles.field} rows={3} maxLength={500} required value={text} onChange={event => setText(event.target.value)} /></label>
+      <p className={styles.note}>HQ makes a new job with the same task, what this version did, and your words. It needs a new approval. This draft can’t be merged any more, and is closed when the new one has its own.</p>
+      <div className={styles.actions}><button type="submit" className={styles.btn} data-primary disabled={busy || !text.trim()}>Make a new version</button>
+        <button type="button" className={styles.btn} disabled={busy} onClick={() => setAsking(false)}>Keep this one</button></div></form>}
+    {merging && ship?.checks && <Confirm close={() => setMerging(false)} run={() => { void act("merge_pull_request", { number: ship.number, head: ship.head, main: ship.checks!.main }); }}
+      title={"Merge pull request " + ship.number + "?"} body={mac + " checks it once more and merges it into main. HQ is rebuilt with it. The merchant app is not released."} action="Merge" />}
+  </div>;
+}
+
+/** The pull request of a finished build job: the link, where it stands, or why there is none. */
+function PullRequest({ delivery, ship, mac, online, can, busy, open, children }: { delivery: JobDelivery | null; ship: JobShip | null; mac: string; online: boolean; can: boolean; busy: boolean; open: () => void; children: ReactNode }) {
   if (!delivery && !can) return null;
   const state = delivery?.state;
-  const [title, detail] = state === "opened" ? [null, "Opened as a draft" + (delivery?.branch ? " from " + delivery.branch : "") + ". Nothing is merged until a founder reviews it on GitHub."]
+  const [title, detail] = state === "opened" ? [null, ship?.state === "merged" || ship?.state === "closed" ? "From " + (delivery?.branch ?? "this job’s branch") + "." : "Opened as a draft" + (delivery?.branch ? " from " + delivery.branch : "") + ". Nothing is merged unless a founder presses Merge or merges it on GitHub."]
     : state === "opening" ? ["Opening the draft pull request", mac + " checks the patches again and pushes them. This takes about a minute."]
     : state === "planned" || state === "requested" ? ["Waiting for " + mac, online ? "It opens the draft pull request next. If nothing happens, check that it accepts HQ jobs and has the latest app."
       : "It has the patches and is asleep or offline. It opens the draft pull request when it is back and accepts HQ jobs."]
     : state === "kept" ? ["Not opened", "No pull request was opened because " + deliveryReason(delivery?.reason) + "." + (delivery?.detail ? " (" + delivery.detail + ")" : "") + " The patches are on " + mac + "."]
-    : ["No pull request yet", "The patches are on " + mac + ". It can check them again and open a draft pull request against main. Nothing is merged."];
+    : ["No pull request yet", "The patches are on " + mac + ". It can check them again and open a draft pull request against main. That merges nothing."];
   return <section className={styles.block} aria-label="Pull request" data-delivery={state ?? "none"}>
-    <h2>Pull request{state && <Tag tone={state === "opened" ? "ok" : state === "kept" ? "warn" : "accent"}>{state === "opened" ? "Draft" : state === "kept" ? "Not opened" : "In progress"}</Tag>}</h2>
+    <h2>Pull request{state && <Tag tone={state === "opened" ? "ok" : state === "kept" ? "warn" : "accent"}>{state === "opened" ? ship?.state === "merged" ? "Merged" : ship?.state === "closed" ? "Closed" : "Draft" : state === "kept" ? "Not opened" : "In progress"}</Tag>}</h2>
     <div className={styles.approval}><GitPullRequestDraft size={16} aria-hidden="true" />
-      <span><strong>{delivery?.url ? <a href={delivery.url} target="_blank" rel="noreferrer">Draft pull request #{delivery.number} ↗</a> : title}</strong><small>{detail}</small></span></div>
+      <span><strong>{delivery?.url ? <a href={delivery.url} target="_blank" rel="noreferrer">Pull request #{delivery.number} ↗</a> : title}</strong><small>{detail}</small></span></div>
     {can && <div className={styles.actions}><button type="button" className={styles.btn} data-primary disabled={busy} onClick={open}>
       <GitPullRequestDraft size={16} aria-hidden="true" />{state === "kept" ? "Try again" : "Open draft pull request"}</button></div>}
+    {children}
   </section>;
 }
 
@@ -607,8 +637,10 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
   const checkName = steward && stewardPlan ? stewardChecks[stewardPlan.agent].title.toLowerCase() : "the check";
 
   const delivery = jobDelivery(job);
+  const ship = jobShip(job);
   const opening = Boolean(delivery) && job.state === "candidate_ready";
-  const canDeliver = canRequestPullRequest(job) && Boolean(devices.find(device => device.id === job.worker && !device.revokedAt));
+  const usable = Boolean(devices.find(device => device.id === job.worker && !device.revokedAt));
+  const canDeliver = canRequestPullRequest(job) && usable;
 
   async function act(action: string, extra: Record<string, unknown> = {}) {
     setBusy(true);
@@ -618,6 +650,9 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     if (result.ok) {
       setMessage({ tone: "ok", text: { approve_plan: "Plan approved. " + (size?.size === "small" ? "It starts by itself where the Mac runs small jobs without asking. Otherwise the Mac asks a person first." : "The Mac asks a person to confirm the same plan before it runs."),
         pause: "Pause sent.", resume: "Resumed.", cancel: "Cancel sent.", release_to_any_mac: "Any enrolled Mac can now take this plan.",
+        merge_pull_request: "Merge asked. The Mac checks it once more and merges it when its current work is done.",
+        check_pull_request: "Asked. The Mac checks it against main when its current work is done.",
+        change_pull_request: "A new version is queued. It is a new job on Work, and its plan needs your approval.",
         open_pull_request: "Asked. The Mac that has the patches checks them again and opens the draft.",
         release_stalled: "Released. The job is back in the queue and starts over." }[action] ?? "Done." });
     } else setMessage({ tone: "warn", text: errorText(result.error) });
@@ -643,7 +678,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
     : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved.`
     : job.state === "running" ? `${holder ?? "A Mac"} is running the approved plan and reports to HQ every 20 seconds.`
-    : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? (delivery?.state === "opened" ? "The run finished and its draft pull request is ready to review on GitHub. Nothing is merged."
+    : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? (delivery?.state === "opened" ? "The run finished and has a pull request. Where it stands is below. Nothing is merged without a founder’s press."
       : "The run finished and its result is recorded. HQ keeps the fingerprints and the receipt; the patches are on the Mac.")
     : job.state === "paused" ? (job.planSha256 ? "No Mac is working on this job. Resuming returns the plan to the approval wait, and the Mac that proposed it must give its go-ahead again."
       : "No Mac is working on this job. Resuming returns it to the queue.")
@@ -676,7 +711,9 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {size && !job.candidate && !job.macApproved && !judge && !steward && <p className={styles.notice} role="note" data-size={size.size}>{sizeLine(size)}</p>}
       {known && !job.candidate && <PlanEnd plan={known} />}
       {!judge && !steward && Boolean(job.candidate) && <PullRequest delivery={delivery} mac={holder ?? proposer} online={Boolean(mac && isOnline(mac))} can={canDeliver} busy={busy}
-        open={() => act("open_pull_request")} />}
+        ship={ship} open={() => act("open_pull_request")}>
+        <ShipBlock ship={ship} checks={canCheck(job) && usable} change={canChange(job) && job.kind === "note" && usable} busy={busy} act={act} mac={holder ?? proposer} who={ship?.by ? founderLabel(snapshot, ship.by) : null} />
+      </PullRequest>}
       {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
         <h2>Approvals</h2>
         <div className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done />

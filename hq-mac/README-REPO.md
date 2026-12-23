@@ -43,12 +43,13 @@ To stop taking jobs, choose **Pause HQ jobs**. To remove the key, choose **Forge
 4. It runs the plan with the agents the plan names, in throwaway clones, for 45 minutes at most.
 5. It reports the result to HQ and keeps the patches on this Mac.
 6. If the approved plan says so, it checks the patches again and opens a draft pull request.
+7. It checks that pull request on top of `main`, and merges it only after a founder pressed Merge in HQ or Slack.
 
 ## Draft pull requests
 
 You need the GitHub CLI signed in (`brew install gh`, then `gh auth login`), a git name and email (`git config --global user.name` and `user.email`), and a GitHub sign-in that can push to the repository. The app uses these as they are and never reads a token. When one is missing, the plan says the patches stay on this Mac, and why.
 
-The push goes to a new branch `hq/job-…` and the pull request is always a draft. The app never merges, marks ready, comments, deletes or force-pushes. Some files are never sent: `docs/architecture/hq-shared-worker.md`, "Delivery", has the list and every check. Run `install.sh` again to get this.
+The push goes to a new branch `hq/job-…` and the pull request is always opened as a draft. After a founder pressed **Merge** for exactly that commit, the app checks it once more, marks it ready and merges it. After **Change this**, it closes the old draft with one note once the new one exists. It never merges by itself, deletes a branch or force-pushes. The checks need `node_modules` in the checkout to match `main`: when HQ says the packages differ, run `npm ci` there. They need git 2.38 or newer, and a type check takes several GB of memory for some minutes. Some files are never sent: `docs/architecture/hq-shared-worker.md`, "Delivery", has the list and every check. Run `install.sh` again to get this.
 
 ## What it can run today
 
