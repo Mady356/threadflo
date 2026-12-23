@@ -332,5 +332,17 @@ test("a task in a Slack thread: plan, change, approve by button, run and pull re
   await admin.query("INSERT INTO threadflo_hq.worker_jobs(goal, packet, repository, queued_by) VALUES ($1, $2, $3, $4)", [plainGoal, JSON.stringify(notePacket(plainGoal, randomUUID(), "Elsewhere", "module:sales", { repository, baseline })), repository, mady]);
   await deliver({ kind: "failed", goal: plainGoal, key: "1", reason: "planning_failed" });
   assert.equal(channelPosts.length, 1);
+  // A to-do list becomes to-dos on both lists, with no model, no job and no draft. Slack sending it twice adds nothing.
+  const jobsThen = await jobs(), askedThen = asked, saved = async () => (await admin.query("SELECT owner, text, to_char(due, 'YYYY-MM-DD') AS due, source FROM threadflo_hq.todos WHERE text LIKE 'Zz %' ORDER BY text")).rows;
+  const listText = `<@${bot}> To do:\nAdvik:\n1. Zz slides\nMady\n1. Zz pilot &amp; app\ndue 2030-01-04`;
+  const listed = await speak("U0MADY", listText, null, "EvTODOLIST01");
+  assert.deepEqual(await saved(), [{ owner: "mady", text: "Zz pilot & app", due: "2030-01-04", source: "slack" }, { owner: "advik", text: "Zz slides", due: "2030-01-04", source: "slack" }]);
+  assert.match(last(listed.ts).text, /Added 2 to-dos.*\*Advik\*\n• Zz slides · due Fri 4 Jan/s);
+  await speak("U0MADY", listText, null, "EvTODOLIST01", listed.ts);
+  assert.equal((await saved()).length, 2);
+  assert.equal(inThread(listed.ts).length, 1);
+  await speak("U0STRANGER", listText.replaceAll("Zz", "Zz stranger"), null, "EvTODOLIST02");
+  assert.equal((await saved()).length, 2);
+  assert.deepEqual([await jobs(), asked], [jobsThen, askedThen]);
   assert.ok(asked >= 3);
 });
