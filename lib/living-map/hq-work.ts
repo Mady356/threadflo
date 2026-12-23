@@ -5,6 +5,7 @@ import type { NotesView } from "./hq-slack-notes-view";
 import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
 import type { TodosView } from "./hq-todos-view";
 import { deliveryReason, jobDelivery, planDelivery, type PlanDelivery } from "./hq-delivery";
+import { planContext, planPicture, type JobContext } from "./hq-job-context-view";
 import { planLoop, type Loop } from "./hq-loop";
 
 /**
@@ -34,6 +35,10 @@ export type WorkerJobView = {
   steward?: { agent: string; baseline: string } | null;
   /** The loop a founder asked for when queueing. The plan says whether the Mac took it. Absent on older servers. */
   loop?: unknown;
+  /** Whether HQ pinned background for the planner ("given") or the founder left it out. Absent on older servers. */
+  context?: "given" | "left_out" | null;
+  /** Started from a founder's picture in Slack. */
+  picture?: boolean;
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
@@ -125,6 +130,14 @@ const reasons: Record<string, string> = {
   unexpected_state: "the job was in an unexpected state",
   loop_invalid: "the loop's limits were not ones the Mac accepts",
   loop_scope: "a job that keeps going until tests pass may not change tests, their settings or package files",
+  context_invalid: "HQ's background for the planner was not in a form the Mac accepts",
+  picture_scope: "HQ may not open pictures in Slack; add the bot scope files:read to the Slack app and reinstall it",
+  picture_unavailable: "the picture could not be opened in Slack",
+  picture_unsupported: "the picture is not a PNG, JPEG or WebP",
+  picture_too_big: "the picture is too big",
+  picture_invalid: "the picture did not arrive whole on the Mac",
+  picture_planner: "neither Codex nor Claude is ready on the Mac, and only they plan from a picture",
+  picture_unread: "the planner did not say what it saw in the picture",
   loop_rounds_used: "it used all its rounds and still did not pass",
   loop_time_used: "it used all its time and still did not pass",
   loop_no_progress: "a round changed nothing and the same thing still failed",
@@ -229,7 +242,11 @@ export type KnownPlan = { kind: "plan"; format: string; base: string; key: strin
   /** What happens to a finished result: a draft pull request, or the patches stay on the Mac. Null in an older plan. */
   delivery: PlanDelivery | null;
   /** The approved loop: how many rounds and hours, and what it waits for. Null when the plan runs once. */
-  loop: (Loop & { text: string }) | null };
+  loop: (Loop & { text: string }) | null;
+  /** What HQ told the planner, word for word. Null when it was told nothing. */
+  context: JobContext | null;
+  /** What the planner understood from the founder's picture. */
+  picture: { file: string; saw: string } | null };
 export type Pair = { key: string; value: string };
 export type FallbackPlan = { kind: "fallback"; pairs: Pair[] };
 
@@ -279,6 +296,8 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       unavailable: Array.isArray(plan.unavailable) ? plan.unavailable.filter((item): item is string => typeof item === "string") : [],
       delivery: planDelivery(plan),
       loop: planLoop(plan),
+      context: planContext(plan),
+      picture: planPicture(plan),
     };
   }
   return { kind: "fallback", pairs: flatten(plan) };

@@ -594,7 +594,7 @@ else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',[bin,...a].join(' ')+'\\n');
   if(!msg.n)return;
   const body=JSON.parse(msg.payload);
   if(msg.route==='claim'){
-   assert.deepEqual(body,{repository,deliver:true});
+   assert.deepEqual(body,{repository,deliver:true,pictures:true});
    if(!queue.length){drained();send({n:msg.n,status:200,data:{job:null}});return}
    claims++;send({n:msg.n,status:200,data:queue.shift()});
   }else if(msg.route==='report'){
@@ -630,14 +630,14 @@ else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',[bin,...a].join(' ')+'\\n');
 
 // main.swift cannot be compiled here. These are text checks only: they catch a retired
 // path coming back, not a build error.
-test('Swift and installer source: one transport, six routes, no site, no retired grants',()=>{
+test('Swift and installer source: one transport, seven routes, no site, no retired grants',()=>{
  const swift=readFileSync(new URL('main.swift',import.meta.url),'utf8'),install=readFileSync(new URL('install.sh',import.meta.url),'utf8');
  const service=readFileSync(new URL('service.mjs',import.meta.url),'utf8');
  assert.ok(!/chatgpt\.site|WKWebView|import WebKit|callAsyncJavaScript|WKWebsiteDataStore/.test(swift));
  for(const gone of ['Allow V2 handoffs','Allow one V3 session','Allow one V4 batch','Copy V2 request','Copy V3 request','Copy V4 request','Stop V4 or V3','Open HQ / Sign in','Open Operations','Open planner in HQ','armToken','"handoffs"','"v3"','"enabled"','"cancelV3"'])
   assert.ok(!swift.includes(gone),gone);
- assert.ok(swift.includes('let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]'));
- assert.ok(swift.includes('let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]'));
+ assert.ok(swift.includes('let nodeRoutes: Set<String> = ["claim","heartbeat","report","result","picture"]'));
+ assert.ok(swift.includes('let workerRoutes: Set<String> = ["claim","heartbeat","report","result","picture","enrol","token"]'));
  assert.ok(swift.includes('url.scheme == "https", url.host == base.host'));
  assert.ok(swift.includes('let siteFeatures = false'));
  assert.ok(swift.includes('guard nodeRoutes.contains(route)'));

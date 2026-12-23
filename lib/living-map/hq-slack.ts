@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Pool } from "pg";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
+import { readPicture } from "./hq-picture";
 import type { SlackMessageView, SlackView } from "./hq-slack-view";
 
 /**
@@ -13,7 +14,7 @@ import type { SlackMessageView, SlackView } from "./hq-slack-view";
  *    only those words reach a plan (hq-slack-plans.ts).
  *
  * Every Events API request is signed by Slack. Only the configured workspace and channel are read; bots, direct
- * messages, files and everything else are ignored. Secrets come from the environment and are never logged.
+ * messages, files and everything else are ignored. Only the id of a founder's picture goes on to a task (hq-picture.ts). Secrets come from the environment and are never logged.
  */
 
 export type SlackConfig = { token: string; signingSecret: string; channel: string; team: string; origin: string };
@@ -61,6 +62,7 @@ export function verifySlackSignature(secret: string, timestamp: string | null, s
 export type SlackInbound =
   | { kind: "challenge"; challenge: string }
   | { kind: "message"; eventId: string; channel: string; ts: string; threadTs: string | null; user: string; text: string; files: boolean;
+      /** A picture that came with it: Slack's file id only. Its name and address are never read. */ picture?: ReturnType<typeof readPicture>;
       /** HQ's own user id in this workspace, as Slack names it in the signed event. What "@HQ" looks like in the text. */ bot: string | null }
   | { kind: "edit"; eventId: string; channel: string; ts: string; user: string; text: string }
   | { kind: "ignore"; reason: string };
@@ -108,8 +110,9 @@ export function readSlackEvent(body: unknown, config: Pick<SlackConfig, "team" |
   if (typeof event.user !== "string" || !slackUser.test(event.user) || typeof event.ts !== "string" || !slackTs.test(event.ts) ||
       typeof event.text !== "string") return { kind: "ignore", reason: "shape" };
   const threadTs = typeof event.thread_ts === "string" && slackTs.test(event.thread_ts) && event.thread_ts !== event.ts ? event.thread_ts : null;
+  const picture = readPicture(event.files);
   return { kind: "message", eventId, channel: config.channel, ts: event.ts, threadTs, user: event.user, text: event.text,
-    files: event.subtype === "file_share" || Array.isArray(event.files), bot: botOf(input) };
+    files: event.subtype === "file_share" || Array.isArray(event.files), ...(picture && { picture }), bot: botOf(input) };
 }
 
 const controls = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g;

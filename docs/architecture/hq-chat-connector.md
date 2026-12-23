@@ -116,6 +116,7 @@ The [ChatGPT reader](../release/control-room-hq/hosted-foundation.md) signs in t
   - A big job runs only after a person confirms the plan on the Mac, which shows the same plan and fingerprint. Small jobs run without that click where a person at the Mac allowed it.
   - The three tools that act are marked as such, so Claude asks before using them unless the founder told it not to. Keep that question on for `hq_approve`.
   - `hq_queue` takes only the founder's own drafts from a chat. Drafts from Slack hold other people's text and are queued in HQ.
+  - `hq_plan` shows what HQ told the planner, word for word and with who wrote it (`hq-shared-worker.md`, "What HQ tells the planner"). `hq_queue` takes `context: "leave_out"`. Its answer says how many of this founder's own private chats were left out, to this founder only.
   - `hq_approve` needs the value `hq_plan` returned for the current plan. If HQ held back or shortened any part, there is no value and the plan is approved in HQ.
   - HQ cannot see whether the founder really said yes: it relies on Claude following its instructions. So the approving founder is notified too, the job says "from a chat", and every action is kept in `chat_actions`.
 

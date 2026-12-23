@@ -97,7 +97,7 @@ All routes require a worker access token (see Security) and reject a fence or at
 Storage, device tokens, leases, the approval wait and the worker API exist. The Mac client exists in `hq-mac/` (see "The Mac client" below); its Swift part has not been compiled. The HQ Work screens exist (see "HQ screens" below). No delivery yet. Nothing in the server code starts an agent or runs a command.
 
 - **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere. `supabase/hq/004_notifications.sql` adds `push_subscriptions` and `worker_notices` for browser notifications; the queue works without it.
-- **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
+- **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result,picture}`. Logic is in `lib/living-map/hq-worker.ts`.
 - **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`. For judge jobs (below) `GET` also returns `verdicts`, with `?component=` adding that item's full verdict, and `POST` takes `queue_assessment` and `use_verdict`. For steward jobs (below) `POST` takes `queue_check`.
 - **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
 - **Tests:** `npm run test:hq-worker` (`scripts/hq-worker-tests.ts`) and `npm run test:hosted-hq` (`scripts/hosted-hq-tests.ts`, `scripts/hosted-hq-chatgpt-tests.ts`). Neither is part of `test:fast`. Both need a throwaway local Postgres 16 that listens only on a unix socket, on port 56771, in a directory named `/tmp/threadflo-hq-pg.<letters or digits>`. Set `THREADFLO_HQ_TEST_SOCKET` to that directory and `PGUSER` to the cluster's superuser. Use a fresh cluster for each command: each one installs the schema itself. They refuse any other address.
@@ -468,6 +468,30 @@ A founder ticks **Keep going until it works** when queueing a job draft and choo
 - **What HQ sees:** one `round` event for each round, and one before the first saying whether the tests already passed, on the job page under "Keeps going until it works". Usage adds up every round.
 
 **Limits of this.** The tests run in the same process as the changed code, so code written to fool them could: a patch that ends the process is refused, and the reviewer reads every patch, but a pass is evidence, not proof. `sandbox-exec` is deprecated by Apple, though it still ships with macOS. The sandbox rules and the Swift dialog have not been run on a Mac yet.
+
+## What HQ tells the planner
+
+When a job from a note is queued, in HQ, in Slack or by a chat, HQ gathers what it knows about the job's map item and pins it as `packet.context` (`lib/living-map/hq-job-context.ts`). It never changes after that. A changed task in Slack is a new job and gets what HQ knows then.
+
+- **What.** Up to 4 lines of what done means (the manifesto), 5 decisions, 3 open questions, 3 earlier finished or failed jobs, 2 shared Research entries and 1 shared saved chat; at most 260 characters each and 2,800 in all. An entry about the same item counts. One about another item needs two of the task's words. The closest are kept. Within a kind they are shown newest first with their date, and the planner is told that the later one counts when two disagree.
+- **Who wrote it.** Every entry says so: a founder, an AI chat a founder saved, an AI's recap, an AI's summary of Slack, or the manifesto (and that a draft one is not approved).
+- **Never private recaps.** Both founders see every job, so only shared Research entries and shared chats are used. The founder who queued it is told how many of **their own** private ones looked related: in the answer to that request, or in Slack in a message only they see. The number is not stored, and the other founder's private ones are not counted for anybody. An entry shared when the job was queued stays in that job if it is made private later.
+- **Screened.** An entry that looks like a password, key or private path is left out whole. E-mail addresses are replaced.
+- **Only the planner reads it**, as JSON marked as data. The Mac copies it word for word into the plan as `context`, so the digest both approvals cover includes it, and HQ refuses a plan whose copy differs. The agents that build and review get only the approved tasks.
+- **Where a founder reads it.** In full under "What the planner was told" on the job page, in `hq_plan`, and in the Mac's dialog. Slack says how many entries there are and links to HQ.
+- **Leaving it out.** Untick "Tell the planner what HQ knows" when queueing; in Slack write "without HQ context" in the task or a reply; in a chat ask for it (`hq_queue` with `context: "leave_out"`). Then `packet.context` is null.
+- **Nothing found**, or left out: the prompt, the plan and the digest are what they were before this existed. Jobs already queued have no context and run as they are. An older Mac app plans without it and the job page says so.
+
+## A picture from Slack
+
+`packet.picture` is `{ file }`, Slack's file id (`hq-slack.md`, "Pictures"). HQ gives such a job only to an app that says `pictures: true` when it claims; until one asks, the job stays queued and its page says why.
+
+1. The Mac that holds the claim asks `POST /picture` with `{ goal, fence }`. HQ checks the device, the fence, the live lease and that the job has no plan yet, reads the file from Slack and answers `{ type, sha256, data }`. Nothing is written or logged. At most 3,000,000 bytes; for a larger original HQ takes Slack's own smaller copy.
+2. The Mac checks the size, digest and first bytes again and writes the picture into the planning start's own throwaway folder. Codex gets it with `--image`. Claude Code opens it with its Read tool from the throwaway clone. **Gemini does not get pictures**: its CLI keeps a record of its chats that the app cannot switch off. If Gemini is the chosen planner, a verified Codex or Claude plans this job; if there is none it stops with `picture_planner`.
+3. The answer must begin with one line saying what the planner saw. It goes into the plan as `picture: { file, saw }`, so founders read it before approving and the digest covers it. HQ refuses a plan without it. E-mail addresses and long numbers are taken out of that line.
+4. The folder is deleted when planning ends, however it ends. If the app or the Mac stopped in the middle, it goes the next time the app starts.
+
+The picture itself is not shown in HQ or the Mac's dialog. Builders and reviewers never get it.
 
 ## Following HQ's version
 

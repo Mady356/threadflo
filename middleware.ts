@@ -98,7 +98,7 @@ async function handleRequest(request: NextRequest) {
     // Each approved HQ route verifies its own session or scoped tool credential.
     if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
     // Enrolled Macs authenticate every worker call with a short-lived device token. No session is involved.
-    if (["enrol", "token", "claim", "heartbeat", "report", "result"].some(name => pathname === `/api/internal/hq-worker/${name}`)) {
+    if (["enrol", "token", "claim", "heartbeat", "report", "result", "picture"].some(name => pathname === `/api/internal/hq-worker/${name}`)) {
       return NextResponse.next();
     }
     // Slack for the founders' channel. Slack signs every request; each route checks the signature. POST only.

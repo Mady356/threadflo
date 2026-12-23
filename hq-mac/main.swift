@@ -16,8 +16,8 @@ let retiredNotice = "Not available. This feature needed the retired HQ site."
 let idleState = "Ready · HQ jobs paused"
 // Route allow-list. Node may ask for the first four. enrol and token are called only
 // from Swift, so the device secret and the access token never reach Node.
-let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]
-let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]
+let nodeRoutes: Set<String> = ["claim","heartbeat","report","result","picture"]
+let workerRoutes: Set<String> = ["claim","heartbeat","report","result","picture","enrol","token"]
 let keychainService = "in.threadflo.hq.companion.worker"
 let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac", "local":"Local on Mac", "cloud":"Cloud on Mac"]
 // Who builds, reviews and plans HQ jobs on this Mac. Node keeps the choice and checks it.
@@ -349,7 +349,7 @@ final class App: NSObject, NSApplicationDelegate {
         }
         acceptItem?.state = accepting ? .on : .off
     }
-    // One POST to one of the six worker routes on the configured host. The body is sent as
+    // One POST to one of the seven worker routes on the configured host. The body is sent as
     // given and the reply bytes are handed back untouched. Never logs a body, token or secret.
     func post(_ route:String, _ body:Data, bearer:String?, timeout:TimeInterval, _ done:@escaping (Int,Data) -> Void) {
         guard workerRoutes.contains(route), let base = baseURL,
@@ -417,7 +417,7 @@ final class App: NSObject, NSApplicationDelegate {
         line.append(Data((tail + "\n").utf8))
         try? input?.fileHandleForWriting.write(contentsOf:line)
     }
-    // A request from Node: one of four routes and a JSON body as text.
+    // A request from Node: one of five routes and a JSON body as text.
     func call(_ n:Int, _ route:String, _ payload:String) {
         let head = "{\"n\":" + String(n) + ",\"status\":"
         guard nodeRoutes.contains(route), let body = payload.data(using:.utf8), body.count <= 262144 else { emit(head,403,Data(),"}"); return }
