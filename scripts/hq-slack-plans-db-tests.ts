@@ -278,7 +278,10 @@ test("a task in a Slack thread: plan, change, approve by button, run and pull re
   assert.equal((await job(six)).state, "awaiting_delivery");
   await admin.query(`UPDATE threadflo_hq.worker_jobs SET candidate=$2 WHERE goal=$1`, [six, JSON.stringify({ ...result.candidate, delivery: { state: "opened", number: 171, attempt: 1 } })]);
   await deliver({ kind: "result", goal: six, key: "99", delivery: "opened" });
-  assert.match(last(root).text, /Draft pull request 171>\* is ready to review.*Nothing is merged/);
+  assert.match(last(root).text, /^Pull request 171/);
+  // An app that cannot check it: no Merge, a way to ask, and what to do when nothing happens. No change is left after the fifth.
+  assert.deepEqual(buttonsOf(last(root)).map(item => item.action_id), [actions.check]);
+  assert.match(JSON.stringify(last(root).blocks), /Nothing is merged.*run install\.sh/);
   await speak("U0MADY", "now do the footer", root);
   assert.match(last(root).text, /This task is over/);
   assert.equal(channelPosts.length, 0);

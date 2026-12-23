@@ -3,9 +3,10 @@ import { requireEngineeringFounder } from "@/lib/observability/engineering-acces
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { createEnrolment, founderControl, queuedLoop, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
-import { announce, redrawPlan, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { announce, changeDeps, redrawPlan, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
+import { changeResult } from "@/lib/living-map/hq-slack-plans";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
@@ -171,6 +172,12 @@ export async function POST(req: NextRequest) {
     if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length &&
         !(await noteGoals(db, [goal])).length) {
       throw new WorkerError("unknown_goal", 404);
+    }
+    if (body.action === "change_pull_request") {
+      const label = founderLabelFor(founderLabels(), { id: founder.id, email: founder.email });
+      const next = await changeResult(db, founder.id, label ?? "a founder", goal, body.text, changeDeps(db));
+      redrawPlan(db, goal);
+      return workerReply(next);
     }
     const answer = await founderControl(db, founder.id, body);
     // An approved plan now waits on a Mac. The other founder is told; the one who approved it is not.

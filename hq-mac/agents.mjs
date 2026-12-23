@@ -18,6 +18,7 @@ import {exhaustion} from './exhaustion.mjs';
 import {follow as followCommit,appBehind} from './follow.mjs';
 import {deliveryReady,openDraft} from './deliver.mjs';
 import {runSuites,suitesReady} from './suites.mjs';
+import {shipStep} from './ship.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -349,6 +350,11 @@ export const pullRequestReady=base=>deliveryReady({repo,base,env:process.env,ghE
 export function openPullRequest(request,signal){
  if(!hasSpace())return Promise.resolve({state:'kept',reason:'low_disk_space'});
  return openDraft({...request,repo,parent,env:process.env,ghEnv,signal});
+}
+// The open pull request of a finished job (ship.mjs): check it, or merge or close it because a founder asked.
+export function shipPullRequest(request,signal){
+ if(request.ask.step==='check'&&!hasSpace())return Promise.resolve({state:'blocked',reason:'low_disk_space'});
+ return shipStep({...request,repo,parent,env:process.env,ghEnv,signal});
 }
 // The repository tests of a loop (suites.mjs): only inside the macOS sandbox, or not at all.
 export const loopTestsReady=(base,names)=>suitesReady({repo,folder:parent,base,names});

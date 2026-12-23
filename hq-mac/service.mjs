@@ -151,7 +151,7 @@ jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:veri
  planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
- delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal)},
+ delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal),ship:(request,signal)=>local.shipPullRequest(request,signal)},
  suites:{ready:(base,names)=>local.loopTestsReady(base,names),run:request=>local.runLoopTests(request)},
  small:()=>smallJobs,started:()=>{confirmed=automatic=true;send({autoStarted:true})},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),

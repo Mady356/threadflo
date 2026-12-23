@@ -452,7 +452,7 @@ final class App: NSObject, NSApplicationDelegate {
         guard baseURL != nil, device != nil else { explain("Enrol this Mac in HQ first."); return }
         let alert = NSAlert()
         alert.messageText = "Accept HQ jobs on this Mac?"
-        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start in a throwaway clone. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. If you switch on Run small jobs without asking, small jobs skip that click. A run uses the accounts chosen under HQ job agents. When the approved plan says so, or a founder asks in HQ, a finished result opens a draft pull request with this Mac's GitHub sign-in. Otherwise patches stay on this Mac."
+        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start in a throwaway clone. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. If you switch on Run small jobs without asking, small jobs skip that click. A run uses the accounts chosen under HQ job agents. When the approved plan says so, or a founder asks in HQ, a finished result opens a draft pull request with this Mac's GitHub sign-in, and this Mac checks it against main. It merges one only after a founder pressed Merge in HQ or Slack for exactly that commit. Otherwise patches stay on this Mac."
         alert.addButton(withTitle:"Accept jobs")
         alert.addButton(withTitle:"Cancel")
         NSApp.activate(ignoringOtherApps:true)
@@ -466,7 +466,7 @@ final class App: NSObject, NSApplicationDelegate {
         if smallJobs { send(["smallJobs":false]); return }
         let alert = NSAlert()
         alert.messageText = "Run small jobs without asking on this Mac?"
-        alert.informativeText = "A small job starts here as soon as a founder approves its exact plan, in HQ, in Slack or in a connected chat. This Mac decides what is small: at most 2 tasks and 12 agent starts, and no files about money, stock, sign-in, access, the database, server code or settings, none of the app's own tests and no outside model. Jobs that only read count as small. Every other job still asks here once. You get a notification when one starts, and Stop still works. The most a job can do is open a draft pull request. Agents use this Mac's accounts, so plan limits or paid usage may apply."
+        alert.informativeText = "A small job starts here as soon as a founder approves its exact plan, in HQ, in Slack or in a connected chat. This Mac decides what is small: at most 2 tasks and 12 agent starts, and no files about money, stock, sign-in, access, the database, server code or settings, none of the app's own tests and no outside model. Jobs that only read count as small. Every other job still asks here once. You get a notification when one starts, and Stop still works. The most a job can do by itself is open a draft pull request. A merge always needs a founder's press on Merge. Agents use this Mac's accounts, so plan limits or paid usage may apply."
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:"Run small jobs without asking")
         NSApp.activate(ignoringOtherApps:true)

@@ -169,7 +169,7 @@ function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested:
           onClick={() => change({ ...loop, until: loop.until.filter(item => item !== name) })}>{suites[name]} ×</button>)}
       </div>
       <small>{loop.until.length ? "The Mac runs these tests, sealed off from the network, after each round." : "Without a test, only the example checks and the review decide. That says little about how the app behaves."}
-        {" "}It stops at whichever limit comes first. One approval covers every round, and nothing is merged.</small>
+        {" "}It stops at whichever limit comes first. One approval covers every round, and no round merges anything.</small>
     </>}
   </div>;
 }

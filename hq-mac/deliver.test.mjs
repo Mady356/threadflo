@@ -238,14 +238,14 @@ function finished(t,{delivery='',by}={}){
  const dir=join(s.top,'private');mkdirSync(dir);
  m.make=()=>worker({dir,root:s.parent,repository,evidence,objectives:{stop(){},prepare(){assert.fail('no agent work')}},confirm:()=>assert.fail('no dialog'),
   local:{revision:()=>s.base,hasSpace:()=>true},receipts:()=>({claude:{status:'Passed'},codex:{status:'Passed'}}),pause:async()=>{},alert:n=>m.alerts.push(n.title),
-  delivery:{ready:base=>deliveryReady({repo:s.mac,base,env:s.env,ghEnv:s.env}),open:(request,signal)=>{m.opens++;return m.open?m.open(request,signal):openDraft({...request,repo:s.mac,parent:s.parent,env:s.env,ghEnv:s.env,remote:s.hub,signal})}},
+  delivery:{ready:base=>deliveryReady({repo:s.mac,base,env:s.env,ghEnv:s.env}),open:(request,signal)=>{m.opens++;return m.open?m.open(request,signal):openDraft({...request,repo:s.mac,parent:s.parent,env:s.env,ghEnv:s.env,remote:s.hub,signal})},...(m.ship?{ship:(request,signal)=>m.ship(request,signal)}:{})},
   call:async(route,body)=>{
    if(route==='claim'){m.claims.push(body);return {job:JSON.parse(JSON.stringify(m.queue.shift()??null))}}
    if(route==='heartbeat')return {state:'candidate_ready',control:null};
    if(route==='report'){m.reports.push(body);return {}}
    m.results.push(JSON.parse(JSON.stringify(body)));
    if(m.lose-->0)throw Error('lost');
-   return {state:'awaiting_delivery',delivery:body.delivery.state};
+   return {state:'awaiting_delivery',...(body.delivery?{delivery:body.delivery.state}:{ship:body.ship.state})};
   }});
  m.w=m.make();
  return m;
@@ -286,6 +286,28 @@ test('a lost answer, a stop, a lost claim and a restart never fail the job or op
  while(!during)await new Promise(r=>setTimeout(r,10));assert.equal(during,'delivering');
  d.open=null;d.queue.push({...d.j,fence:5});d.w=d.make();await d.w.tick();
  assert.deepEqual(d.reports,[]);assert.deepEqual([d.results[0].fence,d.results[0].delivery.state],[5,'opened']);
+});
+test('the worker takes a step of the open pull request only with its own unchanged result, and never answers what it does not know',async t=>{
+ const step=(state,change=()=>{},answer={state:'blocked',reason:'conflicts'})=>{
+  const m=finished(t);m.asked=[];m.ship=async request=>{m.asked.push(request);return typeof answer==='function'?answer(m):answer};
+  m.j.candidate={...m.j.candidate,delivery:{state:'opened',number:41,branch:m.s.branch,commit:'c'.repeat(40),attempt:1},ship:{state,attempt:1,head:'c'.repeat(40),fresh:true,merge:'d'.repeat(40),next:52}};
+  change(m);m.w=m.make();return m;
+ };
+ const m=step('checking');await m.w.tick();
+ assert.deepEqual(m.claims[0],{repository,deliver:true,ship:true});assert.equal(m.opens,0);
+ const [{ask,own}]=m.asked;assert.deepEqual(ask,{step:'check',number:41,branch:m.s.branch,head:'c'.repeat(40),fresh:true,next:52,merge:'d'.repeat(40)});
+ assert.deepEqual([own.goal,own.base,own.files,own.patches[0].sha256],[m.s.goal,m.s.base,m.s.files,m.s.patches[0].sha256]);
+ assert.deepEqual(m.results,[{goal:m.s.goal,fence:4,ship:{state:'blocked',reason:'conflicts'}}]);assert.deepEqual([m.alerts,m.reports,m.w.phase],[[],[],'idle']);
+ for(const [state,name] of [['merging','merge'],['closing','close'],['merged','watch']]){const x=step(state);await x.w.tick();assert.equal(x.asked[0].ask.step,name)}
+ // Anything that is not exactly what was approved and recorded: no step is taken.
+ for(const [change,reason] of [[x=>writeFileSync(x.s.patches[0].file,'changed'),'patch_changed'],[x=>{x.j.approvedPlanSha256=null},'digest_mismatch'],[x=>{x.j.candidate.artifactSha256='0'.repeat(64)},'patch_changed'],[x=>x.s.gh({signedOut:true}),'gh_not_signed_in']]){
+  const x=step('merging',change);await x.w.tick();assert.deepEqual([x.asked.length,x.results[0].ship],[0,{state:'blocked',reason}])}
+ // Not known, a crash or a lost claim: silence, and HQ asks again.
+ for(const answer of [null,()=>{throw Error('x')},x=>{x.w.observe({error:'stale_claim'});return {state:'merged'}}]){const x=step('merging',undefined,answer);await x.w.tick();assert.deepEqual([x.results,x.reports,x.w.phase],[[],[],'idle'])}
+ // A lost answer is sent again. Merged is told on this Mac once.
+ const l=step('merging',undefined,{state:'merged',head:'c'.repeat(40),merge:'d'.repeat(40),by_hand:false,exact:true});l.lose=1;await l.w.tick();assert.equal(l.results.length,2);assert.deepEqual(l.alerts,['Merged into main']);
+ // After opening, HQ is told that this app can check.
+ const o=finished(t);o.ship=async()=>null;o.w=o.make();await o.w.tick();assert.equal(o.results[0].ship,true);assert.equal(o.results[0].delivery.state,'opened');
 });
 test('every module the installed app imports is in the installer\'s copy list',()=>{
  const parts=readFileSync(new URL('install.sh',import.meta.url),'utf8').match(/for part in ([^;]+);/)[1].split(' ');
