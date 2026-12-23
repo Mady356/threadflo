@@ -8,7 +8,7 @@ export function linked(brief,base,options){
 }
 // Adapted from Threadflo HQ v8, commit 01329391. No server or browser pairing.
 import {classify,modelAccess} from './diagnostics.mjs';
-import {plannerProviders,plannerArgs,planLimits} from './planning.mjs';
+import {plannerProviders,pictureProviders,plannerArgs,planLimits} from './planning.mjs';
 import {judgeProviders,judgeLimits,readManifesto,judgePrompt,readAnswer,checkEvidence} from './judge.mjs';
 import {stewards,stewardLimits,repoSlug} from './steward.mjs';
 import {geminiFlags,geminiEnv,geminiArgs,geminiResult,prepareGemini,systemPolicyPresent,requestName,requestInstruction,checkInstruction} from './gemini.mjs';
@@ -18,10 +18,11 @@ import {exhaustion} from './exhaustion.mjs';
 import {follow as followCommit,appBehind} from './follow.mjs';
 import {deliveryReady,openDraft} from './deliver.mjs';
 import {runSuites,suitesReady} from './suites.mjs';
+import {shipStep} from './ship.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
-import {lstatSync,statfsSync,mkdirSync,readFileSync,existsSync,writeFileSync,unlinkSync,rmSync,realpathSync} from 'node:fs';
+import {lstatSync,statfsSync,mkdirSync,readFileSync,existsSync,writeFileSync,unlinkSync,readdirSync,rmSync,realpathSync} from 'node:fs';
 import {spawn,spawnSync,execFileSync} from 'node:child_process';
 import {createInterface} from 'node:readline';
 const repo=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();
@@ -314,7 +315,14 @@ const answered=(text,u)=>u&&Object.keys(u).length?{text,usage:u}:{text};
 // The planning step for a prose HQ job: one read-only agent start in a fresh
 // clone with no remote, removed afterwards. The clone must be unchanged when the
 // agent exits, or the answer is refused. Never Cursor.
-export const planObjective=(provider,prompt,base,signal)=>readOnlyStart(provider,base,signal,{who:'planner',Who:'Planner',verb:'plan',limits:planLimits,prompt:()=>prompt});
+// picture: {type,data}, only for a CLI that keeps nothing of this start (planning.mjs pictureProviders).
+export const planObjective=(provider,prompt,base,signal,picture)=>picture&&!pictureProviders.includes(provider)?Promise.resolve({error:'This agent cannot plan from a picture'})
+ :readOnlyStart(provider,base,signal,{who:'planner',Who:'Planner',verb:'plan',limits:planLimits,prompt:()=>prompt,picture});
+// A planning folder that outlived its start, because this Mac or the app stopped in the middle. It may hold a
+// founder's picture. Called once when the app's service starts: no planner of this app can be running then.
+export function clearPlanning(){
+ try{for(const d of readdirSync(parent,{withFileTypes:true}))if(d.isDirectory()&&/^plan-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(d.name))rmSync(join(parent,d.name),{recursive:true,force:true})}catch{}
+}
 // One judge of a judge job (judge.mjs): the same read-only start, at the job's
 // commit. The manifesto is read from the clone and must be the revision HQ
 // pinned. Cited paths are checked against the clone before it is deleted.
@@ -349,6 +357,11 @@ export const pullRequestReady=base=>deliveryReady({repo,base,env:process.env,ghE
 export function openPullRequest(request,signal){
  if(!hasSpace())return Promise.resolve({state:'kept',reason:'low_disk_space'});
  return openDraft({...request,repo,parent,env:process.env,ghEnv,signal});
+}
+// The open pull request of a finished job (ship.mjs): check it, or merge or close it because a founder asked.
+export function shipPullRequest(request,signal){
+ if(request.ask.step==='check'&&!hasSpace())return Promise.resolve({state:'blocked',reason:'low_disk_space'});
+ return shipStep({...request,repo,parent,env:process.env,ghEnv,signal});
 }
 // The repository tests of a loop (suites.mjs): only inside the macOS sandbox, or not at all.
 export const loopTestsReady=(base,names)=>suitesReady({repo,folder:parent,base,names});
@@ -409,7 +422,7 @@ function inClone(dest,path){
  try{const real=realpathSync(join(dest,path)),root=realpathSync(dest);return real.startsWith(root+'/')&&!real.startsWith(join(root,'.git'))}
  catch{return false}
 }
-async function readOnlyStart(provider,base,signal,{who,Who,verb,limits,prompt:ask,finish}){
+async function readOnlyStart(provider,base,signal,{who,Who,verb,limits,prompt:ask,finish,picture}){
  if(!plannerProviders.includes(provider))return {error:'This agent cannot '+verb};
  if(current||concurrent.size||!commands.has(provider)||revision()!==base)return {error:'Busy, branch changed or '+who+' not ready'};
  if(!hasSpace())return {error:'Low disk space'};
@@ -422,8 +435,15 @@ async function readOnlyStart(provider,base,signal,{who,Who,verb,limits,prompt:as
   git('-c','core.hooksPath=/dev/null','clone','--quiet','--no-local','--depth=1','--',repo,dest);
   if(git('-C',dest,'rev-parse','HEAD')!==base)return {error:'Source branch changed'};
   git('-C',dest,'remote','remove','origin');
-  const prompt=ask(dest);
+  let prompt=ask(dest),image='';
   if(typeof prompt!=='string')return prompt;
+  // The picture lives only in this start's own folder and goes with it below, however the start ends.
+  if(picture){
+   const file='hq-picture-'+randomUUID()+'.'+picture.type;
+   image=join(provider==='claude'?dest:folder,file);
+   writeFileSync(image,picture.data,{flag:'wx',mode:0o600});
+   prompt=(provider==='claude'?'The founder\'s picture is the file '+file+' in this folder. Open it with Read first.':'The founder\'s picture is attached to this message.')+'\n\n'+prompt;
+  }
   const done_=(text,spent)=>finish?finish(dest,text):answered(text,spent);
   let args,input=prompt,name='';
   if(provider==='gemini'){
@@ -431,7 +451,7 @@ async function readOnlyStart(provider,base,signal,{who,Who,verb,limits,prompt:as
    writeFileSync(join(dest,name),prompt,{flag:'wx',mode:0o600});
    prepareGemini('read');
    args=plannerArgs('gemini',{instruction:requestInstruction(name)});input=undefined;
-  }else args=plannerArgs(provider,{result});
+  }else args=plannerArgs(provider,{result,...(image&&provider==='codex'?{image}:{})});
   const out=await new Promise(done=>{
    let text='',failure='',stderr='';
    const proc=spawn(bin,args,{cwd:dest,env:envFor(provider,'read'),detached:true,stdio:['pipe','pipe','pipe']});
@@ -448,6 +468,7 @@ async function readOnlyStart(provider,base,signal,{who,Who,verb,limits,prompt:as
     if(!failure&&code!==0){const spent=spentFrom(provider,text.slice(-16384)+'\n'+stderr);if(spent)return done({error:'Out of tokens',exhausted:spent})}
     done(failure?{error:failure}:code!==0?{error:'CLI exited with code '+code}:{text})});
   });
+  if(image)unlinkSync(image);
   if(out.error)return out;
   if(name)unlinkSync(join(dest,name));
   // Read only: nothing in the clone may have changed.

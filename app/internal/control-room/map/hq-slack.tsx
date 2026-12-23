@@ -28,7 +28,7 @@ function Message({ message, snapshot, queue, where, children }: { message: Slack
       <small>{when(message.at)}{message.edited && " · edited"}{message.threadTs && " · in a thread"}</small>
       {message.withheld ? <p className={styles.slack} data-withheld>Withheld: it looked like it held a file path or a key. Read it in Slack.</p>
         : <p className={styles.slack}>{slackPlain(message.text ?? "")}</p>}
-      {message.files && <small>Had files. HQ does not fetch them.</small>}
+      {message.files && <small>Had files. HQ does not keep them.</small>}
       {where && (message.component || message.goal) && <small>
         About {message.component && <Link href={mapHref(message.component) + "&explore=1"} prefetch={false}>{itemName(snapshot, message.component)}</Link>}
         {message.component && message.goal && " and "}

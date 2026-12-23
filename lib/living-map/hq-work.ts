@@ -5,6 +5,8 @@ import type { NotesView } from "./hq-slack-notes-view";
 import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
 import type { TodosView } from "./hq-todos-view";
 import { deliveryReason, jobDelivery, planDelivery, type PlanDelivery } from "./hq-delivery";
+import { planContext, planPicture, type JobContext } from "./hq-job-context-view";
+import { jobShip, shipText } from "./hq-ship";
 import { planLoop, type Loop } from "./hq-loop";
 
 /**
@@ -34,6 +36,10 @@ export type WorkerJobView = {
   steward?: { agent: string; baseline: string } | null;
   /** The loop a founder asked for when queueing. The plan says whether the Mac took it. Absent on older servers. */
   loop?: unknown;
+  /** Whether HQ pinned background for the planner ("given") or the founder left it out. Absent on older servers. */
+  context?: "given" | "left_out" | null;
+  /** Started from a founder's picture in Slack. */
+  picture?: boolean;
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
@@ -125,6 +131,14 @@ const reasons: Record<string, string> = {
   unexpected_state: "the job was in an unexpected state",
   loop_invalid: "the loop's limits were not ones the Mac accepts",
   loop_scope: "a job that keeps going until tests pass may not change tests, their settings or package files",
+  context_invalid: "HQ's background for the planner was not in a form the Mac accepts",
+  picture_scope: "HQ may not open pictures in Slack; add the bot scope files:read to the Slack app and reinstall it",
+  picture_unavailable: "the picture could not be opened in Slack",
+  picture_unsupported: "the picture is not a PNG, JPEG or WebP",
+  picture_too_big: "the picture is too big",
+  picture_invalid: "the picture did not arrive whole on the Mac",
+  picture_planner: "neither Codex nor Claude is ready on the Mac, and only they plan from a picture",
+  picture_unread: "the planner did not say what it saw in the picture",
   loop_rounds_used: "it used all its rounds and still did not pass",
   loop_time_used: "it used all its time and still did not pass",
   loop_no_progress: "a round changed nothing and the same thing still failed",
@@ -165,7 +179,8 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
         : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
     case "running": return { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
     case "candidate_ready": case "awaiting_delivery": {
-      const delivery = jobDelivery(job)?.state;
+      const delivery = jobDelivery(job)?.state, ship = jobShip(job);
+      if (ship) { const { label, tone } = shipText(ship); return { label: "Pull request · " + label.toLowerCase(), tone, needsYou: ship.state === "ready" }; }
       if (delivery === "opened") return { label: "Draft pull request ready", tone: "ok", needsYou: false };
       if (delivery === "opening" || delivery === "requested" || delivery === "planned") return { label: "Opening a draft pull request", tone: "accent", needsYou: false };
       return { label: isJudgeJob(job) ? "Verdict ready" : isStewardJob(job) ? "Report ready" : "Result ready", tone: "ok", needsYou: false };
@@ -229,7 +244,11 @@ export type KnownPlan = { kind: "plan"; format: string; base: string; key: strin
   /** What happens to a finished result: a draft pull request, or the patches stay on the Mac. Null in an older plan. */
   delivery: PlanDelivery | null;
   /** The approved loop: how many rounds and hours, and what it waits for. Null when the plan runs once. */
-  loop: (Loop & { text: string }) | null };
+  loop: (Loop & { text: string }) | null;
+  /** What HQ told the planner, word for word. Null when it was told nothing. */
+  context: JobContext | null;
+  /** What the planner understood from the founder's picture. */
+  picture: { file: string; saw: string } | null };
 export type Pair = { key: string; value: string };
 export type FallbackPlan = { kind: "fallback"; pairs: Pair[] };
 
@@ -279,6 +298,8 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       unavailable: Array.isArray(plan.unavailable) ? plan.unavailable.filter((item): item is string => typeof item === "string") : [],
       delivery: planDelivery(plan),
       loop: planLoop(plan),
+      context: planContext(plan),
+      picture: planPicture(plan),
     };
   }
   return { kind: "fallback", pairs: flatten(plan) };
@@ -294,8 +315,12 @@ const errors: Record<string, string> = {
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",
   invalid_command: "HQ did not accept that request.",
-  delivery_in_progress: "The Mac is opening the draft pull request right now. Try again in a minute.",
-  mac_unavailable: "The Mac that has the patches is no longer enrolled, so it cannot open the pull request.",
+  delivery_in_progress: "The Mac is working on this job’s pull request right now. Try again in a few minutes.",
+  already_merging: "It is already being merged, or it is merged. Nothing happens twice.",
+  stale_merge: "What was checked changed since you saw it, so this Merge no longer counts. Look at the latest state.",
+  change_limit: "This task was already changed five times. Start a new one that says everything at once.",
+  task_too_long: "With this change the task is too long for a Mac to plan. Start a new one in fewer words.",
+  mac_unavailable: "The Mac that has the patches is no longer enrolled, so nothing can be done with its pull request from HQ.",
   unknown_device: "That Mac is already revoked or no longer enrolled.",
   not_found: "The Mac queue isn't set up on this HQ yet.",
   no_criteria: "This manifesto has no criteria yet, so there is nothing to judge.",
@@ -407,7 +432,7 @@ export function exhaustedDetail(details: Record<string, unknown>, clock: (value:
 export function endsWith(plan: Pick<KnownPlan, "delivery">) {
   if (!plan.delivery) return null;
   return plan.delivery.opens ? { title: "Opens a draft pull request when it passes",
-    detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. Nothing is merged: a founder reviews it on GitHub.` }
+    detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. Nothing is merged by itself: a founder reviews it, and only a founder’s press on Merge merges it.` }
     : { title: "Patches stay on the Mac", detail: `No pull request is opened because ${deliveryReason(plan.delivery.reason)}.` };
 }
 

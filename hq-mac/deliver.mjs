@@ -4,8 +4,8 @@
 // starting commit and pushes that commit to a new hq/job-… branch with this Mac's own git
 // sign-in. gh, already signed in here, opens the draft. No token is read, printed or stored.
 //
-// It never merges, marks ready, approves, comments, deletes, force-pushes or touches a branch
-// that exists. Running it again after a crash finds the branch and pull request it made.
+// It only opens drafts: it never merges, marks ready, approves, comments, deletes, force-pushes
+// or touches a branch that exists. What a founder may ask for afterwards is in ship.mjs. Running it again after a crash finds the branch and pull request it made.
 import {spawn,spawnSync} from 'node:child_process';
 import {existsSync,lstatSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -17,7 +17,7 @@ export const pullRequestRepository='Mady356/threadflo';
 export const pullRequestBase='main';
 const pullRequestAddress=n=>'https://github.com/'+pullRequestRepository+'/pull/'+n;
 export const hqAddress='https://hq.threadflo.in';
-const originOk=/^(https:\/\/github\.com\/|git@github\.com:)Mady356\/threadflo(\.git)?$/i;
+export const originOk=/^(https:\/\/github\.com\/|git@github\.com:)Mady356\/threadflo(\.git)?$/i;
 const commitId=/^[a-f0-9]{40}$/,digest=/^[a-f0-9]{64}$/;
 const goalId=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 
@@ -49,7 +49,7 @@ export const plannedReady=plan=>plan?.delivery===undefined?undefined
 export const opensPullRequest=plan=>plan?.delivery?.mode==='draft_pull_request';
 
 // ---- Running git and gh without a shell. Output is read here and never shown or sent.
-function run(bin,args,{cwd,env,input,signal,timeout=120000}={}){
+export function run(bin,args,{cwd,env,input,signal,timeout=120000}={}){
  return new Promise(done=>{
   const out=[],err=[];let size=0;
   const child=spawn(bin,args,{cwd,env,signal,timeout,stdio:['pipe','pipe','pipe']});
@@ -57,13 +57,13 @@ function run(bin,args,{cwd,env,input,signal,timeout=120000}={}){
   child.stdout.on('data',d=>{if((size+=d.length)<16*1024*1024)out.push(d)});
   child.stderr.on('data',d=>{if(err.length<64)err.push(d)});
   child.on('error',()=>done({ok:false,out:'',err:''}));
-  child.on('close',code=>done({ok:code===0&&size<16*1024*1024,out:Buffer.concat(out).toString('utf8'),err:Buffer.concat(err).toString('utf8').slice(0,8192)}));
+  child.on('close',code=>done({code,ok:code===0&&size<16*1024*1024,out:Buffer.concat(out).toString('utf8'),err:Buffer.concat(err).toString('utf8').slice(0,8192)}));
  });
 }
-const calm=['-c','core.hooksPath=/dev/null','-c','core.fsmonitor=false','-c','core.autocrlf=false'];
+export const calm=['-c','core.hooksPath=/dev/null','-c','core.fsmonitor=false','-c','core.autocrlf=false'];
 // Local steps read none of this Mac's git settings. Only fetch, ls-remote and push use its sign-in.
-const localEnv=env=>({HOME:env.HOME,PATH:env.PATH,LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0'});
-const netEnv=env=>({...env,LANG:'C',GIT_TERMINAL_PROMPT:'0',GIT_SSH_COMMAND:env.GIT_SSH_COMMAND||'ssh -oBatchMode=yes'});
+export const localEnv=env=>({HOME:env.HOME,PATH:env.PATH,LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0'});
+export const netEnv=env=>({...env,LANG:'C',GIT_TERMINAL_PROMPT:'0',GIT_SSH_COMMAND:env.GIT_SSH_COMMAND||'ssh -oBatchMode=yes'});
 
 // Vercel reads vercel.json from the pushed branch, which starts at the job's own commit. A
 // commit from before hq/** was switched off there would be built, with preview settings.

@@ -43,6 +43,8 @@ export function secretWord(raw: string) {
   if (word.length < 8 || knownWords.test(word) || /^https?:\/\//i.test(word)) return false;
   const lower = /[a-z]/.test(word), upper = /[A-Z]/.test(word), digit = /[0-9]/.test(word), symbol = /[^A-Za-z0-9]/.test(word);
   if (lower && upper && digit && (symbol || word.length >= 10)) return true;
+  // 32 or more hexadecimal characters in one run are a key or a hash. About one random one in thirty scores too low below.
+  if (/^[0-9a-f]{32,}$/i.test(word) && digit && (lower || upper)) return true;
   // Letters and digits only, or with - _ / + = (base64, hex): long and random.
   const core = word.replace(/[-_/+=.]/g, "");
   return core.length >= 20 && /^[A-Za-z0-9]+$/.test(core) && /[0-9]/.test(core) && /[A-Za-z]/.test(core) && entropy(core) >= 3.3;

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { CircleHelp, Gavel, ListTodo, Send } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
+import { privateLine } from "@/lib/living-map/hq-job-context-view";
 import { errorText } from "@/lib/living-map/hq-work";
 import { defaultLoop, draftLoop, loopHours, loopRounds, loopSuites, suites, type Loop } from "@/lib/living-map/hq-loop";
 import { draftObjective, groupNotes, isChatNote, jobDrafts, noteKindLabel, notesBoundary, notesFrom, notesStateText, noteUnderstoodText, objectiveLimit, readNotesView,
@@ -169,7 +170,7 @@ function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested:
           onClick={() => change({ ...loop, until: loop.until.filter(item => item !== name) })}>{suites[name]} ×</button>)}
       </div>
       <small>{loop.until.length ? "The Mac runs these tests, sealed off from the network, after each round." : "Without a test, only the example checks and the review decide. That says little about how the app behaves."}
-        {" "}It stops at whichever limit comes first. One approval covers every round, and nothing is merged.</small>
+        {" "}It stops at whichever limit comes first. One approval covers every round, and no round merges anything.</small>
     </>}
   </div>;
 }
@@ -186,21 +187,26 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   const [loop, setLoop] = useState<Loop | null>(suggested);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [queued, setQueued] = useState<string | null>(null);
-  if (queued) return <p className={styles.notice} data-tone="ok" role="status">Queued. <Link href={jobUrl(queued)} prefetch={false}>Open the job ›</Link></p>;
+  const [queued, setQueued] = useState<{ goal: string; told: string; left: number } | null>(null);
+  const [told, setTold] = useState(true);
+  if (queued) return <p className={styles.notice} data-tone="ok" role="status">Queued.{queued.told && " HQ tells the planner " + queued.told + "."}{queued.left > 0 && " " + privateLine(queued.left)}{" "}
+    <Link href={jobUrl(queued.goal)} prefetch={false}>Open the job ›</Link></p>;
   return <form onSubmit={async event => {
     event.preventDefault();
     setBusy(true);
-    const result = await command({ action: "note_queue", id: note.id, objective, component, ...(loop && { loop }) });
+    const result = await command({ action: "note_queue", id: note.id, objective, component, ...(loop && { loop }), ...(!told && { context: false }) });
     setBusy(false);
     if (!result.ok) return setProblem(errorText(result.error));
     setProblem(null);
-    setQueued(typeof result.value.goal === "string" ? result.value.goal : null);
+    const { goal, told: given, privateLeftOut } = result.value;
+    setQueued(typeof goal === "string" ? { goal, told: typeof given === "string" ? given : "", left: typeof privateLeftOut === "number" ? privateLeftOut : 0 } : null);
     queue.reload();
   }}>
     <label><small>What the job should do · {objective.length}/{objectiveLimit}</small>
       <textarea className={styles.field} value={objective} maxLength={objectiveLimit} rows={4} required onChange={event => setObjective(event.target.value)} /></label>
     <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />
+    <label className={styles.tick}><input type="checkbox" checked={told} onChange={event => setTold(event.target.checked)} />
+      <span>Tell the planner what HQ knows about this item <small>· decisions, open questions, shared chats and earlier jobs. You read all of it in the plan.</small></span></label>
     <div className={styles.file}>
       <select className={styles.select} aria-label="Map item" value={component} required onChange={event => setComponent(event.target.value)}>
         <option value="">Which map item…</option>

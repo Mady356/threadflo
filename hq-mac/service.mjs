@@ -15,6 +15,7 @@ import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
 import {usageBook,names as exhaustedNames} from './exhaustion.mjs';
 import {validModel} from './local.mjs';
+import {contextLines} from './context.mjs';
 import {backends,cloudLabel,sentTo,validCloudModel} from './cloud.mjs';
 process.umask(0o077);
 // The repository every packet must name. agents.mjs already refuses any other checkout.
@@ -24,7 +25,7 @@ const dir=join(homedir(),'Library/Application Support/Threadflo HQ'),root=join(h
 const send=value=>process.stdout.write(JSON.stringify(value)+'\n');
 let stale=false,exiting=false,seq=0,ready={},nextProbe=0,timer,running=false,accepting=false,enrolled=false;
 // Network calls go to Swift, which owns the base URL, the device secret and the
-// access token. This process names one of four worker routes and a JSON body. It
+// access token. This process names one of five worker routes and a JSON body. It
 // never sees a credential. The body travels as text so key order is kept for the
 // plan digest, and Swift returns the reply bytes untouched for the same reason.
 const waiting=new Map();
@@ -133,7 +134,10 @@ function confirm(request,signal){
    // A loop runs more than once on this one approval: said before the plan itself, with its limits.
    ...(plan.loop?['This job repeats until it passes\n'+plan.loop.text+'\nThis confirmation covers every round. A pause or cancel in HQ, or Stop in this menu, ends it.\n']:[]),
    ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
-    '\nProse goal from HQ\n\n'+plan.prose,'']:[]),
+    '\nProse goal from HQ\n\n'+plan.prose,'',
+    // What the planner read besides the goal. The agents that build get none of it.
+    ...(plan.picture?['What the planner understood from the founder\'s picture\n'+plan.picture.saw,'']:[]),
+    ...(plan.context?['What HQ told the planner, as background\n\n'+contextLines(plan.context).join('\n\n'),'']:[])]:[]),
    request.preview,
    // Where code goes when a cloud service builds a task, said before anything else about agents.
    ...(plan.openModel?['\n'+sentTo(plan.openModel)]:[]),
@@ -146,12 +150,14 @@ function confirm(request,signal){
    '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
  });
 }
+// A picture left by a planning start that this app did not see end.
+local.clearPlanning();
 const locks=['objective-pending.json','pending.json','verification-pending.json','review-pending.json'];
 jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:verified,agents:()=>ready,team:()=>crew,usage:()=>book.active(),
- planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
+ planner:({provider,prompt,base,picture},{signal})=>local.planObjective(provider,prompt,base,signal,picture),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
- delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal)},
+ delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal),ship:(request,signal)=>local.shipPullRequest(request,signal)},
  suites:{ready:(base,names)=>local.loopTestsReady(base,names),run:request=>local.runLoopTests(request)},
  small:()=>smallJobs,started:()=>{confirmed=automatic=true;send({autoStarted:true})},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),

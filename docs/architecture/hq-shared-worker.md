@@ -97,7 +97,7 @@ All routes require a worker access token (see Security) and reject a fence or at
 Storage, device tokens, leases, the approval wait and the worker API exist. The Mac client exists in `hq-mac/` (see "The Mac client" below); its Swift part has not been compiled. The HQ Work screens exist (see "HQ screens" below). No delivery yet. Nothing in the server code starts an agent or runs a command.
 
 - **Storage:** `supabase/hq/003_worker.sql` adds `worker_enrolments`, `worker_devices`, `worker_jobs` and `worker_events`. Not applied anywhere. `supabase/hq/004_notifications.sql` adds `push_subscriptions` and `worker_notices` for browser notifications; the queue works without it.
-- **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result}`. Logic is in `lib/living-map/hq-worker.ts`.
+- **Worker API:** `POST /api/internal/hq-worker/{enrol,token,claim,heartbeat,report,result,picture}`. Logic is in `lib/living-map/hq-worker.ts`.
 - **Founder API:** `/api/internal/hq-worker/founder`. `GET` lists Macs and jobs, and with `?goal=` adds that job's plan and events. `POST` takes `enrol_code`, `revoke_device`, `queue`, `approve_plan`, `pause`, `resume`, `cancel`, `release_to_any_mac` and `release_stalled`. For judge jobs (below) `GET` also returns `verdicts`, with `?component=` adding that item's full verdict, and `POST` takes `queue_assessment` and `use_verdict`. For steward jobs (below) `POST` takes `queue_check`.
 - **Setting:** `THREADFLO_HQ_WORKER_TOKEN_SECRET` (32 or more characters) signs device tokens and enrolment codes.
 - **Tests:** `npm run test:hq-worker` (`scripts/hq-worker-tests.ts`) and `npm run test:hosted-hq` (`scripts/hosted-hq-tests.ts`, `scripts/hosted-hq-chatgpt-tests.ts`). Neither is part of `test:fast`. Both need a throwaway local Postgres 16 that listens only on a unix socket, on port 56771, in a directory named `/tmp/threadflo-hq-pg.<letters or digits>`. Set `THREADFLO_HQ_TEST_SOCKET` to that directory and `PGUSER` to the cluster's superuser. Use a fresh cluster for each command: each one installs the schema itself. They refuse any other address.
@@ -155,7 +155,8 @@ Founders' decision, 22 December 2026: one click on the Mac for a big job, none f
 | `running` | `candidate_ready` | Holding Mac | Fence. |
 | `running`, `candidate_ready` | `awaiting_delivery` | Holding Mac `result` | Both digests equal, no pending control. |
 | `awaiting_delivery`, pull request due | `candidate_ready` with a candidate, held | Mac `claim` with `deliver: true` | The Mac that built it. New fence, 90 s lease. |
-| `candidate_ready` with a candidate | `awaiting_delivery` | Holding Mac `result` with `delivery`, or lease lapse | Pause, cancel and failure are refused here: the result is already recorded. |
+| `awaiting_delivery`, a step of the open pull request due | `candidate_ready` with a candidate, held | Mac `claim` with `ship: true` | The Mac that built it. New fence, 90 s lease. See "Merge". |
+| `candidate_ready` with a candidate | `awaiting_delivery` | Holding Mac `result` with `delivery` or `ship`, or lease lapse | Pause, cancel and failure are refused here: the result is already recorded. |
 | Any other held state | `paused`, `cancelled` | Holding Mac | Only to acknowledge a founder's `pause` or `cancel`. |
 | Any held state | `failed` | Holding Mac | A reason code. |
 | Any held state except held `awaiting_plan_approval` | `stalled` | Lease lapse | |
@@ -166,7 +167,7 @@ Founders' decision, 22 December 2026: one click on the Mac for a big job, none f
 | `stalled` | `claimed` | The same Mac `claim` | Within 10 minutes. New fence. |
 | `stalled` | `queued` | Founder `release_stalled` | Clears the holder, the plan and the founder's approval. The packet and the fence are unchanged, and the next claim gets a new fence. |
 
-"Held" means a Mac has the lease. "Parked" means `awaiting_plan_approval` with no holder. `failed` and `cancelled` are final. `awaiting_delivery` is a finished job; see "Delivery" for its draft pull request.
+"Held" means a Mac has the lease. "Parked" means `awaiting_plan_approval` with no holder. `failed` and `cancelled` are final. `awaiting_delivery` is a finished job; see "Delivery" and "Merge" for its pull request.
 
 Errors a Mac should expect: `stale_claim` (the fence is not a current claim; claim again), `approval_required`, `mac_approval_required`, `stale_plan` (a `mac_approved` or `approve_plan` for a digest that is not the current plan), `control_pending` (acknowledge the pause or cancel first), `invalid_transition`, `invalid_command`.
 
@@ -434,7 +435,7 @@ A founder is never told about their own action: approving a plan tells the other
 
 ## Delivery: a draft pull request
 
-A finished build job opens one **draft** pull request against `main`. Nothing merges it, marks it ready, comments on it, deletes a branch or force-pushes. Judge jobs and checks never deliver.
+A finished build job opens one **draft** pull request against `main`. Opening is all this step does. Merging it, or closing it for a newer version, happens only after a founder asked: see "Merge". Nothing ever deletes a branch or force-pushes. Judge jobs and checks never deliver.
 
 **What is approved.** A plan carries `delivery`, so it is inside the digest that both approvals cover and is shown in HQ and in the Mac dialog. Either `{mode: "draft_pull_request", repository, base: "main", branch, text}` or `{mode: "keep", reason, text}` when this Mac cannot open one (no `gh`, `gh` signed out, no git name and email, files that are never delivered, or a commit from before `hq/**` was switched off in `vercel.json`). The job still runs in the second case. An approved plan derives again with the readiness it was made with, so signing `gh` in or out later does not change it. A plan without the field, made by an older app, behaves as before.
 
@@ -449,6 +450,46 @@ A finished build job opens one **draft** pull request against `main`. Nothing me
 **The push.** One commit with the Mac's git name and email, on a new branch `hq/job-<first 8 of the goal>`, with `-2` to `-9` when the name is taken. One ref, no tags, no hooks, no force. Git's own sign-in pushes and `gh api` opens the draft; no token is read. If GitHub does not allow drafts, nothing is opened. If `main` has moved, the branch still starts at the job's commit and GitHub shows conflicts.
 
 **Trying again.** The branch and commit are noted beside the objective before the push, and the commit is the same on every try. A second try looks for the job's pull request (open or closed) on its branches first, then for its branch, and opens nothing twice. A branch someone else changed before the pull request existed is left alone (`branch_changed`).
+
+## Merge: check it, merge it or change it
+
+Founders' decision, 22 December 2026: see a result and ship it without leaving Slack. HQ still holds **no GitHub credentials**. The Mac that built the job does every step with its own `git` and `gh`, and HQ keeps the answer in `candidate.ship`. There is no migration. Code: `lib/living-map/hq-ship.ts` (what may be asked and answered, and every word), `claimShip` and `recordShip` in `hq-worker.ts`, `hq-mac/ship.mjs` (the Mac).
+
+**Nothing merges by itself**, also with "Run small jobs without asking" on. The only way is a founder's press: **Merge** in the job's Slack thread (Slack's signature, and a founder with an HQ account) or on the job's page (their own HQ session). A connected chat cannot merge. A press names the job, the pull request, its exact commit and the exact commit of `main` it was checked with; if any of them is not what HQ has now, nothing happens.
+
+**1. Check.** When the draft opens, the Mac is handed the job again and puts its commit on top of `main` as it is at that moment, in a throwaway clone. Inside the macOS sandbox (`suites.mjs`: no network, no other program, nothing of the person's files or environment) it runs:
+
+- the full type check, without the folders Vercel never receives (`.vercelignore`: `hq-mac/`, `bridge-agent/` and others). A test file that imports one of those passes on the Mac and breaks the deployment; this is where that shows;
+- ESLint on the changed files, because `next build` fails on it too;
+- the tests from the loop list (`suiteNames` in `rounds.mjs`) that import or name a changed file.
+
+Merge appears only when all of it passed. No sandbox, other packages installed than `main` names, a conflict or a failure means no Merge and a plain reason, with **Check again** where that can help. **Not checked**, and said so in the message: a full production build, how it looks, how it behaves with real data, and GitHub's own checks, which are only counted.
+
+**2. Merge.** The Mac trusts nothing it was told. It works its receipt out again from its own files; reads the pull request; requires this job's branch, exactly one commit, on the job's starting commit, holding exactly the reviewed patches; and requires its own record of a passed check for `main` as it is now. If `main` moved, it checks again first, on the same press. Then it marks the draft ready and merges with a merge commit, naming the exact commit so GitHub refuses anything newer. A branch rule (`blocked`, `behind`) is never worked around, although an administrator's sign-in could. If GitHub refuses, it becomes a draft again. The branch is kept.
+
+- **Twice, or two founders at once:** the first press wins under the row lock; the rest hear that it is already being merged.
+- **A lost answer:** the next try first looks at the pull request. Merged is reported as merged. If the Mac cannot tell, it says nothing and is asked again; after three times HQ says that it does not know.
+- **An old press:** a Mac that comes back more than an hour later only reports what happened. It merges nothing.
+- **Merged or closed by hand:** reported as that.
+- **`main` moving in the very second of the merge** cannot be prevented through GitHub. The Mac compares the merge's first parent and content with what it checked, and the message says when that combination was not checked.
+
+**3. Live.** For up to 40 looks, about once a minute, the Mac reads GitHub's status for the merge commit. "Live" is said only when Vercel wrote "Deployment has completed" for `threadflo-hq`; a failed build is said as that; anything else is "HQ could not tell".
+
+**4. Change this.** Slack asks for a reply in the thread; the job's page has a small form. Either makes a follow-up job with the original task, an outline of what was built and the founder's words, through the same `replaceJob`, with a new plan and new approvals. From that moment the old result cannot be merged from HQ. When the new job has its own pull request, the Mac that opened the old one closes it with one note, only while it is still exactly this job's single commit. Five follow-ups at most.
+
+### What a merge releases
+
+**A merge to `main` rebuilds HQ and does not release the merchant app.** Both Vercel projects run `scripts/vercel-ignore-build.mjs` (`ignoreCommand` in `vercel.json`): `threadflo-hq` builds `main`, every other project skips it, and no project builds `hq/…`. No GitHub workflow deploys. Before every check and merge the Mac compares that script with the exact copy it knows, `vercel.json`'s command with that script's name, and the workflows with a list of deploy commands. A difference stops merging from HQ (`release_guard_changed`) until someone has looked and updated `releaseGuard` in `ship.mjs`. A job cannot change these files.
+
+It could still be false, and HQ would not notice, if: the merchant project's own settings in Vercel override the ignore step; a new Vercel project or another service builds `main`; HQ's project is recreated under another id; or someone deploys or promotes by hand. The merge also puts the change on `main`, so the **next** merchant release contains it.
+
+### Pictures
+
+There are no before and after pictures. HQ says that how it looks was not checked. What is missing: a sandbox that lets a page talk to its own server and nothing else (today's allows no network at all, and a browser cannot start inside it); screens that show something without real data (most merchant screens need a backend, and HQ's need its database); a browser on the Mac; and Slack's `files:write`. An approximate picture would be worse than none.
+
+**Setup.** Run `install.sh` on the Mac again. An app without this is never handed these steps: the message then offers **Check for merging**, which waits until the app is updated. No migration, no new Slack scope and no new setting.
+
+**Tests.** `hq-mac/ship.test.mjs` (real git, a stand-in `gh`, and a stand-in for the sandbox), `hq-mac/deliver.test.mjs` (the worker), `scripts/hq-ship-db-tests.ts` (real Postgres, signed Slack requests) and `scripts/hq-work-tests.ts`. The sandbox itself has to be tried on a Mac.
 
 **No previews.** Vercel builds no `hq/**` branch in any project: `vercel.json` (`git.deploymentEnabled`) and `scripts/vercel-ignore-build.mjs` both say so, because a preview would run unreviewed code with preview settings.
 
@@ -468,6 +509,30 @@ A founder ticks **Keep going until it works** when queueing a job draft and choo
 - **What HQ sees:** one `round` event for each round, and one before the first saying whether the tests already passed, on the job page under "Keeps going until it works". Usage adds up every round.
 
 **Limits of this.** The tests run in the same process as the changed code, so code written to fool them could: a patch that ends the process is refused, and the reviewer reads every patch, but a pass is evidence, not proof. `sandbox-exec` is deprecated by Apple, though it still ships with macOS. The sandbox rules and the Swift dialog have not been run on a Mac yet.
+
+## What HQ tells the planner
+
+When a job from a note is queued, in HQ, in Slack or by a chat, HQ gathers what it knows about the job's map item and pins it as `packet.context` (`lib/living-map/hq-job-context.ts`). It never changes after that. A changed task in Slack is a new job and gets what HQ knows then.
+
+- **What.** Up to 4 lines of what done means (the manifesto), 5 decisions, 3 open questions, 3 earlier finished or failed jobs, 2 shared Research entries and 1 shared saved chat; at most 260 characters each and 2,800 in all. An entry about the same item counts. One about another item needs two of the task's words. The closest are kept. Within a kind they are shown newest first with their date, and the planner is told that the later one counts when two disagree.
+- **Who wrote it.** Every entry says so: a founder, an AI chat a founder saved, an AI's recap, an AI's summary of Slack, or the manifesto (and that a draft one is not approved).
+- **Never private recaps.** Both founders see every job, so only shared Research entries and shared chats are used. The founder who queued it is told how many of **their own** private ones looked related: in the answer to that request, or in Slack in a message only they see. The number is not stored, and the other founder's private ones are not counted for anybody. An entry shared when the job was queued stays in that job if it is made private later.
+- **Screened.** An entry that looks like a password, key or private path is left out whole. E-mail addresses are replaced.
+- **Only the planner reads it**, as JSON marked as data. The Mac copies it word for word into the plan as `context`, so the digest both approvals cover includes it, and HQ refuses a plan whose copy differs. The agents that build and review get only the approved tasks.
+- **Where a founder reads it.** In full under "What the planner was told" on the job page, in `hq_plan`, and in the Mac's dialog. Slack says how many entries there are and links to HQ.
+- **Leaving it out.** Untick "Tell the planner what HQ knows" when queueing; in Slack write "without HQ context" in the task or a reply; in a chat ask for it (`hq_queue` with `context: "leave_out"`). Then `packet.context` is null.
+- **Nothing found**, or left out: the prompt, the plan and the digest are what they were before this existed. Jobs already queued have no context and run as they are. An older Mac app plans without it and the job page says so.
+
+## A picture from Slack
+
+`packet.picture` is `{ file }`, Slack's file id (`hq-slack.md`, "Pictures"). HQ gives such a job only to an app that says `pictures: true` when it claims; until one asks, the job stays queued and its page says why.
+
+1. The Mac that holds the claim asks `POST /picture` with `{ goal, fence }`. HQ checks the device, the fence, the live lease and that the job has no plan yet, reads the file from Slack and answers `{ type, sha256, data }`. Nothing is written or logged. At most 3,000,000 bytes; for a larger original HQ takes Slack's own smaller copy.
+2. The Mac checks the size, digest and first bytes again and writes the picture into the planning start's own throwaway folder. Codex gets it with `--image`. Claude Code opens it with its Read tool from the throwaway clone. **Gemini does not get pictures**: its CLI keeps a record of its chats that the app cannot switch off. If Gemini is the chosen planner, a verified Codex or Claude plans this job; if there is none it stops with `picture_planner`.
+3. The answer must begin with one line saying what the planner saw. It goes into the plan as `picture: { file, saw }`, so founders read it before approving and the digest covers it. HQ refuses a plan without it. E-mail addresses and long numbers are taken out of that line.
+4. The folder is deleted when planning ends, however it ends. If the app or the Mac stopped in the middle, it goes the next time the app starts.
+
+The picture itself is not shown in HQ or the Mac's dialog. Builders and reviewers never get it.
 
 ## Following HQ's version
 

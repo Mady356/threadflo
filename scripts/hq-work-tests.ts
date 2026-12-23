@@ -8,6 +8,7 @@ import {
   serviceName, taskAgents, tierName, titleFor, totalTokens, usageLine, usageRowText, usageTotalsText, weekUsage, type WorkerJobView,
 } from "../lib/living-map/hq-work";
 
+import { canChange, canCheck, checkLines, jobShip, mergeMeaning, readShipReport, shipReason, shipText } from "../lib/living-map/hq-ship";
 import { canRequestPullRequest, deliveryReason, jobDelivery, pullRequestNumber, pullRequestUrl, readDeliveryReport } from "../lib/living-map/hq-delivery";
 import { endsWith } from "../lib/living-map/hq-work";
 import { defaultLoop, draftLoop, loopChecks, loopHours, loopLimits, loopRounds, loopRoundsOf, loopSuites, planLoop, readLoop, suggestLoop, suites } from "../lib/living-map/hq-loop";
@@ -422,4 +423,38 @@ test("nothing Vercel type-checks needs the Mac app's files", () => {
   for (const name of files) readFileSync(name, "utf8").split("\n").forEach((line, at, lines) => {
     if (/^import .* from "[./]*(?:hq-mac|bridge-agent)\//.test(line)) assert.match(lines[at - 1] ?? "", /^\/\/ @ts-ignore/, name + ":" + (at + 1));
   });
+});
+
+test("a Mac's answer about a pull request is read strictly, and only as an answer to what it was asked", () => {
+  const checked = { state: "checked", head: "c".repeat(40), main: "d".repeat(40), files: 2, added: 9, removed: 1, linted: 1, suites: ["test:surface"], github: { passed: 0, failed: 4, running: 0 } };
+  assert.ok(readShipReport(checked, "checking"));
+  for (const [value, asked] of [[checked, "merging"], [checked, "ready"], [checked, undefined], [checked, "constructor"], [{ ...checked, url: "https://evil.test" }, "checking"], [{ ...checked, head: "main" }, "checking"],
+    [{ ...checked, suites: ["test:mine"] }, "checking"], [{ ...checked, suites: ["test:surface", "test:surface"] }, "checking"], [{ ...checked, files: 0 }, "checking"], [{ ...checked, github: {} }, "checking"],
+    [{ state: "blocked", reason: "Bad Words" }, "checking"], [{ state: "blocked", reason: "x", detail: "a\nb" }, "checking"], [{ state: "merged", head: "c".repeat(40), merge: "x", by_hand: false, exact: true }, "merging"],
+    [{ state: "deployment", live: "live" }, "merging"], [{ state: "deployment", live: "yes" }, "watching"], [null, "checking"]] as const) assert.equal(readShipReport(value, asked), null, JSON.stringify(value));
+});
+
+test("Merge is offered only for a checked commit, and every state says plainly what is true", () => {
+  const checks = { main: "d".repeat(40), files: 1, added: 1, removed: 0, linted: 1, suites: [], github: { passed: 0, failed: 3, running: 1 } };
+  const with_ = (ship: unknown, state = "awaiting_delivery") => job({ state, worker: mac, kind: "note", candidate: { receipt: {}, delivery: { state: "opened", number: 41, attempt: 1 }, ...(ship ? { ship } : {}) } });
+  const view = (ship: Record<string, unknown>, state?: string) => jobShip(with_(ship, state))!;
+  assert.equal(jobShip(with_(null)), null);
+  assert.equal(view({ state: "ready", head: "c".repeat(40), checks }).state, "ready");
+  // "Ready" without what was checked is not ready.
+  for (const bad of [{ state: "ready" }, { state: "ready", head: "c".repeat(40) }, { state: "ready", checks }]) assert.equal(view(bad).state, "blocked");
+  assert.deepEqual([view({ state: "merging", attempt: 3 }).reason, view({ state: "checking", attempt: 3 }).reason, view({ state: "merging", attempt: 3 }, "candidate_ready").state], ["merge_unknown", "check_interrupted", "merging"]);
+  assert.match(shipText(view({ state: "merging", attempt: 3 })).text, /^Unclear: .*does not know whether it was merged/);
+  // An unknown merge may be looked at again, but not changed as if it had not happened.
+  assert.deepEqual([canCheck(with_({ state: "merging", attempt: 3 })), canChange(with_({ state: "merging", attempt: 3 }))], [true, false]);
+  for (const state of ["merge", "merged", "closed", "close", "replaced"]) assert.equal(canChange(with_({ state })), false, state);
+  for (const reason of ["head_changed", "extra_commits"]) assert.equal(canCheck(with_({ state: "blocked", reason })), false);
+  assert.equal(canCheck(with_({ state: "blocked", reason: "conflicts" })), true);
+  assert.match(mergeMeaning, /rebuilds HQ.*never releases the merchant app/);
+  const { passed, not } = checkLines(checks as never);
+  assert.match(passed.join(), /Full type check/); assert.match(not.join(), /production build.*browser.*No repository test.*3 failed.*still running/);
+  const merged = (extra: object) => shipText(view({ state: "merged", head: "c".repeat(40), merge: "e".repeat(40), ...extra }), "Mady").text;
+  assert.match(merged({ live: "waiting" }), /being rebuilt/); assert.match(merged({ live: "live" }), /HQ is live/); assert.match(merged({ live: "failed" }), /FAILED/);
+  assert.match(merged({ live: "unknown" }), /could not tell/); assert.match(merged({ exact: false }), /was not checked/); assert.doesNotMatch(merged({ live: "waiting" }), /live with it/);
+  assert.equal(jobStatus(with_({ state: "ready", head: "c".repeat(40), checks })).label, "Pull request · ready to merge");
+  for (const reason of ["sandbox_unavailable", "types_failed", "release_guard_changed", "merge_unknown", "main_moving"]) assert.doesNotMatch(shipReason(reason), /_/);
 });

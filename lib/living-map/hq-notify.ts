@@ -45,6 +45,8 @@ export function noticeFrom(route: "report" | "result" | "founder", input: Json, 
   }
   const fence = Number.isSafeInteger(input.fence) && (input.fence as number) > 0 ? String(input.fence) : null;
   if (route === "result") {
+    // A step of an open pull request (hq-ship.ts) is told in the job's Slack thread and on its page. It is no new result.
+    if (input.ship && typeof input.ship === "object") return null;
     // A plan that ends in a draft pull request is announced once, when that is settled.
     if (!fence || out.state !== "awaiting_delivery" || out.delivery === "planned") return null;
     return { kind: "result", goal, key: fence, ...((out.delivery === "opened" || out.delivery === "kept") && { delivery: out.delivery }) };

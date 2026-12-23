@@ -4,6 +4,7 @@ import { componentRegistry } from "./component-workspace-server";
 import { slackConfig, type MatchItem, type SlackConfig } from "./hq-slack";
 import { gatewayModel, gatewayToken, gatewayUnderstand, notesApi, notesBodyLimit, slackFounders, type NoteItem, type NotesOptions, type SlackFounders,
   type SlackAnswer } from "./hq-slack-notes";
+import { pictureReader } from "./hq-picture";
 import { commandTask, pressed, type PlansDeps } from "./hq-slack-plans";
 import { announce, founderAccount, founderOf, workerDatabase, workerReply } from "./hq-worker-http";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
@@ -20,7 +21,7 @@ export function plansDeps(db: Pool, config: SlackConfig, founders: SlackFounders
   const items = noteItems(), token = gatewayToken(process.env, oidc);
   return { config, founders, items, match: matchItems(), send: notesApi(config), pin: { repository, baseline: componentRegistry().revision },
     understand: token ? gatewayUnderstand({ token, model: gatewayModel(), items, founders: [...founders.values()], today: new Date().toISOString().slice(0, 10) }) : null,
-    account: founderAccount, label: founderOf, tell: notice => announce(db, notice) };
+    account: founderAccount, label: founderOf, tell: notice => announce(db, notice), picture: pictureReader(config).check };
 }
 
 type Answer = (db: Pool, config: SlackConfig, raw: string, headers: { timestamp: string | null; signature: string | null }, options: NotesOptions) => Promise<SlackAnswer>;

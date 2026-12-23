@@ -4,8 +4,10 @@ import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
 import { deliveryAttempts, jobDelivery, plansPullRequest, readDeliveryReport } from "./hq-delivery";
+import { planPicture, readContext } from "./hq-job-context-view";
 import { jobSize } from "./hq-job-size";
 import { planLoop, readLoop, type Loop } from "./hq-loop";
+import { canChange, canCheck, jobShip, mergeMinutes, readShipReport, shipAttempts, storedShip, watchLooks } from "./hq-ship";
 import { readVerdict, type AgentVerdict, type VerdictSummary } from "./manifesto-verdict";
 
 /**
@@ -87,7 +89,7 @@ export async function transaction<T>(db: Pool, run: (client: PoolClient) => Prom
 }
 
 const parked = "state='awaiting_plan_approval' AND worker IS NULL";
-// A Mac holds a finished job only to open its draft pull request. No agent runs and the result is already recorded.
+// A Mac holds a finished job only for its pull request: to open, check, merge or close it. No agent runs and the result is already recorded.
 const delivering = "state='candidate_ready' AND candidate IS NOT NULL";
 const planned = "plan_sha256 IS NOT NULL AND proposed_by IS NOT NULL";
 
@@ -186,13 +188,23 @@ export async function queueJob(db: Pick<Pool, "query">, founder: string, goal: s
  * A founder changed a task before it ran (hq-slack-plans.ts). A job's packet never changes, and the plan's digest is over
  * it, so the changed task is a NEW job and the old one ends here, in the same transaction: its plan, its approval and its
  * buttons are worth nothing from this moment. A Mac that holds the old job is told to cancel and can no longer start it:
- * `running` is refused while a control is pending. A job that is already running, or finished, is never replaced.
+ * `running` is refused while a control is pending. A job that is already running is never replaced. A finished one keeps
+ * its result: only its Merge stops working from here on, and its draft pull request is closed once the new job has its own
+ * (`supersede`). That is not possible once a founder pressed Merge.
  */
-export async function replaceJob(client: PoolClient, founder: string, old: string): Promise<{ packet: Json; plan: unknown }> {
+export async function replaceJob(client: PoolClient, founder: string, old: string): Promise<{ packet: Json; plan: unknown; built?: number }> {
   await sweep(client);
-  const { rows: [job] } = await client.query<{ state: string; packet: Json; plan: unknown; waiting: boolean }>(
-    `SELECT state, packet, plan, (${parked}) AS waiting FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [old]);
+  const { rows: [job] } = await client.query<{ state: string; packet: Json; plan: unknown; waiting: boolean; candidate: Json | null }>(
+    `SELECT state, packet, plan, (${parked}) AS waiting, candidate FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [old]);
   if (!job) throw new WorkerError("unknown_goal", 404);
+  if (job.candidate && ["candidate_ready", "awaiting_delivery"].includes(job.state)) {
+    const number = jobDelivery(job)?.number, ship = storedShip(job.candidate);
+    // A Mac that is checking it now may finish: its answer no longer counts (`recordShip`).
+    if (!number || !canChange(job)) throw new WorkerError(["merge", "merging", "merged"].includes(String(ship?.state)) ? "already_merging" : "invalid_transition");
+    await client.query(`UPDATE ${jobs} SET candidate=$2, updated_at=clock_timestamp() WHERE goal=$1`,
+      [old, JSON.stringify({ ...job.candidate, ship: { state: "replaced", attempt: 0, by: founder, at: new Date().toISOString() } })]);
+    return { packet: job.packet, plan: job.plan, built: number };
+  }
   if (["claimed", "discovery"].includes(job.state) || (job.state === "awaiting_plan_approval" && !job.waiting)) {
     await client.query(`UPDATE ${jobs} SET control='cancel', control_by=$2, updated_at=clock_timestamp() WHERE goal=$1`, [old, founder]);
   } else if (job.waiting || job.state === "queued" || job.state === "paused") {
@@ -206,17 +218,21 @@ export async function replaceJob(client: PoolClient, founder: string, old: strin
  * plan waiting for it, then the queue. An approved plan goes back to the Mac that proposed it (the plan was made
  * against that Mac's checkout) unless a founder opened it to any Mac. It keeps its state and gets a new fence.
  */
-export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false) {
+export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false, pictures: unknown = false, ship: unknown = false) {
   if (typeof repository !== "string" || !repository || repository.length > 200) throw new WorkerError("invalid_command", 400);
   await sweep(db);
   // Seconds of work, and no agent: before any other job. Only for an app that knows how: an older one never asks.
   const finished = deliver === true ? await claimDelivery(db, device, repository) : null;
   if (finished) return finished;
+  const shipping = ship === true ? await claimShip(db, device, repository) : null;
+  if (shipping) return shipping;
   const { rows: [job] } = await db.query(`WITH next AS (
       SELECT goal FROM ${jobs}
       WHERE repository=$2 AND (state='queued' OR (state='stalled' AND worker=$1 AND
           stalled_at > clock_timestamp() - interval '${reclaimMinutes} minutes') OR
           (${parked} AND approved_plan_sha256=plan_sha256 AND (proposed_by=$1 OR any_device)))
+        -- A picture only goes to an app that can show it to its planner. An older app would plan from the words alone.
+        AND ($4 OR packet->'picture' IS NULL)
         AND EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d WHERE d.id=$1 AND d.token_version=$3 AND d.revoked_at IS NULL)
       ORDER BY (state='stalled') DESC, (state='awaiting_plan_approval') DESC, queued_at
       FOR UPDATE SKIP LOCKED LIMIT 1)
@@ -225,7 +241,7 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
     FROM next WHERE j.goal=next.goal
     RETURNING j.goal, j.fence::int AS fence, j.state, j.packet, j.control, j.plan, j.plan_sha256 AS "planSha256",
       j.approved_plan_sha256 AS "approvedPlanSha256", j.lease_expires_at AS "leaseExpiresAt"`,
-    [device.id, repository, device.tokenVersion]);
+    [device.id, repository, device.tokenVersion, pictures === true]);
   return job ?? null;
 }
 
@@ -254,6 +270,38 @@ async function claimDelivery(db: Pool, device: WorkerDevice, repository: string)
   });
 }
 
+/**
+ * The next step of an open pull request: check it, merge it because a founder pressed Merge, close it because a newer one
+ * replaced it, or look whether HQ's deployment of the merge finished. Like a delivery, it goes only to the Mac that built
+ * the job, in `candidate_ready` under a new fence, and a lapsed lease loses nothing: the next try first looks at what the
+ * last one did. An app that does not know this never asks.
+ */
+async function claimShip(db: Pool, device: WorkerDevice, repository: string) {
+  const due = `repository=$2 AND worker=$1 AND state='awaiting_delivery' AND candidate->'delivery'->>'state'='opened' AND (
+      (candidate->'ship'->>'state' IN ('check', 'checking', 'merge', 'merging', 'close', 'closing') AND coalesce((candidate->'ship'->>'attempt')::int, 0) < ${shipAttempts})
+      OR (candidate->'ship'->>'state'='merged' AND candidate->'ship'->>'live'='waiting' AND updated_at < clock_timestamp() - interval '45 seconds'))
+    AND EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d WHERE d.id=$1 AND d.token_version=$3 AND d.revoked_at IS NULL)`;
+  const values = [device.id, repository, device.tokenVersion];
+  if (!(await db.query(`SELECT 1 FROM ${jobs} WHERE ${due} LIMIT 1`, values)).rowCount) return null;
+  return transaction(db, async client => {
+    // What a founder pressed comes first.
+    const { rows: [next] } = await client.query<{ goal: string; candidate: Json }>(`SELECT goal, candidate FROM ${jobs} WHERE ${due}
+      ORDER BY (candidate->'ship'->>'state' IN ('merge', 'merging')) DESC, updated_at FOR UPDATE SKIP LOCKED LIMIT 1`, values);
+    if (!next) return null;
+    const before = storedShip(next.candidate)!, state = String(before.state);
+    const pressed = Date.parse(String(before.at));
+    const ship = state === "merged" ? { ...before, looks: (Number(before.looks) || 0) + 1 }
+      : { ...before, state: { check: "checking", merge: "merging", close: "closing" }[state] ?? state, attempt: (Number(before.attempt) || 0) + 1,
+        // An old press only finds out what happened. It merges nothing.
+        ...(state.startsWith("merg") && { fresh: Date.now() - pressed < mergeMinutes * 60_000 }) };
+    const { rows: [job] } = await client.query(`UPDATE ${jobs} SET state='candidate_ready', candidate=$2, fence=fence+1, lease_expires_at=${lease},
+        updated_at=clock_timestamp() WHERE goal=$1
+      RETURNING goal, fence::int AS fence, state, packet, control, plan, plan_sha256 AS "planSha256", approved_plan_sha256 AS "approvedPlanSha256",
+        candidate, lease_expires_at AS "leaseExpiresAt"`, [next.goal, JSON.stringify({ ...next.candidate, ship })]);
+    return job;
+  });
+}
+
 function claimOf(input: Json) {
   if (typeof input.goal !== "string" || !agentId.test(input.goal) || !Number.isSafeInteger(input.fence) || (input.fence as number) < 1) {
     throw new WorkerError("invalid_command", 400);
@@ -277,13 +325,14 @@ export async function heartbeat(db: Pool, device: WorkerDevice, input: Json) {
 }
 
 type Held = { state: string; control: string | null; spec: unknown; plan_sha256: string | null; approved_plan_sha256: string | null;
-  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null; loop: unknown };
+  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null; loop: unknown; context: unknown; picture: unknown };
 
 /** The job this Mac holds under this fence, or the parked plan it proposed under this fence. */
 async function held(client: PoolClient, device: WorkerDevice, input: Json) {
   const [goal, fence] = claimOf(input);
   const { rows: [job] } = await client.query<Held>(`SELECT state, control, packet->'spec' AS spec, plan_sha256, approved_plan_sha256,
-      worker IS NULL AS parked, candidate, json_build_object('delivery', plan->'delivery') AS opens, packet->>'kind' AS kind, packet->'loop' AS loop
+      worker IS NULL AS parked, candidate, json_build_object('delivery', plan->'delivery') AS opens, packet->>'kind' AS kind, packet->'loop' AS loop,
+      packet->'context' AS context, packet->'picture' AS picture
     FROM ${jobs} WHERE goal=$1 AND fence=$2 AND ((worker=$3 AND lease_expires_at > clock_timestamp()) OR
       (proposed_by=$3 AND ${parked})) FOR UPDATE`, [goal, fence, device.id]);
   if (!job) throw new WorkerError("stale_claim");
@@ -293,9 +342,21 @@ async function held(client: PoolClient, device: WorkerDevice, input: Json) {
 const bounded = (value: unknown, limit: number) => {
   if (!isObject(value)) throw new WorkerError("invalid_command", 400);
   const text = JSON.stringify(value);
-  if (text.length > limit || containsPrivateMaterial(text)) throw new WorkerError("invalid_command", 400);
+  // The database keeps at most 32,768 bytes of a plan or a result.
+  if (text.length > limit || Buffer.byteLength(text) > Math.max(limit, 32000) || containsPrivateMaterial(text)) throw new WorkerError("invalid_command", 400);
   return text;
 };
+
+/**
+ * What the plan says its planner was told must be exactly what HQ pinned, so nobody approves another version of it. A plan
+ * without the context is allowed, because an older app does not use it, and the page says so. A picture cannot be left out:
+ * the plan has to say in words what the planner saw.
+ */
+function checkTold(plan: Json, job: Held) {
+  if (plan.context !== undefined && (!readContext(plan.context) || JSON.stringify(plan.context) !== JSON.stringify(job.context))) throw new WorkerError("invalid_command", 400);
+  const asked = isObject(job.picture) ? job.picture.file : undefined, seen = planPicture(plan);
+  if (asked === undefined ? plan.picture !== undefined : !seen || seen.file !== asked) throw new WorkerError(asked === undefined ? "invalid_command" : "picture_unread", asked === undefined ? 400 : 409);
+}
 
 const from: Record<string, string[]> = {
   discovery: ["claimed"], awaiting_plan_approval: ["claimed", "discovery", "awaiting_plan_approval"], running: ["claimed", "awaiting_plan_approval"],
@@ -347,12 +408,13 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
       }
       let plan: string | null = null, digest = job.plan_sha256;
       if (park) {
-        plan = bounded(input.plan, 16000);
+        plan = bounded(input.plan, 20000);
         // A plan may repeat only as the founder asked. One without the loop is allowed: the page says so before anyone approves it.
         const proposed = (input.plan as Json).loop, asked = readLoop(job.loop), taken = planLoop(input.plan);
         if (proposed !== undefined && (!asked || !taken || taken.rounds !== asked.rounds || taken.hours !== asked.hours || taken.until.join() !== asked.until.join())) {
           throw new WorkerError("invalid_command", 400);
         }
+        checkTold(input.plan as Json, job);
         digest = contractDigest(job.spec, JSON.parse(plan));
       }
       if (next === "running") {
@@ -389,11 +451,63 @@ async function recordDelivery(db: Pool, device: WorkerDevice, input: Json) {
   return transaction(db, async client => {
     const { goal, job } = await held(client, device, input);
     if (job.state !== "candidate_ready" || !job.candidate || !isObject(job.candidate.delivery)) throw new WorkerError("invalid_transition");
+    // An answer about the pull request itself is not an answer about opening it.
+    if (job.candidate.delivery.state === "opened") throw new WorkerError("invalid_transition");
     const { by, attempt } = job.candidate.delivery;
     const delivery = { ...outcome, attempt, ...(by !== undefined && { by }), at: new Date().toISOString() };
+    // An app that can check it says so, and is handed the job again for that. With an older app the draft waits as before.
+    const ship = outcome.state === "opened" && input.ship === true ? { ship: { state: "check", attempt: 0 } } : {};
     await client.query(`UPDATE ${jobs} SET state='awaiting_delivery', candidate=$2, lease_expires_at=NULL, updated_at=clock_timestamp()
-      WHERE goal=$1`, [goal, JSON.stringify({ ...job.candidate, delivery })]);
+      WHERE goal=$1`, [goal, JSON.stringify({ ...job.candidate, delivery, ...ship })]);
+    if (outcome.state === "opened") await supersede(client, goal, outcome.number);
     return { state: "awaiting_delivery", delivery: outcome.state };
+  });
+}
+
+/** A follow-up has its own pull request now: the drafts it replaces are due to be closed, each by the Mac that opened it. */
+async function supersede(client: PoolClient, goal: string, number: number) {
+  const { rows } = await client.query<{ goal: string; candidate: Json }>(`SELECT o.goal, o.candidate FROM ${jobs} o JOIN ${jobs} n ON n.goal=$1
+    WHERE o.goal<>n.goal AND o.packet->>'kind'='note' AND n.packet->>'kind'='note' AND o.packet->'spec'->>'note'=n.packet->'spec'->>'note'
+      AND o.state='awaiting_delivery' AND o.candidate->'ship'->>'state'='replaced' FOR UPDATE OF o`, [goal]);
+  for (const old of rows) {
+    await client.query(`UPDATE ${jobs} SET candidate=$2, updated_at=clock_timestamp() WHERE goal=$1`,
+      [old.goal, JSON.stringify({ ...old.candidate, ship: { ...storedShip(old.candidate), state: "close", attempt: 0, next: number } })]);
+  }
+}
+
+/** What the Mac says about a step of the open pull request (`claimShip`). Only an answer to the step it was asked for counts. */
+async function recordShip(db: Pool, device: WorkerDevice, input: Json) {
+  if (!isObject(input.ship) || input.candidate !== undefined || input.delivery !== undefined) throw new WorkerError("invalid_command", 400);
+  bounded(input.ship, 2000);
+  return transaction(db, async client => {
+    const { goal, job } = await held(client, device, input);
+    const before = storedShip(job.candidate);
+    if (job.state !== "candidate_ready" || !job.candidate || !before) throw new WorkerError("invalid_transition");
+    // Replaced while the Mac was checking. The lease ends, and the answer changes nothing.
+    if (before.state === "replaced") {
+      await client.query(`UPDATE ${jobs} SET state='awaiting_delivery', lease_expires_at=NULL, updated_at=clock_timestamp() WHERE goal=$1`, [goal]);
+      return { state: "awaiting_delivery" };
+    }
+    const outcome = readShipReport(input.ship, before.state === "merged" ? "watching" : before.state);
+    if (!outcome) throw new WorkerError("invalid_command", 400);
+    // The Mac checked the commit this job's pull request was opened with, and no other.
+    if (outcome.state === "checked" && outcome.head !== (job.candidate.delivery as Json).commit) throw new WorkerError("invalid_command", 400);
+    const at = new Date().toISOString(), { by, next, checks } = before;
+    const kept = { at, attempt: 0 };
+    let ship: Json;
+    if (outcome.state === "checked") {
+      const { state: _state, head: checked, ...rest } = outcome;
+      ship = { ...kept, state: "ready", head: checked, checks: rest };
+    } else if (outcome.state === "blocked") ship = { ...kept, state: "blocked", reason: outcome.reason, ...(outcome.detail && { detail: outcome.detail }) };
+    else if (outcome.state === "open") ship = { ...kept, state: "blocked", reason: outcome.reason };
+    else if (outcome.state === "closed") ship = { ...kept, state: "closed", by_hand: outcome.by_hand, ...(next !== undefined && { next }) };
+    else if (outcome.state === "merged") {
+      ship = { ...kept, state: "merged", head: outcome.head, merge: outcome.merge, by_hand: outcome.by_hand, exact: outcome.exact, live: "waiting", looks: 0,
+        ...(checks !== undefined && { checks }), ...(!outcome.by_hand && by !== undefined && { by }) };
+    } else ship = { ...before, live: outcome.live === "waiting" && Number(before.looks) >= watchLooks ? "unknown" : outcome.live };
+    await client.query(`UPDATE ${jobs} SET state='awaiting_delivery', candidate=$2, lease_expires_at=NULL, updated_at=clock_timestamp()
+      WHERE goal=$1`, [goal, JSON.stringify({ ...job.candidate, ship })]);
+    return { state: "awaiting_delivery", ship: ship.state, ...(outcome.state === "deployment" && { live: ship.live }) };
   });
 }
 
@@ -403,6 +517,7 @@ async function recordDelivery(db: Pool, device: WorkerDevice, input: Json) {
  */
 export async function recordResult(db: Pool, device: WorkerDevice, input: Json) {
   if (input.delivery !== undefined) return recordDelivery(db, device, input);
+  if (input.ship !== undefined) return recordShip(db, device, input);
   const candidate = input.candidate;
   if (!isObject(candidate) || Object.keys(candidate).sort().join() !== "artifactSha256,receipt,verdict,verificationKey" ||
       !sha.test(String(candidate.artifactSha256)) || !sha.test(String(candidate.verificationKey)) ||
@@ -420,7 +535,10 @@ export async function recordResult(db: Pool, device: WorkerDevice, input: Json) 
   });
 }
 
-/** Founder controls: approve the exact plan, pause, resume, cancel, the two releases, and the draft pull request of a finished job. */
+/**
+ * Founder controls: approve the exact plan, pause, resume, cancel, the two releases, and the pull request of a finished
+ * job: open it, check it, merge it. Only a founder's own press merges: chats reach a fixed list without these.
+ */
 export async function founderControl(db: Pool, founder: string, input: Json) {
   const { action, goal } = input;
   if (typeof goal !== "string" || !agentId.test(goal)) throw new WorkerError("invalid_command", 400);
@@ -435,8 +553,25 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
     const leased = active.includes(job.state) && !job.waiting;
     const set = (sql: string, ...values: unknown[]) => client.query(
       `UPDATE ${jobs} SET ${sql}, updated_at=clock_timestamp() WHERE goal=$1`, [goal, ...values]);
-    // A Mac is opening the pull request of a finished job. That takes seconds and nothing is left to pause or cancel.
+    // A Mac is working on the pull request of a finished job. Nothing is left to pause or cancel.
     if (job.opening) throw new WorkerError("delivery_in_progress");
+    // The Mac that built it has the patches and does the work. Asking for what is already asked changes nothing.
+    if (action === "merge_pull_request" || action === "check_pull_request") {
+      const ship = jobShip(job);
+      if (job.state !== "awaiting_delivery" || !job.candidate || jobDelivery(job)?.state !== "opened") throw new WorkerError("invalid_transition");
+      if (ship && ["merge", "merging", "merged"].includes(ship.state)) throw new WorkerError("already_merging");
+      if (!job.mac) throw new WorkerError("mac_unavailable");
+      const next = { attempt: 0, by: founder, at: new Date().toISOString() };
+      if (action === "check_pull_request") {
+        if (!canCheck({ ...job, worker: "mac" })) throw new WorkerError("invalid_transition");
+        await set("candidate=$2", JSON.stringify({ ...job.candidate, ship: { ...next, state: "check" } }));
+      } else {
+        // Exactly what the founder was shown: this pull request, this commit, checked on this commit of main.
+        if (ship?.state !== "ready" || input.number !== ship.number || input.head !== ship.head || input.main !== ship.checks?.main) throw new WorkerError("stale_merge");
+        await set("candidate=$2", JSON.stringify({ ...job.candidate, ship: { ...next, state: "merge", head: ship.head, checks: ship.checks } }));
+      }
+      return { state: job.state, control: null };
+    }
     if (action === "approve_plan") {
       if (job.state !== "awaiting_plan_approval" || job.control) throw new WorkerError("invalid_transition");
       if (typeof input.planSha256 !== "string" || input.planSha256 !== job.plan_sha256) throw new WorkerError("stale_plan");
@@ -514,6 +649,8 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         m.worker IS NOT NULL AS "macApproved", m.worker AS "macApprovedBy", m.at AS "macApprovedAt", coalesce(m.automatic, false) AS "macAutomatic",
         j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt",
         j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, j.packet->'loop' AS loop,
+        CASE WHEN json_typeof(j.packet->'context')='object' THEN 'given' WHEN json_typeof(j.packet->'context')='null' THEN 'left_out' END AS context,
+        j.packet->'picture' IS NOT NULL AS picture,
         CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
           'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
           'baseline', j.packet->'spec'->>'baseline') END AS assess,

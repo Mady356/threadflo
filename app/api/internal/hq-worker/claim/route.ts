@@ -12,7 +12,7 @@ export const maxDuration = 30;
 export const POST = workerRoute(async (db, device, body, req) => {
   const deadline = Date.now() + 25_000;
   for (;;) {
-    const job = await claimJob(db, device, body.repository, body.deliver);
+    const job = await claimJob(db, device, body.repository, body.deliver, body.pictures, body.ship);
     if (job || req.signal.aborted || Date.now() + 2500 > deadline) return { job };
     await new Promise(resolve => setTimeout(resolve, 2500));
   }
