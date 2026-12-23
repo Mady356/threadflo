@@ -14,6 +14,7 @@ function setup(t){
  const hq=join(top,'hq'),mac=join(top,'mac');
  mkdirSync(hq);git(hq,'init','-q','-b','main');
  const merge=(text,name='code.txt')=>{writeFileSync(join(hq,name),text);git(hq,'add','-A');git(hq,'commit','-qm',text);return git(hq,'rev-parse','HEAD')};
+ mkdirSync(join(hq,'hq-mac'));writeFileSync(join(hq,'hq-mac/install.sh'),'fixture');
  const first=merge('one');
  execFileSync('git',['clone','-q',hq,mac],{env,stdio:'ignore'});
  // The founders' Macs use a branch of their own name, which may follow an old branch.
@@ -40,6 +41,18 @@ test('local work is never moved or lost: changes, commits and new files in the w
  // One that is not in the way does not matter.
  rmSync(join(o.mac,'new.txt'));writeFileSync(join(o.mac,'.DS_Store'),'x');
  assert.equal(await o.go(added),'');assert.ok(existsSync(join(o.mac,'.DS_Store')));
+});
+test('a development folder on a branch without the app is never moved, even when clean',async t=>{
+ const s=setup(t);
+ s.git(s.hq,'rm','-q','-r','hq-mac');const old=s.merge('before the app');
+ mkdirSync(join(s.hq,'hq-mac'),{recursive:true});writeFileSync(join(s.hq,'hq-mac/install.sh'),'fixture');const next=s.merge('with the app');
+ s.git(s.mac,'fetch','-q','origin');s.git(s.mac,'checkout','-q','-b','experiment',old);
+ assert.equal(await s.go(next),'checkout_changed');assert.equal(s.head(),old);
+});
+test('the installer uses the checkout it sits in, not the one of an earlier installation',()=>{
+ const text=readFileSync(new URL('./install.sh',import.meta.url),'utf8');
+ assert.ok(text.indexOf('if [[ -n "$own" ]]; then cd "$own"; fi')<text.indexOf('repo="$(git rev-parse'));
+ assert.ok(text.includes('if [[ -z "$own" && -d "$prior_repo" ]]'));
 });
 test('only a commit on main is followed',async t=>{
  const s=setup(t);

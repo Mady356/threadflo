@@ -32,6 +32,8 @@ export async function follow({repo,commit,signal,timeout=120000}){
  if(!(await git('merge-base','--is-ancestor',commit,upstream)).ok)return 'baseline_not_on_main';
  // A commit made here and not on main would drop off the branch: leave it alone.
  if(!(await git('merge-base','--is-ancestor','HEAD',upstream)).ok)return 'checkout_changed';
+ // The app's own checkout holds the app. A folder on a branch without it is somebody's work: never move it.
+ if(!(await git('cat-file','-e','HEAD:hq-mac/install.sh')).ok)return 'checkout_changed';
  const changes=await git('status','--porcelain','--untracked-files=no');
  if(!changes.ok||changes.out)return 'checkout_changed';
  // --keep refuses, and changes nothing, if a local file would be overwritten.
