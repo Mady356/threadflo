@@ -279,7 +279,7 @@ export function gatewayUnderstand({ token, model, items, founders, today, send =
       const response = await send(url, {
         method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(timeoutMs),
         headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-        body: JSON.stringify({ model, temperature: 0, max_tokens: 700, response_format: { type: "json_object" },
+        body: JSON.stringify({ model, temperature: 0, max_tokens: 2000, response_format: { type: "json_object" },
           messages: [{ role: "system", content: instructions(kind) }, { role: "user", content: "<<<SLACK_DATA\n" + data + "\nSLACK_DATA>>>" }] }),
       });
       if (!response.ok) return null;
