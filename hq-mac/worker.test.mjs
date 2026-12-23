@@ -707,7 +707,7 @@ test('Gemini builds and reviews in turn, never its own work, and the plan names 
  assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
  assert.deepEqual(m.dialogs[0].plan,j.plan);
  // The runner gets exactly the plan's builder and reviewer for every task.
- for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})})));
  assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
  // A different choice on this Mac after the founder approved: the plan no longer matches, nothing runs.
  const k=hq(),o=mac(t,k,{team:()=>o.crew,agents:ready}),l=k.queue(packetFor(drill));
@@ -886,13 +886,13 @@ test('local builds simple tasks, a subscription reviews them, and both approvals
  assert.match(await m.through(j),/result recorded/);
  assert.deepEqual(j.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['hard','claude','codex'],['simple','local','codex'],['simple','local','claude']]);
  assert.equal(j.plan.localModel,'qwen2.5-coder:32b');
- assert.deepEqual([j.plan.limits.localCorrections,j.plan.limits.localMinutes,j.plan.limits.maxStarts],['1','10','14']);
+ assert.deepEqual([j.plan.limits.localCorrections,j.plan.limits.localMinutes,j.plan.limits.maxStarts],['1','10','22']);
  assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
  assert.deepEqual(m.dialogs[0].plan,j.plan);assert.equal(m.dialogs[0].planSha256,j.planSha256);
  assert.deepEqual(j.events.filter(e=>e.kind==='mac_approved').map(e=>e.details.planSha256),[j.planSha256]);
  // The runner gets exactly the plan's builder and reviewer for every task, local included.
  assert.equal(m.routings.length,2);
- for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})})));
  assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
  // The local model never reviews, in any plan this Mac makes.
  assert.ok(j.plan.tasks.every(x=>x.reviewer!=='local'));
@@ -1104,7 +1104,7 @@ test('cloud builds simple tasks, a subscription reviews them, and both approvals
  assert.match(await m.through(j),/result recorded/);
  assert.deepEqual(j.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['hard','claude','codex'],['simple','cloud','codex'],['simple','cloud','claude']]);
  assert.deepEqual(j.plan.openModel,openChoice);assert.equal(j.plan.localModel,undefined);
- assert.deepEqual([j.plan.limits.cloudCorrections,j.plan.limits.cloudMinutes,j.plan.limits.maxStarts],['1','10','14']);
+ assert.deepEqual([j.plan.limits.cloudCorrections,j.plan.limits.cloudMinutes,j.plan.limits.maxStarts],['1','10','22']);
  // One digest over the plan that names the service: HQ approved it and the Mac dialog showed it.
  assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
  assert.deepEqual(m.dialogs[0].plan,j.plan);assert.equal(m.dialogs[0].planSha256,j.planSha256);
@@ -1114,7 +1114,7 @@ test('cloud builds simple tasks, a subscription reviews them, and both approvals
  assert.notEqual(planDigest(j.packet.spec,{...j.plan,openModel:{...openChoice,model:'other/model:free'}}),j.planSha256);
  // The runner gets exactly the plan's builder and reviewer for every task, cloud included.
  assert.equal(m.routings.length,2);
- for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})})));
  assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
  // The cloud model never reviews or plans, in any plan this Mac makes.
  assert.ok(j.plan.tasks.every(x=>x.reviewer!=='cloud'));assert.equal(m.planned.length,0);
@@ -1134,7 +1134,8 @@ test('cloud builds simple tasks, a subscription reviews them, and both approvals
  assert.deepEqual(order,['usage','result']);
 });
 
-test('the cloud free tier at its limit: simple tasks go to the subscriptions in the plan, and a limit hit after approval stops the job',async t=>{
+test('the cloud free tier at its limit: simple tasks go to the subscriptions in the plan, and a limit hit after approval stops a job that names no backup',async t=>{
+ const lone=drill.replace(/^(Checks: .*)$/gm,'$1\nDifficulty: simple');
  // At its limit when the job is planned: no task goes to the cloud, and the plan says what it was planned around.
  const h=hq(),m=mac(t,h,{team:()=>withCloud,agents:cloudReady,usage:()=>m.out}),j=h.queue(packetFor(mixedDrill));
  m.receipts.cloud={status:'Passed'};m.out={cloud:{until:null}};
@@ -1145,10 +1146,18 @@ test('the cloud free tier at its limit: simple tasks go to the subscriptions in 
  h.approve(j);m.out={};m.clock+=61000;
  assert.match(await m.w.tick(),/result recorded/);
  assert.ok(!m.routings.at(-1).some(r=>r.builder==='cloud'));
- // The limit is hit between the approval and the run: refused before the dialog. A new plan needs new approvals.
- const e=hq(),o=mac(t,e,{team:()=>withCloud,agents:cloudReady,usage:()=>o.out}),l=e.queue(packetFor(mixedDrill));
- o.receipts.cloud={status:'Passed'};o.out={};
+ // The approved plan names who takes over, so a limit hit after the approval, or during the run, does not end the job.
+ const c=hq(),b=mac(t,c,{team:()=>withCloud,agents:cloudReady,usage:()=>b.out}),d=c.queue(packetFor(mixedDrill));
+ b.receipts.cloud={status:'Passed'};b.out={};
+ await b.w.tick();c.approve(d);b.out={cloud:{until:null}};b.clock+=61000;
+ const taken=[];b.during=async()=>{taken.push(b.w.exhausted({provider:'cloud'}))};
+ assert.match(await b.w.tick(),/result recorded/);
+ assert.ok(taken.length>0&&taken.every(x=>x===false));assert.equal(b.stops,0);assert.equal(d.events.filter(x=>x.kind==='provider_exhausted').length,0);
+ // With one subscription nobody can take over. The limit is hit between the approval and the run: refused before the dialog.
+ const e=hq(),o=mac(t,e,{team:()=>withCloud,agents:cloudReady,usage:()=>o.out}),l=e.queue(packetFor(lone));
+ o.receipts.cloud={status:'Passed'};o.out={codex:{until:null}};
  await o.w.tick();
+ assert.ok(l.plan.tasks.every(x=>x.builder==='cloud'&&!x.backup));
  assert.deepEqual(l.plan.openModel,openChoice);
  const until=o.clock+3*3600000;
  e.approve(l);o.out={cloud:{until}};o.clock+=61000;
@@ -1156,8 +1165,8 @@ test('the cloud free tier at its limit: simple tasks go to the subscriptions in 
  assert.equal(l.reason,'provider_exhausted');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
  assert.deepEqual(l.events.filter(x=>x.kind==='provider_exhausted').map(x=>x.details),[{provider:'cloud',until:new Date(until).toISOString()}]);
  // During the run: the task stops, one event names the cloud model, and what was used so far is still reported.
- const g=hq(),n=mac(t,g,{team:()=>withCloud,agents:cloudReady}),k=g.queue(packetFor(mixedDrill));
- n.receipts.cloud={status:'Passed'};n.ran=ran();n.complete=false;
+ const g=hq(),n=mac(t,g,{team:()=>withCloud,agents:cloudReady,usage:()=>n.out}),k=g.queue(packetFor(lone));
+ n.receipts.cloud={status:'Passed'};n.ran=ran();n.complete=false;n.out={codex:{until:null}};
  n.during=async i=>{if(i===1)n.w.exhausted({provider:'cloud'})};
  assert.match(await n.through(k),/provider exhausted/);
  assert.equal(k.state,'failed');assert.equal(k.reason,'provider_exhausted');assert.equal(n.stops,1);assert.equal(n.starts.length,1);

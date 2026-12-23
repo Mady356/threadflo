@@ -128,7 +128,7 @@ function planSummary(job: WorkerJobView, deps: ChatDeps): Json | null {
   if (check) return { does: "A read-only check. It changes nothing.", reads: forChat(check.reads, 300) };
   if (plan.kind !== "plan") return { does: "The plan is in a form only HQ shows. Open the job in HQ to read it." };
   return { goal: forChat(plan.planned?.prose || plan.goal, 400), tasks: plan.tasks.slice(0, 8).map(task => ({ item: itemName(deps, task.component), files: task.files.length,
-    builtBy: agentName(task.builder), reviewedBy: agentName(task.reviewer), does: forChat(task.instructions, 240) })) };
+    builtBy: agentName(task.builder), ...(task.backup && { takesOver: agentName(task.backup) }), reviewedBy: agentName(task.reviewer), does: forChat(task.instructions, 240) })) };
 }
 
 /**
@@ -151,7 +151,7 @@ function fullPlan(job: WorkerJobView, deps: ChatDeps): Json {
       // Background the planner read. The agents that build do not get it. Its words were written by the people and tools it names.
       ...(plan.context && { hqToldThePlanner: plan.context.items.map(entry => ({ kind: kindName[entry.kind], date: entry.date || null, by: all(entry.by), text: all(entry.text) })) }),
       tasks: plan.tasks.map(task => ({ item: itemName(deps, task.component), files: task.files.map(all), does: all(task.instructions), check: all(task.checks), difficulty: all(task.difficulty),
-        builtBy: agentName(task.builder), reviewedBy: agentName(task.reviewer) })),
+        builtBy: agentName(task.builder), ...(task.backup && { takesOver: agentName(task.backup) }), reviewedBy: agentName(task.reviewer) })),
       limits: { mostAgentStarts: limits.maxStarts || limits.starts, minutes: limits.minutes + (loop ? " a round" : ""), correctionsPerTask: limits.corrections },
       loop: loop ? { rounds: loop.rounds, hours: loop.hours, repositoryTests: loop.until } : null,
       sentToCloudModel: plan.openModel ? all(plan.openModel.backend + " " + plan.openModel.model) : null,

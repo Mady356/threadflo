@@ -39,7 +39,7 @@ export function parse(brief){
 }
 export function gate(plan,enabled,receipts,consent){
  requireThat(consent,'Enable V2 handoffs in the Mac menu first.');
- for(const name of [plan.builder,plan.reviewer].filter(Boolean)){
+ for(const name of [plan.builder,plan.reviewer,plan.backup].filter(Boolean)){
   requireThat(enabled.includes(name),'Enable '+name+' on this Mac.');
   requireThat(receipts[name]?.status==='Passed','Verify '+name+' on this Mac first.');
  }

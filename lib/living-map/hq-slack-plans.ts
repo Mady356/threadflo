@@ -178,7 +178,7 @@ export function planBlocks(plan: unknown, names: NoteItem[] = []): { whole: bool
   const blocks = [block("*" + all(known.goal) + "*"), ...(seen ? [block("*What it understood from your picture:* " + all(seen.saw) + "\n_If that is wrong, reply with what the picture shows._")] : []), ...known.tasks.map((task, at) => {
     if (task.files.some(file => file.includes("`"))) whole = false;
     return block(`*${at + 1}. ${escape(nameOf(task.component, names))}* · ${task.files.map(file => "`" + all(file).replaceAll("`", "'") + "`").join(", ")}\n` +
-      all(task.instructions) + `\n_Check: ${all(task.checks)} · built by ${escape(agentName(task.builder))}, reviewed by ${escape(agentName(task.reviewer))}_`);
+      all(task.instructions) + `\n_Check: ${all(task.checks)} · built by ${escape(agentName(task.builder))}${task.backup ? `, then ${escape(agentName(task.backup))} if it cannot finish` : ""}, reviewed by ${escape(agentName(task.reviewer))}_`);
   }), block([`*Limits:* at most ${all(limits.maxStarts || limits.starts)} agent starts, ${all(limits.minutes)} minutes${loop ? " a round" : ""}.` + (loop ? " " + all(loop.text) : ""),
     ...(known.openModel ? ["*Sent to an outside model:* " + all(known.openModel.backend + " " + known.openModel.model)] : []),
     "*When it finishes:* " + (delivery ? all((delivery as { text?: string }).text ?? "") || "see HQ." : "the patches stay on the Mac."),

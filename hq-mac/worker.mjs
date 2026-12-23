@@ -15,7 +15,7 @@ import {compile} from './objective.mjs';
 import {Stop,write} from './handoff.mjs';
 import {privateText,bundle,valid} from './sync.mjs';
 import {plannerProviders,pictureProviders,plannableComponents,planPrompt,extract,planLimits} from './planning.mjs';
-import {defaultModel,validModel,localLimits,repairsFor} from './local.mjs';
+import {defaultModel,validModel,localLimits,startsFor,backupCorrections} from './local.mjs';
 import {backends,usableBackends,validCloudModel,cloudSafe} from './cloud.mjs';
 import {exhaustedEvent} from './exhaustion.mjs';
 import {isAssess,assessPlan,combine,assessReceipt} from './judge.mjs';
@@ -129,7 +129,12 @@ export function assign(tasks,chosen,unavailable=[]){
    else{
     // Built by the open model, always reviewed by a subscription agent.
     if(!subs.length)throw new Refuse('subscriptions_exhausted');
-    x.builder=open;x.reviewer=(reviewers.length?reviewers:subs)[k%(reviewers.length||subs.length)];used[open]=true;return;
+    x.builder=open;x.reviewer=(reviewers.length?reviewers:subs)[k%(reviewers.length||subs.length)];used[open]=true;
+    // Who takes over when the open model cannot finish: another subscription agent, never this task's reviewer. With one
+    // subscription left there is none, and the plan names none.
+    const backup=subs.includes('cursor')&&x.reviewer!=='cursor'?'cursor':subs.length>1?subs[(subs.indexOf(x.reviewer)+1)%subs.length]:null;
+    if(backup)x.backup=backup;
+    return;
    }
   }
   // A hard task needs two different subscription agents. An open model never stands in.
@@ -169,13 +174,14 @@ export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unava
  if(packet.loop!==undefined&&!asked)throw new Refuse('loop_invalid');
  if(asked){const own=examFiles(tasks.flatMap(x=>x.files));if(own.length)throw new Refuse('loop_scope','A loop cannot change tests or their settings: '+own.slice(0,3).join(', '))}
  // The worst case: every round starts over. A later round usually needs fewer.
- const maxStarts=tasks.reduce((n,x)=>n+2+2*repairsFor(x.builder,2),0)*(asked?+asked.rounds:1);
+ const maxStarts=tasks.reduce((n,x)=>n+startsFor(x,2),0)*(asked?+asked.rounds:1);
  const ends=delivery===undefined?null:deliveryPlan({goal:packet.goal,files:tasks.flatMap(t=>t.files),ready:delivery});
  // Strings only: the digest is over JSON text, and numbers invite drift.
  return {format,base:c.base,key:c.key,goal:c.goal,objective:text,tasks,
   limits:{sessions:String(c.groups.length),tasks:String(c.count),starts:String(c.count*2),maxStarts:String(maxStarts),corrections:'2',minutes:'45',
    ...(local?{localCorrections:small.corrections,localMinutes:small.minutes}:{}),
-   ...(cloud?{cloudCorrections:small.corrections,cloudMinutes:small.minutes}:{})},
+   ...(cloud?{cloudCorrections:small.corrections,cloudMinutes:small.minutes}:{}),
+   ...(tasks.some(x=>x.backup)?{backupCorrections:String(backupCorrections)}:{})},
   boundary:ends?.mode==='draft_pull_request'?'Agents work in isolated clones under ~/Threadflo-HQ-sessions with no remote and cannot push. Only a finished result that passes its checks leaves this Mac, as one draft pull request. No merge or deployment.'
    :'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
   ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{}),...(ends?{delivery:ends}:{}),...(asked?{loop:loopPlan(asked,maxStarts)}:{})};
@@ -284,6 +290,8 @@ const noJudge=async()=>({error:'No judge on this Mac'});
 const noSteward={ready:()=>'steward_unavailable',run:async()=>null};
 /** Draft pull requests (deliver.mjs). ready(base): '' or a reason. open: {state:'opened',…} or {state:'kept',reason}. ship: a step of the open pull request (ship.mjs), or absent. Null: this Mac has no delivery, and a plan does not mention it. @type {null|{ready:(base:string)=>string,open:(request:any,signal:AbortSignal)=>Promise<any>,ship?:(request:any,signal:AbortSignal)=>Promise<any>}} */
 const noDelivery=null;
+// Every task the cloud model builds has a backup in the approved plan.
+const covered=plan=>Array.isArray(plan?.tasks)&&plan.tasks.every(t=>t.builder!=='cloud'||t.backup);
 /** Repository tests of a loop (suites.mjs). ready(base,names): '' or a reason. run: {ok,results,suite?,detail?}. @type {{ready:(base:string,names:string[])=>string,run:(request:any)=>Promise<any>}} */
 const noSuites={ready:(base,names)=>names.length?'sandbox_unavailable':'',run:async()=>{throw new Stop('No repository tests on this Mac.')}};
 // What HQ answers when it cannot hand over a picture.
@@ -298,7 +306,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
  const file=join(dir,'worker-job.json');
  // The only state kept between ticks: which claim this Mac holds or waits on.
- let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null,spent=null,named='';
+ let job=null,active=false,halt=null,lastBeat=0,lastOk=0,lastProgress=0,progressed=0,planning=null,spent=null,named='',running=null;
  // Plans made here from prose goals, kept until their job ends, so an approved
  // plan is rebuilt from the same V5 text and the planner never runs twice.
  let plans=[];
@@ -406,8 +414,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(plan.loop){const why=suites.ready(plan.base,plan.loop.until);if(why)throw new Refuse(suiteReasons.includes(why)?why:'loop_tests_unavailable')}
   allow(plan.tasks.map(t=>t.component));
   // The app's own preflight: scope, pending work, verified agents, earlier receipt.
-  // The plan's own builder and reviewer for each task are the ones that run.
-  const routing=isDefault(current())&&!plan.unavailable?undefined:plan.tasks.map(({builder,reviewer})=>({builder,reviewer}));
+  // The plan's own builder, reviewer and backup for each task are the ones that run.
+  const routing=isDefault(current())&&!plan.unavailable?undefined:plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})}));
   return {plan,offer:await objectives.prepare(plan.objective,undefined,routing)};
  }
  // One read-only planning start for a prose goal. Nothing it returns runs until
@@ -677,8 +685,9 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
    objectives.defer(offer.token,now()+confirmMs+120000);
   }catch(e){return fail(...refusal(e))}
-  // An agent the plan names ran out of tokens since. Never switched: a new plan needs new approvals.
-  const now_=usage()||{},hit=plan.tasks.flatMap(t=>[t.builder,t.reviewer]).find(p=>Object.hasOwn(now_,p));
+  // An agent the plan names ran out of tokens since. Never switched: a new plan needs new approvals. The free tier at
+  // its limit is different when the approved plan already names who takes over.
+  const now_=usage()||{},hit=plan.tasks.flatMap(t=>[t.builder,t.reviewer]).find(p=>Object.hasOwn(now_,p)&&!(p==='cloud'&&covered(plan)));
   if(hit)return fail('provider_exhausted','',[spentEvent({provider:hit,until:now_[hit]?.until})]);
   const stopped=await bothApprovals(mine,{goal:j.goal,plan:j.plan,planSha256:mine,files:plan.tasks.flatMap(t=>t.files),
    limits:plan.limits,preview:offer.preview,requests:offer.jobs.map(x=>x.request),count:offer.count});
@@ -687,6 +696,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  }
  async function run(j,offer,mine,planning=null){
   say('HQ job · running the approved plan');
+  running=j.plan;
   lastProgress=0;progressed=0;
   let result,error;
   try{
@@ -696,7 +706,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    result=loop?await objectives.repeat(offer.token,{...options,rounds:Number(loop.rounds),hours:Number(loop.hours),until:loop.until,onRound:round,
      test:request=>suites.run({...request,base:j.plan.base,names:loop.until})})
     :await objectives.start(offer.token,true,options);
-  }catch(e){error=e}
+  }catch(e){error=e}finally{running=null}
   // What the run used so far, also when it stopped early: one bounded event, no CLI text.
   const used=result?.id?jobUsage({root,id:result.id,ids:result.ids,plan:j.plan,planning}):null;
   const usedEvent=used?[{kind:'usage',details:used}]:[];
@@ -866,7 +876,10 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   stop(){if(job&&live.includes(job.phase))stopNow('mac')},
   // A CLI this job started reported its subscription out of tokens. Stop the task.
   // True when the job takes it: it stops, and its own notification says why.
-  exhausted(entry){if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted');return true}return false},
+  exhausted(entry){
+   // The approved plan names who takes over from the cloud model, so its limit does not end the job.
+   if(entry?.provider==='cloud'&&job?.phase==='running'&&covered(running))return false;
+   if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted');return true}return false},
   get lease(){return job&&live.includes(job.phase)&&!halt?claim():null},
   get phase(){return job?.phase||'idle'},get busy(){return active}};
 }

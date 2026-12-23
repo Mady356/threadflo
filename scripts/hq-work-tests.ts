@@ -3,7 +3,7 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours,
+  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, openModelRecord, formatCode, formatDuration, formatHours,
   formatTokens, isLeased, jobStatus, jobStep, jobTitle, jobUsage, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText, sentTo,
   serviceName, taskAgents, tierName, titleFor, totalTokens, usageLine, usageRowText, usageTotalsText, weekUsage, type WorkerJobView,
 } from "../lib/living-map/hq-work";
@@ -234,6 +234,23 @@ test("a cloud-built task names the service and model, and the page says where si
   assert.equal(agentName("cloud"), "Cloud model");
   // An unknown shape still falls back to fields.
   assert.equal(readPlan({ openModel: { backend: "openrouter" } })?.kind, "fallback");
+});
+
+test("the plan says who takes over from an open model, and HQ counts how often that happened", () => {
+  const task = (files: string[], over = {}) => ({ ...known.tasks[0], files, difficulty: "simple", builder: "cloud", backup: "claude", reviewer: "codex", ...over });
+  const planned = { ...known, tasks: [task(["a.ts"]), task(["b.ts"]), task(["c.ts"], { builder: "claude", backup: undefined })], limits: { ...known.limits, backupCorrections: "1" },
+    openModel: { backend: "openrouter", model: "m" } };
+  const plan = readPlan(planned);
+  assert.equal(plan?.kind === "plan" && taskAgents(plan.tasks[0], plan), "Open model on OpenRouter (m), then Claude Code if it cannot finish · reviewed by Codex");
+  assert.equal(plan?.kind === "plan" && taskAgents(plan.tasks[2], plan), "Built by Claude Code · reviewed by Codex");
+  assert.equal(plan?.kind === "plan" && plan.limits.backupCorrections, "1");
+  const done = (first: string, second: string) => job({ state: "awaiting_delivery", plan: planned,
+    candidate: { receipt: { patches: [{ files: ["a.ts"], builder: first }, { files: ["b.ts"], builder: second }, { files: ["c.ts"], builder: "claude" }] } } });
+  assert.deepEqual(openModelRecord([done("cloud", "claude"), done("cloud", "cloud"), job({ state: "failed", plan: planned, macApproved: true }),
+    // Declined before anything ran, still running, and a job without an open model: none of them says anything about it.
+    job({ state: "failed", plan: planned, macApproved: false }), job({ state: "running", plan: planned }), job({ state: "awaiting_delivery", plan: known })]),
+  { own: 3, taken: 1, stopped: 1 });
+  assert.equal(openModelRecord([job({ state: "awaiting_delivery", plan: known }), job({ state: "queued" })]), null);
 });
 
 test("a plan made around the cloud free tier, and a job stopped by it, read plainly", () => {

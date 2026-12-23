@@ -32,7 +32,7 @@ export function jobSize(plan){
   const {tasks,limits,loop}=plan;
   if(!Array.isArray(tasks)||!tasks.length||!tasks.every(t=>Array.isArray(t?.files)&&t.files.length&&t.files.every(f=>text(f)&&safe(f))&&text(t.checks)))return big('its plan could not be read');
   if(plan.openModel!==undefined||tasks.some(t=>t.builder==='cloud'))return big('it sends code to an outside model');
-  if(!tasks.every(t=>agents.includes(t.builder)&&reviewers.includes(t.reviewer)))return big('its plan could not be read');
+  if(!tasks.every(t=>agents.includes(t.builder)&&reviewers.includes(t.reviewer)&&(t.backup===undefined||reviewers.includes(t.backup))))return big('its plan could not be read');
   if(loop!==undefined&&!Array.isArray(loop?.until))return big('its plan could not be read');
   if(loop?.until.length)return big('it runs the app’s own tests on this Mac');
   const files=tasks.flatMap(t=>t.files);

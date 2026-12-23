@@ -8,7 +8,7 @@ import {Stop,parse,fingerprint,sensitive,write,replaySet,placeSet} from './hando
 import {evaluate} from './evaluate.mjs';
 import {total} from './batch.mjs';
 import {difficulty} from './difficulty.mjs';
-import {repairsFor} from './local.mjs';
+import {startsFor,openBuilders} from './local.mjs';
 import {cloudSafe} from './cloud.mjs';
 import {drafts,endsProcess,loopLimits,nextSeeds,patchesOf} from './rounds.mjs';
 
@@ -88,7 +88,7 @@ export function compile(text,base){
 export function preview(plan){
  return [plan.goal,'Commit '+plan.base,plan.groups.length+' HQ sessions · '+plan.count+' tasks · '+plan.count*2+' starts without repairs · '+plan.count*6+' maximum with two corrections per task',
  ...plan.groups.flatMap((g,i)=>['\n'+(i+1)+'. '+(g.name||g.component)+' ('+g.component+')'+(g.independent?' · independent':' · ordered'),...g.tasks.flatMap(t=>[
-  t.builder+' → '+t.reviewer+'  |  '+t.files.join(', '),
+  t.builder+(t.backup?', then '+t.backup+' if needed':'')+' → '+t.reviewer+'  |  '+t.files.join(', '),
   t.checks.mode==='static'?'Static only · behavior unverified':t.checks.mode==='cases'?t.checks.fn+' · '+t.checks.rows.length+' cases':t.checks.mode,
   t.task.split('\n').slice(1).join('\n')])])].join('\n');
 }
@@ -193,13 +193,14 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
    // A builder and a different reviewer for every task. Cursor builds without writing: HQ applies its edits (cursor.mjs).
    // An open model (local, or cloud) only builds, and only tasks that are simple. A subscription agent reviews its work.
    must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','cursor','local','cloud'].includes(r?.builder)&&
-    ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer),'Incomplete workforce plan.');
+    ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer&&
+    (r.backup===undefined||openBuilders.includes(r.builder)&&['claude','codex','gemini','cursor'].includes(r.backup)&&r.backup!==r.reviewer)),'Incomplete workforce plan.');
    const tasks=plan.groups.flatMap(g=>g.tasks);
    must(routing.every((r,k)=>r.builder!=='local'||tasks[k].difficulty==='simple'),'The local model builds simple tasks only.');
    // Nothing hard, and nothing on the sensitive list, is ever sent to a cloud service.
    must(routing.every((r,k)=>r.builder!=='cloud'||cloudSafe(tasks[k].difficulty,tasks[k].files)),'The cloud model builds simple tasks only.');
-   plan.groups.forEach(g=>g.tasks.forEach((t,i)=>Object.assign(t,{builder:routing[g.offset+i].builder,reviewer:routing[g.offset+i].reviewer})));
-   plan.providers=[...new Set(routing.flatMap(r=>[r.builder,r.reviewer]))];
+   plan.groups.forEach(g=>g.tasks.forEach((t,i)=>{const {builder,reviewer,backup}=routing[g.offset+i];Object.assign(t,{builder,reviewer,...(backup?{backup}:{})})}));
+   plan.providers=[...new Set(routing.flatMap(r=>[r.builder,r.reviewer,...(r.backup?[r.backup]:[])]))];
   }
   check({plan,deadline:Infinity});
   const marker=join(root,'approved-'+plan.key+'.json');
@@ -287,10 +288,10 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   const {plan,marker,token}=offer,{round,seeds}=options,later=round?.n>1;
   const loop=options.loop?goalContext(plan,options.loop):null;
   const limit=repairs?Math.min(2,options.maxRepairs??2):0;
-  // Two starts per task plus two per correction. A task the local model builds gets fewer corrections.
+  // Two starts per task plus two per correction. An open model gets fewer, and its backup gets its own (local.mjs).
   // A task that starts from an earlier round's patch needs no first build, and no first review when findings are waiting.
   const seedOf=(g,i)=>seeds?.[g.offset+i]||null;
-  const startsOf=g=>g.tasks.reduce((n,t,i)=>{const x=seedOf(g,i);return n+2*repairsFor(t.builder,limit)+(x?Number(!x.answer):2)},0);
+  const startsOf=g=>g.tasks.reduce((n,t,i)=>{const x=seedOf(g,i);return n+startsFor(t,limit)-(x?2-Number(!x.answer):0)},0);
   const s={id:randomUUID(),...(offer.planId?{planId:offer.planId}:{}),plan,started:now(),deadline:Math.min(now()+duration,options.deadline??Infinity),cap:plan.groups.reduce((n,g)=>n+startsOf(g),0),runs:[],status:'Running',
    ...(round?{loop:{round:round.n,of:round.of,until:round.until,passed:false}}:{})};
   const folder=folderFor(s.id),items=[];
@@ -332,7 +333,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     const work=parse({...b,instructions:b.instructions.replace('HQ V5: component','HQ V4: batch')});
     if(loop)work.tasks[0].loop=loop;
     work.v5=true;work.offset=g.offset;
-    if(plan.providers)work.routing=g.tasks.map(({builder,reviewer})=>({builder,reviewer}));
+    if(plan.providers)work.routing=g.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})}));
     const grant={token,batch:true,tasks:g.tasks.length,limit,cursor:participants.includes('cursor')};
     const policy=()=>({enabled:participants,receipts:receipts(),v3:stopped?null:grant});
     const prior=s.runs.slice(0,-1).reduce((n,x)=>n+x.ledger.length,0);

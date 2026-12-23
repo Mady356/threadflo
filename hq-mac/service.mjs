@@ -141,12 +141,13 @@ function confirm(request,signal){
    request.preview,
    // Where code goes when a cloud service builds a task, said before anything else about agents.
    ...(plan.openModel?['\n'+sentTo(plan.openModel)]:[]),
-   '\nWho works on each task\n'+plan.tasks.map((t,k)=>'Task '+(k+1)+' · '+(t.difficulty||'hard')+' · built by '+agent(t.builder)+' · reviewed by '+agent(t.reviewer)).join('\n')+
+   '\nWho works on each task\n'+plan.tasks.map((t,k)=>'Task '+(k+1)+' · '+(t.difficulty||'hard')+' · built by '+agent(t.builder)+(t.backup?', then '+agent(t.backup)+' if that model cannot finish it':'')+' · reviewed by '+agent(t.reviewer)).join('\n')+
     (plan.unavailable?'\nPlanned around: '+plan.unavailable.map(id=>id==='cloud'?'the cloud model (free-tier limit reached)':agent(id)+' (out of tokens)').join(', '):''),
    '\nFiles\n'+request.files.join('\n'),
    '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+(plan.loop?' over all '+plan.loop.rounds+' rounds':'')+' with '+limits.corrections+' corrections per task'+(plan.loop?' in each round · '+limits.minutes+' minutes a round, '+plan.loop.hours+(plan.loop.hours==='1'?' hour':' hours')+' in all':' · '+limits.minutes+' minutes')+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':'')+
     (limits.localCorrections?' · local-model tasks: '+limits.localCorrections+' correction, '+limits.localMinutes+' minutes per start':'')+
-    (limits.cloudCorrections?' · cloud-model tasks: '+limits.cloudCorrections+' correction, '+limits.cloudMinutes+' minutes per start':''),
+    (limits.cloudCorrections?' · cloud-model tasks: '+limits.cloudCorrections+' correction, '+limits.cloudMinutes+' minutes per start':'')+
+    (limits.backupCorrections?' · when another agent takes over: '+limits.backupCorrections+' correction':''),
    '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
  });
 }

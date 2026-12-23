@@ -228,10 +228,14 @@ export function jobTitle(objective: string | null | undefined, goal: string) {
   return first ? (first.length > 140 ? first.slice(0, 139) + "…" : first) : "Job " + goal.slice(0, 8);
 }
 
-export type PlanTask = { component: string; order: string; files: string[]; checks: string; difficulty: string; builder: string; reviewer: string; instructions: string };
+export type PlanTask = { component: string; order: string; files: string[]; checks: string; difficulty: string; builder: string; reviewer: string;
+  /** Who takes over when the open model that builds this task cannot finish it. Empty when the plan names nobody. */
+  backup: string; instructions: string };
 /** localCorrections and localMinutes are present when the local model builds a task; cloudCorrections and cloudMinutes when a cloud model does. */
 export type PlanLimits = { sessions: string; tasks: string; starts: string; maxStarts: string; corrections: string; minutes: string;
-  localCorrections: string; localMinutes: string; cloudCorrections: string; cloudMinutes: string };
+  localCorrections: string; localMinutes: string; cloudCorrections: string; cloudMinutes: string;
+  /** Corrections for an agent that took over from an open model. */
+  backupCorrections: string };
 /** The cloud service and model that build the simple tasks: where their code is sent. */
 export type OpenModel = { backend: string; model: string };
 /** A plan the Mac made from a prose goal: the goal, the agent that planned it and its one read-only start. */
@@ -291,10 +295,10 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       boundary: text(plan.boundary),
       tasks: (plan.tasks as Record<string, unknown>[]).map(task => ({ component: text(task.component), order: text(task.order),
         files: task.files as string[], checks: text(task.checks), difficulty: text(task.difficulty), builder: text(task.builder),
-        reviewer: text(task.reviewer), instructions: text(task.instructions) })),
+        reviewer: text(task.reviewer), backup: text(task.backup), instructions: text(task.instructions) })),
       limits: { sessions: text(limits.sessions), tasks: text(limits.tasks), starts: text(limits.starts), maxStarts: text(limits.maxStarts),
         corrections: text(limits.corrections), minutes: text(limits.minutes), localCorrections: text(limits.localCorrections),
-        localMinutes: text(limits.localMinutes), cloudCorrections: text(limits.cloudCorrections), cloudMinutes: text(limits.cloudMinutes) },
+        localMinutes: text(limits.localMinutes), cloudCorrections: text(limits.cloudCorrections), cloudMinutes: text(limits.cloudMinutes), backupCorrections: text(limits.backupCorrections) },
       planned: plan.origin === "planned" ? { prose: text(plan.prose), planner: text(plan.planner), planningStarts: text(limits.planningStarts) } : null,
       localModel: text(plan.localModel),
       openModel: isObject(plan.openModel) ? { backend: text(plan.openModel.backend), model: text(plan.openModel.model) } : null,
@@ -383,13 +387,39 @@ export const serviceName = (id: string) => Object.hasOwn(serviceNames, id) ? ser
 export const agentName = (id: string) => Object.hasOwn(agentNames, id) ? agentNames[id] : id || "an agent";
 /**
  * Who builds and reviews a task: "Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Codex",
- * "Local model (qwen2.5-coder:32b) · reviewed by Codex", or "Built by Claude Code · reviewed by Codex".
+ * "Local model (qwen2.5-coder:32b) · reviewed by Codex", or "Built by Claude Code · reviewed by Codex". When the plan
+ * names a backup, the open model's name is followed by "then Claude Code if it cannot finish".
  */
-export function taskAgents(task: Pick<PlanTask, "builder" | "reviewer">, plan: Pick<KnownPlan, "localModel"> & Partial<Pick<KnownPlan, "openModel">>) {
-  const reviewer = agentName(task.reviewer);
-  if (task.builder === "cloud") return `Open model on ${plan.openModel ? serviceName(plan.openModel.backend) : "a cloud service"} (${plan.openModel?.model || "model not named"}) · reviewed by ${reviewer}`;
-  return task.builder === "local" ? `Local model (${plan.localModel || "model not named"}) · reviewed by ${reviewer}`
+export function taskAgents(task: Pick<PlanTask, "builder" | "reviewer"> & Partial<Pick<PlanTask, "backup">>, plan: Pick<KnownPlan, "localModel"> & Partial<Pick<KnownPlan, "openModel">>) {
+  const reviewer = agentName(task.reviewer), then = task.backup ? `, then ${agentName(task.backup)} if it cannot finish` : "";
+  if (task.builder === "cloud") return `Open model on ${plan.openModel ? serviceName(plan.openModel.backend) : "a cloud service"} (${plan.openModel?.model || "model not named"})${then} · reviewed by ${reviewer}`;
+  return task.builder === "local" ? `Local model (${plan.localModel || "model not named"})${then} · reviewed by ${reviewer}`
     : `Built by ${agentName(task.builder)} · reviewed by ${reviewer}`;
+}
+/**
+ * How the open model did on the small tasks it was given, from the jobs the founder API returned (the newest 200): tasks it
+ * finished itself, tasks its backup took over, and jobs with such tasks that stopped without a result. The receipt says who
+ * wrote each accepted patch. Null when no job used an open model.
+ */
+export function openModelRecord(jobs: Pick<WorkerJobView, "state" | "plan" | "candidate" | "macApproved">[]) {
+  let own = 0, taken = 0, stopped = 0;
+  for (const job of jobs) {
+    const plan = readPlan(job.plan);
+    const tasks = plan?.kind === "plan" ? plan.tasks.filter(task => task.builder === "cloud" || task.builder === "local") : [];
+    if (!tasks.length) continue;
+    const receipt = isObject(job.candidate) && isObject(job.candidate.receipt) ? job.candidate.receipt : null;
+    if (!receipt) {
+      if (job.state === "failed" && job.macApproved) stopped++;
+      continue;
+    }
+    const patches = Array.isArray(receipt.patches) ? receipt.patches.filter(isObject) : [];
+    for (const task of tasks) {
+      const patch = patches.find(item => Array.isArray(item.files) && item.files.length > 0 && item.files.every(file => task.files.includes(file as string)));
+      if (patch?.builder === task.builder) own++;
+      else if (patch && task.backup && patch.builder === task.backup) taken++;
+    }
+  }
+  return own + taken + stopped ? { own, taken, stopped } : null;
 }
 /**
  * Where code goes when a cloud service builds a task, in the same words as the Mac dialog. Null when no task in the
