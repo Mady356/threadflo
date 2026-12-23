@@ -1,6 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getAccountingConnection } from "@/lib/integrations/accounting/repository";
 import { zohoApi } from "@/lib/integrations/accounting/providers/zoho-books/session";
+import { zohoWritesUnlocked } from "@/lib/integrations/accounting/providers/zoho-books/write-lock";
 import { assertAccountingAllowed } from "@/lib/server/environment";
 import { cloudPlans } from "./source";
 import { executeCloudPlan } from "./transport";
@@ -25,6 +26,9 @@ export function cloudJobFailure(error: unknown) {
 }
 export async function runCloudAccounting(limit = 5, businessId?: string) {
   assertAccountingAllowed({ reason: "Zoho cloud worker" });
+  // Checked before the claim, so saved jobs stay pending instead of becoming blocked.
+  if (!zohoWritesUnlocked())
+    return { processed: 0, completed: 0, blocked: 0, uncertain: 0, locked: true };
   const db = createSupabaseAdminClient();
   const summary = { processed: 0, completed: 0, blocked: 0, uncertain: 0 };
   // Each atomic claim owns at most one job per connection. No concurrent POSTs to the same books.
