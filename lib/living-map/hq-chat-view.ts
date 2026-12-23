@@ -1,5 +1,5 @@
 /**
- * Pure helpers for "Connected chats" on Logistics and the consent page (docs/architecture/hq-chat-connector.md).
+ * Pure helpers for "Connected chats" on Connections and the consent page (docs/architecture/hq-chat-connector.md).
  * Safe for the browser: no Node module, no secret.
  */
 

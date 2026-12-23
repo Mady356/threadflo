@@ -1,0 +1,15 @@
+/* HQ Connections (Figma page 13, frame 108). Built on overview.module.css and hq-work.module.css. */
+.rows { margin: 4px 0 0; padding: 0; list-style: none; }
+.rows li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; padding: 14px 2px; }
+.rows li + li { border-top: 1px solid var(--hq-rule); }
+.rows li > svg { color: var(--hq-accent); }
+.rows strong { display: block; color: var(--hq-ink); font-weight: 600; }
+.rows small { display: block; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.rows small.detail { color: var(--hq-ink); }
+.rows small[data-warn] { color: var(--hq-warn); }
+.rows li > em:last-child { grid-column: 3 / -1; justify-self: end; }
+.rows a { white-space: nowrap; }
+@media (max-width: 595px) {
+  .rows li > em { grid-column: 3 / -1; }
+  .rows li > a { grid-column: 2 / -1; justify-self: start; margin-top: 6px; }
+}

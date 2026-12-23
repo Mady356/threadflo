@@ -52,7 +52,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <ul>{chatRuns.map(line => <li key={line}>{line}</li>)}</ul>
       <h2>A chat can never</h2>
       <ul>{chatCannot.map(line => <li key={line}>{line}</li>)}</ul>
-      <p className={styles.note}>What it reads becomes part of that chat. You can end the connection at any time in HQ: Logistics → Connected chats → Revoke.</p>
+      <p className={styles.note}>What it reads becomes part of that chat. You can end the connection at any time in HQ: Connections → Connected chats → Revoke.</p>
       {chatRequestFields.flatMap(name => query.getAll(name).map(value => <input key={name} type="hidden" name={name} value={value} />))}
       <div className={styles.actions}>
         <button type="submit" name="decision" value="allow_run">Allow, with queue and approve</button>
