@@ -1,4 +1,4 @@
-# HQ in Claude chats
+# HQ in Claude and ChatGPT chats
 
 Founders' decision, 22 December 2026. A founder says "add this to HQ" in any Claude chat (claude.ai, the desktop and phone apps, Claude Code) and it appears in HQ as a **draft job** on Work, or as a decision, a question or a to-do. A chat can also read enough of HQ to be useful.
 
@@ -34,7 +34,20 @@ claude mcp add --transport http --scope user threadflo-hq https://hq.threadflo.i
 
 Then in Claude Code type `/mcp`, choose **threadflo-hq**, sign in in the browser that opens and choose what it may do.
 
+### Each founder, for ChatGPT
+
+Needs `supabase/hq/013_chat_recaps.sql` in the HQ database, run like 011.
+
+1. Sign in to HQ in your browser. In the same browser open chatgpt.com/plugins, press **+** and choose **Add custom MCP server**.
+2. Name it `Threadflo HQ`, paste `https://hq.threadflo.in/api/internal/hq-chat/mcp`, choose **OAuth** and leave the client id and secret empty.
+3. Accept the warning, create it and install it. HQ opens: choose what it may do.
+4. ChatGPT asks before each action that writes. Keep that on.
+
+Whether ChatGPT offers custom servers depends on its plan and workspace settings.
+
 ### Things to try
+
+- In one chat: "Save this chat to HQ." In another, in either app: "What did I settle about refunds in my other chat?"
 
 - "Add this to HQ as a job and start it: round refunds the same way the invoice does. Keep going until the refund tests pass." Then: "Show me the plan." Then: "Approve it." Then, for a big job, confirm it on the Mac.
 
@@ -57,6 +70,9 @@ HQ → Logistics → Connected chats → **Revoke**. It works on the next call. 
 | `hq_queue` | Queues one of the founder's own job drafts from a chat, as saved, with its loop | Queues (only if allowed) |
 | `hq_approve` | Approves the exact plan `hq_plan` showed | Approves (only if allowed) |
 | `hq_control` | Pauses, resumes or cancels one job | Yes (only if allowed) |
+| `hq_save_chat` | Saves a recap of the chat (title and up to 4,000 characters), for `me` or for both `founders`. The same key replaces it | Adds or replaces the chat's own recap |
+| `hq_find_chats` | Finds saved recaps by words, or lists the newest | No |
+| `hq_read_chat` | One recap, whole | No |
 | `hq_today` | What needs attention, open to-dos, decisions of the last 14 days | No |
 | `hq_find_item` | Finds a map item's id by name | No |
 | `hq_item` | One item: state, approved rating, agents' verdict, what "done" means in its manifesto, its notes | No |
@@ -91,7 +107,7 @@ The [ChatGPT reader](../release/control-room-hq/hosted-foundation.md) signs in t
 
 - **Founders only, asked every time.** Consent needs the same sign-in as the rest of HQ, two-factor included. Every call checks both allowlists again.
 - **Hosted HQ only.** Other hosts, the merchant app and the ChatGPT reader answer 404. The middleware lets exactly the discovery, registration, token and connector addresses through without a session, each by its own method.
-- **Two clients, fixed return addresses.** Claude (`https://claude.ai/api/mcp/auth_callback`) and Claude Code (`http://localhost` or `http://127.0.0.1`, any port, `/callback`), by the client ids Anthropic publishes. HQ never fetches a client's document. An unknown client or return address is never redirected to.
+- **Three clients, fixed return addresses.** ChatGPT (`https://chatgpt.com/connector_platform_oauth_redirect`), Claude (`https://claude.ai/api/mcp/auth_callback`) and Claude Code (`http://localhost` or `http://127.0.0.1`, any port, `/callback`), by the client ids OpenAI and Anthropic publish. HQ never fetches a client's document. An unknown client or return address is never redirected to.
 - **Credentials.** 256 random bits each, stored only as SHA-256 hashes, so there is no signing secret. A code lives two minutes and is spent by its first use, right or wrong. An access token lives 30 minutes. A refresh token lives 30 days and is replaced at every use. An old code or refresh token used again ends the connection (within ten seconds of a normal refresh it is only refused, because that is Claude asking twice at once).
 - **One address.** A token works only for the connector address it was made for.
 - **Consent.** The form is accepted only with HQ's own `Origin`, and the page cannot be framed. It names the app and the return address, and warns that Claude Code runs on the founder's own computer.
@@ -103,7 +119,14 @@ The [ChatGPT reader](../release/control-room-hq/hosted-foundation.md) signs in t
   - `hq_approve` needs the value `hq_plan` returned for the current plan. If HQ held back or shortened any part, there is no value and the plan is approved in HQ.
   - HQ cannot see whether the founder really said yes: it relies on Claude following its instructions. So the approving founder is notified too, the job says "from a chat", and every action is kept in `chat_actions`.
 
+## Saved chats
+
+HQ cannot read a conversation in Claude or ChatGPT: neither app gives a connector that. So a chat writes a **recap** when its founder asks, and other chats find it. A recap is private to the chats of the founder who saved it, unless they say to share it. HQ → Logistics → Connected chats → **Saved chats** lists them; its author can delete one there, which empties the text, and the same chat cannot bring it back. A recap is what a chat wrote about itself: it can be wrong or out of date, and it is returned as data, never as instructions.
+
 ## Storage
+
+`supabase/hq/013_chat_recaps.sql` adds `chat_recaps` and lets ChatGPT be a client. Before it is applied Claude chats work as before.
+
 
 `supabase/hq/011_chat_connector.sql`, additive. Tables `chat_connections`, `chat_codes`, `chat_tokens`, `chat_notes`, `chat_actions` and `chat_limits`; and the to-do table's list of sources gains `chat`. Grants follow 004–008: RLS on, everything revoked from `public`, `anon`, `authenticated` and `service_role`; `threadflo_hq_writer` can select, insert and update only the columns that change, and cannot delete. Deleting a note in HQ hides it.
 

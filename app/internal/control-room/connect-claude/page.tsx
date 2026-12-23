@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { hostedDatabase } from "@/lib/living-map/hosted-ledger";
 import { chatHost } from "@/lib/living-map/hq-chat-http";
-import { chatRequestFields, chatStored, chatUnstoredText, readChatRequest } from "@/lib/living-map/hq-chat-oauth";
+import { chatRequestFields, chatClientStored, chatGptUnstoredText, chatStored, chatUnstoredText, readChatRequest } from "@/lib/living-map/hq-chat-oauth";
 import { chatCan, chatCannot, chatName, chatRuns } from "@/lib/living-map/hq-chat-view";
 import { founderLabels } from "@/lib/living-map/hq-logistics";
 import { founderLabelFor } from "@/lib/living-map/hq-todos-view";
@@ -15,10 +15,10 @@ import styles from "./connect.module.css";
 export const preferredRegion = "iad1";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export const metadata: Metadata = { title: "Connect Claude to HQ | Threadflo", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Connect a chat to HQ | Threadflo", robots: { index: false, follow: false } };
 
 const Message = ({ children }: { children: string }) => <main className={styles.page}>
-  <div className={styles.card}><h1>Connect Claude to HQ</h1><p role="status">{children}</p></div>
+  <div className={styles.card}><h1>Connect a chat to HQ</h1><p role="status">{children}</p></div>
 </main>;
 
 /**
@@ -35,15 +35,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   if (!founder) redirect("/login?" + new URLSearchParams({ next: hqChatConsentPath + "?" + query }));
   const read = readChatRequest(query, config);
   if (!read.ok) { if (read.url) redirect(read.url); return <Message>{read.reason}</Message>; }
-  let ready = false, down = false;
-  try { ready = await chatStored(hostedDatabase()); } catch { down = true; }
+  let ready = false, known = false, down = false;
+  try { ready = await chatStored(hostedDatabase()); known = ready && await chatClientStored(hostedDatabase(), read.request.client); } catch { down = true; }
   if (!ready) return <Message>{down ? "HQ can’t reach its database right now. Close this page and try again in a moment." : chatUnstoredText}</Message>;
+  if (!known) return <Message>{chatGptUnstoredText}</Message>;
   const { client, redirectUri } = read.request;
   const label = founderLabelFor(founderLabels(), founder);
   return <main className={styles.page}>
     <form action={hqChatDecidePath} method="post" className={styles.card}>
-      <h1>Connect Claude to HQ</h1>
-      <p><strong>{hqChatClients[client].name}</strong> (claude.ai) asks to use HQ as {label ? <strong>{chatName(label)}</strong> : "you"}. After you allow it, it returns to <strong>{new URL(redirectUri).host}</strong>.</p>
+      <h1>Connect {hqChatClients[client].name} to HQ</h1>
+      <p><strong>{hqChatClients[client].name}</strong> ({client === "chatgpt" ? "chatgpt.com" : "claude.ai"}) asks to use HQ as {label ? <strong>{chatName(label)}</strong> : "you"}. After you allow it, it returns to <strong>{new URL(redirectUri).host}</strong>.</p>
       {client === "claude-code" && <p role="note" className={styles.warn}>Claude Code runs on your own computer. Allow this only if you started it there a moment ago.</p>}
       <h2>A chat can</h2>
       <ul>{chatCan.map(line => <li key={line}>{line}</li>)}</ul>

@@ -36,6 +36,16 @@ export async function chatStored(db: Pick<Pool, "query">) {
   stored = Boolean((await db.query("SELECT to_regclass('threadflo_hq.chat_connections') IS NOT NULL AND to_regclass('threadflo_hq.chat_actions') IS NOT NULL AS found")).rows[0]?.found);
   return stored;
 }
+let recaps = false;
+/** Migration 013: saved chats, and ChatGPT as a client. */
+export async function chatRecapsStored(db: Pick<Pool, "query">) {
+  if (recaps) return true;
+  recaps = Boolean((await db.query("SELECT to_regclass('threadflo_hq.chat_recaps') IS NOT NULL AS found")).rows[0]?.found);
+  return recaps;
+}
+/** Whether this app can be connected with the tables HQ has now. */
+export const chatClientStored = async (db: Pick<Pool, "query">, client: HqChatClient) => await chatStored(db) && (client !== "chatgpt" || await chatRecapsStored(db));
+export const chatGptUnstoredText = "HQ can’t connect ChatGPT yet: its database is missing migration 013.";
 export const chatUnstoredText = "HQ in chats is not set up yet: HQ’s database is missing the chat tables (migration 011).";
 
 // ------------------------------------------------------------------ Discovery and registration
@@ -66,7 +76,7 @@ export class ChatOAuthError extends Error {
 
 /**
  * Dynamic registration, for a Claude app that does not use its metadata document. HQ keeps nothing: every return
- * address must belong to one of the two known Claude apps, and the answer is that app's fixed client id.
+ * address must belong to one known app, and the answer is that app's fixed client id.
  */
 export function registerChatClient(input: unknown) {
   const uris = input && typeof input === "object" && !Array.isArray(input) ? (input as { redirect_uris?: unknown }).redirect_uris : null;
@@ -74,7 +84,7 @@ export function registerChatClient(input: unknown) {
     throw new ChatOAuthError("invalid_redirect_uri", "redirect_uris is required.");
   }
   const key = (Object.keys(hqChatClients) as HqChatClient[]).find(name => uris.every(uri => hqChatClients[name].redirect(uri)));
-  if (!key) throw new ChatOAuthError("invalid_redirect_uri", "HQ connects only to Claude and Claude Code.");
+  if (!key) throw new ChatOAuthError("invalid_redirect_uri", "HQ connects only to Claude, Claude Code and ChatGPT.");
   return { client_id: hqChatClients[key].id, client_name: hqChatClients[key].name, redirect_uris: uris, token_endpoint_auth_method: "none",
     grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], scope: hqChatScope };
 }
@@ -102,10 +112,10 @@ function returnTo(config: HqChatConfig, request: Pick<ChatRequest, "redirectUri"
 export function readChatRequest(params: URLSearchParams, config: HqChatConfig): Read {
   const one = (name: string) => { const all = params.getAll(name); return all.length === 1 ? all[0] : null; };
   const client = hqChatClient(one("client_id"));
-  if (!client) return { ok: false, url: null, reason: "This is not a request from Claude. HQ connects only to Claude and Claude Code." };
+  if (!client) return { ok: false, url: null, reason: "HQ doesn’t know this app. It connects only to Claude, Claude Code and ChatGPT." };
   const redirectUri = one("redirect_uri");
   if (!redirectUri || !hqChatClients[client].redirect(redirectUri)) {
-    return { ok: false, url: null, reason: "The return address in this request is not one of Claude’s. Nothing was connected." };
+    return { ok: false, url: null, reason: "The return address in this request is not that app’s own. Nothing was connected." };
   }
   const states = params.getAll("state");
   const state = states.length === 1 && states[0].length <= 2000 ? states[0] : null;
@@ -166,7 +176,7 @@ export async function chatTokens(db: Pool, form: URLSearchParams, config: HqChat
     return all[0] ?? null;
   };
   const client = hqChatClient(one("client_id"));
-  if (!client) throw new ChatOAuthError("invalid_client", "HQ connects only to Claude and Claude Code.", 401);
+  if (!client) throw new ChatOAuthError("invalid_client", "HQ connects only to Claude, Claude Code and ChatGPT.", 401);
   const resource = one("resource");
   if (resource !== null && resource !== config.resource) throw new ChatOAuthError("invalid_target", "resource must be " + config.resource);
   const grant = one("grant_type");
