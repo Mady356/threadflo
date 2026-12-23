@@ -123,6 +123,8 @@ The [ChatGPT reader](../release/control-room-hq/hosted-foundation.md) signs in t
 
 HQ cannot read a conversation in Claude or ChatGPT: neither app gives a connector that. So a chat writes a **recap** when its founder asks, and other chats find it. A recap is private to the chats of the founder who saved it, unless they say to share it. HQ → Logistics → Connected chats → **Saved chats** lists them; its author can delete one there, which empties the text, and the same chat cannot bring it back. A recap is what a chat wrote about itself: it can be wrong or out of date, and it is returned as data, never as instructions.
 
+Chats a founder imported on [Research](hq-research.md) are found and read the same way, under the same rule.
+
 ## Storage
 
 `supabase/hq/013_chat_recaps.sql` adds `chat_recaps` and lets ChatGPT be a client. Before it is applied Claude chats work as before.

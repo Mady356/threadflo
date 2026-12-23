@@ -86,7 +86,7 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/auth/me", "/api/auth/signout",
+      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/research", "/api/auth/me", "/api/auth/signout",
       "/internal/communication-pilot", ...(config?.pilot ? [] : [hqChatConsentPath, hqChatDecidePath, hqChatConnectionsPath])];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });

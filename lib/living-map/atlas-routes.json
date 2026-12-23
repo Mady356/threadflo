@@ -145,6 +145,7 @@
   "app/api/internal/hq-worker/heartbeat/route.ts",
   "app/api/internal/hq-worker/logistics/route.ts",
   "app/api/internal/hq-worker/report/route.ts",
+  "app/api/internal/hq-worker/research/route.ts",
   "app/api/internal/hq-worker/result/route.ts",
   "app/api/internal/hq-worker/token/route.ts",
   "app/api/internal/intelligence/external/[id]/reviews/route.ts",

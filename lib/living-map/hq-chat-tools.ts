@@ -4,6 +4,7 @@ import { atlas } from "./atlas";
 import { mapHref, mapRoute, type ComponentRegistry } from "./component-workspace";
 import { chatRecapsStored, type ChatCaller } from "./hq-chat-oauth";
 import { recapOf, recapsFor, saveRecap } from "./hq-chat-recaps";
+import { researchForChat, researchForChats } from "./hq-research";
 import { chatName, type ChatRecapView } from "./hq-chat-view";
 import { jobDelivery } from "./hq-delivery";
 import { jobSize, sizeLine } from "./hq-job-size";
@@ -409,19 +410,19 @@ export const chatTools: Record<string, Tool> = {
   },
   hq_find_chats: {
     title: "Find other chats", readOnly: true,
-    description: "Find recaps saved from the founder's other chats, in Claude and ChatGPT, and ones the other founder shared. Use it when the founder refers to another chat or to something discussed before. Without words it lists the newest.",
+    description: "Find recaps of the founder's other chats, in Claude and ChatGPT: saved by a chat or imported on HQ's Research page, and ones the other founder shared. Use it when the founder refers to another chat or to something discussed before. Without words it lists the newest.",
     inputSchema: schema({ query: text("Optional. A few words the other chat was about.", chatLimits.query) }),
     async run(input, deps) {
       only(input, ["query"]);
       const query = input.query === undefined ? "" : words(input.query, "query", chatLimits.query, true).toLowerCase();
       const terms = [...new Set(query.split(/[^\p{L}\p{N}]+/u).filter(term => term.length > 1))];
       await recapsReady(deps);
-      const scored = (await recapsFor(deps.db, deps.caller.founder)).map(row => {
+      const scored = [...await recapsFor(deps.db, deps.caller.founder), ...await researchForChats(deps.db, deps.caller.founder)].map(row => {
         const title = row.title.toLowerCase(), body = row.recap.toLowerCase();
         return { row, score: terms.reduce((sum, term) => sum + (title.includes(term) ? 5 : 0) + (body.includes(term) ? 1 : 0), 0) };
       }).filter(entry => !terms.length || entry.score > 0).sort((a, b) => b.score - a.score || b.row.updatedAt.localeCompare(a.row.updatedAt));
       return { chats: scored.slice(0, chatLimits.recaps).map(({ row }) => ({ ...recapView(row), begins: forChat(row.recap, 240) })), more: Math.max(0, scored.length - chatLimits.recaps),
-        ...(!scored.length && { summary: "No saved chat matches. HQ only knows chats somebody saved with hq_save_chat." }) };
+        ...(!scored.length && { summary: "No saved chat matches. HQ only knows chats saved with hq_save_chat or imported on its Research page." }) };
     },
   },
   hq_read_chat: {
@@ -432,7 +433,7 @@ export const chatTools: Record<string, Tool> = {
       only(input, ["chat"]);
       if (typeof input.chat !== "string" || !uuid.test(input.chat)) throw new ChatToolError("chat must be an id from hq_find_chats.");
       await recapsReady(deps);
-      const row = await recapOf(deps.db, deps.caller.founder, input.chat);
+      const row = await recapOf(deps.db, deps.caller.founder, input.chat) ?? await researchForChat(deps.db, deps.caller.founder, input.chat);
       if (!row) throw new ChatToolError("HQ has no saved chat with that id that you can read.");
       return { ...recapView(row), recap: row.recap.split("\n").map(line => forChat(line, chatLimits.recap)).join("\n") };
     },

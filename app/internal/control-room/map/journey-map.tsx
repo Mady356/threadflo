@@ -4,19 +4,20 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { JOURNEYS, journeyByComponent, type Journey } from "@/lib/living-map/journeys";
 import { mapRoute } from "@/lib/living-map/component-workspace";
-import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, logisticsUrl } from "./journey-model";
+import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, logisticsUrl, researchUrl } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
 import { SearchHq } from "./hq-search";
 import styles from "./journey-map.module.css";
 
 type Selection = ReturnType<typeof journeyState>;
-export type Place = "today" | "map" | "work" | "logistics";
+export type Place = "today" | "map" | "work" | "logistics" | "research";
 const places = [
   ["today", "Today", "sun", todayUrl],
   ["map", "Map", "map", directoryUrl("modules")],
   ["work", "Work", "repeat-2", workUrl],
   ["logistics", "Logistics", "briefcase", logisticsUrl],
+  ["research", "Research", "book-open", researchUrl],
 ];
 
 function Tools({ id }: { id?: string }) {
