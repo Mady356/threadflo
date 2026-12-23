@@ -68,7 +68,7 @@ export function ConnectedChats({ tick }: { tick: unknown }) {
           <span><strong>{chat.app} · {chat.mine ? "You" : chatName(chat.label)}</strong><small>{chat.runs ? "Can queue and approve" : "Drafts and reading only"} · {chat.lastUsedAt ? "Used " + relativeTime(chat.lastUsedAt) : "Not used yet"}</small></span>
           <button type="button" className={work.btn} data-danger disabled={busy} aria-label={"Revoke " + chat.app + " for " + (chat.mine ? "you" : chatName(chat.label))}
             onClick={() => void revoke(chat.id)}>Revoke</button>
-        </li>)}</ul> : <p>No chat is connected yet.</p>}
+        </li>)}</ul> : <p>No chat is connected yet. Follow the steps below to connect one.</p>}
         {problem && <p role="alert">HQ couldn’t do that. Try again.</p>}
         {view.recaps && <details className={styles.optional}>
           <summary>Saved chats · {view.recaps.length}</summary>
