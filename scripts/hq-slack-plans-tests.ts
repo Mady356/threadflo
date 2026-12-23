@@ -5,6 +5,8 @@ import { test } from "node:test";
 import { jobSize, sizeLimits, sizeLine } from "../lib/living-map/hq-job-size";
 import { readSlackEvent } from "../lib/living-map/hq-slack";
 import { composeObjective, itemMenu, mentions, outlineOf, plainWords, planBlocks, shortReply, threadLimit } from "../lib/living-map/hq-slack-plans";
+import { aboutTodos, dayOf, readTodos, todosSaved } from "../lib/living-map/hq-slack-todos";
+import { parseHqCommand } from "../lib/living-map/hq-slack-notes";
 import { founderAccount, founderOf } from "../lib/living-map/hq-worker-http";
 // @ts-ignore The Mac app is plain JavaScript with no type declarations.
 import * as mac from "../hq-mac/size.mjs";
@@ -107,4 +109,29 @@ test("012 only adds, and the guide says how it works", () => {
   assert.doesNotMatch(migration, /grant [^;]*\bdelete\b/i);
   const guide = readFileSync("docs/architecture/hq-slack.md", "utf8");
   for (const word of ["012_slack_threads.sql", "## Tasks", "THREADFLO_HQ_FOUNDER_LABELS", "No new Slack scope"]) assert.ok(guide.includes(word), word);
+});
+
+test("a to-do list in Slack is read by rules: whose, what and by when", () => {
+  const who = { people: ["maadhavan", "advik"], author: "maadhavan", today: "2026-12-23" };
+  // The message a founder really sent, that HQ took for a job.
+  const sent = "To do:\nAdvik:\n1. Gameplan\n2. Sales dashboard\n3. Slides\n4. Demo\n5. Website\nMaadhavan\n1. Getting ready for vedansh pilot\n2. Finishing consolidating app and PWA\nadd this to advik and i’s to-do list alongside a deadline of this upcoming friday";
+  const list = readTodos(sent, who);
+  assert.ok(list && "items" in list);
+  assert.deepEqual(list.items.map(item => [item.owner, item.text, item.due]), [...["Gameplan", "Sales dashboard", "Slides", "Demo", "Website"].map(text => ["advik", text, "2026-12-25"]),
+    ...["Getting ready for vedansh pilot", "Finishing consolidating app and PWA"].map(text => ["maadhavan", text, "2026-12-25"])]);
+  assert.deepEqual(list.skipped, []);
+  assert.match(todosSaved(list, "https://hq.example.test"), /^Added 7 to-dos.*\n\*Advik\*\n• Gameplan · due Fri 25 Dec/);
+  const one = (text: string) => { const read = readTodos(text, who); return read && "items" in read ? read.items.map(item => [item.owner, item.text, item.due]) : read; };
+  assert.deepEqual(one("add call the dyer to Advik's to-do list by tomorrow"), [["advik", "call the dyer", "2026-12-24"]]);
+  assert.deepEqual(one("to do: send photos by 2 Jan"), [["maadhavan", "send photos", "2027-01-02"]]);
+  assert.deepEqual(one("todo:\nMady: fix the footer\nAdvik: slides due friday"), [["maadhavan", "fix the footer", null], ["advik", "slides", "2026-12-25"]]);
+  assert.deepEqual(one("To do:\n- one\n- two\nthanks for this"), [["maadhavan", "one", null], ["maadhavan", "two", null]]);
+  assert.match(JSON.stringify(readTodos("To do:\nRavi:\n1. Slides", who)), /whose list “Ravi” is.*Nothing was added/);
+  assert.match(JSON.stringify(readTodos("To do:\n1. " + "x".repeat(201), who)), /longer than 200/);
+  // Work for a Mac stays work for a Mac.
+  for (const text of ["round refunds the same way the invoice does", "fix the total to do rounding", "show received counts"]) assert.equal(aboutTodos(text), false, text);
+  assert.equal(readTodos("add this to my to-do list", who), null);
+  for (const [words, day] of [["friday", "2026-12-25"], ["this upcoming friday", "2026-12-25"], ["wednesday", "2026-12-30"], ["today", "2026-12-23"], ["25th december", "2026-12-25"], ["dec 1", "2027-12-01"], ["2026-02-30", null], ["31 feb", null]] as const) assert.equal(dayOf(words, "2026-12-23"), day, words);
+  assert.deepEqual(parseHqCommand("to do: call the dyer"), { kind: "todo", text: "call the dyer" });
+  assert.deepEqual(parseHqCommand("todo call"), { kind: "todo", text: "call" });
 });

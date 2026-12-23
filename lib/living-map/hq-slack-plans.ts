@@ -9,6 +9,9 @@ import { noticeFrom, type SlackOutcome, type WorkerNotice } from "./hq-notify";
 import { mentionsIn, slackPermalink, type MatchItem, type SlackConfig, type SlackInbound } from "./hq-slack";
 import { fallbackSummary, finishNote, helpText, insertNote, looksPrivate, notePacket, notesStored, parseHqCommand, readUnderstood, screenNoteText,
   type NoteItem, type NotesSend, type SlackFounders, type Understand } from "./hq-slack-notes";
+import { indiaToday } from "./hq-logistics";
+import { aboutTodos, readTodos, saveTodos, todosSaved } from "./hq-slack-todos";
+import { todosStored } from "./hq-todos";
 import { agentName, errorText, jobPath, readPlan, reasonText } from "./hq-work";
 import { founderControl, queueJob, replaceJob, transaction, WorkerError } from "./hq-worker";
 
@@ -383,7 +386,17 @@ export async function heardMessage(db: Pool, event: Message, deps: PlansDeps) {
 }
 
 async function newTask(db: Pool, event: Message, root: string, text: string, label: string, deps: PlansDeps) {
-  const parsed = parseHqCommand(text), kind = parsed?.kind ?? "job", words = parsed?.text ?? text;
+  // To-dos are read first and by rules: they are not work for a Mac, and need no model and no HQ account.
+  if (aboutTodos(text) && await notesStored(db) && await todosStored(db)) {
+    const list = readTodos(text, { people: [...deps.founders.values()], author: label, today: indiaToday() });
+    if (list && "problem" in list) { await say(deps, root, list.problem); return "todo_problem"; }
+    if (list) {
+      const added = await saveTodos(db, list.items, { eventId: event.eventId, channel: event.channel, ts: event.ts, threadTs: event.threadTs, user: event.user, label });
+      if (added) await say(deps, root, todosSaved(list, deps.config.origin + "/internal/control-room/map?area=overview"));
+      return "todos";
+    }
+  }
+  const parsed = parseHqCommand(text), kind = parsed?.kind ?? (aboutTodos(text) ? "todo" : "job"), words = parsed?.text ?? text;
   if (!words || /^help\W*$/i.test(words) || shortReply(words)) { await say(deps, root, helpText); return "help"; }
   if (!(await notesStored(db))) { await say(deps, root, "HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)."); return "unstored"; }
   if (kind === "job" && words.length > threadLimit.task) { await say(deps, root, long(threadLimit.task, words.length)); return "long"; }

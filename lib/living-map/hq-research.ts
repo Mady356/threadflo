@@ -156,7 +156,7 @@ export async function draftRecap(db: Db, founder: Researcher, input: Input, ask:
   if (!ask) throw new ResearchError("model_unavailable");
   await count(db, founder.id, "recap");
   const { rows } = await db.query<{ topic: string }>(`SELECT topic FROM ${visible} AND topic IS NOT NULL GROUP BY topic ORDER BY max(updated_at) DESC LIMIT 40`, [founder.id]);
-  const recap = trimmed(await ask(recapRules, { app: appName(input.source), title: screenChat(String(input.title ?? "").slice(0, 200)).text, topics: rows.map(row => row.topic), items, chat: screenChat(input.text).text }, 1200), new Set(items.map(item => item.id)));
+  const recap = trimmed(await ask(recapRules, { app: appName(input.source), title: screenChat(String(input.title ?? "").slice(0, 200)).text, topics: rows.map(row => row.topic), items, chat: screenChat(input.text).text }, 3000), new Set(items.map(item => item.id)));
   if (!recap) throw new ResearchError("model_refused");
   return { recap };
 }
@@ -173,7 +173,7 @@ export async function findDisagreements(db: Db, founder: Researcher, ask: Ask | 
   if (!ask) throw new ResearchError("model_unavailable");
   await count(db, founder.id, "compare");
   const used = entries.slice().sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")).slice(0, modelLimits.compared), refs = new Map(used.map((item, index) => ["E" + (index + 1), item]));
-  const answer = await ask(compareRules, { recaps: [...refs].map(([ref, item]) => ({ ref, title: screenChat(item.title).text, date: item.date, topic: item.topic, recap: screenChat(recapText(item)).text.slice(0, modelLimits.compareText) })) }, 1500);
+  const answer = await ask(compareRules, { recaps: [...refs].map(([ref, item]) => ({ ref, title: screenChat(item.title).text, date: item.date, topic: item.topic, recap: screenChat(recapText(item)).text.slice(0, modelLimits.compareText) })) }, 3500);
   const list = answer && typeof answer === "object" ? (answer as Input).items : null;
   if (!Array.isArray(list)) throw new ResearchError("model_refused");
   const line = (value: unknown, limit: number) => typeof value === "string" ? screenChat(value.replace(/\s+/g, " ")).text.slice(0, limit).trim() : "";

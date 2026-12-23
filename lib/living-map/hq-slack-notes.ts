@@ -279,7 +279,7 @@ export function gatewayUnderstand({ token, model, items, founders, today, send =
       const response = await send(url, {
         method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(timeoutMs),
         headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-        body: JSON.stringify({ model, temperature: 0, max_tokens: 700, response_format: { type: "json_object" },
+        body: JSON.stringify({ model, temperature: 0, max_tokens: 2000, response_format: { type: "json_object" },
           messages: [{ role: "system", content: instructions(kind) }, { role: "user", content: "<<<SLACK_DATA\n" + data + "\nSLACK_DATA>>>" }] }),
       });
       if (!response.ok) return null;
@@ -325,6 +325,7 @@ export const helpText = [
   "• `/hq question <what you want answered>`",
   "• `/hq todo <what needs doing, who and by when>`",
   "• `/hq job <what an HQ job should do>`, or `@Threadflo HQ <what to do>` — HQ starts a thread and posts the plan there. Press Approve, or reply with what to change. Nothing runs before a founder approves.",
+  "• A to-do list: `@Threadflo HQ To do:`, then a founder’s name and their points on new lines, and a last line such as `due Friday`.",
   "• `/hq help` — this message.",
 ].join("\n");
 
@@ -416,9 +417,9 @@ const finish = (options: NotesOptions, db: Pool, pending: Pending, config: Slack
 
 /** `/hq` subcommands. "to-do" is accepted for "todo". Anything else is help. */
 export function parseHqCommand(text: string): { kind: NoteKind; text: string } | null {
-  const match = /^\s*(decision|question|todo|to-do|job)\b\s*([\s\S]*)$/i.exec(text);
+  const match = /^\s*(decision|question|to[ -]?do|job)\b\s*:?\s*([\s\S]*)$/i.exec(text);
   if (!match) return null;
-  const kind = match[1].toLowerCase().replace("-", "") as NoteKind;
+  const kind = match[1].toLowerCase().replace(/[ -]/, "") as NoteKind;
   const rest = match[2].trim();
   return rest ? { kind, text: rest } : null;
 }
