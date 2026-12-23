@@ -102,7 +102,7 @@
     "dev:keepalive": "node scripts/dev-keepalive.mjs",
     "dev:stop": "node scripts/dev-stop.mjs",
     "dev:service": "node scripts/dev-launchagent.mjs",
-    "build": "next build",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 next build",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "test:fast": "node scripts/ci/fast-checks.mjs",
     "test:couriers:browser": "node scripts/delhivery-flow-browser-tests.cjs && node scripts/shiprocket-flow-browser-tests.cjs",
