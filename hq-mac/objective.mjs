@@ -190,9 +190,9 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   ticket=null;stopped=false;clearToStart();
   const plan=compile(text,local.revision());
   if(routing){
-   // A builder and a different reviewer for every task. Cursor only reviews.
+   // A builder and a different reviewer for every task. Cursor builds without writing: HQ applies its edits (cursor.mjs).
    // An open model (local, or cloud) only builds, and only tasks that are simple. A subscription agent reviews its work.
-   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','local','cloud'].includes(r?.builder)&&
+   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','cursor','local','cloud'].includes(r?.builder)&&
     ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer),'Incomplete workforce plan.');
    const tasks=plan.groups.flatMap(g=>g.tasks);
    must(routing.every((r,k)=>r.builder!=='local'||tasks[k].difficulty==='simple'),'The local model builds simple tasks only.');

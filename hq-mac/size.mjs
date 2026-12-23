@@ -19,7 +19,7 @@ const whole=v=>typeof v==='string'&&/^[1-9][0-9]{0,3}$/.test(v)?Number(v):null;
 const safe=f=>{try{safePath(f);return true}catch{return false}};
 const big=reason=>({size:'big',reason});
 const small=reason=>({size:'small',reason});
-const agents=['claude','codex','gemini','local'],reviewers=['claude','codex','gemini','cursor'];
+const agents=['claude','codex','gemini','cursor','local'],reviewers=['claude','codex','gemini','cursor'];
 
 /** {size:'big'|'small', reason}. The reason is plain words for a person. */
 export function jobSize(plan){

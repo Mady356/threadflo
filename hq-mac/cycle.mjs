@@ -70,7 +70,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   active=null;
   const message=e instanceof Stop&&!sensitive(e.message)?e.message.slice(0,460):'Could not confirm the local checkout or report. Inspect the session folder.';
   // A rejected reply is local to its task. Integrity and shared runner failures stop the batch.
-  const isolated=e instanceof Stop&&/^(Review rejected:|No progress\.|Unrecognized builder response|Builder produced no|Empty patch)/.test(message);
+  const isolated=e instanceof Stop&&/^(Review rejected:|No progress\.|Unrecognized builder response|Builder produced no|Empty patch|Cursor’s edits were not applied: (?!Cursor changed))/.test(message);
   try{finish(message,false,isolated)}catch{job.phase='blocked';s.step='blocked';job.summary='V3 stopped. Cannot save the local record. No automatic retry.'}
  }
  function info(provider){
