@@ -16,7 +16,7 @@ export type ChatRecapView = { id: string; title: string; recap: string; app: str
 export const chatCan = [
   "Add a job draft, a decision, a question or a to-do to HQ, marked as coming from you in a chat",
   "Read what is running or waiting, a job’s plan and result in short, open to-dos, recent decisions and map items",
-  "Save a recap of the chat when you ask, and find and read recaps from your other chats, or ones the other founder shared",
+  "Save a recap of the chat when you ask, and find and read recaps of your other chats, saved by a chat or imported on Research, or ones the other founder shared",
 ];
 /** Only with "Allow, with queue and approve". */
 export const chatRuns = [

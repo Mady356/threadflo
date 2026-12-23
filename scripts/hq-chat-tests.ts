@@ -206,6 +206,7 @@ test("the tools reach a privileged action only through what the server hands a c
   assert.deepEqual(from("./hq-chat-oauth"), ["ChatCaller", "chatRecapsStored"]);
   // Saves a recap and reads: deleting one is a founder's action in HQ.
   assert.deepEqual(from("./hq-chat-recaps"), ["recapOf", "recapsFor", "saveRecap"]);
+  assert.deepEqual(from("./hq-research"), ["researchForChat", "researchForChats"]);
   for (const file of ["./hq-slack-notes", "./hq-assess", "./hq-steward", "./hq-logistics", "./hq-worker-http", "./hosted-ledger", "./scoped-session-service", "./hq-notify"]) assert.deepEqual(from(file), [], file);
   assert.doesNotMatch(source, /\bimport\(|\brequire\(/);
   for (const action of ["founderControl", "queueJob", "queueNoteJob", "queueAssessment", "queueSteward", "editNote", "deleteNote", "editTodo", "deleteTodo", "saveEntry", "deleteEntry", "proposeFromVerdict",
