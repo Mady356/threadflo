@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose who HQ reads</title>
+<style>
+/* Figma page 13, frames 103 and 104. The colours are HQ's. */
+@font-face { font-family: Manrope; src: url("/font.ttf") format("truetype"); font-weight: 200 800; }
+:root { --paper: #fff; --ink: #1b1f35; --muted: #646779; --rule: #e3e5ec; --accent: #405f9e; --soft: #ecf1fc; --hover: #f4f6fb; --wire: #c2c9d8; --ok: #237556; --ok-bg: #e7f4ee; --warn: #8a5a14; --warn-bg: #fdf3e3; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 500 14px/21px Manrope, system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 9px; min-height: 72px; padding: 0 28px; border-bottom: 1px solid var(--rule); }
+header b { font-size: 21px; font-weight: 800; letter-spacing: -.6px; }
+header i { padding: 2px 7px; border-radius: 6px; background: var(--soft); color: var(--accent); font: 700 11px/18px Manrope, system-ui, sans-serif; }
+header span { display: flex; align-items: center; gap: 7px; margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 600; }
+main { flex: 1; width: min(640px, 100% - 32px); margin: 0 auto; padding: 40px 0; }
+h1 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.6px; }
+h2 { font-size: 15px; line-height: 22px; font-weight: 700; }
+main > p { margin-top: 6px; color: var(--muted); }
+svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.note { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: var(--soft); font-size: 12px; line-height: 18px; }
+.note svg { color: var(--accent); }
+.note.warn, .note.warn svg { background: var(--warn-bg); color: var(--warn); }
+.search { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 9px; color: var(--muted); }
+.search:focus-within { border-color: var(--accent); }
+.search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; }
+.search input::placeholder { color: var(--muted); }
+.tabs { display: inline-flex; gap: 2px; margin-top: 14px; padding: 3px; border-radius: 10px; background: var(--hover); }
+button { font: 600 13px/20px Manrope, system-ui, sans-serif; cursor: pointer; }
+.tabs button { padding: 4px 12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); font-size: 12px; }
+.tabs button[aria-pressed="true"] { border-color: var(--rule); background: var(--paper); color: var(--accent); }
+.tabs small { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
+ul { margin-top: 10px; padding: 0; list-style: none; }
+label { display: grid; grid-template-columns: 18px 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+label:hover, label:has(input:checked:enabled) { background: var(--hover); }
+label:has(input:disabled) { background: none; cursor: default; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.face { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.who strong { font-weight: 600; overflow-wrap: anywhere; }
+.who small, label > small, .empty { color: var(--muted); font-size: 12px; line-height: 18px; }
+label > em { padding: 3px 8px; border-radius: 6px; background: var(--ok-bg); color: var(--ok); font: 600 12px/18px Manrope, system-ui, sans-serif; }
+.empty { padding: 24px 12px; text-align: center; }
+footer { position: sticky; bottom: 0; border-top: 1px solid var(--rule); background: var(--paper); }
+footer div { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(640px, 100% - 32px); margin: 0 auto; padding: 14px 0; }
+footer strong { font-weight: 600; }
+.btn { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; }
+.btn.primary { border-color: var(--accent); background: var(--accent); color: var(--paper); }
+.btn:disabled { opacity: .56; cursor: default; }
+.done { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; border-radius: 12px; background: var(--hover); text-align: center; }
+.done p { color: var(--muted); }
+.done > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--ok-bg); color: var(--ok); }
+.done div { display: flex; gap: 8px; margin-top: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search input:focus-visible { outline: 0; }
+</style>
+</head>
+<body>
+<header><b>threadflo</b><i>HQ</i><span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20"/></svg>Only on this Mac</span></header>
+<main id="choose" hidden>
+  <h1>Choose who HQ reads</h1>
+  <p>This list stays on your Mac. HQ learns only about the people and groups you tick.</p>
+  <div class="note" id="receiving" role="status" hidden><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>WhatsApp is still sending your chats. Keep it open on your phone. No messages are saved until you choose.</div>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="find" type="search" placeholder="Search by name or number" aria-label="Search by name or number" autocomplete="off"></div>
+  <div class="tabs"><button type="button" id="people" aria-pressed="true">People<small></small></button><button type="button" id="groups" aria-pressed="false">Groups<small></small></button></div>
+  <div class="note warn" id="about" hidden><svg viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01"/></svg>HQ stores what everyone in a group writes, with their names but not their numbers. Pick work groups only, and tell the group.</div>
+  <ul id="list"></ul>
+</main>
+<main id="done" hidden><div class="done"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><h2 id="said"></h2><p id="then"></p><div><button type="button" class="btn" id="more">Choose more</button><a class="btn primary" href="https://hq.threadflo.in/internal/communication-pilot">Open HQ</a></div></div></main>
+<main id="stopped" hidden><h1 id="why"></h1><p>Open it again with <b>Choose on your Mac</b> in HQ, or run <b>npm run pick</b> on this Mac.</p></main>
+<footer hidden><div><strong id="count" role="status"></strong><button type="button" class="btn primary" id="go" disabled>Start tracking</button></div></footer>
+<script>
+const $ = id => document.getElementById(id), footer = document.querySelector('footer');
+const link = location.hash.slice(1); history.replaceState(null, '', '/');
+let data = { people: [], groups: [], choosing: false, receiving: false }, tab = 'people', busy = false, timer = null;
+const ticked = new Set();
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const phone = id => id.startsWith('91') && id.length === 12 ? '+91 ' + id.slice(2, 7) + ' ' + id.slice(7) : '+' + id;
+function when(at) {
+  if (!at) return '';
+  const d = new Date(at), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 864e5);
+  return days === 0 ? 'Today, ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : days === 1 ? 'Yesterday' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(days > 300 && { year: 'numeric' }) });
+}
+async function call(path, body = {}) {
+  let r; try { r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-threadflo-link': link }, body: JSON.stringify(body) }); } catch { throw Error('gone'); }
+  const v = await r.json().catch(() => ({})); if (!r.ok) throw Error(v.error || 'failed'); return v;
+}
+const show = id => { for (const m of ['choose', 'done', 'stopped']) $(m).hidden = m !== id; footer.hidden = id !== 'choose'; };
+const stop = text => { clearTimeout(timer); $('why').textContent = text; show('stopped'); };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+function row(r) {
+  const li = el('li'), l = el('label'), box = el('input'), face = el('span', undefined, 'face'), who = el('span', undefined, 'who'), group = tab === 'groups', name = r.name || phone(r.id);
+  box.type = 'checkbox'; box.checked = r.tracked || ticked.has(r.id); box.disabled = r.tracked;
+  box.addEventListener('change', () => { box.checked ? ticked.add(r.id) : ticked.delete(r.id); count(); });
+  face.setAttribute('aria-hidden', 'true');
+  if (group) face.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>'; else face.textContent = [...name][0].toUpperCase();
+  who.append(el('strong', name), el('small', group ? (r.size ? plural(r.size, 'person', 'people') : 'Group') : r.name ? phone(r.id) : 'Not in your contacts'));
+  l.append(box, face, who, r.tracked ? el('em', 'Tracked') : el('small', when(r.at))); li.append(l); return li;
+}
+function draw() {
+  $('receiving').hidden = !data.receiving; $('about').hidden = tab !== 'groups';
+  for (const t of ['people', 'groups']) { $(t).setAttribute('aria-pressed', String(t === tab)); $(t).querySelector('small').textContent = data[t].length; }
+  const q = $('find').value.trim().toLowerCase(), number = q.replace(/[^0-9]/g, '');
+  const found = data[tab].filter(r => !q || (r.name || '').toLowerCase().includes(q) || (tab === 'people' && number.length > 2 && r.id.includes(number)));
+  $('list').replaceChildren(...found.slice(0, 200).map(row));
+  if (!found.length) $('list').append(el('li', q ? 'Nothing matches. In HQ you can also add someone by number.' : data.receiving ? 'Waiting for WhatsApp…' : tab === 'groups' ? 'No groups on this phone yet.' : 'No chats on this phone yet.', 'empty'));
+  else if (found.length > 200) $('list').append(el('li', 'Showing the 200 most recent. Search to find the rest.', 'empty'));
+  count();
+}
+function count() {
+  const g = data.groups.filter(r => ticked.has(r.id)).length, p = data.people.filter(r => ticked.has(r.id)).length, already = [...data.people, ...data.groups].some(r => r.tracked);
+  const said = [p && plural(p, 'person', 'people'), g && plural(g, 'group', 'groups')].filter(Boolean).join(' and ');
+  $('count').textContent = said ? said + ' chosen' : 'Nobody chosen yet';
+  // Right after linking, continuing with only the ones HQ already tracks is a choice too.
+  $('go').textContent = !said && data.choosing && already ? 'Keep the ones already tracked' : 'Start tracking';
+  $('go').disabled = busy || !(said || (data.choosing && already));
+}
+async function load() {
+  clearTimeout(timer);
+  try { const next = await call('/people'), changed = JSON.stringify(next) !== JSON.stringify(data); data = next; if ($('choose').hidden) show('choose'); if (changed || !$('list').children.length) draw(); }
+  catch (e) { return stop(e.message === 'expired' ? 'This link has expired' : 'The connector is not running'); }
+  timer = setTimeout(load, data.receiving ? 3000 : 15000);
+}
+$('go').addEventListener('click', async () => {
+  busy = true; count(); clearTimeout(timer);
+  try {
+    const past = data.choosing, r = await call('/track', { ids: [...ticked] }); ticked.clear();
+    const said = [r.people && plural(r.people, 'person', 'people'), r.groups && plural(r.groups, 'group', 'groups')].filter(Boolean).join(' and ');
+    $('said').textContent = said ? 'Now tracking ' + said : r.groupsRefused ? 'No groups were added' : 'Nothing new to track';
+    $('then').textContent = r.groupsRefused ? 'HQ can’t store groups yet: its database needs migration 015. People were added.' : past ? 'Their past messages are on the way to HQ. You can close this page.' : 'HQ reads their new messages from now on. You can close this page.';
+    show('done');
+  } catch (e) {
+    if (e.message === 'expired') return stop('This link has expired'); if (e.message === 'gone') return stop('The connector is not running');
+    $('count').textContent = e.message === 'key' ? 'HQ no longer accepts this Mac’s key. Run setup again.' : e.message === 'limit' ? 'That is more than HQ allows. Choose fewer.' : 'HQ could not be reached. Try again.'; busy = false; $('go').disabled = false; timer = setTimeout(load, 15000); return;
+  }
+  busy = false;
+});
+$('more').addEventListener('click', load.bind(null)); $('more').addEventListener('click', () => show('choose'));
+$('find').addEventListener('input', draw);
+for (const t of ['people', 'groups']) $(t).addEventListener('click', () => { tab = t; draw(); });
+load();
+</script>
+</body>
+</html>

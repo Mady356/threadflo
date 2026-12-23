@@ -7,11 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { connector } from './connector.mjs';
+import { Directory } from './directory.mjs';
 import { hq, HqError } from './hq.mjs';
 import { onlyCopy, plist } from './mac.mjs';
+import { link, picker, token } from './picker.mjs';
 import { authState, Outbox, Vault } from './vault.mjs';
 import { authParts, connect, normalize, options } from './whatsapp.mjs';
-import { ignored, translator } from './wire.mjs';
+import { ignored, memberCode, translator } from './wire.mjs';
 
 const ME = '19095550100', ANITA = '919800000001', MUM = '919800000002', SG = '6581234567';
 const jid = n => `${n}@s.whatsapp.net`;
@@ -22,11 +24,12 @@ const contents = d => readdirSync(d, { recursive: true, withFileTypes: true }).f
 const wire = (numbers = [ANITA], lookup) => translator({ tracked: () => new Set(numbers), self: () => ME, lookup, normalize, clock: () => 5 });
 
 // A whole connector on a fake phone and a fake HQ.
-function rig(t, { tracked = [ANITA], me = ME, dir = folder(t), vaultKey = Buffer.alloc(32, 7), ...rest } = {}) {
-  const vault = new Vault(dir, vaultKey), auth = authState(vault, authParts), r = { vault, auth, dir, sent: [], states: [], sockets: [], stops: [], waits: [], lines: [], fail: null, tracked, unlinked: 0 };
+function rig(t, { tracked = [ANITA], groups = [], me = ME, dir = folder(t), vaultKey = Buffer.alloc(32, 7), ...rest } = {}) {
+  const vault = new Vault(dir, vaultKey), auth = authState(vault, authParts), r = { vault, auth, dir, sent: [], states: [], sockets: [], stops: [], waits: [], lines: [], fail: null, tracked, groups, asked: [], unlinked: 0 };
   r.c = connector({ vault, auth, normalize, log: l => r.lines.push(l), onStop: x => r.stops.push(x),
     timer: (fn, ms) => { const x = { fn, ms }; r.waits.push(x); return x; }, clear: x => { r.waits = r.waits.filter(w => w !== x); },
-    hq: { sync: async s => { if (r.fail) throw r.fail; r.states.push(s); return { label: 'Test', phone: ME, tracked: r.tracked }; }, send: async b => { if (r.fail) throw r.fail; r.sent.push(b); } },
+    hq: { sync: async s => { if (r.fail) throw r.fail; r.states.push(s); return { label: 'Test', phone: ME, account: 'acc-1', tracked: r.tracked, groups: r.groups }; },
+      track: async w => { if (r.fail) throw r.fail; r.asked.push(w); r.tracked = [...r.tracked, ...w.contacts.map(c => c.phone)]; r.groups = [...r.groups, ...w.groups.map(g => g.id)]; return { label: 'Test', phone: ME, account: 'acc-1', tracked: r.tracked, groups: r.groups, groupsRefused: false }; }, send: async b => { if (r.fail) throw r.fail; r.sent.push(b); } },
     connect: ({ on }) => { const s = { on, closed: false, self: () => me, lookup: async () => null, close: () => { s.closed = true; }, unlink: async () => { r.unlinked++; } }; r.sockets.push(s); return s; }, ...rest });
   r.emit = async (name, value) => { r.sockets.at(-1).on(name, value); await r.c.idle(); await r.c.idle(); };
   r.open = async () => { await r.c.start(); await r.emit('connection', { connection: 'open' }); };
@@ -35,11 +38,11 @@ function rig(t, { tracked = [ANITA], me = ME, dir = folder(t), vaultKey = Buffer
   return r;
 }
 
-test('only tracked 1:1 chats leave the Mac: no groups, status posts, channels, notes to self or unknown people', async () => {
+test('only tracked chats leave the Mac: no other groups, status posts, channels, notes to self or unknown people', async () => {
   const rows = [msg(ANITA, 'A1', 'Hi'), msg(MUM, 'M1', 'Dinner?'), msg('123-456@g.us', 'G1', 'group'), msg('status@broadcast', 'S1', 'status'), msg('1@newsletter', 'N1', 'news'), msg(ME, 'X1', 'note to self', { fromMe: true }), msg('555@lid', 'L1', 'unknown')];
   const out = await wire().messages(rows);
   assert.deepEqual(out.map(e => [e.chat, e.id, e.me, e.text]), [[ANITA, 'A1', false, 'Hi']]);
-  for (const j of ['1@g.us', 'status@broadcast', '1@newsletter']) assert.equal(ignored(j), true);
+  for (const j of ['status@broadcast', '1@newsletter']) assert.equal(ignored(j), true);
   assert.equal(ignored(jid(ANITA)), false);
 });
 
@@ -180,7 +183,7 @@ test('large Hindi batches are split to fit HQ, and nothing is lost', t => {
 
 test('HQ is called over HTTPS with the key in a header, follows no redirect, and odd answers are refused', async () => {
   const calls = [], client = answer => hq({ key: 'k', request: async (url, o) => { calls.push([url, o]); return answer; } });
-  assert.deepEqual(await client(Response.json({ label: 'A', phone: ME, tracked: [ANITA, 'junk'] })).sync('connected'), { label: 'A', phone: ME, tracked: [ANITA] });
+  assert.deepEqual(await client(Response.json({ label: 'A', phone: ME, tracked: [ANITA, 'junk'] })).sync('connected'), { label: 'A', phone: ME, account: null, tracked: [ANITA], groups: [] });
   assert.equal(calls[0][0], 'https://hq.threadflo.in/api/internal/hq-whatsapp/connector');
   assert.deepEqual([calls[0][1].headers.authorization, calls[0][1].redirect], ['Bearer k', 'error']);
   await assert.rejects(client(Response.json({ error: 'unauthorized' }, { status: 401 })).sync('connected'), { status: 401 });
@@ -191,10 +194,10 @@ test('HQ is called over HTTPS with the key in a header, follows no redirect, and
 test('read-only: the rest of the program cannot reach anything that sends, and is never shown as online', () => {
   const calls = [], sock = new Proxy({ ev: { on() {} }, user: { id: `${ME}:1@s.whatsapp.net` }, end: () => calls.push('end'), logout: async () => calls.push('logout') }, { get: (o, k) => o[k] ?? (() => calls.push(String(k))) });
   const s = connect({ auth: { creds: {}, keys: {} }, on() {}, make: () => sock });
-  assert.deepEqual(Object.keys(s).sort(), ['close', 'lookup', 'self', 'unlink']);
+  assert.deepEqual(Object.keys(s).sort(), ['close', 'lookup', 'self', 'selfLid', 'unlink']);
   assert.equal(s.self(), ME); assert.ok(Object.isFrozen(s)); assert.deepEqual(calls, []);
   const o = options({});
-  assert.deepEqual([o.markOnlineOnConnect, o.shouldIgnoreJid('1@g.us'), o.logger.level, o.browser[0]], [false, true, 'silent', 'Threadflo HQ']);
+  assert.deepEqual([o.markOnlineOnConnect, o.shouldIgnoreJid('status@broadcast'), o.logger.level, o.browser[0]], [false, true, 'silent', 'Threadflo HQ']);
   for (const f of readdirSync(import.meta.dirname).filter(f => f.endsWith('.mjs') && !f.endsWith('.test.mjs'))) {
     const source = readFileSync(join(import.meta.dirname, f), 'utf8');
     assert.doesNotMatch(source, /sendMessage|relayMessage|readMessages|sendPresence|sendReceipt|chatModify|sendNode|updateProfile|requestPairingCode/, f);
@@ -215,4 +218,107 @@ test('one copy at a time, and a crash does not lock it out; it restarts after a 
   writeFileSync(path, ''); const second = await onlyCopy(path); assert.ok(second); second.close();
   const x = plist('/a&b/node', '/x y/cli.mjs', '/log');
   assert.match(x, /\/a&amp;b\/node/); assert.match(x, /<key>SuccessfulExit<\/key><false\/>/);
+});
+
+const SHOP = '120363000000000001@g.us', FAMILY = '120363000000000002@g.us', RITU = '919800000011', MEENA = '919800000012';
+const inGroup = (group, id, who, text, { fromMe = false, info, name = 'Meena', at = 1_700_000_000, ...k } = {}) => ({ key: { remoteJid: group, id, fromMe, participant: who, ...k }, pushName: name, messageTimestamp: at, message: info ? { extendedTextMessage: { text, contextInfo: info } } : { conversation: text } });
+
+test('a chosen group: names and a code for each member, never a number; mentions and replies to the owner are marked', async () => {
+  const w = translator({ tracked: () => new Set([SHOP]), self: () => ME, selfLid: () => '999:4@lid', account: () => 'acc-1', nameOf: async j => (j.startsWith(RITU) ? 'Ritu' : null), lookup: async j => (j === '555@lid' ? jid(MEENA) : null), normalize, clock: () => 5 });
+  const [plain, mention, lidMention, reply, other, ours, family] = [
+    await w.messages([inGroup(SHOP, 'G1', jid(MEENA), 'Packed')]),
+    await w.messages([inGroup(SHOP, 'G2', jid(MEENA), `@${ME} and @${RITU}, job card? @${MUM}`, { info: { mentionedJid: [jid(ME), jid(RITU), jid(MUM)] } })]),
+    await w.messages([inGroup(SHOP, 'G3', '555@lid', '@999 hello', { info: { mentionedJid: ['999@lid'] } })]),
+    await w.messages([inGroup(SHOP, 'G4', jid(MEENA), 'Yes', { info: { stanzaId: 'O1', participant: jid(ME) } })]),
+    await w.messages([inGroup(SHOP, 'G5', jid(MEENA), 'Ok', { info: { stanzaId: 'R1', participant: jid(RITU) } })]),
+    await w.messages([inGroup(SHOP, 'O1', undefined, 'Thanks', { fromMe: true })]),
+    await w.messages([inGroup(FAMILY, 'F1', jid(MUM), 'Dinner?')])].map(x => x[0]);
+  assert.deepEqual([plain.chat, plain.name, plain.asked, plain.from], [SHOP, 'Meena', false, memberCode('acc-1', SHOP, MEENA)]);
+  assert.deepEqual([mention.text, mention.asked], ['@us and @Ritu, job card? @someone', true]);
+  assert.deepEqual([lidMention.text, lidMention.asked, lidMention.from], ['@us hello', true, plain.from], 'the same person behind an anonymous id has the same code');
+  assert.deepEqual([reply.asked, reply.reply], [true, { id: 'O1', me: true, from: null }]);
+  assert.deepEqual([other.asked, other.reply], [false, { id: 'R1', me: false, from: memberCode('acc-1', SHOP, RITU) }]);
+  assert.deepEqual([ours.me, ours.asked, ours.from, family], [true, false, undefined, undefined]);
+  const more = [...await w.updates([{ key: { remoteJid: SHOP, id: 'G2', participant: jid(MEENA) }, update: { message: { editedMessage: { message: { extendedTextMessage: { text: `@${RITU} fixed`, contextInfo: { mentionedJid: [jid(RITU)] } } } } } } }, { key: { remoteJid: SHOP, id: 'O1', fromMe: true }, update: { status: 4 } }]),
+    ...await w.reactions([{ key: { remoteJid: SHOP, id: 'G1', participant: jid(MEENA) }, reaction: { key: { remoteJid: SHOP, participant: jid(RITU) }, text: '👍', senderTimestampMs: 8 } }])];
+  assert.deepEqual(more.map(e => [e.t, e.from]), [['edit', plain.from], ['reaction', memberCode('acc-1', SHOP, RITU)]]);
+  assert.equal(more[0].text, '@Ritu fixed');
+  for (const secret of [MEENA, RITU, MUM, ME, '555@lid', '999']) assert.ok(!JSON.stringify([plain, mention, lidMention, reply, other, ours, more]).includes(secret), secret);
+});
+
+test('no group is read until HQ gives the account an id to make member codes with', async () => {
+  assert.deepEqual(await translator({ tracked: () => new Set([SHOP]), self: () => ME, normalize }).messages([inGroup(SHOP, 'G1', jid(MEENA), 'x')]), []);
+});
+
+const past = { contacts: [{ id: jid(ANITA), name: 'Anita' }, { id: jid(MUM), name: 'Mum' }, { id: jid(SG), notify: 'Wei' }, { id: jid(ME), name: 'Me' }],
+  chats: [{ id: jid(ANITA), conversationTimestamp: 1_700_000_300 }, { id: jid(MUM), conversationTimestamp: { toNumber: () => 1_700_000_200 } }, { id: '777@lid', pnJid: jid(SG), conversationTimestamp: 1_700_000_100 },
+    { id: SHOP, name: 'Kalaa Silks orders', participant: [{}, {}, {}], conversationTimestamp: 1_700_000_400 }, { id: FAMILY, name: 'Family', participant: [{}] }, { id: '120363000000000003@g.us', name: 'Community', isParentGroup: true }],
+  messages: [msg(ANITA, 'A0', 'Old hello'), msg(MUM, 'M0', 'Secret family news'), inGroup(SHOP, 'G0', jid(MEENA), 'Old order'), inGroup(FAMILY, 'F0', jid(MUM), 'Secret plan')] };
+
+test('right after linking: the list is there, past messages wait in memory only, and just the chosen ones go to HQ', async t => {
+  let now = 1_000_000; const r = rig(t, { tracked: [], hold: true, clock: () => now }); await r.open();
+  await r.emit('history', past);
+  await r.emit('messages', { type: 'notify', messages: [msg(ANITA, 'A1', 'New hello')] });
+  const list = r.c.people();
+  assert.deepEqual(list.people.map(p => [p.id, p.name, p.tracked]), [[ANITA, 'Anita', false], [MUM, 'Mum', false], [SG, 'Wei', false]]);
+  assert.deepEqual(list.groups.map(g => [g.name, g.size]), [['Kalaa Silks orders', 3], ['Family', 1]]);
+  assert.deepEqual([list.choosing, list.receiving, r.sent.length, r.c.status().waiting], [true, true, 0, 0]);
+  assert.deepEqual(await r.c.track([ANITA, SHOP, '919999999999', 'junk']), { people: 1, groups: 1, groupsRefused: false });
+  await r.c.idle();
+  assert.deepEqual(r.asked, [{ contacts: [{ phone: ANITA, name: 'Anita' }], groups: [{ id: SHOP, name: 'Kalaa Silks orders', size: 3 }] }], 'HQ hears only about the ones chosen');
+  assert.deepEqual(r.texts(), ['Old hello', 'Old order', 'New hello']);
+  await r.emit('history', { contacts: [], chats: [], messages: [msg(ANITA, 'A9', 'Later past'), msg(MUM, 'M9', 'More family')] });
+  assert.deepEqual(r.texts().at(-1), 'Later past');
+  assert.equal(r.c.settled(), false); now += 91_000; assert.equal(r.c.settled(), true);
+  for (const f of contents(r.dir)) for (const secret of ['Secret', 'Family', 'Mum', MUM, 'Old hello']) assert.ok(!f.data.includes(secret), secret);
+  assert.ok(!r.lines.join().includes('Kalaa'));
+  await r.c.stop();
+  const again = rig(t, { dir: r.dir, tracked: r.tracked, groups: r.groups }); await again.open();
+  assert.deepEqual(again.c.people().people.map(p => [p.name, p.tracked]), [['Anita', true], ['Mum', false], ['Wei', false]], 'the list is still there after a restart');
+  await again.c.track([MUM]); await again.emit('messages', { type: 'notify', messages: [msg(MUM, 'M5', 'From now on')] });
+  assert.deepEqual(again.texts(), ['From now on'], 'someone chosen later is read at once');
+});
+
+test('nobody chosen: nothing is sent, and stopping forgets what waited', async t => {
+  const r = rig(t, { tracked: [], hold: true }); await r.open(); await r.emit('history', past);
+  r.c.release(); await r.c.idle(); assert.equal(r.sent.length, 0);
+  const s = rig(t, { tracked: [], hold: true }); await s.open(); await s.emit('history', past); await s.c.stop();
+  assert.equal(s.c.status().waiting, 0);
+});
+
+test('HQ down while choosing keeps the past messages for another try', async t => {
+  const r = rig(t, { tracked: [], hold: true }); await r.open(); await r.emit('history', past);
+  r.fail = new HqError(503, 'x'); await assert.rejects(r.c.track([ANITA]));
+  r.fail = null; await r.c.track([ANITA]); await r.c.idle(); assert.deepEqual(r.texts(), ['Old hello']);
+});
+
+test('names: the owner’s own name wins, a blank never replaces one, and odd characters are removed', async t => {
+  const d = new Directory(new Vault(folder(t), Buffer.alloc(32, 3)));
+  await d.messages([{ ...msg(ANITA, 'A', 'x'), pushName: 'anita 🌸' }]); assert.equal(d.list(ME).people[0].name, 'anita 🌸');
+  await d.contacts([{ id: jid(ANITA), name: 'Anita\u202e\nSilks' }]); await d.contacts([{ id: jid(ANITA), name: '' }]);
+  assert.equal(d.list(ME).people[0].name, 'Anita Silks');
+  await d.messages([inGroup(SHOP, 'G', jid(RITU), 'x', { name: 'Ritu' })]);
+  assert.deepEqual(d.list(ME).people.map(p => p.name), ['Anita Silks'], 'someone met only in a group is not offered as a chat');
+  assert.equal(await d.name(jid(RITU)), 'Ritu');
+});
+
+test('the page answers only its own link, on this Mac, from its own address', async t => {
+  let now = 50 * 3_600_000; const tracked = [], key = 'tfwa_test';
+  const p = await picker({ key, at: 0, clock: () => now, people: () => ({ people: [{ id: ANITA, name: 'Anita' }] }), track: async ids => { tracked.push(ids); return { people: ids.length }; } });
+  t.after(p.close);
+  const base = `http://127.0.0.1:${p.port}`, good = { origin: base, 'content-type': 'application/json', 'x-threadflo-link': token(key, now) };
+  const post = (path, headers, body = '{}') => fetch(base + path, { method: 'POST', headers, body });
+  const html = await fetch(base + '/'); assert.equal(html.status, 200); assert.ok(!(await html.text()).includes('Anita'));
+  assert.match(html.headers.get('content-security-policy'), /default-src 'none'.*frame-ancestors 'none'/);
+  assert.equal((await (await post('/people', good)).json()).people[0].name, 'Anita');
+  assert.equal((await post('/track', good, JSON.stringify({ ids: [ANITA] }))).status, 200);
+  for (const [name, h] of [['another site', { ...good, origin: 'https://evil.example' }], ['no origin', { ...good, origin: undefined }], ['a form', { ...good, 'content-type': 'text/plain' }]]) assert.equal((await post('/track', JSON.parse(JSON.stringify(h)), '{"ids":[]}')).status, 403, name);
+  assert.equal((await post('/people', { ...good, 'x-threadflo-link': 'x' })).status, 401);
+  const { request } = await import('node:http');
+  assert.equal(await new Promise(done => request({ host: '127.0.0.1', port: p.port, path: '/', headers: { host: 'evil.example' } }, r => done(r.statusCode)).end()), 404, 'a name pointed at this Mac');
+  for (const bad of ['{"ids":"all"}', '{"ids":[1]}', '{']) assert.notEqual((await post('/track', good, bad)).status, 200);
+  assert.deepEqual(tracked, [[ANITA]]);
+  now += 3_600_000; assert.equal((await post('/people', good)).status, 200, 'still good for the next hour');
+  now += 3_600_000; assert.equal((await post('/people', good)).status, 401, 'then it ends');
+  assert.match(link(key), /^http:\/\/127\.0\.0\.1:47821\/#[\w-]{43}$/);
 });

@@ -25,10 +25,12 @@ export function options(auth) {
 
 export function connect({ auth, on, make = makeWASocket }) {
   const sock = make(options(auth));
-  const names = { 'connection.update': 'connection', 'creds.update': 'creds', 'messaging-history.set': 'history', 'messages.upsert': 'messages', 'messages.update': 'updates', 'messages.reaction': 'reactions' };
+  const names = { 'connection.update': 'connection', 'creds.update': 'creds', 'messaging-history.set': 'history', 'messages.upsert': 'messages', 'messages.update': 'updates', 'messages.reaction': 'reactions',
+    'chats.upsert': 'chats', 'chats.update': 'chats', 'contacts.upsert': 'contacts', 'contacts.update': 'contacts', 'groups.upsert': 'groups', 'groups.update': 'groups' };
   for (const [event, name] of Object.entries(names)) sock.ev.on(event, value => on(name, value));
   return Object.freeze({
     self: () => ownNumber(sock.user?.id ?? auth.creds.me?.id),
+    selfLid: () => sock.user?.lid ?? auth.creds.me?.lid ?? null,
     lookup: lid => (lid ? sock.signalRepository.lidMapping.getPNForLID(lid) : Promise.resolve(null)),
     close: () => sock.end(undefined),
     unlink: () => sock.logout(),

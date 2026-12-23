@@ -45,6 +45,11 @@
 .page.page .add input { height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--hq-rule); border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--hq-ink); }
 .page.page .add input::placeholder { color: var(--hq-muted); }
 .page.page .add input:focus { border-color: var(--hq-accent); outline: 0; }
+.page.page .choose { display: grid; gap: 8px; justify-items: start; margin-top: 14px; }
+.page.page .choose > small { color: var(--hq-muted); }
+.page.page .choose > details { justify-self: stretch; }
+.page.page .choose .add { margin-top: 6px; }
+.page.page .thread li b { display: block; color: var(--hq-warn); font-size: 12px; line-height: 18px; font-weight: 600; }
 .page.page .outcome { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--hq-soft); color: var(--hq-ink); }
 .page.page .outcome[data-tone="warn"] { background: var(--hq-warn-bg); color: var(--hq-warn); }
 .page.page .contacts { margin: 6px 0 0; padding: 0; list-style: none; }

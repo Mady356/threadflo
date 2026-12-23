@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Read-only WhatsApp connector for a founder's own number. Runs on their Mac and sends HQ only tracked chats.",
+  "description": "Read-only WhatsApp connector for a founder's own number. Runs on their Mac and sends HQ only the people and groups they choose.",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
     "setup": "node cli.mjs setup",
+    "pick": "node cli.mjs pick",
     "status": "node cli.mjs status",
     "stop": "node cli.mjs stop",
     "unlink": "node cli.mjs unlink",

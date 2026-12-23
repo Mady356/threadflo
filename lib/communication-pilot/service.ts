@@ -1,13 +1,13 @@
 import { CommunicationEngine } from "@/lib/communication-lab/engine";
 import { MetaCloudProvider, metaBodyFor, metaRoutingKeys, verifyMetaSignature } from "@/lib/communication-lab/providers/meta-cloud";
-import { LinkedDeviceProvider } from "@/lib/communication-lab/providers/linked-device";
+import { isGroup, LinkedDeviceProvider } from "@/lib/communication-lab/providers/linked-device";
 import { PeriskopeProvider, periskopeRoutingKey, verifyPeriskopeSignature } from "@/lib/communication-lab/providers/periskope";
 import type { CommunicationProvider, NormalizedEvent } from "@/lib/communication-lab/types";
 import { maskPhone, normalisePhone } from "@/lib/communications/phone";
 import { verifyCloudChallenge } from "@/lib/communications/providers/cloud";
 import type { WhatsAppAttention } from "./attention-view";
-import { filterEvents, internationalPhone } from "./policy";
-import { outreachDigest, outreachTracker, type OutreachOptions } from "./outreach";
+import { filterEvents, internationalPhone, label as plain, parsePolicy, type ChatPolicy } from "./policy";
+import { classifyGroup, groupDue, outreachDigest, outreachTracker, type OutreachOptions } from "./outreach";
 import type { IngestCounts, PilotAccount, PilotStore, StoredEvent } from "./store";
 
 /**
@@ -158,7 +158,22 @@ export async function loadAccountView(store: PilotStore, account: PilotAccount, 
       ? engineAccount.historyProgress?.declined ? "declined" : engineAccount.historyComplete ? "complete" : engineAccount.historyProgress ? `in progress (${engineAccount.historyProgress.percent ?? "?"}%)` : "not received yet"
       : "unknown depth (a linked phone does not say how far back it goes)",
     storedEvents: stored.length,
+    groups: groupRows(stored, now, opts),
   };
+}
+
+/** What the page shows for each stored group: its status, who asked us, and which messages were to us. */
+function groupRows(stored: StoredEvent[], now: Date, opts: OutreachOptions) {
+  const messages = stored.flatMap(({ event: e }) => (e.type === "message" && e.conversationKind === "group" ? [e] : [])).sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+  return [...new Set(messages.map((m) => m.providerConversationId))].map((id) => {
+    const mine = messages.filter((m) => m.providerConversationId === id), ours = mine.filter((m) => m.fromBusiness), theirs = mine.filter((m) => !m.fromBusiness);
+    const lastOurs = ours.at(-1)?.sentAt ?? null, asked = theirs.find((m) => m.addressedToUs && (!lastOurs || m.sentAt > lastOurs));
+    return {
+      id, ...classifyGroup({ lastOurs, lastTheirs: theirs.at(-1)?.sentAt ?? null, askedAt: asked?.sentAt ?? null }, now, opts),
+      asker: asked?.sender.displayName ?? null, firstAt: mine[0].sentAt, ours: ours.length, theirs: theirs.length,
+      toUs: new Set(theirs.filter((m) => m.addressedToUs).map((m) => m.providerMessageId)),
+    };
+  }).sort((a, b) => b.hours - a.hours);
 }
 
 /** Accounts a signed-in user may see: only those that list them as a viewer, and only active or revoked ones they were given. */
@@ -204,9 +219,54 @@ export async function untrackNumber(store: PilotStore, account: PilotAccount, in
   if (account.chatPolicy.mode !== "allowlist") throw Error("Only allowlist accounts track single numbers");
   const names = { ...(account.chatPolicy.names ?? {}) };
   delete names[phone];
-  await store.setPolicy(account.id, { mode: account.chatPolicy.mode, numbers: account.chatPolicy.numbers.filter((n) => n !== phone), groups: account.chatPolicy.groups, ...(Object.keys(names).length ? { names } : {}) });
+  await store.setPolicy(account.id, { mode: account.chatPolicy.mode, numbers: account.chatPolicy.numbers.filter((n) => n !== phone), groups: account.chatPolicy.groups, ...(Object.keys(names).length ? { names } : {}), ...(account.chatPolicy.groupInfo ? { groupInfo: account.chatPolicy.groupInfo } : {}) });
   // Meta keys a chat by the bare number, Periskope by number@c.us.
   return (await store.forgetChat(account.id, phone)) + (await store.forgetChat(account.id, `${phone}@c.us`));
+}
+
+export const MAX_CONTACTS = 500;
+export const MAX_GROUPS = 30;
+
+/**
+ * People and groups the owner ticked on their own Mac. Adds only: stopping deletes what HQ stored, so it is done in HQ.
+ * Returns the new policy, and whether the database refused the groups (migration 015 not applied): people are kept then.
+ */
+export async function trackChosen(store: PilotStore, account: PilotAccount, contacts: unknown, groups: unknown): Promise<{ policy: ChatPolicy; groupsRefused: boolean } | null> {
+  if (!Array.isArray(contacts) || !Array.isArray(groups) || contacts.length > MAX_CONTACTS || groups.length > MAX_GROUPS) return null;
+  const policy = account.chatPolicy, own = internationalPhone(account.routingKey);
+  const numbers = new Set(policy.numbers), names = { ...policy.names };
+  for (const c of contacts) {
+    const phone = typeof c?.phone === "string" && /^[1-9]\d{6,14}$/.test(c.phone) ? internationalPhone(c.phone) : null;
+    if (!phone || phone === own) return null;
+    numbers.add(phone);
+    const name = plain(c.name, 60);
+    if (name) names[phone] ??= name;
+  }
+  const ids = new Set(policy.groups), groupInfo = { ...policy.groupInfo };
+  for (const g of groups) {
+    const name = plain(g?.name, 80);
+    if (!isGroup(g?.id) || !name) return null;
+    ids.add(g.id);
+    groupInfo[g.id] = { name, size: Number.isInteger(g.size) ? g.size : null };
+  }
+  if (numbers.size > MAX_CONTACTS || ids.size > MAX_GROUPS) return null;
+  const next = parsePolicy({ mode: policy.mode, numbers: [...numbers], groups: [...ids], names, groupInfo }, { stored: true });
+  try {
+    await store.setPolicy(account.id, next);
+    return { policy: next, groupsRefused: false };
+  } catch (error) {
+    if ((error as { code?: string })?.code !== "23514" || !groups.length) throw error; // a check constraint
+    const people = parsePolicy({ ...next, groups: policy.groups, groupInfo: policy.groupInfo }, { stored: true });
+    await store.setPolicy(account.id, people);
+    return { policy: people, groupsRefused: true };
+  }
+}
+
+/** Stop reading one group and delete everything stored from it. */
+export async function untrackGroup(store: PilotStore, account: PilotAccount, id: string) {
+  if (!isGroup(id) || !account.chatPolicy.groups.includes(id)) throw Error("That group is not tracked");
+  await store.setPolicy(account.id, parsePolicy({ ...account.chatPolicy, groups: account.chatPolicy.groups.filter((g) => g !== id) }, { stored: true }));
+  return store.forgetChat(account.id, id);
 }
 
 // ── HQ Today ───────────────────────────────────────────────────────────────
@@ -241,7 +301,12 @@ export async function whatsappAttention(store: PilotStore, founderId: string, no
         since: r.lastAt,
       };
     });
-  return [...offline, ...chats];
+  const groups = (await store.groupSummaries(accounts.map((a) => a.id))).flatMap((g): WhatsAppAttention[] => {
+    const account = byId.get(g.accountId)!, name = account.chatPolicy.groupInfo?.[g.conversationKey]?.name, v = classifyGroup(g, now, opts);
+    return account.chatPolicy.groups.includes(g.conversationKey) && groupDue(v.status)
+      ? [{ account: account.label, mine: account.ownerUserId === founderId, contact: name ?? "a group", group: true, kind: v.status === "asked_us" ? "reply" : "follow_up", waited: v.waited, since: v.since }] : [];
+  });
+  return [...offline, ...chats, ...groups];
 }
 
 /** Why the Mac connector needs its owner, in plain words, or null. A Mac asleep overnight is normal; a day is not. */

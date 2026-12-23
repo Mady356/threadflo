@@ -1,6 +1,6 @@
 // macOS: secrets in the Keychain, one copy running at a time, and starting at login.
 import { execFile, spawn } from 'node:child_process';
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createConnection, createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -59,6 +59,8 @@ export const agent = {
     if (source !== paths.app) {
       rmSync(paths.app, { recursive: true, force: true });
       cpSync(source, paths.app, { recursive: true });
+      const font = join(source, '..', 'public', 'fonts', 'threadflo', 'Manrope-VariableFont.ttf'); // the page still works without it
+      if (existsSync(font)) cpSync(font, join(paths.app, 'font.ttf'));
     }
     mkdirSync(join(homedir(), 'Library', 'LaunchAgents'), { recursive: true });
     writeFileSync(paths.agent, plist(process.execPath, join(paths.app, 'cli.mjs'), paths.log));
@@ -68,4 +70,5 @@ export const agent = {
   async stop() { await run('/bin/launchctl', ['bootout', `${domain()}/${label}`]); rmSync(paths.agent, { force: true }); },
 };
 
+export const browse = url => run('/usr/bin/open', [url]);
 export const notify = message => run('/usr/bin/osascript', ['-e', 'on run a', '-e', 'display notification (item 1 of a) with title "Threadflo HQ WhatsApp"', '-e', 'end run', message]);
