@@ -58,7 +58,7 @@ export function ConnectedChats({ tick }: { tick: unknown }) {
   const view = state.view;
   return <section className={base.card} aria-labelledby="logistics-chats" data-state={view?.state ?? state.status}>
     <h2 id="logistics-chats">Connected chats</h2>
-    <small>Claude and ChatGPT chats that can add drafts to HQ and read it. Those you allowed to can also queue and approve jobs. The Mac asks a person before a big job, and before a small one unless that is switched off there.</small>
+    <small>Claude, ChatGPT and Gemini chats that can add drafts to HQ and read it. Those you allowed to can also queue and approve jobs. The Mac asks a person before a big job, and before a small one unless that is switched off there.</small>
     {state.status === "loading" ? <p>Loading…</p> : !view ? <p>Connected chats couldn’t be loaded.</p>
       : view.state === "unstored" ? <p role="status"><strong>Not set up yet.</strong> HQ’s database is missing the chat tables (migration 011).</p>
       : view.state === "unavailable" ? <p role="status">HQ can’t reach its database right now.</p>
@@ -84,6 +84,7 @@ export function ConnectedChats({ tick }: { tick: unknown }) {
           <p><strong>Claude on the web, desktop or phone.</strong> On claude.ai open Customize → Connectors → Add → Add custom connector, paste this address, then sign in to HQ and choose what it may do. It then works in every Claude app you use.</p>
           <Copy value={view.url} label="the connector address" />
           <p><strong>ChatGPT.</strong> On chatgpt.com/plugins press +, choose Add custom MCP server, paste the same address, choose OAuth, create and install it, then sign in to HQ.{!view.recaps && " HQ needs migration 013 first."}</p>
+          <p><strong>Gemini.</strong> On gemini.google.com open Connectors, press Custom, paste the same address, press Next, then sign in to HQ. Leave the client ID and secret empty. Google offers this only on personal accounts of adults in the US. HQ needs migration 017 first.</p>
           <p><strong>Claude Code.</strong> Run this once, then type /mcp and sign in.</p>
           <Copy value={claudeCodeCommand(view.url)} label="the Claude Code command" />
         </details>

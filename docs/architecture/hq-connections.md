@@ -13,7 +13,7 @@ Each row says what the connection may do, its status, and links to the page wher
 | GitHub | Whether HQ has its read-only GitHub key. |
 | Gmail | What each mailbox's script last told HQ ([hq-mail.md](hq-mail.md)). |
 | Wispr Flow | Nothing: it connects to Claude, not to HQ, so the row says "Through Claude". |
-| Claude & ChatGPT | The **Connected chats** card on the same page. |
+| Claude, ChatGPT & Gemini | The **Connected chats** card on the same page. |
 
 **Connected** means HQ heard from it. **Set up** means the settings are there; HQ did not try it. When HQ cannot tell, the row says "Couldn't check".
 

@@ -488,6 +488,44 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   await admin.query("DELETE FROM threadflo_hq.chat_limits");
   await admin.query("INSERT INTO threadflo_hq.chat_limits(founder, action) VALUES ($1, 'read'), ($1, 'add')", [mady.id]);
 
+  // ---------------------------------------------------------------- Gemini: its own return address, header and lasting refresh token
+  const google = { client_id: hqChatClients.gemini.id, redirect_uri: "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1234567890-hq_example_test", state: "s".repeat(2400) };
+  assert.match((await (await consent(mady, { ...request(verifier(), google), decision: "allow" })).json()).error_description, /Gemini yet: .*migration 017/);
+  await sql("017_gemini_client.sql");
+  await sql("017_gemini_client.sql");
+  for (const change of ["chat_tokens SET connection=gen_random_uuid()", "chat_codes SET expires_at=now()", "chat_connections SET runs=true"]) await assert.rejects(app.query("UPDATE threadflo_hq." + change), { code: "42501" });
+  // It names itself in a Basic header, with a secret nobody gave it, and sends no client id or resource in the form.
+  const basic = async (fields: Record<string, string>, id: string = google.client_id) => {
+    const response = await answerTokenRequest(post(hqChatTokenPath, { ...formType, authorization: "Basic " + Buffer.from((id === "%" ? id : encodeURIComponent(id)) + ":x").toString("base64") }, form(fields)), config, () => db);
+    return { status: response.status, body: await response.json() as Record<string, string> };
+  };
+  const gProof = verifier(), gCode = await codeFor(mady, gProof, google, "allow_run");
+  const g = await basic({ grant_type: "authorization_code", code: gCode, code_verifier: gProof, redirect_uri: google.redirect_uri });
+  assert.equal(g.status, 200, JSON.stringify(g.body));
+  assert.equal((await mcp(g.body.access_token, ping, { origin: "https://gemini.google.com" })).status, 200);
+  assert.ok((await chatConnections(app, mady.id)).some(item => item.app === "Gemini" && item.runs));
+  assert.equal((await basic({ grant_type: "refresh_token", refresh_token: g.body.refresh_token }, hqChatClients.claude.id)).body.error, "invalid_grant");
+  assert.equal((await basic({ grant_type: "refresh_token", refresh_token: g.body.refresh_token, client_id: hqChatClients.claude.id })).body.error, "invalid_client");
+  assert.equal((await basic({ grant_type: "refresh_token", refresh_token: g.body.refresh_token }, "%")).status, 401);
+  // The same refresh token again and again, each time good for another 30 days.
+  const gHash = sha256(g.body.refresh_token).toString("hex");
+  for (let i = 0; i < 2; i++) {
+    await admin.query("UPDATE threadflo_hq.chat_tokens SET expires_at=clock_timestamp() + interval '1 day' WHERE token_hash=$1", [gHash]);
+    const next = await basic({ grant_type: "refresh_token", refresh_token: g.body.refresh_token });
+    assert.deepEqual([next.status, next.body.refresh_token], [200, g.body.refresh_token]);
+    assert.notEqual(next.body.access_token, g.body.access_token);
+    assert.equal((await mcp(next.body.access_token, ping)).status, 200);
+  }
+  assert.equal(await count("chat_tokens", `token_hash='${gHash}' AND expires_at > clock_timestamp() + interval '29 days'`), 1);
+  // Unused too long, it lapses. Revoked in HQ, it ends at once.
+  await admin.query("UPDATE threadflo_hq.chat_tokens SET expires_at=clock_timestamp() WHERE token_hash=$1", [gHash]);
+  assert.equal((await basic({ grant_type: "refresh_token", refresh_token: g.body.refresh_token })).body.error, "invalid_grant");
+  await admin.query("UPDATE threadflo_hq.chat_tokens SET expires_at=clock_timestamp() + interval '1 day' WHERE token_hash=$1", [gHash]);
+  const { rows: [{ id: gId }] } = await admin.query("SELECT id::text FROM threadflo_hq.chat_connections WHERE client='gemini'");
+  assert.equal(await revokeChatConnection(app, advik.id, gId), true);
+  assert.equal((await mcp(g.body.access_token, ping)).status, 401);
+  assert.equal((await basic({ grant_type: "refresh_token", refresh_token: g.body.refresh_token })).body.error, "invalid_grant");
+
   // ---------------------------------------------------------------- Limits, per founder across chats
   await admin.query("UPDATE threadflo_hq.chat_limits SET used=$1, window_start=clock_timestamp()", [chatLimits.add]);
   assert.match(await refused(me, "hq_add", { kind: "job", text: "One too many", key: key() }), /too many requests/);

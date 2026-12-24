@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
-import { hqChatClient, hqChatClients, hqChatConsentPath, hqChatRegisterPath, hqChatResourceMetadataPath, hqChatScope, hqChatTokenPath,
+import { geminiReturn, geminiServer, hqChatClient, hqChatClients, hqChatConsentPath, hqChatRegisterPath, hqChatResourceMetadataPath, hqChatScope, hqChatTokenPath,
   type HqChatClient, type HqChatConfig } from "@/lib/observability/hosted-hq-chat-config";
 import { isOperator } from "@/lib/observability/operators";
 import type { ChatConnectionView } from "./hq-chat-view";
@@ -43,9 +43,19 @@ export async function chatRecapsStored(db: Pick<Pool, "query">) {
   recaps = Boolean((await db.query("SELECT to_regclass('threadflo_hq.chat_recaps') IS NOT NULL AS found")).rows[0]?.found);
   return recaps;
 }
+let gemini = false;
+/** Migration 017: Gemini as a client. It also grants the one column asked about here. */
+async function geminiStored(db: Pick<Pool, "query">) {
+  if (gemini) return true;
+  gemini = Boolean((await db.query("SELECT has_column_privilege(to_regclass('threadflo_hq.chat_tokens'), 'expires_at', 'UPDATE') AS found")).rows[0]?.found);
+  return gemini;
+}
 /** Whether this app can be connected with the tables HQ has now. */
-export const chatClientStored = async (db: Pick<Pool, "query">, client: HqChatClient) => await chatStored(db) && (client !== "chatgpt" || await chatRecapsStored(db));
-export const chatGptUnstoredText = "HQ can’t connect ChatGPT yet: its database is missing migration 013.";
+export const chatClientStored = async (db: Pick<Pool, "query">, client: HqChatClient) => await chatStored(db) &&
+  (client === "gemini" ? await geminiStored(db) : client !== "chatgpt" || await chatRecapsStored(db));
+export const chatClientUnstoredText = (client: HqChatClient) =>
+  `HQ can’t connect ${hqChatClients[client].name} yet: its database is missing migration ${client === "gemini" ? "017" : "013"}.`;
+const known = "Claude, Claude Code, ChatGPT and Gemini";
 export const chatUnstoredText = "HQ in chats is not set up yet: HQ’s database is missing the chat tables (migration 011).";
 
 // ------------------------------------------------------------------ Discovery and registration
@@ -80,11 +90,11 @@ export class ChatOAuthError extends Error {
  */
 export function registerChatClient(input: unknown) {
   const uris = input && typeof input === "object" && !Array.isArray(input) ? (input as { redirect_uris?: unknown }).redirect_uris : null;
-  if (!Array.isArray(uris) || !uris.length || uris.length > 5 || !uris.every((uri): uri is string => typeof uri === "string")) {
+  if (!Array.isArray(uris) || !uris.length || uris.length > 10 || !uris.every((uri): uri is string => typeof uri === "string")) {
     throw new ChatOAuthError("invalid_redirect_uri", "redirect_uris is required.");
   }
-  const key = (Object.keys(hqChatClients) as HqChatClient[]).find(name => uris.every(uri => hqChatClients[name].redirect(uri)));
-  if (!key) throw new ChatOAuthError("invalid_redirect_uri", "HQ connects only to Claude, Claude Code and ChatGPT.");
+  const key = (Object.keys(hqChatClients) as HqChatClient[]).find(name => uris.every(uri => name === "gemini" ? geminiReturn(uri, true) !== null : hqChatClients[name].redirect(uri)));
+  if (!key) throw new ChatOAuthError("invalid_redirect_uri", `HQ connects only to ${known}.`);
   return { client_id: hqChatClients[key].id, client_name: hqChatClients[key].name, redirect_uris: uris, token_endpoint_auth_method: "none",
     grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], scope: hqChatScope };
 }
@@ -95,6 +105,11 @@ export type ChatRequest = { client: HqChatClient; redirectUri: string; challenge
 type Read = { ok: true; request: ChatRequest } | { ok: false; url: string | null; reason: string };
 /** The fields a consent form carries back. Nothing else from the address is used. */
 export const chatRequestFields = ["client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method", "resource", "state"] as const;
+
+// Gemini's is about 2,400 characters.
+const stateLimit = 6000;
+/** The address a token is for. Gemini may name HQ's origin instead of the whole address, or nothing. */
+const fits = (resource: string | null, client: HqChatClient, config: HqChatConfig) => resource === config.resource || (client === "gemini" && resource === config.origin);
 
 /** Back to Claude with a code or an error. `iss` lets Claude check that the answer came from HQ (RFC 9207). */
 function returnTo(config: HqChatConfig, request: Pick<ChatRequest, "redirectUri" | "state">, fields: Record<string, string>) {
@@ -112,19 +127,24 @@ function returnTo(config: HqChatConfig, request: Pick<ChatRequest, "redirectUri"
 export function readChatRequest(params: URLSearchParams, config: HqChatConfig): Read {
   const one = (name: string) => { const all = params.getAll(name); return all.length === 1 ? all[0] : null; };
   const client = hqChatClient(one("client_id"));
-  if (!client) return { ok: false, url: null, reason: "HQ doesn’t know this app. It connects only to Claude, Claude Code and ChatGPT." };
+  if (!client) return { ok: false, url: null, reason: `HQ doesn’t know this app. It connects only to ${known}.` };
   const redirectUri = one("redirect_uri");
   if (!redirectUri || !hqChatClients[client].redirect(redirectUri)) {
     return { ok: false, url: null, reason: "The return address in this request is not that app’s own. Nothing was connected." };
   }
+  // Gemini holds a person's other servers too. A code for HQ goes only to its connection to HQ.
+  const server = client === "gemini" ? geminiServer(redirectUri, config.host) : null;
+  if (server === "other") return { ok: false, url: null, reason: "Gemini asked for another server, not for HQ. Nothing was connected." };
   const states = params.getAll("state");
-  const state = states.length === 1 && states[0].length <= 2000 ? states[0] : null;
+  const state = states.length === 1 && states[0].length <= stateLimit ? states[0] : null;
   const refuse = (error: string, reason: string): Read => ({ ok: false, reason, url: returnTo(config, { redirectUri, state }, { error, error_description: reason }) });
   if (states.length > 1 || (states.length && state === null)) return refuse("invalid_request", "state is not valid.");
   if (one("response_type") !== "code") return refuse("unsupported_response_type", "Only response_type=code is supported.");
   const challenge = one("code_challenge");
   if (one("code_challenge_method") !== "S256" || !challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return refuse("invalid_request", "PKCE with S256 is required.");
-  if (one("resource") !== config.resource) return refuse("invalid_target", "resource must be " + config.resource);
+  // Without a resource, only a return address that names HQ says which server this is for.
+  const named = server === "ours" && !params.has("resource");
+  if (!named && !fits(one("resource"), client, config)) return refuse("invalid_target", "resource must be " + config.resource);
   return { ok: true, request: { client, redirectUri, challenge, resource: config.resource, state } };
 }
 
@@ -168,17 +188,27 @@ const end = (client: PoolClient, connection: string, reason: "code_reused" | "re
 
 const refused = () => new ChatOAuthError("invalid_grant", "This sign-in is no longer valid. Connect HQ again.");
 
+/** The client id of a Basic header, or null. */
+function basicClient(authorization: string | null) {
+  const encoded = authorization?.match(/^Basic ([A-Za-z0-9+/=]{1,2000})$/i)?.[1];
+  if (!encoded) return null;
+  try { return decodeURIComponent(Buffer.from(encoded, "base64").toString("utf8").split(":")[0]) || null; } catch { return null; }
+}
+
 /** The token endpoint: a code for the first pair of tokens, or a refresh token for the next pair. */
-export async function chatTokens(db: Pool, form: URLSearchParams, config: HqChatConfig) {
+export async function chatTokens(db: Pool, form: URLSearchParams, config: HqChatConfig, authorization: string | null = null) {
   const one = (name: string) => {
     const all = form.getAll(name);
     if (all.length > 1) throw new ChatOAuthError("invalid_request", name + " was sent twice.");
     return all[0] ?? null;
   };
-  const client = hqChatClient(one("client_id"));
-  if (!client) throw new ChatOAuthError("invalid_client", "HQ connects only to Claude, Claude Code and ChatGPT.", 401);
+  // Gemini may name itself in a Basic header instead. No client has a secret here, so whatever is sent as one proves nothing.
+  const header = basicClient(authorization), body = one("client_id");
+  if (header && body && header !== body) throw new ChatOAuthError("invalid_client", "Two different clients were named.", 401);
+  const client = hqChatClient(body ?? header);
+  if (!client) throw new ChatOAuthError("invalid_client", `HQ connects only to ${known}.`, 401);
   const resource = one("resource");
-  if (resource !== null && resource !== config.resource) throw new ChatOAuthError("invalid_target", "resource must be " + config.resource);
+  if (resource !== null && !fits(resource, client, config)) throw new ChatOAuthError("invalid_target", "resource must be " + config.resource);
   const grant = one("grant_type");
   if (grant === "authorization_code") {
     const code = one("code"), verifier = one("code_verifier"), redirectUri = one("redirect_uri");
@@ -216,6 +246,15 @@ export async function chatTokens(db: Pool, form: URLSearchParams, config: HqChat
       // twice at once, which is refused but ends nothing.
       if (row.replaced) { if (!row.race) await end(tx, row.connection, "refresh_reused"); return refused(); }
       if (!row.live || !isCurrentFounder(row.founder)) return refused();
+      // Google cannot store a new refresh token and asks servers to keep the same one and move its end date. Such a token is
+      // not noticed when it is used by two holders; it still ends with the connection, by Revoke, or after 30 unused days.
+      if (client === "gemini") {
+        await tx.query(`UPDATE threadflo_hq.chat_tokens SET expires_at=clock_timestamp() + interval '${chatLifetimes.refreshDays} days' WHERE token_hash=$1`, [hash(token)]);
+        const access = mint("a");
+        await tx.query(`INSERT INTO threadflo_hq.chat_tokens(token_hash, connection, kind, expires_at) VALUES
+          ($1, $2, 'access', clock_timestamp() + interval '${chatLifetimes.accessSeconds} seconds')`, [hash(access), row.connection]);
+        return { access_token: access, token_type: "Bearer", expires_in: chatLifetimes.accessSeconds, refresh_token: token, scope: hqChatScope };
+      }
       await tx.query("UPDATE threadflo_hq.chat_tokens SET replaced_at=clock_timestamp() WHERE token_hash=$1", [hash(token)]);
       return issue(tx, row.connection);
     });

@@ -72,7 +72,7 @@ export function connectionGroups(data: WorkerOverviewView, now = Date.now()): Co
       { id: "wispr", icon: "clipboard-pen", name: "Wispr Flow", does: "Claude reads your call notes and saves the ones you ask for to HQ.", status: "Through Claude", tone: "neutral", details: [] },
     ] },
     { title: "Doing the work", rows: [
-      { id: "chats", icon: "messages-square", name: "Claude & ChatGPT", does: "Your chats read HQ and add to it.", status: "See Connected chats", tone: "neutral", details: [] },
+      { id: "chats", icon: "messages-square", name: "Claude, ChatGPT & Gemini", does: "Your chats read HQ and add to it.", status: "See Connected chats", tone: "neutral", details: [] },
       { id: "macs", icon: "laptop", name: "Macs", does: "Run approved jobs with the agents chosen on each Mac.", status: online ? "Online" : macs.length ? "Offline" : "Not set up", tone: online ? "ok" : "neutral",
         details: macs.length ? [{ text: plural(macs.length, "Mac") + " · " + online + " online" }] : [], action: { label: macs.length ? "Manage" : "Set up", href: places.macs } },
       { id: "ai", icon: "bot", name: "AI for notes", does: "Reads the notes you send to HQ. It is not given WhatsApp chats.", ...(settings ? { status: ai ? "Set up" : "Not set up", tone: ai ? "ok" : "neutral" } : unknown), details: [] },
