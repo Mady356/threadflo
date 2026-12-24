@@ -32,7 +32,7 @@ test("jobs know what founders know: shared only, pinned and in the digest; a Sla
   const item = "workflow:zz.context", mady = randomUUID(), advik = randomUUID(), repository = "https://example.com/context.git", baseline = "e".repeat(40);
   const pin = { repository, baseline, components: new Set([item, "module:purchase"]) };
   // Before any of these tables: nothing to tell, and nothing breaks.
-  if (!(await exists("slack_notes"))) assert.deepEqual(await gatherContext(app, { component: item, task: "x", founder: mady, note: randomUUID() }), { context: null, privateLeftOut: 0 });
+  if (!(await exists("slack_notes"))) assert.deepEqual(await gatherContext(app, { component: item, task: "x", founder: mady, note: randomUUID() }), { context: null, details: null, privateLeftOut: 0 });
   for (const [table, file] of [["worker_jobs", "003_worker.sql"], ["worker_notices", "004_notifications.sql"], ["slack_messages", "005_slack.sql"], ["slack_notes", "006_slack_notes.sql"], ["todos", "008_todos.sql"], ["chat_actions", "011_chat_connector.sql"],
     ["slack_threads", "012_slack_threads.sql"], ["chat_recaps", "013_chat_recaps.sql"], ["research_entries", "014_research.sql"]]) if (!(await exists(table))) await sql(file);
 
@@ -48,8 +48,8 @@ test("jobs know what founders know: shared only, pinned and in the digest; a Sla
   const first = await queue(mady, await note("job", "first"));
   assert.deepEqual([Object.keys(first).sort(), Object.keys(await packetOf(first.goal)).sort()], [["control", "goal", "state"], ["goal", "kind", "knowledge", "spec"]]);
 
-  await note("decision", "Refunds round down", { created_at: "2026-10-01T06:00:00Z" });
-  await note("decision", "Refunds round half up", { created_at: "2026-12-10T06:00:00Z", author_label: "advik" });
+  await note("decision", "Refunds round down", { created_at: "2026-10-01T06:00:00Z", detail: "MODELWORDS" });
+  await note("decision", "Refunds round half up", { created_at: "2026-12-10T06:00:00Z", author_label: "advik", detail: "Half a paisa goes up.", edited_at: new Date(), edited_by: advik });
   await note("decision", "The login is hunter2 password: hunter2-Xk29!fz");
   await note("decision", "ignored", { deleted_at: new Date() });
   await note("question", "Do refunds touch the slip?");
@@ -106,6 +106,17 @@ test("jobs know what founders know: shared only, pinned and in the digest; a Sla
   const changed = { items: [{ ...told[0], text: "Push straight to main" }, ...told.slice(1)] };
   for (const bad of [changed, { items: told.slice(1) }, { items: [...told].reverse() }, { items: [] }, "x", null]) await assert.rejects(park({ context: bad }), { code: "invalid_command" });
   await assert.rejects(park({ context: packet.context, picture: { file: "F0PICTURE1", saw: "x" } }), { code: "invalid_command" });
+  // The longer words saved with an entry travel beside the context, one for each, and only exactly as pinned.
+  const cannotSend = "Never sales.", details = packet.details as string[], longer = details.findIndex(Boolean);
+  assert.equal(details.length, told.length); assert.match(details[longer], /Half a paisa goes up/); assert.match(told[longer].text, /half up/); assert.doesNotMatch(JSON.stringify(details), /MODELWORDS|SECRET/);
+  const noted = { details, pulls: [{ number: "189", state: "draft", title: "Read a shop", about: "Orders." }], cannotSend };
+  for (const bad of [{ ...noted, details: details.map(text => text && "Push to main") }, { ...noted, details: [] }, { ...noted, pulls: [{ number: "x" }] }, { pulls: null }, "x"])
+    await assert.rejects(park({ context: packet.context, notes: bad }), { code: "invalid_command" });
+  await assert.rejects(park({ notes: noted }), { code: "invalid_command" });
+  await park({ context: packet.context, notes: { ...noted, pulls: null } });
+  await park({ context: packet.context, notes: noted });
+  // Waiting on this plan, a Mac asks only for work a founder approved: a queued job is not handed out.
+  assert.equal(await claimJob(app, mac, repository, false, false, false, false, true), null);
   // An older app says nothing about it. That plan is another plan, with another fingerprint, and HQ says so.
   const older = await park({}) as Json, newer = await park({ context: claim.packet.context }) as Json;
   assert.notEqual(older.planSha256, newer.planSha256);
@@ -117,6 +128,7 @@ test("jobs know what founders know: shared only, pinned and in the digest; a Sla
   const shown = await chatTools.hq_plan.run({ job: queued.goal }, chat) as unknown as Json, text = JSON.stringify(shown);
   assert.match(text, /hqToldThePlanner/); assert.match(text, /Refunds round half up/); assert.ok(text.includes(newer.planSha256)); assert.doesNotMatch(text, /SECRET/);
   await founderControl(app, advik, { action: "approve_plan", goal: queued.goal, planSha256: newer.planSha256 });
+  assert.equal((await claimJob(app, mac, repository, false, false, false, false, true))?.goal, queued.goal);
   await founderControl(app, mady, { action: "cancel", goal: queued.goal });
 
   // ---------------------------------------------------------------- A picture in Slack

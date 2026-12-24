@@ -6,7 +6,7 @@ import type { NotesView } from "./hq-slack-notes-view";
 import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
 import type { TodosView } from "./hq-todos-view";
 import { deliveryReason, jobDelivery, planDelivery, type PlanDelivery } from "./hq-delivery";
-import { planContext, planPicture, type JobContext } from "./hq-job-context-view";
+import { planContext, planNotes, planPicture, type JobContext, type PlanNotes } from "./hq-job-context-view";
 import { jobShip, shipText } from "./hq-ship";
 import { planLoop, type Loop } from "./hq-loop";
 
@@ -265,6 +265,8 @@ export type KnownPlan = { kind: "plan"; format: string; base: string; key: strin
   loop: (Loop & { text: string }) | null;
   /** What HQ told the planner, word for word. Null when it was told nothing. */
   context: JobContext | null;
+  /** What every agent of the job reads beside it. Null: an older HQ app, or a job no agent planned. */
+  notes: PlanNotes | null;
   /** What the planner understood from the founder's picture. */
   picture: { file: string; saw: string } | null };
 export type Pair = { key: string; value: string };
@@ -317,6 +319,7 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       delivery: planDelivery(plan),
       loop: planLoop(plan),
       context: planContext(plan),
+      notes: planNotes(plan),
       picture: planPicture(plan),
     };
   }

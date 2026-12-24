@@ -12,7 +12,7 @@ import {
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
 import { canRequestPullRequest, deliveryReason, jobDelivery, type JobDelivery } from "@/lib/living-map/hq-delivery";
-import { contextIgnored, contextRule, kindName } from "@/lib/living-map/hq-job-context-view";
+import { contextIgnored, contextRule, kindName, notesRule } from "@/lib/living-map/hq-job-context-view";
 import { canChange, canCheck, checkLines, commitUrl, jobShip, shipText, shortCommit, sizeOf, type JobShip } from "@/lib/living-map/hq-ship";
 import { jobSize, sizeLine } from "@/lib/living-map/hq-job-size";
 import { loopChecks, loopLimits, loopRoundsOf, readLoop } from "@/lib/living-map/hq-loop";
@@ -356,16 +356,19 @@ function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | nul
 
 /** What the planner was given besides the founder's words. It is in the plan, so the fingerprint covers every line shown here. */
 function Told({ plan, job }: { plan: KnownPlan; job: WorkerJobView }) {
-  const { context, picture } = plan;
-  if (!context && !picture && !(job.context && plan.planned)) return null;
-  return <section className={styles.block} aria-label="What the planner was told" data-told={context ? context.items.length : 0}>
-    <h2>What the planner was told</h2>
+  const { context, notes, picture } = plan;
+  if (!context && !notes && !picture && !(job.context && plan.planned)) return null;
+  return <section className={styles.block} aria-label={notes ? "What the agents were told" : "What the planner was told"} data-told={context ? context.items.length : 0}>
+    <h2>{notes ? "What the agents were told" : "What the planner was told"}</h2>
     {picture && <div className={styles.prompt} data-picture><small>What it understood from the picture in Slack</small><p>{picture.saw}</p>
       <small>If that is wrong, do not approve. Say in Slack what the picture shows.</small></div>}
     {context ? <>
-      {context.items.map((item, index) => <div key={index} className={styles.prompt} data-kind={item.kind}><small>{kindName[item.kind]}{item.date && " · " + item.date} · {item.by}</small><p>{item.text}</p></div>)}
-      <p className={styles.note}>{contextRule}</p>
+      {context.items.map((item, index) => <div key={index} className={styles.prompt} data-kind={item.kind}><small>{kindName[item.kind]}{item.date && " · " + item.date} · {item.by}</small><p>{item.text}</p>{notes?.details?.[index] && <p>{notes.details[index]}</p>}</div>)}
+      <p className={styles.note}>{notes ? notesRule : contextRule}</p>
     </> : job.context && plan.planned ? <p className={styles.note}>{job.context === "left_out" ? "A founder left out what HQ knows about this item." : contextIgnored}</p> : null}
+    {notes && <details className={styles.more}><summary>{notes.pulls ? notes.pulls.length + (notes.pulls.length === 1 ? " open pull request" : " open pull requests") : "Open pull requests could not be read"}</summary>
+      {notes.pulls?.map(pull => <div key={pull.number} className={styles.prompt}><small>#{pull.number}{pull.state === "draft" && " · draft"}</small><p>{pull.title}</p>{pull.about && <p>{pull.about}</p>}</div>)}
+      <p className={styles.note}>{notes.cannotSend}</p></details>}
   </section>;
 }
 

@@ -16,7 +16,7 @@ import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
 import {usageBook,names as exhaustedNames} from './exhaustion.mjs';
 import {validModel} from './local.mjs';
-import {contextLines} from './context.mjs';
+import {contextLines,noteLines} from './context.mjs';
 import {backends,cloudLabel,sentTo,validCloudModel} from './cloud.mjs';
 process.umask(0o077);
 // The repository every packet must name. agents.mjs already refuses any other checkout.
@@ -154,7 +154,8 @@ function confirm(request,signal){
     '\nProse goal from HQ\n\n'+plan.prose,'',
     // What the planner read besides the goal. The agents that build get none of it.
     ...(plan.picture?['What the planner understood from the founder\'s picture\n'+plan.picture.saw,'']:[]),
-    ...(plan.context?['What HQ told the planner, as background\n\n'+contextLines(plan.context).join('\n\n'),'']:[])]:[]),
+    ...(plan.context?['What HQ told the planner, as background\n\n'+contextLines(plan.context).join('\n\n'),'']:[]),
+    ...(plan.notes?['What every agent is told besides, as background\n\n'+noteLines(plan).join('\n\n'),'']:[])]:[]),
    request.preview,
    // Where code goes when a cloud service builds a task, said before anything else about agents.
    ...(plan.openModel?['\n'+sentTo(plan.openModel)]:[]),
@@ -173,6 +174,7 @@ local.clearPlanning();
 const locks=['objective-pending.json','pending.json','verification-pending.json','review-pending.json'];
 jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:verified,agents:()=>ready,team:()=>crew,usage:()=>book.active(),
  planner:({provider,prompt,base,picture},{signal})=>local.planObjective(provider,prompt,base,signal,picture),
+  pulls:signal=>local.openPulls(signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
  delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal),ship:(request,signal)=>local.shipPullRequest(request,signal)},

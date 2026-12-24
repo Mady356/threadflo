@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 // @ts-ignore The Mac app is plain JavaScript with no type declarations.
 import * as onMac from "../hq-mac/context.mjs";
-import { leavesOutContext, rankContext, topicWords } from "../lib/living-map/hq-job-context";
-import { contextCount, contextKinds, contextLimits, planPicture, privateLine, readContext, sawLimit, type ContextItem } from "../lib/living-map/hq-job-context-view";
+import { detailsOf, leavesOutContext, rankContext, topicWords } from "../lib/living-map/hq-job-context";
+import { contextCount, contextKinds, contextLimits, detailLimits, noteLimits, planPicture, privateLine, readContext, readDetails, readNotes, sawLimit, type ContextItem } from "../lib/living-map/hq-job-context-view";
 import { pictureAddress, pictureLimits, pictureOf, pictureReader, pictureType, readPicture } from "../lib/living-map/hq-picture";
 import { readSlackEvent } from "../lib/living-map/hq-slack";
 import { planBlocks } from "../lib/living-map/hq-slack-plans";
@@ -39,10 +39,24 @@ test("the Mac and HQ read the same context, picture and limits", () => {
   assert.deepEqual([onMac.contextKinds, onMac.sawLimit, onMac.pictureBytes], [[...contextKinds], sawLimit, pictureLimits.bytes]);
   const { each: _each, ...limits } = contextLimits;
   assert.deepEqual(onMac.contextLimits, limits);
+  assert.deepEqual([onMac.detailLimits, onMac.noteLimits], [detailLimits, noteLimits]);
   const { own: _own, ...item } = entry();
   for (const value of [{ items: [item] }, { items: [] }, { items: [{ ...item, note: "x" }] }, { items: [{ ...item, kind: "order" }] }, { items: [item], more: 1 }, null, "x"]) assert.equal(Boolean(onMac.readContext(value)), Boolean(readContext(value)));
   // Each of the Mac's modules has to be installed with it.
   assert.match(readFileSync(new URL("../hq-mac/install.sh", import.meta.url), "utf8"), /for part in [^;]*\bcontext\b/);
+});
+
+test("details follow the entry they were saved with, bounded and screened, and both sides read the same notes", () => {
+  const first = { ...entry({ text: "Screens approved" }), detail: "Figma page 18, section 05." }, second = { ...entry({ date: "2026-11-30", text: "Refunds round" }), detail: "y".repeat(900) };
+  const secret = { ...entry({ date: "2026-11-01", text: "A key was made" }), detail: "sk-" + "a".repeat(40) };
+  const context = rankContext([secret, second, first], "x")!, details = detailsOf(context, [secret, second, first])!;
+  assert.deepEqual(context.items.map(item => item.text), ["Screens approved", "Refunds round", "A key was made"]);
+  assert.deepEqual([details[0], details[1].length, details[2]], ["Figma page 18, section 05.", detailLimits.text, ""]);
+  assert.equal(detailsOf(context, [entry()]), null); assert.equal(detailsOf(null, [first]), null);
+  const pull = { number: "189", state: "draft", title: "Read a shop", about: "Orders." }, notes = { details, pulls: [pull], cannotSend: "Never sales." };
+  for (const value of [notes, { ...notes, pulls: null }, { pulls: [], cannotSend: "x" }, { ...notes, details: ["x"] }, { ...notes, pulls: [{ ...pull, url: "x" }] }, { ...notes, pulls: [{ ...pull, number: "1a" }] }, { ...notes, more: 1 }, null])
+    assert.equal(Boolean(onMac.readNotes(value, context)), Boolean(readNotes(value, context)));
+  assert.ok(readNotes(notes, context) && !readNotes(notes, null) && !readDetails(["a\nb"], 1));
 });
 
 test("a plan shows what the planner was told: all of it in HQ, the count in Slack, the picture's words in both", () => {

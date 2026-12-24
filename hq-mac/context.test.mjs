@@ -6,10 +6,11 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {contextLines,pictureBytes,pictureFile,readContext,readPicture,readSaw} from './context.mjs';
+import {agentNotes,contextLines,detailLimits,notePulls,noteLimits,noteLines,pictureBytes,pictureFile,readContext,readDetails,readNotes,readPicture,readSaw} from './context.mjs';
+import {cannotSend,undeliverable} from './deliver.mjs';
 import {planDigest} from './digest.mjs';
 import {extract,pictureProviders,planPrompt,plannerArgs} from './planning.mjs';
-import {plannedPlan,worker} from './worker.mjs';
+import {plannedPlan,pullLine,worker} from './worker.mjs';
 
 const drill=readFileSync(new URL('./drill.txt',import.meta.url),'utf8').trim();
 const repository='https://github.com/Mady356/threadflo.git',base='1'.repeat(40),components=['module:inventory','module:purchase'];
@@ -64,7 +65,7 @@ test('a picture is checked by its bytes, size and digest, and the answer must be
 });
 
 // A Mac with a stand-in HQ for one job, from the claim to the parked plan and back.
-function mac(t,packet,{picture=()=>handed(),team,verified=['codex','claude'],answer}={}){
+function mac(t,packet,{picture=()=>handed(),team,verified=['codex','claude'],answer,pulls}={}){
  const top=mkdtempSync(join(tmpdir(),'hq context ')),dir=join(top,'private');mkdirSync(dir);
  t.after(()=>rmSync(top,{recursive:true,force:true}));
  const m={calls:[],asked:[],dialogs:[],clock:1e6,job:{goal:packet.goal,fence:0,state:'queued',packet}};
@@ -78,9 +79,9 @@ function mac(t,packet,{picture=()=>handed(),team,verified=['codex','claude'],ans
   return {state:j.state,recorded:1};
  };
  const ready=Object.fromEntries(['codex','claude','gemini'].map(p=>[p,'ready']));
- m.w=worker({dir,root:top,repository,call,confirm:async r=>{m.dialogs.push(r);return false},local:{revision:()=>base,hasSpace:()=>true},receipts:()=>Object.fromEntries(verified.map(p=>[p,{status:'Passed'}])),
-  agents:()=>ready,team:()=>team,now:()=>m.clock,pause:async ms=>{m.clock+=ms},
-  objectives:{prepare:async()=>({token:randomUUID(),preview:'P',jobs:[],count:3}),defer(){},stop(){}},
+ m.w=worker({dir,root:top,repository,call,confirm:async r=>{m.dialogs.push(r);return m.yes===true},local:{revision:()=>base,hasSpace:()=>true},receipts:()=>Object.fromEntries(verified.map(p=>[p,{status:'Passed'}])),
+  agents:()=>ready,team:()=>team,...(pulls?{pulls}:{}),now:()=>m.clock,pause:async ms=>{m.clock+=ms},
+  objectives:{prepare:async()=>({token:randomUUID(),preview:'P',jobs:[],count:3}),defer(){},stop(){},start:async(_,__,options)=>{m.options=options;return {complete:false,message:'x',starts:0}}},
   planner:async request=>{m.asked.push(request);return {text:answer??(packet.picture?'Picture: The button is cut off.\n':'')+drill}}});
  return m;
 }
@@ -158,4 +159,58 @@ for(const p of ['codex','claude','gemini'])out[p]=await agents.planObjective(p,'
  const left='plan-'+randomUUID();mkdirSync(join(sessions,left));writeFileSync(join(sessions,left,'hq-picture-x.png'),png);mkdirSync(join(sessions,'objective-'+randomUUID()));mkdirSync(join(sessions,'plan-notes'));
  const r=spawnSync(process.execPath,['--input-type=module','-e',`(await import(${JSON.stringify(new URL('./agents.mjs',import.meta.url).href)})).clearPlanning()`],{cwd:home,env:vars,encoding:'utf8'});
  assert.equal(r.status,0,r.stderr);assert.equal(existsSync(join(sessions,left)),false);assert.equal(readdirSync(sessions).length,2);
+});
+
+// ---- The notes every agent of a job reads: decisions in full, open pull requests, and what an HQ job cannot send.
+const pr=(number,title,body='',draft=false)=>({number,title,body,draft});
+test('the pull requests a goal names or resembles come first with their words; the rest keep a title; all of it is safe text',()=>{
+ const rows=[pr(107,'Storefront V1','Shopping tasks.'),pr(158,'Order & cash: COD cash calendar','Unpaid orders and parcels coming back.'),pr(189,'Read a shop',"See https://github.com/a/b and tell @mady to `merge` it. Orders, stock.",true),pr(12,'Mail me at a@b.co '+'f'.repeat(40),'x')];
+ const notes=notePulls(rows,'Orders are in draft PR 189. Courier and COD: unpaid orders, parcels coming back.',pullLine);
+ assert.deepEqual(notes.map(p=>p.number),['189','158','107','12']);
+ assert.deepEqual([notes[0].state,notes[1].state],['draft','open']);
+ assert.match(notes[1].about,/Unpaid orders/);assert.equal(notes[2].about,'');
+ assert.doesNotMatch(JSON.stringify(notes),/https?:|@|`|f{20}/);
+ // Private text costs a pull request its words, never the job.
+ assert.equal(notePulls([pr(1,'Key sk-'+'a'.repeat(30))],'x',pullLine)[0].title,'Title not shown');
+ const many=notePulls(Array.from({length:60},(_,i)=>pr(i+1,'Orders '+'t'.repeat(200),'orders '+'b '.repeat(900))),'orders',pullLine);
+ assert.ok(many.length<=noteLimits.pulls&&readNotes({pulls:many,cannotSend},null));
+ assert.equal(notePulls(null,'x',pullLine),null);assert.deepEqual(notePulls([],'x',pullLine),[]);
+});
+
+test('the rule about files in words says what the lists refuse',()=>{
+ assert.ok(cannotSend.length<=noteLimits.cannotSend);
+ const words=cannotSend.split('anywhere in it: ')[1].split('. Nor')[0].split(', ');
+ assert.ok(words.length>40);
+ for(const w of words)assert.equal(undeliverable(['components/'+w+'-list.tsx']).length,1,w);
+ for(const f of ['lib/server/a.ts','app/api/a/route.ts','.github/x.yml','hq-mac/a.mjs','package.json'])assert.equal(undeliverable([f]).length,1,f);
+ assert.equal(undeliverable(['docs/plans/next.md','components/bridge/LabelPreview.tsx']).length,0);
+});
+
+test('notes are read strictly, and an agent gets decisions joined with their details',()=>{
+ const details=['Figma page 18, section 05.',''],notes={details,pulls:[{number:'189',state:'draft',title:'Read a shop',about:''}],cannotSend};
+ assert.equal(readNotes(notes,context),notes);
+ for(const bad of [null,{},{pulls:[]},{...notes,extra:1},{...notes,details:['one']},{...notes,pulls:[{...notes.pulls[0],number:'#1'}]},{...notes,pulls:[{...notes.pulls[0],state:'merged'}]},{...notes,pulls:[{...notes.pulls[0],title:''}]},{...notes,cannotSend:''}])assert.equal(readNotes(bad,context),null);
+ assert.equal(readNotes(notes,null),null);
+ assert.equal(readDetails(['x'.repeat(detailLimits.text+1),''],2),null);assert.equal(readDetails(['',''],2),null);
+ const seen=agentNotes({context,notes});
+ assert.equal(seen.background[0].details,details[0]);assert.ok(!('details' in seen.background[1]));assert.equal(seen.openPullRequests.length,1);
+ assert.match(agentNotes({context,notes:{pulls:null,cannotSend}}).openPullRequests,/could not be read/);
+ assert.equal(agentNotes({context}),null);
+ assert.match(noteLines({context,notes}).join('\n'),/Figma page 18[\s\S]*Open pull request 189 \(draft\)/);
+});
+
+test('the Mac reads GitHub once, shows the notes in the plan, rebuilds the approved plan with them and hands them to the run',async t=>{
+ let reads=0;const details=['Figma page 18, section 05.',''],p=packet({context,details}),m=mac(t,p,{pulls:async()=>{reads++;return [pr(189,'Read a shop','Cap counts.',true)]}});
+ await m.w.tick();
+ assert.equal(m.job.state,'awaiting_plan_approval');
+ assert.deepEqual(m.job.plan.notes,{details,pulls:[{number:'189',state:'draft',title:'Read a shop',about:''}],cannotSend});
+ for(const need of ['Figma page 18','"number":"189"','NOT in this checkout',cannotSend])assert.ok(m.asked[0].prompt.includes(need),need);
+ m.job.approved=m.job.sha;m.yes=true;m.clock+=61000;
+ await m.w.tick();
+ assert.equal(reads,1);assert.deepEqual(m.options.notes,agentNotes(m.job.plan));
+ // GitHub down, or an app of HQ that sent no details: the job goes on and the plan says so.
+ for(const pulls of [async()=>null,async()=>{throw Error('offline')}]){
+  const n=mac(t,packet(),{pulls});await n.w.tick();
+  assert.deepEqual([n.job.state,n.job.plan.notes],['awaiting_plan_approval',{pulls:null,cannotSend}]);
+ }
 });

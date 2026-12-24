@@ -237,7 +237,7 @@ Every objective goes through the app's own `compile()` rules (16 paths at most, 
 
 1. The Mac claims only when a person switched on **Accept HQ jobs on this Mac**, every agent chosen under HQ job agents is verified and signed in, and no local work is pending. One job at a time.
 2. `claimed`: it derives the plan (for prose, after the planning step), runs the app's preflight, and reports the plan. The job parks. A packet it cannot run is reported `failed`.
-3. Parked: it asks `heartbeat` once a minute. This survives sleep and restarts. If the answer is `stale_claim` (paused, cancelled, or taken by another Mac) it stops waiting and reports nothing.
+3. Parked: it asks `heartbeat` once a minute. This survives sleep and restarts. If the answer is `stale_claim` (paused, cancelled, or taken by another Mac) it stops waiting and reports nothing. While this plan waits for a founder the Mac also asks once a minute for work a founder already approved (`claim` with `approved: true`: approved plans, and steps of a finished job's pull request, never a queued job). If there is any it goes first; the waiting plan keeps its text on this Mac and is handed out again once it is approved.
 4. Approved: it claims again, recomputes the digest from `packet.spec` and the returned `plan`, and reports `failed` with `digest_mismatch` unless it equals both `planSha256` and `approvedPlanSha256`.
 5. It shows the dialog on the Mac: the plan, files, limits, the exact objective text and the digest. No, a closed dialog, or 30 minutes without an answer is `failed` with `mac_declined`. Nothing runs.
 6. On yes it reports `mac_approved`, checks that it was recorded, then reports `running`.
@@ -520,10 +520,23 @@ When a job from a note is queued, in HQ, in Slack or by a chat, HQ gathers what 
 - **Who wrote it.** Every entry says so: a founder, an AI chat a founder saved, an AI's recap, an AI's summary of Slack, or the manifesto (and that a draft one is not approved).
 - **Never private recaps.** Both founders see every job, so only shared Research entries and shared chats are used. The founder who queued it is told how many of **their own** private ones looked related: in the answer to that request, or in Slack in a message only they see. The number is not stored, and the other founder's private ones are not counted for anybody. An entry shared when the job was queued stays in that job if it is made private later.
 - **Screened.** An entry that looks like a password, key or private path is left out whole. E-mail addresses are replaced.
-- **Only the planner reads it**, as JSON marked as data. The Mac copies it word for word into the plan as `context`, so the digest both approvals cover includes it, and HQ refuses a plan whose copy differs. The agents that build and review get only the approved tasks.
+- **With a current Mac app every agent reads it** (next section). An older app gives it to the planner alone, as JSON marked as data. The Mac copies it word for word into the plan as `context`, so the digest both approvals cover includes it, and HQ refuses a plan whose copy differs.
 - **Where a founder reads it.** In full under "What the planner was told" on the job page, in `hq_plan`, and in the Mac's dialog. Slack says how many entries there are and links to HQ.
 - **Leaving it out.** Untick "Tell the planner what HQ knows" when queueing; in Slack write "without HQ context" in the task or a reply; in a chat ask for it (`hq_queue` with `context: "leave_out"`). Then `packet.context` is null.
 - **Nothing found**, or left out: the prompt, the plan and the digest are what they were before this existed. Jobs already queued have no context and run as they are. An older Mac app plans without it and the job page says so.
+
+## The notes every agent reads
+
+Decided 24 December 2026, after a planning job repeated work of open pull requests and gave HQ steps it cannot do: it had not been told either. The planner, the builder and the reviewer now read the same notes. They are in the plan as `notes`, so a founder reads them before approving and the digest covers them.
+
+- **Decisions with their details.** HQ pins the longer words saved with each chosen entry as `packet.details`: one string for each entry of `context.items`, empty where there are none, at most 640 characters each and 4,000 in all, screened like the rest. They sit beside `context` because an older app refuses an unknown shape there. A model's own detail beside a founder's `/hq` words is left out.
+- **Open pull requests.** The Mac reads them once while planning, with the `gh` a person signed in. Those the goal names (`PR 189`, `#189`) come first, then those that share its words, with up to 600 characters of what they say; the rest keep a title. At most 30, and 5,000 characters. Links, mentions, addresses and long codes are taken out, and a pull request with private text loses its words. When GitHub cannot be read the plan says so and the job goes on.
+- **What an HQ job cannot send**, in words (`cannotSend` in `hq-mac/deliver.mjs`). A test holds the words to the lists that enforce it.
+- **Still no live access.** The agents have no network, no HQ and no GitHub. The notes are data: they cannot add to the task.
+- **Never to an outside model.** A task built by the open model, in the cloud or on the Mac, gets no notes. Its reviewer does.
+- `without HQ context` leaves out what HQ knows. The pull requests and the file rule stay.
+
+**Documents are looked up.** For a document (`docs/**/*.md`, checked for form alone) the builder and the reviewer may search the whole checkout. A claim that something does not exist has to say where the writer looked, and the reviewer searches again for what the thing does, not only its name. Before the review the Mac lists steps (`- [ ]` or `1.`) that give an HQ job a file it cannot send, or name no file (`hqSteps`). A code review is as it was.
 
 ## A picture from Slack
 

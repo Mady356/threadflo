@@ -27,6 +27,8 @@ const guarded=[/^\.github\//i,/(?:^|\/)vercel\.json$/i,/(?:^|\/)\.vercel/i,/^scr
  /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.ya?ml|bun\.lockb?|cargo\.lock)$/i,
  /(?:^|\/)middleware\.[cm]?[jt]sx?$/i,/^supabase\//i,/(?:^|\/)\.env/i,/^hq-mac\//i];
 export const undeliverable=files=>files.filter(f=>guarded.some(p=>p.test(f))||sensitive(f));
+// The same rule in words, for agents that plan work for later HQ jobs. A test holds it to the lists above.
+export const cannotSend='An HQ job never sends a file to GitHub when its path contains any of these, anywhere in it: pay, invoice, billing, price, ledger, finance, tax, gst, hsn, voucher, refund, wallet, money, tally, account, credit, amount, cost, discount, inventory, stock, warehouse, purchase, sales, order, reconcile, receipt, return, auth, login, password, session, permission, role, token, secret, access, device, migration, schema, supabase, database. Nor anything under lib/server/, app/api/, .github/ or hq-mac/, package and lock files, or build settings. Such a step belongs to a Claude chat, whatever the step is about.';
 
 // ---- What the plan says. Part of the digest both approvals cover.
 // ready: '' when this Mac can open a pull request, else the reason it cannot.

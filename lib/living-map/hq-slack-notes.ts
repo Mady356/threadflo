@@ -671,11 +671,11 @@ export async function deleteNote(db: Pool, founder: string, id: unknown) {
 /** The packet of a job queued from a note: the founder's prose, one map item, the deployed commit. The Mac plans it. */
 export function notePacket(goal: string, note: string, objective: string, component: string, pin: { repository: string; baseline: string }, loop: Loop | null = null,
   /** context: what HQ tells the planner, null when the founder left it out, absent when HQ found nothing. picture: Slack's file id. */
-  { context, picture }: { context?: JobContext | null; picture?: string | null } = {}) {
+  { context, details, picture }: { context?: JobContext | null; /** Beside the context, for an app that knows them. */ details?: string[] | null; picture?: string | null } = {}) {
   if (!/^[0-9a-f]{40}$/.test(pin.baseline)) throw new WorkerError("baseline_configuration_required", 503);
   return { goal, kind: "note" as const,
     spec: { objective, priority: "normal", baseline: pin.baseline, repository: pin.repository, ref: pin.baseline, note },
-    knowledge: { pinned: { components: [component] } }, ...(loop && { loop }), ...(context !== undefined && { context }), ...(picture && { picture: { file: picture } }) };
+    knowledge: { pinned: { components: [component] } }, ...(loop && { loop }), ...(context !== undefined && { context }), ...(context && details && { details }), ...(picture && { picture: { file: picture } }) };
 }
 
 /** What a founder may send as a job's objective: plain lines, at most 850 characters, nothing that looks private. */
@@ -699,9 +699,9 @@ export async function queueNoteJob(db: Pool, founder: string, input: Json, pin: 
   const loop = queuedLoop(input.loop);
   const { table } = await findNote(db, input.id);
   const goal = randomUUID(), without = input.context === false;
-  const { context, privateLeftOut } = without ? { context: null, privateLeftOut: 0 } : await gatherContext(db, { component: input.component, task: objective, founder, note: input.id });
+  const { context, details, privateLeftOut } = without ? { context: null, details: null, privateLeftOut: 0 } : await gatherContext(db, { component: input.component, task: objective, founder, note: input.id });
   const packet = notePacket(goal, input.id, objective, input.component, { repository: pin.repository, baseline: pin.baseline ?? "" }, loop,
-    { ...((without || context) && { context }), picture: table === "slack_notes" ? await notePicture(db, input.id) : null });
+    { ...((without || context) && { context }), details, picture: table === "slack_notes" ? await notePicture(db, input.id) : null });
   const client: PoolClient = await db.connect();
   try {
     await client.query("BEGIN");

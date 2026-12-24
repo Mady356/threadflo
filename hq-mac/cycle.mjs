@@ -1,7 +1,7 @@
 import {readFileSync,existsSync,mkdirSync,unlinkSync,rmSync,renameSync,writeFileSync,lstatSync} from 'node:fs';
 import {join} from 'node:path';
 import {clone,prepareReview,assertUnchanged,placeDiff,capture,write,Stop,fingerprint,gate,sensitive} from './handoff.mjs';
-import {isDocument,recordReview,reviewBrief,sources,inlinePatch,loopContext,loopReview} from './review.mjs';
+import {documentBuild,isDocument,notesRule,notesFor,recordReview,reviewBrief,sources,inlinePatch,loopContext,loopReview} from './review.mjs';
 import {evaluate} from './evaluate.mjs';
 import {startMinutes,startsFor,hasBackup,backupCorrections} from './local.mjs';
 
@@ -17,7 +17,7 @@ function briefLine(r){
  const t=r.tests;
  return 'Round '+r.number+' · '+r.sha256.slice(0,12)+' · '+(r.verdict||'review pending')+(t?' · '+(t.count?t.failed+' failed / '+t.count:t.detail)+' · '+t.syntax+' syntax, '+t.other+' structural only':'');
 }
-export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launch,resume,now=Date.now,subdir,seed}){
+export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launch,resume,now=Date.now,subdir,seed,notes=null}){
  const folder=subdir?join(root,brief.id,subdir):join(root,brief.id);
  const version=n=>join(folder,'round-'+n);
  const manifest=join(folder,'v3.json');
@@ -131,7 +131,8 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
    saveDraft('Bundled synthetic receipt fixture.','fixture');
    return;
   }
-  const request={instructions:buildFormat,task:plan.task,allowedFiles:plan.files,checks:plan.checks,feedback,assignedSources:sources(dest,plan.files)};
+  const own=notesFor(builder(),notes);
+  const request={instructions:(document?documentBuild(buildFormat):buildFormat)+(own?notesRule:''),...(own?{notes:own}:{}),task:plan.task,allowedFiles:plan.files,checks:plan.checks,feedback,assignedSources:sources(dest,plan.files)};
   if(plan.loop){
    const {intent,current,prior}=plan.loop;
    request.loop={intent,current,prior};
@@ -156,7 +157,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   prepareReview(root,dest,repo,m,dir);
   const diffFile=placeDiff(root,dest,m,dir);
   s.diff=diffFile;
-  const prompt=reviewBrief(dir,m,diffFile,plan.files,{document,earlier:document&&s.round>0?s.rounds[s.round-1].review?.findings||[]:[]});
+  const prompt=reviewBrief(dir,m,diffFile,plan.files,{document,earlier:document&&s.round>0?s.rounds[s.round-1].review?.findings||[]:[],notes:notesFor(plan.reviewer,notes)});
   if(measured){
    const result=s.rounds[s.round].tests;
    prompt.runnerEvidence={sha256:m.sha256,matchedGate:result.ok,summary:result.detail};
