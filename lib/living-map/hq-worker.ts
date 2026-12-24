@@ -4,7 +4,7 @@ import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
 import { deliveryAttempts, jobDelivery, plansPullRequest, readDeliveryReport } from "./hq-delivery";
-import { planPicture, readContext } from "./hq-job-context-view";
+import { planPicture, readContext, readNotes } from "./hq-job-context-view";
 import { jobSize } from "./hq-job-size";
 import { planLoop, readLoop, type Loop } from "./hq-loop";
 import { canChange, canCheck, jobShip, mergeMinutes, readShipReport, shipAttempts, storedShip, watchLooks } from "./hq-ship";
@@ -218,7 +218,7 @@ export async function replaceJob(client: PoolClient, founder: string, old: strin
  * plan waiting for it, then the queue. An approved plan goes back to the Mac that proposed it (the plan was made
  * against that Mac's checkout) unless a founder opened it to any Mac. It keeps its state and gets a new fence.
  */
-export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false, pictures: unknown = false, ship: unknown = false, parts: unknown = false) {
+export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false, pictures: unknown = false, ship: unknown = false, parts: unknown = false, /** Only what a founder already approved: the Mac is waiting on another plan. */ approved: unknown = false) {
   if (typeof repository !== "string" || !repository || repository.length > 200) throw new WorkerError("invalid_command", 400);
   await sweep(db);
   // Seconds of work, and no agent: before any other job. Only for an app that knows how: an older one never asks.
@@ -235,6 +235,7 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
         AND ($4 OR packet->'picture' IS NULL)
         -- A part of a plan only goes to an app that can build one. An older app would refuse and end the job.
         AND ($5 OR packet->>'kind' IS DISTINCT FROM 'part')
+        AND (NOT $6 OR state='awaiting_plan_approval')
         AND EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d WHERE d.id=$1 AND d.token_version=$3 AND d.revoked_at IS NULL)
       ORDER BY (state='stalled') DESC, (state='awaiting_plan_approval') DESC, queued_at
       FOR UPDATE SKIP LOCKED LIMIT 1)
@@ -243,7 +244,7 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
     FROM next WHERE j.goal=next.goal
     RETURNING j.goal, j.fence::int AS fence, j.state, j.packet, j.control, j.plan, j.plan_sha256 AS "planSha256",
       j.approved_plan_sha256 AS "approvedPlanSha256", j.lease_expires_at AS "leaseExpiresAt"`,
-    [device.id, repository, device.tokenVersion, pictures === true, parts === true]);
+    [device.id, repository, device.tokenVersion, pictures === true, parts === true, approved === true]);
   return job ?? null;
 }
 
@@ -327,14 +328,14 @@ export async function heartbeat(db: Pool, device: WorkerDevice, input: Json) {
 }
 
 type Held = { state: string; control: string | null; spec: unknown; plan_sha256: string | null; approved_plan_sha256: string | null;
-  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null; loop: unknown; context: unknown; picture: unknown };
+  parked: boolean; candidate: Json | null; opens: Json | null; kind: string | null; loop: unknown; context: unknown; details: unknown; picture: unknown };
 
 /** The job this Mac holds under this fence, or the parked plan it proposed under this fence. */
 async function held(client: PoolClient, device: WorkerDevice, input: Json) {
   const [goal, fence] = claimOf(input);
   const { rows: [job] } = await client.query<Held>(`SELECT state, control, packet->'spec' AS spec, plan_sha256, approved_plan_sha256,
       worker IS NULL AS parked, candidate, json_build_object('delivery', plan->'delivery') AS opens, packet->>'kind' AS kind, packet->'loop' AS loop,
-      packet->'context' AS context, packet->'picture' AS picture
+      packet->'context' AS context, packet->'details' AS details, packet->'picture' AS picture
     FROM ${jobs} WHERE goal=$1 AND fence=$2 AND ((worker=$3 AND lease_expires_at > clock_timestamp()) OR
       (proposed_by=$3 AND ${parked})) FOR UPDATE`, [goal, fence, device.id]);
   if (!job) throw new WorkerError("stale_claim");
@@ -356,6 +357,11 @@ const bounded = (value: unknown, limit: number) => {
  */
 function checkTold(plan: Json, job: Held) {
   if (plan.context !== undefined && (!readContext(plan.context) || JSON.stringify(plan.context) !== JSON.stringify(job.context))) throw new WorkerError("invalid_command", 400);
+  // The longer words too: exactly what HQ pinned, or none. The pull requests and the file rule are the Mac's own, and only have to be readable.
+  if (plan.notes !== undefined) {
+    const notes = readNotes(plan.notes, readContext(plan.context));
+    if (!notes || (notes.details !== undefined && JSON.stringify(notes.details) !== JSON.stringify(job.details))) throw new WorkerError("invalid_command", 400);
+  }
   const asked = isObject(job.picture) ? job.picture.file : undefined, seen = planPicture(plan);
   if (asked === undefined ? plan.picture !== undefined : !seen || seen.file !== asked) throw new WorkerError(asked === undefined ? "invalid_command" : "picture_unread", asked === undefined ? 400 : 409);
 }
@@ -410,7 +416,7 @@ export async function report(db: Pool, device: WorkerDevice, input: Json) {
       }
       let plan: string | null = null, digest = job.plan_sha256;
       if (park) {
-        plan = bounded(input.plan, 20000);
+        plan = bounded(input.plan, 30000);
         // A plan may repeat only as the founder asked. One without the loop is allowed: the page says so before anyone approves it.
         const proposed = (input.plan as Json).loop, asked = readLoop(job.loop), taken = planLoop(input.plan);
         if (proposed !== undefined && (!asked || !taken || taken.rounds !== asked.rounds || taken.hours !== asked.hours || taken.until.join() !== asked.until.join())) {

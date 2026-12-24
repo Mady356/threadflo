@@ -22,10 +22,10 @@ import {isAssess,assessPlan,combine,assessReceipt} from './judge.mjs';
 import {followReasons} from './follow.mjs';
 import {isSteward,stewardPlan,stewardReceipt,stewards} from './steward.mjs';
 import {usageSummary} from './usage.mjs';
-import {deliveryPlan,opensPullRequest,plannedReady,pullRequestText} from './deliver.mjs';
+import {cannotSend,deliveryPlan,opensPullRequest,quiet,plannedReady,pullRequestText} from './deliver.mjs';
 import {jobSize} from './size.mjs';
 import {examFiles,loopPlan,readLoop} from './rounds.mjs';
-import {pictureFile,readContext,readPicture,readSaw} from './context.mjs';
+import {agentNotes,notePulls,pictureFile,readContext,readDetails,readNotes,readPicture,readSaw} from './context.mjs';
 import {suiteReasons} from './suites.mjs';
 import {isPart,mayChange,partPlan,partReasons,partReceipt,partText,partUnsafe} from './parts.mjs';
 import {hqAddress} from './deliver.mjs';
@@ -210,7 +210,8 @@ function identity(packet,{base,repository}){
 // A plan made on this Mac from a prose goal. The V5 text the planner proposed goes
 // through packetPlan() exactly as a founder's own objective would. The plan says
 // where it came from: origin, the founder's prose, the planner and its planning starts (one, or two when the first plan broke a rule).
-export function plannedPlan(packet,env,{text,provider,saw,starts=1}){
+// notes: what this Mac adds to HQ's background, made once while planning and kept with the plan (context.mjs).
+export function plannedPlan(packet,env,{text,provider,saw,starts=1,notes}){
  const spec=identity(packet,env);
  if(!isProse(spec))throw new Refuse('packet_invalid');
  if(!plannerProviders.includes(provider))throw new Refuse('planner_unavailable');
@@ -222,12 +223,20 @@ export function plannedPlan(packet,env,{text,provider,saw,starts=1}){
  }
  const {format:f,base,key,goal,objective,tasks,limits,boundary,...rest}=p;
  return {format:f,origin:'planned',prose:spec.objective,planner:provider,base,key,goal,objective,tasks,
-  limits:{...limits,planningStarts:String(starts)},boundary,...rest,...told(packet,saw)};
+  limits:{...limits,planningStarts:String(starts)},boundary,...rest,...told(packet,saw),...(notes?{notes}:{})};
 }
 // The planning start as the journal keeps it: who, how long, and the tokens its CLI reported.
 const planningOf=p=>p?{provider:p.provider,seconds:Number.isFinite(p.seconds)&&p.seconds>=0?p.seconds:0,...(p.usage&&typeof p.usage==='object'?{usage:p.usage}:{})}:null;
+// One safe line of a pull request: no links, mentions, addresses, long digests or anything private.
+export const pullLine=(text,limit)=>{
+ // Screened before anything long is taken out, so half a key is never left behind.
+ const plain=String(text).replace(/[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[A-Za-z]{2,}/g,'').replace(/\+?\d(?:[ ().-]?\d){9,}/g,'');
+ if(unsafe(plain))return '';
+ const line=quiet(plain.replace(/\b[0-9a-f]{20,}\b/gi,'')).replace(/[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,''),cut=line.length>limit?line.slice(0,limit-1).trimEnd()+'…':line;
+ return unsafe(cut)?'':cut;
+};
 const plannedEntry=p=>p&&valid(p.goal)&&/^[a-f0-9]{40}$/.test(p.baseline)&&digest.test(p.planSha256)&&typeof p.text==='string'&&
- p.text.length<=planLimits.chars&&(p.starts===undefined||p.starts===2)&&plannerProviders.includes(p.provider)&&(p.saw===undefined||typeof p.saw==='string');
+ p.text.length<=planLimits.chars&&(p.starts===undefined||p.starts===2)&&(p.notes===undefined||p.notes!==null&&typeof p.notes==='object')&&plannerProviders.includes(p.provider)&&(p.saw===undefined||typeof p.saw==='string');
 
 // The candidate HQ records: digests, ids, paths, verdicts and a test summary.
 // Read from the verified local records only. No patch text.
@@ -317,7 +326,7 @@ const runCauses=['review_unresolved','review_repeated','review_decision','builde
 const live=['held','running','delivering'];
 const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
- team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,delivery=noDelivery,parts=noParts,suites=noSuites,usage=()=>({}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,pulls=null,judge=noJudge,steward=noSteward,delivery=noDelivery,parts=noParts,suites=noSuites,usage=()=>({}),
  small=()=>false,started=()=>{},pending=()=>false,allow=()=>{},notify=()=>{},alert=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
@@ -469,7 +478,20 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    }
    if(!picture)throw new Refuse('picture_invalid');
   }
-  const prompt=planPrompt({prose,components,base:spec.baseline,loop:packet.loop!==undefined,context,picture:pictured});
+  // Read once, before any agent starts. A plan says when GitHub could not be read; that never stops a job.
+  let notes;
+  if(pulls){
+   say('HQ job · reading the open pull requests');
+   planning=new AbortController();
+   let rows=null;
+   try{rows=await pulls(planning.signal)}catch{}finally{planning=null}
+   if(!halt)await beat();
+   if(halt)return null;
+   const details=context?readDetails(packet.details,context.items.length):null;
+   notes=readNotes({...(details?{details}:{}),pulls:notePulls(rows,prose,pullLine),cannotSend},context)||undefined;
+   if(notes&&unsafe(JSON.stringify(notes)))notes={pulls:null,cannotSend};
+  }
+  const prompt=planPrompt({prose,components,base:spec.baseline,loop:packet.loop!==undefined,context,notes:notes?agentNotes({context,notes}):null,picture:pictured});
   const began=now(),used=[];
   let broke=null;
   for(let starts=1;;starts++){
@@ -492,7 +514,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    try{
     if(x.error)throw new Refuse(x.reason||'plan_rejected',x.error);
     // The same rules the plan is derived under next. Broken here, the planner hears which one.
-    plannedPlan(packet,{base:local.revision(),repository,team:current(),unavailable:exhausted()},{text:x.text,provider,saw:x.saw});
+    plannedPlan(packet,{base:local.revision(),repository,team:current(),unavailable:exhausted()},{text:x.text,provider,saw:x.saw,notes});
    }catch(e){
     if(starts>1||!(e instanceof Refuse)||e.reason!=='plan_rejected')throw e;
     broke=e.detail||'it was not in the format';
@@ -500,7 +522,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    }
    const all=used.every(Boolean),sum=key=>used.reduce((n,v)=>n+v[key],0);
    // For the job's usage summary: how long planning took and what its CLI reported, over both starts.
-   return {text:x.text,...(x.saw?{saw:x.saw}:{}),provider,...(starts>1?{starts}:{}),seconds:Math.max(0,Math.round((now()-began)/1000)),
+   return {text:x.text,...(x.saw?{saw:x.saw}:{}),provider,...(starts>1?{starts}:{}),...(notes?{notes}:{}),seconds:Math.max(0,Math.round((now()-began)/1000)),
     ...(all?{usage:{input:sum('input'),output:sum('output'),...(used.every(v=>Number.isFinite(v.usd)&&v.usd>=0)?{usd:sum('usd')}:{})}}:{})};
   }
  }
@@ -552,7 +574,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   }catch(e){return fail(...refusal(e))}
   const mine=planDigest(j.packet.spec,plan);
   // Kept before HQ sees the plan, so an approval can always be matched to its text.
-  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,...(planned.saw?{saw:planned.saw}:{}),...(planned.starts?{starts:planned.starts}:{}),provider:planned.provider,
+  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,...(planned.saw?{saw:planned.saw}:{}),...(planned.starts?{starts:planned.starts}:{}),...(planned.notes?{notes:planned.notes}:{}),provider:planned.provider,
    seconds:planned.seconds,...(planned.usage?{usage:planned.usage}:{})});
   let reply;
   try{reply=await report({state:'awaiting_plan_approval',plan,events:[{seq:seq(),kind:'plan_proposed',details:{planSha256:mine}}]})}
@@ -578,7 +600,15 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   }
   if(r?.parked!==true||r.state!=='awaiting_plan_approval'||r.planSha256!==job.planSha256){save(null);return say('HQ job · no longer waiting')}
   save({...job,checked:now()});
-  if(r.approvedPlanSha256!==r.planSha256)return 'HQ job · waiting for a founder to approve the plan';
+  if(r.approvedPlanSha256!==r.planSha256){
+   // This plan can wait without this Mac: once approved, HQ hands it out again and its text is in the journal.
+   // Meanwhile anything a founder already approved, or pressed on a finished job, goes first.
+   if(!unready()){
+    const {job:first}=await call('claim',{...ask,approved:true});
+    if(first)return take(first);
+   }
+   return 'HQ job · waiting for a founder to approve the plan';
+  }
   const why=unready();
   if(why)return 'HQ plan approved · '+why;
   const {job:next}=await call('claim',ask);
@@ -769,7 +799,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   let result,error;
   try{
    // Corrections are fixed by the approved plan: two per task, as the plan's limits say.
-   const options={maxRepairs:2,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}},{loop}=j.plan;
+   const notes=agentNotes(j.plan),options={maxRepairs:2,...(notes?{notes}:{}),heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}},{loop}=j.plan;
    // Rounds, hours and tests are the approved plan's. One approval, one run: the loop is that run.
    result=loop?await objectives.repeat(offer.token,{...options,rounds:Number(loop.rounds),hours:Number(loop.hours),until:loop.until,onRound:round,
      test:request=>suites.run({...request,base:j.plan.base,names:loop.until})})

@@ -4,7 +4,7 @@ import { jobDelivery } from "./hq-delivery";
 import { looksSecret } from "./hq-logistics-view";
 import { reasonText } from "./hq-work";
 import { manifestoFor } from "./manifesto";
-import { contextKinds, contextLimits, readContext, type ContextItem, type ContextKind, type JobContext } from "./hq-job-context-view";
+import { contextKinds, contextLimits, detailLimits, readContext, readDetails, type ContextItem, type ContextKind, type JobContext } from "./hq-job-context-view";
 
 /**
  * What HQ knows about a job's map item, gathered when the job is queued and pinned in its packet (docs/architecture/
@@ -20,7 +20,7 @@ import { contextKinds, contextLimits, readContext, type ContextItem, type Contex
  */
 
 type Db = Pick<Pool, "query">;
-type Candidate = ContextItem & { own: boolean };
+type Candidate = ContextItem & { own: boolean; /** The rest of what was saved with it. */ detail?: string | null };
 
 const common = new Set(("the and for with that this from into onto when what which where who how why can could should would will just also not are was were has have had does did " +
   "its it's their they them our your you please make made get let need needs want wants add fix show use using than then there here some any all more most very one two job hq app page").split(" "));
@@ -32,12 +32,12 @@ export function topicWords(text: string) {
 const shared = (words: Set<string>, text: string) => { let count = 0; for (const word of topicWords(text)) if (words.has(word)) count++; return count; };
 
 /** One line HQ may hand to an agent and show to both founders, or null. */
-function clean(value: unknown) {
+function clean(value: unknown, limit: number = contextLimits.text) {
   if (typeof value !== "string") return null;
   if (looksSecret(value) || containsPrivateMaterial(value)) return null;
   const text = value.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, " ").replace(/\b[0-9a-f]{32,64}\b/gi, "…")
     .replace(/[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[A-Za-z]{2,}/g, "[email address]").replace(/\s+/g, " ").trim();
-  const cut = text.length > contextLimits.text ? text.slice(0, contextLimits.text - 1).trimEnd() + "…" : text;
+  const cut = text.length > limit ? text.slice(0, limit - 1).trimEnd() + "…" : text;
   return cut && !looksSecret(cut) ? cut : null;
 }
 const founder = (label: string | null) => label ? "a founder (" + label + ")" : "a founder";
@@ -73,6 +73,19 @@ export function rankContext(candidates: Candidate[], task: string): JobContext |
   return context && readContext(context) && !containsPrivateMaterial(JSON.stringify(context)) ? context : null;
 }
 
+/** The longer words saved with the chosen entries, in their order, as far as there is room. Null: none of them has any. */
+export function detailsOf(context: JobContext | null, candidates: Candidate[]): string[] | null {
+  if (!context) return null;
+  let room: number = detailLimits.total;
+  const details = context.items.map(item => {
+    const from = candidates.find(row => row.kind === item.kind && row.date === item.date && row.by === item.by && row.text === item.text && row.detail);
+    const text = clean(from?.detail, Math.min(detailLimits.text, room)) ?? "";
+    room -= text.length;
+    return room >= 0 ? text : "";
+  });
+  return readDetails(details, context.items.length) && !containsPrivateMaterial(JSON.stringify(details)) ? details : null;
+}
+
 // A table a founder has not created yet, or one that cannot be read, only means there is less to tell.
 async function rows<T>(db: Db, table: string, sql: string, values: unknown[]): Promise<T[]> {
   try {
@@ -85,12 +98,12 @@ async function rows<T>(db: Db, table: string, sql: string, values: unknown[]): P
 }
 const day = (column: string) => `to_char(${column} AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD')`;
 
-export type Gathered = { context: JobContext | null; privateLeftOut: number };
+export type Gathered = { context: JobContext | null; details: string[] | null; privateLeftOut: number };
 /** Read before the queue's own transaction, so nothing here can hold it up or make it fail. `note`: the draft being queued. */
 export async function gatherContext(db: Db, { component, task, founder: asking, note }: { component: string; task: string; founder: string; note: string }): Promise<Gathered> {
   // A V5 objective is not planned by an agent, so nobody would read it.
-  if (/^\s*HQ\s*V\d/i.test(task)) return { context: null, privateLeftOut: 0 };
-  type Note = { kind: "decision" | "question"; date: string; label: string | null; text: string | null; wrote: string; own: boolean };
+  if (/^\s*HQ\s*V\d/i.test(task)) return { context: null, details: null, privateLeftOut: 0 };
+  type Note = { kind: "decision" | "question"; date: string; label: string | null; text: string | null; detail: string | null; wrote: string; own: boolean };
   type Research = { date: string; label: string | null; title: string; topic: string | null; summary: string; decisions: unknown; questions: unknown; shared: boolean; own: boolean };
   type Recap = { date: string; label: string | null; title: string; recap: string; shared: boolean };
   type Job = { goal: string; date: string; state: string; reason: string | null; objective: string; candidate: unknown };
@@ -98,10 +111,12 @@ export async function gatherContext(db: Db, { component, task, founder: asking, 
     // /hq text is the founder's own. A shortcut's summary was written by a model from a thread other people may have written in.
     rows<Note>(db, "slack_notes", `SELECT kind, ${day("created_at")} AS date, author_label AS label, coalesce(component=$1, false) AS own,
         CASE WHEN edited_at IS NULL AND source='command' THEN coalesce(founder_text, summary) ELSE summary END AS text,
+        -- Beside a founder's own /hq words the detail is still the model's, so it is not told as theirs.
+        CASE WHEN edited_at IS NULL AND source='command' THEN NULL ELSE detail END AS detail,
         CASE WHEN edited_at IS NOT NULL OR (source='command' AND founder_text IS NOT NULL) THEN 'founder' ELSE 'slack' END AS wrote
       FROM threadflo_hq.slack_notes WHERE deleted_at IS NULL AND NOT withheld AND (kind='decision' OR (kind='question' AND status='open'))
       ORDER BY coalesce(component=$1, false) DESC, created_at DESC LIMIT 120`, [component]),
-    rows<Note>(db, "chat_notes", `SELECT kind, ${day("created_at")} AS date, author_label AS label, coalesce(component=$1, false) AS own, summary AS text,
+    rows<Note>(db, "chat_notes", `SELECT kind, ${day("created_at")} AS date, author_label AS label, coalesce(component=$1, false) AS own, summary AS text, detail,
         CASE WHEN edited_at IS NOT NULL THEN 'founder' ELSE 'chat' END AS wrote
       FROM threadflo_hq.chat_notes WHERE deleted_at IS NULL AND (kind='decision' OR (kind='question' AND status='open'))
       ORDER BY coalesce(component=$1, false) DESC, created_at DESC LIMIT 120`, [component]),
@@ -120,15 +135,15 @@ export async function gatherContext(db: Db, { component, task, founder: asking, 
       ORDER BY updated_at DESC LIMIT 20`, [component, note]),
   ]);
   const found: Candidate[] = [];
-  const add = (kind: ContextKind, date: string, by: string, value: unknown, own: boolean) => {
+  const add = (kind: ContextKind, date: string, by: string, value: unknown, own: boolean, detail: string | null = null) => {
     const text = clean(value);
-    if (text) found.push({ kind, date, by, text, own });
+    if (text) found.push({ kind, date, by, text, own, detail });
   };
   const manifesto = manifestoFor(component);
   for (const rule of manifesto?.criteria ?? []) add("done", "", manifesto!.status === "approved" ? "the item’s manifesto" : "the item’s draft manifesto, not approved by a founder", rule.text, true);
   for (const row of [...slack, ...chats]) {
     add(row.kind, row.date, row.wrote === "founder" ? founder(row.label) : row.wrote === "chat" ? "an AI chat, saved by " + founder(row.label)
-      : "an AI’s summary of Slack, saved by " + founder(row.label), row.text, row.own);
+      : "an AI’s summary of Slack, saved by " + founder(row.label), row.text, row.own, row.detail);
   }
   const words = topicWords(task);
   let privateLeftOut = 0;
@@ -153,7 +168,8 @@ export async function gatherContext(db: Db, { component, task, founder: asking, 
     add("job", job.date, "HQ", "“" + job.objective.split("\n")[0].slice(0, 120) + "”: " + (job.state === "failed" ? "stopped, because " + reasonText(job.reason)
       : delivery?.state === "opened" ? "finished, draft pull request " + delivery.number : "finished, no pull request") + ".", true);
   }
-  return { context: rankContext(found, task), privateLeftOut };
+  const context = rankContext(found, task);
+  return { context, details: detailsOf(context, found), privateLeftOut };
 }
 
 /** "Without HQ context", said anywhere in a task or a change in Slack. The words stay in the task: HQ never cuts what a founder wrote. */

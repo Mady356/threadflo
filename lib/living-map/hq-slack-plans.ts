@@ -5,7 +5,7 @@ import { jobDelivery } from "./hq-delivery";
 import { forChat, shownWhole } from "./hq-chat-tools";
 import { readLoop } from "./hq-loop";
 import { gatherContext, leavesOutContext } from "./hq-job-context";
-import { contextCount, planContext, planPicture, privateLine } from "./hq-job-context-view";
+import { contextCount, planContext, planNotes, planPicture, privateLine } from "./hq-job-context-view";
 import { canChange, canCheck, changeLimit, checkLines, jobShip, shipText, sizeOf } from "./hq-ship";
 import { jobSize, sizeLine } from "./hq-job-size";
 import { noticeFrom, type SlackOutcome, type WorkerNotice } from "./hq-notify";
@@ -174,7 +174,7 @@ export function planBlocks(plan: unknown, names: NoteItem[] = []): { whole: bool
     return section(clip(text, 2900));
   };
   const { limits, loop, delivery } = known;
-  const told = planContext(plan), seen = planPicture(plan);
+  const told = planContext(plan), pulls = planNotes(plan)?.pulls?.length ?? 0, seen = planPicture(plan);
   const blocks = [block("*" + all(known.goal) + "*"), ...(seen ? [block("*What it understood from your picture:* " + all(seen.saw) + "\n_If that is wrong, reply with what the picture shows._")] : []), ...known.tasks.map((task, at) => {
     if (task.files.some(file => file.includes("`"))) whole = false;
     return block(`*${at + 1}. ${escape(nameOf(task.component, names))}* · ${task.files.map(file => "`" + all(file).replaceAll("`", "'") + "`").join(", ")}\n` +
@@ -183,8 +183,8 @@ export function planBlocks(plan: unknown, names: NoteItem[] = []): { whole: bool
     ...(known.openModel ? ["*Sent to an outside model:* " + all(known.openModel.backend + " " + known.openModel.model)] : []),
     "*When it finishes:* " + (delivery ? all((delivery as { text?: string }).text ?? "") || "see HQ." : "the patches stay on the Mac."),
     "*Size:* " + escape(sizeLine(jobSize(plan)))].join("\n")),
-  // The words are long, so the thread says how much there is and HQ shows all of it. They only told the planner; the tasks above are all that runs.
-  ...(told ? [block("*HQ told the planner:* " + escape(contextCount(told)) + ". Open it in HQ to read them.")] : []),
+  // The words are long, so the thread says how much there is and HQ shows all of it. They are background; the tasks above are all that runs.
+  ...(told || pulls ? [block("*HQ told the " + (planNotes(plan) ? "agents" : "planner") + ":* " + escape([told && contextCount(told), pulls && pulls + (pulls === 1 ? " open pull request" : " open pull requests")].filter(Boolean).join(", and ")) + ". Open it in HQ to read them.")] : []),
   { type: "context", elements: [{ type: "mrkdwn", text: clip(all(known.boundary), 1900) }] }];
   // Slack shows at most 50 blocks. The length keeps a message readable in a thread.
   if (blocks.length > 40 || length > 12000 || known.boundary.length > 1800) whole = false;
@@ -348,11 +348,11 @@ async function macs(db: Pool) {
 
 /** What HQ tells the planner of this task. `context` null: the founder left it out. Undefined: HQ found nothing. */
 async function contextFor(db: Pool, row: Row | null, component: string, account: string, more = "") {
-  if (!row) return { context: undefined, privateLeftOut: 0 };
+  if (!row) return { context: undefined, details: null, privateLeftOut: 0 };
   const words = [row.task, ...row.changes.map(item => item.text), more].join("\n");
-  if (leavesOutContext(words)) return { context: null, privateLeftOut: 0 };
-  const { context, privateLeftOut } = await gatherContext(db, { component, task: words, founder: account, note: row.note });
-  return { context: context ?? undefined, privateLeftOut };
+  if (leavesOutContext(words)) return { context: null, details: null, privateLeftOut: 0 };
+  const { context, details, privateLeftOut } = await gatherContext(db, { component, task: words, founder: account, note: row.note });
+  return { context: context ?? undefined, details, privateLeftOut };
 }
 const toldLine = (told: string) => told ? ` HQ also tells the planner what it knows about this: ${told}. To leave that out, reply “without HQ context”.` : "";
 /** The number of a founder's own private chats is for that founder. Slack shows an ephemeral message to them alone. */
@@ -365,7 +365,7 @@ const tellPrivate = (deps: PlansDeps, label: string, root: string, count: number
 async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, account: string, component: string, deps: PlansDeps): Promise<{ goal: string; told: string; privateLeftOut: number; picture: boolean } | "already"> {
   // Read before the lock. The words may gain a change in between; the context is only background.
   const draft = await byRoot(db, thread.channel, thread.root_ts);
-  const { context, privateLeftOut } = await contextFor(db, draft, component, account);
+  const { context, details, privateLeftOut } = await contextFor(db, draft, component, account);
   return transaction(db, async client => {
     const row = await byRoot(client, thread.channel, thread.root_ts, "FOR UPDATE");
     if (!row) throw new WorkerError("unknown_goal", 404);
@@ -374,7 +374,7 @@ async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, acc
     if (!objective) throw new WorkerError("task_too_long", 400);
     const goal = randomUUID();
     await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, null,
-      { ...(context !== undefined && { context }), picture: pictureOf(row.changes) }));
+      { ...(context !== undefined && { context }), details, picture: pictureOf(row.changes) }));
     await client.query(`UPDATE threadflo_hq.slack_notes SET queued_goal=$2, component=$3, confidence='high', queued_by=$4, queued_at=clock_timestamp(), updated_at=clock_timestamp(),
       understood=CASE WHEN understood='pending' THEN 'fallback' ELSE understood END WHERE id=$1`, [row.note, goal, component, account]);
     return { goal, told: context ? contextCount(context) : "", privateLeftOut, picture: pictureOf(row.changes) !== null };
@@ -582,7 +582,7 @@ export async function changeResult(db: Pool, account: string, label: string, goa
   }
   // The follow-up is a new job, so it gets what HQ knows now, unless the context was left out of this one.
   const { rows: [about] } = await db.query<{ item: string | null; note: string | null }>("SELECT packet->'knowledge'->'pinned'->'components'->>0 AS item, packet->'spec'->>'note' AS note FROM threadflo_hq.worker_jobs WHERE goal=$1", [goal]);
-  const context = about?.item && about.note ? (await gatherContext(db, { component: about.item, task: text, founder: account, note: about.note })).context : null;
+  const { context, details } = about?.item && about.note ? await gatherContext(db, { component: about.item, task: text, founder: account, note: about.note }) : { context: null, details: null };
   return transaction(db, async client => {
     const old = await replaceJob(client, account, goal);
     const spec = object(old.packet.spec), note = spec?.note, pinned = object(object(old.packet.knowledge)?.pinned)?.components;
@@ -594,7 +594,7 @@ export async function changeResult(db: Pool, account: string, label: string, goa
     if (!objective) throw new WorkerError("task_too_long", 400);
     const next = randomUUID();
     await queueJob(client, account, next, notePacket(next, note, objective, String(pinned[0]), { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, readLoop(old.packet.loop),
-      { ...(old.packet.context === null ? { context: null } : context && { context }) }));
+      { ...(old.packet.context === null ? { context: null } : context && { context, details }) }));
     for (const table of ["slack_notes", "chat_notes"]) {
       if ((await client.query("SELECT to_regclass($1) AS found", ["threadflo_hq." + table])).rows[0].found) {
         await client.query(`UPDATE threadflo_hq.${table} SET queued_goal=$2, queued_by=$3, queued_at=clock_timestamp(), updated_at=clock_timestamp() WHERE id=$1`, [note, next, account]);
@@ -613,7 +613,7 @@ async function revise(db: Pool, before: Row, account: string, asked: Change, dep
   const { channel, root_ts } = before;
   // A new version is a new job, so it gets what HQ knows now. The transaction reads the thread again; this is only background.
   const about = before.component ?? await itemOf(db, before.goal);
-  const known = before.goal && about ? await contextFor(db, before, about, account, asked.text) : { context: undefined, privateLeftOut: 0 };
+  const known = before.goal && about ? await contextFor(db, before, about, account, asked.text) : { context: undefined, details: null, privateLeftOut: 0 };
   const done = await transaction(db, async client => {
     const row = (await byRoot(client, channel, root_ts, "FOR UPDATE"))!;
     if (!row.goal) {
@@ -642,7 +642,7 @@ async function revise(db: Pool, before: Row, account: string, asked: Change, dep
     const component = row.component ?? (Array.isArray(pinned) ? String(pinned[0]) : "");
     await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, loop,
       // Left out once, by a word here or by the tick box in HQ, it stays left out for this task.
-      { ...(old.packet.context === null ? { context: null } : known.context !== undefined && { context: known.context }), picture: pictureOf(changes) }));
+      { ...(old.packet.context === null ? { context: null } : known.context !== undefined && { context: known.context, details: known.details }), picture: pictureOf(changes) }));
     await client.query("UPDATE threadflo_hq.slack_notes SET queued_goal=$2, queued_by=$3, queued_at=clock_timestamp(), updated_at=clock_timestamp() WHERE id=$1", [row.note, goal, account]);
     await client.query(`UPDATE threadflo_hq.slack_threads SET task=$2, changes=$3, applied=$4, outline=$5, revision=revision+1, plan_ts=NULL, plan_goal=NULL, plan_sha256=NULL, status_ts=NULL,
       updated_at=clock_timestamp() WHERE note=$1`, [row.note, task, JSON.stringify(changes), applied, outline]);

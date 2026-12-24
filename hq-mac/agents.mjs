@@ -17,7 +17,7 @@ import {defaultModel,validModel,localEnv,localArgs,localFlags,localIssue,warmMod
 import {backends,cloudArgs,cloudEnv,cloudFlags,cloudLabel,defaultCloudModel,validCloudModel,validKey} from './cloud.mjs';
 import {exhaustion} from './exhaustion.mjs';
 import {follow as followCommit,appBehind} from './follow.mjs';
-import {deliveryReady,openDraft} from './deliver.mjs';
+import {deliveryReady,openDraft,pullRequestRepository,run as runQuietly} from './deliver.mjs';
 import {runSuites,suitesReady,partSuitesReady,runPartChecks} from './suites.mjs';
 import {shipStep} from './ship.mjs';
 import {mayChange,partLimits} from './parts.mjs';
@@ -386,6 +386,11 @@ export const sourceRepo=repo;
 const ghEnv={...safeEnv,GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1',GH_PAGER:'cat',NO_COLOR:'1'};
 // The draft pull request of a finished job (deliver.mjs): gh as above, and git with this Mac's own sign-in for the push.
 export const pullRequestReady=base=>deliveryReady({repo,base,env:process.env,ghEnv});
+// The open pull requests, for the notes of a job. Read once while planning. Null when GitHub could not be read.
+export async function openPulls(signal){
+ const r=await runQuietly('gh',['api','--hostname','github.com','--method','GET','repos/'+pullRequestRepository+'/pulls?state=open&per_page=50'],{cwd:parent,env:ghEnv,signal,timeout:20000});
+ try{const rows=JSON.parse(r.out);return r.ok&&Array.isArray(rows)?rows:null}catch{return null}
+}
 export function openPullRequest(request,signal){
  if(!hasSpace())return Promise.resolve({state:'kept',reason:'low_disk_space'});
  return openDraft({...request,repo,parent,env:process.env,ghEnv,signal});

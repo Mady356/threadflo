@@ -339,7 +339,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     const grant={token,batch:true,tasks:g.tasks.length,limit,cursor:participants.includes('cursor')};
     const policy=()=>({enabled:participants,receipts:receipts(),v3:stopped?null:grant});
     const prior=s.runs.slice(0,-1).reduce((n,x)=>n+x.ledger.length,0);
-    job=local.linked(b,plan.base,{plan:work,policy,slots:options.slots,deadline:s.deadline,maxStarts:startsOf(g),
+    job=local.linked(b,plan.base,{plan:work,policy,slots:options.slots,deadline:s.deadline,maxStarts:startsOf(g),...(options.notes?{notes:options.notes}:{}),
      ...(seeds&&g.tasks.some((_,i)=>seedOf(g,i))?{seeds:g.tasks.map((_,i)=>seedOf(g,i)),routed:true}:{}),
      reserve:entry=>{
       check(s);must(prior+r.ledger.length<s.cap,'Objective launch limit reached.');
@@ -455,7 +455,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     }
     // New session ids for a new round. The tasks, files, agents and requests are the approved ones.
     const plan=n===1?offer.plan:{...offer.plan,groups:offer.plan.groups.map(g=>({...g,id:randomUUID()}))};
-    const {s,ended,result}=await execute({...offer,plan},true,{maxRepairs:options.maxRepairs,heartbeat:options.heartbeat,deadline,seeds,round:{n,of:rounds,until}});
+    const {s,ended,result}=await execute({...offer,plan},true,{maxRepairs:options.maxRepairs,heartbeat:options.heartbeat,...(options.notes?{notes:options.notes}:{}),deadline,seeds,round:{n,of:rounds,until}});
     last=result;ids.push(s.id);starts+=result.starts;
     if(stopped)return done('stopped');
     if(!ended)return done(now()>=deadline?'loop_time_used':'loop_round_stopped',s.reason);

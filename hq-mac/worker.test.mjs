@@ -47,7 +47,7 @@ function hq(){
   if(h.down)throw Object.assign(Error('unreachable'),{status:0});
   if(route==='claim'){
    assert.equal(body.repository,repository);
-   const j=h.jobs.find(x=>x.state==='queued'||x.state==='awaiting_plan_approval'&&x.parked&&(x.force||x.approvedPlanSha256===x.planSha256));
+   const j=h.jobs.find(x=>x.state==='queued'&&!body.approved||x.state==='awaiting_plan_approval'&&x.parked&&(x.force||x.approvedPlanSha256===x.planSha256));
    if(!j)return {job:null};
    j.fence++;j.held=true;j.parked=false;if(j.state==='queued')j.state='claimed';
    return wire({job:{goal:j.goal,fence:j.fence,state:j.state,packet:j.packet,control:j.control,plan:j.plan,planSha256:j.planSha256,approvedPlanSha256:j.approvedPlanSha256,leaseExpiresAt:'2030-01-01T00:00:00.000Z'}});
@@ -224,7 +224,8 @@ test('nothing runs while the founder has not approved in HQ',async t=>{
  await m.w.tick();
  for(let i=0;i<5;i++){m.clock+=61000;assert.match(await m.w.tick(),/waiting for a founder/)}
  assert.equal(m.dialogs.length,0);assert.equal(m.starts.length,0);assert.equal(j.fence,1);
- assert.equal(h.sent('claim').length,1);
+ // It only asks for work a founder already approved, and there is none.
+ assert.equal(h.sent('claim').length,6);assert.ok(h.sent('claim').slice(1).every(c=>c.approved===true));
  // The server refuses a run without the founder approval, and without this Mac's own confirmation.
  const k=h.queue(packetFor(tiny)),held=(await h.call('claim',{repository})).job;
  await assert.rejects(h.call('report',{goal:k.goal,fence:held.fence,state:'running'}),{code:'approval_required'});
@@ -387,11 +388,27 @@ test('static-only work asks for human review, and an incomplete run records no r
  assert.equal(k.state,'failed');assert.equal(k.reason,'run_incomplete');assert.equal(g.sent('result').length,0);
 });
 
+test('a plan nobody approved does not hold up one a founder did, and is still run once it is approved',async t=>{
+ // 24 December 2026: the same task was sent twice. The Mac waited on the copy nobody approved.
+ const h=hq(),m=mac(t,h),copy=h.queue(packetFor(prose));
+ answer(m,drill);
+ await m.w.tick();assert.equal(copy.parked,true);
+ // Another job of this Mac, planned earlier and approved now.
+ const p=packetFor(tiny),plan=packetPlan(p,{base,repository}),d=planDigest(p.spec,plan),other=h.queue(p,{state:'awaiting_plan_approval',parked:true,plan,planSha256:d});
+ m.clock+=61000;assert.match(await m.w.tick(),/waiting for a founder/);
+ h.approve(other);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);assert.equal(other.state,'awaiting_delivery');
+ // The first plan kept its text, so nobody plans it again.
+ assert.equal(copy.state,'awaiting_plan_approval');assert.equal(copy.parked,true);
+ h.approve(copy);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);assert.equal(copy.state,'awaiting_delivery');assert.equal(m.planned.length,1);
+});
+
 test('one job at a time, and no claim while this Mac is not ready',async t=>{
  const h=hq(),m=mac(t,h),a=h.queue(packetFor(tiny)),b=h.queue(packetFor(drill));
  await m.w.tick();
  for(let i=0;i<3;i++){m.clock+=61000;await m.w.tick()}
- assert.equal(b.state,'queued');assert.equal(h.sent('claim').length,1);
+ assert.equal(b.state,'queued');assert.ok(h.sent('claim').slice(1).every(c=>c.approved===true));
  const both=[];
  m.during=async()=>{both.push(await m.w.tick())};
  h.approve(a);m.clock+=61000;await m.w.tick();
