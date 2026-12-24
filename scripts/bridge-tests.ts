@@ -18,6 +18,7 @@ import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, produc
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
+import { summarisePilots } from "@/lib/bridge/pilot-health-model";
 import { parseTallyReceipts } from "@/lib/bridge/erp/tally-receipts";
 import { stageReceipts, listReceiptEvidence } from "@/lib/bridge/receipt-review";
 import { validateSourceRecords } from "@/lib/bridge/identity-review";
@@ -1390,6 +1391,39 @@ test("deferred refund payouts follow refund_payment → payable → original ret
  await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:cashRow.id},{status:'pending'});await pumpFinancial(ctxA,c,db);
  assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),2,'uncertain payout is never re-sent');
  assert.equal(receipts[1].amount,120);assert.equal(payable.paid,210);assert.equal(legacyNote.job.status,'completed');
+});
+
+test("pilot health ranks businesses worst first from counts and statuses only", () => {
+  const now = Date.parse("2026-12-24T10:00:00Z"); // 15:30 IST
+  const at = (minutesAgo: number) => new Date(now - minutesAgo * 60_000).toISOString();
+  const device = (business_id: string, minutesAgo: number | null) => ({ id: `d-${business_id}`, business_id, name: "Billing PC", os: "windows", bridge_version: "0.5.1", last_seen_at: minutesAgo === null ? null : at(minutesAgo), revoked_at: null });
+  const print = (business_id: string, status: string, minutesAgo: number, extra: Record<string, unknown> = {}) => ({ business_id, status, error_code: null, quantity: 10, labels_printed: status === "completed" ? 10 : 0, created_at: at(minutesAgo), completed_at: status === "completed" || status === "failed" ? at(minutesAgo) : null, ...extra });
+  const sync = (business_id: string, status: string, minutesAgo: number, error_code: string | null = null) => ({ business_id, status, error_code, direction: "push", created_at: at(minutesAgo), completed_at: status === "queued" ? null : at(minutesAgo) });
+  const pilots = summarisePilots({
+    businesses: [
+      { id: "ok", name: "Healthy shop", isDemo: false }, { id: "off", name: "Offline shop", isDemo: false },
+      { id: "tally", name: "Tally shop", isDemo: false }, { id: "new", name: "New shop", isDemo: false },
+      { id: "stuck", name: "Stuck shop", isDemo: true }, { id: "quiet", name: "Quiet shop", isDemo: false },
+    ],
+    devices: [device("ok", 0.5), device("off", 180), device("tally", 0.2), device("stuck", 0.2), device("quiet", 600), { ...device("ok", 0.1), id: "revoked", revoked_at: at(5) }],
+    connections: [
+      { id: "c1", business_id: "tally", provider: "tally", display_name: "TallyPrime", status: "needs_attention", last_error_code: "tally_not_running", last_sync_at: at(300) },
+      { id: "c2", business_id: "ok", provider: "tally", display_name: "TallyPrime", status: "connected", last_error_code: null, last_sync_at: at(3) },
+    ],
+    printJobs: [print("ok", "completed", 30), print("ok", "completed", 60 * 20), print("off", "queued", 100), print("off", "queued", 90), print("stuck", "queued", 12), print("ok", "failed", 60 * 30, { error_code: "printer_offline" })],
+    syncJobs: [sync("ok", "completed", 10), sync("tally", "failed", 60 * 26, "tally_not_running"), sync("tally", "failed", 60 * 27, "tally_not_running"), sync("tally", "failed", 60 * 28, "timeout")],
+  }, now, (code) => friendlyError(code).title);
+  assert.deepEqual(pilots.map((p) => [p.name, p.state]), [["Offline shop", "down"], ["Stuck shop", "down"], ["Tally shop", "attention"], ["Healthy shop", "healthy"], ["New shop", "idle"], ["Quiet shop", "idle"]]);
+  const by = Object.fromEntries(pilots.map((p) => [p.businessId, p]));
+  assert.equal(by.off.headline, "Computer offline with 2 jobs waiting."); assert.equal(by.off.oldestWaitingAt, at(100));
+  assert.equal(by.stuck.headline, "1 job has been waiting more than 5 minutes."); assert.equal(by.stuck.isDemo, true);
+  assert.equal(by.tally.headline, "Could not reach TallyPrime.");
+  assert.deepEqual(by.tally.topProblems[0], { title: "Could not reach TallyPrime.", count: 2 }); assert.equal(by.tally.topProblems.length, 2);
+  // Today is the India day: 20 hours ago was yesterday there, so only one print job and 10 labels count.
+  assert.deepEqual(by.ok.today, { labelsPrinted: 10, printDone: 1, printFailed: 0, entriesDone: 1, entriesFailed: 0 });
+  assert.deepEqual(by.ok.week, { printDone: 2, printFailed: 1, entriesDone: 1, entriesFailed: 0 });
+  assert.equal(by.ok.computers.length, 1, "revoked computers are not shown"); assert.equal(by.ok.computers[0].version, "0.5.1");
+  assert.equal(by.new.headline, "No computer paired yet."); assert.equal(by.quiet.headline, "Computer is offline. Nothing is waiting.");
 });
 
 (async () => {
