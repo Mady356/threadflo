@@ -46,6 +46,7 @@
   "app/api/bridge/receipt-evidence/[id]/route.ts",
   "app/api/bridge/research/tally/route.ts",
   "app/api/bridge/settings/route.ts",
+  "app/api/bridge/setup-check/route.ts",
   "app/api/bridge/status/route.ts",
   "app/api/bridge/sync-jobs/[id]/route.ts",
   "app/api/bridge/sync/route.ts",
