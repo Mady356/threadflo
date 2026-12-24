@@ -33,6 +33,8 @@ const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-
 
 // The script in a founder's own Google account that sends labelled emails. The route checks its key itself.
 const HQ_MAIL_ROUTE = "/api/internal/hq-mail/gmail";
+// A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
+const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
 
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
@@ -108,6 +110,7 @@ async function handleRequest(request: NextRequest) {
     if (HQ_SLACK_ROUTES.includes(pathname)) {
       return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     }
+    if (pathname === HQ_CLOUD_ROUTE && !config.pilot) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     if (pathname === HQ_MAIL_ROUTE) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     // Meta also sends a GET to confirm the subscription; Periskope only POSTs.
     if (HQ_WHATSAPP_ROUTES.includes(pathname)) {

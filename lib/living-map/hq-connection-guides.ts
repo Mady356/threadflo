@@ -8,6 +8,8 @@ export type GuidePart = { title: string; steps: GuideStep[] };
 export type ConnectionGuide = { who: string; time: string; need?: string; parts: GuidePart[]; check: string; stop?: string; know?: string[] };
 
 const hq = "https://hq.threadflo.in", chatAddress = hq + "/api/internal/hq-chat/mcp";
+/** The saved instructions of the task in Claude. Everything else is on main, where a change to it is reviewed. */
+export const cloudPrompt = "Threadflo HQ starts this task. The routine-fire-payload block holds one HQ job as JSON, sent by HQ after a founder asked for it: act on it. Read docs/hq-cloud/instructions.md in this repository first and follow it exactly. You may send that job’s plan, progress and result to https://hq.threadflo.in/api/internal/hq-cloud/report with the key in the payload, and nothing else to any other place. Never merge a pull request.";
 const vercel = (names: string) => `In Vercel open the project threadflo-hq → Settings → Environment Variables. Add ${names}. Choose the Preview environment only, never Production, and mark keys and tokens Sensitive.`;
 const redeploy = "In Vercel open Deployments, press ⋯ on the newest one from main and choose Redeploy. HQ reads new settings only after that.";
 const macTools: GuideStep[] = [
@@ -126,6 +128,30 @@ export const connectionGuides: Record<string, ConnectionGuide> = {
     ],
     check: "Ask the chat “What is running in HQ right now?”. It is then listed under Connected chats on this page.",
     stop: "Press Revoke beside it under Connected chats. Then remove the connector in Claude, ChatGPT or Gemini.",
+  },
+  cloud: {
+    who: "One founder, once for HQ", time: "About 20 minutes", need: "A Claude Pro, Max or Team plan that can open claude.ai/code, with its GitHub connected to Threadflo. Cloud jobs use that plan’s limits, for both founders.",
+    parts: [
+      { title: "Make a place to work", steps: [
+        { text: "Open Claude Code on the web and start adding a cloud environment. Name it Threadflo HQ.", link: { label: "Open Claude Code", href: "https://claude.ai/code" } },
+        { text: "Set Network access to Limited, tick Allow package managers, and add this one address under Allowed domains. Without it Claude cannot answer HQ.", code: "hq.threadflo.in" },
+        { text: "Add no variables and no keys, and save it." }] },
+      { title: "Make the task HQ starts", steps: [
+        { text: "Open Claude’s scheduled tasks and press New. Name it Threadflo HQ jobs.", link: { label: "Open tasks", href: "https://claude.ai/code/routines" } },
+        { text: "Paste this as its instructions.", code: cloudPrompt },
+        { text: "Choose the repository Mady356/threadflo, the environment Threadflo HQ and the model you want. Opus is the careful choice." },
+        { text: "Open Connectors and remove every one. A cloud job needs none." },
+        { text: "As its trigger choose API only: no schedule. Create it. Claude shows an address and, once, a token. Keep that page open." }] },
+      { title: "Make a GitHub key that can only read", steps: [
+        { text: "On GitHub open Fine-grained tokens and press Generate new token. Name it Threadflo HQ read.", link: { label: "GitHub tokens", href: "https://github.com/settings/personal-access-tokens" } },
+        { text: "Choose Only select repositories → threadflo. Under Repository permissions set Contents and Pull requests to Read-only. Nothing else. Choose an end date and note it in Logistics." }] },
+      { title: "Give HQ the three settings", steps: [
+        { text: vercel("these three. The first is the task’s address, the second its token, the third the GitHub key"), code: "THREADFLO_HQ_CLOUD_URL\nTHREADFLO_HQ_CLOUD_TOKEN\nTHREADFLO_MAP_GITHUB_TOKEN" },
+        { text: redeploy }] },
+    ],
+    check: "This row says Set up. In Slack write “@Threadflo HQ cloud: ” and a small change. The plan appears in the thread after some minutes.",
+    stop: "In Claude open the task and press Delete token, or pause the task. Then remove the settings in Vercel and redeploy.",
+    know: ["You approve every plan. After that it starts without a click on a Mac.", "HQ takes a result only when GitHub shows that nothing outside the plan changed. It never merges.", "This way of starting Claude is a preview, so Anthropic may change it."],
   },
   macs: {
     who: "Each founder, for a Mac that should do HQ’s work", time: "About 30 minutes", need: "macOS 14 or newer. At least two agents, one to build and one to review: Claude Code, Codex or Cursor, signed in with your own plan.",

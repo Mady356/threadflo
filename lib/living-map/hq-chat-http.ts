@@ -15,7 +15,7 @@ import { NoteError, notesView, queueNoteJob, slackFounders } from "./hq-slack-no
 import { founderLabelFor } from "./hq-todos-view";
 import { noticeFrom } from "./hq-notify";
 import { founderControl, WorkerError } from "./hq-worker";
-import { announce, readableHandoffs, redrawPlan } from "./hq-worker-http";
+import { announce, kickCloud, readableHandoffs, redrawPlan } from "./hq-worker-http";
 import { publishedAssessments } from "./scoped-session-service";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
@@ -100,7 +100,7 @@ export async function answerChatRequest(req: NextRequest, config: HqChatConfig, 
  * allowed to. What happened is recorded first. Null means it was refused, with the reason HQ would show.
  */
 export function chatActions(db: Pool, caller: ChatCaller, pin: { repository: string; baseline: string | null; components: ReadonlySet<string> },
-  tell: typeof announce = announce): ChatActions {
+  tell: typeof announce = announce, kick: typeof kickCloud = kickCloud): ChatActions {
   const recorded = async <T extends object>(action: string, goal: string | null, sha: string | null, run: () => Promise<T>) => {
     if (!caller.runs) return { ok: false as const, code: "not_allowed" };
     const id = randomUUID();
@@ -116,7 +116,7 @@ export function chatActions(db: Pool, caller: ChatCaller, pin: { repository: str
     }
   };
   return {
-    queue: draft => recorded("queue", null, null, () => queueNoteJob(db, caller.founder, draft, pin)),
+    queue: draft => recorded("queue", null, null, () => queueNoteJob(db, caller.founder, draft, pin)).then(answer => { kick(db); return answer; }),
     part: plan => recorded("queue", null, null, () => queuePart(db, caller.founder, plan, pin)),
     control: (action, goal, planSha256) => recorded(action, goal, planSha256 ?? null, async () => {
       const input = { action, goal, ...(planSha256 && { planSha256 }) };
@@ -124,6 +124,7 @@ export function chatActions(db: Pool, caller: ChatCaller, pin: { repository: str
       // Unlike a press in HQ, the approving founder is told as well: an approval they did not mean must not go unnoticed.
       tell(db, noticeFrom("founder", input, answer, caller.connection));
       redrawPlan(db, goal);
+      kick(db);
       return answer as { state: string; control: string | null };
     }),
   };

@@ -6,6 +6,8 @@ import { isOperator, operatorIds } from "@/lib/observability/operators";
 import { hostedDatabase, withHostedLedger } from "./hosted-ledger";
 import { deliverNotice, type NoticeJob, type WorkerNotice } from "./hq-notify";
 import { slackConfig } from "./hq-slack";
+import { dispatchCloud } from "./hq-cloud";
+import { cloudConfig } from "./hq-cloud-config";
 import { founderLabels } from "./hq-logistics";
 import { notesApi } from "./hq-slack-notes";
 import { componentRegistry } from "./component-workspace-server";
@@ -84,7 +86,7 @@ export function changeDeps(db: Pool): PlansDeps {
   const known = threads(), components = componentRegistry();
   return { config: known?.config ?? { token: "", signingSecret: "", channel: "", team: "", origin: "" }, send: known?.send ?? (async () => null), label: founderOf, account: founderAccount,
     founders: new Map(), match: [], understand: null, items: components.components.map(item => ({ id: item.id, name: atlas[item.id]?.name ?? item.name })),
-    pin: { repository, baseline: components.revision }, tell: notice => announce(db, notice) };
+    pin: { repository, baseline: components.revision }, tell: notice => announce(db, notice), cloud: Boolean(cloudConfig()) };
 }
 const afterwards = (task: () => Promise<unknown>) => {
   const run = () => task().catch(error => console.error("[hq-slack-plans] not sent", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown")));
@@ -104,6 +106,17 @@ export function announceShip(db: Pool, input: Record<string, unknown>, output: u
 export function announceStart(db: Pool, input: Record<string, unknown>, output: unknown) {
   const deps = threads();
   if (deps && input.state === "running" && typeof input.goal === "string" && (output as { state?: unknown } | null)?.state === "running") afterwards(() => threadStarted(db, input.goal as string, deps));
+}
+/**
+ * Starts the cloud jobs that are due (hq-cloud.ts), after the request that made one due has been answered. Cheap when
+ * nothing is due, and safe to ask twice: each start is taken by one request only.
+ */
+export function kickCloud(db: Pool) {
+  const config = cloudConfig(), deps = threads();
+  if (config) afterwards(() => dispatchCloud(db, config, {
+    started: start => start.stage === "build" && deps ? threadStarted(db, start.goal, deps) : undefined,
+    failed: (start, reason) => { announce(db, { kind: "failed", goal: start.goal, key: String(start.fence), reason }); redrawPlan(db, start.goal); },
+  }));
 }
 
 /**
