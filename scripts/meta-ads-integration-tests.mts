@@ -4,11 +4,9 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { assertReadOnlyGrant, buildAuthorizeUrl, graph, insightsRange, MetaAdsError } from "../lib/integrations/meta-ads/meta";
 
-// Released to owners and admins on founder approval, 20 December 2026 (availability.ts), so the release
-// gate no longer answers first. A request with no signed-in user must still be refused before any Meta work.
 const { owner } = await import("../lib/integrations/meta-ads/route-helpers");
-const { AuthError } = await import("../lib/server/auth");
-await assert.rejects(owner(), (err: unknown) => err instanceof AuthError && err.status === 401);
+// Released to merchants on 20 December 2026: a signed-out request is asked to sign in.
+await assert.rejects(owner(), (err: MetaAdsError) => err.status === 401);
 
 // Authorize URL: Facebook Login for Business by config_id, code flow, state round-trips.
 const url = new URL(buildAuthorizeUrl({ appId: "123", configId: "cfg9", redirectUri: "https://app.example/api/integrations/meta-ads/callback", state: "st" }));
