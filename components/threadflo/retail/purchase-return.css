@@ -367,7 +367,7 @@
 .purchase-picker-row[aria-pressed="true"] .purchase-picker-circle { background: var(--tf-primary); }
 .tf-app.tf-approved .purchase-picker-add {
   align-self: flex-start; min-height: 44px; padding: 6px 0; border: 0; background: transparent;
-  color: var(--tf-primary); font: 500 13px/20px var(--tf-font);
+  color: var(--tf-action-text); font: 500 13px/20px var(--tf-font);
 }
 .purchase-v3-picker > small { margin: 12px 0 0; }
 .tf-app.tf-approved .purchase-v3-supplier-form .tf-editable-field {

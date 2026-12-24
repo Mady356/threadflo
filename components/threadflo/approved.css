@@ -649,7 +649,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .tf-action-row {justify-content:space-between;width:100%;text-align:left;}
 .tf-camera-shutter { width:56px; height:56px; flex:none; border:6px solid var(--tf-card); border-radius:50%; background:var(--tf-card); box-shadow:inset 0 0 0 1px var(--tf-border),0 0 0 1px var(--tf-border); padding:0; }
 .tf-camera-shutter:disabled { opacity:.55; }
-.tf-inline-add-action {display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:0 4px;border:0;background:transparent;color:var(--tf-primary);font:500 13px/18px var(--tf-font);text-align:left;cursor:pointer;}
+.tf-inline-add-action {display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:0 4px;border:0;background:transparent;color:var(--tf-action-text);font:500 13px/18px var(--tf-font);text-align:left;cursor:pointer;}
 .tf-inline-add-action:disabled {opacity:.5;cursor:default;}
 
 /* Purchase state-specific action appearance stays with the canonical owner. */

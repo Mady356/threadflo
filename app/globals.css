@@ -55,6 +55,8 @@
   --tf-primary-dark: #536d9b;
   --tf-primary-soft: #e2e7ef;
   --tf-on-primary: #1a1a2e;
+  /* Text links and inline actions. Figma ajrakh/700: 5.0:1 on white (--tf-primary is 2.7:1 as text). */
+  --tf-action-text: #5c6f95;
   --tf-warning: #80500f;
   --tf-warning-soft: #fff1dc;
   --tf-danger: #8A4A42;
