@@ -51,6 +51,12 @@ export const SUITES = [
   // HQ agents (read/propose only).
   { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
   { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
+  // Supplier capabilities (build-for-review; read/propose only; synthetic fixtures).
+  { name: 'agents-supplier-bill-checker', area: 'Supplier bill checker: arithmetic, GST type, GSTIN, HSN, duplicates', cmd: npm('test:agents:supplier-bill-checker'), script: 'test:agents:supplier-bill-checker' },
+  { name: 'agents-supplier-price-list', area: 'Supplier price-list comparison and price changes', cmd: npm('test:agents:supplier-price-list'), script: 'test:agents:supplier-price-list' },
+  { name: 'agents-supplier-po-chaser', area: 'Purchase-order chaser: open, overdue, short and over-supplied lines', cmd: npm('test:agents:supplier-po-chaser'), script: 'test:agents:supplier-po-chaser' },
+  { name: 'agents-supplier-scorecard', area: 'Supplier scorecard: sample-gated delivery, QC, returns and price counts', cmd: npm('test:agents:supplier-scorecard'), script: 'test:agents:supplier-scorecard' },
+  { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
