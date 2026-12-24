@@ -293,7 +293,9 @@
     "test:agents:alterations": "node --import tsx --test scripts/alterations.test.mjs",
     "test:agents:cod-calendar": "node --import tsx --test scripts/cod-calendar.test.mjs",
     "test:agents:payment-claims": "node --import tsx --test scripts/payment-claims.test.mjs",
-    "test:agents:order-cash": "node --import tsx --test scripts/rto-risk.test.mjs scripts/alterations.test.mjs scripts/cod-calendar.test.mjs scripts/payment-claims.test.mjs"
+    "test:agents:courier-bill-audit": "node --import tsx --test scripts/courier-bill-audit.test.mjs",
+    "test:agents:courier-chooser": "node --import tsx --test scripts/courier-chooser.test.mjs",
+    "test:agents:order-cash": "node --import tsx --test scripts/rto-risk.test.mjs scripts/alterations.test.mjs scripts/cod-calendar.test.mjs scripts/payment-claims.test.mjs scripts/courier-bill-audit.test.mjs scripts/courier-chooser.test.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
