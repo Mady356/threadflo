@@ -17,6 +17,7 @@ import {
   isCalendarDate,
 } from "../../threadflo/business-calendar";
 import { jobOverdue } from "../reports";
+import type { KhataSummary } from "./karigar-khata";
 import {
   qualityKey,
   type QualitySignal,
@@ -99,6 +100,12 @@ export type KarigarPlanOptions = {
    * is proposed after the others. "Not enough jobs" is never a penalty.
    */
   quality?: QualitySignal | null;
+  /**
+   * Optional summary from `buildKarigarKhata`. Advance outstanding per karigar is
+   * shown as a fact beside the assignments. It is never read when ranking, so
+   * allocations are identical with and without it.
+   */
+  khata?: KhataSummary | null;
 };
 
 export function planKarigars(
@@ -466,6 +473,28 @@ export function planKarigars(
       complete: proposed.every((a) => a.costMinor !== null),
       label: "Piece-rate cost of proposed work (cost only, not profit).",
     },
+    ...(options.khata
+      ? {
+          karigarAccounts: snapshot.karigars
+            .map((k) => {
+              const row = Object.hasOwn(options.khata!.byKarigar, k.id)
+                ? options.khata!.byKarigar[k.id]
+                : null;
+              return {
+                karigarId: k.id,
+                status: !row
+                  ? ("no_khata_entries" as const)
+                  : row.settlementProposed
+                    ? ("stated" as const)
+                    : ("not_stated" as const),
+                advanceOutstandingMinor: row?.advanceOutstandingMinor ?? null,
+                khataAsOf: options.khata!.today,
+                note: "Fact from the karigar khata. Not used to choose or order karigars.",
+              };
+            })
+            .sort((a, b) => a.karigarId.localeCompare(b.karigarId)),
+        }
+      : {}),
     caveats,
     notice: KARIGAR_NOTICE,
     authorizedActions: [],

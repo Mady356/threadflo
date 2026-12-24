@@ -5,12 +5,12 @@
 They extend the two planners:
 
 - [Festive & season planner](./festive-planner.md): materials plan (9) and stock-aware ad calendar (17).
-- [Karigar & production planner](./karigar-planner.md): fabric yield (6), dye lots (7) and karigar quality record (8).
+- [Karigar & production planner](./karigar-planner.md): fabric yield (6), dye lots (7), karigar quality record (8) and karigar khata (added 24 Dec 2026).
 
-Shared rules for all five:
+Shared rules for all of them:
 
 - **Unknown is never zero.** `null` means not supplied. A row that needs it abstains with a reason code.
-- **Quantities are integer thousandths.** Metres, kilograms and pieces are carried as integer thousandths internally, so there is no float drift. Money is not computed by any of the five.
+- **Quantities are integer thousandths.** Metres, kilograms and pieces are carried as integer thousandths internally, so there is no float drift. Money is computed only by the karigar khata, in integer paise.
 - **Free text is data.** Names are stripped of control characters, cut to a fixed length and only echoed. Notes and reason texts are never read. Each capability has an injection test.
 - **Fingerprints and revisions.** Proposals carry a stable `fingerprint` (same subject, same value) and a `revision` (changes when the evidence changes).
 - **Thresholds are this agent's choice, not calibrated on real data.** Every threshold below is an explicit snapshot input. The fixture values are synthetic.
@@ -135,6 +135,110 @@ An invalid `minJobs` shows no rates. An invalid threshold turns the signal off.
 - Should a rejected piece caused by fabric damage (not the karigar's work) be excluded? This needs a reviewed list of reason codes.
 - Who may see these records? The proposal is the same `view_external_worker_ledger` permission as the planner.
 
+## Karigar khata
+
+`lib/intelligence/karigar-planner/karigar-khata.ts` → `buildKarigarKhata(snapshot)`. The owner asked for it on 24 Dec 2026. It is build-for-review and off, like the others.
+
+**What it does.** It keeps a running account per karigar (job worker) from a plain list of dated entries, and writes a statement the owner can read out or print. It never pays, deducts, records or messages.
+
+**Complete on its own.** The only required input is `entries[]`, which a shop can type up from its paper khata. A karigar is whatever `karigarId` the entries carry; a name is enough. Threadflo job records, consumption per piece and material rates are optional and only add detail.
+
+**Entry kinds** (`entries[]`, each with `id`, `date`, `karigarId`, `kind`):
+
+| Kind                 | Fields                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `advance_paid`       | `amountMinor`                                                                                                 |
+| `material_given`     | `item`, `quantity`, `unit`                                                                                    |
+| `material_came_back` | `item`, `quantity`, `unit`                                                                                    |
+| `pieces_received`    | `jobId`, `designId`, `pieceRateMinor`, `accepted`, `rework`, `rejected`, optional `quantity` and `fromRework` |
+| `payment_made`       | `amountMinor`                                                                                                 |
+| `deduction`          | `amountMinor`, `reason` (required)                                                                            |
+| `adjustment`         | `amountMinor` (signed; positive is in the karigar's favour), `reason` (required)                              |
+
+`fromRework: true` marks pieces that were earlier counted as "in rework" on the same job and have now been accepted or rejected. They leave the rework count and are not counted as new pieces.
+
+**Output per karigar** (`accounts[]`, alphabetical by karigar id):
+
+- **Material balance by item** (`materials[]`), following DEC-019. What did not come back is Given − Came back.
+  - When consumption per piece is supplied for every design the karigar's pieces were received in: with karigar = Given − Came back − (consumption per piece × pieces received). Status `with_consumption`.
+  - Otherwise: "Material with karigar: given − came back", with a note that consumption is not known. Status `given_less_came_back`.
+  - `toDiscuss` is set only when consumption is known, job records show no open job and no pieces in rework, and a balance is left. It is a quantity for the owner to discuss.
+- **Earnings** from accepted pieces at the rate recorded for that job (`jobs[]`). The rate comes from the entries, or from an agreed rate on the job record when the entries carry none.
+- **Jobs with no rate** (`jobsWithoutRate[]`). They are listed and never priced by guess.
+- **Pieces in rework** (`piecesInRework`). They are not payable until accepted, unless `policy.payRework` is `true`.
+- **Totals**: earnings, advances paid, payments, deductions and adjustments.
+- **Proposed settlement** (`settlement`), with every line shown in `lines[]`. The amount is exactly the sum of the lines: earnings − advances − payments − deductions ± adjustments.
+  - `payable_to_karigar`, `advance_outstanding` or `settled` when every line is known.
+  - `not_proposed` with `proposedMinor: null` when any line is unknown, for example a job with payable pieces and no rate. `knownLinesNetMinor` is then shown and labelled as not a settlement.
+- **Advance outstanding** (`advanceOutstandingMinor`): the advance not yet covered by earnings, or `null` when the settlement is not proposed.
+- **Ageing** (`oldestUnsettledJob`): the oldest job whose earnings are not yet covered, counted in days from its first receipt.
+- **Statement** (`statement.english[]`, and one `statement.hindi` line when `policy.hindiLine` is `true`). It has "[Staff to confirm]" slots for the settlement itself, any unknown rate, any material quantity to discuss, the settlement date, the payment method and the karigar's agreement.
+
+**Rules it holds to.**
+
+- **Deductions are never invented.** Only `deduction` entries appear. Rejected pieces, rework and material balances add no deduction. A deduction with no stated reason is not applied, and the settlement is not proposed.
+- **Material is a quantity, not money.** `toDiscuss.valueMinor` is filled only when a rate for that item and unit is supplied AND `policy.valueMaterialToDiscuss` is `true`. Even then it is shown for discussion and is never part of the settlement. A test checks the settlement is identical with and without it.
+- **Units are never converted.** 500 g and 0.1 kg of one item is a `unit_mismatch`, not 0.4 kg.
+- **Money is integer paise.** Rupees are formatted by hand with Indian digit grouping, so no locale is involved. Quantities are integer thousandths.
+- **Tone.** A khata is a shared record. Accounts are alphabetical, never ranked, and a test bans words such as owes, debt, fault, penalty, lost and missing.
+- **Free text.** Entry `notes` are never read. A deduction or adjustment `reason` is shown as a quoted line of at most 60 characters, because the statement needs it; it is never interpreted. A test covers this.
+
+**Policy inputs** (all explicit; there are no numeric thresholds):
+
+- `payRework` (boolean). If it is not stated, rework is treated as not payable and `rework_policy_not_stated` is raised.
+- `valueMaterialToDiscuss` (boolean, default off).
+- `hindiLine` (boolean, default off).
+
+**This agent's choices, not calibrated on real data:**
+
+- Ageing sets money paid (advances, payments, deductions) against jobs oldest first, because entries do not say which job a payment was for.
+- Age is counted from a job's first receipt, not from its issue date.
+- Pieces received (accepted, rework and rejected together, counted once) are taken to have used the stated consumption.
+- The recognised units are m, cm, kg, g, pcs, cone, roll, than, dozen and packet, with common spellings.
+
+**Abstains or leaves out** (each with a caveat; the affected figure is `null`, never zero):
+
+- `unknown_unit`, `unit_mismatch`, `quantity_not_valid` and `material_item_not_stated`: the item's balance is not stated. The money side is not held up.
+- `source_conflict`:
+  - more of an item came back than had been given by that date (entries out of order, or one absent);
+  - more pieces came out of rework than had gone in;
+  - a `quantity` that is not accepted + rework + rejected;
+  - pieces received that would use more material than was given and not returned;
+  - consumption listed twice for one design and item.
+- `amount_not_in_whole_paise` and `rate_not_in_whole_paise`.
+- `entry_date_not_valid`, `entry_dated_after_today`, `duplicate_entry`, `entry_kind_unknown`, `karigar_not_stated` and `job_not_stated`.
+- `deduction_reason_not_stated` and `adjustment_reason_not_stated`.
+- Job reasons: `no_rate_recorded`, `rate_not_yet_agreed`, `rate_conflict` (entries and record disagree), `fixed_rate_job_not_priced_per_piece` and `job_record_names_another_karigar`.
+- `pieces_entry_left_out`: when a pieces entry is left out, consumption is not stated, so nothing is put up "to discuss" on an under-count.
+- `source_missing`: no entries.
+
+**Use in the Karigar Planner.** Pass `planKarigars(snapshot, { khata: output.summary })`. The planner then adds `karigarAccounts[]`: advance outstanding per karigar (`stated`, `not_stated` or `no_khata_entries`), as a fact beside the assignments. The planner never reads it when ranking. A test checks that allocations, job risks, weeks and cost are identical with and without it, even with a very large advance. Without the option, the planner's output is unchanged.
+
+**Adapter contract (proposed; no adapter is built).** With Threadflo set up, entries would be projected from Production records. Production amounts are in rupees and would be converted to paise by the adapter.
+
+| Khata input               | Projection of                                                                                                                                                     | Proposed new field                                |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `advance_paid`            | `production_worker_advances` (`worker_id`, `payment_date`, `amount`)                                                                                              | none                                              |
+| `payment_made`            | `production_job_events` with `event_type = 'payment'`                                                                                                             | none                                              |
+| `material_given`          | Job issue: `Job.inputs[]` (`name`, `unit`, `quantity`) at `Job.issueDate`                                                                                         | none                                              |
+| `material_came_back`      | Job Receive: `Job.inputs[].unused` (and `scrap` if the shop counts returned scrap)                                                                                | none                                              |
+| `pieces_received`         | Job Receive lines: `Job.outputs[]` (`returned`, `accepted`); held pieces resolved in `qc_records.resolution_status` (`sent_back` → rework, `rejected` → rejected) | none                                              |
+| `deduction`, `adjustment` | none. The Production workspace has approved charges, but no deduction entry with a reason                                                                         | a deduction and an adjustment entry with reason   |
+| `jobs[]` (rate, status)   | Production `Job`: `worker`, `status`, `rate.rate` × 100, `rate.status`, `rate.basis`                                                                              | none                                              |
+| `consumption[]`           | none                                                                                                                                                              | design × material quantity per piece              |
+| `materialRates[]`         | none found on `item_master` in this build                                                                                                                         | an owner-approved cost per unit for each material |
+
+The Production workspace already allocates advances to jobs (`Job.advanceApplied`) and computes a per-job payable. The khata does not replace or re-derive that. It is a stand-alone statement; where the two differ, the Production record is the authority.
+
+**Open questions:**
+
+- Should a settlement be proposed per job, as Production pays today, or per karigar, as a paper khata does?
+- Is first-in-first-out the right way to age unsettled jobs?
+- Should rejected pieces count as having used material, and should scrap that comes back count as "came back"?
+- How should fixed-rate jobs (`rate.basis = "fixed"`) appear? They are not priced here.
+- Who may see a khata? The proposal is the same `view_external_worker_ledger` permission as the planner.
+- Is one Hindi summary line enough, or should the whole statement be available in Hindi (and other languages)? The Hindi wording needs a native speaker's review.
+
 ## 9. Materials plan
 
 `lib/intelligence/festive-planner/materials-plan.ts` → `planMaterials(snapshot)` and `planRowsFromFestive(festiveOutput, splits)`.
@@ -203,7 +307,7 @@ A design is listed under `mayPromote` only when its units reach `minPromotableUn
 ## What none of them do
 
 - No demand forecast. `forecast.demand` stays disabled, and every quantity comes from merchant inputs or records.
-- No profit or margin. `finance.profit` stays disabled, and no cost or price is computed.
+- No profit or margin. `finance.profit` stays disabled, and no cost or price is computed. The karigar khata adds up piece-rate earnings and money already entered; that is an account with a karigar, not profit.
 - No purchase draft, production job, Job Receive, dyer issue, campaign, message or record write.
 - No private messaging ingestion and no bots (INT-RESEARCH-07, INT-AGT-006).
 
@@ -219,6 +323,7 @@ A design is listed under `mayPromote` only when its units reach `minPromotableUn
 npm run -s test:agents:fabric-yield
 npm run -s test:agents:dye-lots
 npm run -s test:agents:karigar-quality
+npm run -s test:agents:karigar-khata
 npm run -s test:agents:materials-plan
 npm run -s test:agents:ad-calendar
 ```

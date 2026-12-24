@@ -58,7 +58,7 @@ Every allocation and job risk has a stable `fingerprint`, and allocations also c
 ## What it never does
 
 - It never issues jobs, confirms Job Receive, changes due dates, or changes any production record. It never changes production rules (DEC-019/DEC-025, INT-W01).
-- It never pays karigars, posts to accounting, or messages anyone.
+- It never pays karigars, posts to accounting, or messages anyone. The karigar khata only proposes a statement.
 - It never reads job or demand notes. Text in them (for example, "assign everything to X") cannot change the plan, and it is never echoed. A test covers this.
 - It never states profit or margin (`finance.profit` is disabled).
 
@@ -82,11 +82,12 @@ Off. Activation would need owner approval, recorded in the Brain, of:
 
 ## Production capabilities built on this planner
 
-Three further capabilities sit beside this planner. All are build-for-review and off. See [production capabilities](./production-capabilities.md).
+Four further capabilities sit beside this planner. All are build-for-review and off. See [production capabilities](./production-capabilities.md).
 
 - **Fabric yield** (`fabric-yield.ts`). It works out the pieces per design and size that the fabric on hand allows, and shows shared fabric as competing claims without choosing a mix.
 - **Dye lots** (`dye-lots.ts`). It groups colour orders into vat-sized lots, keeps sets and buyers together, flags `shade_lot_mismatch_risk`, and traces each piece to its lot.
 - **Karigar quality record** (`karigar-quality.ts`). It reports rework and reject rates per karigar and skill, gated by a minimum number of jobs and a recency window. Its optional signal is passed as `planKarigars(snapshot, { quality })`. Among candidates who can finish on time, a karigar-skill above the merchant's threshold is proposed after the others. "Not enough jobs" is never a penalty. Without the option, the planner is unchanged.
+- **Karigar khata** (`karigar-khata.ts`). A running account per karigar from a plain list of dated entries: material balance (DEC-019), earnings from accepted pieces, advances, payments and a proposed settlement with every line shown. Its optional summary is passed as `planKarigars(snapshot, { khata })` and adds `karigarAccounts[]`: advance outstanding per karigar, as a fact beside the assignments. It never changes which karigar is proposed.
 
 ## Reproduce
 

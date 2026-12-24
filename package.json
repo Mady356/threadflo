@@ -294,6 +294,7 @@
     "test:agents:fabric-yield": "node --import tsx --test scripts/fabric-yield.test.ts",
     "test:agents:dye-lots": "node --import tsx --test scripts/dye-lots.test.ts",
     "test:agents:karigar-quality": "node --import tsx --test scripts/karigar-quality.test.ts",
+    "test:agents:karigar-khata": "node --import tsx --test scripts/karigar-khata.test.ts",
     "test:agents:materials-plan": "node --import tsx --test scripts/materials-plan.test.ts",
     "test:agents:ad-calendar": "node --import tsx --test scripts/ad-calendar.test.ts"
   },

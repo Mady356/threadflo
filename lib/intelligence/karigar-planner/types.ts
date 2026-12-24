@@ -138,6 +138,18 @@ export type KarigarPlannerOutput = {
   weeks: WeekShortfall[];
   overdueShortfall: number;
   cost: { totalMinor: number; complete: boolean; label: string };
+  /**
+   * Present only when a khata summary was supplied. Advance outstanding per
+   * karigar, as a fact beside the assignments; `null` = not stated (unknown is
+   * never zero). It never affects which karigar is proposed.
+   */
+  karigarAccounts?: Array<{
+    karigarId: string;
+    status: "stated" | "not_stated" | "no_khata_entries";
+    advanceOutstandingMinor: number | null;
+    khataAsOf: string;
+    note: string;
+  }>;
   caveats: Array<{ code: string; detail: string; evidence: string[] }>;
   notice: string;
   authorizedActions: [];
