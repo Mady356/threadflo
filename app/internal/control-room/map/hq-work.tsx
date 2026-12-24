@@ -7,7 +7,7 @@ import { atlas } from "@/lib/living-map/atlas";
 import {
   agentName, countdown, difficultyLabel, endsWith, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
   awaitsMac, isApproved, isDigest, isJudgeJob, isLeased, isOnline, isStewardJob, jobKindLabel, jobPath, jobStatus, jobStep, jobUsage, judgeSteps, needsApproval, openStewardJob, plannedAround, plannedLine,
-  readPlan, readUsage, reasonText, relativeTime, sentTo, steps, stewardSteps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
+  readPlan, readUsage, openModelRecord, reasonText, relativeTime, sentTo, steps, stewardSteps, taskAgents, tierName, titleFor, usageLine, usageRowText, usageTotalsText, weekUsage, type JobUsage, type KnownPlan, type Pair,
   type WorkerDeviceView,
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
@@ -196,6 +196,21 @@ export function WeekCard({ queue }: { queue: Queue }) {
         <dd>{formatDuration(agent.seconds)} · {agent.tokens === null ? "tokens not reported" : formatTokens(agent.tokens)}</dd></div>)}
     </dl>
     <small>Last 7 days. Time is what the agents’ processes ran. Tokens are what each CLI reported; nothing is estimated.</small>
+  </section>;
+}
+
+/** How the open model does on the small tasks it gets. Absent until a job used one. */
+export function OpenModelCard({ queue }: { queue: Queue }) {
+  const record = queue.status === "ready" && queue.data ? openModelRecord(queue.data.jobs) : null;
+  if (!record) return null;
+  return <section className={base.card} aria-label="Open model" data-open-model>
+    <h2>Open model</h2>
+    <dl className={base.pairs}>
+      <div><dt>Tasks it finished itself</dt><dd>{record.own}</dd></div>
+      <div><dt>Tasks another agent took over</dt><dd>{record.taken}</dd></div>
+      {record.stopped > 0 && <div><dt>Jobs that stopped</dt><dd>{record.stopped}</dd></div>}
+    </dl>
+    <small>From the jobs HQ still lists. Another agent reviews every task.</small>
   </section>;
 }
 
@@ -516,6 +531,7 @@ function Limits({ plan }: { plan: KnownPlan }) {
     ["Corrections", limits.corrections && limits.corrections + " per task" + (plan.loop ? " and round" : "")],
     ["Local model tasks", limits.localCorrections && limits.localCorrections + " correction · " + limits.localMinutes + " min per start"],
     ["Cloud model tasks", limits.cloudCorrections && limits.cloudCorrections + " correction · " + limits.cloudMinutes + " min per start"],
+    ["When another agent takes over", limits.backupCorrections && limits.backupCorrections + " correction"],
     ["Output", plan.delivery?.opens ? "Draft pull request" : "Local patch"]];
   return <section className={base.card} aria-label="Limits">
     <h2>Limits</h2>

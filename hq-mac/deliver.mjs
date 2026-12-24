@@ -98,7 +98,7 @@ export function pullRequestText({goal,title,plan,patches,tests,screen}){
   return ['### Task '+(k+1)+' · '+(say(t.component,100)||'component not named'),'',
    ...(say(t.instructions,600)?[say(t.instructions,600),'']:[]),
    '- Files: '+t.files.map(f=>'`'+f.replaceAll('`','')+'`').join(', '),
-   '- Built by '+agent(p.builder||t.builder)+', reviewed by '+agent(p.reviewer||t.reviewer)+(p.round?' after '+p.round+(p.round===1?' correction':' corrections'):''),
+   '- Built by '+agent(p.builder||t.builder)+', reviewed by '+agent(p.reviewer||t.reviewer)+(t.backup&&p.builder===t.backup?'. '+agent(t.builder).replace(/^a/,'A')+' tried first and could not finish it':p.round?' after '+p.round+(p.round===1?' correction':' corrections'):''),
    '- Check: '+(say(t.checks,160)||'none named'),''];
  });
  const {cases=0,staticOnly=0}=tests||{},suites=Array.isArray(tests?.suites)?tests.suites:[];

@@ -610,7 +610,7 @@ test("a plan with a local-model task round-trips both approvals, and running out
   const parked = await view(first);
   assert.deepEqual(parked.plan.tasks.map((task: { difficulty: string; builder: string; reviewer: string }) => [task.difficulty, task.builder, task.reviewer]),
     [["hard", "claude", "codex"], ["simple", "local", "codex"], ["simple", "local", "claude"]]);
-  assert.deepEqual([parked.plan.localModel, parked.plan.limits.localCorrections, parked.plan.limits.maxStarts], ["qwen2.5-coder:32b", "1", "14"]);
+  assert.deepEqual([parked.plan.localModel, parked.plan.limits.localCorrections, parked.plan.limits.maxStarts], ["qwen2.5-coder:32b", "1", "22"]);
   // The server's digest of the stored plan is the Mac's digest of the plan it sent.
   const spec = (await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [first])).rows[0].packet.spec;
   assert.equal(parked.planSha256, planDigest(spec, parked.plan));
@@ -618,7 +618,7 @@ test("a plan with a local-model task round-trips both approvals, and running out
   await later();
   const done = await view(first);
   assert.deepEqual([done.state, done.macApproved, mac.starts], ["awaiting_delivery", true, 1]);
-  assert.deepEqual(mac.routings.at(-1), parked.plan.tasks.map((task: { builder: string; reviewer: string }) => ({ builder: task.builder, reviewer: task.reviewer })));
+  assert.deepEqual(mac.routings.at(-1), parked.plan.tasks.map((task: { builder: string; reviewer: string; backup?: string }) => ({ builder: task.builder, reviewer: task.reviewer, ...(task.backup ? { backup: task.backup } : {}) })));
 
   // Codex runs out of tokens during the run: the job fails, one event says who and until when, nothing else runs.
   const second = await queue();
@@ -906,11 +906,11 @@ test("a plan with cloud-built tasks round-trips both approvals with its service 
   assert.deepEqual(parked.plan.tasks.map((task: { difficulty: string; builder: string; reviewer: string }) => [task.difficulty, task.builder, task.reviewer]),
     [["hard", "claude", "codex"], ["simple", "cloud", "codex"], ["simple", "cloud", "claude"]]);
   assert.deepEqual([parked.plan.openModel, parked.plan.limits.cloudCorrections, parked.plan.limits.cloudMinutes, parked.plan.limits.maxStarts],
-    [openModel, "1", "10", "14"]);
+    [openModel, "1", "10", "22"]);
   // What a founder reads on the job page before approving.
   const shown = readPlan(parked.plan);
   assert.equal(shown?.kind === "plan" && sentTo(shown), "Simple tasks are sent to OpenRouter (qwen/qwen3-coder:free). Free tiers may log prompts.");
-  assert.equal(shown?.kind === "plan" && taskAgents(shown.tasks[1], shown), "Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Codex");
+  assert.equal(shown?.kind === "plan" && taskAgents(shown.tasks[1], shown), "Open model on OpenRouter (qwen/qwen3-coder:free), then Claude Code if it cannot finish · reviewed by Codex");
   // The server's digest of the stored plan is the Mac's digest of the plan it sent: the approval covers the service and model.
   const spec = (await admin.query("SELECT packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [first])).rows[0].packet.spec;
   assert.equal(parked.planSha256, planDigest(spec, parked.plan));
@@ -927,7 +927,7 @@ test("a plan with cloud-built tasks round-trips both approvals with its service 
   assert.deepEqual([done.state, done.macApproved, mac.starts, mac.dialogs.length], ["awaiting_delivery", true, 1, 1]);
   // The Mac dialog was given the same plan and digest HQ approved, service and model included.
   assert.deepEqual([mac.dialogs[0].planSha256, mac.dialogs[0].plan.openModel], [parked.planSha256, openModel]);
-  assert.deepEqual(mac.routings.at(-1), parked.plan.tasks.map((task: { builder: string; reviewer: string }) => ({ builder: task.builder, reviewer: task.reviewer })));
+  assert.deepEqual(mac.routings.at(-1), parked.plan.tasks.map((task: { builder: string; reviewer: string; backup?: string }) => ({ builder: task.builder, reviewer: task.reviewer, ...(task.backup ? { backup: task.backup } : {}) })));
 
   // Usage: in the stored receipt, and the same summary as one event recorded before the result.
   const used = done.candidate.receipt.usage;
@@ -961,7 +961,7 @@ test("a plan with cloud-built tasks round-trips both approvals with its service 
   assert.equal(mac.starts, 1);
   mac.out = {};
 
-  // The limit is reached during a run: the job fails, one event says the cloud model and until when, and the usage so far is kept.
+  // The limit is reached during a run: the approved plan names who takes over, so the job goes on and records its result.
   const third = await queue();
   await client.tick();
   await founderControl(app, founder, { action: "approve_plan", goal: third, planSha256: (await view(third)).planSha256 });
@@ -970,9 +970,9 @@ test("a plan with cloud-built tasks round-trips both approvals with its service 
   await later();
   const stopped = await workerOverview(app, third);
   const job = stopped.jobs.find(item => item.goal === third)!;
-  assert.deepEqual([job.state, job.reason, mac.starts], ["failed", "provider_exhausted", 2]);
+  assert.deepEqual([job.state, job.reason, mac.starts], ["awaiting_delivery", null, 2]);
   assert.deepEqual(stopped.events.filter(event => event.kind === "provider_exhausted").map(event => event.details),
-    [{ provider: "cloud", until: new Date(until).toISOString() }]);
+    []);
   assert.equal(jobUsage(job, stopped.events)?.totals.starts, 6);
 });
 

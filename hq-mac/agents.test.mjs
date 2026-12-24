@@ -742,7 +742,7 @@ test('service pipe: a plan with cloud-built tasks names the service through both
  // The plan names the builder as cloud, with the service and model, and a subscription reviewer for each task.
  assert.deepEqual(job.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['simple','cloud','claude'],['simple','cloud','codex'],['simple','cloud','claude']]);
  assert.deepEqual(job.plan.openModel,{backend:'openrouter',model:'qwen/qwen3-coder:free'});
- assert.deepEqual([job.plan.limits.cloudCorrections,job.plan.limits.cloudMinutes,job.plan.limits.maxStarts],['1','10','12']);
+ assert.deepEqual([job.plan.limits.cloudCorrections,job.plan.limits.cloudMinutes,job.plan.limits.maxStarts],['1','10','24']);
  // Restart with the plan approved, so the parked wait is short.
  s.proc.kill('SIGKILL');await new Promise(r=>setTimeout(r,200));
  const file=join(s.app,'worker-job.json');
@@ -753,7 +753,7 @@ test('service pipe: a plan with cloud-built tasks names the service through both
  assert.equal(confirms.length,1);assert.equal(confirms[0].digest,job.planSha256);
  const text=confirms[0].text;
  assert.ok(text.includes('\nSimple tasks are sent to OpenRouter (qwen/qwen3-coder:free). Free tiers may log prompts.\n'));
- assert.ok(text.includes('Task 1 · simple · built by Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Claude Code'));
+ assert.ok(text.includes('Task 1 · simple · built by Open model on OpenRouter (qwen/qwen3-coder:free), then Codex if that model cannot finish it · reviewed by Claude Code'));
  assert.ok(text.includes('cloud-model tasks: 1 correction, 10 minutes per start'));
  assert.deepEqual(reports.at(-1),{goal:job.goal,fence:2,state:'failed',reason:'mac_declined'});
  // Planned once by Codex. No builder started, so the key was never asked for.

@@ -15,6 +15,11 @@ test('a plan is small only when everything about it is known and modest',()=>{
  assert.equal(size(plan({limits:{maxStarts:'12'},loop:{rounds:'2',hours:'1',until:[]}})),'small');
  for(const read of ['assess','steward'])assert.equal(size({format:'threadflo-hq-mac/'+read+'/1'}),'small');
 });
+test('a backup counts in the starts, and must be a known agent',()=>{
+ assert.equal(size(plan({tasks:[task({builder:'local',backup:'claude'})],limits:{maxStarts:'8'}})),'small');
+ assert.equal(size(plan({tasks:[task({builder:'local',backup:'someone'})],limits:{maxStarts:'8'}})),'big');
+ assert.equal(size(plan({tasks:[task({builder:'cloud',backup:'claude'})],limits:{maxStarts:'8'}})),'big');
+});
 test('unknown, unreadable or odd is always big',()=>{
  for(const p of [null,undefined,'',0,[],{},{format:'threadflo-hq-mac/v6/1',tasks:[task()],limits:{maxStarts:'2'}},plan({tasks:[]}),plan({tasks:'x'}),plan({tasks:[null]}),plan({tasks:[task({files:[]})]}),
   plan({tasks:[task({files:[7]})]}),plan({tasks:[task({files:['../x.ts']})]}),plan({tasks:[task({files:['/etc/x']})]}),plan({tasks:[task({builder:'someone'})]}),plan({tasks:[task({reviewer:undefined})]}),

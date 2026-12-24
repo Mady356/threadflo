@@ -39,7 +39,8 @@ export function jobSize(value: unknown): JobSize {
     files.push(...task.files as string[]);
   }
   if (plan.openModel !== undefined || tasks.some(task => task!.builder === "cloud")) return big("it sends code to an outside model");
-  if (!tasks.every(task => ["claude", "codex", "gemini", "cursor", "local"].includes(String(task!.builder)) && ["claude", "codex", "gemini", "cursor"].includes(String(task!.reviewer)))) return unread;
+  if (!tasks.every(task => ["claude", "codex", "gemini", "cursor", "local"].includes(String(task!.builder)) && ["claude", "codex", "gemini", "cursor"].includes(String(task!.reviewer)) &&
+    (task!.backup === undefined || ["claude", "codex", "gemini", "cursor"].includes(String(task!.backup))))) return unread;
   const until = plan.loop === undefined ? [] : object(plan.loop)?.until;
   if (!Array.isArray(until)) return unread;
   if (until.length) return big("it runs the app’s own tests on this Mac");
