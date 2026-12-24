@@ -7,6 +7,7 @@ import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
 import type { TodosView } from "./hq-todos-view";
 import { deliveryReason, jobDelivery, planDelivery, type PlanDelivery } from "./hq-delivery";
 import { planContext, planNotes, planPicture, type JobContext, type PlanNotes } from "./hq-job-context-view";
+import { cloudDevice, cloudFormat, cloudName } from "./hq-cloud-view";
 import { jobShip, shipText } from "./hq-ship";
 import { planLoop, type Loop } from "./hq-loop";
 
@@ -43,6 +44,8 @@ export type WorkerJobView = {
   context?: "given" | "left_out" | null;
   /** Started from a founder's picture in Slack. */
   picture?: boolean;
+  /** Claude plans and builds it in the cloud (hq-cloud.ts). No Mac is asked. Absent on older servers. */
+  cloud?: boolean;
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
@@ -63,6 +66,8 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   notes?: NotesView;
   /** Today: progress lines, planned builders and subscriptions out of tokens. Absent on older servers. */
   activity?: TodayActivityView;
+  /** Whether this HQ can start cloud jobs. Absent on older servers. */
+  cloud?: boolean;
   /** What a founder's connected chat did to this job, newest first (hq-chat-connector.md). Absent on older servers. */
   chatActions?: { action: string; planSha256: string | null; label: string | null; at: string }[];
   /** Today: the founders' to-do lists. Absent on older servers. */
@@ -90,7 +95,7 @@ export const needsApproval = (job: WorkerJobView) =>
 
 /** The plan is approved in HQ and waits for the Mac: for a person's click there, or for a small job the Mac's own start. */
 export const awaitsMac = (job: WorkerJobView) =>
-  job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved;
+  job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved && !job.cloud;
 /** Jobs that wait for a person: a founder's approval in HQ, or a confirmation on a Mac. The count on Today and in the tab title. */
 export const waitingJobs = (jobs: WorkerJobView[]) => jobs.filter(job => needsApproval(job) || awaitsMac(job)).length;
 /** "(2) Living Map | Threadflo": the tab says how many jobs wait, and nothing when none do. */
@@ -129,6 +134,12 @@ const reasons: Record<string, string> = {
   hq_unreachable: "the Mac lost contact with HQ",
   stopped_on_mac: "it was stopped on the Mac",
   run_refused: "the Mac refused to start the run",
+  cloud_unreachable: "Claude’s cloud did not answer, so HQ does not know whether a session started. Look at claude.ai/code before you try again",
+  cloud_limit: "Claude’s cloud has started too many sessions in the last hour, or the Claude plan is at its limit",
+  cloud_refused: "Claude refused HQ’s key for cloud jobs. Make a new one and put it in Vercel (Connections → Claude in the cloud)",
+  cloud_paused: "the task that starts cloud jobs is paused or changed in Claude",
+  cloud_stopped: "Claude stopped and said why; the job’s history has its words",
+  cloud_not_as_planned: "the pull request never matched the approved plan, so HQ did not take it. Close it on GitHub",
   run_failed: "the run failed",
   run_incomplete: "the run stopped before it had a result; the job's history says where",
   review_unresolved: "the reviewer still found problems after the last correction, so the change was not sent",
@@ -180,18 +191,18 @@ export const reasonText = (code: string | null | undefined) =>
 export type Tone = "neutral" | "accent" | "warn" | "ok";
 export type JobStatus = { label: string; tone: Tone; needsYou: boolean };
 
-const macName = (job: WorkerJobView, devices: Pick<WorkerDeviceView, "id" | "name">[], id = job.worker) =>
+const macName = (job: WorkerJobView, devices: Pick<WorkerDeviceView, "id" | "name">[], id = job.worker) => id === cloudDevice ? cloudName :
   devices.find(device => device.id === id)?.name ?? (id && id === job.proposedBy ? job.proposedByName : null) ?? "a Mac";
 
 /** The one-line state shown in lists and as the job's tag. */
 export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "id" | "name">[] = []): JobStatus {
   switch (job.state) {
     case "queued": return { label: "Queued", tone: "neutral", needsYou: false };
-    case "claimed": case "discovery": return { label: "Planning on " + macName(job, devices), tone: "accent", needsYou: false };
+    case "claimed": case "discovery": return job.cloud ? { label: "Planning in the cloud", tone: "accent", needsYou: false } : { label: "Planning on " + macName(job, devices), tone: "accent", needsYou: false };
     case "awaiting_plan_approval":
       return needsApproval(job) ? { label: "Needs your approval", tone: "warn", needsYou: true }
-        : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
-    case "running": return { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
+        : { label: job.cloud ? "Starting in the cloud" : "Waiting for the Mac", tone: "accent", needsYou: false };
+    case "running": return job.cloud ? { label: "Building in the cloud", tone: "accent", needsYou: false } : { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
     case "candidate_ready": case "awaiting_delivery": {
       const delivery = jobDelivery(job)?.state, ship = jobShip(job);
       if (ship) { const { label, tone } = shipText(ship); return { label: "Pull request · " + label.toLowerCase(), tone, needsYou: ship.state === "ready" }; }
@@ -300,7 +311,7 @@ export function flatten(value: unknown, limit = 200): Pair[] {
 /** The plan exactly as `packetPlan()` in hq-mac/worker.mjs builds it, or a key/value fallback for anything else. */
 export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
   if (plan === null || plan === undefined) return null;
-  if (isObject(plan) && typeof plan.format === "string" && plan.format.startsWith("threadflo-hq-mac/") && Array.isArray(plan.tasks) &&
+  if (isObject(plan) && typeof plan.format === "string" && (plan.format.startsWith("threadflo-hq-mac/") || plan.format === cloudFormat) && Array.isArray(plan.tasks) &&
       isObject(plan.limits) && plan.tasks.every(task => isObject(task) && Array.isArray(task.files) && task.files.every(f => typeof f === "string"))) {
     const limits = plan.limits;
     return {
@@ -337,6 +348,11 @@ const errors: Record<string, string> = {
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",
   invalid_command: "HQ did not accept that request.",
+  cloud_unset: "Cloud jobs aren’t set up on this HQ yet. Connections → Claude in the cloud says how.",
+  cloud_no_pause: "Work in the cloud can’t be paused. Let it finish, or cancel it.",
+  cloud_no_loop: "A cloud job doesn’t repeat in rounds: Claude runs the tests itself. Turn “Keep going” off, or use a Mac.",
+  cloud_no_picture: "A cloud job can’t see a Slack picture yet. Describe it in words, or use a Mac.",
+  cloud_on_github: "This was built in the cloud. Change or merge its pull request on GitHub, or ask in its Claude session.",
   delivery_in_progress: "The Mac is working on this job’s pull request right now. Try again in a few minutes.",
   already_merging: "It is already being merged, or it is merged. Nothing happens twice.",
   stale_merge: "What was checked changed since you saw it, so this Merge no longer counts. Look at the latest state.",
@@ -477,8 +493,10 @@ export function exhaustedDetail(details: Record<string, unknown>, clock: (value:
 }
 
 /** What a plan says happens at the end, in plain words. */
-export function endsWith(plan: Pick<KnownPlan, "delivery">) {
+export function endsWith(plan: Pick<KnownPlan, "delivery"> & { format?: string }) {
   if (!plan.delivery) return null;
+  if (plan.format === cloudFormat) return { title: "Opens a draft pull request when it passes",
+    detail: `Claude pushes ${plan.delivery.branch} and opens a draft against main. HQ checks on GitHub that it changes only the files below. Nothing is merged: a founder reviews it and merges it on GitHub.` };
   return plan.delivery.opens ? { title: "Opens a draft pull request when it passes",
     detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. Nothing is merged by itself: a founder reviews it, and only a founder’s press on Merge merges it.` }
     : { title: "Patches stay on the Mac", detail: `No pull request is opened because ${deliveryReason(plan.delivery.reason)}.` };

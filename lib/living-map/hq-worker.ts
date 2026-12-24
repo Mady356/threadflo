@@ -5,6 +5,7 @@ import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/pha
 import { contractDigest } from "@/scripts/engineering-control-plane/phase4/contracts.mjs";
 import { deliveryAttempts, jobDelivery, plansPullRequest, readDeliveryReport } from "./hq-delivery";
 import { planPicture, readContext, readNotes } from "./hq-job-context-view";
+import { cloudDevice } from "./hq-cloud-view";
 import { jobSize } from "./hq-job-size";
 import { planLoop, readLoop, type Loop } from "./hq-loop";
 import { canChange, canCheck, jobShip, mergeMinutes, readShipReport, shipAttempts, storedShip, watchLooks } from "./hq-ship";
@@ -197,7 +198,9 @@ export async function replaceJob(client: PoolClient, founder: string, old: strin
   const { rows: [job] } = await client.query<{ state: string; packet: Json; plan: unknown; waiting: boolean; candidate: Json | null }>(
     `SELECT state, packet, plan, (${parked}) AS waiting, candidate FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [old]);
   if (!job) throw new WorkerError("unknown_goal", 404);
+  const cloud = job.packet.runner === "cloud";
   if (job.candidate && ["candidate_ready", "awaiting_delivery"].includes(job.state)) {
+    if (cloud) throw new WorkerError("cloud_on_github");
     const number = jobDelivery(job)?.number, ship = storedShip(job.candidate);
     // A Mac that is checking it now may finish: its answer no longer counts (`recordShip`).
     if (!number || !canChange(job)) throw new WorkerError(["merge", "merging", "merged"].includes(String(ship?.state)) ? "already_merging" : "invalid_transition");
@@ -205,7 +208,10 @@ export async function replaceJob(client: PoolClient, founder: string, old: strin
       [old, JSON.stringify({ ...job.candidate, ship: { state: "replaced", attempt: 0, by: founder, at: new Date().toISOString() } })]);
     return { packet: job.packet, plan: job.plan, built: number };
   }
-  if (["claimed", "discovery"].includes(job.state) || (job.state === "awaiting_plan_approval" && !job.waiting)) {
+  // Nothing in the cloud confirms a cancel. The session's key stops working at once instead.
+  if (cloud && job.state === "claimed") {
+    await client.query(`UPDATE ${jobs} SET state='cancelled', lease_expires_at=NULL, control=NULL, control_by=$2, updated_at=clock_timestamp() WHERE goal=$1`, [old, founder]);
+  } else if (["claimed", "discovery"].includes(job.state) || (job.state === "awaiting_plan_approval" && !job.waiting)) {
     await client.query(`UPDATE ${jobs} SET control='cancel', control_by=$2, updated_at=clock_timestamp() WHERE goal=$1`, [old, founder]);
   } else if (job.waiting || job.state === "queued" || job.state === "paused") {
     await client.query(`UPDATE ${jobs} SET state='cancelled', control=NULL, control_by=$2, updated_at=clock_timestamp() WHERE goal=$1`, [old, founder]);
@@ -233,6 +239,8 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
           (${parked} AND approved_plan_sha256=plan_sha256 AND (proposed_by=$1 OR any_device)))
         -- A picture only goes to an app that can show it to its planner. An older app would plan from the words alone.
         AND ($4 OR packet->'picture' IS NULL)
+        -- HQ starts cloud jobs itself (hq-cloud.ts). No Mac takes one.
+        AND packet->>'runner' IS DISTINCT FROM 'cloud'
         -- A part of a plan only goes to an app that can build one. An older app would refuse and end the job.
         AND ($5 OR packet->>'kind' IS DISTINCT FROM 'part')
         AND (NOT $6 OR state='awaiting_plan_approval')
@@ -553,8 +561,8 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
   return transaction(db, async client => {
     await sweep(client);
     const { rows: [job] } = await client.query<{ state: string; control: string | null; plan_sha256: string | null; waiting: boolean;
-      opening: boolean; candidate: Json | null; kind: string | null; approved: boolean; mac: boolean }>(
-      `SELECT state, control, plan_sha256, (${parked}) AS waiting, coalesce(${delivering}, false) AS opening, candidate, packet->>'kind' AS kind,
+      opening: boolean; candidate: Json | null; kind: string | null; cloud: boolean; approved: boolean; mac: boolean }>(
+      `SELECT state, control, plan_sha256, (${parked}) AS waiting, coalesce(${delivering}, false) AS opening, candidate, packet->>'kind' AS kind, coalesce(packet->>'runner'='cloud', false) AS cloud,
         coalesce(approved_plan_sha256=plan_sha256, false) AS approved, EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d
           WHERE d.id=worker AND d.revoked_at IS NULL) AS mac FROM ${jobs} WHERE goal=$1 FOR UPDATE`, [goal]);
     if (!job) throw new WorkerError("unknown_goal", 404);
@@ -566,6 +574,7 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
     // The Mac that built it has the patches and does the work. Asking for what is already asked changes nothing.
     if (action === "merge_pull_request" || action === "check_pull_request") {
       const ship = jobShip(job);
+      if (job.cloud) throw new WorkerError("cloud_on_github");
       // A part of a plan is merged on GitHub: its Mac does not check or merge it.
       if (job.state !== "awaiting_delivery" || job.kind === "part" || !job.candidate || jobDelivery(job)?.state !== "opened") throw new WorkerError("invalid_transition");
       if (ship && ["merge", "merging", "merged"].includes(ship.state)) throw new WorkerError("already_merging");
@@ -586,6 +595,7 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
       if (typeof input.planSha256 !== "string" || input.planSha256 !== job.plan_sha256) throw new WorkerError("stale_plan");
       await set("approved_plan_sha256=plan_sha256, approved_by=$2, approved_at=clock_timestamp()", founder);
     } else if (action === "pause") {
+      if (leased && job.cloud) throw new WorkerError("cloud_no_pause");
       // A running Mac acknowledges the pause. Nothing is assumed to have stopped until it does.
       if (leased && !job.control) await set("control='pause', control_by=$2", founder);
       else if (job.state === "queued" || job.waiting) await set("state='paused'");
@@ -599,7 +609,9 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
       else if (leased && job.control === "pause") await set("control=NULL, control_by=NULL");
       else throw new WorkerError("invalid_transition");
     } else if (action === "cancel") {
-      if (leased) await set("control='cancel', control_by=$2", founder);
+      // HQ cannot reach into a cloud session. Its key stops working at once, so nothing it still does counts.
+      if (leased && job.cloud) await set("state='cancelled', lease_expires_at=NULL, control=NULL, control_by=$2", founder);
+      else if (leased) await set("control='cancel', control_by=$2", founder);
       else if (job.waiting || ["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state)) {
         await set("state='cancelled', stalled_at=NULL, control=NULL, control_by=$2", founder);
       } else throw new WorkerError("invalid_transition");
@@ -612,7 +624,7 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
       await set("candidate=$2", JSON.stringify({ ...job.candidate, delivery: { state: "requested", attempt: 0, by: founder, at: new Date().toISOString() } }));
     } else if (action === "release_to_any_mac") {
       // The plan was made against one Mac's checkout. Letting another Mac take it is a founder's explicit choice.
-      if (!job.waiting) throw new WorkerError("invalid_transition");
+      if (!job.waiting || job.cloud) throw new WorkerError("invalid_transition");
       await set("any_device=true");
     } else if (action === "release_stalled") {
       // The founder accepts that the old Mac has stopped. The next Mac starts over: new fence, new plan, new approvals.
@@ -632,7 +644,7 @@ export function workerJobTitle(objective: unknown): string | null {
   if (typeof objective !== "string") return null;
   const line = objective.split(/\r?\n/).map(text => text.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, " ").trim())
     .find(text => text && !/^hq\s*v5:\s*objective$/i.test(text));
-  const title = (line ?? "").replace(/^goal:\s*/i, "").trim();
+  const title = (line ?? "").replace(/^goal:\s*/i, "").replace(/^(?:in the )?cloud\s*[:,–-]\s*/i, "").trim();
   if (!title) return null;
   return title.length > 120 ? title.slice(0, 119).trimEnd() + "…" : title;
 }
@@ -649,7 +661,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
   await sweep(db);
   const [devices, queue, events, judged] = await Promise.all([
     db.query(`SELECT id, name, enrolled_at AS "enrolledAt", last_seen_at AS "lastSeenAt", revoked_at AS "revokedAt"
-      FROM threadflo_hq.worker_devices ORDER BY enrolled_at`),
+      FROM threadflo_hq.worker_devices WHERE id<>$1 ORDER BY enrolled_at`, [cloudDevice]),
     db.query(`SELECT j.goal, j.state, (j.state='awaiting_plan_approval' AND j.worker IS NULL) AS parked, j.control, j.fence::int AS fence, j.worker,
         j.lease_expires_at AS "leaseExpiresAt", j.stalled_at AS "stalledAt", CASE WHEN j.goal=$1 THEN j.plan END AS plan,
         CASE WHEN j.state='awaiting_plan_approval' THEN j.plan END AS waits,
@@ -659,7 +671,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
         j.candidate, j.reason, j.queued_by AS "queuedBy", j.queued_at AS "queuedAt", j.updated_at AS "updatedAt",
         j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, j.packet->'loop' AS loop,
         CASE WHEN json_typeof(j.packet->'context')='object' THEN 'given' WHEN json_typeof(j.packet->'context')='null' THEN 'left_out' END AS context,
-        j.packet->'picture' IS NOT NULL AS picture,
+        j.packet->'picture' IS NOT NULL AS picture, coalesce(j.packet->>'runner'='cloud', false) AS cloud,
         CASE WHEN j.packet->>'kind'='assess' THEN json_build_object('component', j.packet->'spec'->>'component',
           'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
           'baseline', j.packet->'spec'->>'baseline') END AS assess,
