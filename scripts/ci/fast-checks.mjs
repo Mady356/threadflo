@@ -51,6 +51,8 @@ export const SUITES = [
   // HQ agents (read/propose only).
   { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
   { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
+  // Pilot Pulse (read/propose only; aggregates from synthetic snapshots; SQL checked by parsing).
+  { name: 'agents-pilot-pulse', area: 'Pilot Pulse: live-use adoption, funnels, friction and data health from aggregate snapshots', cmd: npm('test:agents:pilot-pulse'), script: 'test:agents:pilot-pulse' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
