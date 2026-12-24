@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleCheck, CircleAlert, CircleHelp, Clock3, GitPullRequestDraft, Info, Monitor, Play, Plus, ScanSearch } from "lucide-react";
+import { CircleCheck, CircleAlert, CircleHelp, Clock3, GitPullRequestDraft, Info, ListChecks, Monitor, Play, Plus, ScanSearch } from "lucide-react";
 import { atlas } from "@/lib/living-map/atlas";
 import {
   agentName, countdown, difficultyLabel, endsWith, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours, formatTokens,
@@ -22,6 +22,7 @@ import { readAssessPlan, readVerdict, type AgentVerdict, type AssessPlan } from 
 import { judgedBy, verdictView } from "@/lib/living-map/manifesto-view";
 import { readStewardPlan, readStewardReport, stewardAgents, stewardChecks, stewardTallyText, stewardToneLabel, type StewardPlan, type StewardReport,
   type StewardTone } from "@/lib/living-map/steward-report";
+import { isPartJob, partConfirms, partJob, repoPlans } from "@/lib/living-map/hq-parts-view";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { UseVerdict, VerdictDetail } from "./manifesto-view";
 import { SlackBlock } from "./hq-slack";
@@ -165,6 +166,39 @@ export function StewardChecks({ queue }: { queue: Queue }) {
         <span><strong>{check.title}</strong><small>{check.reads}{check.github ? " Needs the GitHub command line tool (gh), signed in, on the Mac." : ""}</small></span>
         {open ? <Link className={styles.btn} href={jobUrl(open.goal)} prefetch={false}>Open job</Link>
           : <button type="button" className={styles.btn} disabled={busy !== null} onClick={() => ask(agent)}>{busy === agent ? "Queueing…" : check.button}</button>}
+      </div>;
+    })}
+    {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}
+      {message.href && <> <Link href={message.href} prefetch={false}>Open the job ›</Link></>}</p>}
+  </section>;
+}
+
+/**
+ * "Plans" on Work: build the next part of a plan that is on main. One press queues it, the approval starts it, and it
+ * comes back as one draft pull request.
+ */
+export function RepoPlans({ queue }: { queue: Queue }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "warn"; text: string; href?: string } | null>(null);
+  if (queue.status !== "ready" || !queue.data) return null;
+  const jobs = queue.data.jobs;
+  async function build(plan: string) {
+    setBusy(plan); setMessage(null);
+    const result = await command({ action: "queue_part", plan });
+    setBusy(null);
+    setMessage(result.ok ? { tone: "ok", text: "Queued. A Mac proposes the steps next. Nothing is built until you approve them.",
+      href: typeof result.value.goal === "string" ? jobUrl(result.value.goal) : undefined } : { tone: "warn", text: errorText(result.error) });
+    queue.reload();
+  }
+  return <section className={base.section} aria-label="Plans" data-repo-plans>
+    <h2>Plans<small>Built part by part on a Mac · one draft pull request each</small></h2>
+    {repoPlans.map(plan => {
+      const { open, last } = partJob(jobs, plan), delivery = last && !open ? jobDelivery(last) : null;
+      return <div key={plan.id} className={styles.device} data-plan={plan.id}>
+        <ListChecks size={16} aria-hidden="true" />
+        <span><strong>{plan.name}</strong><small>{plan.about}{delivery?.url && <> Last part: <a href={delivery.url} target="_blank" rel="noreferrer">pull request #{delivery.number} ↗</a>. Merge it before the next one.</>}</small></span>
+        {open ? <Link className={styles.btn} href={jobUrl(open.goal)} prefetch={false}>Open job</Link>
+          : <button type="button" className={styles.btn} disabled={busy !== null} onClick={() => void build(plan.id)}>{busy === plan.id ? "Queueing…" : "Build the next part"}</button>}
       </div>;
     })}
     {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}
@@ -350,7 +384,7 @@ function Tasks({ plan }: { plan: KnownPlan }) {
         <small>Checks: {task.checks || "none named"}{task.order === "ordered" ? " · runs in order" : ""}</small>
         {difficultyLabel(task.difficulty) && <small data-difficulty={task.difficulty}>Difficulty: {difficultyLabel(task.difficulty)}</small>}
         <small data-builder={task.builder}>{taskAgents(task, plan)}</small>
-        {task.instructions && <details className={styles.more}><summary>Instructions</summary><pre>{task.instructions}</pre></details>}
+        {task.instructions && <details className={styles.more} open={plan.format === "threadflo-hq-mac/part/1"}><summary>Instructions</summary><pre>{task.instructions}</pre></details>}
       </div>
     </div>)}
     {sentTo(plan) && <p className={styles.note} data-sent-to>{sentTo(plan)}</p>}
@@ -725,10 +759,11 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {known && <Told plan={known} job={job} />}
       {!judge && !steward && <LoopBlock job={job} plan={known} events={queue.data?.events ?? []} />}
       {size && !job.candidate && !job.macApproved && !judge && !steward && <p className={styles.notice} role="note" data-size={size.size}>{sizeLine(size)}</p>}
+      {partConfirms(job.plan) && !job.candidate && <p className={styles.notice} role="note" data-confirms>Approving also says this is done: {partConfirms(job.plan)}</p>}
       {known && !job.candidate && <PlanEnd plan={known} />}
       {!judge && !steward && Boolean(job.candidate) && <PullRequest delivery={delivery} mac={holder ?? proposer} online={Boolean(mac && isOnline(mac))} can={canDeliver} busy={busy}
         ship={ship} open={() => act("open_pull_request")}>
-        <ShipBlock ship={ship} checks={canCheck(job) && usable} change={canChange(job) && job.kind === "note" && usable} busy={busy} act={act} mac={holder ?? proposer} who={ship?.by ? founderLabel(snapshot, ship.by) : null} />
+        <ShipBlock ship={ship} checks={canCheck(job) && usable && !isPartJob(job)} change={canChange(job) && job.kind === "note" && usable} busy={busy} act={act} mac={holder ?? proposer} who={ship?.by ? founderLabel(snapshot, ship.by) : null} />
       </PullRequest>}
       {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
         <h2>Approvals</h2>

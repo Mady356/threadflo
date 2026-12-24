@@ -32,6 +32,7 @@ export function jobSize(value: unknown): JobSize {
   if (!plan) return unread;
   if (plan.format === "threadflo-hq-mac/assess/1") return small("it only reads and judges");
   if (plan.format === "threadflo-hq-mac/steward/1") return small("it only reads and reports");
+  if (plan.format === "threadflo-hq-mac/part/1") return big("it builds a whole part of a plan");
   if (plan.format !== "threadflo-hq-mac/v5-objective/1" || !Array.isArray(plan.tasks) || !plan.tasks.length) return unread;
   const tasks = plan.tasks.map(object), files: string[] = [];
   for (const task of tasks) {

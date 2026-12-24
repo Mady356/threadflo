@@ -22,7 +22,7 @@ export type NoticeKind = "plan_ready" | "confirm" | "result" | "failed";
 export type WorkerNotice = { kind: NoticeKind; goal: string; key: string; actor?: string; reason?: string;
   /** A result whose draft pull request was opened, or was due and was not. */
   delivery?: "opened" | "kept" };
-export type NoticeJob = { goal: string; kind: "assess" | "steward" | "note" | "handoff"; title: string | null; mac: string | null; macOwner: string | null; anyDevice: boolean;
+export type NoticeJob = { goal: string; kind: "assess" | "steward" | "note" | "part" | "handoff"; title: string | null; mac: string | null; macOwner: string | null; anyDevice: boolean;
   /** Looks small (hq-job-size.ts): the Mac may start it by itself. A hint: the Mac decides. */ small?: boolean };
 export type NoticeMessage = { title: string; body: string; url: string; tag: string };
 export type PushStatus = { state: "ready" | "unset" | "unstored"; publicKey: string | null; devices: string[] };
@@ -230,7 +230,7 @@ export async function deliverNotice(db: Pool, notice: WorkerNotice, { config = p
       `SELECT j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, d.name AS mac, d.enrolled_by AS owner, j.any_device, j.plan
         FROM threadflo_hq.worker_jobs j LEFT JOIN threadflo_hq.worker_devices d ON d.id=coalesce(j.worker, j.proposed_by) WHERE j.goal=$1`, [notice.goal]);
     if (!row) return finish(nothing("unknown_job"), channel ? "skipped" : "unset");
-    const job: NoticeJob = { goal: notice.goal, kind: row.kind === "assess" || row.kind === "steward" || row.kind === "note" ? row.kind : "handoff", title: workerJobTitle(row.objective),
+    const job: NoticeJob = { goal: notice.goal, kind: row.kind === "assess" || row.kind === "steward" || row.kind === "note" || row.kind === "part" ? row.kind : "handoff", title: workerJobTitle(row.objective),
       mac: row.mac, macOwner: row.owner, anyDevice: row.any_device, ...(jobSize(row.plan).size === "small" && { small: true }) };
     const claim = await db.query("INSERT INTO threadflo_hq.worker_notices(goal, kind, key) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
       [notice.goal, notice.kind, notice.key]);

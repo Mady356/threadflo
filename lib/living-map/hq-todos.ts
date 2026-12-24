@@ -94,7 +94,7 @@ export async function insertChatTodo(db: Db, founder: { id: string; label: strin
     VALUES ($1, $2, $3, $4::date, ${nextPosition}, 'chat', $5, $6, $7)`, [randomUUID(), todo.owner, todo.text, todo.due, todo.note, founder.id, founder.label]);
 }
 
-const jobKinds = new Set(["assess", "steward", "note"]);
+const jobKinds = new Set(["assess", "steward", "note", "part"]);
 /**
  * "Review the result of …" for the founder who queued a job, once, when its result, verdict or report is ready. Only
  * jobs finished in the last fourteen days, so turning this on never floods a list. The founder must be known to HQ

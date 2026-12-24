@@ -28,6 +28,7 @@ export function jobSize(plan){
   // Read-only jobs: agents judge, or fixed code checks. Nothing is built, so nothing can be pushed.
   if(plan.format==='threadflo-hq-mac/assess/1')return small('it only reads and judges');
   if(plan.format==='threadflo-hq-mac/steward/1')return small('it only reads and reports');
+  if(plan.format==='threadflo-hq-mac/part/1')return big('it builds a whole part of a plan');
   if(plan.format!=='threadflo-hq-mac/v5-objective/1')return big('its plan could not be read');
   const {tasks,limits,loop}=plan;
   if(!Array.isArray(tasks)||!tasks.length||!tasks.every(t=>Array.isArray(t?.files)&&t.files.length&&t.files.every(f=>text(f)&&safe(f))&&text(t.checks)))return big('its plan could not be read');

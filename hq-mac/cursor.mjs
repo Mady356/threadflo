@@ -42,10 +42,11 @@ function target(root,path){
 }
 /** Applies every edit in the clone, or none. */
 export function applyEdits(dest,edits,allowed){
- if(!Array.isArray(allowed)||!allowed.length)bad('no allowed files');
+ // A list of exact files, or for a part job (parts.mjs) a rule.
+ const may=typeof allowed==='function'?allowed:Array.isArray(allowed)&&allowed.length?f=>allowed.includes(f):bad('no allowed files');
  const root=realpathSync(dest),next=new Map();
  for(const e of edits){
-  if(!allowed.includes(e.path))bad('an edit is outside the allowed files');
+  if(!may(e.path))bad('an edit is outside the allowed files');
   safePath(e.path);
   if(e.path.split('/').some(p=>!p||p.startsWith('.')))bad('an edit is outside the allowed files');
   if(!next.has(e.path)){

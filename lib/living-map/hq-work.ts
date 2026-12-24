@@ -35,6 +35,8 @@ export type WorkerJobView = {
   assess?: { component: string; manifestoPath: string; manifestoRevision: string; baseline: string } | null;
   /** Set when `kind` is "steward": one of four read-only checks, with no agent, at this commit. */
   steward?: { agent: string; baseline: string } | null;
+  /** Set when `kind` is "part": the plan file whose next part this job builds. */
+  part?: { plan: string } | null;
   /** The loop a founder asked for when queueing. The plan says whether the Mac took it. Absent on older servers. */
   loop?: unknown;
   /** Whether HQ pinned background for the planner ("given") or the founder left it out. Absent on older servers. */
@@ -47,7 +49,7 @@ export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "as
 /** A steward job only reads and reports: a check runs on the Mac, and no agent starts. */
 export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
 /** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
-export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only"
+export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only" : job.kind === "part" ? "Plan part"
   : isNoteJob(job) ? "HQ job · from a note" : "HQ job";
 /** A job a founder queued from a job draft (Slack or a chat): a prose goal for one map item, planned on the Mac, with both approvals. */
 export const isNoteJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "note";
@@ -162,6 +164,11 @@ const reasons: Record<string, string> = {
   steward_failed: "the check could not finish on the Mac",
   steward_busy: "the Mac was busy or on another commit",
   steward_unavailable: "the app on the Mac cannot run this check yet",
+  part_waits_for_founder: "the next thing in the plan is a founder's own step, with nothing to build after it",
+  part_finished: "every step of the plan is done",
+  part_plan_unreadable: "the Mac could not read the plan at this version of the code",
+  part_files_refused: "the plan names files a job may never change",
+  part_nothing_passed: "the first step did not pass its checks, so there is nothing to show",
 };
 export const reasonText = (code: string | null | undefined) =>
   !code ? "no reason given" : reasons[code] ?? code.replaceAll("_", " ");
@@ -318,6 +325,7 @@ const errors: Record<string, string> = {
   stale_plan: "The plan changed while you were reading it. The new plan and its fingerprint are shown now.",
   invalid_transition: "That is not possible in the job's current state. The page now shows the latest state.",
   already_queued: "This is already queued.",
+  part_not_merged: "The last part is built from this same version. Merge its pull request and wait a few minutes for HQ to rebuild, then build the next part.",
   already_running: "The job has already started, so its plan can no longer change.",
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",

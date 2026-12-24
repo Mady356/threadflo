@@ -1,5 +1,7 @@
 # Plans a coding agent works through
 
+**The usual way: HQ.** Press **Work → Plans → Build the next part**, approve the steps, and confirm on the Mac. One draft pull request comes back. The rest of this page is for doing it by hand.
+
 A plan is a list of small steps with the rules, the files a step may change and the checks it must pass. The agent writes and commits; `scripts/plans/loop.mjs` runs the checks and ticks the step. It never pushes, merges or deploys, and it stops at every FOUNDER line.
 
 Start each milestone from the latest `main`:

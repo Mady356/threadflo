@@ -76,11 +76,12 @@ export function sealed({folder,modules,node=process.execPath,user=homedir(),comm
 }
 /** '' when this Mac can run these tests for work that starts at this commit, or why not. No tests named: nothing to run. */
 // source: where the pinned commit can be read, when it is not in the checkout itself (ship.mjs).
-export function suitesReady({repo,source=repo,folder,base,names,check=sealed}){
+// allowed: the names this caller may run. A part job's come from the plan both approvals cover.
+export function suitesReady({repo,source=repo,folder,base,names,check=sealed,allowed=n=>suiteNames.includes(n)}){
  if(!names.length)return '';
  try{
   const scripts=JSON.parse(show(source,base,'package.json')).scripts||{};
-  if(!names.every(n=>suiteNames.includes(n)&&Object.hasOwn(scripts,n)&&suiteCommands(scripts[n])))return 'loop_tests_unavailable';
+  if(!names.every(n=>allowed(n)&&Object.hasOwn(scripts,n)&&suiteCommands(scripts[n])))return 'loop_tests_unavailable';
  }catch{return 'loop_tests_unavailable'}
  try{if(!dependenciesMatch(readFileSync(join(repo,'node_modules/.package-lock.json'),'utf8'),show(source,base,'package-lock.json')))return 'loop_dependencies'}
  catch{return 'loop_dependencies'}
@@ -124,4 +125,32 @@ export async function runSuites({repo,source=repo,folder,work,base,names,signal,
   }finally{rmSync(home,{recursive:true,force:true})}
  }
  return {ok:true,results};
+}
+
+// ---- The checks of a part job (parts.mjs): the plan's own list, after every step. Same sandbox, same clone with no
+// remote. "types" is the TypeScript compiler from the installed packages. The scripts are the pinned commit's.
+const tests=names=>names.filter(n=>n!=='types');
+const aTest=n=>/^test:[a-z0-9:-]{1,60}$/.test(n);
+export const partSuitesReady=({names,...rest})=>suitesReady({...rest,names:tests(names).length?tests(names):['none'],allowed:aTest});
+/** '' when everything passed, else what failed, as text for the next try. */
+export async function runPartChecks({repo,folder,work,base,names,signal,command=sandboxCommand,check=sealed,node=process.execPath,user=homedir()}){
+ const why=partSuitesReady({repo,folder,base,names,check});
+ if(why)throw new Stop(why==='sandbox_unavailable'?'The macOS sandbox is not available, so the checks were not run.':'The checks cannot run on this Mac any more.');
+ const scripts=JSON.parse(show(repo,base,'package.json')).scripts,modules=realpathSync(join(repo,'node_modules')),place=realpathSync(work),link=join(place,'node_modules');
+ const made=!existsSync(link);
+ if(made)symlinkSync(modules,link);
+ try{
+  for(const name of names){
+   const home=realpathSync(mkdtempSync(join(folder,'home-'))),until=Date.now()+loopLimits.suiteMinutes*60000;
+   try{
+    for(const args of name==='types'?[['--max-old-space-size=4096','node_modules/typescript/bin/tsc','--noEmit','--incremental','false']]:suiteCommands(scripts[name])){
+     const r=await once({...command({node:realpathSync(node),work:place,home,modules,user:realpathSync(user)},args),cwd:place,timeout:Math.max(1000,until-Date.now()),signal});
+     if(signal?.aborted)throw new Stop('Stopped while the checks ran.');
+     if(r.code===0&&!r.late&&!r.over)continue;
+     return name+' failed. '+(r.late?'It did not finish in '+loopLimits.suiteMinutes+' minutes.':r.over?'It printed too much and was stopped.':runnerText(r.out,[place,home,modules,realpathSync(repo),realpathSync(user)],2800)||'No readable output.');
+    }
+   }finally{rmSync(home,{recursive:true,force:true})}
+  }
+  return '';
+ }finally{if(made)rmSync(link,{force:true})}
 }

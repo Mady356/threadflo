@@ -124,11 +124,13 @@ const kept=(reason,detail='')=>({state:'kept',reason,...(detail?{detail}:{})});
  * patches: [{file,sha256}] in receipt order. record: where the branch and commit are noted before the push.
  * remote: tests only. The origin address is checked either way.
  */
-export async function openDraft({repo,parent,record,goal,base,tree,files,patches,started=0,text,unsafe,env,ghEnv,signal,remote=null}){
+// may: for a part job (parts.mjs), its own rule for which files can leave. Every other job keeps the lists above.
+export async function openDraft({repo,parent,record,goal,base,tree,files,patches,started=0,text,unsafe,env,ghEnv,signal,remote=null,may=null}){
+ const refused=list=>may?list.filter(f=>!may(f)):undeliverable(list);
  let work='';
  try{
   need(goalId.test(goal)&&commitId.test(base)&&patches.length>0&&patches.length<=4&&files.length>0,'delivery_failed');
-  const blocked=undeliverable(files);
+  const blocked=refused(files);
   need(!blocked.length,'sensitive_files',blocked.slice(0,4).join(', '));
   need(!unsafe(text.title)&&!unsafe(text.body)&&!unsafe(text.message),'private_text');
   const net=(...args)=>run('git',[...calm,...args],{cwd:repo,env:netEnv(env),signal});
@@ -166,7 +168,7 @@ export async function openDraft({repo,parent,record,goal,base,tree,files,patches
    changed.push(raw[i+1]);
   }
   for(const f of changed)try{safePath(f)}catch{throw new Kept('sensitive_files')}
-  need(!undeliverable(changed).length,'sensitive_files',undeliverable(changed).slice(0,4).join(', '));
+  need(!refused(changed).length,'sensitive_files',refused(changed).slice(0,4).join(', '));
   // Nothing outside the plan. A planned file an agent had no reason to change is fine.
   need(changed.length>0&&changed.every(f=>files.includes(f)),'files_differ');
   const added=(await get(['diff','--cached','--no-renames','--no-ext-diff','--no-textconv','--no-color','--text','--unified=0',base])).split('\n').filter(l=>l.startsWith('+')).join('\n');

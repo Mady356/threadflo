@@ -172,7 +172,7 @@ test("every route answers 404 off the HQ host, and fails closed without a databa
 }));
 
 test("closed schemas; a chat sees queue, approve and control only when its founder allowed them", () => {
-  const plain = ["hq_add", "hq_status", "hq_job", "hq_plan", "hq_today", "hq_save_chat", "hq_find_chats", "hq_read_chat", "hq_find_item", "hq_item"], running = ["hq_queue", "hq_approve", "hq_control"];
+  const plain = ["hq_add", "hq_status", "hq_job", "hq_plan", "hq_today", "hq_save_chat", "hq_find_chats", "hq_read_chat", "hq_find_item", "hq_item"], running = ["hq_queue", "hq_build_part", "hq_approve", "hq_control"];
   assert.deepEqual(chatToolList().map(tool => tool.name), plain);
   const tools = chatToolList(true);
   assert.deepEqual(tools.map(tool => tool.name).sort(), [...plain, ...running].sort());
