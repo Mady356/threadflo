@@ -18,6 +18,8 @@ import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, produc
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
+import { automationGate, gatedOutbox, released, OPEN_GATE } from "@/lib/bridge/review-gate";
+import { getTallyReview, releaseTallyReview, setTallyReviewMode } from "@/lib/bridge/tally-review";
 import { bridgeAttention } from "@/lib/bridge/attention";
 import { nudgeLayout, nudgeAwayFrom, cleanNudge, setupCheckLayout, sameCheckCode, newCheckCode } from "@/lib/bridge/setup-check-model";
 import { getSetupCheck, printSetupCheck, confirmSetupCheck, nudgeSetupCheck } from "@/lib/bridge/setup-check";
@@ -1516,6 +1518,83 @@ test("label nudge: a cut-off border moves that printer's labels, within limits, 
   await assert.rejects(nudgeSetupCheck(ctxA, { printerId: printer.id, side: "left" }), /as far as Threadflo can move it/);
   assert.deepEqual((await nudgeSetupCheck(ctxA, { printerId: printer.id, reset: true })).nudge, { x: 0, y: 0 });
   assert.deepEqual((await svc.getSettings(ctxA.businessId)).labelNudge, {});
+});
+
+test("review first: held Tally entries are never prepared or sent until an owner releases them", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const c = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture", companyGuid: "selected-guid" } });
+  const [row] = await store.select<ErpConnectionRow>("erp_connections", { business_id: ctxA.businessId, id: c.id });
+  const scope = connectionScope(row), base = { business_id: ctxA.businessId, connection_id: c.id, connection_scope: scope };
+  const t = (minute: number) => new Date(Date.parse("2026-12-24T06:00:00Z") + minute * 60_000).toISOString();
+  const now = Date.parse(t(60));
+  // Gate rules. Existing connections have no mode and stay live.
+  assert.equal(automationGate(null), OPEN_GATE); assert.equal(automationGate({ mode: null }), OPEN_GATE); assert.equal(automationGate({ mode: "live", released_through: t(1) }), OPEN_GATE);
+  assert.deepEqual(automationGate({ mode: "review" }), { hold: true, before: null });
+  assert.equal(released(OPEN_GATE, t(5)), true); assert.equal(released({ hold: true, before: null }, t(5)), false);
+  assert.equal(released({ hold: true, before: t(10) }, t(5)), true); assert.equal(released({ hold: true, before: t(10) }, t(10)), false);
+  assert.equal(released({ hold: true, before: "2026-12-24T06:10:00.000Z" }, "2026-12-24T06:05:00.123456+00:00"), true, "Postgres timestamps compare by time, not by text");
+  // Nothing is offered until automation is on.
+  assert.deepEqual((await getTallyReview(ctxA, now)).connections, []);
+  await assert.rejects(setTallyReviewMode(ctxA, c.id, "review"), /not switched on/);
+  await store.insert("bridge_automation", { ...base, company_entity_id: "store", enabled: true, approved_by: ctxA.userId });
+  const fin = async (kind: string, minute: number, status = "pending", extra: Record<string, unknown> = {}) => (await store.insert<any>("bridge_financial_outbox", { ...base, kind, record_id: `r-${kind}-${minute}`, status, check_job_id: null, sync_job_id: null, error: null, snapshot: { record: { amount: 500 + minute }, date: "2026-12-24" }, created_at: t(minute), ...extra }))[0];
+  await store.insert("bridge_sale_outbox", { ...base, visit_id: "visit-1", status: "pending", sync_job_id: null, error: null, snapshot: { id: "visit-1", customer_id: "cu", total: 1180, document: { document: { h: { date: "2026-12-24" } } } }, created_at: t(1) });
+  await store.insert("bridge_purchase_outbox", { ...base, purchase_id: "pur-1", status: "pending", check_job_id: null, sync_job_id: null, error: null, snapshot: { h: { vchr: "PE-0042", bill_no: "INV/77", date: "2026-12-23" }, sourceTotal: 25000 }, created_at: t(2) });
+  const receipt = await fin("receipt", 3), refund = await fin("refund", 20), checking = await fin("sales_return", 30, "checking");
+  await fin("supplier_payment", 4, "blocked", { error: "Map the bank ledger first." });
+  const invoices = async (ids: string[]) => new Map(ids.map((id) => [id, "SI-0101"]));
+  const select = (gate: Parameters<typeof gatedOutbox>[3]) => gatedOutbox<{ id: string }>(store, "bridge_financial_outbox", base, gate, { limit: 5, pending: ["pending"], inFlight: ["checking"] });
+  // Live: exactly what the pump read before, pending and in-flight, oldest first.
+  const live = await getTallyReview(ctxA, now, invoices);
+  assert.equal(live.connections[0].mode, "live"); assert.equal(live.connections[0].waiting.count, 0); assert.equal(live.connections[0].needsReview.count, 1);
+  assert.deepEqual((await select(OPEN_GATE)).map((r) => r.id), [receipt.id, refund.id, checking.id]);
+  await assert.rejects(releaseTallyReview(ctxA, c.id, t(5), now), /already send automatically/);
+  // Only an owner or admin sees amounts, changes the mode or releases.
+  await assert.rejects(getTallyReview(viewer, now, invoices), /owner or admin/); await assert.rejects(getTallyReview(staff, now, invoices), /owner or admin/);
+  await assert.rejects(setTallyReviewMode(staff, c.id, "review"), /owner or admin/); await assert.rejects(setTallyReviewMode(ctxA, c.id, "sometimes"), /supported option/);
+  await setTallyReviewMode(ctxA, c.id, "review");
+  const held = await getTallyReview(ctxA, now, invoices);
+  assert.equal(Date.parse(held.connections[0].waiting.through!), Date.parse(t(20)) + 1); assert.equal(held.connections[0].mode, "review"); assert.equal(held.connections[0].company, "Fixture");
+  assert.deepEqual(held.connections[0].waiting.entries.map((e) => [e.kindLabel, e.reference, e.amount, e.date]), [["Sale", "SI-0101", 1180, "2026-12-24"], ["Purchase", "PE-0042", 25000, "2026-12-23"], ["Customer payment", null, 503, "2026-12-24"], ["Refund", null, 520, "2026-12-24"]]);
+  assert.equal(held.connections[0].needsReview.entries[0].problem, "Map the bank ledger first.");
+  // Held: the pumps see nothing pending. An entry already being checked carries on.
+  assert.deepEqual((await select({ hold: true, before: null })).map((r) => r.id), [checking.id]);
+  const untouchable = new Proxy({}, { get() { throw new Error("a held entry reached the database"); } }) as never;
+  await store.update("bridge_financial_outbox", { business_id: ctxA.businessId, id: checking.id }, { status: "blocked" });
+  const jobsBefore = await store.count("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id });
+  await pumpFinancial(ctxA, row, untouchable, { hold: true, before: null });
+  await pumpPurchases(ctxA, row, untouchable, { hold: true, before: null });
+  assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id }), jobsBefore, "nothing was read from or written to Tally");
+  assert.equal((await store.select<any>("bridge_financial_outbox", { business_id: ctxA.businessId, id: receipt.id }))[0].status, "pending");
+  // Release what the owner saw at minute 10: the refund recorded at minute 20 keeps waiting.
+  await assert.rejects(releaseTallyReview(viewer, c.id, t(10), now), /owner or admin/);
+  await assert.rejects(releaseTallyReview(ctxA, c.id, t(600), now), /Open the list again/); await assert.rejects(releaseTallyReview(ctxA, c.id, "soon", now), /Open the list again/);
+  assert.equal((await releaseTallyReview(ctxA, c.id, t(10), now)).through, t(10));
+  const [automation] = await store.select<any>("bridge_automation", { business_id: ctxA.businessId, connection_id: c.id });
+  assert.deepEqual((await select(automationGate(automation))).map((r) => r.id), [receipt.id]);
+  const after = await getTallyReview(ctxA, now, invoices);
+  assert.deepEqual(after.connections[0].waiting.entries.map((e) => e.kindLabel), ["Refund"]);
+  // An older view can't pull the release point backwards.
+  assert.equal((await releaseTallyReview(ctxA, c.id, t(5), now)).through, t(10));
+  // Today's delivery, India day: what Tally accepted, refused, and what needs a look.
+  const job = (operation: string, status: string, error_code: string | null, minute: number) => store.insert("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id, device_id: device.id, category: "export", operation, direction: "push", title: operation, status, error_code, connection_scope: scope, created_at: t(minute) });
+  await job("create_sale", "completed", null, 5); await job("create_sale", "completed", null, 6); await job("create_purchase", "failed", "tally_missing_ledger", 7);
+  await job("create_settlement", "failed", "write_uncertain", 8); await job("create_return", "queued", null, 9); await job("get_payments", "completed", null, 9); await job("create_sale", "completed", null, -60 * 24);
+  const today = (await getTallyReview(ctxA, now, invoices)).connections[0].today;
+  assert.deepEqual(today, { accepted: 2, failed: 1, uncertain: 1, onTheWay: 1, problems: [{ title: "A ledger is missing in Tally.", count: 1 }] });
+  // A full page never releases rows it could not load.
+  await store.insert("bridge_sale_outbox", Array.from({ length: 501 }, (_, i) => ({ ...base, visit_id: `bulk-${i}`, status: "pending", sync_job_id: null, error: null, snapshot: { total: 1 }, created_at: new Date(Date.parse(t(21)) + i * 1000).toISOString() })));
+  const big = (await getTallyReview(ctxA, now, invoices)).connections[0].waiting;
+  const releasable = await gatedOutbox<any>(store, "bridge_sale_outbox", base, { hold: true, before: big.through }, { limit: 1000, pending: ["pending"], inFlight: [] });
+  assert.ok(!releasable.some((r) => r.visit_id === "bulk-500")); assert.ok(releasable.some((r) => r.visit_id === "bulk-400"));
+  // Back to live clears the release point, and everything flows as before.
+  await setTallyReviewMode(ctxA, c.id, "live");
+  const [again] = await store.select<any>("bridge_automation", { business_id: ctxA.businessId, connection_id: c.id });
+  assert.equal(again.mode, "live"); assert.equal(again.released_through, null); assert.equal(automationGate(again), OPEN_GATE);
+  assert.equal((await store.select("bridge_events", { business_id: ctxA.businessId, audit: true, kind: ["tally_review_mode", "tally_review_released"] })).length, 4);
+  // Another business sees none of it.
+  assert.deepEqual((await getTallyReview(ctxB, now)).connections, []); await assert.rejects(setTallyReviewMode(ctxB, c.id, "review"), /wasn't found/);
 });
 
 (async () => {

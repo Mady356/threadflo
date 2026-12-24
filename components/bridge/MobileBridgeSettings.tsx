@@ -16,11 +16,11 @@ function lastSeenLabel(iso: string | null) {
 
 const NOTICE_TONE = { healthy: "neutral", attention: "watch", error: "urgent" } as const;
 
-export function BridgePermissionScreen() {
+export function BridgePermissionScreen({ message = BRIDGE_PERMISSION_MESSAGE }: { message?: string }) {
   return (
     <Screen title="Threadflo Bridge" back="/more/settings" detail>
       <div className="tf-card tf-bridge-intro">
-        <p>{BRIDGE_PERMISSION_MESSAGE}</p>
+        <p>{message}</p>
       </div>
     </Screen>
   );
@@ -92,6 +92,7 @@ export function MobileBridgeSettings({ devices, notices = [], setupCheck = null,
         )}
       </div>
 
+      {!backendError ? <div className="tf-list"><Row title="Entries for Tally" meta="Check what goes to Tally, and what went today" href="/more/settings/bridge/tally" /></div> : null}
       {!backendError ? <div className="tf-list"><Row title="Existing Tally shop data" meta="Import, review and reconcile your shop records" href="/more/settings/bridge/shop" /></div> : null}
       <div className="tf-list"><Row title="Zoho Books" meta="Cloud accounting · no shop computer needed" href="/more/settings/bridge/zoho" /></div>
       {!backendError ? <RegisterComputer hasDevices={devices.length > 0} /> : null}
