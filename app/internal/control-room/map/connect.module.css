@@ -55,7 +55,7 @@
 .once pre { max-height: 320px; overflow: auto; margin: 8px 0 0; font-size: 11px; line-height: 16px; white-space: pre; }
 .once summary { margin-top: 8px; color: var(--hq-accent); font-size: 13px; font-weight: 600; cursor: pointer; }
 /* The workspace gives every details a rule and a gap above it. */
-.guide.guide, .once details, .email details { margin-top: 0; padding-top: 0; border-top: 0; }
-.mail.mail { margin-top: 0; padding-top: 0; }
+.guide.guide.guide, .once.once details, .email.email details { padding-block: 0; border-top: 0; }
+.mail.mail.mail { padding-block: 0; }
 .email details { margin-top: 6px; }
 @media (max-width: 595px) { .steps li > div > div { flex-wrap: wrap; } .steps li > div > div > code { flex-basis: 100%; } }
