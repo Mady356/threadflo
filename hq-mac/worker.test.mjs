@@ -122,7 +122,7 @@ function mac(t,h,options={}){
    // Like the real runner, which saves what ran and returns it when a run stops early.
    const stopped=()=>{
     if(m.ran){mkdirSync(join(root,'objective-'+id));writeFileSync(join(root,'objective-'+id,'objective.json'),JSON.stringify({id,status:'Stopped',plan:{base,groups:m.ran.groups},runs:m.ran.runs}))}
-    return {complete:false,id,message:'Stopped · A shared check stopped the objective.',starts:2};
+    return {complete:false,id,message:'Stopped · A shared check stopped the objective.',...m.why,starts:2};
    };
    try{for(let i=0;i<m.beats;i++){m.clock+=25000;await m.during?.(i);await run.heartbeat({})}}
    catch(e){if(!m.ran)throw e;return stopped()}
@@ -805,7 +805,7 @@ test('an approved prose plan without its journal is plan_unavailable: never plan
  assert.equal(l.reason,'plan_unavailable');assert.equal(q.planned.length,1);
 });
 
-test('a planned objective that fails compile, the scope or the screens is plan_rejected and never retried',async t=>{
+test('a planned objective that fails compile, the scope or the screens is planned once more, then plan_rejected; private text never is',async t=>{
  const secret='sk-'+'a'.repeat(30);
  const cases={
   hidden:drill.replace('hq-checks/available-v5.mjs','.env'),
@@ -823,9 +823,10 @@ test('a planned objective that fails compile, the scope or the screens is plan_r
   answer(m,text);
   assert.match(await m.w.tick(),/plan rejected/,name);
   assert.equal(j.state,'failed',name);assert.equal(j.reason,'plan_rejected',name);
-  assert.equal(m.planned.length,1,name);assert.equal(m.prepared.length,0,name);assert.equal(j.plan,null,name);
-  // Never retried: the next tick has nothing to do.
-  assert.equal(await m.w.tick(),'Waiting for HQ jobs',name);assert.equal(m.planned.length,1,name);
+  const starts=['path','key','credential','mail'].includes(name)?1:2;
+  assert.equal(m.planned.length,starts,name);assert.equal(m.prepared.length,0,name);assert.equal(j.plan,null,name);
+  // Never a third time: the next tick has nothing to do.
+  assert.equal(await m.w.tick(),'Waiting for HQ jobs',name);assert.equal(m.planned.length,starts,name);
   const sent=JSON.stringify(h.calls);
   assert.ok(!sent.includes(secret)&&!sent.includes('/Users/')&&!sent.includes('abcdefghijklmnop')&&!sent.includes('someone@'),name);
   assert.equal(existsSync(join(m.dir,'worker-job.json')),false,name);
@@ -844,6 +845,31 @@ test('a planned objective that fails compile, the scope or the screens is plan_r
   answer(m,drill);
   await m.w.tick();
   assert.equal(j.reason,reason);assert.equal(m.planned.length,0,reason);
+ }
+});
+
+test('a plan that breaks a rule is planned once more with the rule, and the approved plan says there were two starts',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose)),prompts=[];
+ m.plan=async({prompt})=>{prompts.push(prompt);return {text:prompts.length===1?drill.replace('hq-checks/available-v5.mjs','.env'):drill,usage:{input:10,output:5}}};
+ await m.w.tick();
+ assert.equal(j.state,'awaiting_plan_approval');assert.equal(j.plan.limits.planningStarts,'2');
+ assert.equal(prompts.length,2);assert.ok(prompts[1].startsWith(prompts[0]));assert.match(prompts[1],/refused by the rules above[\s\S]*objective_rejected/);
+ assert.equal(journal(m).plans[0].starts,2);assert.deepEqual(journal(m).plans[0].usage,{input:20,output:10});
+ // The approved plan is derived again from the journal, equal to itself, and runs.
+ h.approve(j);m.w=m.make();m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);assert.equal(prompts.length,2);
+ // A planner that fails is not asked again.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(prose));
+ n.plan=async()=>({error:'CLI exited with code 1'});await n.w.tick();
+ assert.equal(k.reason,'planning_failed');assert.equal(n.planned.length,1);
+});
+
+test('a run that stops says which rule stopped it, with the reviewer\'s words; an unknown one stays general',async t=>{
+ for(const [why,reason,detail] of [[{cause:'review_unresolved',note:'The total is still wrong.'},'review_unresolved','The total is still wrong.'],
+  [{cause:'review_decision',note:''},'review_decision','Stopped · A shared check stopped the objective.'],[{cause:'made_up',note:'x'},'run_incomplete','Stopped · A shared check stopped the objective.']]){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(drill));
+  m.complete=false;m.why=why;await m.through(j);
+  assert.equal(j.reason,reason);assert.equal(j.events.find(e=>e.kind==='failed').details.detail,detail);
  }
 });
 

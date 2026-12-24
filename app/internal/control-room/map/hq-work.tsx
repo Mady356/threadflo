@@ -344,7 +344,7 @@ function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | nul
     </div>
     {planned ? <>
       {/* The Mac turned a prose goal into this objective. Both are shown: approve only if the objective does what the goal asks. */}
-      <p className={styles.note} data-planned>{plannedLine(mac, planned.planner)}{planned.planningStarts ? " · " + planned.planningStarts + " read-only planning start" : ""}</p>
+      <p className={styles.note} data-planned>{plannedLine(mac, planned.planner)}{planned.planningStarts ? " · " + planned.planningStarts + " read-only planning start" + (planned.planningStarts === "1" ? "" : "s") : ""}</p>
       <div className={styles.prompt}><small>The prose goal</small><p>{planned.prose || "No prose goal in this plan."}</p></div>
       <div className={styles.prompt}><small>The objective the Mac will run</small><pre>{plan.objective}</pre></div>
     </> : <>

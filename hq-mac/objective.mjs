@@ -6,6 +6,7 @@ import {existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {Stop,parse,fingerprint,sensitive,write,replaySet,placeSet} from './handoff.mjs';
 import {evaluate} from './evaluate.mjs';
+import {openDocument} from './review.mjs';
 import {total} from './batch.mjs';
 import {difficulty} from './difficulty.mjs';
 import {startsFor,openBuilders} from './local.mjs';
@@ -106,7 +107,7 @@ export function overlap(ledger){
 export function collect(root,g,base,s){
  return g.tasks.map((t,i)=>{
   const c=s.children[i],r=c?.snapshot.rounds.at(-1);
-  must(c?.phase==='review'&&r?.tests?.ok&&r.verdict==='pass'&&r.review?.sha256===r.sha256,'Draft lacks a passing independent review or valid test receipt.');
+  must(c?.phase==='review'&&r?.tests?.ok&&(r.verdict==='pass'||openDocument(c.snapshot,r,r.files,t.checks))&&r.review?.sha256===r.sha256,'Draft lacks a passing independent review or valid test receipt.');
   const dir=join(root,g.id,'task-'+(i+1),'round-'+r.number);
   const m=read(join(dir,'draft.json'));
   must(m.base===base&&m.id===g.id&&m.component===g.component&&m.sha256===r.sha256&&fingerprint(m)===r.digest&&m.files.every(f=>t.files.includes(f)),'Draft identity or scope changed.');
@@ -233,6 +234,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   // A loop holds the lock until its last round is over: repeat() lets it go.
   if(!s.loop||!looping)rmSync(lock,{force:true});
   return {message:s.status+(s.reason?' · '+s.reason:''),id:s.id,complete:s.status==='Founder review',cases:s.combined?.cases||0,tree:s.combined?.tree,starts:s.runs.reduce((n,r)=>n+(r.ledger?.length||0),0),
+   ...(s.status!=='Founder review'&&s.cause?{cause:s.cause,note:s.note}:{}),
    ...(s.status==='Founder review'&&s.recommendation?{recommendation:s.recommendation,corrections:s.corrections}:{})};
  }
  // No authority to restart an objective survives process death. A claimed
@@ -377,6 +379,9 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     if(r.phase!=='review'){
      must(done.checkpoint.partial,'A shared check stopped the objective.');
      s.partial=true;
+     // Why the first task stopped, for HQ: a fixed word and the reviewer's own summary.
+     const stuck=done.checkpoint.children.find(c=>c.phase==='blocked')?.snapshot;
+     if(stuck?.cause&&!s.cause){s.cause=stuck.cause;s.note=stuck.rounds?.at(-1)?.review?.summary||''}
     }
     check(s);
    }

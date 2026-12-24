@@ -1,7 +1,7 @@
 import {readFileSync,existsSync,mkdirSync,unlinkSync,rmSync,renameSync,writeFileSync,lstatSync} from 'node:fs';
 import {join} from 'node:path';
 import {clone,prepareReview,assertUnchanged,placeDiff,capture,write,Stop,fingerprint,gate,sensitive} from './handoff.mjs';
-import {recordReview,reviewBrief,sources,inlinePatch,loopContext,loopReview} from './review.mjs';
+import {isDocument,recordReview,reviewBrief,sources,inlinePatch,loopContext,loopReview} from './review.mjs';
 import {evaluate} from './evaluate.mjs';
 import {startMinutes,startsFor,hasBackup,backupCorrections} from './local.mjs';
 
@@ -32,6 +32,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   get label(){return 'V3 · '+s.step+' · round '+s.round+'/'+s.limit+' · '+s.calls+' CLI starts'}};
  // Who builds now: the plan's builder, or its backup once that took over. One handover per task, never back.
  function builder(){return s.handover?plan.backup:plan.builder}
+ const document=!plan.loop&&isDocument(plan.files,plan.checks);
  const canHandOver=()=>!s.handover&&hasBackup(plan,s.limit);
  // The approved plan names a backup for a task an open model builds. It starts again from the original files, not from
  // the draft that failed, and the same reviewer reads its work. Nothing of the open model's attempt is deleted but its clone.
@@ -63,8 +64,10 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   ensure(m.id===brief.id&&m.base===base&&m.component===brief.component&&fingerprint(m)===row.digest&&m.sha256===row.sha256,'Saved draft changed.');
   return m;
  }
- function finish(reason,success=false,isolated=true){
+ // cause: a fixed word HQ can explain to a founder. Absent when the runner itself failed.
+ function finish(reason,success=false,isolated=true,cause=''){
   s.isolated=isolated;
+  if(cause)s.cause=cause;
   const last=s.rounds.at(-1);
   job.phase=success?'review':'blocked';
   const lines=['V3 · '+(success?'Awaiting founder review':'Stopped for founder review'),reason,
@@ -153,7 +156,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   prepareReview(root,dest,repo,m,dir);
   const diffFile=placeDiff(root,dest,m,dir);
   s.diff=diffFile;
-  const prompt=reviewBrief(dir,m,diffFile,plan.files);
+  const prompt=reviewBrief(dir,m,diffFile,plan.files,{document,earlier:document&&s.round>0?s.rounds[s.round-1].review?.findings||[]:[]});
   if(measured){
    const result=s.rounds[s.round].tests;
    prompt.runnerEvidence={sha256:m.sha256,matchedGate:result.ok,summary:result.detail};
@@ -188,21 +191,27 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   rmSync(clean,{recursive:true,force:true});
   check();
  }
+ // Points are left and no correction is. A document goes to the founder with them; code stops.
+ function unresolved(reason,cause,tests){
+  if(!document||!tests.ok||tests.count)return finish(reason,false,true,cause);
+  s.open=true;
+  return finish('Document finished with review points still open. A founder reads them.',true);
+ }
  function assess(row,m,dir,v){
   if(!row.tests)runChecks(row,m,dir);
   const tests=row.tests;
-  if(v.verdict==='escalate')return finish('Reviewer requested a decision.');
+  if(v.verdict==='escalate')return finish('Reviewer requested a decision.',false,true,'review_decision');
   if(v.verdict==='pass'&&tests.ok)return finish(tests.count?'Independent review and behavior checks passed.':'Independent review and static checks passed. Behavior untested.',true);
   const first=s.handover?.round??0,most=s.handover?backupCorrections:s.limit;
   if(s.round-first>=most){
    if(canHandOver())return handOver('its work did not pass review');
-   return finish(s.limit?'Correction limit reached with unresolved findings or tests.':'No repair allowance. Founder decision needed.');
+   return unresolved(s.limit?'Correction limit reached with unresolved findings or tests.':'No repair allowance. Founder decision needed.','review_unresolved',tests);
   }
   if(s.round>first){
    const prev=s.rounds[s.round-1];
    const issues=r=>r.review.findings.map(f=>f.file+' '+f.issue.trim().toLowerCase()).sort().join('|');
    if((issues(row)&&issues(row)===issues(prev)&&tests.failed>=prev.tests.failed)||(!tests.ok&&tests.detail===prev.tests.detail&&tests.failed>=prev.tests.failed))
-    return canHandOver()?handOver('it repeated the same mistake'):finish('Repeated issue without measurable improvement.');
+    return canHandOver()?handOver('it repeated the same mistake'):unresolved('Repeated issue without measurable improvement.','review_repeated',tests);
   }
   s.round++;log('repair-ready');
  }
@@ -223,7 +232,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
    if(s.step==='reviewing')grade(report,cli);
    else try{
     ensure(typeof report==='string'&&report.trim()&&!sensitive(report),'Missing or sensitive agent report.');
-    if(/^DISPUTE\b/i.test(report.trim()))return opened?handOver('it disputed the task'):finish('Builder disputed the request. '+report.trim().replace(/\s+/g,' ').slice(0,340));
+    if(/^DISPUTE\b/i.test(report.trim()))return opened?handOver('it disputed the task'):finish('Builder disputed the request. '+report.trim().replace(/\s+/g,' ').slice(0,340),false,true,'builder_disputed');
     ensure(/^CHANGED(?:\r?\n|$)/.test(report.trim()),'Unrecognized builder response. No further calls.');
     saveDraft(report.trim().slice(7).trim(),cli);
    }catch(e){
