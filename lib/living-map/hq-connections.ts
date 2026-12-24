@@ -75,6 +75,7 @@ export function connectionGroups(data: WorkerOverviewView, now = Date.now()): Co
       { id: "chats", icon: "messages-square", name: "Claude, ChatGPT & Gemini", does: "Your chats read HQ and add to it.", status: "See Connected chats", tone: "neutral", details: [] },
       { id: "macs", icon: "laptop", name: "Macs", does: "Run approved jobs with the agents chosen on each Mac.", status: online ? "Online" : macs.length ? "Offline" : "Not set up", tone: online ? "ok" : "neutral",
         details: macs.length ? [{ text: plural(macs.length, "Mac") + " · " + online + " online" }] : [], action: { label: macs.length ? "Manage" : "Set up", href: places.macs } },
+      { id: "cloud", icon: "monitor", name: "Claude in the cloud", does: "Plans and builds jobs you send to the cloud, with no Mac.", ...(data.cloud === undefined ? unknown : { status: data.cloud ? "Set up" : "Not set up", tone: data.cloud ? "ok" : "neutral" }), details: [] },
       { id: "ai", icon: "bot", name: "AI for notes", does: "Reads the notes you send to HQ. It is not given WhatsApp chats.", ...(settings ? { status: ai ? "Set up" : "Not set up", tone: ai ? "ok" : "neutral" } : unknown), details: [] },
     ] },
     { title: "What HQ runs on", rows: [
