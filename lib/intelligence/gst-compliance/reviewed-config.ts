@@ -7,6 +7,7 @@
  * Supplied by the owner on 19 Dec 2026. Have the accountant confirm both
  * before any filing relies on the agent.
  */
+import type { DueDateRule } from "./compliance-calendar";
 import type { GstComplianceSnapshot } from "./types";
 
 type Config = GstComplianceSnapshot["config"];
@@ -41,3 +42,12 @@ export const REVIEWED_GST_CONFIG: Config = {
   b2clThreshold: REVIEWED_B2CL_THRESHOLD,
   hsnDigits: REVIEWED_HSN_DIGITS,
 };
+
+/**
+ * Reviewed GST due-date rules for the compliance calendar. EMPTY on purpose:
+ * no due date has been supplied and reviewed yet, and the calendar abstains
+ * with `rules_not_reviewed` until one is. Add a rule only with its `source`
+ * (the notification, rule or portal page) and the `reviewedOn` date, as
+ * confirmed by the owner or the accountant. Do not fill this from memory.
+ */
+export const REVIEWED_DUE_DATE_RULES: DueDateRule[] = [];

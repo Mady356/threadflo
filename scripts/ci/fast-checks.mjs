@@ -48,6 +48,8 @@ export const SUITES = [
   // HQ agents (read/propose only).
   { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
   { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
+  { name: 'agents-gst-itc-matcher', area: 'GST & compliance agent: GSTR-2B against purchase register (review only)', cmd: npm('test:agents:gst-itc-matcher'), script: 'test:agents:gst-itc-matcher' },
+  { name: 'agents-gst-compliance-calendar', area: 'GST & compliance agent: due dates from the reviewed rule table, e-way validity', cmd: npm('test:agents:gst-compliance-calendar'), script: 'test:agents:gst-compliance-calendar' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
