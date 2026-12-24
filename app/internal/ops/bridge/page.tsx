@@ -62,7 +62,7 @@ export default async function Page() {
         <p>No business has paired a computer or connected accounting yet.</p>
       ) : (
         <div className="tf-stack">
-          <p className="tf-meta">Worst first. Counts and statuses only; no merchant records are shown.{health.truncated ? " Job counts are capped at the latest 5,000 per kind." : ""}</p>
+          <p className="tf-meta">Worst first. Counts and statuses only; no merchant records are shown.{health.truncated ? " Job counts are capped at the latest 10,000 per kind." : ""}</p>
           {health.pilots.map((pilot) => <Pilot key={pilot.businessId} pilot={pilot} />)}
         </div>
       )}

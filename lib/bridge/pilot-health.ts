@@ -8,7 +8,21 @@ export { summarisePilots } from "./pilot-health-model";
 export type { PilotHealth } from "./pilot-health-model";
 
 const WEEK_MS = 7 * 86400_000;
-const JOB_LIMIT = 5000;
+// Supabase returns at most 1,000 rows per request, so a week is read in pages.
+const PAGE = 1000;
+const MAX_PAGES = 10;
+
+/** Reads pages until a short one. `truncated` means older rows were left out. */
+export async function readPages<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+  const rows: T[] = [];
+  for (let i = 0; i < MAX_PAGES; i++) {
+    const { data, error } = await page(i * PAGE, (i + 1) * PAGE - 1);
+    if (error) return { data: null, error, truncated: false };
+    rows.push(...(data || []));
+    if ((data?.length || 0) < PAGE) return { data: rows, error: null, truncated: false };
+  }
+  return { data: rows, error: null, truncated: true };
+}
 
 /**
  * Operator-only, cross-business read of Bridge health for the founders' pilot
@@ -22,8 +36,8 @@ export async function loadPilotHealth(now = Date.now()) {
   const [devices, connections, printJobs, syncJobs] = await Promise.all([
     db.from("bridge_devices").select("id,business_id,name,os,bridge_version,last_seen_at,revoked_at").is("revoked_at", null).limit(500),
     db.from("erp_connections").select("id,business_id,provider,display_name,status,last_error_code,last_sync_at").is("disconnected_at", null).limit(500),
-    db.from("print_jobs").select("business_id,status,error_code,quantity,labels_printed,created_at,completed_at").gte("created_at", since).order("created_at", { ascending: false }).limit(JOB_LIMIT),
-    db.from("sync_jobs").select("business_id,status,error_code,direction,created_at,completed_at").gte("created_at", since).order("created_at", { ascending: false }).limit(JOB_LIMIT),
+    readPages((from, to) => db.from("print_jobs").select("business_id,status,error_code,quantity,labels_printed,created_at,completed_at").gte("created_at", since).order("created_at", { ascending: false }).order("id").range(from, to)),
+    readPages((from, to) => db.from("sync_jobs").select("business_id,status,error_code,direction,created_at,completed_at").gte("created_at", since).order("created_at", { ascending: false }).order("id").range(from, to)),
   ]);
   const failed = [devices, connections, printJobs, syncJobs].find((r) => r.error);
   if (failed?.error) throw new Error(`Bridge pilot health could not be read: ${failed.error.message}`);
@@ -44,6 +58,6 @@ export async function loadPilotHealth(now = Date.now()) {
   return {
     configured: true as const,
     pilots: summarisePilots(rows, now, (code) => friendlyError(code).title),
-    truncated: (printJobs.data?.length || 0) >= JOB_LIMIT || (syncJobs.data?.length || 0) >= JOB_LIMIT,
+    truncated: printJobs.truncated || syncJobs.truncated,
   };
 }
