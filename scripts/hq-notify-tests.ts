@@ -168,6 +168,9 @@ test("a queue request becomes a notice only at the four moments worth an interru
   // Nothing is inferred from a request HQ did not answer in the expected way.
   assert.equal(noticeFrom("report", { goal, fence: 3, state: "awaiting_plan_approval" }, { state: "awaiting_plan_approval" }), null);
   assert.equal(noticeFrom("report", { goal, fence: 3, state: "failed", reason: "Bad Reason" }, { state: "failed" }), null);
+  // A plan that ends in a draft pull request is announced once, when that is settled.
+  assert.equal(noticeFrom("result", { goal, fence: 4 }, { state: "awaiting_delivery", delivery: "planned" }), null);
+  assert.deepEqual(noticeFrom("result", { goal, fence: 5 }, { state: "awaiting_delivery", delivery: "opened" }), { kind: "result", goal, key: "5", delivery: "opened" });
   assert.equal(noticeFrom("result", { goal, fence: 0 }, { state: "awaiting_delivery" }), null);
   assert.equal(noticeFrom("result", { goal: "not-a-goal", fence: 1 }, { state: "awaiting_delivery" }), null);
   assert.equal(noticeFrom("founder", { action: "approve_plan", goal, planSha256: "short" }, {}, mady), null);

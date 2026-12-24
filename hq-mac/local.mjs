@@ -34,6 +34,12 @@ export const localEnv=(clean,env=process.env)=>({...clean,CODEX_OSS_BASE_URL:oll
 export const localLimits={corrections:1,minutes:10};
 export const openBuilders=['local','cloud'];
 export const repairsFor=(builder,limit)=>openBuilders.includes(builder)?Math.min(limit,localLimits.corrections):limit;
+// The backup: the subscription agent a plan names for a task an open model builds. It takes the task over when the open
+// model cannot finish it: it starts again from the original files, and may correct its own draft once.
+export const backupCorrections=1;
+export const hasBackup=(task,limit)=>limit>0&&openBuilders.includes(task?.builder)&&typeof task.backup==='string';
+/** The most agent starts one task may use: a build and a review, two more for each correction, and the same again for a backup. */
+export const startsFor=(task,limit)=>2+2*repairsFor(task?.builder,limit)+(hasBackup(task,limit)?2+2*backupCorrections:0);
 export const startMinutes=provider=>openBuilders.includes(provider)?localLimits.minutes:15;
 
 // Every flag the app passes on the local path. `codex exec --help` must list all of them.

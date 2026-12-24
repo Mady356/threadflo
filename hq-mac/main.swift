@@ -16,12 +16,13 @@ let retiredNotice = "Not available. This feature needed the retired HQ site."
 let idleState = "Ready · HQ jobs paused"
 // Route allow-list. Node may ask for the first four. enrol and token are called only
 // from Swift, so the device secret and the access token never reach Node.
-let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]
-let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]
+let nodeRoutes: Set<String> = ["claim","heartbeat","report","result","picture"]
+let workerRoutes: Set<String> = ["claim","heartbeat","report","result","picture","enrol","token"]
 let keychainService = "in.threadflo.hq.companion.worker"
 let labels = ["claude":"Claude Code", "cursor":"Cursor", "codex":"Codex on Mac", "gemini":"Gemini on Mac", "local":"Local on Mac", "cloud":"Cloud on Mac"]
 // Who builds, reviews and plans HQ jobs on this Mac. Node keeps the choice and checks it.
-let builderChoices: [(title:String, builders:[String])] = [("Claude Code and Codex",["claude","codex"]), ("Claude Code, Codex and Gemini",["claude","codex","gemini"]), ("Gemini and Codex",["gemini","codex"]), ("Gemini and Claude Code",["gemini","claude"])]
+let builderChoices: [(title:String, builders:[String])] = [("Claude Code and Codex",["claude","codex"]), ("Claude Code, Codex and Gemini",["claude","codex","gemini"]), ("Gemini and Codex",["gemini","codex"]), ("Gemini and Claude Code",["gemini","claude"]),
+    ("Cursor builds, Claude Code reviews",["cursor","claude"]), ("Cursor builds, Codex reviews",["cursor","codex"]), ("Cursor builds, Claude Code and Codex review",["cursor","claude","codex"])]
 let plannerChoices: [(title:String, planner:String)] = [("Codex (read only)","codex"), ("Claude Code (read only)","claude"), ("Gemini (read only)","gemini")]
 // The local model (Ollama on this Mac) is a plain model tag, as local.mjs `modelTag` checks again.
 let localModelPattern = "^[a-z0-9][a-z0-9._:-]{0,63}$"
@@ -138,6 +139,9 @@ final class App: NSObject, NSApplicationDelegate {
     // HQ worker queue. `accepting` is the one switch: whether this Mac claims HQ jobs.
     var accepting = defaults.bool(forKey:"acceptHQJobs")
     var acceptItem: NSMenuItem?
+    // "Run small jobs without asking", as the worker saved it on this Mac. Off until a person switches it on.
+    var smallJobs = false
+    var smallItem: NSMenuItem?
     let enrolment = NSMenuItem(title:"Not enrolled", action:nil, keyEquivalent:"")
     var baseURL: URL?
     var device: (id:String, secret:String)?
@@ -200,6 +204,7 @@ final class App: NSObject, NSApplicationDelegate {
         // HQ worker queue: enrolment, the one accept switch, and a link to HQ.
         menu.addItem(enrolment)
         acceptItem = option("Accept HQ jobs on this Mac",#selector(toggleAccept))
+        smallItem = option("Run small jobs without asking", #selector(toggleSmallJobs))
         _ = option("Enrol this Mac…",#selector(enrol))
         _ = option("Open HQ",#selector(openHQ))
         menu.addItem(.separator())
@@ -242,7 +247,7 @@ final class App: NSObject, NSApplicationDelegate {
         let agentsItem = NSMenuItem(title:"HQ job agents", action:nil, keyEquivalent:"")
         let agentsMenu = NSMenu()
         agentsMenu.autoenablesItems = false
-        let buildHeading = NSMenuItem(title:"Build and review, in turn", action:nil, keyEquivalent:"")
+        let buildHeading = NSMenuItem(title:"Build and review", action:nil, keyEquivalent:"")
         buildHeading.isEnabled = false
         agentsMenu.addItem(buildHeading)
         for choice in builderChoices {
@@ -345,7 +350,7 @@ final class App: NSObject, NSApplicationDelegate {
         }
         acceptItem?.state = accepting ? .on : .off
     }
-    // One POST to one of the six worker routes on the configured host. The body is sent as
+    // One POST to one of the seven worker routes on the configured host. The body is sent as
     // given and the reply bytes are handed back untouched. Never logs a body, token or secret.
     func post(_ route:String, _ body:Data, bearer:String?, timeout:TimeInterval, _ done:@escaping (Int,Data) -> Void) {
         guard workerRoutes.contains(route), let base = baseURL,
@@ -413,7 +418,7 @@ final class App: NSObject, NSApplicationDelegate {
         line.append(Data((tail + "\n").utf8))
         try? input?.fileHandleForWriting.write(contentsOf:line)
     }
-    // A request from Node: one of four routes and a JSON body as text.
+    // A request from Node: one of five routes and a JSON body as text.
     func call(_ n:Int, _ route:String, _ payload:String) {
         let head = "{\"n\":" + String(n) + ",\"status\":"
         guard nodeRoutes.contains(route), let body = payload.data(using:.utf8), body.count <= 262144 else { emit(head,403,Data(),"}"); return }
@@ -448,13 +453,26 @@ final class App: NSObject, NSApplicationDelegate {
         guard baseURL != nil, device != nil else { explain("Enrol this Mac in HQ first."); return }
         let alert = NSAlert()
         alert.messageText = "Accept HQ jobs on this Mac?"
-        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start in a throwaway clone. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. A run uses the accounts chosen under HQ job agents. Patches stay on this Mac."
+        alert.informativeText = "This Mac will claim one job at a time from HQ and plan it here. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start in a throwaway clone. Nothing runs until a founder approves the exact plan in HQ and a person confirms the same plan on this Mac. If you switch on Run small jobs without asking, small jobs skip that click. A run uses the accounts chosen under HQ job agents. When the approved plan says so, or a founder asks in HQ, a finished result opens a draft pull request with this Mac's GitHub sign-in, and this Mac checks it against main. It merges one only after a founder pressed Merge in HQ or Slack for exactly that commit. Otherwise patches stay on this Mac."
         alert.addButton(withTitle:"Accept jobs")
         alert.addButton(withTitle:"Cancel")
         NSApp.activate(ignoringOtherApps:true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         accepting = true
         check()
+    }
+    // A person's choice at this Mac. Node keeps it and decides which jobs are small (size.mjs). HQ cannot change it.
+    @objc func toggleSmallJobs() {
+        guard child != nil else { explain("The worker is not running. Try again in a minute."); return }
+        if smallJobs { send(["smallJobs":false]); return }
+        let alert = NSAlert()
+        alert.messageText = "Run small jobs without asking on this Mac?"
+        alert.informativeText = "A small job starts here as soon as a founder approves its exact plan, in HQ, in Slack or in a connected chat. This Mac decides what is small: at most 2 tasks and 12 agent starts, and no files about money, stock, sign-in, access, the database, server code or settings, none of the app's own tests and no outside model. Jobs that only read count as small. Every other job still asks here once. You get a notification when one starts, and Stop still works. The most a job can do by itself is open a draft pull request. A merge always needs a founder's press on Merge. Agents use this Mac's accounts, so plan limits or paid usage may apply."
+        alert.addButton(withTitle:"Cancel")
+        alert.addButton(withTitle:"Run small jobs without asking")
+        NSApp.activate(ignoringOtherApps:true)
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        send(["smallJobs":true])
     }
     @objc func enrol() {
         guard !objectiveBusy, activeCheck == nil, lease == nil else { explain("Finish the current work first."); return }
@@ -518,9 +536,12 @@ final class App: NSObject, NSApplicationDelegate {
         // A judge job only reads: two agents judge one map item against its manifesto.
         let assess = request["assess"] as? Bool == true
         let sentTo = String((request["sentTo"] as? String ?? "").prefix(240))
+        // A loop runs more than once on this one confirmation: its own limits replace the usual sentence.
+        let loop = String((request["loop"] as? String ?? "").prefix(400))
+        let bounds: String = loop.isEmpty ? "Up to \(6*count) starts, two corrections per task (one for a task an open model builds), 45 minutes." : loop
         let alert = NSAlert()
         alert.messageText = assess ? "Let two agents judge this item, read only?" : "Run the plan a founder approved in HQ?"
-        alert.informativeText = assess ? "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". This job only reads and judges. Two different agents each read a throwaway clone of this commit and judge the item against its manifesto. Two starts, 10 minutes each. No file is changed and nothing is built, pushed, merged or deployed. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. The verdict is a suggestion: only a founder approves a rating." : "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + (sentTo.isEmpty ? "" : sentTo + " ") + "The agents named in the plan can read committed files and build isolated drafts. Up to \(6*count) starts, two corrections per task (one for a task an open model builds), 45 minutes. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. Patches stay on this Mac. No merge or deployment."
+        alert.informativeText = assess ? "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". This job only reads and judges. Two different agents each read a throwaway clone of this commit and judge the item against its manifesto. Two starts, 10 minutes each. No file is changed and nothing is built, pushed, merged or deployed. Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. The verdict is a suggestion: only a founder approves a rating." : "A founder has already approved this exact plan in HQ. Plan digest " + String(digest.prefix(12)) + ". Confirm the same plan here to run it on this Mac. " + (planned ? "This Mac planned it from a prose goal with one read-only agent start: check that the objective below does what the goal asks. " : "") + (sentTo.isEmpty ? "" : sentTo + " ") + "The agents named in the plan can read committed files and build isolated drafts. " + bounds + " Plan limits or paid usage may apply. Estimates do not confirm charges. No dollar cap. The plan below says whether a finished result opens a draft pull request or stays on this Mac. No merge or deployment."
         alert.accessoryView = detailBox("Plan digest (SHA-256). It must match the digest shown in HQ.\n" + digest + "\nHQ job " + goal + "\n\n" + text, height:305, footer:0)
         alert.addButton(withTitle:"Cancel")
         alert.addButton(withTitle:assess ? "Judge, read only" : "Run approved plan")
@@ -1077,6 +1098,13 @@ final class App: NSObject, NSApplicationDelegate {
                    let fence=l["fence"] as? Int, fence > 0 { lease=(goal,fence) } else { lease=nil }
                 continue
             }
+            if let on=msg["smallJobs"] as? Bool { smallJobs=on; smallItem?.state = on ? .on : .off }
+            // A small job started by itself: the menu is busy, so Stop works, until objectiveEnd.
+            if msg["autoStarted"] as? Bool == true {
+                objectiveBusy = true
+                objectiveStatus.title = "HQ job · running a small job…"
+                continue
+            }
             if let progress=msg["jobState"] as? String {
                 state.title=progress
                 continue
@@ -1132,7 +1160,7 @@ final class App: NSObject, NSApplicationDelegate {
                 objectiveStatus.toolTip = message
                 if msg["loopFinished"] as? Bool == true {
                     DispatchQueue.main.async { [weak self] in self?.showLoop(message) }
-                } else {
+                } else if msg["quiet"] as? Bool != true {
                     // From the run loop, not a main-queue block: replies keep flowing while the note is open.
                     perform(#selector(explainLater(_:)), with:("HQ 10.0 · " + message) as NSString, afterDelay:0, inModes:[.common])
                 }

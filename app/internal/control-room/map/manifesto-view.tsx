@@ -112,7 +112,7 @@ export function AgentVerdictBlock({ id, manifesto, status, data, founder, rateab
     setBusy(true); setMessage(null);
     const result = await send({ action: "queue_assessment", component: id });
     setBusy(false);
-    setMessage(result.ok ? { text: "Queued. A Mac proposes the plan next; nothing is judged until you approve it and a person confirms it on the Mac.", href: jobUrl(String(result.value.goal)) }
+    setMessage(result.ok ? { text: "Queued. A Mac proposes the plan next; nothing is judged until you approve it. Then a person confirms it on the Mac, unless that Mac runs small jobs without asking.", href: jobUrl(String(result.value.goal)) }
       : { text: errorText(result.error) });
     reload();
   }
