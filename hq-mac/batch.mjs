@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {cycle} from './cycle.mjs';
 import {Stop,gate,clone,write,sensitive,fingerprint} from './handoff.mjs';
 import {route} from './plan.mjs';
-import {repairsFor} from './local.mjs';
+import {repairsFor,startsFor} from './local.mjs';
 const terminal=j=>['review','blocked'].includes(j.phase);
 function must(ok,msg){if(!ok)throw new Stop(msg)}
 export function total(ledger){
@@ -23,10 +23,11 @@ export function batch(options){
  must(grant?.batch===true&&[1,2,3].includes(grant.tasks)&&plan.tasks.length<=grant.tasks,'Allow one V4 batch of this size first.');
  const limit=grant.limit??1;
  must([0,1,2].includes(limit),'Invalid repair allowance.');
- const plans=options.seeds?plan.tasks:route(plan,policy());
+ // A continuation names its agents itself. A loop's next round keeps the approved routing (routed), and a task without a seed starts fresh.
+ const plans=options.seeds&&!options.routed?plan.tasks:route(plan,policy());
  // Corrections per task: fewer for a task the local model builds (local.mjs).
  const limitFor=i=>repairsFor(plans[i]?.builder,limit);
- const cap=options.seeds?options.seeds.reduce((sum,x,i)=>sum+2*limitFor(i)+Number(!x.answer),0):plans.reduce((n,t,i)=>n+2+2*limitFor(i),0)+Number(plan.investigate);
+ const cap=options.seeds?options.seeds.reduce((sum,x,i)=>sum+startsFor(plans[i],limit)-(x?2-Number(!x.answer):0),0):plans.reduce((n,t)=>n+startsFor(t,limit),0)+Number(plan.investigate);
  must(options.maxStarts===undefined||options.maxStarts===cap,'Inconsistent batch allowance.');
  const parent=join(root,brief.id),file=join(parent,'v4.json');
  const key=fingerprint({plans,plan,base,id:brief.id,component:brief.component,expires:brief.expires});
@@ -64,7 +65,7 @@ export function batch(options){
  }
  function dispatch(index,b,hash,step){
   check();
-  must(index<0||s.ledger.filter(e=>e.task===index+1).length<2*(1+limitFor(index)),'Per-task allowance reached.');
+  must(index<0||s.ledger.filter(e=>e.task===index+1).length<startsFor(plans[index],limit),'Per-task allowance reached.');
   must(hash===base&&running.size<2&&!running.has(b.provider)&&s.ledger.length<s.max,'Batch limit reached or account busy.');
   const remaining=(options.deadline??Infinity)-now();
   must(remaining>1000,'Objective time limit reached.');
@@ -108,10 +109,10 @@ export function batch(options){
   const lines=['V4 · '+(ok?'Awaiting founder review':'Stopped for founder review'),problem||'Independent checks and reviews complete. Each patch is separate.',
    'Base '+base,s.ledger.length+'/'+s.max+' CLI starts',usageReport(s.ledger)];
   for(const [i,p] of plans.entries()){
-   const c=children[i],r=c?.checkpoint?.rounds.at(-1);
-   lines.push('Task '+(i+1)+' · '+p.builder+' → '+p.reviewer+' · '+(c?.phase||'not started')+' · '+p.files.join(', ').slice(0,200));
+   const c=children[i],r=c?.checkpoint?.rounds.at(-1),taken=c?.checkpoint?.handover;
+   lines.push('Task '+(i+1)+' · '+p.builder+(taken?', then '+p.backup:'')+' → '+p.reviewer+' · '+(c?.phase||'not started')+' · '+p.files.join(', ').slice(0,200));
    if(c?.phase==='blocked')lines.push(c.summary.split('\n')[1]?.slice(0,280)||'Check local draft.');
-   if(r)lines.push('Round '+r.number+' · '+r.sha256+' · '+r.number+'/'+limit+' corrections',r.tests?.detail||'Checks incomplete',r.review?.summary.slice(0,c?.phase==='blocked'?600:220)||'Review incomplete');
+   if(r)lines.push('Round '+r.number+' · '+r.sha256+' · '+(taken?p.backup+' took over: '+taken.why:r.number+'/'+limit+' corrections'),r.tests?.detail||'Checks incomplete',r.review?.summary.slice(0,c?.phase==='blocked'?600:220)||'Review incomplete');
   }
   lines.push('~/Threadflo-HQ-sessions/'+brief.id+'/v4.json · No approval, merge or release.');
   job.summary=lines.join('\n').slice(0,4700);
@@ -145,7 +146,7 @@ export function batch(options){
      must(slots>0,'Resource floor reached. Saved work retained.');
      if(running.size>=slots)continue;
     }
-    const provider=c.step==='review-ready'?plans[i].reviewer:plans[i].builder;
+    const provider=c.step==='review-ready'?plans[i].reviewer:c.builder;
     if(running.has(provider))continue;
     const {bavail,bsize}=statfsSync(parent);
     if(running.size&&bavail*bsize<4*1024**3)continue;

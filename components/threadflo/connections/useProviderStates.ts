@@ -7,6 +7,8 @@ export type ProviderStates = {
   meta_ads: { state: MetaState; adAccountId?: string | null; adAccountName?: string | null; expiresAt?: string | null; updatedAt?: string | null };
   shopify: { state: ChannelState; accountName?: string | null };
   razorpay: { state: ChannelState; accountName?: string | null };
+  shiprocket?: { state: ChannelState; accountName?: string | null };
+  delhivery?: { state: ChannelState; accountName?: string | null };
 };
 /** Stored state for the providers that are not managed through Threadflo Bridge. */
 export function useProviderStates() {
