@@ -189,12 +189,14 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   const [problem, setProblem] = useState<string | null>(null);
   const [queued, setQueued] = useState<{ goal: string; told: string; left: number } | null>(null);
   const [told, setTold] = useState(true);
+  // Only where this HQ can start cloud jobs. A loop is a Mac's own way of working.
+  const [cloud, setCloud] = useState(false);
   if (queued) return <p className={styles.notice} data-tone="ok" role="status">Queued.{queued.told && " HQ tells the planner " + queued.told + "."}{queued.left > 0 && " " + privateLine(queued.left)}{" "}
     <Link href={jobUrl(queued.goal)} prefetch={false}>Open the job ›</Link></p>;
   return <form onSubmit={async event => {
     event.preventDefault();
     setBusy(true);
-    const result = await command({ action: "note_queue", id: note.id, objective, component, ...(loop && { loop }), ...(!told && { context: false }) });
+    const result = await command({ action: "note_queue", id: note.id, objective, component, ...(cloud ? { runner: "cloud" } : loop && { loop }), ...(!told && { context: false }) });
     setBusy(false);
     if (!result.ok) return setProblem(errorText(result.error));
     setProblem(null);
@@ -204,7 +206,9 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
   }}>
     <label><small>What the job should do · {objective.length}/{objectiveLimit}</small>
       <textarea className={styles.field} value={objective} maxLength={objectiveLimit} rows={4} required onChange={event => setObjective(event.target.value)} /></label>
-    <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />
+    {queue.data?.cloud && <select className={styles.select} aria-label="Where it runs" value={cloud ? "cloud" : "mac"} onChange={event => setCloud(event.target.value === "cloud")}>
+      <option value="mac">Build it on a Mac</option><option value="cloud">Build it in the cloud, with Claude</option></select>}
+    {!cloud && <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />}
     <label className={styles.tick}><input type="checkbox" checked={told} onChange={event => setTold(event.target.checked)} />
       <span>Tell the planner what HQ knows about this item <small>· decisions, open questions, shared chats and earlier jobs. You read all of it in the plan.</small></span></label>
     <div className={styles.file}>
@@ -214,7 +218,8 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
       </select>
       <button type="submit" className={styles.btn} data-primary disabled={busy || !component || !objective.trim()}>Queue this job</button>
     </div>
-    <small>A Mac plans it first. Nothing runs until a founder approves the plan. Then a person confirms it on the Mac, unless it is a small job and that Mac runs those without asking.</small>
+    <small>{cloud ? "Claude plans it in the cloud first. Nothing is built until a founder approves the plan. Then it starts there, with no Mac, and ends as a draft pull request."
+      : "A Mac plans it first. Nothing runs until a founder approves the plan. Then a person confirms it on the Mac, unless it is a small job and that Mac runs those without asking."}</small>
     {problem && <p className={styles.notice} data-tone="warn" role="status">{problem}</p>}
   </form>;
 }
