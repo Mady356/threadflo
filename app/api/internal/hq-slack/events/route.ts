@@ -3,7 +3,7 @@ import { answerSlackEvent, slackBodyLimit, slackConfig } from "@/lib/living-map/
 import { slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { matchItems, plansDeps } from "@/lib/living-map/hq-slack-notes-route";
 import { heardMessage } from "@/lib/living-map/hq-slack-plans";
-import { workerDatabase, workerReply } from "@/lib/living-map/hq-worker-http";
+import { kickCloud, workerDatabase, workerReply } from "@/lib/living-map/hq-worker-http";
 
 // The hosted HQ database is in the US; keep HQ functions next to it (the merchant app stays in sin1).
 export const preferredRegion = "iad1";
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     const raw = await req.text();
     const founders = slackFounders(), oidc = req.headers.get("x-vercel-oidc-token"), known = db;
     const answer = await answerSlackEvent(db, config, raw, { timestamp: req.headers.get("x-slack-request-timestamp"),
-      signature: req.headers.get("x-slack-signature") }, { items: matchItems, ...(founders && { heard: event => heardMessage(known, event, plansDeps(known, config, founders, oidc)) }), later: task => { try { after(task); } catch { void task(); } } });
+      signature: req.headers.get("x-slack-signature") }, { items: matchItems, ...(founders && { heard: event => heardMessage(known, event, plansDeps(known, config, founders, oidc)) }), later: task => { const all = async () => { try { return await task(); } finally { kickCloud(known); } }; try { after(all); } catch { void all(); } } });
     return workerReply(answer.body, answer.status);
   } catch (error) {
     // The failure class only. Message text, user ids and secrets never reach the log.

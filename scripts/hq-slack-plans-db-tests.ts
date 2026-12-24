@@ -348,4 +348,22 @@ test("a task in a Slack thread: plan, change, approve by button, run and pull re
   assert.equal((await saved()).length, 2);
   assert.deepEqual([await jobs(), asked], [jobsThen, askedThen]);
   assert.ok(asked >= 3);
+  // ---------------------------------------------------------------- "cloud: …" (hq-cloud.ts)
+  // Not set up here: HQ says so, and neither a job nor a draft is left behind.
+  const drafts = async () => (await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.slack_notes")).rows[0].n as number, untouched = [await jobs(), await drafts()];
+  const early = await speak("U0MADY", `<@${bot}> cloud: tidy the purchase header`);
+  assert.match(last(early.ts).text, /Cloud jobs aren’t set up/);
+  assert.deepEqual([await jobs(), await drafts()], untouched);
+  deps.cloud = true;
+  const cloudy = await speak("U0MADY", `<@${bot}> cloud: tidy the header of module:purchase`);
+  assert.match(last(cloudy.ts).text, /in the cloud and writes the plan, with no Mac/);
+  const cloudGoal = await goalOf(cloudy.ts);
+  assert.equal((await job(cloudGoal)).packet.runner, "cloud");
+  // A change before the plan stays in the cloud, and the first job is over at once.
+  await speak("U0MADY", "only on phones", cloudy.ts);
+  const second = await goalOf(cloudy.ts);
+  assert.deepEqual([(await job(cloudGoal)).state, (await job(second)).packet.runner], ["cancelled", "cloud"]);
+  // And a founder can take it back.
+  await speak("U0MADY", "run it on a Mac", cloudy.ts);
+  assert.equal((await job(await goalOf(cloudy.ts))).packet.runner, undefined);
 });

@@ -1,4 +1,5 @@
 import { deliveryRepository, isObject, jobDelivery, pullRequestUrl } from "./hq-delivery";
+import { cloudDevice } from "./hq-cloud-view";
 import { suites as knownSuites } from "./hq-loop";
 
 /**
@@ -132,13 +133,14 @@ const settled = ["head_changed", "extra_commits", "patch_changed", "digest_misma
 type Finished = JobPart & { kind?: string | null; worker?: string | null; plan?: unknown };
 /** A founder may ask the Mac to check (again): nothing is running, and another try could answer differently. */
 export function canCheck(job: Finished) {
-  if (job.state !== "awaiting_delivery" || !job.worker || jobDelivery(job)?.state !== "opened") return false;
+  // A cloud job's draft is on no Mac: a founder merges it on GitHub.
+  if (job.state !== "awaiting_delivery" || !job.worker || job.worker === cloudDevice || jobDelivery(job)?.state !== "opened") return false;
   const ship = jobShip(job);
   return !ship || ship.state === "replaced" || ship.state === "ready" || (ship.state === "blocked" && !settled.includes(ship.reason ?? ""));
 }
 /** A founder may ask for changes: the job has a draft that is neither merged nor on its way to be. Also while it is being checked. */
 export function canChange(job: Finished) {
-  if (!["awaiting_delivery", "candidate_ready"].includes(job.state) || jobDelivery(job)?.state !== "opened") return false;
+  if (job.worker === cloudDevice || !["awaiting_delivery", "candidate_ready"].includes(job.state) || jobDelivery(job)?.state !== "opened") return false;
   const ship = jobShip(job);
   // "Unknown" may well be merged: look first.
   return !ship || ["check", "checking", "ready"].includes(ship.state) || (ship.state === "blocked" && ship.reason !== "merge_unknown");
