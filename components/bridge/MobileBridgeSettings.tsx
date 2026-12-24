@@ -3,7 +3,9 @@ import { MonitorCog } from "lucide-react";
 import type { BridgeNotice } from "@/lib/bridge/attention";
 import { timeAgo } from "@/lib/bridge/format";
 import type { DeviceView } from "@/lib/bridge/types";
+import type { SetupCheckView } from "@/lib/bridge/setup-check";
 import { RegisterComputer } from "./RegisterComputer";
+import { SetupCheck } from "./SetupCheck";
 
 export const BRIDGE_PERMISSION_MESSAGE = "Only an owner or admin can connect a shop computer.";
 
@@ -24,9 +26,10 @@ export function BridgePermissionScreen() {
   );
 }
 
-export function MobileBridgeSettings({ devices, notices = [], backendError = false, windowsDownload }: {
+export function MobileBridgeSettings({ devices, notices = [], setupCheck = null, backendError = false, windowsDownload }: {
   devices: DeviceView[];
   notices?: BridgeNotice[];
+  setupCheck?: SetupCheckView | null;
   backendError?: boolean;
   windowsDownload?: { version: string; downloadPath: string } | null;
 }) {
@@ -54,6 +57,8 @@ export function MobileBridgeSettings({ devices, notices = [], backendError = fal
           ))}
         </div>
       ) : null}
+
+      {setupCheck && !backendError ? <SetupCheck initial={setupCheck} /> : null}
 
       <div className="tf-stack">
         <div className="tf-eyebrow">Connected computers</div>
