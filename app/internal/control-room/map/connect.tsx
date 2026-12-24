@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { connectionGroups, type ConnectionRow } from "@/lib/living-map/hq-connections";
+import { connectionGuides } from "@/lib/living-map/hq-connection-guides";
+import { Guide } from "./guide";
 import { ConnectedChats } from "./hq-chat";
 import { NotifyCard } from "./hq-notify";
 import { Tag, type Queue } from "./hq-work";
@@ -20,6 +22,7 @@ function Row({ row }: { row: ConnectionRow }) {
     {row.action && (row.action.external
       ? <a className={work.btn} href={row.action.href} target="_blank" rel="noreferrer">{row.action.label} ↗</a>
       : <Link className={work.btn} href={row.action.href} prefetch={false} aria-label={row.action.label + " " + row.name}>{row.action.label}</Link>)}
+    {connectionGuides[row.id] && <Guide name={row.name} guide={connectionGuides[row.id]} />}
   </li>;
 }
 
@@ -28,7 +31,7 @@ export function Connect({ snapshot, queue }: { snapshot: MapSnapshot; queue: Que
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
   return <div className={`${base.surface} ${work.hq}`}>
     <div className={base.body}>
-      <header className={work.head}><div><h1>Connections</h1><p>What HQ is connected to, what each one may do, and where to change it.</p></div></header>
+      <header className={work.head}><div><h1>Connections</h1><p>What HQ is connected to, what each one may do, and how to connect it.</p></div></header>
       {!founder ? <p role="status">Sign in as a founder to see connections.</p>
         : queue.status === "loading" ? <p role="status">Checking connections…</p>
         : !queue.data ? <div className={work.calm} role="status"><strong>{queue.status === "unset" ? "Connections aren’t available on this HQ." : "Connections couldn’t be checked."}</strong>

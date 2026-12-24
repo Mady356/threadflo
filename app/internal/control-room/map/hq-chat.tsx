@@ -10,7 +10,7 @@ import styles from "./logistics.module.css";
 
 const endpoint = "/api/internal/hq-chat/connections";
 
-function Copy({ value, label }: { value: string; label: string }) {
+export function Copy({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
   return <div className={styles.copy}>
     <code>{value}</code>

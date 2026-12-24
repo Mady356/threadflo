@@ -29,6 +29,7 @@ import { FounderReadiness } from "./founder-readiness";
 import { ScopedSessionPanel } from "./scoped-sessions";
 import { Connections, connectionsHref } from "./connections";
 import { Connect } from "./connect";
+import { Gmail } from "./gmail";
 import { ActivityWorkspace } from "./activity";
 import { newGoalHref } from "../goals/workspace-location";
 import styles from "./workspace.module.css";
@@ -64,6 +65,7 @@ export function LivingMapWorkspace() {
   const logistics = !session && params.get("area") === "logistics";
   const research = !session && params.get("area") === "research";
   const connect = !session && params.get("area") === "connect";
+  const gmail = !session && params.get("area") === "gmail";
   // The HQ opens on Today. A part, branch, component or tool has to be named to leave it.
   const home = !["area", "component", "group", "catalog", "directory", "branch"].some(key => params.has(key));
   const inbox = !session && (params.get("area") === "overview" || home);
@@ -118,7 +120,7 @@ export function LivingMapWorkspace() {
   // The page 10 explorer is the default view of a component. The earlier V2 shell
   // is reached explicitly through Tools → Component index (catalog=1) or explore=0.
   const explore = params.get("explore") !== "0" && params.get("catalog") !== "1";
-  const monitoring = Boolean(data?.author && !session && (inbox || work || logistics || research || connect || (explore && requestedId)));
+  const monitoring = Boolean(data?.author && !session && (inbox || work || logistics || research || connect || gmail || (explore && requestedId)));
   const viewer = data?.author;
   useEffect(() => {
     if (!monitoring) return;
@@ -222,7 +224,7 @@ export function LivingMapWorkspace() {
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
-      <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : logistics ? "logistics" : research ? "research" : connect ? "connect" : "map"} waiting={waiting}
+      <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : logistics ? "logistics" : research ? "research" : connect || gmail ? "connect" : "map"} waiting={waiting}
         detail={journey ? component?.id : undefined} fixture={data?.designFixture} snapshot={data}>
         {notice}
         {data && (inbox ? <Today reviews={reviews} snapshot={data} queue={queue} />
@@ -230,6 +232,7 @@ export function LivingMapWorkspace() {
           : logistics ? <Logistics snapshot={data} queue={queue} />
           : research ? <Research snapshot={data} />
           : connect ? <Connect snapshot={data} queue={queue} />
+          : gmail ? <Gmail snapshot={data} />
           : <>
             <JourneyMap selection={selection} snapshot={data} detail={journey ? journey.id : undefined} />
             {journey && component && <JourneyDetail key={JSON.stringify([component.id, data.author])}

@@ -33,18 +33,20 @@ Figma file `ma4D4N0ZqiLaChtxI3g50W`, page 13: Board `192:962`, One shop `192:121
 app/internal/control-room/map/
 app/internal/communication-pilot/
 app/api/internal/hq-worker/sales/
-app/api/internal/hq-sales/
+app/api/internal/hq-worker/mail/
 lib/hq-sales/
+lib/hq-mail/
 lib/living-map/hq-today.ts
 lib/living-map/hq-chat
 lib/living-map/hq-connections.ts
+lib/living-map/hq-connection-guides.ts
 lib/communication-pilot/attention-view.ts
 lib/threadflo/routes.ts
 middleware.ts
-supabase/hq/016_
 supabase/hq/017_
 supabase/hq/018_
 supabase/hq/019_
+supabase/hq/020_
 scripts/hq-sales
 scripts/hq-today-tests.ts
 scripts/hq-chat-tests.ts
@@ -81,25 +83,25 @@ One milestone is one branch and one pull request. Work stops at every **FOUNDER*
 ### M1 · The board
 
 - [ ] 1.1 Domain and tests. `lib/hq-sales/view.ts`: types, the stage and work-status lists from rule 7, field limits, validation, secret screening (reuse `looksSecret` from `hq-logistics-view.ts`), and board grouping, filters and sorting as pure functions. Write the tests in `scripts/hq-sales-tests.ts`, replacing the placeholder there (`npm run test:hq-sales` already runs it). Tests cover every status, over-long and multi-line input, and an unknown stage being refused.
-- [ ] 1.2 Tables. `supabase/hq/016_sales.sql`: shops (name, place, business type, size, channel, stage, work status, priority, owner, came from, next step, next step due), people (name, role, email, phone), notes, and an append-only change history (who, when, field, old and new). Shops use soft delete. Tests read the SQL and prove its lists match `view.ts`, that row level security is on for every table, and that the history cannot be updated or deleted by the writer role.
+- [ ] 1.2 Tables. `supabase/hq/017_sales.sql`: shops (name, place, business type, size, channel, stage, work status, priority, owner, came from, next step, next step due), people (name, role, email, phone), notes, and an append-only change history (who, when, field, old and new). Shops use soft delete. Tests read the SQL and prove its lists match `view.ts`, that row level security is on for every table, and that the history cannot be updated or deleted by the writer role.
 - [ ] 1.3 Store and API. `lib/hq-sales/store.ts` and `app/api/internal/hq-worker/sales/route.ts`: list, read one, add, edit, move, note, delete. Each change writes its history in the same transaction. An edit carries the version it was made from; a stale one is refused with a plain message, not overwritten. Add the route to `staffRoutes` in `middleware.ts`. Tests: signed out, wrong host, wrong origin, stale edit, missing tables.
 - [ ] 1.4 The Sales tab and board. Add `sales` to the HQ tabs after Today and build the board to Figma `192:962`: four columns, filters, All shops, Closed, Add shop. Moving a card works by drag and by a menu that a keyboard can use. Loading, empty, "Not set up yet" and error states each say what to do.
 - [ ] 1.5 [build] The shop page and phone. Build Figma `192:1212` without the AI box, and `192:1589`: next step, shop facts, people, notes and history as one timeline. Add `docs/architecture/hq-sales.md`. Leave out sections that have nothing behind them yet.
-- [ ] FOUNDER M1: review and merge the pull request, run `016_sales.sql` in the `threadflo-hq` database, add one real shop, and compare the card with the Notion board.
+- [ ] FOUNDER M1: review and merge the pull request, run `017_sales.sql` in the `threadflo-hq` database, add one real shop, and compare the card with the Notion board.
 
-### M2 · Bring in what you already have
+### M2 · Emails on the right shop
 
-- [ ] 2.1 Notion import. A founder picks the CSV that Notion exports. HQ shows what it will add, what looks like a shop it already has, and what it cannot read; nothing is saved until the founder confirms. Unknown stages are listed for the founder to map, never guessed. Importing the same file twice adds nothing. Each imported shop keeps a link to its Notion page. Tests use a made-up CSV with quotes, line breaks, duplicates and formula-like cells.
-- [ ] 2.2 [build] WhatsApp chats on a shop. `017_sales_links.sql` links a tracked chat or group to one shop. A phone number that matches exactly one person is suggested; anything ambiguous goes to a "Which shop is this?" list. A founder sees only chats of accounts they may already view. The timeline shows who wrote last and when, and opens the existing chat view. Removing a chat uses the existing untrack and delete.
-- [ ] FOUNDER M2: merge, run `017_sales_links.sql`, import the Notion export, and settle the "Which shop is this?" list.
+Gmail itself is built: the script, storage, the Gmail page and its guide (`docs/architecture/hq-mail.md`, `016_mail.sql`). These steps only join it to Sales.
 
-### M3 · Gmail, one label
+- [ ] 2.1 Matching. `018_sales_mail.sql` records which shop a conversation belongs to, when a founder chose it. Otherwise an email goes to the shop whose person has that address. Unknown or ambiguous senders go to "Which shop is this?"; choosing a shop there can add the person to it. Removing the label also removes the link. "No reply for N days" comes from `mailGroup` in `lib/hq-mail/view.ts`. Tests cover one match, two matches, none, a founder's own address, and a label removed.
+- [ ] 2.2 [build] The timeline. Emails join the shop timeline as plain text, opened on demand, and the Gmail page shows each conversation's shop. The Gmail filter file also covers the people in Sales.
+- [ ] FOUNDER M2: merge, run `018_sales_mail.sql`, and settle the "Which shop is this?" list.
 
-- [ ] 3.1 The Gmail script. `lib/hq-sales/gmail-script/`: a Google Apps Script with its manifest, asking for read-only Gmail, web requests and its own timer only. Every 10 minutes it reads conversations labelled `Threadflo` and posts them to HQ with the mailbox key. It sends text, sender, recipients, date, subject and attachment names; never attachments. It works in batches within Google's time limit, picks up where it stopped, and logs no email text. Tests run it against a fake Gmail.
-- [ ] 3.2 Receiving. `018_sales_mail.sql` and `app/api/internal/hq-sales/gmail/route.ts`: one key per mailbox, a size limit, a mailbox that can be switched off. The same email from both founders' mailboxes is stored once and remembers both. Removing the label in one mailbox keeps the email while the other still has it; when neither has it, it is deleted. A failed or partial read deletes nothing, and an empty list deletes only when a second complete run agrees. Allow only POST in `middleware.ts`. Tests cover each of these, a wrong key and a replayed post.
-- [ ] 3.3 Matching. An email goes to the shop whose person has that address. Unknown or ambiguous senders go to "Which shop is this?". Work out "no reply for N days" from the dates alone.
-- [ ] 3.4 [build] Connect Gmail and the timeline. Build Figma `192:1435`: four steps, copy script, key shown once, mailbox status, "What HQ keeps", and a Gmail filter file made from the people in Sales. Emails join the shop timeline. Status says plainly when a mailbox has gone quiet. HQ's Connections page opens this page and shows the same status in its Gmail row.
-- [ ] FOUNDER M3: merge, run `018_sales_mail.sql`, connect Mady's Gmail, label five conversations, then remove one label and see it disappear. Try Advik's college address; if it is blocked, forward to a Gmail he owns. Check after 8 days that it still runs without signing in again.
+### M3 · Bring in what you already have
+
+- [ ] 3.1 Notion import. A founder picks the CSV that Notion exports. HQ shows what it will add, what looks like a shop it already has, and what it cannot read; nothing is saved until the founder confirms. Unknown stages are listed for the founder to map, never guessed. Importing the same file twice adds nothing. Each imported shop keeps a link to its Notion page. Tests use a made-up CSV with quotes, line breaks, duplicates and formula-like cells.
+- [ ] 3.2 [build] WhatsApp chats on a shop. `019_sales_links.sql` links a tracked chat or group to one shop. A phone number that matches exactly one person is suggested; anything ambiguous goes to a "Which shop is this?" list. A founder sees only chats of accounts they may already view. The timeline shows who wrote last and when, and opens the existing chat view. Removing a chat uses the existing untrack and delete.
+- [ ] FOUNDER M3: merge, run `019_sales_links.sql`, import the Notion export, and settle the "Which shop is this?" list.
 
 ### M4 · Suggestions and Today
 
@@ -110,6 +112,6 @@ One milestone is one branch and one pull request. Work stops at every **FOUNDER*
 
 ### M5 · Call notes from Wispr Flow
 
-- [ ] 5.1 [build] Save a call. A founder with Wispr Flow and HQ both connected to Claude says "save today's call with this shop to HQ". Add a connector tool and `019_sales_calls.sql`: shop, date, people, summary, decisions and next steps; not the full transcript. It needs an exact shop, saves once per call, and shows on the timeline marked as written by AI from a call. Update the Wispr Flow row on HQ's Connections page.
-- [ ] FOUNDER M5: merge, run `019_sales_calls.sql`, and save one real call. Make sure the other person knew the call was being noted.
+- [ ] 5.1 [build] Save a call. A founder with Wispr Flow and HQ both connected to Claude says "save today's call with this shop to HQ". Add a connector tool and `020_sales_calls.sql`: shop, date, people, summary, decisions and next steps; not the full transcript. It needs an exact shop, saves once per call, and shows on the timeline marked as written by AI from a call. Update the Wispr Flow row on HQ's Connections page.
+- [ ] FOUNDER M5: merge, run `020_sales_calls.sql`, and save one real call. Make sure the other person knew the call was being noted.
 - [ ] FOUNDER GOAL: use HQ for one full week and check each line of the final goal. Anything missed becomes a new step above this line.

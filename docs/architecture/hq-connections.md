@@ -11,8 +11,14 @@ Each row says what the connection may do, its status, and links to the page wher
 | Macs | Macs enrolled in HQ and seen in the last minutes. |
 | HQ database | It answered this page. |
 | GitHub | Whether HQ has its read-only GitHub key. |
-| Gmail, Wispr Flow | "Not built yet". See [the HQ Sales plan](https://github.com/Mady356/threadflo/pull/180). |
+| Gmail | What each mailbox's script last told HQ ([hq-mail.md](hq-mail.md)). |
+| Wispr Flow | Nothing: it connects to Claude, not to HQ, so the row says "Through Claude". |
+| Claude & ChatGPT | The **Connected chats** card on the same page. |
 
 **Connected** means HQ heard from it. **Set up** means the settings are there; HQ did not try it. When HQ cannot tell, the row says "Couldn't check".
 
-Rows are built in `lib/living-map/hq-connections.ts` from the founder API (`GET /api/internal/hq-worker/founder`, field `connections`). No migration and no new route. When a new connection ships, change its row there.
+## Guides
+
+Every row has **How to connect**: who does it, each step, how to tell it worked, and how to stop. The text is in `lib/living-map/hq-connection-guides.ts`. A test checks that every row has one, and that the settings, SQL files, Mac menu words and commands it names exist. When a service's setup changes, change its guide in the same pull request.
+
+Rows are built in `lib/living-map/hq-connections.ts` from the founder API (`GET /api/internal/hq-worker/founder`, field `connections`). When a new connection ships, add its row there and its guide.

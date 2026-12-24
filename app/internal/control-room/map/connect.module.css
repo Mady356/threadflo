@@ -13,3 +13,49 @@
   .rows li > em { grid-column: 3 / -1; }
   .rows li > a { grid-column: 2 / -1; justify-self: start; margin-top: 6px; }
 }
+/* Step-by-step guides. A guide sits under its row, the full width of the list. */
+.guide { grid-column: 2 / -1; min-width: 0; }
+.guide > summary { width: max-content; max-width: 100%; padding: 6px 0; color: var(--hq-accent); font-size: 13px; line-height: 20px; font-weight: 600; cursor: pointer; }
+.guide > div { margin: 6px 0 8px; padding: 14px 16px 16px; border-radius: 12px; background: var(--hq-hover); }
+.guide h3 { margin: 16px 0 6px; color: var(--hq-ink); font-size: 13px; line-height: 20px; font-weight: 700; }
+.guide p { margin: 0 0 6px; color: var(--hq-ink); }
+.guide p strong { display: inline; }
+.guide a { white-space: normal; }
+.steps.steps { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; }
+.steps.steps > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 0; border: 0; }
+.steps > li > span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--hq-soft); color: var(--hq-accent); font-size: 12px; font-weight: 700; }
+.steps p { margin: 1px 0 4px; color: var(--hq-ink); max-width: 68ch; }
+.steps a { font-size: 13px; font-weight: 600; }
+.steps code { white-space: pre-wrap; background: var(--hq-paper) !important; }
+.know.know { display: grid; gap: 6px; margin: 0; padding-left: 18px; list-style: disc; }
+.know.know > li { display: list-item; padding: 0; border: 0; color: var(--hq-ink); }
+@media (max-width: 595px) { .guide { grid-column: 1 / -1; } .guide > div { padding: 12px; } }
+
+/* The Gmail page */
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.once { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--hq-soft); }
+.boxes { display: grid; gap: 14px; margin: 8px 0 0; }
+.boxes > li strong { display: block; overflow-wrap: anywhere; }
+.boxes small[data-warn] { color: var(--hq-warn); }
+.mail { border-top: 1px solid var(--hq-rule); }
+.mail > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 12px 2px; cursor: pointer; list-style: none; }
+.mail > summary::-webkit-details-marker { display: none; }
+.mail > summary:hover strong { text-decoration: underline; }
+.mail strong { color: var(--hq-ink); font-weight: 600; }
+.mail small { color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.mail > summary > span { min-width: 0; }
+.mail > summary > span strong, .mail > summary > span small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.email { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--hq-hover); }
+.email[data-ours] { background: var(--hq-soft); }
+.email header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.email pre { margin: 8px 0 0; color: var(--hq-ink); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.email details { margin-top: 8px; }
+.email details summary { color: var(--hq-accent); font-size: 12px; font-weight: 600; cursor: pointer; }
+.setup h3 { margin: 18px 0 4px; color: var(--hq-ink); font-size: 14px; line-height: 21px; font-weight: 700; }
+.once pre { max-height: 320px; overflow: auto; margin: 8px 0 0; font-size: 11px; line-height: 16px; white-space: pre; }
+.once summary { margin-top: 8px; color: var(--hq-accent); font-size: 13px; font-weight: 600; cursor: pointer; }
+/* The workspace gives every details a rule and a gap above it. */
+.guide.guide.guide, .once.once details, .email.email details { padding-block: 0; border-top: 0; }
+.mail.mail.mail { padding-block: 0; }
+.email details { margin-top: 6px; }
+@media (max-width: 595px) { .steps li > div > div { flex-wrap: wrap; } .steps li > div > div > code { flex-basis: 100%; } }
