@@ -22,6 +22,7 @@ import { readAssessPlan, readVerdict, type AgentVerdict, type AssessPlan } from 
 import { judgedBy, verdictView } from "@/lib/living-map/manifesto-view";
 import { readStewardPlan, readStewardReport, stewardAgents, stewardChecks, stewardTallyText, stewardToneLabel, type StewardPlan, type StewardReport,
   type StewardTone } from "@/lib/living-map/steward-report";
+import { cloudDevice, cloudName, cloudSteps, isCloudPlan, lastSession } from "@/lib/living-map/hq-cloud-view";
 import { isPartJob, partConfirms, partJob, repoPlans } from "@/lib/living-map/hq-parts-view";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { UseVerdict, VerdictDetail } from "./manifesto-view";
@@ -90,7 +91,7 @@ export const titleOf = (snapshot: MapSnapshot, job: Pick<WorkerJobView, "goal" |
 const day = (value: string | null) => value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
 const clock = (value: string | null, seconds = false) => value ? new Date(value).toLocaleTimeString("en-GB",
   { hour: "2-digit", minute: "2-digit", ...(seconds ? { second: "2-digit" } : {}) }) : "";
-const deviceName = (devices: WorkerDeviceView[], id: string | null, fallback?: string | null) =>
+const deviceName = (devices: WorkerDeviceView[], id: string | null, fallback?: string | null) => id === cloudDevice ? cloudName :
   devices.find(device => device.id === id)?.name ?? fallback ?? "a Mac";
 
 /** "You", the co-founder's name when HQ knows it, or "A founder". */
@@ -308,7 +309,7 @@ function Steps({ job }: { job: WorkerJobView }) {
   const at = jobStep(job);
   const halted = ["failed", "stalled"].includes(job.state) ? "stopped" : ["cancelled", "paused"].includes(job.state) ? "held" : "current";
   return <ol className={styles.steps} aria-label="Progress">
-    {(isJudgeJob(job) ? judgeSteps : isStewardJob(job) ? stewardSteps : steps).map((name, index) => <li key={name}
+    {(isJudgeJob(job) ? judgeSteps : isStewardJob(job) ? stewardSteps : job.cloud ? cloudSteps : steps).map((name, index) => <li key={name}
       data-step={index < at ? "done" : index === at ? halted : "next"}
       aria-current={index === at ? "step" : undefined}>
       {index > 0 && <Glyph name="chevron-right" />}<span>{name}</span>
@@ -330,13 +331,13 @@ function Fingerprint({ job, approved }: { job: WorkerJobView; approved: boolean 
         {approved && <Tag tone="ok">Matches the plan</Tag>}</span>
       <code data-fingerprint>{job.planSha256}</code>
     </div>
-    {!approved && <p>The Mac shows the same fingerprint when it asks you to confirm. If it differs, the Mac refuses to run.</p>}
+    {!approved && !job.cloud && <p>The Mac shows the same fingerprint when it asks you to confirm. If it differs, the Mac refuses to run.</p>}
   </section>;
 }
 
 function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | null; mac: string }) {
   const components = [...new Set(plan.tasks.map(task => task.component).filter(Boolean))];
-  const { planned } = plan;
+  const { planned } = plan, cloud = isCloudPlan(plan);
   return <>
     <div className={styles.goal}>
       <div><span>{components.map(id => atlas[id]?.name ?? id).join(" · ") || "Goal"}</span></div>
@@ -344,9 +345,9 @@ function GoalCard({ plan, prompt, mac }: { plan: KnownPlan; prompt: string | nul
     </div>
     {planned ? <>
       {/* The Mac turned a prose goal into this objective. Both are shown: approve only if the objective does what the goal asks. */}
-      <p className={styles.note} data-planned>{plannedLine(mac, planned.planner)}{planned.planningStarts ? " · " + planned.planningStarts + " read-only planning start" + (planned.planningStarts === "1" ? "" : "s") : ""}</p>
+      <p className={styles.note} data-planned>{cloud ? "Claude planned it in the cloud, from this goal" : plannedLine(mac, planned.planner)}{!cloud && planned.planningStarts ? " · " + planned.planningStarts + " read-only planning start" + (planned.planningStarts === "1" ? "" : "s") : ""}</p>
       <div className={styles.prompt}><small>The prose goal</small><p>{planned.prose || "No prose goal in this plan."}</p></div>
-      <div className={styles.prompt}><small>The objective the Mac will run</small><pre>{plan.objective}</pre></div>
+      {!cloud && <div className={styles.prompt}><small>The objective the Mac will run</small><pre>{plan.objective}</pre></div>}
     </> : <>
       {prompt && <div className={styles.prompt}><small>Your prompt</small><p>{prompt}</p></div>}
       {plan.objective && <details className={styles.more}><summary>Full objective the Mac will run</summary><pre>{plan.objective}</pre></details>}
@@ -455,8 +456,9 @@ function ShipBlock({ ship, checks, change, busy, act, mac, who }: { ship: JobShi
 /** The pull request of a finished build job: the link, where it stands, or why there is none. */
 function PullRequest({ delivery, ship, mac, online, can, busy, open, children }: { delivery: JobDelivery | null; ship: JobShip | null; mac: string; online: boolean; can: boolean; busy: boolean; open: () => void; children: ReactNode }) {
   if (!delivery && !can) return null;
+  const cloud = mac === cloudName;
   const state = delivery?.state;
-  const [title, detail] = state === "opened" ? [null, ship?.state === "merged" || ship?.state === "closed" ? "From " + (delivery?.branch ?? "this job’s branch") + "." : "Opened as a draft" + (delivery?.branch ? " from " + delivery.branch : "") + ". Nothing is merged unless a founder presses Merge or merges it on GitHub."]
+  const [title, detail] = state === "opened" ? [null, ship?.state === "merged" || ship?.state === "closed" ? "From " + (delivery?.branch ?? "this job’s branch") + "." : "Opened as a draft" + (delivery?.branch ? " from " + delivery.branch : "") + ". " + (cloud ? "Nothing is merged, and no second agent reviewed it. Read it on GitHub, press Ready for review there and then Merge." : "Nothing is merged unless a founder presses Merge or merges it on GitHub.")]
     : state === "opening" ? ["Opening the draft pull request", mac + " checks the patches again and pushes them. This takes about a minute."]
     : state === "planned" || state === "requested" ? ["Waiting for " + mac, online ? "It opens the draft pull request next. If nothing happens, check that it accepts HQ jobs and has the latest app."
       : "It has the patches and is asleep or offline. It opens the draft pull request when it is back and accepts HQ jobs."]
@@ -578,7 +580,7 @@ function Limits({ plan }: { plan: KnownPlan }) {
 }
 
 const eventName: Record<string, string> = { plan_proposed: "Plan proposed", mac_approved: "Confirmed on the Mac",
-  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", provider_exhausted: "Out of tokens", usage: "Usage", round: "Loop" };
+  stopped: "Stopped on the Mac", failed: "Failed", progress: "Progress", cloud_started: "Started in the cloud", cloud_session: "Claude session", cloud_refused: "Pull request not accepted", provider_exhausted: "Out of tokens", usage: "Usage", round: "Loop" };
 function History({ events, devices }: { events: WorkerEventView[]; devices: WorkerDeviceView[] }) {
   const [all, setAll] = useState(false);
   if (!events.length) return null;
@@ -587,7 +589,8 @@ function History({ events, devices }: { events: WorkerEventView[]; devices: Work
     <h2>History<small>{events.length === 1 ? "1 event" : events.length + " events"}</small></h2>
     <ul className={styles.history}>{(all ? rows : rows.slice(0, 8)).map(event => {
       const details = event.details && typeof event.details === "object" ? event.details as Record<string, unknown> : {};
-      const detail = event.kind === "progress" && typeof details.text === "string" ? details.text
+      const detail = (event.kind === "progress" || event.kind === "cloud_refused") && typeof details.text === "string" ? details.text
+        : (event.kind === "cloud_started" || event.kind === "cloud_session") && typeof details.stage === "string" ? (details.stage === "plan" ? "to plan" : "to build")
         : event.kind === "round" ? loopRoundsOf([event]).map(round => round.title + (round.text ? " · " + round.text : "")).join("")
         : event.kind === "failed" && typeof details.reason === "string" ? reasonText(details.reason)
           : event.kind === "stopped" && typeof details.control === "string" ? "after a founder’s " + details.control
@@ -609,6 +612,21 @@ function Result({ candidate }: { candidate: unknown }) {
   const value = candidate as Record<string, unknown>;
   const receipt = value.receipt && typeof value.receipt === "object" ? value.receipt as Record<string, unknown> : {};
   const tests = receipt.tests && typeof receipt.tests === "object" ? (receipt.tests as Record<string, unknown>).summary : null;
+  // A cloud job's result: what Claude says about it, apart from what HQ checked itself.
+  if (receipt.format === "threadflo-hq-cloud/receipt/1") {
+    const says = receipt.says && typeof receipt.says === "object" ? receipt.says as Record<string, unknown> : {};
+    const passed = Array.isArray(says.passed) ? says.passed.map(String) : [], files = Array.isArray(receipt.files) ? receipt.files.map(String) : [];
+    return <section className={styles.block} aria-label="Result">
+      <h2>Result<Tag tone="warn">Needs a person to look</Tag></h2>
+      <dl className={styles.kv}>
+        <div><dt>Claude says</dt><dd>{String(says.summary ?? "")}</dd></div>
+        <div><dt>Passed, says Claude</dt><dd>{passed.join(" · ") || "Nothing named"}</dd></div>
+        <div><dt>Not checked</dt><dd>{String(says.notChecked || "Nothing named")}</dd></div>
+        <div><dt>Files, checked by HQ</dt><dd>{files.join(" · ")} (+{String(receipt.added ?? 0)} −{String(receipt.removed ?? 0)})</dd></div>
+      </dl>
+      <details className={styles.more}><summary>All receipt fields</summary><Pairs pairs={flatten(receipt)} label="Receipt" /></details>
+    </section>;
+  }
   const patches = Array.isArray(receipt.patches) ? receipt.patches as Record<string, unknown>[] : [];
   return <section className={styles.block} aria-label="Result">
     <h2>Result<Tag tone={value.verdict === "ready" ? "ok" : "warn"}>
@@ -701,7 +719,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     const result = await command({ action, goal, ...extra });
     setBusy(false);
     if (result.ok) {
-      setMessage({ tone: "ok", text: { approve_plan: "Plan approved. " + (size?.size === "small" ? "It starts by itself where the Mac runs small jobs without asking. Otherwise the Mac asks a person first." : "The Mac asks a person to confirm the same plan before it runs."),
+      setMessage({ tone: "ok", text: { approve_plan: "Plan approved. " + (job?.cloud ? "Claude starts building it in the cloud now." : size?.size === "small" ? "It starts by itself where the Mac runs small jobs without asking. Otherwise the Mac asks a person first." : "The Mac asks a person to confirm the same plan before it runs."),
         pause: "Pause sent.", resume: "Resumed.", cancel: "Cancel sent.", release_to_any_mac: "Any enrolled Mac can now take this plan.",
         merge_pull_request: "Merge asked. The Mac checks it once more and merges it when its current work is done.",
         check_pull_request: "Asked. The Mac checks it against main when its current work is done.",
@@ -714,9 +732,18 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     onChange?.();
   }
 
-  const heading = asking ? "Review the plan" : job.state === "awaiting_plan_approval" ? "Waiting for the Mac"
+  const session = job.cloud ? lastSession(queue.data?.events ?? []) : null;
+  const heading = asking ? "Review the plan" : job.state === "awaiting_plan_approval" ? (job.cloud ? "Starting in the cloud" : "Waiting for the Mac")
     : status.label.startsWith("Failed") ? "Failed" : status.label;
-  const lead = judge && asking ? `${proposer} proposed this plan: two agents judge the item against its manifesto, reading only. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} start it: by itself where that Mac runs small jobs without asking, otherwise after a person confirms the same plan there.`
+  const cloudLead = !job.cloud ? null : asking ? "Claude read the code in the cloud and proposes this plan. Approving it starts the build there at once. No Mac is asked."
+    : job.state === "awaiting_plan_approval" ? `${approver} approved this plan. Claude starts building it in the cloud in a moment.`
+    : job.state === "queued" ? "HQ asks Claude to read the code in the cloud and propose a plan. Nothing is built before you approve it."
+    : job.state === "claimed" ? "Claude is reading the code in the cloud and writes a plan. Nothing is built before you approve it."
+    : job.state === "running" ? "Claude is building the approved plan in the cloud. HQ takes its pull request only if it changes nothing else."
+    : job.state === "awaiting_delivery" ? "Claude built it and opened a draft pull request. HQ checked on GitHub that only planned files changed. A founder reviews and merges it on GitHub."
+    : job.state === "stalled" ? "The cloud session did not answer in time. Look at it in Claude, then release this job to start over, or cancel it."
+    : null;
+  const lead = cloudLead ?? (judge && asking ? `${proposer} proposed this plan: two agents judge the item against its manifesto, reading only. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} start it: by itself where that Mac runs small jobs without asking, otherwise after a person confirms the same plan there.`
     : judge && job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes the plan: which two agents judge."
     : judge && job.state === "running" ? `${holder ?? "A Mac"} is judging: two agents read the code, one after the other, and change nothing.`
     : judge && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? "Both agents answered. Their verdict is below. It is a suggestion until a founder approves a rating."
@@ -737,13 +764,13 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       : "No Mac is working on this job. Resuming returns it to the queue.")
     : job.state === "stalled" ? `${holder ?? "The Mac"} stopped reporting${job.stalledAt ? " at " + clock(job.stalledAt) : ""}. The same Mac can pick it up again within 10 minutes. After that, release it to start over, or cancel it.`
     : job.state === "failed" ? `The job stopped because ${reasonText(job.reason)}. Nothing more runs for it.`
-    : job.state === "cancelled" ? "This job was cancelled. Nothing more runs for it." : "";
+    : job.state === "cancelled" ? "This job was cancelled. Nothing more runs for it." : "");
 
-  const canPause = (leased && !opening && !job.control) || job.state === "queued" || job.parked;
+  const canPause = (leased && !opening && !job.control && !job.cloud) || job.state === "queued" || job.parked;
   const canResume = job.state === "paused" || (leased && job.control === "pause");
   // A job with a pull request has nothing left to cancel here: close the draft on GitHub instead.
   const canCancel = !opening && delivery?.state !== "opened" && ((leased && job.control !== "cancel") || job.parked || ["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state));
-  const canRelease = job.parked && !job.anyDevice;
+  const canRelease = job.parked && !job.anyDevice && !job.cloud;
   const mac = devices.find(device => device.id === (job.worker ?? job.proposedBy));
 
   return <div className={`${base.surface} ${styles.hq}`}>
@@ -752,6 +779,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       <Steps job={job} />
       <header className={styles.head}><h1>{heading}</h1>{!asking && heading !== status.label && <Tag tone={status.tone}>{status.label}</Tag>}</header>
       <p className={styles.lead}>{lead}</p>
+      {session && <p className={styles.notice} data-session><a href={session} target="_blank" rel="noreferrer">Open the session in Claude ↗</a> Only the founder whose Claude account runs it can open it.{job.state === "cancelled" && " HQ cannot stop it from here: stop it there if it is still working."}</p>}
       {judge && <p className={styles.notice} data-read-only>This job only reads and judges. Nothing is built, changed, pushed or deployed.</p>}
       {steward && <p className={styles.notice} data-read-only>This job only reads and reports. No agent starts, and nothing is built, changed, pushed or deployed.</p>}
       {job.control && <p className={styles.notice} role="status">{job.control === "pause" ? "Pause requested." : "Cancel requested."} {holder ?? "The Mac"} stops at its next checkpoint and confirms.</p>}
@@ -773,12 +801,12 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
         <div className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done />
           <span><strong>Approved in HQ</strong><small>{approver}{byChat && " · from a chat"} · {day(job.approvedAt)} {clock(job.approvedAt)} · fingerprint {job.approvedPlanSha256?.slice(0, 12)}</small></span>
           <Tag tone="ok">Done</Tag></div>
-        <div className={styles.approval}>{job.macApproved ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Clock3 size={16} aria-hidden="true" />}
+        {!job.cloud && <div className={styles.approval}>{job.macApproved ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Clock3 size={16} aria-hidden="true" />}
           <span><strong>{job.macAutomatic ? "Small job, started without a click" : "Confirm on " + target}</strong><small>{job.macApproved ? (job.macAutomatic ? target + " started it by itself " : "Confirmed ") + day(job.macApprovedAt) + " " + clock(job.macApprovedAt)
             : "The Mac shows the plan, files, limits and the same fingerprint"}</small></span>
-          <Tag tone={job.macApproved ? "ok" : "accent"}>{job.macApproved ? "Done" : "Waiting"}</Tag></div>
+          <Tag tone={job.macApproved ? "ok" : "accent"}>{job.macApproved ? "Done" : "Waiting"}</Tag></div>}
         <div className={styles.approval}><Play size={16} aria-hidden="true" />
-          <span><strong>{judge ? "Judge, read only" : steward ? "Run check, read only" : "Run"}</strong><small>Starts only after the approval and the Mac’s go-ahead</small></span>
+          <span><strong>{judge ? "Judge, read only" : steward ? "Run check, read only" : job.cloud ? "Build in the cloud" : "Run"}</strong><small>{job.cloud ? "Starts only after the approval" : "Starts only after the approval and the Mac’s go-ahead"}</small></span>
           <Tag tone={job.state === "running" ? "accent" : job.candidate ? "ok" : "neutral"}>{job.state === "running" ? (judge ? "Judging" : steward ? "Checking" : "Running") : job.candidate ? "Done" : "Not started"}</Tag></div>
       </section>}
       {judgePlan ? <JudgePlan plan={judgePlan} /> : stewardPlan ? <StewardPlanSection plan={stewardPlan} /> : plan && (asking || !approved || plan.kind !== "plan" ? <PlanSection plan={plan} />
@@ -796,7 +824,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
         {canCancel && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("cancel")}>{verdict ? "Discard verdict" : report ? "Discard report" : "Cancel"}</button>}
         {canRelease && !asking && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
         {job.state === "stalled" && <button type="button" className={styles.btn} disabled={busy} onClick={() => setConfirm("release_stalled")}>Release stalled job</button>}
-        {asking && <small>{size?.size === "small" ? "A small job starts by itself if that Mac allows it. Otherwise the Mac asks first." : "Approving runs nothing. The Mac still asks before it starts."}</small>}
+        {asking && <small>{job.cloud ? "Approving starts the build in the cloud." : size?.size === "small" ? "A small job starts by itself if that Mac allows it. Otherwise the Mac asks first." : "Approving runs nothing. The Mac still asks before it starts."}</small>}
         {busy && <small role="status">Sending…</small>}
       </div>
       <History events={queue.data?.events ?? []} devices={devices} />
@@ -807,9 +835,9 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {asking ? <section className={base.card} aria-label="Proposed by">
         <h2>Proposed by</h2>
         <dl className={base.pairs}>
-          <div><dt>Mac</dt><dd>{proposer}</dd></div>
+          <div><dt>{job.cloud ? "Where" : "Mac"}</dt><dd>{proposer}</dd></div>
           {(known?.base || stewardPlan?.base) && <div><dt>Commit</dt><dd>{(known?.base || stewardPlan?.base || "").slice(0, 8)}</dd></div>}
-          <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>
+          {!job.cloud && <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>}
         </dl>
         {canRelease && <button type="button" className={styles.link} disabled={busy} onClick={() => setConfirm("release_to_any_mac")}>Release to any Mac</button>}
       </section> : (mac || holder) && <section className={base.card} aria-label="Mac">
@@ -820,16 +848,16 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
           {mac && <div><dt>Last seen</dt><dd>{relativeTime(mac.lastSeenAt)}</dd></div>}
           {job.leaseExpiresAt && <div><dt>Lease until</dt><dd>{clock(job.leaseExpiresAt, true)}</dd></div>}
           {(known?.base || stewardPlan?.base) && <div><dt>Commit</dt><dd>{(known?.base || stewardPlan?.base || "").slice(0, 8)}</dd></div>}
-          <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>
+          {!job.cloud && <div><dt>Can run it</dt><dd>{job.anyDevice ? "Any enrolled Mac" : "This Mac only"}</dd></div>}
         </dl>
-        {job.state === "awaiting_plan_approval" && <small>The plan stays approved while the Mac sleeps. It asks to confirm when it wakes.</small>}
+        {job.state === "awaiting_plan_approval" && !job.cloud && <small>The plan stays approved while the Mac sleeps. It asks to confirm when it wakes.</small>}
       </section>}
       {!asking && known && <Limits plan={known} />}
     </aside>
     {confirm && <Confirm close={() => setConfirm(null)} run={() => act(confirm)}
       {...{ cancel: verdict ? { title: "Discard this verdict?", body: "HQ stops showing it for the item. The job cannot be restarted: ask the agents to judge again when you want a new verdict.", action: "Discard verdict" }
         : report ? { title: "Discard this report?", body: "HQ stops using it, and an evaluation run is no longer compared with it. The job cannot be restarted: run the check again when you want a new report.", action: "Discard report" }
-        : { title: "Cancel this job?", body: leased ? `${holder ?? "The Mac"} stops at its next checkpoint and confirms. A cancelled job cannot be restarted.` : "Nothing more runs for it. A cancelled job cannot be restarted.", action: "Cancel job" },
+        : { title: "Cancel this job?", body: job.cloud && leased ? "HQ takes nothing more from the cloud session. It may keep working until you stop it in Claude. A cancelled job cannot be restarted." : leased ? `${holder ?? "The Mac"} stops at its next checkpoint and confirms. A cancelled job cannot be restarted.` : "Nothing more runs for it. A cancelled job cannot be restarted.", action: "Cancel job" },
         release_to_any_mac: { title: "Release to any Mac?", body: `The plan was made against ${proposer}'s checkout. Any enrolled Mac on the same commit can then claim it, and a person must still confirm it there.`, action: "Release" },
         release_stalled: { title: "Release the stalled job?", body: `Only do this if ${holder ?? "the Mac"} has stopped. The job goes back to the queue and starts over: a new plan and new approvals.`, action: "Release" } }[confirm]} />}
   </div>;
