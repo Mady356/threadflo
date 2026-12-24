@@ -1,3 +1,5 @@
+import { cloudFormat } from "./hq-cloud-view";
+
 /**
  * Big or small, as a hint for people reading a plan (docs/architecture/hq-shared-worker.md, "Big and small jobs").
  * The Mac decides, from the plan it derives itself (`hq-mac/size.mjs`). HQ never sends this anywhere and nothing depends
@@ -27,11 +29,19 @@ const unread: JobSize = { size: "big", reason: "its plan could not be read" };
 const big = (reason: string): JobSize => ({ size: "big", reason });
 const small = (reason: string): JobSize => ({ size: "small", reason });
 
+/** Why files are kept away from GitHub and from small jobs, in words that follow "it", or null. Shared with cloud jobs (hq-cloud.ts). */
+export function sensitiveReason(files: string[]): string | null {
+  if (!files.every(readable)) return "is a file no agent may change";
+  if (files.some(file => settings.some(pattern => pattern.test(file)))) return "changes settings, scripts or the database";
+  return files.some(file => sensitive.some(pattern => pattern.test(file))) ? "touches money, stock, sign-in, access or server files" : null;
+}
+
 export function jobSize(value: unknown): JobSize {
   const plan = object(value);
   if (!plan) return unread;
   if (plan.format === "threadflo-hq-mac/assess/1") return small("it only reads and judges");
   if (plan.format === "threadflo-hq-mac/steward/1") return small("it only reads and reports");
+  if (plan.format === cloudFormat) return big("it runs in the cloud");
   if (plan.format === "threadflo-hq-mac/part/1") return big("it builds a whole part of a plan");
   if (plan.format !== "threadflo-hq-mac/v5-objective/1" || !Array.isArray(plan.tasks) || !plan.tasks.length) return unread;
   const tasks = plan.tasks.map(object), files: string[] = [];
@@ -56,6 +66,7 @@ export function jobSize(value: unknown): JobSize {
 
 /** One line for the job page, Slack and chats. Always labelled as the Mac's decision, which may differ. */
 export function sizeLine({ size, reason }: JobSize) {
+  if (reason === "it runs in the cloud") return "Runs in the cloud: it starts there when a founder approves the plan, and no Mac is asked.";
   const why = reason.replace("this Mac", "the Mac");
   return size === "big" ? "Looks big: " + why + ". The Mac decides, and asks a person there once before a big job starts."
     : "Looks small: " + why + ". The Mac decides. It starts by itself where “Run small jobs without asking” is on; otherwise a person confirms it on the Mac.";

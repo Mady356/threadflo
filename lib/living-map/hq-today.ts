@@ -1,6 +1,7 @@
 import type { WhatsAppAttention } from "@/lib/communication-pilot/attention-view";
 import { accountFlags, daysUntil, formatMoney, minor, personName, type LogisticsView } from "./hq-logistics-view";
 import { isChatNote, type NoteView, type NotesView } from "./hq-slack-notes-view";
+import { cloudDevice, cloudName } from "./hq-cloud-view";
 import { agentName, awaitsMac, formatDuration, isExhausted, isJudgeJob, isLeased, isStewardJob, jobPath, needsApproval, reasonText,
   isOnline, type WorkerDeviceView, type WorkerJobView } from "./hq-work";
 import { jobDelivery } from "./hq-delivery";
@@ -73,7 +74,7 @@ export type TodayData = {
 };
 
 const macOf = (devices: Pick<WorkerDeviceView, "id" | "name">[], id: string | null | undefined, fallback?: string | null) =>
-  devices.find(device => device.id === id)?.name ?? fallback ?? "a Mac";
+  id === cloudDevice ? cloudName : devices.find(device => device.id === id)?.name ?? fallback ?? "a Mac";
 const minutes = (ms: number) => formatDuration(Math.max(0, ms) / 1000);
 const relative = (iso: string | null, now: number) => iso ? minutes(now - Date.parse(iso)) + " ago" : "";
 /** The item a job is about, when HQ knows it: a judge job's item. */
