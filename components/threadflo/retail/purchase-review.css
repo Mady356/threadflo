@@ -13,7 +13,6 @@
   gap: 11px;
   background: var(--tf-background);
 }
-.purchase-source-card,
 .purchase-product-card,
 .purchase-charge-card {
   flex: none;
@@ -21,43 +20,6 @@
   border-radius: 15px;
   background: var(--tf-card);
   padding: 12px;
-}
-.purchase-source-card > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.purchase-source-card > div > strong {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.purchase-source-card {
-  display: grid;
-  gap: 5px;
-}
-.purchase-source-card small {
-  font-size: 11px;
-  color: var(--tf-muted);
-}
-.tf-app .purchase-source-card > div > .tf-action-navigation {
-  width: 165px;
-  flex: none;
-  padding: 8px;
-  gap: 9px;
-  color: var(--tf-muted);
-  font: 500 13px/18px var(--tf-font);
-}
-.purchase-source-card > div > .tf-action-navigation > span {
-  width: 145px;
-  flex: none;
-  text-align: left;
-}
-.purchase-source-card > div > .tf-action-navigation > img {
-  flex: none;
-}
-.purchase-source-card > div {
-  overflow: hidden;
 }
 .purchase-identity-action {
   border: 0;
@@ -222,14 +184,10 @@
 }
 .tf-app.tf-approved .purchase-add-colour-overlay > .tf-overlay { background: rgba(26, 26, 41, .28); }
 .tf-app.tf-approved .purchase-add-colour-overlay .tf-sheet {
-  height: min(586px, calc(100dvh - 16px));
   max-height: calc(100dvh - 16px);
-  padding: 20px;
   gap: 10px;
   overflow: hidden;
 }
-.purchase-add-colour-overlay .tf-grab { flex:none; margin:0; }
-.purchase-add-colour-overlay .tf-sheet-head { height:29px; min-height:29px; flex:none; position:relative; }
 .purchase-add-colour-content { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:10px; }
 .purchase-add-colour-content > small { flex:none; color:var(--tf-muted); font:400 11px/15px var(--tf-font); }
 .purchase-add-colour-content > .purchase-variant-fields { flex:none; }
@@ -514,42 +472,7 @@
 .purchase-entry-document-preview .pi-footer-line { margin-top: 8px; font: 400 8px/11px var(--tf-font); }
 .purchase-entry-document-preview .pi-preview-footer-line { display: block; }
 .purchase-entry-document-preview > .wf-text-action { width: 100%; min-height: 44px; padding: 0; display: flex; align-items: flex-start; font: 400 12px/17px var(--tf-font); }
-.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet {
-  height: min(586px, calc(100dvh - 16px));
-  padding-top: 20px;
-  gap: 10px;
-}
-.tf-app.tf-approved .purchase-item-note-overlay > .tf-overlay {
-  background: transparent;
-}
-.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet-compact .tf-sheet-head {
-  position: relative;
-  height: 29px;
-  min-height: 29px;
-}
-.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
-}
-.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action > img {
-  display: none;
-}
-.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action::before {
-  content: "×";
-  color: var(--tf-muted);
-  font: 400 21px/29px var(--tf-font);
-}
-.purchase-item-note-overlay .tf-sheet > .tf-action-navigation {
-  justify-content: flex-start;
-  text-align: left;
-}
-.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet-compact .tf-sheet-head h2 {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 25px;
-}
+.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet { gap: 10px; }
 .purchase-item-note-overlay .tf-sheet > small {
   color: var(--tf-muted);
   font: 400 11px/15px var(--tf-font);
@@ -570,15 +493,6 @@
   line-height: 18px;
   min-height: 18px;
 }
-.tf-app .purchase-item-note-overlay .tf-sheet > .tf-action-navigation {
-  color: var(--tf-muted);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 15px;
-  align-items: flex-start;
-  padding: 0;
-  border: 0;
-}
 .purchase-item-match-context > :last-child {
   flex: 0 1 60%;
   min-width: 0;
@@ -591,7 +505,6 @@
 
 .tf-app .purchase-reviewed-items, .purchase-manual-document { background: var(--tf-card); }
 .purchase-reviewed-items .purchase-product-card,
-.purchase-reviewed-items .purchase-source-card,
 .purchase-reviewed-items .purchase-charge-card,
 .purchase-manual-document .purchase-return-summary {
   border: 0; border-radius: 0; border-bottom: 1px solid var(--tf-border); padding: 8px 0;
@@ -610,36 +523,6 @@
 .purchase-manual-document .tf-action-row { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 52px; border-bottom: 1px solid var(--tf-border); }
 .purchase-manual-document .tf-action-row small { color: var(--tf-muted); }
 
-.purchase-entry-summary {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 30px 20px 20px;
-  background: var(--tf-card);
-  font: 400 14px/20px var(--tf-font);
-}
-.purchase-entry-summary section { margin-bottom: 24px; }
-.purchase-entry-summary h2, .purchase-entry-summary small, .purchase-entry-summary > p {
-  color: var(--tf-muted);
-  font: 400 12px/18px var(--tf-font);
-}
-.tf-app.tf-approved .purchase-entry-summary h2 { margin: 0 0 10px; color: var(--tf-muted); font: 600 11px/18px var(--tf-font); }
-.purchase-entry-summary section > small, .purchase-summary-item small { display: block; margin-top: 4px; }
-.purchase-summary-item, .purchase-summary-value, .purchase-summary-total, .purchase-summary-footer {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-}
-.purchase-summary-item { min-height: 62px; border-bottom: 1px solid var(--tf-border); }
-.purchase-entry-summary section > strong { font: 600 16px/22px var(--tf-font); }
-.purchase-summary-item > span strong { font-weight: 600; }
-.purchase-summary-item > strong { font: 500 13px/19px var(--tf-font); }
-.purchase-summary-value { min-height: 27px; font-size: 12px; }
-.purchase-summary-value span { color: var(--tf-muted); }
-.purchase-summary-value strong { font-weight: 500; }
-.purchase-summary-total { padding: 12px 0; border-top: 1px solid var(--tf-border); font-weight: 600; }
-.purchase-summary-total strong { font-size: 20px; font-weight: 600; }
-.purchase-entry-summary > p { margin: 8px 0 16px; }
-.purchase-summary-footer { width: 100%; color: var(--tf-ink); }
-.purchase-summary-footer small { color: var(--tf-muted); }
 
 .purchase-product-card[data-compact-article] .purchase-product-identity { align-items: center; }
 .purchase-article-amount { margin-left: auto; white-space: nowrap; font-size: 14px; font-weight: 500; }
@@ -727,14 +610,13 @@
 
 
 .tf-app.tf-approved .purchase-charge-sheet.tf-sheet-compact {
-  border-radius: 16px; gap: 12px; padding: 20px; max-height: calc(100dvh - 8px);
+  gap: 12px; max-height: calc(100dvh - 8px);
 }
 .tf-app.tf-approved .purchase-charge-sheet .tf-sheet-head { min-height: 26px; position: relative; }
 .tf-app.tf-approved .purchase-charge-sheet .tf-sheet-head h2 { padding-right: 40px; font: 600 18px/26px var(--tf-font); }
 .purchase-charge-options { position: absolute; right: -8px; min-width: 44px; min-height: 44px; border: 0; background: transparent; display: grid; place-items: center; }
 .tf-app .purchase-charge-sheet .purchase-charge-fields { gap: 12px; }
 .tf-app .purchase-charge-fields .tf-editable-field { gap: 4px; padding: 8px 12px; min-height: 59px; border-radius: 12px; }
-.tf-app .purchase-review-footer > .tf-action-navigation { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
 
 .tf-app .purchase-charge-fields .tf-editable-field > :is(input,select) { min-height: 20px; }
 .purchase-charge-fields .purchase-captured-input input { appearance: textfield; }
@@ -745,12 +627,9 @@
 .purchase-add-colour-overlay .purchase-variant-reconcile summary { color: var(--tf-muted); font: 400 11px/15px var(--tf-font); }
 .purchase-add-colour-overlay .purchase-variant-reconcile summary { cursor: pointer; }
 .purchase-colour-status::before { content: "✓"; margin-right: 6px; }
-.tf-app.tf-approved .purchase-add-colour-overlay .tf-sheet { padding-bottom: 0; }
 
 .purchase-paper-zoom { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; cursor: zoom-in; }
 .purchase-paper-zoom:focus-visible { outline: 2px solid var(--tf-primary); outline-offset: 2px; }
-button.purchase-summary-total { width: 100%; border-inline: 0; border-bottom: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
-.tf-app.tf-approved .tf-primary-action-bar .purchase-summary-back { justify-content: center; background: transparent; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 
 [data-hsn-review] .purchase-product-identity { position: relative; align-items: flex-start; }
 [data-hsn-review] .purchase-hsn-edit { flex: 1; padding-right: 24px; }
@@ -765,8 +644,16 @@ button.purchase-summary-total { width: 100%; border-inline: 0; border-bottom: 0;
 .purchase-manual-document .tf-action-row { border-radius: 0; }
 .purchase-manual-document input[type="file"][hidden] { display: none; }
 
-.tf-app .purchase-manual-receipt { border: 0; border-radius: 0; padding-inline: 0; border-bottom: 1px solid var(--tf-border); }
-.purchase-manual-receipt > span { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; }
 .purchase-review-content[data-manual-review] > details > summary { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .purchase-manual-document .tf-action-row { position: relative; padding-right: 24px; }
 .purchase-manual-document .tf-action-row::after { content: ""; position: absolute; right: 0; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); background: url('/approved/icons/filter-chevron.svg') center / contain no-repeat; }
+
+/* Step 1: who and which invoice, always first (2873:92600). */
+.purchase-source-row { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 0; background: var(--tf-card); }
+.tf-app .purchase-source-row > .purchase-identity-action { display: grid; gap: 2px; min-width: 0; min-height: 44px; align-content: center; padding: 0; border: 0; background: transparent; text-align: left; }
+.purchase-source-row strong { font: 500 14px/20px var(--tf-font); overflow-wrap: anywhere; }
+.purchase-source-row small { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.tf-app .purchase-source-link { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--tf-action-text); font: 500 13px/18px var(--tf-font); }
+.purchase-source-row + .purchase-review-search { padding-top: 10px; }
+.purchase-review-footer > .purchase-review-total > strong { font: 600 15px/21px var(--tf-font); }
+.tf-app .purchase-product-card > .tf-tertiary-action > span { width: auto; min-width: 0; border: 0; padding-left: 2px; background: transparent; }

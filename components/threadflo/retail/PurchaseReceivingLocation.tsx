@@ -39,8 +39,8 @@ export function PurchaseReceivingLocation({ doc, locations, update, onCreated, o
   }
   return <ProductionFlow label="Receiving location" onClose={onClose} locked={busy}>
     <TaskHeader title="Receiving location" context="For this purchase entry" onBack={onClose} backDisabled={busy} />
-    <div className="purchase-return-content purchase-return-focused" data-figma-node="2389:6979">
-      <div role="radiogroup" aria-label="Receiving locations">{places.map(place => <label className="purchase-location-choice" key={place.id}><span>{place.name}</span><input type="radio" name="purchase-receiving-location" aria-label={place.name} disabled={busy || Boolean(doc.h.purchase_location_create_request)} checked={selected === place.id} onChange={() => { setSelected(place.id); setName(""); }} /></label>)}</div>
+    <div className="purchase-return-content purchase-return-focused" data-figma-node="2877:32484">
+      <div role="radiogroup" aria-label="Receiving locations">{places.map(place => <label className="purchase-location-choice" key={place.id}><input type="radio" name="purchase-receiving-location" aria-label={place.name} disabled={busy || Boolean(doc.h.purchase_location_create_request)} checked={selected === place.id} onChange={() => { setSelected(place.id); setName(""); }} /><span>{place.name}{place.id === doc.h.godown ? <small>Default for this purchase</small> : null}</span></label>)}</div>
       <EditableField label="Add a location"><input aria-label="Location name" placeholder="Location name" value={name} maxLength={120} disabled={busy || Boolean(doc.h.purchase_location_create_request)} onChange={event => { setName(event.target.value); update(value => { value.h.purchase_location_form_draft = event.target.value; }); }} /></EditableField>
       {error ? <p role="alert">{error}</p> : null}
     </div>

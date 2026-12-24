@@ -322,7 +322,6 @@ async function cell(browser, config, f, cpu, network, out, label) {
         await d.getByRole("button", { name: f.supplier.name + " saved supplier" }).waitFor({ timeout: TIMEOUT });
         add("lookup.supplier", await elapsed("supplier"));
         await d.getByRole("button", { name: f.supplier.name + " saved supplier" }).click();
-        await d.getByRole("button", { name: "Use selected supplier" }).click();
         await page.waitForFunction(() => !document.querySelector('[aria-label="Add invoice item"]')?.hasAttribute("disabled"), null, { timeout: TIMEOUT });
         await page.getByRole("button", { name: "Add invoice item" }).click();
         const sheet = page.getByRole("dialog", { name: "Select saved item" });

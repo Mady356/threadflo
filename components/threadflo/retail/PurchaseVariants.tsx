@@ -51,7 +51,7 @@ export function PurchaseInlineSizes({line, original, location, initialOpen, onCh
       <Button aria-label={"Remove size " + (index+1)} onClick={() => {
         if (rows.length === 1) {setOpen(false); setRows([original || makeRow(received)]);}
         else setRows(current => current.filter(part => part.id !== row.id));
-      }}>−</Button>
+      }}><img src="/approved/icons/return-close.svg" width="18" height="18" alt="" /></Button>
     </div>)}
     {(rows.length > 1 || rows[0].size || allocated !== received) && <small aria-live="polite">{allocated > received
       ? `${allocated - received} ${line.unit || "pcs"} over the received quantity`
@@ -293,7 +293,7 @@ export function PurchaseVariants({
         >
           Add colour
         </Button>
-        <Button variant="navigation" onClick={onClose}>
+        <Button onClick={onClose}>
           Cancel
         </Button>
       </Sheet>

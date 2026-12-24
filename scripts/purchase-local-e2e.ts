@@ -369,11 +369,9 @@ async function main() {
     await supplierPicker.getByLabel("Supplier name search").fill(manualSupplier.name);
     const savedSupplierRow = supplierPicker.getByRole("button", { name: new RegExp(manualSupplier.name) });
     await expect(savedSupplierRow).toBeVisible();
-    await expect(supplierPicker.getByRole("button", { name: "Use selected supplier" })).toBeDisabled();
-    await savedSupplierRow.click();
-    await expect(savedSupplierRow).toHaveAttribute("aria-pressed", "true");
     await page.screenshot({path: output + "/manual-supplier-selected-row-390.png"});
-    await supplierPicker.getByRole("button", { name: "Use selected supplier" }).click();
+    await savedSupplierRow.click();
+    await expect(supplierPicker).toHaveCount(0);
     await expect(selectedSupplier).toContainText(manualSupplier.name);
     await expect(page.getByRole("textbox", { name: "Invoice number", exact: true })).toHaveValue("");
     await expect(page.getByLabel("Invoice date", { exact: true })).toHaveValue("");
@@ -423,17 +421,12 @@ async function main() {
       page.getByRole("button", { name: "Edit Local acceptance kurta" }),
     ).toBeVisible();
     await page.screenshot({ path: `${output}/local-review-390.png` });
-    await page.getByRole("button", { name: /^Received items/ }).click();
+    await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Received items", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${output}/local-received-partial-390.png` });
-    await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Review purchase entry", exact: true })
-      .click();
-    await page.screenshot({ path: `${output}/local-preview-390.png` });
-    acceptanceStage = "preview and initial confirmation";
+    acceptanceStage = "receiving and initial confirmation";
     const response = page.waitForResponse(
       (r) =>
         r.url().endsWith("/api/purchase-invoices/share-post") &&
@@ -446,6 +439,10 @@ async function main() {
     const actual = await response,
       record = await json(actual),
       originalRequest = actual.request().postDataJSON();
+    const recordedInvoice = page.getByRole("dialog", { name: "Purchase invoice", exact: true });
+    await expect(recordedInvoice).toBeVisible();
+    await page.screenshot({ path: `${output}/local-recorded-invoice-390.png` });
+    await recordedInvoice.getByRole("button", { name: "Done", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Purchase recorded" }),
     ).toBeVisible();
