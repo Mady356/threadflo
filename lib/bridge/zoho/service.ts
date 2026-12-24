@@ -14,6 +14,12 @@ import { cloudPlans } from "./source";
 import { verifyRemote, zohoRecord } from "./transport";
 import { resource, validateMapping } from "./catalog";
 import { captureZohoReceipt } from "./receipts";
+import { previewPosting } from "./preview";
+import {
+  ZOHO_LOCKED_MESSAGE,
+  writeScopes,
+  zohoWritesUnlocked,
+} from "@/lib/integrations/accounting/providers/zoho-books/write-lock";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function cloudOwner(ctx: BridgeContext) {
   if (!ctx.canManage || !["owner", "admin"].includes(ctx.role || ""))
@@ -55,6 +61,7 @@ export async function cloudState(ctx: BridgeContext) {
   if (!hasSupabaseAdminClient())
     return {
       configured: AccountingService.isZohoConfigured(),
+      writesLocked: !zohoWritesUnlocked(),
       connection: null,
       settings: null,
       branches: [],
@@ -78,6 +85,7 @@ export async function cloudState(ctx: BridgeContext) {
   if (!c)
     return {
       configured: AccountingService.isZohoConfigured(),
+      writesLocked: !zohoWritesUnlocked(),
       connection: null,
       settings: null,
       branches,
@@ -130,6 +138,7 @@ export async function cloudState(ctx: BridgeContext) {
   if (!setupRequired) result.forEach(unwrap);
   return {
     configured: AccountingService.isZohoConfigured(),
+    writesLocked: !zohoWritesUnlocked(),
     connection: AccountingService.sanitizeConnection(c),
     settings: result[0].data || null,
     branches,
@@ -246,6 +255,19 @@ export async function cloudAction(
     throw new CloudReview("The accounting connection changed. Reopen the review.");
   if (action === "test")
     return AccountingService.testConnection(ctx.businessId);
+  if (action === "check") {
+    const setting = unwrap(
+      await db
+        .from("bridge_cloud_settings")
+        .select("company_entity_id,organization_id")
+        .eq("business_id", ctx.businessId)
+        .eq("connection_id", c.id)
+        .maybeSingle(),
+    );
+    if (!setting || setting.organization_id !== c.provider_organization_id)
+      throw new CloudReview("Save the Threadflo branch for these books first");
+    return previewPosting(db, c, ctx.businessId, await groupId(ctx), setting.company_entity_id, api);
+  }
   if (action === "configure") {
     if (
       !UUID.test(String(body.entity || "")) ||
@@ -256,6 +278,11 @@ export async function cloudAction(
         "Choose a branch and explicitly review its mappings",
       );
     if (body.enabled) {
+      if (!zohoWritesUnlocked()) throw new CloudReview(ZOHO_LOCKED_MESSAGE);
+      if (c.granted_scopes?.length && !writeScopes(c.granted_scopes).length)
+        throw new CloudReview(
+          "This Zoho sign-in can only read. Reconnect Zoho Books to allow posting.",
+        );
       const orgs = await AccountingService.listZohoOrganizations(
           ctx.businessId,
         ),

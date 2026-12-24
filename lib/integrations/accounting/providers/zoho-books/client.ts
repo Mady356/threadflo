@@ -1,5 +1,6 @@
 import { AccountingError } from "@/lib/integrations/accounting/errors";
 import { booksApiBase, trustedZohoHost } from "./config";
+import { assertZohoWriteUnlocked } from "./write-lock";
 import type { ZohoApiErrorBody, ZohoTokenResponse } from "./types";
 
 export type ZohoRequestOptions = {
@@ -42,6 +43,7 @@ export class ZohoBooksClient {
 
   async request<T = unknown>(options: ZohoRequestOptions): Promise<T> {
     const method = options.method || "GET";
+    if (method !== "GET") assertZohoWriteUnlocked();
     const base = booksApiBase(options.apiDomain);
     const url = new URL(`${base}${options.path.startsWith("/") ? options.path : `/${options.path}`}`);
     if (options.organizationId) {

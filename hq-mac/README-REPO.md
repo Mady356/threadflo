@@ -10,9 +10,10 @@ This folder is the founders' menu-bar app, Threadflo HQ 9.0.0, changed to work w
 
 - The app talks to one server: the HQ address you give `install.sh`. The ChatGPT-hosted site, the hidden browser window and its sign-in are gone.
 - HQ work arrives only from the worker queue, one job at a time.
-- A job runs only after both approvals: a founder approves the exact plan in HQ, and a person confirms the same plan, by digest, on this Mac.
+- A job runs only after a founder approves its exact plan, and a person confirms the same plan, by digest, on this Mac. With **Run small jobs without asking** switched on in the menu, small jobs skip that click. It is off by default, and this Mac alone decides what is small (`size.mjs`; the rule is in `docs/architecture/hq-shared-worker.md`, "Big and small jobs"). You get a notification when one starts, and **Stop HQ job** works.
 - The device key is in the macOS keychain. The Node process never sees the key or an access token.
-- Patches stay on this Mac under `~/Threadflo-HQ-sessions/`. HQ gets digests and a receipt.
+- Patch files are kept on this Mac under `~/Threadflo-HQ-sessions/`. HQ gets digests and a receipt, never the text of a patch.
+- A finished build job opens one draft pull request when its approved plan says so, or when a founder asks in HQ (see "Draft pull requests").
 - The Mac shows a notification when a plan a founder approved waits for confirmation here, when a job it ran has a result or verdict, when a job stops, and when a subscription runs out of tokens. macOS asks once whether Threadflo HQ may show notifications (System Settings › Notifications › Threadflo HQ changes it later). Clicking one opens the job in HQ. Only the job's title is shown. Nothing is announced about what a person did at this Mac: a declined or stopped job is silent here. Run `install.sh` again to get this.
 
 ## Install
@@ -38,13 +39,27 @@ To stop taking jobs, choose **Pause HQ jobs**. To remove the key, choose **Forge
 
 1. It claims one job and builds a plan from it. A V5 objective is planned from committed files with no agent. A prose goal is planned by one read-only agent start (see below).
 2. It sends the plan to HQ and waits. The wait can last hours and survives sleep.
-3. When a founder has approved the plan in HQ, the Mac shows the plan, the files, the limits and the plan digest. Check that the digest matches the one in HQ, then choose **Run approved plan** or **Cancel**.
+3. When a founder has approved the plan in HQ, the Mac shows the plan, the files, the limits and the plan digest. Check that the digest matches the one in HQ, then choose **Run approved plan** or **Cancel**. The dialog says whether the Mac counts the job as big or small, and why.
 4. It runs the plan with the agents the plan names, in throwaway clones, for 45 minutes at most.
 5. It reports the result to HQ and keeps the patches on this Mac.
+6. If the approved plan says so, it checks the patches again and opens a draft pull request.
+7. It checks that pull request on top of `main`, and merges it only after a founder pressed Merge in HQ or Slack.
+
+## Draft pull requests
+
+You need the GitHub CLI signed in (`brew install gh`, then `gh auth login`), a git name and email (`git config --global user.name` and `user.email`), and a GitHub sign-in that can push to the repository. The app uses these as they are and never reads a token. When one is missing, the plan says the patches stay on this Mac, and why.
+
+The push goes to a new branch `hq/job-…` and the pull request is always opened as a draft. After a founder pressed **Merge** for exactly that commit, the app checks it once more, marks it ready and merges it. After **Change this**, it closes the old draft with one note once the new one exists. It never merges by itself, deletes a branch or force-pushes. The checks need `node_modules` in the checkout to match `main`: when HQ says the packages differ, run `npm ci` there. They need git 2.38 or newer, and a type check takes several GB of memory for some minutes. Some files are never sent: `docs/architecture/hq-shared-worker.md`, "Delivery", has the list and every check. Run `install.sh` again to get this.
 
 ## What it can run today
 
-A job must be pinned to the commit installed on this Mac, with components the HQ session covers.
+A job names the exact version of the code it is for, with components the HQ session covers. **The Mac moves its checkout to that version by itself** (`follow.mjs`), before it plans and again after the approval, so nobody has to run `git pull` after a merge. It downloads `main` with this Mac's own GitHub sign-in and moves only between commits already on `main`, with no hook. It leaves the checkout alone, and the job stops with the reason, when:
+
+- there are uncommitted changes or commits that exist only here (`checkout_changed`),
+- the version is not on `main` (`baseline_not_on_main`),
+- `main` could not be downloaded (`update_failed`).
+
+Use a checkout kept for HQ, such as `~/threadflo-hq-app`, not one you work in: it can also move back for a job queued before a merge. The app itself changes only with `install.sh`. The menu says "app update ready, run install.sh" when the app is older than the checkout.
 
 - **A V5 objective**, the same text you would paste into **Review V5 objective from clipboard…**, is used as it is.
 - **A prose goal**, which is what HQ creates today, is planned on this Mac first. One read-only agent (the planner chosen under HQ job agents, Codex by default; never Cursor) reads a fresh clone of that commit, with no remote, for up to 10 minutes, and proposes a V5 objective for the pinned components. The proposal must pass the same rules as a pasted objective and a private-text screen, or the job fails with `plan_rejected` (never retried). HQ then shows "Planned on <this Mac> by <agent> from the prose goal" with the prose and the exact objective, and a founder approves that. This Mac keeps the objective text in `worker-job.json` and, after the approval, rebuilds the plan from it without planning again. A different Mac, or this Mac after a reinstall, cannot run it: the job fails with `plan_unavailable`. Queue it again to plan afresh.
@@ -62,11 +77,16 @@ A founder can ask this Mac, from HQ's Work page, to run one of four checks: **Ch
 - **Still required:** this Mac claims jobs only while the agents chosen under HQ job agents are verified, as for any job, even though a check starts none of them.
 - **Check on a real Mac before relying on it:** that the dialog appears with this wording (the Swift was edited without a compiler), that `gh` signed in through the keychain works from the app's environment (`PATH`, `HOME` and a few others only), and that GitHub lists this repository's deployments. None of this ran here: the tests use a simulated `gh`.
 
+## Parts of a plan
+
+**Work → Plans → Build the next part** in HQ builds the next steps of a plan in `docs/plans/` on this Mac and opens one draft pull request (`parts.mjs`; `docs/architecture/hq-shared-worker.md`, "Part jobs"). It always asks here first, runs up to 4 hours, and keeps its patch in `~/Threadflo-HQ-sessions/part-<id>/`. Its checks run inside the same macOS sandbox as a loop's tests, with the TypeScript compiler added. Not yet run on a real Mac: the tests use real git with stand-ins for the agents, GitHub and the sandbox.
+
 ## HQ job agents
 
 Under **HQ job agents** a person chooses, on this Mac only:
 
-- **Build and review, in turn**: Claude Code and Codex (default), Claude Code, Codex and Gemini, Gemini and Codex, or Gemini and Claude Code. Task 1 is built by the first and reviewed by the second, task 2 by the second and reviewed by the next, and so on. A reviewer is never the builder. Cursor still only reviews and is not offered here.
+- **Build and review**: Claude Code and Codex (default), Claude Code, Codex and Gemini, Gemini and Codex, or Gemini and Claude Code. Task 1 is built by the first and reviewed by the second, task 2 by the second and reviewed by the next, and so on. A reviewer is never the builder.
+- **Cursor builds**, with Claude Code, Codex or both reviewing. Cursor then builds every task, so most of the work uses its allowance, and the others take turns reviewing. Cursor never edits files or runs commands: its CLI would need `--force` for that, which also allows commands. It runs in ask mode with its sandbox on and answers with its edits; the app checks each one against the task's approved files and writes them into the throwaway clone, all or none (`cursor.mjs`). A malformed or out-of-scope answer stops that task. Cursor never plans or judges; for a judge job the planner chosen here is the second judge. The app does not recognise Cursor's out-of-allowance message yet: such a start fails as an ordinary error. Turn on **Cursor** and pass **Verify Cursor** first. Not yet run with a real Cursor CLI. The app needs `--print`, `--mode`, `--sandbox` and `--output-format`: if a newer version (Cursor is now called Grok Build) drops one, the menu says "Update CLI" and Cursor is not used.
 - **Plan prose goals with**: Codex, Claude Code or Gemini, all read only.
 
 - **Open model for simple tasks**: **Off** (default), **Local (Ollama)** or **Cloud (OpenRouter)**. Below it: **Local model: …** (a plain Ollama tag, default `qwen2.5-coder:32b`), **OpenRouter model: …** (default `qwen/qwen3-coder:free`), **Cloud model key…** and **Forget cloud model key**. See "The cloud model" and "The local model" below. An `hq-team.json` saved by an earlier build is read as before: its "local model builds simple tasks" switch, when on, becomes **Local (Ollama)**.
@@ -83,7 +103,8 @@ A free open model on a cloud service for tasks that need little thinking, called
 - **How it runs.** Through the Codex CLI (inspected: 0.179.0) with a provider defined on the command line: `-c model_provider="hqopenrouter"`, `-c model_providers.hqopenrouter.base_url="https://openrouter.ai/api/v1"`, `env_key="OPENROUTER_API_KEY"`, `wire_api="responses"`, `-m <model>`. The address is fixed in `cloud.mjs`; it never comes from HQ or a setting. The sandbox is the local builder's: `--sandbox workspace-write` with `sandbox_workspace_write.network_access=false` for a build, `--ignore-user-config`, `--ephemeral`, hooks off. `shell_environment_policy.inherit="core"` keeps the key's variable away from the commands the model runs. No OpenAI sign-in is used.
 - **Cloudflare Workers AI is not offered.** Codex 0.179.0 speaks only the Responses API (`wire_api = "chat"` is refused). Cloudflare serves the Responses API for `@cf/openai/gpt-oss-120b` and `gpt-oss-20b` only, and only without streaming; its other models, the Qwen coder models included, are chat-completions only. `cloud.mjs` lists it as not usable and says why.
 - **Same rules as the local model.** Simple tasks only (see "Difficulty" below); it never plans and never reviews; a subscription agent from your builders reviews each task; one correction and 10 minutes per start (`cloudCorrections`, `cloudMinutes` in the plan's limits). As a second guard, a task with any path about money, stock, tax, sign-in or access, the database or settings is planned as hard for a cloud model even if it arrives marked simple.
-- **Free-tier limits.** A rate limit or quota answer from the service (HTTP 429, "Rate limit exceeded", "Quota exceeded") is recorded like a subscription out of tokens, with the reset time when the service gives one, else for 60 minutes. While it lasts, new plans give simple tasks to your subscriptions and say "planned around the cloud model". A hard task never goes to the cloud. A limit hit during a run stops the job with `provider_exhausted`, as for a subscription.
+- **Free-tier limits.** A rate limit or quota answer from the service (HTTP 429, "Rate limit exceeded", "Quota exceeded") is recorded like a subscription out of tokens, with the reset time when the service gives one, else for 60 minutes. While it lasts, new plans give simple tasks to your subscriptions and say "planned around the cloud model". A hard task never goes to the cloud. A limit hit during a run hands the task to the backup the plan names (below). Only a plan with no backup stops with `provider_exhausted`, as for a subscription.
+- **Who takes over.** The plan names a backup for every task an open model builds: another subscription agent of this Mac, never the task's reviewer (Cursor, when it is in the team). With one subscription left there is none. The backup takes over once, when the open model gives no result, hits its limit, has its answer refused, disputes the task, repeats a mistake or fails review after its one correction. It starts from the original files, the same reviewer reads its work, and it may correct its own draft once. So such a task may use 8 starts, not 4, and the plan's `maxStarts` says so. A reviewer's `escalate`, a pause and a stop never hand over. The same holds for the local model. HQ's Work page counts how often it happened.
 - **Verify Cloud on Mac** needs a key first ("Add a cloud model key first"). It sends one synthetic question, read only, from a new empty temporary folder, with a 120 second limit.
 - **Saved drafts.** **Review saved patches only…** works for a cloud-built draft. **Continue saved batch…** does not correct one: code goes to a cloud service only inside an HQ job, where both approvals name the service.
 - **Removing Ollama.** If you no longer use the local model: `ollama rm qwen2.5-coder:32b` (or the model you pulled) and `brew services stop ollama`. Choose **Off** or **Cloud (OpenRouter)** first.

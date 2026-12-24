@@ -85,26 +85,41 @@ export async function recordFounder(db: Db, founder: string, label: string) {
     ON CONFLICT (founder) DO UPDATE SET label=excluded.label, seen_at=clock_timestamp() WHERE threadflo_hq.todo_founders.label <> excluded.label`, [founder, label]);
 }
 
-const jobKinds = new Set(["assess", "steward", "note"]);
+// A job's to-do as HQ wrote it, before its pull request was opened and with no founder's change.
+const untouchedReview = "t.updated_by IS NULL AND t.deleted_at IS NULL AND t.text LIKE 'Review the result of %'";
+
+/** The to-do of a to-do a founder added from a Claude chat, in the same transaction as the chat's note (migration 011). */
+export async function insertChatTodo(db: Db, founder: { id: string; label: string | null }, todo: { note: string; owner: string; text: string; due: string | null }) {
+  await db.query(`INSERT INTO threadflo_hq.todos(id, owner, text, due, position, source, source_ref, created_by, created_label)
+    VALUES ($1, $2, $3, $4::date, ${nextPosition}, 'chat', $5, $6, $7)`, [randomUUID(), todo.owner, todo.text, todo.due, todo.note, founder.id, founder.label]);
+}
+
+const jobKinds = new Set(["assess", "steward", "note", "part"]);
 /**
  * "Review the result of …" for the founder who queued a job, once, when its result, verdict or report is ready. Only
  * jobs finished in the last fourteen days, so turning this on never floods a list. The founder must be known to HQ
  * (they opened HQ once since 008). A job only some founders can read (a session's handoff) is not named.
+ * A job that opened a draft pull request says "Review the draft pull request for …" instead: a job whose pull request is
+ * still due waits up to an hour for it, and one opened later rewrites its to-do while no founder has changed it.
  */
 export async function syncJobTodos(db: Db, title: (objective: unknown) => string | null) {
   if (!(await has(db, "threadflo_hq.worker_jobs"))) return 0;
-  const { rows } = await db.query<{ goal: string; objective: unknown; kind: string | null; label: string }>(`SELECT j.goal::text AS goal,
-      j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, f.label
+  const { rows } = await db.query<{ goal: string; objective: unknown; kind: string | null; label: string; opened: boolean }>(`SELECT j.goal::text AS goal,
+      j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, f.label,
+      coalesce(j.candidate->'delivery'->>'state', '')='opened' AS opened
     FROM threadflo_hq.worker_jobs j JOIN threadflo_hq.todo_founders f ON f.founder=j.queued_by
     WHERE j.state IN ('candidate_ready', 'awaiting_delivery') AND j.updated_at > clock_timestamp() - interval '14 days'
-      AND NOT EXISTS (SELECT 1 FROM threadflo_hq.todos t WHERE t.source='job' AND t.source_ref=j.goal::text)
+      AND NOT (coalesce(j.candidate->'delivery'->>'state', '') IN ('planned', 'opening') AND j.updated_at > clock_timestamp() - interval '1 hour')
+      AND NOT EXISTS (SELECT 1 FROM threadflo_hq.todos t WHERE t.source='job' AND t.source_ref=j.goal::text
+        AND NOT (coalesce(j.candidate->'delivery'->>'state', '')='opened' AND ${untouchedReview}))
     ORDER BY j.updated_at LIMIT 20`);
   let made = 0;
   for (const job of rows) {
     const named = job.kind && jobKinds.has(job.kind) ? title(job.objective) : null;
-    const text = named && !looksSecret(named) ? `Review the result of “${named}”` : "Review the result of a session job";
+    const text = (job.opened ? "Review the draft pull request for " : "Review the result of ") + (named && !looksSecret(named) ? `“${named}”` : "a session job");
     const { rowCount } = await db.query(`INSERT INTO threadflo_hq.todos(id, owner, text, position, source, source_ref, created_label)
-      VALUES ($1, $2, $3, ${nextPosition}, 'job', $4, $2) ON CONFLICT (source, source_ref) DO NOTHING`, [randomUUID(), job.label, text.slice(0, 200), job.goal]);
+      VALUES ($1, $2, $3, ${nextPosition}, 'job', $4, $2) ON CONFLICT (source, source_ref) DO UPDATE SET text=excluded.text, updated_at=clock_timestamp()
+      WHERE $5 AND ${untouchedReview.replaceAll("t.", "threadflo_hq.todos.")}`, [randomUUID(), job.label, text.slice(0, 200), job.goal, job.opened]);
     made += rowCount ?? 0;
   }
   return made;
@@ -116,6 +131,20 @@ type Row = { id: string; owner: string; text: string; due: string | null; positi
 const view = (row: Row): TodoView => ({ id: row.id, owner: row.owner, text: row.text, due: row.due, position: Number(row.position), status: row.status,
   source: row.source, sourceRef: row.source_ref, permalink: row.permalink, createdBy: row.created_by, createdLabel: row.created_label, createdAt: row.created_at,
   updatedBy: row.updated_by, updatedLabel: row.updated_label, lastChange: row.last_change, updatedAt: row.updated_at, doneAt: row.done_at });
+
+const todoSelect = (notes: boolean) => `SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
+    t.source_ref, ${notes ? "n.permalink" : "NULL::text AS permalink"}, t.created_by::text AS created_by, t.created_label, ${stamp("t.created_at")} AS created_at,
+    t.updated_by::text AS updated_by, t.updated_label, t.last_change, ${stamp("t.updated_at")} AS updated_at,
+    CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at
+  FROM threadflo_hq.todos t ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
+  WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days')
+  ORDER BY t.owner, t.position, t.created_at LIMIT 500`;
+
+/** The open to-dos only, for a connected chat: a plain read that records nobody and makes nothing. Null before 008. */
+export async function openTodos(db: Db): Promise<TodoView[] | null> {
+  if (!(await todosStored(db))) return null;
+  return (await db.query<Row>(todoSelect(false))).rows.map(view).filter(todo => todo.status === "open");
+}
 
 /**
  * What Today's to-do lists show: open to-dos and those done in the last seven days. Never throws: the rest of Today
@@ -129,14 +158,7 @@ export async function todosView(db: Pool | null, { people, viewer, today, jobTit
     if (!(await todosStored(db))) return { state: "unstored", ...empty };
     if (viewer.label) await recordFounder(db, viewer.id, viewer.label);
     await syncJobTodos(db, jobTitle);
-    const notes = await has(db, "threadflo_hq.slack_notes");
-    const { rows } = await db.query<Row>(`SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
-        t.source_ref, ${notes ? "n.permalink" : "NULL::text AS permalink"}, t.created_by::text AS created_by, t.created_label, ${stamp("t.created_at")} AS created_at,
-        t.updated_by::text AS updated_by, t.updated_label, t.last_change, ${stamp("t.updated_at")} AS updated_at,
-        CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at
-      FROM threadflo_hq.todos t ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
-      WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days')
-      ORDER BY t.owner, t.position, t.created_at LIMIT 500`);
+    const { rows } = await db.query<Row>(todoSelect(await has(db, "threadflo_hq.slack_notes")));
     return { state: "ready", ...empty, todos: rows.map(view) };
   } catch (error) {
     console.error("[hq-todos] view", (error as { code?: unknown })?.code ?? "unknown");
