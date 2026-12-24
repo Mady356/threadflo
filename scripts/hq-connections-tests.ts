@@ -16,7 +16,7 @@ test("a status says only what HQ knows", () => {
   for (const id of ["whatsapp", "slack", "ai", "github", "settings"]) assert.equal(row({}, id).status, "Couldn’t check", id);
   assert.equal(row({ connections: { whatsapp: { state: "unavailable", accounts: [] }, github: false } }, "whatsapp").status, "Couldn’t check");
   assert.equal(row({ connections: { whatsapp: { state: "off", accounts: [] }, github: false } }, "github").status, "Not set up");
-  for (const id of ["gmail", "wispr"]) { assert.equal(row({}, id).status, "Not built yet"); assert.equal(row({}, id).action, undefined); }
+  assert.equal(row({}, "gmail").status, "Couldn’t check"); assert.equal(row({}, "wispr").status, "Through Claude"); assert.equal(row({}, "wispr").action, undefined);
 });
 test("WhatsApp: working, stopped, unfinished, and no link to a page the founder cannot open", () => {
   assert.equal(whatsapp().status, "Not set up"); assert.equal(whatsapp().action, undefined);

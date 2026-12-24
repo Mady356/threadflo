@@ -1,5 +1,6 @@
 import type { WorkerOverviewView } from "./hq-work";
 import { isOnline, relativeTime } from "./hq-work";
+import { mailboxStatus, type MailboxView } from "../hq-mail/view";
 
 /**
  * Connections (docs/architecture/hq-connections.md): what HQ is connected to, what each connection may do, and where to
@@ -9,14 +10,16 @@ import { isOnline, relativeTime } from "./hq-work";
 export type WhatsAppConnection = { label: string; mine: boolean; state: "on" | "waiting" | "unset" | "problem" | "off"; problem: string | null; seenAt: string | null; 
   /** Null when the account keeps every chat except the excluded ones. */
   tracked: number | null };
-export type ConnectionsView = { whatsapp: { state: "off" | "unavailable" | "ready"; accounts: WhatsAppConnection[] }; github: boolean };
+/** Missing from an answer means HQ could not tell. */
+export type GmailConnection = { state: "ready" | "unstored" | "unavailable"; mailboxes: MailboxView[] };
+export type ConnectionsView = { gmail?: GmailConnection; whatsapp: { state: "off" | "unavailable" | "ready"; accounts: WhatsAppConnection[] }; github: boolean };
 
 export type Tone = "ok" | "warn" | "neutral";
 export type ConnectionRow = { id: string; icon: string; name: string; does: string; status: string; tone: Tone; details: { text: string; warn?: boolean }[];
   action?: { label: string; href: string; external?: boolean } };
 export type ConnectionGroup = { title: string; note?: string; rows: ConnectionRow[] };
 
-const places = { whatsapp: "/internal/communication-pilot", macs: "/internal/control-room/map?area=work&macs=1", settings: "/internal/control-room/map?area=logistics#logistics-settings" };
+const places = { whatsapp: "/internal/communication-pilot", macs: "/internal/control-room/map?area=work&macs=1", settings: "/internal/control-room/map?area=logistics#logistics-settings", gmail: "/internal/control-room/map?area=gmail" };
 const plural = (n: number, one: string) => n + " " + one + (n === 1 ? "" : "s");
 const unknown = { status: "Couldn’t check", tone: "warn" as Tone };
 
@@ -36,6 +39,17 @@ function whatsapp(view: ConnectionsView | undefined, now: number): ConnectionRow
     action: { label: live.some(account => account.mine) ? "Manage" : "Open", href: places.whatsapp } };
 }
 
+function gmail(view: GmailConnection | undefined, now: number): ConnectionRow {
+  const row = { id: "gmail", icon: "inbox", name: "Gmail", does: "Reads only conversations with the label Threadflo.", details: [] };
+  if (!view || view.state === "unavailable") return { ...row, ...unknown };
+  if (view.state === "unstored") return { ...row, status: "Not set up", tone: "neutral", details: [{ text: "HQ’s database needs its Gmail tables first (016_mail.sql)." }], action: { label: "Open", href: places.gmail } };
+  const boxes = view.mailboxes.map(box => ({ box, ...mailboxStatus(box, now) }));
+  const status = boxes.some(item => item.tone === "warn") ? "Needs a look" : boxes.some(item => item.tone === "ok") ? "Connected" : boxes.length ? "Not finished" : "Not set up";
+  return { ...row, status, tone: status === "Needs a look" ? "warn" : status === "Connected" ? "ok" : "neutral",
+    details: boxes.map(({ box, problem }) => ({ text: (box.address ?? "New mailbox") + " · " + (problem ?? (box.seenAt ? plural(box.conversations, "conversation") + " · read " + relativeTime(box.seenAt, now) : "Waiting for the script")), ...(problem && { warn: true }) })),
+    action: { label: view.mailboxes.some(box => box.mine) ? "Open" : "Set up", href: places.gmail } };
+}
+
 function slack(data: WorkerOverviewView): ConnectionRow {
   const row = { id: "slack", icon: "hash", name: "Slack", does: "Posts updates in the founders’ channel and keeps what you send to HQ.", details: [] };
   const view = data.slack;
@@ -53,10 +67,12 @@ export function connectionGroups(data: WorkerOverviewView, now = Date.now()): Co
   return [
     { title: "Conversations", note: "HQ never sends to a shop.", rows: [
       whatsapp(data.connections, now), slack(data),
-      { id: "gmail", icon: "inbox", name: "Gmail", does: "Will read one label, Threadflo.", status: "Not built yet", tone: "neutral", details: [] },
-      { id: "wispr", icon: "clipboard-pen", name: "Wispr Flow", does: "Will save the call notes you choose to a shop.", status: "Not built yet", tone: "neutral", details: [] },
+      gmail(data.connections?.gmail, now),
+      // Wispr Flow connects to Claude, not to HQ, so HQ never knows whether it is there.
+      { id: "wispr", icon: "clipboard-pen", name: "Wispr Flow", does: "Claude reads your call notes and saves the ones you ask for to HQ.", status: "Through Claude", tone: "neutral", details: [] },
     ] },
     { title: "Doing the work", rows: [
+      { id: "chats", icon: "messages-square", name: "Claude & ChatGPT", does: "Your chats read HQ and add to it.", status: "See Connected chats", tone: "neutral", details: [] },
       { id: "macs", icon: "laptop", name: "Macs", does: "Run approved jobs with the agents chosen on each Mac.", status: online ? "Online" : macs.length ? "Offline" : "Not set up", tone: online ? "ok" : "neutral",
         details: macs.length ? [{ text: plural(macs.length, "Mac") + " · " + online + " online" }] : [], action: { label: macs.length ? "Manage" : "Set up", href: places.macs } },
       { id: "ai", icon: "bot", name: "AI for notes", does: "Reads the notes you send to HQ. It is not given WhatsApp chats.", ...(settings ? { status: ai ? "Set up" : "Not set up", tone: ai ? "ok" : "neutral" } : unknown), details: [] },

@@ -31,6 +31,9 @@ const HQ_SLACK_ROUTES = ["/api/internal/hq-slack/events", "/api/internal/hq-slac
 // WhatsApp providers for founders' own numbers. Each request is signed; each route checks the signature itself.
 const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-whatsapp/periskope", "/api/internal/hq-whatsapp/connector"];
 
+// The script in a founder's own Google account that sends labelled emails. The route checks its key itself.
+const HQ_MAIL_ROUTE = "/api/internal/hq-mail/gmail";
+
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
     || pathname.startsWith("/marketing/")
@@ -86,7 +89,7 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/research", "/api/auth/me", "/api/auth/signout",
+      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/research", "/api/internal/hq-worker/mail", "/api/auth/me", "/api/auth/signout",
       "/internal/communication-pilot", ...(config?.pilot ? [] : [hqChatConsentPath, hqChatDecidePath, hqChatConnectionsPath])];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
@@ -105,6 +108,7 @@ async function handleRequest(request: NextRequest) {
     if (HQ_SLACK_ROUTES.includes(pathname)) {
       return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     }
+    if (pathname === HQ_MAIL_ROUTE) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     // Meta also sends a GET to confirm the subscription; Periskope only POSTs.
     if (HQ_WHATSAPP_ROUTES.includes(pathname)) {
       return request.method === "POST" || (request.method === "GET" && pathname.endsWith("/meta")) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });

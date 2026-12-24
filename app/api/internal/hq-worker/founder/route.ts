@@ -14,6 +14,7 @@ import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/livi
 import { chatJobActions } from "@/lib/living-map/hq-chat-oauth";
 import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
+import { gmailConnection } from "@/lib/hq-mail/store";
 import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
 import { addTodo, deleteTodo, editTodo, todosView, todoStatus } from "@/lib/living-map/hq-todos";
 import { founderLabelFor, TodoError } from "@/lib/living-map/hq-todos-view";
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest) {
       // WhatsApp on a founder's own number: only accounts that list this founder, and only who wrote when (no text).
       goal || component || !pilotEnabled() ? null : whatsappAttention(new SqlPilotStore(db), founder.id, new Date()).catch(() => null),
       goal || component ? null : (pilotEnabled() ? whatsappConnections(new SqlPilotStore(db), founder.id, new Date()).then(accounts => ({ state: "ready" as const, accounts }), () => ({ state: "unavailable" as const, accounts: [] }))
-        : Promise.resolve({ state: "off" as const, accounts: [] })).then(state => ({ whatsapp: state, github: Boolean(process.env.THREADFLO_MAP_GITHUB_TOKEN?.trim()) }))]);
+        : Promise.resolve({ state: "off" as const, accounts: [] })).then(async state => ({ whatsapp: state, gmail: await gmailConnection(db, founder.id), github: Boolean(process.env.THREADFLO_MAP_GITHUB_TOKEN?.trim()) }))]);
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
     // Jobs queued from a note are about one map item, and every founder reads them too.
