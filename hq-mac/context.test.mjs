@@ -25,7 +25,7 @@ test('without background or a picture the prompt, the arguments and the plan are
  const bare=planPrompt({prose,components,base});
  assert.equal(planPrompt({prose,components,base,context:null,picture:false}),bare);
  assert.doesNotMatch(bare,/picture|already knows/i);
- assert.equal(createHash('sha256').update(planPrompt({prose:'x',components:['module:a'],base})).digest('hex'),'59d5b135f33a2228e0b5454c348f9c80c9943ead784264fbd7e099d1b9e5b32e');
+ assert.equal(createHash('sha256').update(planPrompt({prose:'x',components:['module:a'],base})).digest('hex'),'a9f7a13803ae9a8befdfb761ceaf82050a75169b97e199c6519d29f498c14816');
  assert.ok(!plannerArgs('codex',{result:'r'}).includes('--image'));
  const p=packet(),plain=plannedPlan(p,env,{text:drill,provider:'codex'});
  assert.ok(!('context' in plain)&&!('picture' in plain));

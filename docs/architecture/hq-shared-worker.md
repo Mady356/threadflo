@@ -213,7 +213,7 @@ Every objective goes through the app's own `compile()` rules (16 paths at most, 
 2. It starts **one** planning agent, the one chosen on that Mac (default Codex): Codex with `--sandbox read-only`; Claude Code with `--tools Read,Glob,Grep --permission-mode dontAsk`; Gemini with its read-only file tools. Never Cursor. It runs in a fresh clone of `spec.baseline` under `~/Threadflo-HQ-sessions/plan-<id>/` with the remote removed, and the clone is deleted afterwards.
 3. The prompt is fixed text with the prose and the component names inside it as data (the prose as a JSON string). It reaches the agent on stdin, or for Gemini as a file in the clone, never as a flag. It asks for a V5 objective restricted to the pinned components and to the `compile()` and file rules.
 4. Limits: 10 minutes, 2 MB of output, 6,000 characters of objective, one start. If the clone changed, the answer is refused. The answer may be wrapped in one code fence; otherwise it must be the objective text only. A pause, cancel or lost claim stops the planner. The Mac keeps the lease with heartbeats while it plans.
-5. The proposed text is screened for private material (paths, keys, e-mail addresses) and must pass `compile()` and the component scope. If not, the job is `failed` with `plan_rejected`. It is never retried automatically.
+5. The proposed text is screened for private material (paths, keys, e-mail addresses) and must pass `compile()` and the component scope. If not, the same planner is asked **once more**, with the rule it broke, and `limits.planningStarts` says `2`. A second refusal, or private material in an answer, ends the job as `failed` with `plan_rejected`.
 6. The plan sent to HQ says where it came from: `origin: "planned"`, `prose` (the founder's text), `planner` (the agent), `objective` (the exact V5 text the Mac will run) and `limits.planningStarts: "1"`. A founder approves that exact plan by digest. The Mac dialog shows the same prose, planner and objective.
 7. Before reporting the plan, the Mac keeps the V5 text in its job journal (`worker-job.json`, `plans`), keyed by goal, baseline and plan digest. When the approved plan comes back, the Mac rebuilds the plan from that text, never by planning again, and still requires it to deep-equal the server's plan with matching digests. Without the journal entry (another Mac, a reinstall) the job is `failed` with `plan_unavailable`. Entries are dropped when the job ends (kept across a pause, which can return the plan to the same Mac), eight at most.
 
@@ -541,6 +541,18 @@ The picture itself is not shown in HQ or the Mac's dialog. Builders and reviewer
 HQ deploys every merge to `main`, and a job is pinned to the commit HQ was running when it was queued. The Mac moves its checkout to that commit before it derives anything (`align()` in `hq-mac/worker.mjs`, `hq-mac/follow.mjs`), at the proposal and again after the founder's approval. Only commits already on `origin/main` are followed, and never over local changes or local-only commits. The digest, both approvals and every other check are unchanged.
 
 Reason codes: `checkout_changed`, `baseline_not_on_main`, `update_failed`. `baseline_mismatch` remains for a Mac running an app from before this.
+
+## When the reviewer still has points
+
+A task gets one build and at most two corrections. What happens to points left after that depends on what the task writes.
+
+- **Code stops.** Nothing is sent. The job is `failed` with `review_unresolved` (or `review_repeated` when a correction changed nothing the reviewer cared about), and its history holds the reviewer's summary.
+- **A document arrives.** When every file of the task is a `.md` file under `docs/` and the check is `static`, the last version becomes the result with its points. The receipt says how many are open, the first line of the checks in Slack and HQ says so, and the draft pull request lists each one under **Still open from the review**. A founder decides, and merges or not.
+- **The reviewer's bar for a document**: it contradicts the repository or the task, misses something the task asked for, would lead a reader to lose data, money or private details, or holds private details. More detail, more checks and better wording go in the summary of a pass.
+- **Second and third reviews of a document** get the reviewer's own points from the round before, so it checks those instead of starting over. A code review never sees an earlier verdict.
+- A reviewer that asks for a founder's decision (`review_decision`) and a builder that disputes the task (`builder_disputed`) stop either kind.
+
+`run_incomplete` is left for a run that stopped for another reason, such as a shared check. Tests: `hq-mac/documents.test.mjs`.
 
 ## Part jobs
 

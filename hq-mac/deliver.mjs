@@ -89,7 +89,8 @@ export function deliveryReady({repo,base,env,ghEnv}){
 export const quiet=text=>String(text??'').replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi,'(link removed)').replace(/\bGH-(?=\d)/gi,'GH ').replace(/[@#`<>[\]\\|*]/g,' ').replace(/\s+/g,' ').trim();
 const agentNames={codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor',local:'a local model',cloud:'an open model in the cloud'};
 const agent=id=>Object.hasOwn(agentNames,id)?agentNames[id]:'an agent';
-export function pullRequestText({goal,title,plan,patches,tests,screen}){
+// open: what the reviewer still wanted changed in a document after its last correction.
+export function pullRequestText({goal,title,plan,patches,tests,open=[],screen}){
  const say=(text,limit)=>quiet(screen(text,limit));
  const name=say(title,110)||'HQ job '+goal.slice(0,8);
  const asked=say(plan.prose,1500)||say(plan.goal,300);
@@ -105,6 +106,8 @@ export function pullRequestText({goal,title,plan,patches,tests,screen}){
  const body=['This draft was made by an HQ job. AI agents wrote the change, a different agent reviewed it, and no person has read it yet.','',
   '## What was asked','',asked||'The goal could not be shown here. Open the job in HQ.','',
   '## What changed','',...tasks,
+  ...(open.length?['## Still open from the review','','The reviewer raised these after the last correction. Decide on them before merging.','',
+   ...open.map(p=>'- '+(say(p.file,160)||'A file')+', line '+p.line+': '+(say(p.issue,480)||'not shown here')+' Suggested: '+(say(p.fix,480)||'not shown here')),'']:[]),
   '## Checked','','- '+cases+(cases===1?' example check':' example checks')+' passed on the combined patches.',
   ...(staticOnly?['- '+staticOnly+(staticOnly===1?' patch was':' patches were')+' checked only for form: how it behaves was not checked.']:[]),
   ...(suites.length?['- Repository tests passed on the combined patches: '+suites.map(n=>say(n,60)).join(', ')+'.']:[]),'',

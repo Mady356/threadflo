@@ -14,7 +14,7 @@ import {planDigest,sha256} from './digest.mjs';
 import {compile} from './objective.mjs';
 import {Stop,write} from './handoff.mjs';
 import {privateText,bundle,valid} from './sync.mjs';
-import {plannerProviders,pictureProviders,plannableComponents,planPrompt,extract,planLimits} from './planning.mjs';
+import {plannerProviders,pictureProviders,plannableComponents,planPrompt,planAgain,extract,planLimits} from './planning.mjs';
 import {defaultModel,validModel,localLimits,startsFor,backupCorrections} from './local.mjs';
 import {backends,usableBackends,validCloudModel,cloudSafe} from './cloud.mjs';
 import {exhaustedEvent} from './exhaustion.mjs';
@@ -29,6 +29,7 @@ import {pictureFile,readContext,readPicture,readSaw} from './context.mjs';
 import {suiteReasons} from './suites.mjs';
 import {isPart,mayChange,partPlan,partReasons,partReceipt,partText,partUnsafe} from './parts.mjs';
 import {hqAddress} from './deliver.mjs';
+import {isDocument} from './review.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -184,7 +185,7 @@ export function packetPlan(packet,{base,repository,team:chosen=defaultTeam,unava
    ...(local?{localCorrections:small.corrections,localMinutes:small.minutes}:{}),
    ...(cloud?{cloudCorrections:small.corrections,cloudMinutes:small.minutes}:{}),
    ...(tasks.some(x=>x.backup)?{backupCorrections:String(backupCorrections)}:{})},
-  boundary:ends?.mode==='draft_pull_request'?'Agents work in isolated clones under ~/Threadflo-HQ-sessions with no remote and cannot push. Only a finished result that passes its checks leaves this Mac, as one draft pull request. No merge or deployment.'
+  boundary:ends?.mode==='draft_pull_request'?'Agents work in isolated clones under ~/Threadflo-HQ-sessions with no remote and cannot push. Only a finished result that passes its checks leaves this Mac, as one draft pull request. No merge or deployment.'+(tasks.some(x=>isDocument(x.files,{mode:x.checks}))?' A document is also sent when its reviewer still has points after the last correction: the pull request lists them.':'')
    :'Isolated clones under ~/Threadflo-HQ-sessions with no remote. No push, merge or deployment. Patches stay on this Mac.',
   ...(local?{localModel:t.localModel}:{}),...(cloud?{openModel:cloudChoice(t)}:{}),...(out.length?{unavailable:out}:{}),...(ends?{delivery:ends}:{}),...(asked?{loop:loopPlan(asked,maxStarts)}:{})};
 }
@@ -208,8 +209,8 @@ function identity(packet,{base,repository}){
 }
 // A plan made on this Mac from a prose goal. The V5 text the planner proposed goes
 // through packetPlan() exactly as a founder's own objective would. The plan says
-// where it came from: origin, the founder's prose, the planner and one planning start.
-export function plannedPlan(packet,env,{text,provider,saw}){
+// where it came from: origin, the founder's prose, the planner and its planning starts (one, or two when the first plan broke a rule).
+export function plannedPlan(packet,env,{text,provider,saw,starts=1}){
  const spec=identity(packet,env);
  if(!isProse(spec))throw new Refuse('packet_invalid');
  if(!plannerProviders.includes(provider))throw new Refuse('planner_unavailable');
@@ -221,12 +222,12 @@ export function plannedPlan(packet,env,{text,provider,saw}){
  }
  const {format:f,base,key,goal,objective,tasks,limits,boundary,...rest}=p;
  return {format:f,origin:'planned',prose:spec.objective,planner:provider,base,key,goal,objective,tasks,
-  limits:{...limits,planningStarts:'1'},boundary,...rest,...told(packet,saw)};
+  limits:{...limits,planningStarts:String(starts)},boundary,...rest,...told(packet,saw)};
 }
 // The planning start as the journal keeps it: who, how long, and the tokens its CLI reported.
 const planningOf=p=>p?{provider:p.provider,seconds:Number.isFinite(p.seconds)&&p.seconds>=0?p.seconds:0,...(p.usage&&typeof p.usage==='object'?{usage:p.usage}:{})}:null;
 const plannedEntry=p=>p&&valid(p.goal)&&/^[a-f0-9]{40}$/.test(p.baseline)&&digest.test(p.planSha256)&&typeof p.text==='string'&&
- p.text.length<=planLimits.chars&&plannerProviders.includes(p.provider)&&(p.saw===undefined||typeof p.saw==='string');
+ p.text.length<=planLimits.chars&&(p.starts===undefined||p.starts===2)&&plannerProviders.includes(p.provider)&&(p.saw===undefined||typeof p.saw==='string');
 
 // The candidate HQ records: digests, ids, paths, verdicts and a test summary.
 // Read from the verified local records only. No patch text.
@@ -259,9 +260,10 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=
   if(sha256(bytes)!==r.sha256)throw new Stop('Patch changed.');
   parts.push(bytes);
   patches.push({session:row.session,component:row.component,task:r.task,round:r.round,files:r.files,sha256:r.sha256,
-   builder:r.builder,reviewer:r.reviewer,verdict:r.verdict,tests:r.tests,path:'~/Threadflo-HQ-sessions/'+place.join('/')});
+   builder:r.builder,reviewer:r.reviewer,verdict:r.verdict,tests:r.tests,...(r.open?{open:r.open}:{}),path:'~/Threadflo-HQ-sessions/'+place.join('/')});
  }
  const cases=rows.reduce((n,r)=>n+r.cases,0),staticOnly=rows.reduce((n,r)=>n+r.staticOnly,0);
+ const left=patches.reduce((n,p)=>n+(p.open||0),0);
  // One digest for the whole patch set: SHA-256 of the saved draft.patch files, concatenated in the order listed.
  const artifactSha256=sha256(Buffer.concat(parts));
  const tree=saved.combined?.tree||'';
@@ -272,7 +274,7 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=
  const body={format:'threadflo-hq-mac/receipt/1',objective:id,base:saved.plan.base,planSha256,tree,
   artifact:'SHA-256 of the saved draft.patch files, concatenated in the order listed',
   sessions:rows.map(r=>({id:r.session,component:r.component,state:r.state})),patches,
-  tests:{cases,staticOnly,summary:cases+' example checks passed · '+staticOnly+' static only.'+(ran.length?' Repository tests passed: '+ran.join(', ')+'.':'')+' Application integration untested.',...(ran.length?{suites:ran}:{})},
+  tests:{cases,staticOnly,summary:(left?'The reviewer still has '+left+(left===1?' point':' points')+' open, listed in the pull request. Read them before merging. ':'')+cases+' example checks passed · '+staticOnly+' static only.'+(ran.length?' Repository tests passed: '+ran.join(', ')+'.':'')+' Application integration untested.',...(ran.length?{suites:ran}:{})},
   ...(saved.loop?{loop:{round:String(saved.loop.round),of:String(saved.loop.of),until:saved.loop.until}}:{}),
   starts,...(usage?{usage}:{}),kept:'Patch files are kept on this Mac under ~/Threadflo-HQ-sessions/. No patch text is sent to HQ.'};
  if(unsafe(JSON.stringify(body))){
@@ -282,6 +284,15 @@ export function receipt({root,id,spec,planSha256,starts=0,evidence=bundle,usage=
  }
  // Behaviour checks ran on every patch, or a person must look.
  return {artifactSha256,verificationKey,verdict:cases>0&&staticOnly===0?'ready':'human_review',receipt:body};
+}
+
+// The points a receipt says are open, read from the saved review of exactly that patch.
+export function openPoints(root,patches){
+ return patches.filter(p=>p.open).flatMap(p=>{
+  const v=JSON.parse(readFileSync(join(root,p.session,'task-'+p.task,'round-'+p.round,'review.json'),'utf8'));
+  if(v.sha256!==p.sha256||v.findings?.length!==p.open)throw new Stop('Review changed.');
+  return v.findings;
+ });
 }
 
 /** @type {(request:{provider:string,prompt:string,base:string},context:{signal:AbortSignal,heartbeat:()=>Promise<void>})=>Promise<{text?:string,error?:string}|null>} */
@@ -301,6 +312,8 @@ const noSuites={ready:(base,names)=>names.length?'sandbox_unavailable':'',run:as
 // What HQ answers when it cannot hand over a picture.
 const pictureReasons=['picture_scope','picture_unavailable','picture_unsupported','picture_too_big'];
 const loopReasons=['loop_rounds_used','loop_time_used','loop_no_progress','loop_needs_founder','loop_round_stopped'];
+// Why a task stopped (cycle.mjs), in the words HQ explains.
+const runCauses=['review_unresolved','review_repeated','review_decision','builder_disputed'];
 const live=['held','running','delivering'];
 const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
@@ -422,8 +435,9 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   const routing=isDefault(current())&&!plan.unavailable?undefined:plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})}));
   return {plan,offer:await objectives.prepare(plan.objective,undefined,routing)};
  }
- // One read-only planning start for a prose goal. Nothing it returns runs until
- // it passes compile() and both approvals. A rejected plan is never retried.
+ // Read-only planning for a prose goal. Nothing it returns runs until it passes compile() and both
+ // approvals. A plan that breaks a rule is planned once more, with the rule it broke; never a third time,
+ // and never when private text was in it.
  async function planProse(packet){
   const spec=identity(packet,{base:local.revision(),repository});
   const prose=spec.objective;
@@ -455,26 +469,40 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
    }
    if(!picture)throw new Refuse('picture_invalid');
   }
-  say('HQ job · planning with '+provider+' (read only)');
-  planning=new AbortController();
-  let reply;
-  const began=now();
-  try{
-   reply=await planner({provider,prompt:planPrompt({prose,components,base:spec.baseline,loop:packet.loop!==undefined,context,picture:pictured}),base:spec.baseline,...(picture?{picture}:{})},
-    {signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
-  }catch{reply=null}
-  finally{planning=null}
-  // The planner ran out of tokens. Reported once; the job is not planned again.
-  if(!halt&&reply?.exhausted?.provider===provider){spent=reply.exhausted;halt='exhausted'}
-  if(halt)return null;
-  if(!reply||typeof reply.text!=='string')throw new Refuse('planning_failed',typeof reply?.error==='string'?reply.error:'');
-  const x=extract(reply.text,{picture:pictured});
-  if(x.error)throw new Refuse(x.reason||'plan_rejected',x.error);
-  if(unsafe(x.text+'\n'+(x.saw||'')))throw new Refuse('plan_rejected','private text in the proposed objective');
-  const u=reply.usage;
-  // For the job's usage summary: how long the planning start took and what its CLI reported.
-  return {text:x.text,...(x.saw?{saw:x.saw}:{}),provider,seconds:Math.max(0,Math.round((now()-began)/1000)),
-   ...([u?.input,u?.output].every(n=>Number.isSafeInteger(n)&&n>=0)?{usage:{input:u.input,output:u.output,...(Number.isFinite(u.usd)&&u.usd>=0?{usd:u.usd}:{})}}:{})};
+  const prompt=planPrompt({prose,components,base:spec.baseline,loop:packet.loop!==undefined,context,picture:pictured});
+  const began=now(),used=[];
+  let broke=null;
+  for(let starts=1;;starts++){
+   say('HQ job · planning with '+provider+(broke?' again: the first plan broke a rule':'')+' (read only)');
+   planning=new AbortController();
+   let reply;
+   try{
+    reply=await planner({provider,prompt:broke?planAgain(prompt,broke):prompt,base:spec.baseline,...(picture?{picture}:{})},
+     {signal:planning.signal,heartbeat:async()=>{await beat();if(halt)throw new Stop('Stopped by HQ.')}});
+   }catch{reply=null}
+   finally{planning=null}
+   // The planner ran out of tokens. Reported once; the job is not planned again.
+   if(!halt&&reply?.exhausted?.provider===provider){spent=reply.exhausted;halt='exhausted'}
+   if(halt)return null;
+   if(!reply||typeof reply.text!=='string')throw new Refuse('planning_failed',typeof reply?.error==='string'?reply.error:'');
+   const u=reply.usage;
+   used.push([u?.input,u?.output].every(n=>Number.isSafeInteger(n)&&n>=0)?u:null);
+   const x=extract(reply.text,{picture:pictured});
+   if(unsafe(reply.text+'\n'+(x.saw||'')))throw new Refuse('plan_rejected','private text in the proposed objective');
+   try{
+    if(x.error)throw new Refuse(x.reason||'plan_rejected',x.error);
+    // The same rules the plan is derived under next. Broken here, the planner hears which one.
+    plannedPlan(packet,{base:local.revision(),repository,team:current(),unavailable:exhausted()},{text:x.text,provider,saw:x.saw});
+   }catch(e){
+    if(starts>1||!(e instanceof Refuse)||e.reason!=='plan_rejected')throw e;
+    broke=e.detail||'it was not in the format';
+    continue;
+   }
+   const all=used.every(Boolean),sum=key=>used.reduce((n,v)=>n+v[key],0);
+   // For the job's usage summary: how long planning took and what its CLI reported, over both starts.
+   return {text:x.text,...(x.saw?{saw:x.saw}:{}),provider,...(starts>1?{starts}:{}),seconds:Math.max(0,Math.round((now()-began)/1000)),
+    ...(all?{usage:{input:sum('input'),output:sum('output'),...(used.every(v=>Number.isFinite(v.usd)&&v.usd>=0)?{usd:sum('usd')}:{})}}:{})};
+  }
  }
  // The plan of a judge job: fixed by the packet and by the two judges this Mac
  // names. No agent plans it and no objective is compiled.
@@ -524,7 +552,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   }catch(e){return fail(...refusal(e))}
   const mine=planDigest(j.packet.spec,plan);
   // Kept before HQ sees the plan, so an approval can always be matched to its text.
-  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,...(planned.saw?{saw:planned.saw}:{}),provider:planned.provider,
+  if(planned)remember({goal:j.goal,baseline:j.packet.spec.baseline,planSha256:mine,text:planned.text,...(planned.saw?{saw:planned.saw}:{}),...(planned.starts?{starts:planned.starts}:{}),provider:planned.provider,
    seconds:planned.seconds,...(planned.usage?{usage:planned.usage}:{})});
   let reply;
   try{reply=await report({state:'awaiting_plan_approval',plan,events:[{seq:seq(),kind:'plan_proposed',details:{planSha256:mine}}]})}
@@ -752,7 +780,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   const usedEvent=used?[{kind:'usage',details:used}]:[];
   if(halt)return halted(usedEvent);
   if(error)return fail(error instanceof Stop?'run_refused':'run_failed',error instanceof Stop?error.message:'');
-  if(!result?.complete)return fail(loopReasons.includes(result?.reason)?result.reason:'run_incomplete',result?.message,usedEvent);
+  if(!result?.complete)return loopReasons.includes(result?.reason)?fail(result.reason,result.message,usedEvent)
+   :runCauses.includes(result?.cause)?fail(result.cause,result.note||result.message,usedEvent):fail('run_incomplete',result?.message,usedEvent);
   let candidate;
   try{candidate=receipt({root,id:result.id,spec:j.packet.spec,planSha256:mine,starts:result.starts,evidence,usage:used})}
   catch{return fail('evidence_invalid')}
@@ -809,7 +838,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   try{
    return await delivery.open({record:join(root,'objective-'+id,'delivery.json'),goal:j.goal,base:spec.baseline,tree,files,started:Number.isFinite(started)?started:0,
     patches:patches.map(p=>({file:join(root,p.session,'task-'+p.task,'round-'+p.round,'draft.patch'),sha256:p.sha256})),
-    text:pullRequestText({goal:j.goal,title:named,plan:j.plan,patches,tests,screen:screened}),unsafe},planning.signal);
+    text:pullRequestText({goal:j.goal,title:named,plan:j.plan,patches,tests,open:openPoints(root,patches),screen:screened}),unsafe},planning.signal);
   }finally{planning=null}
  }
  // The draft of a part job: one patch, checked again against the receipt HQ holds and the files the approved plan names.
