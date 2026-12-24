@@ -12,6 +12,8 @@ export const deliveryAttempts = 3;
 type Json = Record<string, unknown>;
 export const isObject = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const branchOf = /^hq\/job-([0-9a-f]{8})(?:-[2-9])?$/;
+/** What HQ shows. A cloud job's branch has Claude's own prefix; a Mac may never report one (`branchOf`). */
+const shownBranch = /^(?:hq\/job-|claude\/hq-job-)[0-9a-f]{8}(?:-[2-9])?$/;
 const commitOf = /^[0-9a-f]{40}$/;
 const reasonOf = /^[a-z][a-z0-9_]{0,63}$/;
 const isNumber = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0 && (value as number) < 1_000_000_000;
@@ -57,7 +59,7 @@ export function jobDelivery(job: JobPart): JobDelivery | null {
   const none = { number: null, url: null, branch: null, reason: null, detail: null };
   if (value.state === "opened") {
     return isNumber(value.number) ? { ...none, state: "opened", attempt, number: value.number, url: pullRequestUrl(value.number),
-      branch: typeof value.branch === "string" && branchOf.test(value.branch) ? value.branch : null } : null;
+      branch: typeof value.branch === "string" && shownBranch.test(value.branch) ? value.branch : null } : null;
   }
   if (value.state === "kept") {
     return { ...none, state: "kept", attempt, reason: typeof value.reason === "string" ? value.reason : null, detail: typeof value.detail === "string" ? value.detail.slice(0, 200) : null };
@@ -75,7 +77,7 @@ export type PlanDelivery = { opens: boolean; branch: string; reason: string | nu
 export function planDelivery(plan: unknown): PlanDelivery | null {
   if (!isObject(plan) || !isObject(plan.delivery)) return null;
   const { branch, reason } = plan.delivery;
-  return plansPullRequest(plan) ? { opens: true, branch: typeof branch === "string" && branchOf.test(branch) ? branch : "", reason: null }
+  return plansPullRequest(plan) ? { opens: true, branch: typeof branch === "string" && shownBranch.test(branch) ? branch : "", reason: null }
     : { opens: false, branch: "", reason: typeof reason === "string" ? reason : null };
 }
 

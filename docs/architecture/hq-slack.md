@@ -142,6 +142,10 @@ Two changes at the same moment are taken one after the other and both count. An 
 
 **Setup.** Run `supabase/hq/012_slack_threads.sql` (after 006; additive, can be run again). **No new Slack scope, event or setting**: mentions already arrive as `message.channels` events, Slack names HQ's own user in each signed event, and `chat.update` and `chat.postEphemeral` are covered by `chat:write`. The two Vercel settings above must both be present, in **Preview**. Until 012 is applied, or for a founder without an account in `THREADFLO_HQ_FOUNDER_LABELS`, a mention or `/hq job` saves a draft as before.
 
+### In the cloud
+
+`@Threadflo HQ cloud: <what to do>` has Claude plan and build the job in a cloud session, with no Mac. Before approval, "build it in the cloud" and "run it on a Mac" switch it. No pictures. See [hq-cloud.md](hq-cloud.md).
+
 ### Pictures
 
 Post a screenshot in the channel and mention HQ, with or without words ("this button is cut off"), or reply with one in a task's thread. HQ starts a job as it does for words; if no map item is clear it shows the item menu. A reply with a picture is a change: the newest picture is the one used. One picture for each message.
