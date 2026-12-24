@@ -3,6 +3,7 @@ import {ledger,components} from './ledger.mjs';
 import {worker,team,participants,screened,cloudChoice} from './worker.mjs';
 import {stewards} from './steward.mjs';
 import {jobSize,smallJobsOn} from './size.mjs';
+import {runPart} from './parts.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
@@ -110,6 +111,22 @@ function confirm(request,signal){
     '\n'+plan.boundary].join('\n')}});
    return;
   }
+  // A part job builds the next steps of a plan on main. Its dialog shows every step and every file it may change.
+  if(request.part){
+   const who=id=>({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id,t=plan.tasks[0];
+   // main.swift takes a count of 1 to 4 and shows `loop` in place of its usual limits sentence.
+   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:1,planned:false,loop:'Builds '+plan.tasks.length+(plan.tasks.length===1?' step':' steps')+' one after the other: at most '+limits.maxStarts+' agent starts and '+limits.minutes+' minutes in all.',text:[
+    'Builds\n'+plan.goal+'\nfrom '+plan.source,
+    ...(plan.confirms?['\nThis says is already done\n'+plan.confirms]:[]),
+    '\nSteps, one after the other\n\n'+plan.tasks.map(x=>x.instructions).join('\n\n'),
+    '\nWho works\nBuilt by '+who(t.builder)+' · the whole part reviewed once by '+who(t.reviewer)+(plan.unavailable?'\nPlanned around: '+plan.unavailable.map(who).join(', ')+' out of tokens':''),
+    '\nChecked on this Mac after every step, inside the macOS sandbox\n'+t.checks,
+    ...(plan.delivery?['\nWhen it finishes\n'+plan.delivery.text]:[]),
+    '\nFiles it may change\n'+request.files.join('\n'),
+    '\nLimits\nup to '+limits.maxStarts+' agent starts · '+limits.minutes+' minutes · '+limits.corrections+' corrections per step',
+    '\nCommit\n'+plan.base,'\n'+plan.boundary].join('\n')}});
+   return;
+  }
   // A judge job only reads. Its dialog says so and names the two judges.
   if(request.assess){
    const who=id=>({codex:'Codex',claude:'Claude Code',gemini:'Gemini'})[id]||id;
@@ -159,6 +176,8 @@ jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:veri
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
  delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal),ship:(request,signal)=>local.shipPullRequest(request,signal)},
+ parts:{source:(base,path)=>local.sourceAt(base,path),ready:(base,names)=>local.partReady(base,names),
+  run:({plan,...rest},signal)=>runPart({...rest,plan,repo:local.sourceRepo,start:request=>local.partStart({...request,base:plan.base},signal),check:request=>local.partCheck({...request,base:plan.base,signal})})},
  suites:{ready:(base,names)=>local.loopTestsReady(base,names),run:request=>local.runLoopTests(request)},
  small:()=>smallJobs,started:()=>{confirmed=automatic=true;send({autoStarted:true})},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),

@@ -6,7 +6,7 @@ import type { MapSnapshot } from "./map-model";
 import type { Reviews } from "./github-changes";
 import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
-import { HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, OpenModelCard, StewardChecks, WeekCard, type Queue } from "./hq-work";
+import { HowWorkMoves, HqJobs, JobPage, MacsCard, MacsPage, macsUrl, OpenModelCard, RepoPlans, StewardChecks, WeekCard, type Queue } from "./hq-work";
 import { NotifyCard } from "./hq-notify";
 import { JobDrafts } from "./hq-slack-notes";
 import styles from "./overview.module.css";
@@ -30,6 +30,7 @@ export function Work({ snapshot, reviews, queue, job, macs }: { reviews: Reviews
       {founder ? <>
         <JobDrafts snapshot={snapshot} queue={queue} />
         <HqJobs snapshot={snapshot} queue={queue} />
+        <RepoPlans queue={queue} />
         <StewardChecks queue={queue} />
         <WorkQueue snapshot={snapshot} feed={reviews.feed} />
       </> : founderOnly(job || macs ? "HQ jobs and Macs" : "the work queue")}

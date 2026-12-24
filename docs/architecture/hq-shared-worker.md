@@ -541,3 +541,25 @@ The picture itself is not shown in HQ or the Mac's dialog. Builders and reviewer
 HQ deploys every merge to `main`, and a job is pinned to the commit HQ was running when it was queued. The Mac moves its checkout to that commit before it derives anything (`align()` in `hq-mac/worker.mjs`, `hq-mac/follow.mjs`), at the proposal and again after the founder's approval. Only commits already on `origin/main` are followed, and never over local changes or local-only commits. The digest, both approvals and every other check are unchanged.
 
 Reason codes: `checkout_changed`, `baseline_not_on_main`, `update_failed`. `baseline_mismatch` remains for a Mac running an app from before this.
+
+## Part jobs
+
+A plan too big for one job lives in `docs/plans/` as parts, each a list of small steps (`docs/plans/hq-sales.md`). A part job builds the next part and opens **one draft pull request**. Queue it with **Work → Plans → Build the next part**, or ask a connected chat (`hq_build_part`).
+
+1. HQ's packet (`kind: "part"`) names only the plan file and the deployed commit. HQ hands it only to an app that says it builds parts.
+2. The Mac reads the steps up to the next FOUNDER line, the files and the checks from the plan **at that commit**. No agent plans it. The proposed plan lists every step, so both approvals cover them. If a FOUNDER line comes first, the plan quotes it: approving also says that it is done, and the Mac ticks it.
+3. A founder approves in HQ and a person confirms on the Mac. A part is always big: it never starts by itself.
+4. In one throwaway clone the builder does one step at a time, each on top of the last. The Mac then checks the change itself: only allowed files, nothing private, and the plan's `mac-checks` inside the macOS sandbox. A failure goes back to the builder, three tries in all. The Mac ticks the step.
+5. A step that does not pass ends the build. **The steps before it still become the draft**, and the next job starts from the first unticked step.
+6. The other agent reviews the whole part once, with one round of corrections. What is still open is listed in the pull request.
+7. The draft is merged on GitHub by a person. HQ does not offer Merge for it, because the Mac has not built the app.
+
+With **Cursor builds** chosen under HQ job agents, Cursor does every step and the other agent starts at most twice.
+
+**Which files.** Other jobs never send database, server or sensitively named files to GitHub. A part may, but only HQ's own: `app/internal/{control-room,communication-pilot}/`, `app/api/internal/hq-*/`, `lib/hq-*/`, `lib/{living-map,communication-pilot}/`, `lib/threadflo/routes.ts`, `middleware.ts`, HQ scripts and docs, and **new** `supabase/hq/NNN_*.sql` files. The list is fixed in `hq-mac/parts.mjs`; a plan can narrow it, never widen it. The merchant app, its migrations, packages, settings, CI and the Mac app stay out of reach. No SQL is ever run.
+
+**Limits.** 8 steps, 4 hours, 20 minutes for each agent start. Two of the listed files, `middleware.ts` and `lib/threadflo/routes.ts`, are shared with the merchant app: read those changes with care.
+
+**Needs on the Mac:** the current app (`install.sh`), packages that match the commit (`npm ci` in the HQ folder; the job stops with `loop_dependencies` otherwise), and `gh` signed in.
+
+**Not included.** Usage per agent is not recorded for part jobs yet. Lint, the production build and the other repository tests are left to the pull request.

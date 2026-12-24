@@ -18,8 +18,9 @@ import {backends,cloudArgs,cloudEnv,cloudFlags,cloudLabel,defaultCloudModel,vali
 import {exhaustion} from './exhaustion.mjs';
 import {follow as followCommit,appBehind} from './follow.mjs';
 import {deliveryReady,openDraft} from './deliver.mjs';
-import {runSuites,suitesReady} from './suites.mjs';
+import {runSuites,suitesReady,partSuitesReady,runPartChecks} from './suites.mjs';
 import {shipStep} from './ship.mjs';
+import {mayChange,partLimits} from './parts.mjs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -294,7 +295,7 @@ export function work(brief,base,step=null){
      try{
       if(state()!==before)throw Error('Cursor changed files itself');
       const answer=readEdits(report);
-      applyEdits(dest,answer.edits,brief.allowedFiles);
+      applyEdits(dest,answer.edits,step?.may??brief.allowedFiles);
       report=answer.summary;
      }catch(e){problem='Cursor’s edits were not applied: '+(e instanceof Error&&/^[\x20-\x7e]{1,120}$/.test(e.message)?e.message:'unreadable')+'.';throw e}
     }
@@ -362,6 +363,21 @@ export function judgeItem(provider,spec,signal,screen){
    return {answer:checkEvidence(answer,path=>inClone(dest,path)),criteria};
   }});
 }
+// One agent start of a part job (parts.mjs), in the clone that job made. Resolves when the agent exits.
+export async function partStart({provider,brief,dest,folder,review,base},signal){
+ let job;
+ try{job=work(brief,base,{v4:true,v3:true,prepared:true,review,dest,folder,timeout:partLimits.startMinutes*60000,...(review?{}:{may:f=>mayChange(f,brief.allowedFiles)})})}
+ catch{return {error:'The agent could not be started. Check its login on this Mac.'}}
+ const end=()=>stop(job);
+ signal?.addEventListener('abort',end,{once:true});
+ try{while(!['review','blocked'].includes(job.phase))await new Promise(r=>setTimeout(r,250))}
+ finally{signal?.removeEventListener('abort',end)}
+ return job.phase==='review'?{report:job.report}:{error:job.summary.slice(0,300),...(job.exhausted?{exhausted:job.exhausted}:{})};
+}
+export const partReady=(base,names)=>partSuitesReady({repo,folder:parent,base,names});
+export const partCheck=request=>hasSpace()?runPartChecks({...request,repo,folder:parent}):Promise.resolve('Low disk space.');
+export const sourceAt=(base,path)=>{try{return execFileSync('git',['-c','core.hooksPath=/dev/null','-C',repo,'show',base+':'+path],{encoding:'utf8',timeout:20000,maxBuffer:4*1024*1024,stdio:['ignore','pipe','ignore']})}catch{return null}};
+export const sourceRepo=repo;
 // ---- Steward jobs (steward.mjs): read-only checks with no agent and no model.
 // gh is the GitHub CLI a person installed and signed in on this Mac. The app
 // never asks for, reads, prints or stores a token: gh keeps its own sign-in, and

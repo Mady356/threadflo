@@ -1,6 +1,6 @@
 # HQ Sales: the plan
 
-Sales CRM in Threadflo HQ, with Gmail and call notes. A coding agent (Cursor, now called Grok Build) works through this file one step at a time. `scripts/plans/loop.mjs` checks each step and ticks it; nobody else ticks a build step.
+Sales CRM in Threadflo HQ, with Gmail and call notes. HQ builds it one part at a time: **Work → Build the next part**, then approve. Cursor writes each step, the Mac checks it and ticks it, and the part arrives as one draft pull request (`docs/architecture/hq-shared-worker.md`, "Part jobs"). `scripts/plans/loop.mjs` does the same by hand. Nobody else ticks a build step.
 
 ## Final goal
 
@@ -25,7 +25,7 @@ Figma file `ma4D4N0ZqiLaChtxI3g50W`, page 13: Board `192:962`, One shop `192:121
 6. **Private things stay private.** No real names, numbers, emails, messages, keys or tokens in code, tests, commits, logs or this file. Keys are shown once and stored only as a SHA-256 hash.
 7. **No invented stages.** Stage: Potential, Reached out, In conversation. Work status: Potential, Planning, Waiting on them, Scheduled, Action needed, Closed. The board shows Planning, Waiting on them, Scheduled and Action needed. All shops shows everything.
 8. **SQL is written, not run.** Migrations go in `supabase/hq/`, are safe to run twice, and follow `007_logistics.sql` (checks, revoke, row level security, writer grants). A founder runs them. Until then the page says "Not set up yet" and nothing else in HQ breaks.
-9. **No new packages.** No merging, deploying or pushing to `main`. Do not read `.env*` files.
+9. **No new packages**, and no change to `package.json`. No merging, deploying or pushing to `main`. Do not read `.env*` files.
 
 ## Files a step may change
 
@@ -52,7 +52,6 @@ scripts/hq-connections-tests.ts
 scripts/journey-navigation-tests.ts
 docs/architecture/hq-sales.md
 docs/plans/hq-sales.md
-package.json
 ```
 
 ## Checks after every step
@@ -65,15 +64,23 @@ npm run -s test:communication-pilot
 npm run -s storage:check
 ```
 
+When HQ builds a part, the Mac runs these after every step, inside its sandbox:
+
+```mac-checks
+types
+test:hq-sales
+test:communication-pilot
+```
+
 The runner also lints the changed files. A step marked `[build]` gets a production build without `hq-mac/`, the way Vercel builds it.
 
 ## Steps
 
-One milestone is one branch and one pull request. The runner stops at every **FOUNDER** line.
+One milestone is one branch and one pull request. Work stops at every **FOUNDER** line. Building the next part in HQ says that line is done, and ticks it.
 
 ### M1 · The board
 
-- [ ] 1.1 Domain and tests. `lib/hq-sales/view.ts`: types, the stage and work-status lists from rule 7, field limits, validation, secret screening (reuse `looksSecret` from `hq-logistics-view.ts`), and board grouping, filters and sorting as pure functions. Add `scripts/hq-sales-tests.ts` and the `test:hq-sales` script in `package.json`. Tests cover every status, over-long and multi-line input, and an unknown stage being refused.
+- [ ] 1.1 Domain and tests. `lib/hq-sales/view.ts`: types, the stage and work-status lists from rule 7, field limits, validation, secret screening (reuse `looksSecret` from `hq-logistics-view.ts`), and board grouping, filters and sorting as pure functions. Write the tests in `scripts/hq-sales-tests.ts`, replacing the placeholder there (`npm run test:hq-sales` already runs it). Tests cover every status, over-long and multi-line input, and an unknown stage being refused.
 - [ ] 1.2 Tables. `supabase/hq/016_sales.sql`: shops (name, place, business type, size, channel, stage, work status, priority, owner, came from, next step, next step due), people (name, role, email, phone), notes, and an append-only change history (who, when, field, old and new). Shops use soft delete. Tests read the SQL and prove its lists match `view.ts`, that row level security is on for every table, and that the history cannot be updated or deleted by the writer role.
 - [ ] 1.3 Store and API. `lib/hq-sales/store.ts` and `app/api/internal/hq-worker/sales/route.ts`: list, read one, add, edit, move, note, delete. Each change writes its history in the same transaction. An edit carries the version it was made from; a stale one is refused with a plain message, not overwritten. Add the route to `staffRoutes` in `middleware.ts`. Tests: signed out, wrong host, wrong origin, stale edit, missing tables.
 - [ ] 1.4 The Sales tab and board. Add `sales` to the HQ tabs after Today and build the board to Figma `192:962`: four columns, filters, All shops, Closed, Add shop. Moving a card works by drag and by a menu that a keyboard can use. Loading, empty, "Not set up yet" and error states each say what to do.

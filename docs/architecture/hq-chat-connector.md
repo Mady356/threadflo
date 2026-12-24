@@ -68,6 +68,7 @@ HQ → Connections → Connected chats → **Revoke**. It works on the next call
 | `hq_job` | One job: state, a short plan and result, its pull request if it recorded one | No |
 | `hq_plan` | The whole plan of one job, and the value that approves exactly it | No |
 | `hq_queue` | Queues one of the founder's own job drafts from a chat, as saved, with its loop | Queues (only if allowed) |
+| `hq_build_part` | Queues the next part of a plan in the repository (`hq-shared-worker.md`, "Part jobs") | Queues (only if allowed) |
 | `hq_approve` | Approves the exact plan `hq_plan` showed | Approves (only if allowed) |
 | `hq_control` | Pauses, resumes or cancels one job | Yes (only if allowed) |
 | `hq_save_chat` | Saves a recap of the chat (title and up to 4,000 characters), for `me` or for both `founders`. The same key replaces it | Adds or replaces the chat's own recap |

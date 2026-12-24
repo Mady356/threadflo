@@ -7,6 +7,7 @@ import { announce, changeDeps, redrawPlan, readableHandoffs as readable, workerD
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { changeResult } from "@/lib/living-map/hq-slack-plans";
+import { partGoals, queuePart } from "@/lib/living-map/hq-parts";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
@@ -60,7 +61,7 @@ export async function GET(req: NextRequest) {
     // Judge jobs are about the map itself and steward jobs about the repository: every founder reads them.
     // Handoffs follow session membership.
     // Jobs queued from a note are about one map item, and every founder reads them too.
-    const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note";
+    const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note" || job.kind === "part";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
     // Never fails the page.
@@ -102,7 +103,7 @@ export async function POST(req: NextRequest) {
       const goal = typeof body.goal === "string" && body.goal ? body.goal.toLowerCase() : null;
       if (goal && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(goal)) throw new WorkerError("invalid_command", 400);
       if (component && !componentRegistry().components.some(item => item.id === component)) throw new WorkerError("invalid_command", 400);
-      if (goal && !(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length &&
+      if (goal && !(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length && !(await partGoals(db, [goal])).length &&
           !(await noteGoals(db, [goal])).length) {
         throw new WorkerError("unknown_goal", 404);
       }
@@ -148,6 +149,10 @@ export async function POST(req: NextRequest) {
     if (body.action === "queue_check") {
       return workerReply(await queueSteward(db, founder.id, body.agent, { repository, baseline: componentRegistry().revision }));
     }
+    // The next part of a plan on main, built on a Mac. Both approvals still apply.
+    if (body.action === "queue_part") {
+      return workerReply(await queuePart(db, founder.id, body.plan, { repository, baseline: componentRegistry().revision }));
+    }
     const goal = String(body.goal ?? "");
     if (body.action === "use_verdict") {
       // Recorded through the existing assessment proposal. A founder still approves it in the session.
@@ -171,7 +176,7 @@ export async function POST(req: NextRequest) {
       await queueJob(db, founder.id, goal, packet);
       return workerReply({ state: "queued", control: null });
     }
-    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length &&
+    if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length && !(await partGoals(db, [goal])).length &&
         !(await noteGoals(db, [goal])).length) {
       throw new WorkerError("unknown_goal", 404);
     }

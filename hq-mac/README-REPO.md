@@ -77,6 +77,10 @@ A founder can ask this Mac, from HQ's Work page, to run one of four checks: **Ch
 - **Still required:** this Mac claims jobs only while the agents chosen under HQ job agents are verified, as for any job, even though a check starts none of them.
 - **Check on a real Mac before relying on it:** that the dialog appears with this wording (the Swift was edited without a compiler), that `gh` signed in through the keychain works from the app's environment (`PATH`, `HOME` and a few others only), and that GitHub lists this repository's deployments. None of this ran here: the tests use a simulated `gh`.
 
+## Parts of a plan
+
+**Work → Plans → Build the next part** in HQ builds the next steps of a plan in `docs/plans/` on this Mac and opens one draft pull request (`parts.mjs`; `docs/architecture/hq-shared-worker.md`, "Part jobs"). It always asks here first, runs up to 4 hours, and keeps its patch in `~/Threadflo-HQ-sessions/part-<id>/`. Its checks run inside the same macOS sandbox as a loop's tests, with the TypeScript compiler added. Not yet run on a real Mac: the tests use real git with stand-ins for the agents, GitHub and the sandbox.
+
 ## HQ job agents
 
 Under **HQ job agents** a person chooses, on this Mac only:

@@ -27,6 +27,8 @@ import {jobSize} from './size.mjs';
 import {examFiles,loopPlan,readLoop} from './rounds.mjs';
 import {pictureFile,readContext,readPicture,readSaw} from './context.mjs';
 import {suiteReasons} from './suites.mjs';
+import {isPart,mayChange,partPlan,partReasons,partReceipt,partText,partUnsafe} from './parts.mjs';
+import {hqAddress} from './deliver.mjs';
 
 export const format='threadflo-hq-mac/v5-objective/1';
 export const header='HQ V5: objective\n';
@@ -290,6 +292,8 @@ const noJudge=async()=>({error:'No judge on this Mac'});
 const noSteward={ready:()=>'steward_unavailable',run:async()=>null};
 /** Draft pull requests (deliver.mjs). ready(base): '' or a reason. open: {state:'opened',…} or {state:'kept',reason}. ship: a step of the open pull request (ship.mjs), or absent. Null: this Mac has no delivery, and a plan does not mention it. @type {null|{ready:(base:string)=>string,open:(request:any,signal:AbortSignal)=>Promise<any>,ship?:(request:any,signal:AbortSignal)=>Promise<any>}} */
 const noDelivery=null;
+/** Part jobs (parts.mjs). source(base,path): the plan file at that commit, or null. ready(base,names): '' or a reason. run: {id,done,of,why}. Null: this Mac does not take them, and HQ keeps them for one that does. @type {null|{source:(base:string,path:string)=>string|null,ready:(base:string,names:string[])=>string,run:(request:any,signal:AbortSignal)=>Promise<any>}} */
+const noParts=null;
 // Every task the cloud model builds has a backup in the approved plan.
 const covered=plan=>Array.isArray(plan?.tasks)&&plan.tasks.every(t=>t.builder!=='cloud'||t.backup);
 /** Repository tests of a loop (suites.mjs). ready(base,names): '' or a reason. run: {ok,results,suite?,detail?}. @type {{ready:(base:string,names:string[])=>string,run:(request:any)=>Promise<any>}} */
@@ -300,7 +304,7 @@ const loopReasons=['loop_rounds_used','loop_time_used','loop_no_progress','loop_
 const live=['held','running','delivering'];
 const stewardReasons=['gh_missing','gh_not_signed_in','github_read_failed','report_rejected','packet_invalid','steward_busy','steward_failed'];
 export function worker({dir,root,repository,call,confirm,objectives,local,receipts,agents=()=>({claude:'ready',codex:'ready'}),
- team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,delivery=noDelivery,suites=noSuites,usage=()=>({}),
+ team:chosen=()=>defaultTeam,planner=noPlanner,judge=noJudge,steward=noSteward,delivery=noDelivery,parts=noParts,suites=noSuites,usage=()=>({}),
  small=()=>false,started=()=>{},pending=()=>false,allow=()=>{},notify=()=>{},alert=()=>{},evidence=bundle,now=Date.now,
  confirmMs=30*60000,parkedMs=60000,beatMs=20000,graceMs=75000,progressMs=15000,
  pause=ms=>new Promise(r=>setTimeout(r,ms))}){
@@ -319,7 +323,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
  const exhausted=()=>{try{return listed(Object.keys(usage()||{}))}catch{return []}};
  // A Mac that can deliver says so. HQ hands a finished job back only to a Mac that asks for it.
  // It also says that it can show its planner a picture: HQ gives such a job to no older app.
- const ask={repository,...(delivery?{deliver:true}:{}),...(delivery?.ship?{ship:true}:{}),pictures:true};
+ const ask={repository,...(delivery?{deliver:true}:{}),...(delivery?.ship?{ship:true}:{}),pictures:true,...(parts?{parts:true}:{})};
  const claim=()=>({goal:job.goal,fence:job.fence});
  const seq=()=>{const n=job.seq;save({...job,seq:n+1});return n};
  const report=body=>call('report',{...claim(),...body});
@@ -509,6 +513,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   try{
    if(isAssess(j.packet))plan=judgePlan(j.packet,exhausted());
    else if(isSteward(j.packet))plan=checkPlan(j.packet);
+   else if(isPart(j.packet))plan=partOf(j.packet,exhausted(),canDeliver());
    else{
     if(isProse(j.packet?.spec)){
      planned=await planProse(j.packet);
@@ -659,6 +664,40 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(candidate.error)return fail(candidate.error);
   return record(j,candidate,'HQ job · report recorded · nothing was changed');
  }
+ // The plan of a part job: the plan file at the job's own commit, read here. No agent plans it.
+ function partOf(packet,unavailable,ready){
+  const spec=identity(packet,{base:local.revision(),repository});
+  if(!parts)throw new Refuse('part_plan_unreadable');
+  const made=partPlan({...spec,goal:packet.goal},{text:parts.source(spec.baseline,String(spec.plan)),team:current(),unavailable,delivery:ready});
+  if(made.error)throw new Refuse(partReasons.includes(made.error)||['subscriptions_exhausted','packet_invalid'].includes(made.error)?made.error:'part_plan_unreadable',made.detail||'');
+  const why=parts.ready(spec.baseline,made.plan.tasks[0].checks.split(', '));
+  if(why)throw new Refuse(suiteReasons.includes(why)?why:'loop_tests_unavailable');
+  return made.plan;
+ }
+ // An approved part job: derived again, equal to the approved plan, the same two approvals, then step by step.
+ async function approvedPart(j,mine){
+  let plan;
+  try{
+   plan=partOf(j.packet,listed(j.plan?.unavailable),plannedReady(j.plan));
+   if(!isDeepStrictEqual(plan,j.plan))throw new Refuse('plan_mismatch');
+  }catch(e){return fail(...refusal(e))}
+  const now_=usage()||{},{builder,reviewer}=plan.tasks[0],hit=[builder,reviewer].find(p=>Object.hasOwn(now_,p));
+  if(hit)return fail('provider_exhausted','',[spentEvent({provider:hit,until:now_[hit]?.until})]);
+  const stopped=await bothApprovals(mine,{goal:j.goal,plan:j.plan,planSha256:mine,part:true,files:plan.paths,limits:plan.limits,preview:'',requests:[],count:1});
+  if(stopped!==null)return stopped;
+  say('HQ job · building '+plan.goal);
+  running=plan;lastProgress=0;progressed=0;planning=new AbortController();
+  let done,error;
+  try{done=await parts.run({root,plan,halted:()=>Boolean(halt),say:text=>{say('HQ job · '+text);progress(text)},unsafe},planning.signal)}
+  catch(e){error=e}finally{planning=null;running=null}
+  if(!halt)await beat(true);
+  if(halt)return halted();
+  if(error)return fail(error instanceof Stop?'run_refused':'run_failed',error instanceof Stop?error.message:'');
+  if(!done?.done?.length)return fail('part_nothing_passed',done?.why);
+  let candidate;
+  try{({candidate}=partReceipt({root,id:done.id,spec:j.packet.spec,planSha256:mine,unsafe}))}catch{return fail('evidence_invalid')}
+  return record(j,candidate,'HQ job · '+done.done.length+' of '+done.of+' steps passed'+(opensPullRequest(j.plan)?' · opening the draft pull request next':' · patch kept on this Mac'));
+ }
  async function approved(j){
   // Recompute from what HQ returned. Both digests must be this one.
   let mine='';
@@ -670,6 +709,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(moved!==null)return moved;
   if(isAssess(j.packet))return approvedAssess(j,mine);
   if(isSteward(j.packet))return approvedSteward(j,mine);
+  if(isPart(j.packet))return approvedPart(j,mine);
   let plan,offer,planned=null;
   // A plan made here from prose is rebuilt from the text kept when it was made.
   // Never planned again: another Mac, or a reinstall, cannot run it.
@@ -758,6 +798,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(spec?.repository!==repository||!valid(j.candidate?.receipt?.objective))return kept('delivery_failed');
   // Neither the plan nor a founder asked for this.
   if(!opensPullRequest(j.plan)&&!valid(j.candidate.delivery?.by))return kept('not_requested');
+  if(isPart(j.packet))return preparedPart(j,mine);
   const id=j.candidate.receipt.objective,own=ownResult(j,mine);
   if(!own)return kept('patch_changed');
   const {started}=own;
@@ -771,6 +812,23 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
     text:pullRequestText({goal:j.goal,title:named,plan:j.plan,patches,tests,screen:screened}),unsafe},planning.signal);
   }finally{planning=null}
  }
+ // The draft of a part job: one patch, checked again against the receipt HQ holds and the files the approved plan names.
+ async function preparedPart(j,mine){
+  const id=j.candidate.receipt.objective,{spec}=j.packet,kept=reason=>({state:'kept',reason});
+  let own;
+  try{own=partReceipt({root,id,spec,planSha256:mine,unsafe})}catch{return kept('patch_changed')}
+  const {candidate,file,started}=own;
+  if(candidate.artifactSha256!==j.candidate.artifactSha256||candidate.verificationKey!==j.candidate.verificationKey||j.plan.base!==spec.baseline)return kept('patch_changed');
+  const why=delivery.ready(spec.baseline);
+  if(why)return kept(why);
+  planning=new AbortController();
+  try{
+   return await delivery.open({record:join(root,'part-'+id,'delivery.json'),goal:j.goal,base:spec.baseline,tree:candidate.receipt.tree,files:candidate.receipt.patches[0].files,started:Number.isFinite(started)?started:0,
+    // The plan file is changed only by this Mac's own ticks.
+    may:f=>f===j.plan.source||mayChange(f,j.plan.paths),patches:[{file,sha256:candidate.artifactSha256}],
+    text:partText({goal:j.goal,plan:j.plan,receipt:candidate.receipt,screen:screened,address:hqAddress}),unsafe:partUnsafe(unsafe)},planning.signal);
+  }finally{planning=null}
+ }
  async function deliver(j){
   save({...job,phase:'delivering'});
   say('HQ job · opening the draft pull request');
@@ -781,7 +839,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   if(halt&&done.state!=='opened')done={state:'kept',reason:'stopped_on_mac'};
   const opened=done.state==='opened';
   for(let attempt=0;;attempt++){
-   try{await call('result',{...claim(),delivery:done,...(opened&&delivery?.ship?{ship:true}:{})});break}
+   try{await call('result',{...claim(),delivery:done,...(opened&&delivery?.ship&&!isPart(j.packet)?{ship:true}:{})});break}
    catch(e){
     // Refused after an answer that got lost: HQ already has it. Refused otherwise: HQ asks again.
     if(e.code||attempt>=2){save(null);return say(e.code==='stale_claim'&&attempt?'HQ job · '+(opened?'draft pull request opened':'pull request not opened'):'HQ job · the pull request is checked again later')}
@@ -802,7 +860,7 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   let mine='';
   try{mine=planDigest(j.packet?.spec,j.plan)}catch{}
   if(!digest.test(mine)||mine!==j.planSha256||mine!==j.approvedPlanSha256)return blocked('digest_mismatch');
-  if(!step||j.packet.spec.repository!==repository||!valid(j.candidate.receipt?.objective)||isAssess(j.packet)||isSteward(j.packet))return blocked('ship_failed');
+  if(!step||j.packet.spec.repository!==repository||!valid(j.candidate.receipt?.objective)||isAssess(j.packet)||isSteward(j.packet)||isPart(j.packet))return blocked('ship_failed');
   const own=ownResult(j,mine);
   if(!own)return blocked('patch_changed');
   const why=delivery.ready(j.packet.spec.baseline);
@@ -879,6 +937,8 @@ export function worker({dir,root,repository,call,confirm,objectives,local,receip
   exhausted(entry){
    // The approved plan names who takes over from the cloud model, so its limit does not end the job.
    if(entry?.provider==='cloud'&&job?.phase==='running'&&covered(running))return false;
+   // A part keeps the steps that passed: its runner ends by itself when an agent runs out.
+   if(job?.phase==='running'&&running?.kind==='part')return false;
    if(job&&['held','running'].includes(job.phase)&&!halt&&entry?.provider){spent=entry;stopNow('exhausted');return true}return false},
   get lease(){return job&&live.includes(job.phase)&&!halt?claim():null},
   get phase(){return job?.phase||'idle'},get busy(){return active}};

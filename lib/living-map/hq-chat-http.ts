@@ -1,3 +1,4 @@
+import { queuePart } from "./hq-parts";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { Pool } from "pg";
@@ -116,6 +117,7 @@ export function chatActions(db: Pool, caller: ChatCaller, pin: { repository: str
   };
   return {
     queue: draft => recorded("queue", null, null, () => queueNoteJob(db, caller.founder, draft, pin)),
+    part: plan => recorded("queue", null, null, () => queuePart(db, caller.founder, plan, pin)),
     control: (action, goal, planSha256) => recorded(action, goal, planSha256 ?? null, async () => {
       const input = { action, goal, ...(planSha256 && { planSha256 }) };
       const answer = await founderControl(db, caller.founder, input);

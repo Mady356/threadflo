@@ -218,7 +218,7 @@ export async function replaceJob(client: PoolClient, founder: string, old: strin
  * plan waiting for it, then the queue. An approved plan goes back to the Mac that proposed it (the plan was made
  * against that Mac's checkout) unless a founder opened it to any Mac. It keeps its state and gets a new fence.
  */
-export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false, pictures: unknown = false, ship: unknown = false) {
+export async function claimJob(db: Pool, device: WorkerDevice, repository: unknown, deliver: unknown = false, pictures: unknown = false, ship: unknown = false, parts: unknown = false) {
   if (typeof repository !== "string" || !repository || repository.length > 200) throw new WorkerError("invalid_command", 400);
   await sweep(db);
   // Seconds of work, and no agent: before any other job. Only for an app that knows how: an older one never asks.
@@ -233,6 +233,8 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
           (${parked} AND approved_plan_sha256=plan_sha256 AND (proposed_by=$1 OR any_device)))
         -- A picture only goes to an app that can show it to its planner. An older app would plan from the words alone.
         AND ($4 OR packet->'picture' IS NULL)
+        -- A part of a plan only goes to an app that can build one. An older app would refuse and end the job.
+        AND ($5 OR packet->>'kind' IS DISTINCT FROM 'part')
         AND EXISTS (SELECT 1 FROM threadflo_hq.worker_devices d WHERE d.id=$1 AND d.token_version=$3 AND d.revoked_at IS NULL)
       ORDER BY (state='stalled') DESC, (state='awaiting_plan_approval') DESC, queued_at
       FOR UPDATE SKIP LOCKED LIMIT 1)
@@ -241,7 +243,7 @@ export async function claimJob(db: Pool, device: WorkerDevice, repository: unkno
     FROM next WHERE j.goal=next.goal
     RETURNING j.goal, j.fence::int AS fence, j.state, j.packet, j.control, j.plan, j.plan_sha256 AS "planSha256",
       j.approved_plan_sha256 AS "approvedPlanSha256", j.lease_expires_at AS "leaseExpiresAt"`,
-    [device.id, repository, device.tokenVersion, pictures === true]);
+    [device.id, repository, device.tokenVersion, pictures === true, parts === true]);
   return job ?? null;
 }
 
@@ -558,7 +560,8 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
     // The Mac that built it has the patches and does the work. Asking for what is already asked changes nothing.
     if (action === "merge_pull_request" || action === "check_pull_request") {
       const ship = jobShip(job);
-      if (job.state !== "awaiting_delivery" || !job.candidate || jobDelivery(job)?.state !== "opened") throw new WorkerError("invalid_transition");
+      // A part of a plan is merged on GitHub: its Mac does not check or merge it.
+      if (job.state !== "awaiting_delivery" || job.kind === "part" || !job.candidate || jobDelivery(job)?.state !== "opened") throw new WorkerError("invalid_transition");
       if (ship && ["merge", "merging", "merged"].includes(ship.state)) throw new WorkerError("already_merging");
       if (!job.mac) throw new WorkerError("mac_unavailable");
       const next = { attempt: 0, by: founder, at: new Date().toISOString() };
@@ -655,7 +658,8 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
           'manifestoPath', j.packet->'spec'->>'manifestoPath', 'manifestoRevision', j.packet->'spec'->>'manifestoRevision',
           'baseline', j.packet->'spec'->>'baseline') END AS assess,
         CASE WHEN j.packet->>'kind'='steward' THEN json_build_object('agent', j.packet->'spec'->>'agent',
-          'baseline', j.packet->'spec'->>'baseline') END AS steward
+          'baseline', j.packet->'spec'->>'baseline') END AS steward,
+        CASE WHEN j.packet->>'kind'='part' THEN json_build_object('plan', j.packet->'spec'->>'plan') END AS part
       FROM ${jobs} j LEFT JOIN threadflo_hq.worker_devices p ON p.id=j.proposed_by
       LEFT JOIN LATERAL (SELECT e.worker, e.at, e.details->>'automatic'='true' AS automatic FROM threadflo_hq.worker_events e WHERE e.goal=j.goal AND e.fence=j.fence
         AND e.worker=j.worker AND e.kind='mac_approved' AND e.details->>'planSha256'=j.plan_sha256 ORDER BY e.id LIMIT 1) m ON true
@@ -668,7 +672,7 @@ export async function workerOverview(db: Pool, goal: string | null, component: s
       ORDER BY packet->'spec'->>'component', updated_at DESC`),
   ]);
   // The prompt is read only to make the title. It is not returned.
-  const titled = queue.rows.map(({ objective, kind, waits, ...job }) => ({ ...job, small: Boolean(waits) && jobSize(waits).size === "small", kind: kind === "assess" || kind === "steward" || kind === "note" ? kind : "handoff", title: workerJobTitle(objective) }));
+  const titled = queue.rows.map(({ objective, kind, waits, ...job }) => ({ ...job, small: Boolean(waits) && jobSize(waits).size === "small", kind: kind === "assess" || kind === "steward" || kind === "note" || kind === "part" ? kind : "handoff", title: workerJobTitle(objective) }));
   const verdicts: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] = [];
   for (const row of judged.rows) {
     const verdict = readVerdict(row.candidate);
