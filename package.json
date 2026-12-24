@@ -143,6 +143,8 @@
     "test:hq-mac:bundled": "node --test --test-concurrency=2 hq-mac/*.test.mjs",
     "test:agents:release-steward": "node --import tsx --test scripts/hq-agents/release-steward.test.ts",
     "test:agents:stack-librarian": "node --import tsx --test scripts/hq-agents/stack-librarian.test.ts",
+    "test:agents:whatsapp-export-digest": "node --import tsx --test scripts/standalone-readers/whatsapp-export-digest.test.ts",
+    "test:agents:books-export": "node --import tsx --test scripts/standalone-readers/books-export.test.ts",
     "test:living-map-db": "node --import tsx scripts/living-map-db-tests.ts",
     "test:living-map-metric-reads": "node --import tsx scripts/living-map-metric-reads-tests.ts",
     "founder:workspace": "node --env-file-if-exists=.env.local scripts/founder-workspace.mjs",
