@@ -51,6 +51,10 @@ export const SUITES = [
   // HQ agents (read/propose only).
   { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
   { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
+  // Online-selling agents (read/propose only; synthetic fixtures; build-for-review).
+  { name: 'agents-listing-health', area: 'Online listing health: ranked fix list from a Shopify products export', cmd: npm('test:agents:listing-health'), script: 'test:agents:listing-health' },
+  { name: 'agents-review-digest', area: 'Customer review themes, trend and routed handoffs', cmd: npm('test:agents:review-digest'), script: 'test:agents:review-digest' },
+  { name: 'agents-marketplace-payout-audit', area: 'Marketplace settlement report audit against its own columns and the shop order list', cmd: npm('test:agents:marketplace-payout-audit'), script: 'test:agents:marketplace-payout-audit' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
