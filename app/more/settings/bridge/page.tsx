@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { BridgePermissionScreen, MobileBridgeSettings } from "@/components/bridge/MobileBridgeSettings";
 import { getBridgePageAccess } from "@/lib/bridge/context";
-import { listDevices } from "@/lib/bridge/service";
+import { bridgeAttention, type BridgeNotice } from "@/lib/bridge/attention";
+import { getOverview, listDevices, listPrinters } from "@/lib/bridge/service";
 import type { DeviceView } from "@/lib/bridge/types";
 import { windowsBridgeRelease } from "@/lib/bridge/windows-release";
 
@@ -13,14 +14,24 @@ export default async function Page() {
   if (!access.context?.canManage) return <BridgePermissionScreen />;
 
   let devices: DeviceView[] = [];
+  let notices: BridgeNotice[] = [];
   let backendError = false;
   try {
     devices = (await listDevices(access.context)).devices;
+    if (devices.length) {
+      // The status is extra: if it cannot be read, the computers still show.
+      try {
+        const [overview, printers] = await Promise.all([getOverview(access.context, true), listPrinters(access.context)]);
+        notices = bridgeAttention({ overview, devices, printers: printers.printers, heldRequests: printers.incoming.length });
+      } catch (error) {
+        console.error("[bridge settings] Could not load Bridge status.", error);
+      }
+    }
   } catch (error) {
     backendError = true;
     console.error("[bridge settings] Could not load devices. Verify Bridge migration 053 and service-role configuration.", error);
   }
   const release = windowsBridgeRelease(access.context.businessId);
   const windowsDownload = release ? { version: release.version, downloadPath: release.downloadPath } : null;
-  return <MobileBridgeSettings devices={devices} backendError={backendError} windowsDownload={windowsDownload} />;
+  return <MobileBridgeSettings devices={devices} notices={notices} backendError={backendError} windowsDownload={windowsDownload} />;
 }

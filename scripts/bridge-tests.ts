@@ -18,6 +18,7 @@ import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, produc
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
+import { bridgeAttention } from "@/lib/bridge/attention";
 import { parseTallyReceipts } from "@/lib/bridge/erp/tally-receipts";
 import { stageReceipts, listReceiptEvidence } from "@/lib/bridge/receipt-review";
 import { validateSourceRecords } from "@/lib/bridge/identity-review";
@@ -1390,6 +1391,43 @@ test("deferred refund payouts follow refund_payment → payable → original ret
  await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:cashRow.id},{status:'pending'});await pumpFinancial(ctxA,c,db);
  assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),2,'uncertain payout is never re-sent');
  assert.equal(receipts[1].amount,120);assert.equal(payable.paid,210);assert.equal(legacyNote.job.status,'completed');
+});
+
+test("Bridge status tells an owner what is wrong and what to do, in plain words", () => {
+  const now = Date.parse("2026-12-24T10:00:00Z");
+  const quiet = { jobs: { pending: 0, running: 0, failed: 0 }, failures: [], incoming: [], erpConnections: [] };
+  const pc = { id: "d1", name: "Billing PC", online: true, lastSeenAt: "2026-12-24T09:59:50Z" };
+  const printer = { id: "p1", name: "Label printer", deviceId: "d1", online: true, statusDetail: null };
+  // Nothing paired: the empty state speaks, not the status.
+  assert.deepEqual(bridgeAttention({ overview: quiet, devices: [], printers: [] }, now), []);
+  // Healthy.
+  const healthy = bridgeAttention({ overview: quiet, devices: [pc], printers: [printer] }, now);
+  assert.equal(healthy.length, 1); assert.equal(healthy[0].tone, "healthy"); assert.equal(healthy[0].title, "Everything is running");
+  // Only computer offline, with work waiting: one notice, and its printer is not blamed separately.
+  const off = bridgeAttention({ overview: { ...quiet, jobs: { pending: 3, running: 0, failed: 0 } }, devices: [{ ...pc, online: false, lastSeenAt: "2026-12-24T08:00:00Z" }], printers: [{ ...printer, online: false, statusDetail: "Billing PC is offline" }] }, now);
+  assert.equal(off.length, 1); assert.equal(off[0].tone, "error"); assert.equal(off[0].title, "Billing PC is offline");
+  assert.match(off[0].body, /^3 jobs are waiting\. It was last online 2 hr ago\. Turn the computer on/);
+  assert.match(bridgeAttention({ overview: { ...quiet, jobs: { pending: 1, running: 0, failed: 0 } }, devices: [{ ...pc, online: false, lastSeenAt: null }], printers: [] }, now)[0].body, /^1 job is waiting\. It has not come online yet\./);
+  // One of two computers offline is a warning, not an outage.
+  const partial = bridgeAttention({ overview: quiet, devices: [pc, { id: "d2", name: "Godown PC", online: false, lastSeenAt: "2026-12-23T10:00:00Z" }], printers: [] }, now);
+  assert.equal(partial.length, 1); assert.equal(partial[0].tone, "attention"); assert.equal(partial[0].title, "Godown PC is offline");
+  // Printer trouble on an online computer.
+  const jam = bridgeAttention({ overview: quiet, devices: [pc], printers: [{ ...printer, online: false, statusDetail: "Out of paper." }] }, now);
+  assert.equal(jam[0].title, "Label printer is not printing"); assert.match(jam[0].body, /^Out of paper\. Check that it is switched on/);
+  // Tally closed, a held request and a failed job reuse the existing friendly wording.
+  const tally = friendlyError("tally_not_running", { device: "Billing PC" });
+  const busy = bridgeAttention({ overview: { ...quiet,
+    erpConnections: [{ id: "e1", status: "needs_attention", error: tally } as never, { id: "e2", status: "connected", error: null } as never],
+    failures: [{ id: "j1", source: "print", title: "40 labels", subtitle: "PO-1032", error: friendlyError("submission_uncertain") } as never, { id: "j2", source: "sync", title: "Sale", subtitle: null, error: null } as never] },
+    devices: [pc], printers: [printer], heldRequests: 2 }, now);
+  assert.deepEqual(busy.map((n) => n.id), ["erp:e1", "held", "job:print:j1"]);
+  assert.equal(busy[0].title, "Could not reach TallyPrime."); assert.match(busy[0].body, /open on the Billing PC/);
+  assert.equal(busy[1].title, "2 large label requests are waiting for a check");
+  assert.match(busy[2].body, /^40 labels · PO-1032\. /);
+  assert.ok(busy.every((n) => n.tone !== "healthy"));
+  // Never a wall of alerts.
+  const many = bridgeAttention({ overview: quiet, devices: [pc], printers: Array.from({ length: 9 }, (_, i) => ({ ...printer, id: `p${i}`, online: false })) }, now);
+  assert.equal(many.length, 6);
 });
 
 (async () => {
