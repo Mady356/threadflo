@@ -137,7 +137,7 @@ const rpc: Rpc = async (name, args) => {
   if (error) throw new ProviderError("Could not save what Shopify sent. Try again.", "storage_error", 500);
   return data;
 };
-type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; variants?: number; catalogueComplete?: boolean };
+type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; /** When orders last arrived, and whether the newest try for them failed. */ ordersReadAt?: string | null; ordersFailed?: boolean; variants?: number; catalogueComplete?: boolean };
 const READ_BUDGET_MS = 200_000;
 
 /** One live, read-only check against the store. Records when it worked, or why it did not. */
@@ -145,6 +145,7 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
   requireConfig();
   const row = await loadRow(businessId, "shopify");
   if (!row) throw new ProviderError("Connect Shopify first", "not_connected", 409);
+  let ordersArrived = false;
   try {
     const read = await admin<ShopRead>(row.account_id, await freshToken(row, http), SHOP_QUERY, http);
     let summary: ReturnType<typeof summarise> & LastRead = summarise(read);
@@ -154,10 +155,12 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
       const previous = (row.last_read_summary ?? {}) as LastRead;
       // Orders first: they are what staff wait for. Half the time each, so a large catalogue cannot starve them.
       // An owner can allow products and not orders. Read what was allowed; never report the rest as read.
-      const orders = row.granted_scope.includes("read_orders")
+      const allowed = row.granted_scope.includes("read_orders");
+      const orders = allowed
         ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, deadline: started + READ_BUDGET_MS / 2 })
         : { upTo: null, complete: false };
-      summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete };
+      summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false };
+      ordersArrived = true;
       await patchRow(businessId, "shopify", { last_read_summary: { ...previous, ...summary } });
       if (row.granted_scope.includes("read_inventory")) {
         const catalogue = await readCatalogue(query, save, { ...at, deadline: started + READ_BUDGET_MS });
@@ -168,7 +171,9 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
     return { ok: true as const };
   } catch (error) {
     const message = error instanceof ProviderError ? error.message : "Shopify could not be read";
-    await patchRow(businessId, "shopify", { last_error: message });
+    // Orders can be up to date although products failed after them, so Sales is told about orders alone.
+    const orders = shopifyCommerceEnabled() && !ordersArrived ? { last_read_summary: { ...(row.last_read_summary ?? {}), ordersFailed: true } } : {};
+    await patchRow(businessId, "shopify", { last_error: message, ...orders });
     throw error;
   }
 }

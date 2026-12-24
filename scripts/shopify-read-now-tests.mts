@@ -25,7 +25,7 @@ const none = { pageInfo: { hasNextPage: false }, nodes: [] };
 const money = { shopMoney: { amount: "10.00", currencyCode: "INR" } }, updatedAt = new Date(Date.now() - 60_000).toISOString();
 const order = { id: "o1", name: "#1", createdAt: updatedAt, processedAt: updatedAt, updatedAt, cancelledAt: null, test: false, displayFinancialStatus: "PAID", displayFulfillmentStatus: "UNFULFILLED", currencyCode: "INR",
   paymentGatewayNames: [], currentTotalPriceSet: money, totalOutstandingSet: money, lineItems: none };
-let asked: string[] = [], filters: string[] = [], limitOnce = false, failVariants = false;
+let asked: string[] = [], filters: string[] = [], limitOnce = false, failVariants = false, failOrders = false;
 const http = (async (_url: any, init: any) => {
   if (init.method === "DELETE") return new Response(null, { status: 200 });
   const { query, variables } = JSON.parse(init.body), name = /query (\w+)/.exec(query)![1];
@@ -33,6 +33,7 @@ const http = (async (_url: any, init: any) => {
   if (limitOnce) { limitOnce = false; return Response.json({ errors: [{ message: "Throttled", extensions: { code: "THROTTLED" } }] }); }
   asked.push(name);
   if (variables?.filter) filters.push(variables.filter);
+  if (name === "ThreadfloOrders" && failOrders) return new Response("{}", { status: 500 });
   if (name === "ThreadfloVariants" && failVariants) return new Response("{}", { status: 500 });
   return Response.json({ data: name === "ThreadfloOrders" ? { orders: { ...none, nodes: [order] } } : name === "ThreadfloVariants" ? { productVariants: none }
     : { shop: { name: "Example caps", myshopifyDomain: shop, currencyCode: "INR" }, productsCount: { count: 0 }, locations: { nodes: [] } } });
@@ -56,9 +57,15 @@ assert.deepEqual([row.last_read_summary.ordersUpTo, row.last_read_summary.orders
 // Products fail after orders arrived: the error shows, the last good time stays, and orders carry on from where they got to.
 reset(); connect(all); failVariants = true;
 await assert.rejects(readNow(business, http, save)); failVariants = false;
-assert.equal(row.last_read_at, null); assert.ok(row.last_error); assert.equal(row.last_read_summary.ordersUpTo, updatedAt);
+assert.equal(row.last_read_at, null); assert.ok(row.last_error); assert.equal(row.last_read_summary.ordersFailed, false, "the orders did arrive"); assert.ok(row.last_read_summary.ordersReadAt); assert.equal(row.last_read_summary.ordersUpTo, updatedAt);
 reset(); await readNow(business, http, save);
 assert.equal(filters[0], `updated_at:>='${new Date(Date.parse(updatedAt) - 600_000).toISOString()}'`);
+
+// Orders fail: Sales is told, and keeps the time of the last orders that did arrive.
+const arrived = row.last_read_summary.ordersReadAt; reset(); failOrders = true;
+await assert.rejects(readNow(business, http, save)); failOrders = false;
+assert.deepEqual([row.last_read_summary.ordersFailed, row.last_read_summary.ordersReadAt], [true, arrived]);
+await readNow(business, http, save); assert.equal(row.last_read_summary.ordersFailed, false);
 
 // Only what the owner allowed is asked for, and orders are never reported as read when they were not.
 reset(); connect(["read_products"]); await readNow(business, http, save);

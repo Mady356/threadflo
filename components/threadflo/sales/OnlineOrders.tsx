@@ -1,0 +1,156 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import { lineDetail, onlineNotice, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
+import { ApprovedIcon } from "../ApprovedIcon";
+import { Alert, Button, DirectoryRecord, TaskHeader } from "../ui";
+import "./sales-v2.css";
+import "./online-orders.css";
+const Scanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(m => m.ProductCodeScannerDialog));
+
+const list = "/sales/orders/online";
+const orderHref = (order: OnlineOrder) => `${list}/order?id=${order.id}`;
+async function read<T>(values: Record<string, string>, signal: AbortSignal): Promise<T> {
+  const response = await fetch("/api/sales/online-orders?" + new URLSearchParams(values), { cache: "no-store", signal }), body = await response.json().catch(() => null);
+  if (!response.ok || !body) throw Error(body?.error || "Online orders are unavailable. Try again.");
+  return body as T;
+}
+
+/** The newest online orders on Sales Orders. Without a connected shop, or when they cannot be read, the page is as it was. */
+export function OnlineOrdersToSend({ entity }: { entity: string }) {
+  const [page, setPage] = useState<OnlinePage | null>(null);
+  useEffect(() => {
+    setPage(null);
+    if (!entity) return;
+    const controller = new AbortController();
+    read<OnlinePage>({ entity, few: "1" }, controller.signal).then(setPage).catch(() => { /* Threadflo's own orders below do not wait for these. */ });
+    return () => controller.abort();
+  }, [entity]);
+  if (!page || page.shop.state !== "ready") return null;
+  const notice = page.shop.failed ? "Couldn’t update from Shopify" : page.total ? "" : "None to send";
+  return <section className="online-orders-peek" aria-label="Online orders to send">
+    <div className="online-orders-heading"><h2>Online orders to send</h2><Link href={list} aria-label={`See all online orders, ${page.total} to send`}>See all</Link></div>
+    {notice ? <p className="online-orders-note">{notice}</p> : null}
+    {page.orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={shortDetail(order)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
+  </section>;
+}
+
+const empty: Record<Exclude<OnlineShop["state"], "ready">, [string, string]> = {
+  off: ["Online orders are not available yet", "Threadflo can’t read online orders in this version."],
+  not_connected: ["No online shop connected", "Connect Shopify to see its orders here."],
+  not_allowed: ["Shopify has not shared its orders", "Connect Shopify again and allow Threadflo to read orders."],
+  never: ["No orders read yet", "Update to bring in the last 60 days of orders."],
+};
+
+export function OnlineOrders() {
+  const entity = useWorkspaceBootstrap().data?.activeEntityId || "", params = useSearchParams(), view = params.get("view") === "done" ? "done" : "to_send";
+  const [page, setPage] = useState<OnlinePage | null>(null), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
+  const [updating, setUpdating] = useState(false), [updateError, setUpdateError] = useState(""), [scan, setScan] = useState(false), [now, setNow] = useState(() => new Date());
+  const alive = useRef(true), more = useRef<AbortController | null>(null), lock = useRef(false);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; more.current?.abort(); }; }, []);
+  useEffect(() => {
+    if (!entity) return;
+    const controller = new AbortController();
+    more.current?.abort();
+    setLoading(true); setError("");
+    const timer = setTimeout(() => {
+      read<OnlinePage>({ entity, view, q: query }, controller.signal)
+        .then(next => { setPage(next); setNow(new Date()); setLoading(false); })
+        .catch(reason => { if (!controller.signal.aborted) { setPage(null); setError((reason as Error).message); setLoading(false); } });
+    }, query ? 200 : 0);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [entity, view, query, attempt]);
+  const loadMore = async () => {
+    if (!page || page.next === null) return;
+    const controller = more.current = new AbortController();
+    setLoading(true); setError("");
+    try {
+      const next = await read<OnlinePage>({ entity, view, q: query, offset: String(page.next) }, controller.signal);
+      if (controller.signal.aborted) return;
+      setPage({ ...next, orders: [...page.orders, ...next.orders.filter(order => !page.orders.some(old => old.id === order.id))] });
+    } catch (reason) { if (!controller.signal.aborted) setError((reason as Error).message); }
+    if (!controller.signal.aborted) setLoading(false);
+  };
+  /** Reads the shop again. Only an owner or admin can, as on the Connections page. */
+  const update = useCallback(async () => {
+    if (lock.current) return;
+    lock.current = true;
+    setUpdating(true); setUpdateError("");
+    try {
+      const response = await fetch("/api/integrations/shopify/read", { method: "POST" });
+      if (!response.ok) { const body = await response.json().catch(() => null); if (alive.current) setUpdateError(body?.error || "Shopify could not be read. Try again."); }
+    } catch { if (alive.current) setUpdateError("The connection was lost. The update may still be finishing."); }
+    lock.current = false;
+    if (alive.current) { setUpdating(false); setAttempt(n => n + 1); }
+  }, []);
+
+  const shop = page?.shop, ready = shop?.state === "ready", notice = shop ? onlineNotice(shop, now) : null, blank = shop && shop.state !== "ready" ? empty[shop.state] : null;
+  const updateButton = shop?.canUpdate && (notice || shop.state === "never") ? <Button className="online-orders-update" loading={updating} onClick={() => void update()}>{updating ? "Updating… this can take a few minutes" : shop.failed ? "Try again" : "Update now"}</Button> : null;
+  const total = page?.total ?? 0, heading = view === "to_send" ? `${total} to send` : `${total} sent or cancelled`;
+  return <section className="so-screen final-sales-orders sales-v2 online-orders" data-figma-node={notice ? "3074:1456" : "3074:1214"}>
+    <TaskHeader title="Online orders" back="/sales/orders" context={shop?.updatedAt ? `Shopify · ${notice ? "from" : "updated"} ${updatedTime(shop.updatedAt, now)}` : "Shopify"} />
+    <div className="so-body so-worklist">
+      {notice ? <Alert title={notice.title}><p>{notice.text}{shop && !shop.canUpdate ? " An owner or admin can update them." : ""}</p></Alert> : null}
+      {updateError ? <p className="online-orders-note" role="alert">{updateError}</p> : null}
+      {ready ? updateButton : null}
+      {blank && shop ? <div className="online-orders-blank"><h2>{blank[0]}</h2><p>{blank[1]}{!shop.canUpdate && shop.state !== "off" ? " Ask an owner or admin." : ""}</p>
+        {updateButton}{shop.canUpdate && (shop.state === "not_connected" || shop.state === "not_allowed") ? <Link className="tf-button tf-primary" href="/more/integrations/shopify">Open Shopify connection</Link> : null}</div> : null}
+      {!blank ? <>
+        <nav className="final-sales-tabs" aria-label="Online orders">
+          <Link href={list} replace aria-current={view === "to_send" ? "page" : undefined}>To send</Link>
+          <Link href={list + "?view=done"} replace aria-current={view === "done" ? "page" : undefined}>Sent</Link>
+        </nav>
+        <div className="tf-approved-context-search"><ApprovedIcon name="search" /><input aria-label="Search online orders" placeholder="Search order number or item" maxLength={100} value={query} onChange={event => setQuery(event.target.value)} /><button type="button" aria-label="Scan an item" onClick={() => setScan(true)}><ApprovedIcon name="scan" /></button></div>
+        {ready ? <h2 aria-live="polite">{heading}</h2> : null}
+        {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : null}
+        {page?.orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
+        {loading ? <p role="status">Loading online orders…</p> : ready && !error && !page?.orders.length ? <p className="sales-v2-orders-empty">{query ? `No matching orders ${view === "to_send" ? "to send. Try Sent." : "here. Try To send."}` : view === "to_send" ? "Nothing to send." : "No sent orders in the last 60 days."}</p> : null}
+        {page && page.next !== null ? <Button disabled={loading} onClick={() => void loadMore()}>Load more orders</Button> : null}
+      </> : null}
+    </div>
+    {scan ? <Scanner open title="Scan an item" manualPlaceholder="Type the item code" onClose={() => setScan(false)} onScanValue={async value => { setQuery(value.trim().slice(0, 100)); setScan(false); return true; }} /> : null}
+  </section>;
+}
+
+function Line({ line, currency, shop }: { line: OnlineLine; currency: string; shop: OnlineShop }) {
+  const match = !line.item && shop.canMatch, detail = match ? lineDetail(line).replace("Not matched", "Match to an item") : lineDetail(line), value = orderMoney(line.total, currency);
+  if (line.item || match) return <DirectoryRecord name={line.name} detail={detail} value={value} href={line.item ? `/more/products/${line.item}` : "/more/integrations/shopify-variants"} />;
+  return <div className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{line.name}</strong><small>{detail}</small></span><span className="tf-directory-value">{value}</span></div>;
+}
+
+export function OnlineOrderDetails() {
+  const entity = useWorkspaceBootstrap().data?.activeEntityId || "", router = useRouter(), id = useSearchParams().get("id") || "";
+  const [detail, setDetail] = useState<OnlineDetail | null>(null), [error, setError] = useState(""), [attempt, setAttempt] = useState(0), [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (!entity) return;
+    const controller = new AbortController();
+    setDetail(null); setError("");
+    read<OnlineDetail>({ entity, id }, controller.signal).then(next => { setDetail(next); setNow(new Date()); }).catch(reason => { if (!controller.signal.aborted) setError((reason as Error).message); });
+    return () => controller.abort();
+  }, [entity, id, attempt]);
+  const order = detail?.order;
+  return <section className="so-screen sales-v2 online-orders online-order" data-figma-node="3074:1339">
+    <TaskHeader title={order ? "Order " + order.name : "Online order"} back={list} context={order ? `Shopify · ${dayTime(order.placedAt, now)}` : "Shopify"} />
+    <div className="so-body">
+      {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : !order || !detail ? <p role="status">Opening the order…</p> : <>
+        <p className="online-order-status" data-status={order.status}>{statusLine(order)}</p>
+        <h2>Items</h2>
+        {order.lines.map(line => <Line key={line.id} line={line} currency={order.currency} shop={detail.shop} />)}
+        {order.moreLines ? <p className="online-orders-note">This order has more items than Threadflo reads. Open it in Shopify before you send it.</p> : !order.lines.length ? <p className="online-orders-note">No items are left on this order.</p> : null}
+        <h2>Payment</h2>
+        <dl className="online-order-payment">
+          <div><dt>Order total</dt><dd>{orderMoney(order.total, order.currency)}</dd></div>
+          {order.status !== "cancelled" && order.outstanding > 0 ? <div><dt>{order.cashOnDelivery ? "Collect on delivery" : "Still to pay"}</dt><dd>{orderMoney(order.outstanding, order.currency)}</dd></div> : <div><dt>Payment</dt><dd>{order.payment}</dd></div>}
+        </dl>
+        <p className="online-orders-note">The customer’s name and address stay in Shopify. Stock changes only when staff record the sale.</p>
+      </>}
+    </div>
+    <footer className="online-order-footer">
+      {detail ? <a className="tf-button tf-primary" href={detail.shopifyUrl} target="_blank" rel="noreferrer">Open in Shopify</a> : null}
+      <Button onClick={() => router.push(list)}>Done</Button>
+    </footer>
+  </section>;
+}

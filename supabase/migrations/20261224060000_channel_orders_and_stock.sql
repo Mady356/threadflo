@@ -1,6 +1,6 @@
 -- What a connected Shopify shop says about its orders and stock. Read-only evidence: nothing here creates a Threadflo
 -- sale, reserves a piece or changes stock. No customer name, contact or address is stored; the reader never asks for one.
--- Additive only. Rollback: drop the two functions, then the two tables.
+-- Additive only. Rollback: drop the three functions, then the two tables.
 
 create table public.channel_orders (
   business_id uuid not null references public.businesses(id) on delete cascade,
@@ -82,5 +82,24 @@ begin
   return stored;
 end $$;
 
+-- One page of a shop's orders for the Sales screens, newest first. to_send: not cancelled and something left to send.
+-- done: everything else, sent and cancelled alike, so no order is missing from both. p_query looks in the order name, item
+-- titles and SKUs; p_variants adds the variants behind a scanned Threadflo code.
+create function public.channel_orders_page(p_business uuid, p_account text, p_view text, p_query text, p_variants text[], p_offset integer, p_limit integer)
+returns jsonb language sql stable set search_path = public as $$
+  with found as (
+    select o.* from channel_orders o
+    where o.business_id = p_business and o.provider = 'shopify' and o.provider_account_id = p_account
+      and (o.cancelled_at is null and o.fulfilment_status not in ('FULFILLED', 'RESTOCKED')) = (p_view = 'to_send')
+      and (coalesce(p_query, '') = '' or position(lower(p_query) in lower(o.order_name)) > 0
+        or exists (select 1 from jsonb_array_elements(o.lines) l where position(lower(p_query) in lower(coalesce(l->>'title', '') || ' ' || coalesce(l->>'option', ''))) > 0
+          or position(lower(p_query) in lower(coalesce(l->>'sku', ''))) > 0 or l->>'variant' = any(coalesce(p_variants, '{}'))))
+  ), page as (select * from found order by placed_at desc, external_order_id desc offset greatest(p_offset, 0) limit least(greatest(p_limit, 1), 50))
+  select jsonb_build_object('total', (select count(*) from found),
+    'orders', coalesce((select jsonb_agg(to_jsonb(page) - 'business_id' order by placed_at desc, external_order_id desc) from page), '[]'::jsonb))
+$$;
+
+revoke all on function public.channel_orders_page(uuid, text, text, text, text[], integer, integer) from public, anon, authenticated;
+grant execute on function public.channel_orders_page(uuid, text, text, text, text[], integer, integer) to service_role;
 revoke all on function public.record_channel_orders(uuid, text, timestamptz, jsonb), public.record_channel_stock(uuid, text, timestamptz, jsonb, boolean) from public, anon, authenticated;
 grant execute on function public.record_channel_orders(uuid, text, timestamptz, jsonb), public.record_channel_stock(uuid, text, timestamptz, jsonb, boolean) to service_role;

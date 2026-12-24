@@ -89,6 +89,20 @@ try {
   assert.equal((await orders(B)).length, 1);
   assert.equal((await orders()).length, 6);
 
+  // What Sales lists: a page at a time, in this business and shop only, and every order in exactly one of the two lists.
+  const page = async (view: string, find = "", variants: string[] = [], offset = 0, limit = 50, business = A, shopName = account) => {
+    const { total, orders: rows } = (await q("select channel_orders_page($1,$2,$3,$4,$5,$6,$7) r", [business, shopName, view, find, variants, offset, limit]))[0].r;
+    assert.ok(rows.every((o: any) => !("business_id" in o))); return { total, names: rows.map((o: any) => o.order_name) };
+  };
+  await readOrders(shop({ orders: [order(20, { cancelledAt: iso(T), processedAt: iso(T - 60_000) }), order(21, { processedAt: iso(T), lineItems: { pageInfo: { hasNextPage: false }, nodes: [{ id: "l", title: "100% Wool_Cap", variantTitle: null, sku: null, currentQuantity: 1, unfulfilledQuantity: 1, variant: { id: "v9" }, discountedTotalSet: usd("5") }] } })] }).query, rpc, { ...at(A, T + 9000), since: null });
+  const open = await page("to_send"), done = await page("done");
+  assert.equal(open.total + done.total, (await orders()).length); assert.deepEqual(done.names.sort(), ["#2", "#20"], "sent and cancelled"); assert.equal(open.names[0], "#21", "newest first");
+  assert.deepEqual([(await page("to_send", "", [], 1, 2)).names.length, (await page("to_send", "", [], 1, 2)).total], [2, open.total]);
+  assert.deepEqual((await page("to_send", "#21")).names, ["#21"]); assert.deepEqual((await page("to_send", "wool_c")).names, ["#21"]);
+  assert.equal((await page("to_send", "100_")).total, 0, "a search never works as a pattern"); assert.equal((await page("to_send", "cap-7")).total, open.total - 1);
+  assert.deepEqual((await page("to_send", "UF-label", ["v9"])).names, ["#21"], "the variant behind a scanned label");
+  assert.equal((await page("to_send", "", [], 0, 50, B)).total, 1); assert.equal((await page("to_send", "", [], 0, 50, A, "other.myshopify.com")).total, 0);
+
   // Products and stock.
   const levels = async () => Object.fromEntries((await q("select external_variant_id v, available a from channel_stock_levels where business_id=$1", [A])).map(r => [r.v, r.a]));
   const live = async () => (await q("select external_variant_id v from channel_variant_observations where business_id=$1 and deleted_at is null order by 1", [A])).map(r => r.v);
@@ -110,6 +124,7 @@ try {
     await db.query(`reset role; set role ${role}`);
     for (const table of ["channel_orders", "channel_stock_levels"]) await assert.rejects(q(`select 1 from ${table}`), /permission denied/);
     await assert.rejects(q("select record_channel_orders($1,'x',now(),'[]')", [A]), /permission denied/);
+    await assert.rejects(q("select channel_orders_page($1,'x','done','','{}',0,5)", [A]), /permission denied/);
   }
   console.log("PASS Shopify orders, products and stock: paging, repeat reads, late and broken reads, business scope, grants, no buyer details, no change to Threadflo stock or sales");
 } finally { await cluster.stop?.(); }
