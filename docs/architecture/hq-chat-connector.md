@@ -1,4 +1,4 @@
-# HQ in Claude and ChatGPT chats
+# HQ in Claude, ChatGPT and Gemini chats
 
 Founders' decision, 22 December 2026. A founder says "add this to HQ" in any Claude chat (claude.ai, the desktop and phone apps, Claude Code) and it appears in HQ as a **draft job** on Work, or as a decision, a question or a to-do. A chat can also read enough of HQ to be useful.
 
@@ -44,6 +44,14 @@ Needs `supabase/hq/013_chat_recaps.sql` in the HQ database, run like 011.
 4. ChatGPT asks before each action that writes. Keep that on.
 
 Whether ChatGPT offers custom servers depends on its plan and workspace settings.
+
+### Each founder, for Gemini
+
+Needs `supabase/hq/017_gemini_client.sql` in the HQ database, run like 011. Google offers custom apps only on personal accounts of adults in the US, with Gemini's History on ([Gemini Help](https://support.google.com/gemini/answer/17209137), read on 24 December 2026).
+
+1. Sign in to HQ in your browser. In the same browser open gemini.google.com → **Connectors** → **Custom**.
+2. Paste `https://hq.threadflo.in/api/internal/hq-chat/mcp` and press **Next**. Leave the client ID and secret empty.
+3. HQ opens: check that it says Gemini, then choose what it may do.
 
 ### Things to try
 
@@ -104,12 +112,22 @@ Sign-in is OAuth 2.1 with PKCE, as the [MCP authorization specification](https:/
 
 The [ChatGPT reader](../release/control-room-hq/hosted-foundation.md) signs in through Supabase's OAuth server. That fits a read-only deployment with its own database login, one fixed founder and one pre-registered client. It does not fit here: its token's audience is the whole Supabase project rather than this one address, it needs a client registered by hand and three settings, and it cannot be listed or revoked from HQ. So HQ is its own small authorization server for this connector. What is shared: founder sign-in and allowlists, the request reader, the response headers, the MCP message shape and the consent-page pattern. The ChatGPT connector is unchanged.
 
+### Gemini
+
+Google's [OAuth guide](https://developers.google.com/connected-apps/mcp/oauth) (read on 24 December 2026) and other servers' reports say how it differs. **Not tested for real:** the tests play these requests.
+
+- It registers itself, with up to six of Google's relay addresses (`oauth-redirect.googleusercontent.com`, `/r/` or `/a/`, and the same on `-sandbox` and `-test`). HQ answers with the fixed id `threadflo-hq-gemini`, as a public client without a secret. A code goes only to the first host.
+- The return address holds an id for each Google account and server, and often the server's host with underscores for dots. One that names another host is refused, and when Gemini sends no `resource` it must name HQ's. So another server a founder added to Gemini cannot get a code for HQ. The consent page also asks the founder to check.
+- Its `state` is about 2,400 characters. HQ accepts 6,000.
+- It may name itself in a `Basic` header at the token address. A secret sent there is ignored: the code, the PKCE verifier and the refresh token are the proof.
+- Google keeps one refresh token and asks servers not to replace it. For Gemini only, HQ returns the same one and moves its end date 30 days on. The cost: a copied refresh token would not be noticed by its second use. Revoke ends it.
+
 ### Security
 
 - **Founders only, asked every time.** Consent needs the same sign-in as the rest of HQ, two-factor included. Every call checks both allowlists again.
 - **Hosted HQ only.** Other hosts, the merchant app and the ChatGPT reader answer 404. The middleware lets exactly the discovery, registration, token and connector addresses through without a session, each by its own method.
-- **Three clients, fixed return addresses.** ChatGPT (`https://chatgpt.com/connector_platform_oauth_redirect`), Claude (`https://claude.ai/api/mcp/auth_callback`) and Claude Code (`http://localhost` or `http://127.0.0.1`, any port, `/callback`), by the client ids OpenAI and Anthropic publish. HQ never fetches a client's document. An unknown client or return address is never redirected to.
-- **Credentials.** 256 random bits each, stored only as SHA-256 hashes, so there is no signing secret. A code lives two minutes and is spent by its first use, right or wrong. An access token lives 30 minutes. A refresh token lives 30 days and is replaced at every use. An old code or refresh token used again ends the connection (within ten seconds of a normal refresh it is only refused, because that is Claude asking twice at once).
+- **Four clients, fixed return addresses.** Gemini (below), ChatGPT (`https://chatgpt.com/connector_platform_oauth_redirect`), Claude (`https://claude.ai/api/mcp/auth_callback`) and Claude Code (`http://localhost` or `http://127.0.0.1`, any port, `/callback`), by the client ids OpenAI and Anthropic publish. HQ never fetches a client's document. An unknown client or return address is never redirected to.
+- **Credentials.** 256 random bits each, stored only as SHA-256 hashes, so there is no signing secret. A code lives two minutes and is spent by its first use, right or wrong. An access token lives 30 minutes. A refresh token lives 30 days and is replaced at every use (not Gemini's, above). An old code or refresh token used again ends the connection (within ten seconds of a normal refresh it is only refused, because that is Claude asking twice at once).
 - **One address.** A token works only for the connector address it was made for.
 - **Consent.** The form is accepted only with HQ's own `Origin`, and the page cannot be framed. It names the app and the return address, and warns that Claude Code runs on the founder's own computer.
 - **Nothing secret in addresses or logs.** Only the one-time code travels in an address, as OAuth requires. Failures are logged by their class.
@@ -128,6 +146,8 @@ HQ cannot read a conversation in Claude or ChatGPT: neither app gives a connecto
 Chats a founder imported on [Research](hq-research.md) are found and read the same way, under the same rule.
 
 ## Storage
+
+`supabase/hq/017_gemini_client.sql` lets Gemini be a client and lets HQ move a refresh token's end date. Before it is applied the consent page says so, and other chats work as before.
 
 `supabase/hq/013_chat_recaps.sql` adds `chat_recaps` and lets ChatGPT be a client. Before it is applied Claude chats work as before.
 

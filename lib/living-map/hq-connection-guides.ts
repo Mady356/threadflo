@@ -58,7 +58,7 @@ export const connectionGuides: Record<string, ConnectionGuide> = {
         { text: "In Wispr Flow open Settings → MCP and press Add to Claude. Claude’s page opens in your browser." },
         { text: "Sign in with your Wispr Flow account and approve. If you sign in with Google, Apple or Microsoft, finish within 5 minutes." },
         { text: "On a Claude Team or Enterprise plan an Owner may have to add the connector first. Then it is under Settings → Connectors." }] },
-      { title: "Connect HQ to Claude", steps: [{ text: "Follow Claude & ChatGPT on this page, in the same Claude account." }] },
+      { title: "Connect HQ to Claude", steps: [{ text: "Follow Claude, ChatGPT & Gemini on this page, in the same Claude account." }] },
       { title: "Save a call", steps: [
         { text: "Tell the other person that you take notes, and record the call with Wispr’s Notetaker." },
         { text: "In a Claude chat press + → Connectors and switch on both Wispr Flow and Threadflo HQ." },
@@ -117,10 +117,15 @@ export const connectionGuides: Record<string, ConnectionGuide> = {
         { text: "Open ChatGPT’s plugins page, press + and choose Add custom MCP server.", link: { label: "ChatGPT plugins", href: "https://chatgpt.com/plugins" } },
         { text: "Name it Threadflo HQ, paste the address, choose OAuth and leave the client id and secret empty.", code: chatAddress },
         { text: "Accept the warning, create and install it. HQ opens: choose what it may do." }] },
+      { title: "Gemini, on a personal Google account in the US", steps: [
+        { text: "If HQ’s database is older than this, run 017_gemini_client.sql from supabase/hq in its SQL Editor first." },
+        { text: "Open Gemini → Connectors and press Custom. Gemini’s History must be on.", link: { label: "Open Gemini", href: "https://gemini.google.com" } },
+        { text: "Paste this address and press Next. Leave the client ID and secret empty.", code: chatAddress },
+        { text: "HQ opens: check that it says Gemini, then choose what it may do." }] },
       { title: "Claude Code", steps: [{ text: "Run this once in Terminal. Then in Claude Code type /mcp, choose threadflo-hq and sign in.", code: "claude mcp add --transport http --scope user threadflo-hq " + chatAddress }] },
     ],
     check: "Ask the chat “What is running in HQ right now?”. It is then listed under Connected chats on this page.",
-    stop: "Press Revoke beside it under Connected chats. Then remove the connector in Claude or ChatGPT.",
+    stop: "Press Revoke beside it under Connected chats. Then remove the connector in Claude, ChatGPT or Gemini.",
   },
   macs: {
     who: "Each founder, for a Mac that should do HQ’s work", time: "About 30 minutes", need: "macOS 14 or newer. At least two agents, one to build and one to review: Claude Code, Codex or Cursor, signed in with your own plan.",

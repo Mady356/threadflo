@@ -412,7 +412,7 @@ export const chatTools: Record<string, Tool> = {
   },
   hq_save_chat: {
     title: "Save a recap of this chat to HQ", readOnly: false,
-    description: "Save a recap of this conversation so the founder's other chats, in Claude or ChatGPT, can find it. Use it only when the founder asks to save, remember or share this chat, or has asked you to keep it saved. "
+    description: "Save a recap of this conversation so the founder's other chats, in Claude, ChatGPT or Gemini, can find it. Use it only when the founder asks to save, remember or share this chat, or has asked you to keep it saved. "
       + "Write it for a reader who saw nothing: what it was about, what was decided and why, what is open, and names or links needed to go on. Say what is only an idea. "
       + "Private to this founder's chats unless they ask to share it. Never include passwords, keys or tokens. It queues and changes nothing else.",
     inputSchema: schema({ title: text("What the chat is about, in one line.", 120), recap: text("The recap, in plain text.", chatLimits.recap),
@@ -433,7 +433,7 @@ export const chatTools: Record<string, Tool> = {
   },
   hq_find_chats: {
     title: "Find other chats", readOnly: true,
-    description: "Find recaps of the founder's other chats, in Claude and ChatGPT: saved by a chat or imported on HQ's Research page, and ones the other founder shared. Use it when the founder refers to another chat or to something discussed before. Without words it lists the newest.",
+    description: "Find recaps of the founder's other chats, in Claude, ChatGPT and Gemini: saved by a chat or imported on HQ's Research page, and ones the other founder shared. Use it when the founder refers to another chat or to something discussed before. Without words it lists the newest.",
     inputSchema: schema({ query: text("Optional. A few words the other chat was about.", chatLimits.query) }),
     async run(input, deps) {
       only(input, ["query"]);

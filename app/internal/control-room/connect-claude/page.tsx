@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { hostedDatabase } from "@/lib/living-map/hosted-ledger";
 import { chatHost } from "@/lib/living-map/hq-chat-http";
-import { chatRequestFields, chatClientStored, chatGptUnstoredText, chatStored, chatUnstoredText, readChatRequest } from "@/lib/living-map/hq-chat-oauth";
+import { chatRequestFields, chatClientStored, chatClientUnstoredText, chatStored, chatUnstoredText, readChatRequest } from "@/lib/living-map/hq-chat-oauth";
 import { chatCan, chatCannot, chatName, chatRuns } from "@/lib/living-map/hq-chat-view";
 import { founderLabels } from "@/lib/living-map/hq-logistics";
 import { founderLabelFor } from "@/lib/living-map/hq-todos-view";
@@ -38,14 +38,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   let ready = false, known = false, down = false;
   try { ready = await chatStored(hostedDatabase()); known = ready && await chatClientStored(hostedDatabase(), read.request.client); } catch { down = true; }
   if (!ready) return <Message>{down ? "HQ can’t reach its database right now. Close this page and try again in a moment." : chatUnstoredText}</Message>;
-  if (!known) return <Message>{chatGptUnstoredText}</Message>;
+  if (!known) return <Message>{chatClientUnstoredText(read.request.client)}</Message>;
   const { client, redirectUri } = read.request;
   const label = founderLabelFor(founderLabels(), founder);
   return <main className={styles.page}>
     <form action={hqChatDecidePath} method="post" className={styles.card}>
       <h1>Connect {hqChatClients[client].name} to HQ</h1>
-      <p><strong>{hqChatClients[client].name}</strong> ({client === "chatgpt" ? "chatgpt.com" : "claude.ai"}) asks to use HQ as {label ? <strong>{chatName(label)}</strong> : "you"}. After you allow it, it returns to <strong>{new URL(redirectUri).host}</strong>.</p>
+      <p><strong>{hqChatClients[client].name}</strong> ({hqChatClients[client].site}) asks to use HQ as {label ? <strong>{chatName(label)}</strong> : "you"}. After you allow it, it returns to <strong>{new URL(redirectUri).host}</strong>.</p>
       {client === "claude-code" && <p role="note" className={styles.warn}>Claude Code runs on your own computer. Allow this only if you started it there a moment ago.</p>}
+      {client === "gemini" && <p role="note" className={styles.warn}>Allow this only if you are adding {config.host} in Gemini right now. If you were adding another app there, press Cancel.</p>}
       <h2>A chat can</h2>
       <ul>{chatCan.map(line => <li key={line}>{line}</li>)}</ul>
       <h2>With “queue and approve” it can also</h2>

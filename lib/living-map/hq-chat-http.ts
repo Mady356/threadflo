@@ -2,11 +2,11 @@ import { queuePart } from "./hq-parts";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { Pool } from "pg";
-import { hostedHqChat, type HqChatConfig } from "@/lib/observability/hosted-hq-chat-config";
+import { hostedHqChat, hqChatClients, type HqChatConfig } from "@/lib/observability/hosted-hq-chat-config";
 import { engineeringResponseHeaders as headers, readBoundedText, readEngineeringCommand } from "@/lib/observability/engineering-http";
 import { componentRegistry } from "./component-workspace-server";
 import { hostedDatabase, withHostedLedger } from "./hosted-ledger";
-import { approveChatRequest, chatCaller, chatChallenge, ChatOAuthError, chatClientStored, chatGptUnstoredText, chatStored, chatTokens, chatUnstoredText, denyChatRequest, readChatRequest,
+import { approveChatRequest, chatCaller, chatChallenge, ChatOAuthError, chatClientStored, chatClientUnstoredText, chatStored, chatTokens, chatUnstoredText, denyChatRequest, readChatRequest,
   type ChatCaller } from "./hq-chat-oauth";
 import { answerChat, chatProtocols, type ChatActions, type ChatDeps } from "./hq-chat-tools";
 import { founderLabels, indiaToday } from "./hq-logistics";
@@ -45,7 +45,7 @@ export async function answerTokenRequest(req: NextRequest, config: HqChatConfig,
     const body = await readBoundedText(req, 8192).catch(() => { throw new ChatOAuthError("invalid_request", "The request body is missing or too long."); });
     const db = database();
     if (!(await chatStored(db))) return chatReply({ error: "temporarily_unavailable", error_description: chatUnstoredText }, 503);
-    return chatReply(await chatTokens(db, new URLSearchParams(body), config), 200, { Pragma: "no-cache" });
+    return chatReply(await chatTokens(db, new URLSearchParams(body), config, req.headers.get("authorization")), 200, { Pragma: "no-cache" });
   } catch (error) { return chatOAuthFailure(error); }
 }
 
@@ -55,7 +55,7 @@ export async function answerTokenRequest(req: NextRequest, config: HqChatConfig,
  */
 export async function answerConsent(req: NextRequest, config: HqChatConfig, founder: { id: string; email: string | null }, database: () => Pool) {
   if (req.headers.get("origin") !== config.origin || !isForm(req)) return chatReply({ error: "origin_denied" }, 403);
-  const form = new URLSearchParams(await readBoundedText(req, 8192).catch(() => ""));
+  const form = new URLSearchParams(await readBoundedText(req, 32 * 1024).catch(() => ""));
   const read = readChatRequest(form, config);
   const decision = form.getAll("decision").join();
   if (!read.ok || !["allow", "allow_run", "deny"].includes(decision)) return chatReply({ error: "invalid_request" }, 400);
@@ -64,16 +64,16 @@ export async function answerConsent(req: NextRequest, config: HqChatConfig, foun
   try {
     const db = database();
     if (!(await chatStored(db))) return chatReply({ error: "temporarily_unavailable", error_description: chatUnstoredText }, 503);
-    if (!(await chatClientStored(db, read.request.client))) return chatReply({ error: "temporarily_unavailable", error_description: chatGptUnstoredText }, 503);
+    if (!(await chatClientStored(db, read.request.client))) return chatReply({ error: "temporarily_unavailable", error_description: chatClientUnstoredText(read.request.client) }, 503);
     return back(await approveChatRequest(db, { id: founder.id, label: founderLabelFor(founderLabels(), founder) }, read.request, config, decision === "allow_run"));
   } catch (error) { return chatOAuthFailure(error); }
 }
 
 /** One MCP request. Who is asking is checked before anything in the request is read. */
 export async function answerChatRequest(req: NextRequest, config: HqChatConfig, database: () => Pool, deps: (caller: ChatCaller, config: HqChatConfig) => ChatDeps) {
-  // Claude calls from its own servers, without an Origin. A web page always sends one: only Claude's and ChatGPT's own are let through.
+  // Claude calls from its own servers, without an Origin. A web page always sends one: only the known apps' own are let through.
   const origin = req.headers.get("origin");
-  if (origin !== null && origin !== "https://claude.ai" && origin !== "https://chatgpt.com") return new NextResponse(null, { status: 403, headers });
+  if (origin !== null && !Object.values(hqChatClients).some(client => origin === "https://" + client.site)) return new NextResponse(null, { status: 403, headers });
   const failed = (message: string) => chatReply({ jsonrpc: "2.0", id: null, error: { code: -32000, message } }, 503);
   let caller: ChatCaller | null;
   try {

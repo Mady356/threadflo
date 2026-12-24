@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { hostedHqChat, hqChatClient, hqChatClients, hqChatConnectionsPath, hqChatConsentPath, hqChatDecidePath, hqChatMcpPath, hqChatOpenRoutes, hqChatRegisterPath,
+import { geminiServer, hostedHqChat, hqChatClient, hqChatClients, hqChatConnectionsPath, hqChatConsentPath, hqChatDecidePath, hqChatMcpPath, hqChatOpenRoutes, hqChatRegisterPath,
   hqChatResourceMetadataPath, hqChatServerMetadataPath, hqChatTokenPath } from "../lib/observability/hosted-hq-chat-config";
 import { chatChallenge, chatResourceMetadata, chatServerMetadata, denyChatRequest, readChatRequest, registerChatClient } from "../lib/living-map/hq-chat-oauth";
 import { answerChat, chatLimits, chatToolList, chatTools, forChat, type ChatDeps } from "../lib/living-map/hq-chat-tools";
@@ -56,6 +56,39 @@ test("only Claude's own clients and return addresses are known", () => {
   assert.equal(hqChatClient(claude.id), "claude");
   assert.equal(hqChatClient(code.id), "claude-code");
   for (const id of [null, "", "claude", claude.id + "/", "https://evil.test/client.json", "constructor"]) assert.equal(hqChatClient(id), null);
+});
+
+const relay = (id: string, host = "oauth-redirect", path = "r") => `https://${host}.googleusercontent.com/${path}/user_bound_custom-mcp-${id}`;
+test("Gemini: only Google's relay, one fixed id, and never a code for another server", () => {
+  const { gemini } = hqChatClients;
+  const ours = relay("1234567890-hq_example_test"), plain = relay("0123456789abcdef01234567");
+  for (const uri of [ours, plain, relay("1-hq_example_test", "oauth-redirect", "a")]) assert.ok(gemini.redirect(uri), uri);
+  for (const uri of [relay("1", "oauth-redirect-sandbox"), relay("1", "oauth-redirect-test"), relay("1", "evil"), relay("1") + "?x=1", relay("1") + "/x", relay("1") + "\n", relay("1").replace("https", "http"), relay("1", "oauth-redirect", "x"),
+    "https://oauth-redirect.googleusercontent.com/r/other-project", "https://oauth-redirect.googleusercontent.com.evil.test/r/user_bound_custom-mcp-1", "https://x@oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1"]) assert.equal(gemini.redirect(uri), false, uri);
+  assert.deepEqual([ours, plain, relay("1-api_evil_com"), relay("1-evilhq_example_test"), relay("1-hq_example_test_evil_com")].map(uri => geminiServer(uri, config.host)), ["ours", "unnamed", "other", "other", "other"]);
+  // As Gemini registers: six addresses, a confidential client. HQ answers with a public one and no secret.
+  const six = ["oauth-redirect", "oauth-redirect-sandbox", "oauth-redirect-test"].flatMap(host => ["r", "a"].map(path => relay("1-hq_example_test", host, path)));
+  const answer = registerChatClient({ client_name: "Google", redirect_uris: six, token_endpoint_auth_method: "client_secret_post" });
+  assert.deepEqual([answer.client_id, answer.token_endpoint_auth_method, answer.redirect_uris.length, "client_secret" in answer], [gemini.id, "none", 6, false]);
+  assert.throws(() => registerChatClient({ redirect_uris: [...six, "https://claude.ai/api/mcp/auth_callback"] }), { code: "invalid_redirect_uri" });
+
+  const ask = (change: Record<string, string | null>) => {
+    const params = new URLSearchParams();
+    for (const [name, value] of Object.entries({ ...good, client_id: gemini.id, redirect_uri: ours, ...change })) if (value !== null) params.set(name, value);
+    return readChatRequest(params, config);
+  };
+  const long = "s".repeat(2400);
+  for (const change of [{}, { resource: null }, { resource: origin }, { redirect_uri: plain }, { redirect_uri: plain, resource: origin }, { state: long }] as Record<string, string | null>[]) {
+    const answer = ask(change);
+    assert.ok(answer.ok, JSON.stringify(change));
+    assert.equal(answer.request.resource, config.resource);
+  }
+  // Another server's connection, whatever it says, gets nothing and is not even redirected to.
+  for (const resource of [config.resource, null]) { const answer = ask({ redirect_uri: relay("1-api_evil_com"), resource }); assert.ok(!answer.ok && answer.url === null); }
+  // Nothing says which server it is for.
+  for (const change of [{ redirect_uri: plain, resource: null }, { resource: "https://evil.test/mcp" }, { state: "s".repeat(6001) }] as Record<string, string | null>[]) { const answer = ask(change); assert.ok(!answer.ok && answer.url); }
+  // Only Gemini may leave the resource out or name the origin.
+  for (const resource of [null, origin]) assert.ok(!ask({ client_id: hqChatClients.claude.id, redirect_uri: good.redirect_uri, resource }).ok);
 });
 
 test("registration keeps nothing and answers only Claude", () => {
@@ -277,7 +310,7 @@ test("HQ's pages say what came from a chat", () => {
 test("the guide has the address, the command and the migration; 011 only adds; nothing holds a token", () => {
   const guide = read("docs/architecture/hq-chat-connector.md");
   const url = "https://hq.threadflo.in" + hqChatMcpPath;
-  for (const text of [url, claudeCodeCommand(url), "011_chat_connector.sql", "013_chat_recaps.sql", "chatgpt.com/plugins", "Customize", "Preview", "never Production", "Not tested for real", ...Object.keys(chatTools)]) assert.ok(guide.includes(text), text);
+  for (const text of [url, claudeCodeCommand(url), "011_chat_connector.sql", "013_chat_recaps.sql", "017_gemini_client.sql", "chatgpt.com/plugins", "Customize", "Preview", "never Production", "Not tested for real", ...Object.keys(chatTools)]) assert.ok(guide.includes(text), text);
   assert.ok(read("AGENTS.md").includes("Never say a draft is queued"));
   const migration = read("supabase/hq/011_chat_connector.sql");
   assert.doesNotMatch(migration, /\b(drop table|truncate|delete from|drop column)\b/i);
