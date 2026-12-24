@@ -17,7 +17,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 const ENTRY_LIMIT = 50;
 const PAGE = 500;
-const WRITE = /^create_/;
+export const TALLY_WRITES = ["create_sale", "create_purchase", "create_return", "create_settlement"];
 
 export type ReviewEntry = { id: string; kind: string; kindLabel: string; reference: string | null; amount: number | null; date: string | null; recordedAt: string };
 export type TallyReview = {
@@ -102,11 +102,11 @@ export async function getTallyReview(
     const gate = automationGate(automation);
     const base = { business_id: ctx.businessId, connection_id: c.id, connection_scope: scope };
     const page = { order: [{ column: "created_at" }], limit: PAGE };
-    const [sales, purchases, financial, jobs] = await Promise.all([
+    const [sales, purchases, financial, writes] = await Promise.all([
       s.select<OutboxRow>("bridge_sale_outbox", { ...base, status: ["pending", "blocked"] }, page),
       s.select<OutboxRow>("bridge_purchase_outbox", { ...base, status: ["pending", "blocked"] }, page),
       s.select<OutboxRow>("bridge_financial_outbox", { ...base, status: ["pending", "blocked"] }, page),
-      s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, connection_id: c.id, created_at: { gte: startOfTodayIST(now) } }, { columns: "id,operation,status,error_code,created_at", limit: 2000 }),
+      s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, connection_id: c.id, operation: TALLY_WRITES, created_at: { gte: startOfTodayIST(now) } }, { columns: "id,operation,status,error_code,created_at", order: [{ column: "created_at", ascending: false }], limit: 1000 }),
     ]);
     const all = [
       ...sales.map((row) => ({ kind: "sale", row })),
@@ -121,7 +121,6 @@ export async function getTallyReview(
     const blocked = all.filter(({ row }) => row.status === "blocked");
     const shown = [...held.slice(0, ENTRY_LIMIT), ...blocked.slice(0, ENTRY_LIMIT)];
     const invoices = await invoiceNumbers(shown.filter((e) => e.kind === "sale" && e.row.visit_id).map((e) => String(e.row.visit_id)));
-    const writes = jobs.filter((job) => WRITE.test(job.operation));
     const problems = new Map<string, number>();
     for (const job of writes) if (job.status === "failed" && job.error_code !== "write_uncertain") {
       const title = friendlyError(job.error_code, { system: "Tally" }).title;
