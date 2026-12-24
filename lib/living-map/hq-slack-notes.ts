@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
+import { cloudConfig } from "./hq-cloud-config";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { mapHref, mapRoute } from "./component-workspace";
 import { slackPermalink, verifySlackSignature, type SlackConfig } from "./hq-slack";
@@ -605,7 +606,7 @@ export async function notesView(db: Pool, scope: { goal?: string | null; compone
 }
 
 export class NoteError extends Error {
-  constructor(public code: "notes_unstored" | "invalid_command" | "unknown_note" | "private_text" | "already_queued" | "not_a_job" | "item_required") { super(code); }
+  constructor(public code: "notes_unstored" | "invalid_command" | "unknown_note" | "private_text" | "already_queued" | "not_a_job" | "item_required" | "cloud_unset" | "cloud_no_loop" | "cloud_no_picture") { super(code); }
 }
 
 const kindStatuses: Record<NoteKind, NoteStatus[]> = { decision: ["open"], question: ["open", "answered"], todo: ["open", "done"], job: ["open"] };
@@ -671,11 +672,11 @@ export async function deleteNote(db: Pool, founder: string, id: unknown) {
 /** The packet of a job queued from a note: the founder's prose, one map item, the deployed commit. The Mac plans it. */
 export function notePacket(goal: string, note: string, objective: string, component: string, pin: { repository: string; baseline: string }, loop: Loop | null = null,
   /** context: what HQ tells the planner, null when the founder left it out, absent when HQ found nothing. picture: Slack's file id. */
-  { context, details, picture }: { context?: JobContext | null; /** Beside the context, for an app that knows them. */ details?: string[] | null; picture?: string | null } = {}) {
+  { context, details, picture, cloud }: { context?: JobContext | null; /** Beside the context, for an app that knows them. */ details?: string[] | null; picture?: string | null; /** Claude plans and builds it in the cloud (hq-cloud.ts). */ cloud?: boolean } = {}) {
   if (!/^[0-9a-f]{40}$/.test(pin.baseline)) throw new WorkerError("baseline_configuration_required", 503);
   return { goal, kind: "note" as const,
     spec: { objective, priority: "normal", baseline: pin.baseline, repository: pin.repository, ref: pin.baseline, note },
-    knowledge: { pinned: { components: [component] } }, ...(loop && { loop }), ...(context !== undefined && { context }), ...(context && details && { details }), ...(picture && { picture: { file: picture } }) };
+    knowledge: { pinned: { components: [component] } }, ...(loop && { loop }), ...(context !== undefined && { context }), ...(context && details && { details }), ...(picture && { picture: { file: picture } }), ...(cloud && { runner: "cloud" as const }) };
 }
 
 /** What a founder may send as a job's objective: plain lines, at most 850 characters, nothing that looks private. */
@@ -696,12 +697,17 @@ export async function queueNoteJob(db: Pool, founder: string, input: Json, pin: 
   if (typeof input.id !== "string" || !uuid.test(input.id)) throw new NoteError("invalid_command");
   const objective = readObjective(input.objective);
   if (typeof input.component !== "string" || !pin.components.has(input.component)) throw new NoteError("item_required");
-  const loop = queuedLoop(input.loop);
+  const loop = queuedLoop(input.loop), cloud = input.runner === "cloud";
+  if (input.runner !== undefined && !["cloud", "mac"].includes(String(input.runner))) throw new NoteError("invalid_command");
+  if (cloud && !cloudConfig()) throw new NoteError("cloud_unset");
+  if (cloud && loop) throw new NoteError("cloud_no_loop");
   const { table } = await findNote(db, input.id);
   const goal = randomUUID(), without = input.context === false;
   const { context, details, privateLeftOut } = without ? { context: null, details: null, privateLeftOut: 0 } : await gatherContext(db, { component: input.component, task: objective, founder, note: input.id });
+  const picture = table === "slack_notes" ? await notePicture(db, input.id) : null;
+  if (cloud && picture) throw new NoteError("cloud_no_picture");
   const packet = notePacket(goal, input.id, objective, input.component, { repository: pin.repository, baseline: pin.baseline ?? "" }, loop,
-    { ...((without || context) && { context }), details, picture: table === "slack_notes" ? await notePicture(db, input.id) : null });
+    { ...((without || context) && { context }), details, picture, cloud });
   const client: PoolClient = await db.connect();
   try {
     await client.query("BEGIN");

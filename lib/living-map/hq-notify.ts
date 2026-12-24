@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
+import { isCloudPlan } from "./hq-cloud-view";
 import { jobSize } from "./hq-job-size";
 import { isExhausted, jobPath, reasonText } from "./hq-work";
 import { pushConfig, readPushTarget, sendPush, type PushConfig, type PushOutcome, type PushTarget } from "./hq-push";
@@ -235,6 +236,8 @@ export async function deliverNotice(db: Pool, notice: WorkerNotice, { config = p
     const claim = await db.query("INSERT INTO threadflo_hq.worker_notices(goal, kind, key) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
       [notice.goal, notice.kind, notice.key]);
     if (!claim.rowCount) return finish(nothing("duplicate"), channel ? "skipped" : "unset");
+    // Nobody has to confirm a cloud job anywhere. Only its own Slack thread says that it was approved.
+    if (notice.kind === "confirm" && isCloudPlan(row.plan)) return finish(nothing("nobody"), await channel?.thread?.(notice) ?? "skipped");
     const [push, posted] = await Promise.all([config ? pushNotice(db, notice, job, config, send, readers) : nothing("unset"),
       channel ? postToSlack(db, notice, job, channel, readers) : "unset" as const]);
     return finish(push, posted);
