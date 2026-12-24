@@ -18,6 +18,7 @@ import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, produc
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
+import { getWeekSummary, weekSentence } from "@/lib/bridge/week-summary";
 import { automationGate, gatedOutbox, released, OPEN_GATE } from "@/lib/bridge/review-gate";
 import { getTallyReview, releaseTallyReview, setTallyReviewMode } from "@/lib/bridge/tally-review";
 import { bridgeAttention } from "@/lib/bridge/attention";
@@ -1595,6 +1596,21 @@ test("review first: held Tally entries are never prepared or sent until an owner
   assert.equal((await store.select("bridge_events", { business_id: ctxA.businessId, audit: true, kind: ["tally_review_mode", "tally_review_released"] })).length, 4);
   // Another business sees none of it.
   assert.deepEqual((await getTallyReview(ctxB, now)).connections, []); await assert.rejects(setTallyReviewMode(ctxB, c.id, "review"), /wasn't found/);
+});
+
+test("week summary counts only finished work, never tests, reads or other businesses", async () => {
+  fresh();
+  const now = Date.parse("2026-12-24T10:00:00Z"), day = (n: number) => new Date(now - n * 86400_000).toISOString();
+  assert.equal(weekSentence(await getWeekSummary(ctxA, now)), null);
+  const print = (over: Record<string, unknown>) => store.insert("print_jobs", { business_id: ctxA.businessId, kind: "labels", title: "x", quantity: 50, labels_printed: 50, status: "completed", completed_at: day(1), ...over });
+  await print({}); await print({ labels_printed: 1200, completed_at: day(6) }); await print({ kind: "document", labels_printed: 1 });
+  await print({ completed_at: day(8) }); await print({ status: "failed" }); await print({ kind: "test" }); await print({ business_id: ctxB.businessId });
+  const sync = (operation: string, status = "completed") => store.insert("sync_jobs", { business_id: ctxA.businessId, operation, status, category: "export", direction: "push", title: "x", completed_at: day(2) });
+  await sync("create_sale"); await sync("create_settlement"); await sync("get_payments"); await sync("create_purchase", "failed");
+  const week = await getWeekSummary(ctxA, now);
+  assert.deepEqual(week, { labels: 1250, labelsAtLeast: false, documents: 1, entries: 2 });
+  assert.equal(weekSentence(week), "Printed 1,250 labels and 1 document, and posted 2 accounting entries.");
+  assert.equal(weekSentence({ labels: 0, labelsAtLeast: false, documents: 0, entries: 1 }), "Posted 1 accounting entry.");
 });
 
 (async () => {

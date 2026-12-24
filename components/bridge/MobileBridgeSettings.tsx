@@ -26,10 +26,11 @@ export function BridgePermissionScreen({ message = BRIDGE_PERMISSION_MESSAGE }: 
   );
 }
 
-export function MobileBridgeSettings({ devices, notices = [], setupCheck = null, backendError = false, windowsDownload }: {
+export function MobileBridgeSettings({ devices, notices = [], setupCheck = null, week = null, backendError = false, windowsDownload }: {
   devices: DeviceView[];
   notices?: BridgeNotice[];
   setupCheck?: SetupCheckView | null;
+  week?: string | null;
   backendError?: boolean;
   windowsDownload?: { version: string; downloadPath: string } | null;
 }) {
@@ -55,6 +56,13 @@ export function MobileBridgeSettings({ devices, notices = [], setupCheck = null,
               <p>{notice.body}</p>
             </Alert>
           ))}
+        </div>
+      ) : null}
+
+      {week && !backendError ? (
+        <div className="tf-card tf-bridge-intro" data-testid="bridge-week">
+          <strong>Last 7 days</strong>
+          <p>{week}</p>
         </div>
       ) : null}
 
