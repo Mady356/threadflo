@@ -141,6 +141,7 @@
   "app/api/internal/hq-chat/mcp/route.ts",
   "app/api/internal/hq-chat/register/route.ts",
   "app/api/internal/hq-chat/token/route.ts",
+  "app/api/internal/hq-cloud/report/route.ts",
   "app/api/internal/hq-mail/gmail/route.ts",
   "app/api/internal/hq-slack/commands/route.ts",
   "app/api/internal/hq-slack/events/route.ts",
