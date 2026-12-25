@@ -1,0 +1,64 @@
+{
+  "_note": "Synthetic decision index. Ids follow the repo's naming (DEC-010, MAP-001, UPD-01, INT-AGT-00x); titles, statuses and area assignments are fixture assumptions except DEC-010 and MAP-001, whose module:observability area comes from lib/living-map/brain-index.ts. Not read from the Brain.",
+  "observedAt": "2026-12-18T09:00:00.000Z",
+  "source": "fixture",
+  "records": [
+    {
+      "id": "DEC-010",
+      "title": "Fixture: Brain updates link PR or test evidence",
+      "status": "accepted",
+      "areas": ["module:observability"],
+      "revision": null
+    },
+    {
+      "id": "MAP-001",
+      "title": "Fixture: Living Map working direction",
+      "status": "accepted",
+      "areas": ["module:observability"],
+      "revision": null
+    },
+    {
+      "id": "UPD-01",
+      "title": "Fixture: how to update the Brain",
+      "status": "accepted",
+      "areas": [],
+      "revision": null
+    },
+    {
+      "id": "DEC-008",
+      "title": "Fixture: earlier evidence rule",
+      "status": "superseded",
+      "areas": ["module:observability"],
+      "revision": null
+    },
+    {
+      "id": "DEC-019",
+      "title": "Fixture: supplier return rules",
+      "status": "accepted",
+      "areas": ["workflow:purchase.return"],
+      "revision": null
+    },
+    {
+      "id": "DEC-020",
+      "title": "Fixture: earlier job issue rule",
+      "status": "superseded",
+      "areas": ["workflow:production.job-issue"],
+      "revision": null
+    },
+    {
+      "id": "INT-AGT-002",
+      "title": "Fixture: Product & Stock role",
+      "status": "accepted",
+      "areas": ["module:inventory"],
+      "revision": null
+    },
+    {
+      "id": "INT-AGT-003",
+      "title": "Fixture: Order Operations role",
+      "status": "accepted",
+      "areas": ["module:sales"],
+      "revision": null
+    }
+  ],
+  "unavailable": ["INT-AGT-004"]
+}
