@@ -21,7 +21,7 @@ Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frame `11
 `attentionItems` in `lib/living-map/hq-today.ts` still works out every row below. `todayParts` decides where each one is shown:
 
 - **Waiting on you**, the soft card on top: a plan to approve, an open question, a stalled job to release, and WhatsApp chats to answer. Three rows, then "n more". The card is not shown when nothing waits. The number beside **Today** in the top bar, in the tab title and on the app icon counts these (`attentionCount`).
-- **Active work**: stopped jobs fold into one line ("3 jobs stopped in the last three days · Show"), and a spent subscription is one line. A plan waiting on a Mac is a row there.
+- **Active work**: stopped jobs fold into one line ("3 jobs stopped in the last three days · Show"); Start again and Dismiss are on Work, and a spent subscription is one line. A plan waiting on a Mac is a row there.
 - **Logistics**: renewals, one-person accounts, missing vault links and HQ settings are counted beside **Logistics** in the top bar (`logisticsCount`) and are no longer on Today.
 - **Not on Today**: unfiled notes (a to-do note is already on a to-do list, a job draft is on Work) and out-of-date ratings (on the item).
 

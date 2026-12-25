@@ -728,6 +728,60 @@ export async function queueNoteJob(db: Pool, founder: string, input: Json, pin: 
   return { goal, state: "queued", control: null, ...(context && { told: contextCount(context) }), ...(privateLeftOut && { privateLeftOut }) };
 }
 
+type OwnJob = { objective: string; component: string; loop: Loop | null; cloud: boolean; without: boolean; picture: string | null };
+type Pin = { repository: string; baseline: string | null; components: ReadonlySet<string> };
+/**
+ * A job in a founder's own words with no saved draft behind it: written in HQ (Work → New work), or a stopped job started
+ * again. It is an ordinary job about one map item: a Mac or the cloud plans it, and nothing is built until a founder
+ * approves that plan. `goal` is the page's own id for this press, so pressing twice queues it once.
+ */
+async function queueOwn(db: Pool, founder: string, goal: string, job: OwnJob, pin: Pin) {
+  if (!pin.components.has(job.component)) throw new NoteError("item_required");
+  if (job.cloud && !cloudConfig()) throw new NoteError("cloud_unset");
+  if (job.cloud && job.loop) throw new NoteError("cloud_no_loop");
+  if (job.cloud && job.picture) throw new NoteError("cloud_no_picture");
+  // No draft is saved, so this id names none. It only keeps the packet in the shape every such job has.
+  const note = randomUUID();
+  const { context, details, privateLeftOut } = job.without ? { context: null, details: null, privateLeftOut: 0 }
+    : await gatherContext(db, { component: job.component, task: job.objective, founder, note });
+  const packet = notePacket(goal, note, job.objective, job.component, { repository: pin.repository, baseline: pin.baseline ?? "" }, job.loop,
+    { ...((job.without || context) && { context }), details, picture: job.picture, cloud: job.cloud });
+  try { await queueJob(db, founder, goal, packet); } catch (error) {
+    // The same press, sent twice: it is queued already.
+    if (error instanceof WorkerError && error.code === "already_queued") return { goal, state: "queued", control: null, again: true };
+    throw error;
+  }
+  return { goal, state: "queued", control: null, ...(context && { told: contextCount(context) }), ...(privateLeftOut && { privateLeftOut }) };
+}
+const pressed = (value: unknown) => { if (typeof value !== "string" || !uuid.test(value)) throw new NoteError("invalid_command"); return value; };
+
+/** Work → New work: what the job should do, the map item it is for, and where it runs. */
+export async function queueNewJob(db: Pool, founder: string, input: Json, pin: Pin) {
+  if (input.runner !== undefined && !["cloud", "mac"].includes(String(input.runner))) throw new NoteError("invalid_command");
+  if (typeof input.component !== "string") throw new NoteError("item_required");
+  return queueOwn(db, founder, pressed(input.key), { objective: readObjective(input.objective), component: input.component, loop: queuedLoop(input.loop),
+    cloud: input.runner === "cloud", without: input.context === false, picture: null }, pin);
+}
+
+/**
+ * Starts a stopped job again as a new job: the same words, item, loop and place, against the code as it is now. The plan
+ * is made afresh and needs a founder's approval like any other. The stopped job is then closed, so it is listed once.
+ * Only jobs that began as a founder's words about a map item: a rating check, a read-only check or a session's handoff
+ * is started again where it came from.
+ */
+export async function retryJob(db: Pool, founder: string, input: Json, pin: Pin) {
+  const old = pressed(input.goal), goal = pressed(input.key);
+  const { rows: [job] } = await db.query<{ state: string; packet: Json }>("SELECT state, packet FROM threadflo_hq.worker_jobs WHERE goal=$1", [old]);
+  if (!job) throw new NoteError("unknown_note");
+  const spec = job.packet.spec as Json | undefined, pinned = (job.packet.knowledge as Json | undefined)?.pinned as { components?: unknown[] } | undefined;
+  if (job.packet.kind !== "note" || !["failed", "cancelled"].includes(job.state) || !spec) throw new NoteError("not_a_job");
+  const picture = job.packet.picture as { file?: unknown } | undefined;
+  const result = await queueOwn(db, founder, goal, { objective: readObjective(spec.objective), component: String(pinned?.components?.[0] ?? ""), loop: queuedLoop(job.packet.loop),
+    cloud: job.packet.runner === "cloud", without: job.packet.context === null, picture: typeof picture?.file === "string" ? picture.file : null }, pin);
+  await db.query("UPDATE threadflo_hq.worker_jobs SET state='cancelled', control=NULL, control_by=$2, updated_at=clock_timestamp() WHERE goal=$1 AND state='failed'", [old, founder]);
+  return { ...result, from: old };
+}
+
 /** Jobs queued from a note are about the map, not a session: every founder may read and control them. */
 export async function noteGoals(db: Pick<Pool, "query">, goals: string[]) {
   if (!goals.length) return [];
