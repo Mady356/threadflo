@@ -5,7 +5,10 @@ import { test } from "node:test";
 import { Pool } from "pg";
 import type { NormalizedEvent } from "../lib/communication-lab/types";
 import { MemoryPilotStore, type PilotAccount } from "../lib/communication-pilot/store";
-import { salesChat, salesView, suggestReply } from "../lib/hq-sales/service";
+import { connectMailbox, forgetOutboxStored, handleMail, mailboxByKey } from "../lib/hq-mail/store";
+import { mailSend } from "../lib/hq-sales/outbox";
+import { salesChat, salesView, sendMail, suggestReply, unsendMail } from "../lib/hq-sales/service";
+import { salesPerson } from "../lib/hq-sales/store";
 import { forgetSalesStored, removeKit, removePerson, saveDraft, saveKit, savePerson } from "../lib/hq-sales/store";
 
 const code = (name: string) => ({ code: name });
@@ -28,7 +31,7 @@ test("Sales: the sheet, the kit, drafts and a suggestion, on real Postgres as HQ
   const none = { whatsapp: () => new MemoryPilotStore([]), env: {} };
 
   // Before the migration: the page says so, and nothing is written.
-  await admin.query("DROP TABLE IF EXISTS threadflo_hq.sales_drafts, threadflo_hq.sales_kit, threadflo_hq.sales_people"); forgetSalesStored();
+  await admin.query("DROP TABLE IF EXISTS threadflo_hq.sales_outbox, threadflo_hq.sales_drafts, threadflo_hq.sales_kit, threadflo_hq.sales_people"); forgetSalesStored();
   assert.equal((await salesView(app, mady, founders, null, none)).state, "unstored");
   await assert.rejects(savePerson(app, mady.id, { name: "A", owner: "mady" }, founders), code("sales_unstored"));
   assert.equal((await salesView(null, mady, founders, null, none)).state, "unavailable");
@@ -128,6 +131,69 @@ test("Sales: the sheet, the kit, drafts and a suggestion, on real Postgres as HQ
   assert.equal(calls.length, 3);
   // Nothing of a suggestion is stored.
   assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.sales_drafts")).rows[0].n, 0);
+
+  // ---------------------------------------------------------------- Sending an email: the founder's own mailbox, once
+  await admin.query("DROP TABLE IF EXISTS threadflo_hq.sales_outbox"); forgetOutboxStored();
+  const box = async (key: string) => (await mailboxByKey(app, "Bearer " + key))!;
+  const advikKey = await connectMailbox(app, advik), madyKey = await connectMailbox(app, mady);
+  const read = async (key: string, address: string, send: boolean) => {
+    await handleMail(app, await box(key), { action: "sync", address, state: "ok", complete: true, threads: [["abcdef0123", "5"]], ...(send && { send: true }) });
+    await handleMail(app, await box(key), { action: "thread", thread: "abcdef0123", history: "5", messages: [{ id: "abcdef99", messageId: "<sales-send-test@example.test>", date: "Thu, 24 Dec 2026 10:00:00 +0530", at: Date.parse("2026-12-24T04:30:00Z"),
+      sent: false, from: "Anita <anita@example.test>", to: address, cc: "", subject: "Pricing for two shops", text: "Please send the pricing.", files: [] }] });
+  };
+  await read(advikKey, "advik-" + advik.id.slice(0, 8) + "@example.test", false);
+  const heads = async (who: typeof advik) => (await salesChat(app, who, anita.id, "gmail", none));
+  const anitaRow = await salesPerson(app, anita.id), key = randomUUID();
+  // Before the migration, and with a script that can only read: HQ says why, and sends nothing.
+  assert.deepEqual((await heads(advik)).mail, { can: false, why: "unstored", outbox: [] });
+  await assert.rejects(sendMail(app, advik, { person: anita.id, text: "Hi", key }), code("send_unstored"));
+  // The script's own questions about sending are answered "nothing" until then.
+  assert.deepEqual(await handleMail(app, await box(advikKey), { action: "outbox" }), { items: [] });
+  await sql("022_sales_send.sql"); await sql("022_sales_send.sql"); forgetOutboxStored();
+  assert.equal((await heads(advik)).mail!.why, "old_script");
+  await assert.rejects(sendMail(app, advik, { person: anita.id, text: "Hi", key }), code("send_old_script"));
+  await read(advikKey, "advik-" + advik.id.slice(0, 8) + "@example.test", true);
+  assert.deepEqual((await heads(advik)).mail, { can: true, why: null, outbox: [] });
+  // The conversation is in Advik's mailbox only: Mady cannot send from it, even with a mailbox of her own that can send.
+  await handleMail(app, await box(madyKey), { action: "sync", address: "mady-" + mady.id.slice(0, 8) + "@example.test", state: "ok", complete: true, threads: [], send: true });
+  assert.equal((await heads(mady)).mail!.why, "no_thread");
+  await assert.rejects(sendMail(app, mady, { person: anita.id, text: "Hi", key: randomUUID() }), code("send_no_thread"));
+  // Refused: no text, something like a key, no key for the press, a person with no address.
+  await assert.rejects(sendMail(app, advik, { person: anita.id, text: "   ", key }), code("invalid_draft"));
+  await assert.rejects(sendMail(app, advik, { person: anita.id, text: "The key is sk-ant-" + "a".repeat(40), key }), code("private_text"));
+  await assert.rejects(sendMail(app, advik, { person: anita.id, text: "Hi" }), code("invalid_command"));
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM threadflo_hq.sales_outbox")).rows[0].n, 0);
+  // Send: the draft is cleared, and a second press with the same key is the same email.
+  await saveDraft(app, advik.id, { person: anita.id, channel: "gmail", text: "Hi Anita, pricing is attached." });
+  assert.deepEqual(await sendMail(app, advik, { person: anita.id, text: " Hi Anita, pricing is attached. ", key }), { ok: true, again: false });
+  assert.deepEqual(await sendMail(app, advik, { person: anita.id, text: " Hi Anita, pricing is attached. ", key }), { ok: true, again: true });
+  const waiting = await heads(advik);
+  assert.deepEqual([waiting.draft, waiting.mail!.outbox.map(item => [item.state, item.text, item.by, item.mine])], ["", [["queued", "Hi Anita, pricing is attached.", "advik", true]]]);
+  assert.deepEqual((await heads(mady)).mail!.outbox.map(item => [item.state, item.mine]), [["queued", false]]);
+  // Only the sender takes it back, and only while it waits.
+  const second = randomUUID();
+  await sendMail(app, advik, { person: anita.id, text: "One more thing.", key: second });
+  const secondId = (await admin.query("SELECT id FROM threadflo_hq.sales_outbox WHERE key=$1", [second])).rows[0].id;
+  await assert.rejects(unsendMail(app, mady, { id: secondId }), code("send_gone"));
+  await unsendMail(app, advik, { id: secondId });
+  // Mady's script is offered nothing of Advik's. Advik's gets the one reply once, addressed from the sheet.
+  assert.deepEqual(await handleMail(app, await box(madyKey), { action: "outbox" }), { items: [] });
+  const handed = (await handleMail(app, await box(advikKey), { action: "outbox" })).items as any[];
+  assert.deepEqual(handed.map(item => [item.thread, item.to, item.text]), [["abcdef0123", anitaRow.email, "Hi Anita, pricing is attached."]]);
+  assert.deepEqual(await handleMail(app, await box(advikKey), { action: "outbox" }), { items: [] });
+  await assert.rejects(unsendMail(app, advik, { id: handed[0].id }), code("send_gone"));
+  // Another mailbox's script cannot report on it. Its own script's report is final.
+  await handleMail(app, await box(madyKey), { action: "sent", id: handed[0].id });
+  assert.equal((await heads(advik)).mail!.outbox[0].state, "sending");
+  // Never hearing back shows as not confirmed, and the reply is still not handed over again.
+  assert.equal((await mailSend(app, advik, anitaRow, [], Date.now() + 11 * 60_000)).outbox[0].state, "unconfirmed");
+  await handleMail(app, await box(advikKey), { action: "sent", id: handed[0].id });
+  await handleMail(app, await box(advikKey), { action: "failed", id: handed[0].id });
+  assert.equal((await heads(advik)).mail!.outbox[0].state, "sent");
+  // The record of a send cannot be changed or deleted by the app's own login.
+  await assert.rejects(app.query("UPDATE threadflo_hq.sales_outbox SET body = 'x'"), code("42501"));
+  await assert.rejects(app.query("UPDATE threadflo_hq.sales_outbox SET recipient = 'x@example.test'"), code("42501"));
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.sales_outbox"), code("42501"));
 
   // ---------------------------------------------------------------- Removing a person hides them and drops their drafts
   await saveDraft(app, advik.id, { person: kavya.id, channel: "gmail", text: "Draft" });

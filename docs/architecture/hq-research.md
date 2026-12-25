@@ -55,7 +55,7 @@ Decided by Maadhavan, 25 December 2026 (Figma page 13, frames 114 and 115). On t
 
 **Start work.** Each touched item has "Start work": the same form as Work → New work, with the item chosen and the words filled in from the decision (or the question) and that item's risk and fix. The founder changes them first. It queues an ordinary job, planned before anything is built.
 
-**Chats in the same list.** A chat's recap shows under Active for two weeks after the chat, under the map item its recap names, or under "Not sorted yet" with "Choose what it is about" when it names none. Opening it opens the recap, where its item can be changed. A recap HQ drafts gets its item from the model; one a connected chat saved has the item that chat gave it. HQ does not sort a recap again by itself.
+**One list.** Research has four tabs: Active, Decided, Parked and All chats. All chats is the full list of recaps with its search, filters and the check for disagreements; it is not repeated below the tabs. A chat's recap also shows under Active for two weeks after the chat, under the map item its recap names, or under "Not sorted yet" with "Choose what it is about" when it names none. Opening it opens the recap, where its item can be changed. A recap HQ drafts gets its item from the model; one a connected chat saved has the item that chat gave it. HQ does not sort a recap again by itself.
 
 Setting it up: run `supabase/hq/021_research_questions.sql` in the `threadflo-hq` database. Until then the box says "not set up yet" and the rest of Research works as before. It uses the AI credit HQ already uses.
 

@@ -41,7 +41,18 @@ export type SalesView = {
   whatsapp: "ready" | "none" | "unavailable"; gmail: "ready" | "none" | "unstored" | "unavailable"; suggest: boolean;
 };
 export type ChatMessage = { id: string; at: string; ours: boolean; who: string | null; text: string; subject?: string };
-export type ChatView = { person: string; channel: Channel; messages: ChatMessage[]; draft: string; thread: string | null };
+/** A reply a founder pressed Send on. unconfirmed: handed to the script, which never said what happened. */
+export type OutboxItem = { id: string; text: string; by: string | null; mine: boolean; state: "queued" | "sending" | "sent" | "failed" | "unconfirmed"; at: string };
+/** Whether this founder can send an email to this person from HQ, and why not. */
+export type MailSend = { can: boolean; why: "unstored" | "no_thread" | "old_script" | "unavailable" | null; outbox: OutboxItem[] };
+export const mailSendWhy: Record<NonNullable<MailSend["why"]>, string> = {
+  unstored: "Sending from HQ is not set up yet (022_sales_send.sql). Copy this into your reply in Gmail.",
+  no_thread: "This conversation is not in your own mailbox, so HQ cannot send from it. Copy this into Gmail, or give the conversation your Threadflo label.",
+  old_script: "Your Gmail script can only read. To send from HQ, make a new script in Connections, Gmail: Google will ask for permission to send.",
+  unavailable: "HQ could not check whether it can send just now. Copy this into your reply in Gmail.",
+};
+export const outboxLabel: Record<OutboxItem["state"], string> = { queued: "Waiting for Gmail", sending: "Sending", sent: "Sent", failed: "Not sent", unconfirmed: "Not confirmed" };
+export type ChatView = { person: string; channel: Channel; messages: ChatMessage[]; draft: string; thread: string | null; mail?: MailSend };
 
 const limits = { name: 80, shop: 80, wants: 400, nextStep: 200, title: 80, note: 200, url: 500 } as const;
 export const draftLimit = 4000;
@@ -115,6 +126,9 @@ export const salesMessages: Record<string, string> = {
   sales_unstored: "Sales is not set up yet. Run supabase/hq/020_sales.sql in the HQ database.", not_found: "That is no longer in the sheet.",
   no_chat: "There is no conversation with this person to reply to yet.", suggest_unavailable: "HQ could not write a suggestion just now. Your draft is untouched.",
   kit_full: "The kit holds 30 links at most. Remove one first.",
+  send_unstored: "Sending from HQ is not set up yet. A founder runs supabase/hq/022_sales_send.sql in the HQ database.",
+  send_no_thread: "This conversation is not in your own mailbox, so HQ cannot send from it.", send_old_script: "Your Gmail script can only read. Make a new one in Connections, Gmail.",
+  send_too_many: "Twenty replies are already waiting from you. Let Gmail send those first.", send_gone: "Too late to take that back: Gmail already has it.",
   suggest_off: "Suggestions need HQ's AI credit, which is not set up on this deployment.",
 };
 

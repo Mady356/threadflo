@@ -77,8 +77,43 @@ function readMessage(mailbox: string, raw: any, now: number) {
     subject: line(raw.subject, 300), text: text(raw.text, 20_000), files: (Array.isArray(raw.files) ? raw.files : []).slice(0, 30).map((file: unknown) => line(file, 200)).filter(Boolean) };
 }
 
+// Migration 022 (sending from Sales) is run by hand, later still. Until then a script's questions about sending get "nothing".
+let outbox = false;
+export const forgetOutboxStored = () => { outbox = false; };
+export async function outboxStored(db: Db) {
+  if (outbox) return true;
+  const { rows: [row] } = await db.query("SELECT to_regclass('threadflo_hq.sales_outbox') IS NOT NULL AS found");
+  return outbox = Boolean(row?.found);
+}
+/** How long a reply may stay "handed to the script" before HQ says it never heard back. It is never handed over twice. */
+export const unconfirmedAfterMinutes = 10;
+
+/**
+ * Replies a founder pressed Send on in Sales, for the script of that founder's own mailbox (docs/architecture/hq-sales.md).
+ * `outbox` hands over at most five waiting replies and marks each as handed over in the same statement, so none is
+ * ever given out twice. `sent` and `failed` record what the script then did with one of its own.
+ */
+async function handleOutbox(db: Pool, mailbox: Mailbox, body: any): Promise<Record<string, unknown>> {
+  if (!(await outboxStored(db))) return body.action === "outbox" ? { items: [] } : { ok: true };
+  if (body.action === "outbox") {
+    const { rows } = await db.query(`UPDATE threadflo_hq.sales_outbox SET state = 'sending', taken_at = clock_timestamp()
+      WHERE id IN (SELECT id FROM threadflo_hq.sales_outbox WHERE mailbox = $1 AND state = 'queued' ORDER BY queued_at, id LIMIT 5 FOR UPDATE SKIP LOCKED)
+      RETURNING id, gmail_thread, recipient, body, queued_at`, [mailbox.id]);
+    return { items: rows.sort((a, b) => a.queued_at - b.queued_at).map(row => ({ id: row.id, thread: row.gmail_thread, to: row.recipient, text: row.body })) };
+  }
+  if (typeof body.id !== "string" || !uuid.test(body.id)) throw new MailError("invalid_command");
+  await db.query("UPDATE threadflo_hq.sales_outbox SET state = $3, done_at = clock_timestamp() WHERE id = $1 AND mailbox = $2 AND state = 'sending'", [body.id, mailbox.id, body.action === "sent" ? "sent" : "failed"]);
+  return { ok: true };
+}
+
 export async function handleMail(db: Pool, mailbox: Mailbox, body: any, now = Date.now()): Promise<Record<string, unknown>> {
-  if (body?.action === "sync") return sync(db, mailbox, body);
+  if (body?.action === "outbox" || body?.action === "sent" || body?.action === "failed") return handleOutbox(db, mailbox, body);
+  if (body?.action === "sync") {
+    const answer = await sync(db, mailbox, body);
+    // A script made since 25 December 2026 asked Google for permission to send, and says so on every read.
+    if (await outboxStored(db).catch(() => false)) await db.query("UPDATE threadflo_hq.mail_mailboxes SET can_send = $2 WHERE id = $1 AND can_send IS DISTINCT FROM $2", [mailbox.id, body.send === true]);
+    return answer;
+  }
   if (body?.action !== "thread") throw new MailError("invalid_command");
   if (!gmailId.test(String(body.thread)) || !historyId.test(String(body.history)) || !Array.isArray(body.messages) || body.messages.length > 100) throw new MailError("invalid_command");
   if (!mailbox.address) throw new MailError("sync_first", 409);
@@ -138,9 +173,9 @@ async function sync(db: Pool, mailbox: Mailbox, body: any) {
 // ------------------------------------------------------------------ The founders
 
 async function mailboxes(db: Db, viewer: string): Promise<MailboxView[]> {
-  const { rows } = await db.query(`SELECT m.id, m.owner, m.owner_label, m.address, m.seen_at, m.problem, (SELECT count(*)::int FROM threadflo_hq.mail_threads t WHERE t.mailbox = m.id) AS conversations
+  const { rows } = await db.query(`SELECT m.id, m.owner, m.owner_label, m.address, m.seen_at, m.problem, (SELECT count(*)::int FROM threadflo_hq.mail_threads t WHERE t.mailbox = m.id) AS conversations, coalesce((to_jsonb(m)->>'can_send')::boolean, false) AS can_send
     FROM threadflo_hq.mail_mailboxes m ORDER BY m.created_at, m.id`);
-  return rows.map(row => ({ id: row.id, label: row.owner_label, mine: row.owner === viewer, address: row.address, seenAt: row.seen_at?.toISOString() ?? null, problem: row.problem, conversations: row.conversations }));
+  return rows.map(row => ({ id: row.id, label: row.owner_label, mine: row.owner === viewer, address: row.address, seenAt: row.seen_at?.toISOString() ?? null, problem: row.problem, conversations: row.conversations, canSend: row.can_send }));
 }
 
 export type GmailConnection = Omit<MailView, "conversations">;

@@ -15,7 +15,7 @@ const b64 = (text: string) => Buffer.from(text).toString("base64url");
 
 /** Google's side, made up: just what the script uses, so any other call fails the test. */
 function google({ labels = [{ id: "L1", name: "threadflo" }], threads = {} as Record<string, any>, answer = (_body: any): { status: number; body?: unknown } => ({ status: 200, body: { wanted: Object.keys(threads) } }), pages = 1, tick = 0 } = {}) {
-  const posts: any[] = [], logs: string[] = [], triggers: string[] = ["old"], reads: any[] = [];
+  const posts: any[] = [], logs: string[] = [], triggers: string[] = ["old"], reads: any[] = [], sent: any[] = [];
   let clock = now;
   const list = Object.keys(threads);
   const context = vm.createContext({
@@ -23,24 +23,28 @@ function google({ labels = [{ id: "L1", name: "threadflo" }], threads = {} as Re
     LockService: { getUserLock: () => ({ tryLock: () => true, releaseLock: () => undefined }) },
     ScriptApp: { getProjectTriggers: () => [...triggers], deleteTrigger: (name: string) => triggers.splice(triggers.indexOf(name), 1),
       newTrigger: (name: string) => ({ timeBased: () => ({ everyMinutes: (minutes: number) => ({ create: () => triggers.push(name + minutes) }) }) }) },
-    Utilities: { base64DecodeWebSafe: (text: string) => Buffer.from(text, "base64url"), newBlob: (bytes: Uint8Array) => ({ getDataAsString: () => Buffer.from(bytes).toString("utf8") }) },
+    Utilities: { Charset: { UTF_8: "utf8" }, base64Encode: (text: string) => Buffer.from(text, "utf8").toString("base64"), base64EncodeWebSafe: (text: string) => Buffer.from(text, "utf8").toString("base64url"),
+      base64DecodeWebSafe: (text: string) => Buffer.from(text, "base64url"), newBlob: (bytes: Uint8Array) => ({ getDataAsString: () => Buffer.from(bytes).toString("utf8") }) },
     UrlFetchApp: { fetch: (url: string, options: any) => { assert.equal(url, endpoint); assert.equal(options.headers.Authorization, "Bearer " + key); assert.equal(options.followRedirects, false);
-      const body = JSON.parse(options.payload); posts.push(body); const reply = body.action === "sync" || answer(body).status !== 200 ? answer(body) : { status: 200, body: {} };
+      const body = JSON.parse(options.payload); posts.push(body); const reply = body.action === "sync" || body.action === "outbox" || answer(body).status !== 200 ? answer(body) : { status: 200, body: {} };
       return { getResponseCode: () => reply.status, getContentText: () => JSON.stringify(reply.body) }; } },
     Gmail: { Users: { getProfile: () => ({ emailAddress: "Founder@Example.test" }), Labels: { list: () => ({ labels }) },
       Threads: { list: (_: string, query: any) => { reads.push(query); const page = Number(query.pageToken ?? 0), size = Math.ceil(list.length / pages);
         return { threads: list.slice(page * size, (page + 1) * size).map(id => ({ id, historyId: 77 })), ...(page + 1 < pages && { nextPageToken: String(page + 1) }) }; },
-        get: (_: string, id: string) => { if (threads[id] instanceof Error) throw threads[id]; return threads[id]; } } } },
+        get: (_: string, id: string) => { if (threads[id] instanceof Error) throw threads[id]; if (!threads[id]) throw new Error("no such conversation"); return threads[id]; } },
+      Messages: { send: (message: any, user: string) => { assert.equal(user, "me"); if (message.threadId === "dddddddd9") throw new Error("quota"); sent.push(message); return { id: "new" }; } } } },
   });
   vm.runInContext(gmailScript(endpoint, key), context);
-  return { posts, logs, triggers, reads, run: (name: string) => vm.runInContext(name + "()", context) };
+  return { posts, logs, triggers, reads, sent, run: (name: string) => vm.runInContext(name + "()", context) };
 }
 const mail = (id: string, text: string, over: any = {}) => ({ id, internalDate: String(now), labelIds: ["L1"], payload: { mimeType: "text/plain", headers: [{ name: "From", value: "Shop <shop@example.test>" }, { name: "Message-ID", value: "<" + id + "@example.test>" }, { name: "Subject", value: "Hello" }], body: { data: b64(text) } }, ...over });
 
-test("the script asks for read-only Gmail and holds no code that sends or changes mail", () => {
-  assert.deepEqual(JSON.parse(gmailManifest).oauthScopes.map((scope: string) => scope.split("/").at(-1)).sort(), ["gmail.readonly", "script.external_request", "script.scriptapp"]);
+test("the script asks to read and to send, sends in one place only, and holds no code that changes or deletes mail", () => {
+  assert.deepEqual(JSON.parse(gmailManifest).oauthScopes.map((scope: string) => scope.split("/").at(-1)).sort(), ["gmail.readonly", "gmail.send", "script.external_request", "script.scriptapp"]);
   const text = gmailScript(endpoint, key);
-  assert.ok(!/GmailApp|MailApp|\.(send|modify|trash|untrash|insert|batchModify|batchDelete|import)\(|Drafts|attachments/i.test(text.replace(/ScriptApp/g, "")));
+  assert.ok(!/GmailApp|MailApp|\.(modify|trash|untrash|insert|batchModify|batchDelete|import)\(|Drafts|attachments/i.test(text.replace(/ScriptApp/g, "")));
+  // One call sends, and only inside reply(), which only sendQueued() calls with what HQ handed over.
+  assert.equal(text.match(/\.send\(/g)!.length, 1); assert.ok(text.includes("Gmail.Users.Messages.send(")); assert.equal(text.match(/\breply\(/g)!.length, 2);
   assert.ok(!text.includes("@@")); assert.equal(text.split(key).length, 2);
   for (const bad of ["http://hq.example.test/api", "https://hq.example.test/a'+x"]) assert.throws(() => gmailScript(bad, key));
   assert.throws(() => gmailScript(endpoint, "tfgm_x"));
@@ -50,8 +54,8 @@ test("a run: lists only the label, sends what HQ asks for, names attachments, le
   const run = google({ threads: { aaaaaaaa1: { messages: [mail("bbbbbbbb1", "namaste नमस्ते"), mail("bbbbbbbb2", "draft", { labelIds: ["DRAFT"] }),
     mail("bbbbbbbb3", "", { labelIds: ["SENT"], payload: { mimeType: "multipart/mixed", headers: [{ name: "From", value: "me@example.test" }], parts: [{ mimeType: "text/html", body: { data: [...Buffer.from(html)] } }, { mimeType: "application/pdf", filename: "rates.pdf", body: { attachmentId: "secret" } }] } })] } } });
   run.run("start");
-  assert.deepEqual(run.triggers, ["readLabel10"]); assert.equal(run.reads[0].labelIds.join(), "L1");
-  assert.deepEqual(run.posts[0], { action: "sync", address: "Founder@Example.test", state: "ok", complete: true, threads: [["aaaaaaaa1", "77"]] });
+  assert.deepEqual(run.triggers, ["readLabel10", "sendQueued1"]); assert.equal(run.reads[0].labelIds.join(), "L1");
+  assert.deepEqual(run.posts[0], { action: "sync", address: "Founder@Example.test", state: "ok", send: true, complete: true, threads: [["aaaaaaaa1", "77"]] });
   const { messages, history } = run.posts[1];
   assert.equal(history, "77"); assert.deepEqual(messages.map((message: any) => [message.id, message.sent, message.text, message.files]),
     [["bbbbbbbb1", false, "namaste नमस्ते", []], ["bbbbbbbb3", true, "Rate is ₹500 & up\n\nThanks", ["rates.pdf"]]]);
@@ -64,9 +68,39 @@ test("a run that is cut short, a missing label, an unreadable conversation, and 
   const none = google({ labels: [] }); none.run("readLabel"); assert.deepEqual(none.posts.map(post => post.state), ["no_label"]); assert.equal(none.reads.length, 0);
   const broken = google({ threads: { ...many, aaaaaaa0: new Error("private subject") } }); broken.run("readLabel"); assert.equal(broken.posts.length, 6); assert.match(broken.logs.join(), /1 could not be read/); assert.ok(!broken.logs.join().includes("private"));
   for (const status of [401, 409]) { const retired = google({ answer: () => ({ status }) }); assert.throws(() => retired.run("start"), /open Connections, Gmail/); assert.deepEqual(retired.triggers, []); }
-  const down = google({ answer: () => ({ status: 503 }) }); assert.throws(() => down.run("start"), /next run tries again/); assert.deepEqual(down.triggers, ["readLabel10"]);
+  const down = google({ answer: () => ({ status: 503 }) }); assert.throws(() => down.run("start"), /next run tries again/); assert.deepEqual(down.triggers, ["readLabel10", "sendQueued1"]);
   const long = google({ threads: { aaaaaaaa1: { messages: Array.from({ length: 130 }, (_, i) => mail("bbbbbbb" + i.toString(16).padStart(3, "0"), "y".repeat(30_000))) } } }); long.run("readLabel");
   assert.ok(long.posts[1].messages.length <= 31); assert.equal(long.posts[1].messages.at(-1).id, "bbbbbbb081"); assert.equal(long.posts[1].messages[0].text.length, 20_000);
+});
+test("sending: only what HQ hands over, once each, as a reply in its own conversation, and HQ is told what happened", () => {
+  const thread = { messages: [mail("bbbbbbbb1", "old"), { id: "x", labelIds: ["L1"], payload: { headers: [{ name: "Message-ID", value: "<last@example.test>" }, { name: "Subject", value: "Pricing for\r\nBcc: evil@example.test two shops" }, { name: "References", value: "<first@example.test> junk <second@example.test>" }] } },
+    { id: "d", labelIds: ["DRAFT"], payload: { headers: [{ name: "Message-ID", value: "<draft@example.test>" }] } }] };
+  const hindi = { messages: [{ id: "h", labelIds: [], payload: { headers: [{ name: "Subject", value: "Re: साड़ी के दाम और नई डिज़ाइन की सूची" }] } }] };
+  const items = [{ id: "1", thread: "aaaaaaaa1", to: "anita@example.test", text: "Hi Anita,\nPricing is attached. नमस्ते" }, { id: "2", thread: "cccccccc2", to: "kavya@example.test", text: "दाम भेज रहा हूँ" },
+    { id: "3", thread: "aaaaaaaa1", to: "a@example.test\r\nBcc: evil@example.test", text: "x" }, { id: "4", thread: "aaaaaaaa1", to: "a@example.test", text: "   " }, { id: "5", thread: "../etc", to: "a@example.test", text: "x" },
+    { id: "6", thread: "eeeeeeee7", to: "a@example.test", text: "x" }, { id: "7", thread: "dddddddd9", to: "a@example.test", text: "x" }];
+  const run = google({ threads: { aaaaaaaa1: thread, cccccccc2: hindi, dddddddd9: thread }, answer: body => ({ status: 200, body: body.action === "outbox" ? { items } : {} }) });
+  run.run("sendQueued");
+  // Two are sent. The rest are refused before Gmail is asked, or Gmail refuses them, and none takes the others down with it.
+  assert.deepEqual(run.posts, [{ action: "outbox" }, { action: "sent", id: "1" }, { action: "sent", id: "2" }, ...["3", "4", "5", "6", "7"].map(id => ({ action: "failed", id }))]);
+  assert.deepEqual(run.sent.map(message => message.threadId), ["aaaaaaaa1", "cccccccc2"]);
+  const [first, second] = run.sent.map(message => Buffer.from(message.raw, "base64url").toString("utf8"));
+  const [head, body] = first.split("\r\n\r\n");
+  // The header an email tried to add is one harmless line of the subject, never a header of its own.
+  assert.deepEqual(head.split("\r\n"), ["To: anita@example.test", "Subject: Re: Pricing for Bcc: evil@example.test two shops", "In-Reply-To: <last@example.test>", "References: <first@example.test> <second@example.test> <last@example.test>",
+    "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64"]);
+  assert.equal(Buffer.from(body.replace(/\r\n/g, ""), "base64").toString("utf8"), "Hi Anita,\r\nPricing is attached. नमस्ते");
+  // A subject in Hindi travels in short encoded pieces, and "Re:" is not added twice. No earlier email means no reply headers.
+  const subject = second.split("\r\n\r\n")[0].split("\r\nMIME-Version")[0].split("Subject: ")[1];
+  assert.ok(subject.split("\r\n ").every(piece => /^=\?UTF-8\?B\?[A-Za-z0-9+/=]+\?=$/.test(piece) && piece.length <= 75));
+  assert.equal(subject.split("\r\n ").map(piece => Buffer.from(piece.slice(10, -2), "base64").toString("utf8")).join(""), "Re: साड़ी के दाम और नई डिज़ाइन की सूची");
+  assert.ok(!second.includes("In-Reply-To"));
+  // The log has counts only.
+  assert.deepEqual(run.logs, ["Sent 2 replies from HQ, 5 could not be sent."]);
+  // Nothing waiting: nothing sent, nothing logged. HQ not answering: no error, nothing sent. A retired key stops the script.
+  const idle = google({ answer: () => ({ status: 200, body: { items: [] } }) }); idle.run("sendQueued"); assert.deepEqual([idle.sent.length, idle.logs.length, idle.posts.length], [0, 0, 1]);
+  const down = google({ answer: () => ({ status: 503 }) }); down.run("sendQueued"); assert.deepEqual([down.sent.length, down.triggers], [0, ["old"]]);
+  const retired = google({ answer: () => ({ status: 401 }) }); retired.run("sendQueued"); assert.deepEqual(retired.triggers, []);
 });
 test("people in a header", () => {
   assert.deepEqual(readPeople('"Rao, Asha" <Asha@Example.test>, b@example.test, Asha <asha@example.test>, undisclosed-recipients:;, <x@y@z>'), [{ name: "Rao, Asha", address: "asha@example.test" }, { name: "", address: "b@example.test" }]);
