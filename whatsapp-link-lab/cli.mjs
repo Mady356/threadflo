@@ -3,7 +3,7 @@
 // check: look for a marker that should not be there. unlink: remove the link and everything kept.
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -23,19 +23,33 @@ const run = (file, args) => new Promise(resolve => execFile(file, args, (error, 
 
 // The key to the folder lives in the macOS Keychain, set through standard input: a command's arguments are visible to other programs.
 const key = {
-  async get() { const r = await run('/usr/bin/security', ['find-generic-password', '-s', service, '-a', 'vault-key', '-w']); return r.ok ? r.out.trim() : null; },
-  set: value => new Promise((resolve, reject) => {
-    const p = spawn('/usr/bin/security', ['-i'], { stdio: ['pipe', 'ignore', 'ignore'] });
-    p.on('error', reject);
-    p.on('close', async () => (await key.get()) === value ? resolve() : reject(Error('The Keychain did not save it. Unlock your login keychain and try again.')));
-    p.stdin.end(`add-generic-password -U -s ${service} -a vault-key -w ${value}\n`);
-  }),
-  remove: () => run('/usr/bin/security', ['delete-generic-password', '-s', service, '-a', 'vault-key']),
+  async get(name = 'vault-key') { const r = await run('/usr/bin/security', ['find-generic-password', '-s', service, '-a', name, '-w']); return r.ok ? r.out.trim() : null; },
+  set(value, name = 'vault-key') {
+    if (!/^[A-Za-z0-9_.-]{8,300}$/.test(value)) return Promise.reject(Error('That does not look like a key.'));
+    return new Promise((resolve, reject) => {
+      const p = spawn('/usr/bin/security', ['-i'], { stdio: ['pipe', 'ignore', 'ignore'] });
+      p.on('error', reject);
+      p.on('close', async () => (await key.get(name)) === value ? resolve() : reject(Error('The Keychain did not save it. Unlock your login keychain and try again.')));
+      p.stdin.end(`add-generic-password -U -s ${service} -a ${name} -w ${value}\n`);
+    });
+  },
+  remove: (name = 'vault-key') => run('/usr/bin/security', ['delete-generic-password', '-s', service, '-a', name]),
 };
 
-async function ask(question) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  try { return (await rl.question(question)).trim(); } finally { rl.close(); }
+async function ask(question, { hidden = false } = {}) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+  if (hidden) rl._writeToOutput = text => { if (text.includes(question)) process.stdout.write(question); };
+  try { return (await rl.question(question)).trim(); } finally { rl.close(); if (hidden) process.stdout.write('\n'); }
+}
+
+/** Shows a private page until Ctrl-C. */
+async function show(source, at) {
+  const { viewer } = await import('./view.mjs');
+  const page = await viewer({ source, at });
+  await run('/usr/bin/open', [page.link()]);
+  say('Opened in your browser. It shows real messages: keep it to yourself. Press Ctrl-C here when you are done.');
+  await new Promise(resolve => { for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, resolve); });
+  page.close();
 }
 
 async function parts({ create = false } = {}) {
@@ -113,6 +127,57 @@ const commands = {
     say(`In kept messages: ${found.messages ? 'YES' : 'no'}\nIn the list of chats: ${found.list ? 'YES' : 'no'}\nIn counts: ${found.counts ? 'YES' : 'no'}\nIn the log: ${found.log ? 'YES' : 'no'}`);
     say(any ? '\nFOUND. That is a failure of the test: tell the founders.' : '\nNot found anywhere. Photos and voice notes are kept only for chosen chats and hold no text.');
   },
+  async keys() {
+    say('Two keys let the test read what it kept. They are stored in this Mac\'s Keychain and typed hidden.');
+    say('Messages, photos and voice notes from the chats you chose will be sent to these two services to be read.\n');
+    const ai = await ask('AI key (from console.anthropic.com), or Enter to keep the one saved: ', { hidden: true });
+    if (ai) await key.set(ai, 'ai-key');
+    const voice = await ask('Voice key (from dashboard.sarvam.ai), or Enter to skip voice notes: ', { hidden: true });
+    if (voice) await key.set(voice, 'voice-key');
+    say(`AI key: ${await key.get('ai-key') ? 'saved' : 'missing'}. Voice key: ${await key.get('voice-key') ? 'saved' : 'not set, voice notes will not be transcribed'}.`);
+  },
+  async read() {
+    const p = await parts(), ai = await key.get('ai-key'), voice = await key.get('voice-key');
+    if (!p) return say('Not linked yet. Run "npm run link".');
+    if (!ai) return say('No AI key yet. Run "npm run keys".');
+    const { claude, sarvam } = await import('./ai.mjs'), { read, summary } = await import('./read.mjs');
+    const limit = Number(process.argv[3]) > 0 ? Number(process.argv[3]) : 400;
+    say(`Reading up to ${limit} messages that have not been read yet. This sends them to the AI service.\n`);
+    const done = await read({ vault: p.vault, ask: claude({ key: ai }), hear: voice ? sarvam({ key: voice }) : null, limit, log });
+    say(`\nRead ${done.messages} message(s) and drafted ${done.items} record(s). Voice notes transcribed: ${done.voice}, not possible: ${done.voiceFailed}.`);
+    if (done.left) say(`${done.left} more are waiting. Run "npm run read" again to carry on.`);
+    say(`\n${summary(p.vault)}\n\nRun "npm run view" to look at them and mark each record right or wrong.`);
+  },
+  async view() {
+    const p = await parts();
+    if (!p) return say('Not linked yet. Run "npm run link".');
+    const { chatOf, gather, mark, photoOf } = await import('./read.mjs');
+    await show({ data: () => gather(p.vault), file: (ref, id) => { const chat = chatOf(p.vault, ref); return chat ? photoOf(p.vault, chat, id) : null; }, mark: (k, ok, note) => mark(p.vault, k, ok, note) });
+  },
+  async summary() { const p = await parts(); if (!p) return say('Not linked yet.'); const { summary } = await import('./read.mjs'); say(summary(p.vault)); },
+  async export() {
+    const p = await parts();
+    if (!p) return say('Not linked yet. Run "npm run link".');
+    const { gather } = await import('./read.mjs'), { passphrase, seal } = await import('./pack.mjs');
+    say('This makes one encrypted file with the chats you chose, their photos and voice notes, and what the reader made of them.');
+    say('Phone numbers are left out. Names and messages are in it, so send it only to the other founder.\n');
+    if ((await ask('Type yes to make the file: ')).toLowerCase() !== 'yes') return say('Nothing was made.');
+    const files = {}, data = gather(p.vault, { files }), pass = passphrase();
+    const path = join(homedir(), 'Desktop', `Threadflo link test ${new Date().toISOString().slice(0, 10)}.tflab`);
+    writeFileSync(path, seal({ v: 1, data, files }, pass), { mode: 0o600 });
+    say(`\nMade: ${path}`);
+    say(`Passphrase: ${pass}\n`);
+    say('Send the file one way (AirDrop, Drive) and tell the passphrase another way (a call). Never both in one message.');
+    say('Delete the file from the Desktop once it has been received.');
+  },
+  async open() {
+    const path = process.argv[3];
+    if (!path) return say('Use: npm run open -- "/path/to/Threadflo link test 2026-12-26.tflab"');
+    const { open } = await import('./pack.mjs');
+    const pack = open(readFileSync(path), await ask('Passphrase (it stays hidden): ', { hidden: true }));
+    say('Opened in memory only: nothing from the file is written to this Mac.');
+    await show({ data: () => pack.data, file: (ref, id) => pack.files[`${ref}:${id}`] ?? null, mark: null }, 47833);
+  },
   unlink: () => locked(async () => {
     const p = await parts();
     if (!p) return say('Nothing to remove.');
@@ -126,11 +191,11 @@ const commands = {
       } });
       setTimeout(() => resolve(false), 30_000);
     });
-    p.login.wipe(); p.vault.wipe(); await key.remove();
+    p.login.wipe(); p.vault.wipe(); await key.remove(); await key.remove('ai-key'); await key.remove('voice-key');
     say(unlinked ? 'Unlinked from WhatsApp, and removed from this computer.' : 'Removed from this computer. Check the phone too: WhatsApp > Settings > Linked devices > Threadflo test > Log out.');
   }),
 };
 
-if (!commands[command]) { say('Use: npm run link, start, report, check or unlink'); process.exit(1); }
+if (!commands[command]) { say('Use: npm run link, start, report, check, keys, read, view, summary, export, open or unlink'); process.exit(1); }
 if (process.platform !== 'darwin') { say('Step 1 of this test runs on a Mac.'); process.exit(1); }
 commands[command]().then(() => process.exit(0), error => { say(`\n${error.message}`); process.exit(1); });

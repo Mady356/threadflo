@@ -12,6 +12,12 @@
     "start": "node cli.mjs run",
     "report": "node cli.mjs report",
     "check": "node cli.mjs check",
+    "keys": "node cli.mjs keys",
+    "read": "node cli.mjs read",
+    "view": "node cli.mjs view",
+    "summary": "node cli.mjs summary",
+    "export": "node cli.mjs export",
+    "open": "node cli.mjs open",
     "unlink": "node cli.mjs unlink",
     "test": "node --test *.test.mjs"
   },

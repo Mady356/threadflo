@@ -5,8 +5,9 @@ with photos and voice notes, while keeping only the chats they choose. Plan and 
 "WhatsApp link test on Advik's number" (`product/whatsapp-link-test-plan-20261225.md`). This is step 1, on a Mac.
 
 It is separate from the merchant app and from HQ's connector (`hq-whatsapp-mac`). It borrows three files from that
-connector: the encrypted folder, the list of chats, and the filter that drops chats nobody chose. It sends nothing to
-HQ, to Threadflo's servers or to any AI. It has no code that can send a WhatsApp message.
+connector: the encrypted folder, the list of chats, and the filter that drops chats nobody chose. Linking and keeping send nothing
+anywhere. Reading, a separate command, sends chosen chats to two outside services (see below). Nothing goes to HQ or
+to Threadflo's servers. It has no code that can send a WhatsApp message.
 
 ## Before anyone runs it
 - Linking this way is against WhatsApp's terms. WhatsApp can restrict or ban the number, even for reading.
@@ -39,6 +40,34 @@ npm run link
 
 `npm run unlink` removes the link and everything the test kept. Run the report first.
 
+## Reading what was kept
+This part sends content off the Mac, to two services, for the chosen chats only: messages and photos to Anthropic's
+AI to be read, and voice notes to Sarvam to be written down. The founders approved this for the test on 25 Dec 2026.
+
+```
+npm run keys      # once: type the AI key and the voice key, hidden. They go in the Keychain
+npm run read      # reads up to 400 unread messages. Run again to carry on
+npm run view      # a private page: types of message, the records drafted, and Right / Wrong for each
+npm run summary   # counts only, safe to paste into the project
+```
+
+The reader sorts each message into a type and drafts the records the designs show: a purchase, an order, a job, an
+answer, a promise, something asked for. It does nothing with them. Voice notes longer than 30 seconds are not
+transcribed. Nothing is read or paid for twice.
+
+## Showing the other founder
+```
+npm run export
+```
+makes one encrypted file on the Desktop and prints a passphrase. The file holds the chosen chats, their photos and
+voice notes, and what the reader made of them, with people's phone numbers left out. Send the file one way and say the
+passphrase another way, never both in one message. The other founder, on a Mac with this folder installed:
+
+```
+npm run open -- "/path/to/Threadflo link test 2026-12-26.tflab"
+```
+It opens in memory only and can be looked at, not changed. Delete the file from both Macs when the test ends.
+
 ## What it keeps, and where
 `~/Library/Application Support/Threadflo WhatsApp link test/`, encrypted with a key in the macOS Keychain:
 - `login/`: WhatsApp's keys for this link. Emptied when the link ends.
@@ -50,8 +79,7 @@ Photos and voice notes older than a few weeks are often no longer on WhatsApp's 
 does not ask the phone to upload them again.
 
 ## Not here yet
-Running on a server, noticing a dropped link within minutes, Windows, transcription and reading. Those are steps 2 and 3
-of the plan.
+Running on a server, noticing a dropped link within minutes, Windows, and a second voice service to compare with.
 
 ## Tests
 `npm test`, with made-up numbers and messages and no network.
