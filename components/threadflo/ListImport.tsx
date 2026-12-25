@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { writeCsv } from "@/lib/threadflo/csv";
 import { isMasterKind, masterLists, maxCsvBytes, type MasterImport, type MasterKind } from "@/lib/threadflo/master-csv";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import { StartFromFile } from "./StartFromFile";
+import { StartFromFile, type OwnFile } from "./StartFromFile";
 import { ActionLink, Alert, Button, Field, NavigationRow, Screen } from "./ui";
 import "./list-import.css";
 
@@ -58,7 +58,8 @@ export function ListImport({ entity, actor, canImport, children }: {
   const [interrupted, setInterrupted] = useState(false);
   const [message, setMessage] = useState("");
   const [filename, setFilename] = useState("");
-  // Parts of one converted file, waiting their turn. Kept in this tab only.
+  // The shop's own file with the answers about it, and the parts made from it, waiting their turn. Kept in this tab only.
+  const [own, setOwn] = useState<OwnFile | null>(null);
   const [queue, setQueue] = useState<{ files: File[]; at: number } | null>(null);
   const ownFiles = useWorkspaceBootstrap().data?.flags?.startFromFiles === true;
   useEffect(() => { setRef(remembered(key)); }, [key]);
@@ -78,7 +79,7 @@ export function ListImport({ entity, actor, canImport, children }: {
     setMessage("");
   }
 
-  async function review(file: File, as: MasterKind = kind) {
+  async function review(file: File, as: MasterKind = kind, fromOwnFile = false) {
     setMessage("");
     if (file.size > maxCsvBytes) { setMessage("Choose a CSV up to 2 MB."); return; }
     const next = { id: crypto.randomUUID(), kind: as };
@@ -86,7 +87,9 @@ export function ListImport({ entity, actor, canImport, children }: {
     setFilename(file.name);
     setTask("review");
     try {
-      setReport(await getImport(importUrl(entity, next, { action: "review", file: file.name }), { method: "POST", body: file }));
+      // Rows made from the shop's own file keep the row numbers they have there.
+      const params = { action: "review", file: file.name, ...(fromOwnFile ? { rows: "original" } : {}) };
+      setReport(await getImport(importUrl(entity, next, params), { method: "POST", body: file }));
     } catch (error) {
       if (error instanceof ImportRequestError && error.status < 500 && error.status !== 409) {
         remember(null);
@@ -103,7 +106,7 @@ export function ListImport({ entity, actor, canImport, children }: {
     setReport(null);
     setInterrupted(false);
     setQueue(files.length > 1 ? { files, at } : null);
-    void review(files[at], as);
+    void review(files[at], as, true);
   }
 
   async function check() {
@@ -151,7 +154,12 @@ export function ListImport({ entity, actor, canImport, children }: {
   const ownKinds = (Object.keys(masterLists) as MasterKind[]).filter(value => canImport[value]);
   const part = queue ? "Part " + (queue.at + 1) + " of " + queue.files.length : "";
   const nextPart = queue && queue.at + 1 < queue.files.length ? queue.at + 1 : 0;
+  const canUseOwn = ownFiles && !ref && Boolean(entity) && ownKinds.length > 0;
 
+  if (own && canUseOwn && !taskScreen) return (
+    <StartFromFile entity={entity} own={own} onChange={setOwn} kinds={ownKinds} message={message} onReview={reviewParts}
+      onClose={() => { setOwn(null); setMessage(""); }} />
+  );
   if (!taskScreen) return (
     <Screen title="Import / export" back="/more/settings" detail>
       <section className="tf-stack">
@@ -160,8 +168,10 @@ export function ListImport({ entity, actor, canImport, children }: {
           <Field label="Import list" value={kind} options={Object.entries(masterLists).map(([value, list]) => ({ value, label: list.label }))}
             onChange={value => { if (isMasterKind(String(value))) { setKind(String(value) as MasterKind); setMessage(""); } }} />
         </div>
-        {ownFiles && !ref && entity && ownKinds.length
-          ? <StartFromFile key={kind} entity={entity} kind={kind} kinds={ownKinds} onReview={reviewParts} /> : null}
+        {canUseOwn ? <Button onClick={() => {
+          setOwn({ kind: canImport[kind] ? kind : ownKinds[0], file: null, choices: {}, read: null });
+          setMessage("");
+        }}>Use your own Excel or CSV</Button> : null}
         <p className="tf-cap">Choose a UTF-8 CSV up to 2 MB and 500 rows. Only Name is required.</p>
         <Button onClick={() => saveCsv("threadflo-" + kind + "-template.csv", [masterLists[kind].headers])}>Download CSV template</Button>
         {ref ? <Button onClick={check} loading={task === "check"}>{task === "check" ? "Checking import…" : "Check previous import"}</Button>
@@ -178,16 +188,19 @@ export function ListImport({ entity, actor, canImport, children }: {
     </Screen>
   );
 
-  // Nothing is saved until confirmation starts, so leaving an unconfirmed review frees the file picker.
-  const abandon = () => leave(Boolean(report && !report.confirmed));
-  const back = <Button disabled={!!task} onClick={abandon}>Back to settings</Button>;
-  const done = <Button onClick={() => leave(true)}>Done</Button>;
+  // Nothing is saved until confirmation starts, so leaving an unconfirmed review frees the file picker, or goes back to the
+  // shop's own file. Once something may be saved, the original import has to be checked first.
+  const unsaved = Boolean(report && !report.confirmed && !interrupted);
+  const abandon = () => { if (!unsaved) setOwn(null); leave(unsaved); };
+  const finish = () => { setOwn(null); leave(true); };
+  const back = <Button disabled={!!task} onClick={abandon}>{own && unsaved ? "Back to your file" : "Back to settings"}</Button>;
+  const done = <Button onClick={finish}>Done</Button>;
   const file = <div className="tf-import-file">
     <p>{report?.file || filename || "CSV import"}</p>
     <p>{list.label}{report ? " · " + count(report.rows.length, "row") : ""}{part ? " · " + part : ""}</p>
   </div>;
   if (interrupted) return (
-    <Screen className="tf-import-task" detail title="Import list" onBack={() => leave(false)}
+    <Screen className="tf-import-task" detail title="Import list" onBack={abandon}
       footer={<>{back}<Button variant="primary" onClick={check} loading={task === "check"}>{task === "check" ? "Checking import…" : "Check import"}</Button></>}>
       {file}
       <Alert title="Import not yet confirmed" tone="watch"><p>{message || "Connection interrupted."}</p></Alert>
@@ -226,7 +239,7 @@ export function ListImport({ entity, actor, canImport, children }: {
   const partial = exists + corrections > 0;
   const noun = report.kind === "items" ? "items" : list.label.toLowerCase();
   return (
-    <Screen className="tf-import-task" detail title="Import list" onBack={() => leave(true)}
+    <Screen className="tf-import-task" detail title="Import list" onBack={finish}
       footer={<>{done}{queue && nextPart
         ? <Button variant="primary" onClick={() => reviewParts(report.kind, queue.files, nextPart)}>
           {"Review part " + (nextPart + 1) + " of " + queue.files.length}

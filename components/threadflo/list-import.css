@@ -82,22 +82,19 @@
   display: none;
 }
 
-/* Use your own Excel or CSV: one inline panel on the import screen. */
-.tf-own-file {
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--tf-border);
-  border-radius: 16px;
-  background: var(--tf-card);
-  min-width: 0;
-}
+/* Your own Excel or CSV: the step before the review, in the same screen style. */
+.tf-own-file .tf-stack { gap: 8px; }
+.tf-own-file .tf-eyebrow { margin: 0; }
+.tf-app .tf-own-file .tf-alert ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
 
-.tf-own-file > .tf-eyebrow { margin: 4px 0 0; }
-.tf-own-file .tf-field small { display: block; font-size: 12px; line-height: 1.4; }
-.tf-own-file .tf-field.tf-watch small { color: var(--tf-warning); }
+.tf-own-file .tf-field { flex-wrap: wrap; gap: 0 12px; }
 .tf-own-file .tf-field select { text-overflow: ellipsis; }
-.tf-own-file input[type="file"] { min-height: 44px; max-width: 100%; font: 400 13px/20px var(--tf-font); }
-.tf-own-file-count { font: 600 15px/20px var(--tf-font); }
+.tf-own-file .tf-field small {
+  flex: 1 0 100%;
+  padding: 0 0 12px;
+  color: var(--tf-warning);
+  font: 400 12px/17px var(--tf-font);
+}
 
 .tf-own-file-list { list-style: none; margin: 0; padding: 0; }
 .tf-own-file-list li {
@@ -106,7 +103,6 @@
   font: 400 13px/20px var(--tf-font);
   overflow-wrap: anywhere;
 }
-.tf-own-file-list li:last-child { border-bottom: 0; }
 
 .tf-own-file-tick {
   display: flex;
@@ -114,7 +110,6 @@
   gap: 10px;
   min-height: 44px;
   cursor: pointer;
-  color: var(--tf-muted);
 }
 .tf-own-file-tick input { width: 20px; height: 20px; flex: none; accent-color: var(--tf-primary); }
 

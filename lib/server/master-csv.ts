@@ -65,7 +65,7 @@ export async function importRequest(request: Request) {
     try {
       const bytes = await (await boundedBody(request, maxCsvBytes)).arrayBuffer();
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-      parsed = prepareMasterCsv(kind, text);
+      parsed = prepareMasterCsv(kind, text, params.get("rows") === "original");
       fingerprint = createHash("sha256").update(filename).update("\0").update(Buffer.from(bytes)).digest("hex");
     } catch (error) {
       const message = error instanceof VisionError && error.status === 413 ? "Choose a CSV up to 2 MB."
