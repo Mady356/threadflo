@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import {HomeHeader} from "../foundation";
 import {ApprovedIcon} from "../ApprovedIcon";
 import {Button,DirectoryRecord,IconButton,Sheet} from "../ui";
+import {AlterationGroups} from "../checks/AlterationGroups";
 import {SalesNavigator} from "./SalesNavigator";
 import {SalesNewAction} from "./SalesSaleGuard";
 import {readServiceWorkPage,serviceStageLabel,type ServiceWorkRow} from "@/lib/threadflo/sales-service-worklist";
@@ -68,7 +69,7 @@ export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) 
       <div className="sales-v2-order-tools">{showFilterSummary && filters.work.length>0?<div className="sales-v2-order-applied">{filters.work.map(value=><button type="button" key={value} aria-label={`Remove ${workOptions.find(([key])=>key===value)?.[1]} filter`} onClick={()=>reset({...filters,work:filters.work.filter(v=>v!==value)})}>{workOptions.find(([key])=>key===value)?.[1]} <span aria-hidden="true">×</span></button>)}</div>:null}<span className="tf-filter-tool"><IconButton icon="filter" label="Filter Sales Orders" aria-description={activeFilters ? `${activeFilters} active filters` : undefined} aria-haspopup="dialog" aria-expanded={sheet==="filter"} onClick={()=>setSheet("filter")}/>{showFilterSummary && activeFilters>0?<span className="final-filter-count">{activeFilters}</span>:null}</span><IconButton icon="sort" label="Sort Sales Orders" aria-haspopup="dialog" aria-expanded={sheet==="sort"} onClick={()=>setSheet("sort")}/></div>
       <h2>{serviceView?"Customer alterations":filters.work.length===1?workOptions.find(([key])=>key===filters.work[0])?.[1]:"Open Sales Orders"}</h2>
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(n=>n+1)}>Retry</Button></div>:null}
-      {serviceView?services.map(row=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{row.reference} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small></Link>):orders.map(order=>(
+      {serviceView?<AlterationGroups entity={entity} rows={services} more={next!==null} row={(row,promised)=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{row.reference} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small>{promised?<small>{promised}</small>:null}</Link>}/>:orders.map(order=>(
         <DirectoryRecord key={order.id} className="so-order-row" name={order.customer.name}
           detail={[order.reference,orderWorkSummary(order,summaries[order.id],filters.work.length===1&&filters.work[0]==='production')].filter(Boolean).join(" · ")}
           href={`/sales/orders?id=${order.id}`} />

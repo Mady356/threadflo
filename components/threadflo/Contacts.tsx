@@ -16,6 +16,7 @@ import { MoreSurface } from "./MoreSurface";
 import { WorkerAdvances, type WorkerAdvance } from "./production/WorkerAdvances";
 import { WorkerPayment, WorkerPaymentReceipt, validReceipt, type PostedPayment } from "./production/WorkerPayment";
 import { ContactEditor } from "./ContactEditor";
+import { WorkerPieces } from "./checks/WorkerPieces";
 import {
   ActionLink,
   Button,
@@ -770,6 +771,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       </span>
                       <span aria-hidden="true">›</span>
                     </button>
+                    <WorkerPieces entity={entity} worker={id} name={party.name} back={paneReturn} />
                     <button
                       className="more-menu-row"
                       onClick={() => selectPane("charges")}
