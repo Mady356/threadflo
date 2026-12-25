@@ -17,7 +17,7 @@ Why the lab doesn't run on the existing `comms_*` tables: v1 is shaped around th
 
 ```
 Providers (replaceable)                     declare capabilities; normalize() is pure
-  simulated_linked_device │ simulated_cloud_api │ meta_cloud_api* │ periskope*      (* not built: needs approval)
+  simulated_linked_device │ simulated_cloud_api │ meta_cloud_api │ periskope      (real providers: read-only, used by the pilot, see ../pilot/README.md)
             │  raw payload (webhook or history page)
             ▼
 Communication Engine  lib/communication-lab/engine.ts

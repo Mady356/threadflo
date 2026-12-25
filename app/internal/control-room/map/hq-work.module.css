@@ -157,7 +157,9 @@ details.block > .block > h2 { display: none; }
 /* From Slack: a message, what it is filed under, and the founder's attach control. No Figma frame yet (hq-slack.md). */
 .slack { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--hq-ink); font-size: 13px; line-height: 20px; margin: 2px 0 0; }
 .slack[data-withheld] { color: var(--hq-muted); font-style: italic; }
-.approval .file { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.hq .tick { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.approval .file, .hq .file { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.hq .file .select { flex: 0 1 auto; width: auto; }
 .hq .select {
   min-height: 36px; max-width: 100%; margin: 0; padding: 0 10px; border: 1px solid var(--hq-rule); border-radius: 9px;
   background: var(--hq-paper); color: var(--hq-ink); font-size: 13px; line-height: 20px;

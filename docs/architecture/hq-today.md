@@ -26,22 +26,25 @@ Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `9
 | Out of tokens | A Mac reported `provider_exhausted` in the last day, until the time it gave (a day when it gave none) | The subscription resets | Open job |
 | Job stalled | The Mac lost the job and has been silent for 30 minutes (the lease lapses 90 seconds after the last heartbeat; before 30 minutes the job is a Running now card, "Not heard from") | The same Mac reclaims it, or a founder releases or cancels it | Release (opens the job, where Release asks first) |
 | Plan to approve | A plan waits for a founder's approval | Approved, replaced or cancelled | Approve plan |
-| Waiting on a Mac | An approved plan waits for a person to confirm it on a Mac | Confirmed or declined on the Mac | Open job |
-| Slack question | A question note is open | Marked answered | Answer (opens the note in place) |
+| Waiting on a Mac | An approved plan waits for a Mac: for a person's click there, or for its own start of a small job | Confirmed or declined on the Mac | Open job |
+| Question from Slack or a [chat](hq-chat-connector.md) | A question note is open | Marked answered | Answer (opens the note in place) |
+| WhatsApp: Reply to / Follow up with | On a founder's own number that lists this founder: the contact wrote last over 24 hours ago (amber), or we wrote last and they have not answered for 3 days ([pilot README](../communications/pilot/README.md)) | Someone replies, or the contact is no longer tracked | Open chats |
+| WhatsApp: Reply in / Follow up in | A group the founder chose: someone mentioned or replied to them over 24 hours ago (amber), or they wrote last and nobody answered for 3 days | They write in the group, or stop tracking it | Open chats |
+| WhatsApp has stopped updating | The connector on a founder's Mac was refused or unlinked by WhatsApp, or has not been connected for a day. Shown first: the other WhatsApp rows may be out of date | It connects again | Open chats |
 | Renewal | An account renews within 30 days or its date has passed (overdue first) | The date is moved on in Logistics | Renew (Logistics) |
 | One person can sign in | An account has nobody besides its owner | Someone is added | Share access |
 | Missing from vault | An account has no vault link or item name | One is recorded | Add link |
 | HQ setting | A required setting is missing or malformed (`settingsStatus`, names only) | It is set on Vercel and the HQ redeploys | Open settings |
-| Unfiled Slack note | An open to-do or job draft note is not filed under an item | Attached to an item | Attach (opens the note in place) |
+| Unfiled note (Slack or a chat) | An open to-do or job draft note is not filed under an item | Attached to an item | Attach (opens the note in place) |
 | Rating out of date | The latest agent verdict for an item was judged against an older manifesto | The item is judged again | Re-rate (the item's brief) |
 
-The five most urgent are shown; the rest fold into one line: "3 more, less urgent: 1 unfiled Slack note, 1 rating out of date, 1 one-person account". The number beside **Today** in the top bar, in the tab title and on the app icon counts every row, shown or folded (`attentionCount`).
+The five most urgent are shown; the rest fold into one line: "3 more, less urgent: 1 unfiled note, 1 rating out of date, 1 one-person account". The number beside **Today** in the top bar, in the tab title and on the app icon counts every row, shown or folded (`attentionCount`).
 
 HQ checks its own settings and Logistics' entries itself; it never asks a founder to look in Vercel or the vault. It cannot read Vercel or the vault, so the design's "Setting HQ cannot see · Mark checked" row is not built.
 
 ### Running now
 
-`runningCards` and `macRows`. One card per job a Mac holds, plus approved plans that wait for a person at a Mac and jobs whose Mac has been silent for less than 30 minutes. Newest first. A card leaves when the job finishes.
+`runningCards` and `macRows`. One card per job a Mac holds, plus approved plans that wait for a Mac and jobs whose Mac has been silent for less than 30 minutes. Newest first. A card leaves when the job finishes.
 
 | Step (tag) | When | Line |
 | --- | --- | --- |
@@ -69,7 +72,8 @@ One list per founder side by side, "Mady's to-dos" and "Advik's to-dos", the sig
 - **Sources.** Every to-do says where it came from:
   - **Slack** ("From Slack · Mady", linked to the message): every note of kind `todo` (`/hq todo …`, or Send to HQ → To-do) becomes a to-do once HQ has read it (`finishNote` → `todoFromNote`). The owner is the one the note names, else whoever sent it. The first time HQ sees migration 008, every to-do note already sent is copied once (`backfillNoteTodos`). A note read again rewrites its to-do only while no founder has changed it in HQ. Changing the to-do never rewrites the note.
   - **HQ** ("Added in HQ by Mady").
-  - **Jobs** ("From job · <title>", linked to the job): when a job's result, verdict or report is ready (`candidate_ready` or `awaiting_delivery`, finished in the last fourteen days), "Review the result of “<title>”" goes on the list of the founder who queued it, once (`syncJobTodos`, run on the founder API read). HQ must know which founder that is: they opened HQ once since 008. A handoff job belongs to a session, so its to-do reads "Review the result of a session job" and does not name it.
+  - **A chat** ("From a chat · Mady"): added by a founder from a connected Claude chat ([hq-chat-connector.md](hq-chat-connector.md), migration 011).
+  - **Jobs** ("From job · <title>", linked to the job): when a job's result, verdict or report is ready (`candidate_ready` or `awaiting_delivery`, finished in the last fourteen days), "Review the result of “<title>”" goes on the list of the founder who queued it, once (or "Review the draft pull request for “<title>”" when the job opened one) (`syncJobTodos`, run on the founder API read). HQ must know which founder that is: they opened HQ once since 008. A handoff job belongs to a session, so its to-do reads "Review the result of a session job" and does not name it.
 - One to-do per Slack note and per job (`unique (source, source_ref)`), so reading a note again, seeing a finished job again, or a deleted to-do never makes a second one.
 
 ### Recent decisions and Since you were last here
@@ -103,6 +107,10 @@ Founder API (`/api/internal/hq-worker/founder`), founders only, on the hosted HQ
 
 - `scripts/hq-today-tests.ts` in `test:atlas`: attention ranking, counts per kind, the folded line and the badge; what clears a row; stalled detection; the running steps; the Macs strip; the to-do lists, due words, "Edited by", where a dragged row lands; strict input and the secret screen; which list is the viewer's; founder-only API.
 - `scripts/hq-worker-tests.ts` (`test:hq-worker`, real Postgres): before 008 nothing fails; 008 twice and its grants; the backfill and Slack notes once; add, edit, reassign, reorder, done and back, stale changes refused, soft delete; job to-dos once, for the founder who queued it.
+
+## WhatsApp button
+
+Today's header shows **WhatsApp** beside **New work** when WhatsApp is on and at least one account lists the reading founder. It opens the outreach page (frames 97–99).
 
 ## Differences from the frames
 

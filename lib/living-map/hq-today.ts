@@ -1,7 +1,11 @@
+import type { WhatsAppAttention } from "@/lib/communication-pilot/attention-view";
 import { accountFlags, daysUntil, formatMoney, minor, personName, type LogisticsView } from "./hq-logistics-view";
-import type { NoteView, NotesView } from "./hq-slack-notes-view";
+import { isChatNote, type NoteView, type NotesView } from "./hq-slack-notes-view";
+import { cloudDevice, cloudName } from "./hq-cloud-view";
 import { agentName, awaitsMac, formatDuration, isExhausted, isJudgeJob, isLeased, isStewardJob, jobPath, needsApproval, reasonText,
   isOnline, type WorkerDeviceView, type WorkerJobView } from "./hq-work";
+import { jobDelivery } from "./hq-delivery";
+import { jobShip, shipText } from "./hq-ship";
 import type { VerdictSummary } from "./manifesto-verdict";
 
 /**
@@ -18,7 +22,7 @@ export type TodayActivityView = { progress: ProgressView[]; builders: BuildersVi
 /** The part of Logistics that can need attention. */
 export type LogisticsAttentionView = Pick<LogisticsView, "state" | "today" | "accounts" | "settings">;
 
-export type AttentionKind = "stopped" | "tokens" | "stalled" | "plan" | "mac" | "question" | "renewal" | "owner_only" | "vault" | "setting" | "unfiled" | "stale";
+export type AttentionKind = "stopped" | "tokens" | "stalled" | "plan" | "mac" | "question" | "whatsapp" | "renewal" | "owner_only" | "vault" | "setting" | "unfiled" | "stale";
 export type AttentionItem = {
   key: string; kind: AttentionKind;
   /** warn: amber eyebrow and tile. accent: a founder's next step on a job. quiet: grey. */
@@ -31,13 +35,13 @@ export type AttentionItem = {
   note?: string;
 };
 
-/** Order on Today: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then Logistics, then unfiled notes and stale ratings. */
-export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
+/** Order on Today: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then WhatsApp chats, then Logistics, then unfiled notes and stale ratings. */
+export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "whatsapp", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
 const nouns: Record<AttentionKind, [string, string]> = {
   stopped: ["stopped job", "stopped jobs"], tokens: ["subscription out of tokens", "subscriptions out of tokens"], stalled: ["stalled job", "stalled jobs"],
-  plan: ["plan to approve", "plans to approve"], mac: ["job waiting on a Mac", "jobs waiting on a Mac"], question: ["Slack question", "Slack questions"],
+  plan: ["plan to approve", "plans to approve"], mac: ["job waiting on a Mac", "jobs waiting on a Mac"], question: ["open question", "open questions"], whatsapp: ["WhatsApp chat", "WhatsApp chats"],
   renewal: ["renewal", "renewals"], owner_only: ["one-person account", "one-person accounts"], vault: ["account missing from the vault", "accounts missing from the vault"],
-  setting: ["setting to fix", "settings to fix"], unfiled: ["unfiled Slack note", "unfiled Slack notes"], stale: ["rating out of date", "ratings out of date"],
+  setting: ["setting to fix", "settings to fix"], unfiled: ["unfiled note", "unfiled notes"], stale: ["rating out of date", "ratings out of date"],
 };
 
 /** A job that failed is shown for three days: the queue has no way to close a failed job. */
@@ -66,11 +70,11 @@ export const defaultContext = (now = Date.now()): TodayContext => ({
 
 export type TodayData = {
   jobs: WorkerJobView[]; devices: WorkerDeviceView[]; activity?: TodayActivityView | null; notes?: NotesView | null;
-  logistics?: LogisticsAttentionView | null; verdicts?: Pick<VerdictSummary, "component" | "manifestoRevision" | "goal" | "at" | "overall">[] | null;
+  logistics?: LogisticsAttentionView | null; whatsapp?: WhatsAppAttention[] | null; verdicts?: Pick<VerdictSummary, "component" | "manifestoRevision" | "goal" | "at" | "overall">[] | null;
 };
 
 const macOf = (devices: Pick<WorkerDeviceView, "id" | "name">[], id: string | null | undefined, fallback?: string | null) =>
-  devices.find(device => device.id === id)?.name ?? fallback ?? "a Mac";
+  id === cloudDevice ? cloudName : devices.find(device => device.id === id)?.name ?? fallback ?? "a Mac";
 const minutes = (ms: number) => formatDuration(Math.max(0, ms) / 1000);
 const relative = (iso: string | null, now: number) => iso ? minutes(now - Date.parse(iso)) + " ago" : "";
 /** The item a job is about, when HQ knows it: a judge job's item. */
@@ -138,7 +142,7 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
     } else if (awaitsMac(job)) {
       const target = job.worker ? macOf(data.devices, job.worker) : job.anyDevice ? "any Mac" : macOf(data.devices, job.proposedBy, job.proposedByName);
       push({ key: "mac:" + job.goal, kind: "mac", tone: "accent", icon: "laptop", eyebrow: eyebrow("Waiting on a Mac", item), title,
-        detail: ["Approved in HQ " + relative(job.approvedAt, now), "confirm on " + target + " to start"].filter(text => !/^Approved in HQ $/.test(text)).join(" · "),
+        detail: ["Approved in HQ " + relative(job.approvedAt, now), job.small ? "a small job: starts by itself on " + target + " if that is allowed there, else confirm it there" : "confirm on " + target + " to start"].filter(text => !/^Approved in HQ $/.test(text)).join(" · "),
         action: "Open job", href }, Date.parse(job.approvedAt ?? job.updatedAt));
     }
   }
@@ -147,16 +151,31 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
   const notes = data.notes?.state === "ready" ? data.notes.notes : [];
   for (const note of notes) {
     const by = note.author ? personName(note.author) : "a founder";
+    const chat = isChatNote(note);
     if (note.kind === "question" && note.status === "open") {
       push({ key: "question:" + note.id, kind: "question", tone: "warn", icon: "circle-help",
-        eyebrow: "Question from Slack" + (note.component ? " · " + ctx.itemName(note.component) : ""), title: note.summary,
+        eyebrow: (chat ? "Question from a chat" : "Question from Slack") + (note.component ? " · " + ctx.itemName(note.component) : ""), title: note.summary,
         detail: "Asked by " + by + " · " + ctx.day(note.at) + " · no answer yet", action: "Answer", href: null, note: note.id }, Date.parse(note.at));
     } else if (!note.component && note.status === "open" && note.kind !== "decision") {
-      push({ key: "unfiled:" + note.id, kind: "unfiled", tone: "quiet", icon: "inbox", eyebrow: "Unfiled Slack note", title: note.summary,
-        detail: (note.kind === "todo" ? "To-do" : "Job draft") + " from " + by + " · HQ could not match it to an item", action: "Attach", href: null, note: note.id }, Date.parse(note.at));
+      push({ key: "unfiled:" + note.id, kind: "unfiled", tone: "quiet", icon: "inbox", eyebrow: chat ? "Unfiled note from a chat" : "Unfiled Slack note", title: note.summary,
+        detail: (note.kind === "todo" ? "To-do" : "Job draft") + " from " + by + (chat ? " · no map item chosen yet" : " · HQ could not match it to an item"), action: "Attach", href: null, note: note.id }, Date.parse(note.at));
     }
   }
 
+  // WhatsApp on a founder's own number: a stopped connection first, then replies (oldest wait first), then follow-ups. Only accounts this founder may see.
+  for (const row of data.whatsapp ?? []) {
+    if (row.kind === "offline") {
+      push({ key: "whatsapp:offline:" + row.account, kind: "whatsapp", tone: "warn", icon: "triangle-alert", eyebrow: "WhatsApp · " + row.account,
+        title: "WhatsApp has stopped updating", detail: row.contact, action: "Open chats", href: "/internal/communication-pilot" }, -1);
+      continue;
+    }
+    const reply = row.kind === "reply";
+    push({ key: "whatsapp:" + row.kind + ":" + row.account + ":" + row.contact + ":" + row.since, kind: "whatsapp", tone: reply ? "warn" : "accent",
+      icon: reply ? "message-circle" : "clock-3", eyebrow: "WhatsApp · " + row.account,
+      title: (reply ? row.group ? "Reply in " : "Reply to " : row.group ? "Follow up in " : "Follow up with ") + row.contact,
+      detail: reply ? (row.group ? "Someone asked you " + row.waited + " ago" : "Their message has waited " + row.waited) + (row.mine ? "" : " · not your number") : "No answer for " + row.waited + (row.mine ? "" : " · not your number"),
+      action: "Open chats", href: "/internal/communication-pilot" }, (reply ? 0 : 1e15) + Date.parse(row.since));
+  }
   // Logistics: worked out by HQ from what the founders entered and from this HQ's own settings.
   const logistics = data.logistics;
   if (logistics?.state === "ready") {
@@ -207,7 +226,7 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
 export const attentionCount = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now = Date.now()) =>
   data ? attentionItems(data, { ...defaultContext(now), revisionOf }).length : 0;
 
-/** "3 more, less urgent: 1 unfiled Slack note, 1 rating out of date, 1 one-person account". */
+/** "3 more, less urgent: 1 unfiled note, 1 rating out of date, 1 one-person account". */
 export function foldedSummary(rest: Pick<AttentionItem, "kind">[]) {
   if (!rest.length) return "";
   const counts = attentionOrder.map(kind => [kind, rest.filter(item => item.kind === kind).length] as const).filter(([, count]) => count > 0);
@@ -263,7 +282,7 @@ export function runningStep(job: WorkerJobView, progress: string | null, builder
   if (job.state === "awaiting_plan_approval") {
     const target = job.worker ? mac : job.anyDevice ? "any Mac" : macOf(devices, job.proposedBy, job.proposedByName);
     return { tag: "Confirm on Mac", tone: "warn" as const, phase: judge || steward ? null : 1, fraction: null,
-      line: "Approved in HQ. Waiting for someone to confirm it on " + target + ".", elapsed: "waiting " + since(job.approvedAt ?? job.updatedAt), agent: agent(0) };
+      line: job.small ? "Approved. Waiting for " + target + " to start it, or to ask someone there." : "Approved in HQ. Waiting for someone to confirm it on " + target + ".", elapsed: "waiting " + since(job.approvedAt ?? job.updatedAt), agent: agent(0) };
   }
   if (job.state === "stalled") {
     const heard = lastHeard(job);
@@ -272,6 +291,9 @@ export function runningStep(job: WorkerJobView, progress: string | null, builder
       elapsed: since(heard), agent: null };
   }
   if (job.state === "candidate_ready") {
+    const ship = jobShip(job);
+    if (ship) return { tag: "Pull request", tone: "ok" as const, phase: 3, fraction: null, line: ship.state === "merged" ? "Looking whether HQ is live with the merge" : shipText(ship).label + " · pull request " + ship.number, elapsed: since(job.updatedAt), agent: null };
+    if (jobDelivery(job)) return { tag: "Finishing", tone: "ok" as const, phase: 3, fraction: null, line: "Opening a draft pull request on GitHub", elapsed: since(job.updatedAt), agent: null };
     return { tag: "Finishing", tone: "ok" as const, phase: judge || steward ? null : 3, fraction: judge || steward ? 1 : null,
       line: judge ? "Writing up the verdict · read-only" : steward ? "Writing up the report · read-only" : "Recording the result", elapsed: since(job.macApprovedAt ?? job.updatedAt), agent: null };
   }
@@ -288,7 +310,7 @@ export function runningStep(job: WorkerJobView, progress: string | null, builder
     elapsed, agent: agent(parsed ? parsed.task - 1 : 0) };
 }
 
-/** Jobs on a Mac now, and approved plans waiting for a person at a Mac, newest first. A finished job leaves. */
+/** Jobs on a Mac now, and approved plans waiting for a Mac, newest first. A finished job leaves. */
 export function runningCards(data: TodayData, ctx: TodayContext = defaultContext()): RunningCard[] {
   const progress = new Map((data.activity?.progress ?? []).map(row => [row.goal, row.text]));
   const builders = new Map((data.activity?.builders ?? []).map(row => [row.goal, row.builders]));
@@ -326,6 +348,6 @@ export function runningCount(cards: Pick<RunningCard, "readOnly">[]) {
   return [jobs ? (jobs === 1 ? "1 job" : jobs + " jobs") : "", checks ? (checks === 1 ? "1 check" : checks + " checks") : ""].filter(Boolean).join(" · ");
 }
 
-/** Recent decisions sent from Slack: the last fourteen days, newest first. */
+/** Recent decisions sent from Slack or a chat: the last fourteen days, newest first. */
 export const recentDecisions = (notes: NoteView[], now = Date.now()) => notes.filter(note => note.kind === "decision" && now - Date.parse(note.at) < 14 * 86_400_000)
   .sort((a, b) => b.at.localeCompare(a.at));

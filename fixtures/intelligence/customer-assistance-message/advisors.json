@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "businessId": "biz-mehr-looms",
+  "asOf": "2026-12-10T12:00:00Z",
+  "actor": { "salesAccess": true },
+  "message": {
+    "text": "bust 36, kamar 30, hip 38. Which size?",
+    "pastedAt": "2026-12-10T11:58:00Z"
+  },
+  "record": {
+    "kind": "product",
+    "skus": ["ML-ANK-S", "ML-ANK-M", "ML-ANK-L", "ML-ANK-XL"]
+  },
+  "catalogue": {
+    "asOf": "2026-12-10T09:00:00Z",
+    "items": [
+      {
+        "sku": "ML-ANK-S",
+        "title": "Anarkali Kurta",
+        "colour": "Indigo",
+        "size": "S",
+        "available": 2
+      },
+      {
+        "sku": "ML-ANK-M",
+        "title": "Anarkali Kurta",
+        "colour": "Indigo",
+        "size": "M",
+        "available": 4
+      },
+      {
+        "sku": "ML-ANK-L",
+        "title": "Anarkali Kurta",
+        "colour": "Indigo",
+        "size": "L",
+        "available": 3
+      },
+      {
+        "sku": "ML-ANK-XL",
+        "title": "Anarkali Kurta",
+        "colour": "Indigo",
+        "size": "XL",
+        "available": 1
+      },
+      {
+        "sku": "ML-SAR-MRN",
+        "title": "Banarasi Saree",
+        "colour": "Maroon",
+        "size": "Free size",
+        "available": 2
+      },
+      {
+        "sku": "ML-SAR-RAN",
+        "title": "Banarasi Saree",
+        "colour": "Rani Pink",
+        "size": "Free size",
+        "available": 1
+      },
+      {
+        "sku": "ML-DUP-OLV",
+        "title": "Chanderi Dupatta",
+        "colour": "Olive",
+        "size": "Free size",
+        "available": 5
+      },
+      {
+        "sku": "ML-BLS-GLD",
+        "title": "Custom Blouse",
+        "colour": "Gold",
+        "size": null,
+        "available": null
+      }
+    ]
+  },
+  "knownOrders": ["SO-1001"],
+  "sizeCharts": [
+    {
+      "designId": "D-ANK",
+      "skus": ["ML-ANK-S", "ML-ANK-M", "ML-ANK-L", "ML-ANK-XL"],
+      "kind": "sized",
+      "unit": "in",
+      "basis": "body",
+      "reviewId": "rev-chart-ank",
+      "sizes": [
+        {
+          "label": "S",
+          "measurements": { "bust": 34, "waist": 28, "hip": 36, "length": 44 }
+        },
+        {
+          "label": "M",
+          "measurements": { "bust": 36, "waist": 30, "hip": 38, "length": 44 }
+        },
+        {
+          "label": "L",
+          "measurements": { "bust": 38, "waist": 32, "hip": 40, "length": 45 }
+        },
+        {
+          "label": "XL",
+          "measurements": { "bust": 40, "waist": 34, "hip": 42, "length": 45 }
+        }
+      ]
+    },
+    {
+      "designId": "D-DUP",
+      "skus": ["ML-DUP-OLV"],
+      "kind": "free_size",
+      "unit": "in",
+      "basis": "garment",
+      "reviewId": "rev-chart-dup",
+      "sizes": []
+    },
+    {
+      "designId": "D-BLS",
+      "skus": ["ML-BLS-GLD"],
+      "kind": "custom_stitching",
+      "unit": "in",
+      "basis": "body",
+      "reviewId": "rev-chart-bls",
+      "sizes": []
+    }
+  ],
+  "returnHistory": [],
+  "facts": [
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "saree.blouse_piece",
+      "value": "Yes",
+      "basis": "staff_observed",
+      "observationId": "obs-mrn-blouse",
+      "reviewId": "rev-10"
+    },
+    {
+      "sku": "ML-SAR-RAN",
+      "attribute": "saree.blouse_piece",
+      "value": "Yes",
+      "basis": "staff_observed",
+      "observationId": "obs-ran-blouse",
+      "reviewId": "rev-11"
+    },
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "saree.fall_pico",
+      "value": "No",
+      "basis": "staff_observed",
+      "observationId": "obs-mrn-fall",
+      "reviewId": "rev-12"
+    },
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "saree.length",
+      "value": "5.5 m, plus a 0.8 m blouse piece",
+      "basis": "measured",
+      "observationId": "obs-mrn-length",
+      "reviewId": "rev-13"
+    },
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "care.instructions",
+      "value": "Dry clean only",
+      "basis": "label_declared",
+      "observationId": "obs-mrn-care",
+      "reviewId": "rev-14"
+    },
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "care.colour_bleed",
+      "value": "No",
+      "basis": "staff_observed",
+      "observationId": "obs-mrn-bleed",
+      "reviewId": null
+    },
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "fabric.transparency",
+      "value": "No",
+      "basis": "staff_observed",
+      "observationId": "obs-mrn-sheer",
+      "reviewId": "rev-15"
+    },
+    {
+      "sku": "ML-SAR-RAN",
+      "attribute": "fabric.transparency",
+      "value": "Yes",
+      "basis": "staff_observed",
+      "observationId": "obs-ran-sheer",
+      "reviewId": "rev-16"
+    },
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "construction.lining",
+      "value": "Pure silk lining",
+      "basis": "staff_observed",
+      "observationId": "obs-mrn-lining",
+      "reviewId": "rev-17"
+    },
+    {
+      "sku": "ML-SAR-MRN",
+      "attribute": "materials.fibre_composition",
+      "value": "Silk with zari border",
+      "basis": "supplier_declared",
+      "observationId": "obs-mrn-fibre",
+      "reviewId": "rev-18"
+    },
+    {
+      "sku": "ML-SAR-RAN",
+      "attribute": "materials.fibre_composition",
+      "value": "Pure silk",
+      "basis": "supplier_declared",
+      "observationId": "obs-ran-fibre",
+      "reviewId": null
+    },
+    {
+      "sku": "ML-SAR-RAN",
+      "attribute": "certification.silk_mark",
+      "value": "Yes",
+      "basis": "supplier_declared",
+      "observationId": "obs-ran-silkmark",
+      "reviewId": null
+    }
+  ]
+}

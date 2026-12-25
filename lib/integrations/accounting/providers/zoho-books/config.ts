@@ -1,3 +1,4 @@
+import { zohoWritesUnlocked } from "./write-lock";
 /** Zoho Books REST v3. Provider hosts are an allow-list, never user URLs. */
 export const ZOHO_BOOKS_API_VERSION = "v3";
 export const ZOHO_REGIONS = {
@@ -114,6 +115,11 @@ export const ZOHO_BOOKS_SCOPES = [
 ]
   .map((s) => `ZohoBooks.${s}`)
   .join(",");
+/** What sign-in asks for. While writes are locked the token itself cannot change the books. */
+export const zohoBooksScopes = () =>
+  zohoWritesUnlocked()
+    ? ZOHO_BOOKS_SCOPES
+    : ZOHO_BOOKS_SCOPES.split(",").filter((scope) => scope.endsWith(".READ")).join(",");
 export function booksApiBase(apiDomain: string) {
   return `${trustedZohoHost(apiDomain, "api")}/books/${ZOHO_BOOKS_API_VERSION}`;
 }
