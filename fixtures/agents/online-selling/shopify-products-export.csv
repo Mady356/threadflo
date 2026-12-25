@@ -1,0 +1,10 @@
+Handle,Title,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Variant SKU,Variant Inventory Tracker,Variant Inventory Qty,Variant Price,Variant Compare At Price,Variant Barcode,Image Src,Image Alt Text,Status
+anaya-cotton-kurta,Anaya Cotton Kurta,Size,S,,,FX-KUR-S,shopify,4,1299.00,1599.00,8900000000011,https://example.invalid/anaya-1.jpg,Anaya cotton kurta front,active
+anaya-cotton-kurta,,,M,,,FX-KUR-M,shopify,0,1299.00,1599.00,8900000000012,https://example.invalid/anaya-2.jpg,Anaya cotton kurta back,
+anaya-cotton-kurta,,,L,,,FX-KUR-L,shopify,2,1299.00,1599.00,8900000000013,https://example.invalid/anaya-3.jpg,Anaya cotton kurta detail,
+meher-silk-saree,Meher Silk Saree,Title,Default Title,,,FX-SAR-1,shopify,0,4999.00,4499.00,8900000000021,https://example.invalid/meher-1.jpg,,active
+tara-anarkali-set,Tara Anarkali Set,Size,M,,,FX-ANK-M,shopify,3,2499.00,,8900000000031,,,draft
+tara-anarkali-set,,,L,,,FX-KUR-L,shopify,-1,2499.00,,8900000000032,,,
+ira-lehenga,"Ira Lehenga, festive",Colour,Red,,,FX-LEH-R1,,0,8999.00,,8900000000041,https://example.invalid/ira-1.jpg,Ira lehenga red,active
+ira-lehenga,,,red ,,,FX-LEH-R2,,0,8999.00,,8900000000041,https://example.invalid/ira-2.jpg,Ira lehenga red side,
+ira-lehenga,,,,,,,,,,,,https://example.invalid/ira-3.jpg,Ira lehenga dupatta,

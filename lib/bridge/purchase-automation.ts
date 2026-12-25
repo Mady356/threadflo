@@ -2,6 +2,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { purchaseExport } from "./purchase-export";
 import { getBridgeStore } from "./store";
 import { connectionScope } from "./connection-scope";
+import { gatedOutbox, OPEN_GATE, type AutomationGate } from "./review-gate";
 import type { BridgeContext, ErpConnectionRow } from "./types";
 
 export type PurchaseOutbox = {
@@ -18,18 +19,20 @@ export async function pumpPurchases(
   ctx: BridgeContext,
   c: ErpConnectionRow,
   db = createSupabaseAdminClient(),
+  gate: AutomationGate = OPEN_GATE,
 ) {
   const store = getBridgeStore(),
     scope = connectionScope(c);
-  const rows = await store.select<PurchaseOutbox>(
+  const rows = await gatedOutbox<PurchaseOutbox>(
+    store,
     "bridge_purchase_outbox",
     {
       business_id: ctx.businessId,
       connection_id: c.id,
       connection_scope: scope,
-      status: ["pending", "checking"],
     },
-    { limit: 5, order: [{ column: "created_at" }] },
+    gate,
+    { limit: 5, pending: ["pending"], inFlight: ["checking"] },
   );
   for (const row of rows) {
     const guard = {

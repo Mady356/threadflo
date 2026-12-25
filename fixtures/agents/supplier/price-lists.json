@@ -1,0 +1,122 @@
+{
+  "note": "Synthetic. Suppliers, items and prices are invented.",
+  "asOf": "2026-12-24",
+  "aliases": [
+    { "alias": "Kota Doria 44in", "canonical": "Kota doria fabric 44 inch" }
+  ],
+  "rows": [
+    {
+      "supplier": "Example Weaves (fictional)",
+      "listDate": "2026-12-01",
+      "itemText": "Kota doria fabric 44 inch",
+      "unit": "mtr",
+      "pricePaise": 14500,
+      "rowRef": "ew-dec r1"
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "listDate": "2026-12-01",
+      "itemText": "Plain cotton dupatta",
+      "unit": "dozen",
+      "pricePaise": 360000,
+      "packSize": 12,
+      "rowRef": "ew-dec r2"
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "listDate": "2026-12-01",
+      "itemText": "Gota patti lace",
+      "unit": "roll",
+      "pricePaise": 90000,
+      "rowRef": "ew-dec r3"
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "listDate": "2026-12-01",
+      "itemText": "Mirror work blouse piece",
+      "unit": "pcs",
+      "pricePaise": 42000,
+      "rowRef": "ew-dec r4"
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "listDate": "2026-10-01",
+      "itemText": "Kota doria fabric 44 inch",
+      "unit": "meter",
+      "pricePaise": 13800,
+      "rowRef": "ew-oct r1"
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "listDate": "2026-10-01",
+      "itemText": "Plain cotton dupatta",
+      "unit": "pc",
+      "pricePaise": 30000,
+      "rowRef": "ew-oct r2"
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "listDate": "2026-10-01",
+      "itemText": "Chanderi stole",
+      "unit": "pcs",
+      "pricePaise": 55000,
+      "rowRef": "ew-oct r3"
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "listDate": "2026-12-10",
+      "itemText": "Kota Doria 44in",
+      "unit": "m",
+      "pricePaise": 13900,
+      "rowRef": "sf-dec r1"
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "listDate": "2026-12-10",
+      "itemText": "Plain cotton dupatta",
+      "unit": "pcs",
+      "pricePaise": 28500,
+      "rowRef": "sf-dec r2"
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "listDate": "2026-12-10",
+      "itemText": "Mirror work blouse piece embroidered",
+      "unit": "pcs",
+      "pricePaise": 45000,
+      "rowRef": "sf-dec r3"
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "listDate": "2026-12-10",
+      "itemText": "Gota patti lace",
+      "unit": "mtr",
+      "pricePaise": 2200,
+      "rowRef": "sf-dec r4"
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "listDate": "2026-12-10",
+      "itemText": "Bandhani dupatta",
+      "unit": "set",
+      "pricePaise": 150000,
+      "rowRef": "sf-dec r5"
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "listDate": "2026-12-10",
+      "itemText": "Silk thread",
+      "unit": "lot",
+      "pricePaise": 80000,
+      "rowRef": "sf-dec r6"
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "listDate": "2026-12-10",
+      "itemText": "Tassel latkan",
+      "unit": "pcs",
+      "pricePaise": null,
+      "rowRef": "sf-dec r7"
+    }
+  ]
+}
