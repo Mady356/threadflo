@@ -38,6 +38,10 @@ const TOOL = { name: 'record_reading', description: 'Record the type of each new
 
 const BATCH = 30, CONTEXT = 6, PHOTOS = 6;
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\p{Cc}]+/gu, ' ').trim().slice(0, max) : '');
+export const VOICES = ['sarvam', 'openai'], BEST = ['sarvam', 'openai', 'both', 'neither'];
+/** The transcript the reader uses: the first service that heard something. */
+const spoken = h => { for (const s of VOICES) if (h?.[s]?.text) return h[s].text; return null; };
+export const voiceKey = (chat, id) => `v${createHash('sha256').update(`${chat}|${id}`).digest('hex').slice(0, 15)}`;
 export const keyOf = (chat, item) => createHash('sha256').update(`${chat}|${item.kind}|${item.from.join(',')}`).digest('hex').slice(0, 16);
 
 /** What was kept, as conversations: oldest first, each message once. */
@@ -57,8 +61,8 @@ export const photoOf = (vault, chat, id) => { const data = vault.read(`media:${c
 const when = at => new Date(at).toISOString().slice(0, 16).replace('T', ' ');
 function line(m, heard, tag) {
   const who = m.me ? 'ME' : m.from ? `member ${m.from.slice(0, 4)}${m.name ? ` (${text(m.name, 40)})` : ''}` : 'THEM';
-  const h = heard[`${m.chat}:${m.id}`];
-  const said = m.media === 'voice_note' ? (h?.text ? `[voice note] ${h.text}` : '[voice note, not transcribed]')
+  const h = spoken(heard[`${m.chat}:${m.id}`]);
+  const said = m.media === 'voice_note' ? (h ? `[voice note] ${h}` : '[voice note, not transcribed]')
     : m.media === 'image' ? `[photo${tag ? `, shown below as photo ${tag}` : ''}]${m.text ? ` ${m.text}` : ''}` : m.media ? `[${m.media}]${m.text ? ` ${m.text}` : ''}` : m.text ?? '';
   return `[${m.id}] ${when(m.at)} ${who}: ${said}`;
 }
@@ -80,7 +84,8 @@ function accept(answer, fresh, known) {
 }
 
 /**
- * Reads what has not been read yet. `ask` is the AI, `hear` the voice service (optional). Stops after `limit` messages
+ * Reads what has not been read yet. `ask` is the AI, `hear` the voice services by name (optional). Every service hears
+ * every note, so they can be compared. Stops after `limit` messages
  * so one run cannot spend without end; run it again to carry on.
  */
 export async function read({ vault, ask, hear = null, limit = 400, log = () => {} }) {
@@ -89,14 +94,19 @@ export async function read({ vault, ask, hear = null, limit = 400, log = () => {
   const usage = readings.usage ??= { requests: 0, in: 0, out: 0, voice: 0 }; readings.chats ??= {};
   const done = { voice: 0, voiceFailed: 0, messages: 0, items: 0, left: 0 };
 
-  if (hear) for (const [chat, list] of chats) for (const m of list) {
+  const services = VOICES.filter(s => hear?.[s]);
+  if (services.length) for (const [chat, list] of chats) for (const m of list) {
     const k = `${chat}:${m.id}`;
-    if (m.media !== 'voice_note' || heard[k]) continue;
+    if (m.media !== 'voice_note' || services.every(s => heard[k]?.[s])) continue;
     const data = photoOf(vault, chat, m.id);
     if (data === null) continue; // never fetched: nothing to hear
-    try { heard[k] = await hear(Buffer.from(data, 'base64')); usage.voice++; done.voice++; }
-    catch (e) { if (e?.status === 401 || e?.status === 403) throw e; heard[k] = { skip: e?.status === 400 || e?.status === 413 || e?.status === 422 ? 'too long or unreadable' : 'failed' }; done.voiceFailed++; }
-    vault.write('heard', JSON.stringify(heard));
+    const entry = heard[k] ??= {};
+    for (const s of services) {
+      if (entry[s]) continue;
+      try { entry[s] = await hear[s](Buffer.from(data, 'base64')); usage.voice++; done.voice++; }
+      catch (e) { if (e?.status === 401 || e?.status === 403) throw e; entry[s] = { skip: e?.status === 400 || e?.status === 413 || e?.status === 422 ? 'too long or unreadable' : 'failed' }; done.voiceFailed++; }
+      vault.write('heard', JSON.stringify(heard));
+    }
   }
 
   for (const [chat, list] of chats) {
@@ -127,7 +137,7 @@ export async function read({ vault, ask, hear = null, limit = 400, log = () => {
  */
 export function gather(vault, { files = null } = {}) {
   const chats = conversations(vault), heard = JSON.parse(vault.read('heard') ?? '{}'), readings = JSON.parse(vault.read('readings') ?? '{}'), marks = JSON.parse(vault.read('marks') ?? '{}');
-  const names = new Map(JSON.parse(vault.read('directory') ?? '[]')), counts = { messages: 0, read: 0, types: {}, kinds: {}, right: 0, wrong: 0, unmarked: 0, photos: 0, voice: 0, heard: 0 };
+  const names = new Map(JSON.parse(vault.read('directory') ?? '[]')), counts = { messages: 0, read: 0, types: {}, kinds: {}, right: 0, wrong: 0, unmarked: 0, photos: 0, voice: 0, heard: 0, compared: 0, best: {} };
   const out = [];
   let n = 0;
   for (const [chat, list] of chats) {
@@ -135,9 +145,10 @@ export function gather(vault, { files = null } = {}) {
     const messages = list.map(m => {
       const h = heard[`${chat}:${m.id}`], type = r.types[m.id] ?? null, has = (m.media === 'image' || m.media === 'voice_note') && photoOf(vault, chat, m.id) !== null;
       counts.messages++; if (type) { counts.read++; counts.types[type] = (counts.types[type] ?? 0) + 1; }
-      if (m.media === 'image') counts.photos++; if (m.media === 'voice_note') { counts.voice++; if (h?.text) counts.heard++; }
+      const by = m.media === 'voice_note' ? VOICES.filter(s => h?.[s]).map(s => ({ service: s, text: h[s].text ?? null, skip: h[s].skip ?? null })) : [], vkey = m.media === 'voice_note' ? voiceKey(chat, m.id) : null, best = vkey ? marks[vkey]?.best ?? null : null;
+      if (m.media === 'image') counts.photos++; if (m.media === 'voice_note') { counts.voice++; if (spoken(h)) counts.heard++; if (by.length > 1) counts.compared++; if (best) counts.best[best] = (counts.best[best] ?? 0) + 1; }
       if (has && files) files[`${ref}:${m.id}`] = photoOf(vault, chat, m.id);
-      return { id: m.id, me: m.me, at: m.at, who: m.me ? 'You' : group ? text(m.name, 60) || 'Someone' : null, text: m.text ?? null, media: m.media ?? null, file: has, heard: h?.text ?? null, unheard: h?.skip ?? null, type };
+      return { id: m.id, me: m.me, at: m.at, who: m.me ? 'You' : group ? text(m.name, 60) || 'Someone' : null, text: m.text ?? null, media: m.media ?? null, file: has, heard: spoken(h), by, vkey, best, type };
     });
     const items = r.items.map(it => { const key = keyOf(chat, it), mark = marks[key] ?? null;
       counts.kinds[it.kind] = (counts.kinds[it.kind] ?? 0) + 1; if (!mark) counts.unmarked++; else if (mark.ok) counts.right++; else counts.wrong++;
@@ -159,10 +170,21 @@ export function mark(vault, key, ok, note = '') {
   return true;
 }
 
+/** Which service heard a voice note right: one of them, both or neither. */
+export function prefer(vault, vkey, best) {
+  if (best !== null && !BEST.includes(best)) return false;
+  if (!gather(vault).chats.some(c => c.messages.some(m => m.vkey === vkey && m.by.length))) return false;
+  const marks = JSON.parse(vault.read('marks') ?? '{}');
+  if (best === null) delete marks[vkey]; else marks[vkey] = { best };
+  vault.write('marks', JSON.stringify(marks));
+  return true;
+}
+
 /** Counts only, for the project: what kinds of message there are, what was made, and how often it was right. */
 export function summary(vault) {
   const { counts: c, usage: u } = gather(vault), list = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `  ${k}: ${v}`);
   return ['WhatsApp link test, reading: counts only', '', `Messages kept: ${c.messages}. Read so far: ${c.read}.`, `Photos: ${c.photos}. Voice notes: ${c.voice}, transcribed: ${c.heard}.`,
+    `Voice notes heard by two services: ${c.compared}. Marked as heard right: ${BEST.map(b => `${b} ${c.best[b] ?? 0}`).join(', ')}.`,
     'Types of message:', ...list(c.types), 'Records drafted:', ...list(c.kinds), `Marked right: ${c.right}. Marked wrong: ${c.wrong}. Not marked: ${c.unmarked}.`,
-    `AI requests: ${u.requests}, tokens in ${u.in}, out ${u.out}. Voice notes sent for transcription: ${u.voice}.`].join('\n');
+    `AI requests: ${u.requests}, tokens in ${u.in}, out ${u.out}. Transcriptions made: ${u.voice}.`].join('\n');
 }

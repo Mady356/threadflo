@@ -2,7 +2,8 @@
 
 A test, not a product. It answers whether one person's WhatsApp can be linked by typing a code on their phone, and read
 with photos and voice notes, while keeping only the chats they choose. Plan and pass marks: the project doc
-"WhatsApp link test on Advik's number" (`product/whatsapp-link-test-plan-20261225.md`). This is step 1, on a Mac.
+"WhatsApp link test on Advik's number" (`product/whatsapp-link-test-plan-20261225.md`). It runs on a Mac. It should
+also run on Windows, but **nobody has run it on Windows yet**.
 
 It is separate from the merchant app and from HQ's connector (`hq-whatsapp-mac`). It borrows three files from that
 connector: the encrypted folder, the list of chats, and the filter that drops chats nobody chose. Linking and keeping send nothing
@@ -42,18 +43,20 @@ npm run link
 
 ## Reading what was kept
 This part sends content off the Mac, to two services, for the chosen chats only: messages and photos to Anthropic's
-AI to be read, and voice notes to Sarvam to be written down. The founders approved this for the test on 25 Dec 2026.
+AI to be read, and voice notes to Sarvam to be written down. With a second voice key, the same voice notes also go to
+OpenAI, so the two can be compared; it also takes notes longer than 30 seconds. The founders approved this for the test
+on 25 Dec 2026. In Sarvam's dashboard, set data retention to 0 days first: until it is set, Sarvam keeps data with no end date.
 
 ```
-npm run keys      # once: type the AI key and the voice key, hidden. They go in the Keychain
+npm run keys      # once: type the AI key and one or two voice keys, hidden. They go in the Keychain
 npm run read      # reads up to 400 unread messages. Run again to carry on
 npm run view      # a private page: types of message, the records drafted, and Right / Wrong for each
 npm run summary   # counts only, safe to paste into the project
 ```
 
 The reader sorts each message into a type and drafts the records the designs show: a purchase, an order, a job, an
-answer, a promise, something asked for. It does nothing with them. Voice notes longer than 30 seconds are not
-transcribed. Nothing is read or paid for twice.
+answer, a promise, something asked for. It does nothing with them. Nothing is read or paid for twice. When two
+services heard a voice note, the page shows both and asks which heard it right.
 
 ## Showing the other founder
 ```
@@ -69,7 +72,8 @@ npm run open -- "/path/to/Threadflo link test 2026-12-26.tflab"
 It opens in memory only and can be looked at, not changed. Delete the file from both Macs when the test ends.
 
 ## What it keeps, and where
-`~/Library/Application Support/Threadflo WhatsApp link test/`, encrypted with a key in the macOS Keychain:
+`~/Library/Application Support/Threadflo WhatsApp link test/` on a Mac, encrypted with a key in the Keychain. On
+Windows: `%APPDATA%\Threadflo WhatsApp link test\`, with keys in files only that Windows account can unlock.
 - `login/`: WhatsApp's keys for this link. Emptied when the link ends.
 - `kept/`: the list of chats (names and numbers, to choose from), messages from chosen chats, their photos and voice
   notes up to 20 MB each, and counts.
@@ -79,7 +83,7 @@ Photos and voice notes older than a few weeks are often no longer on WhatsApp's 
 does not ask the phone to upload them again.
 
 ## Not here yet
-Running on a server, noticing a dropped link within minutes, Windows, and a second voice service to compare with.
+Running on a server, noticing a dropped link within minutes, and a first real run on Windows.
 
 ## Tests
 `npm test`, with made-up numbers and messages and no network.

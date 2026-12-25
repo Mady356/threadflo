@@ -136,3 +136,18 @@ test('the choosing page answers only to its own link, host and origin', async t 
   assert.deepEqual(await (await post('/choose', { ids: [KIRAN] })).json(), { added: 1, chosen: 1 });
   assert.deepEqual(chosen, [KIRAN]);
 });
+
+test('a Mac keeps keys in the Keychain and Windows in a file only that user can unlock; neither puts a key in a command', async () => {
+  const { platform } = await import('./platform.mjs');
+  for (const os of ['darwin', 'win32']) {
+    const calls = [], p = platform(os, async (file, args, o = {}) => { calls.push({ file, args, ...o }); return { ok: true, out: '' }; });
+    await assert.rejects(p.key.set('bad key!'), /does not look like a key/);
+    await p.key.set('abcDEF123_secret', 'ai-key').catch(() => {}); // the stand-in never reads it back
+    await p.browse('http://127.0.0.1:47831/#token');
+    assert.ok(calls.length >= 2);
+    for (const c of calls) assert.ok(!c.args.join(' ').includes('abcDEF123_secret'));
+    assert.ok(calls.some(c => c.input?.includes('abcDEF123_secret')));
+    assert.match(calls.at(-1).file, os === 'darwin' ? /open$/ : /rundll32/);
+  }
+  assert.equal(platform('linux'), null);
+});

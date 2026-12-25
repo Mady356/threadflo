@@ -19,7 +19,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:10px 0;border
 .missing{background:#fff1dc;color:#80500f;border-radius:10px;padding:6px 12px;margin:8px 0;font-size:14px}.reply{border-left:3px solid #8b9ec4;padding:2px 12px;margin:10px 0}
 .chat{display:flex;flex-direction:column;gap:6px;margin:8px 0}.msg{max-width:78%;background:#f6f4f2;border-radius:14px;padding:7px 12px;align-self:flex-start;overflow-wrap:anywhere}
 .msg.me{background:#e2e7ef;align-self:flex-end}.msg small{display:block;color:#685f6d;font-size:11px}.msg img{display:block;max-width:260px;max-height:320px;border-radius:10px;margin:4px 0}
-.msg audio{display:block;margin:4px 0;max-width:260px}.msg em{display:block;color:#685f6d;font-style:normal;font-size:14px}
+.msg select{display:block;margin-top:6px;padding:4px 8px;font-size:13px}.msg audio{display:block;margin:4px 0;max-width:260px}.msg em{display:block;color:#685f6d;font-style:normal;font-size:14px}
 .marks{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}button{font:inherit;font-weight:600;border:1px solid #e5dee7;background:#fff;color:#1a1a2e;border-radius:10px;padding:8px 16px;min-height:40px}
 button[aria-pressed=true]{background:#8b9ec4;border-color:#8b9ec4}button.no[aria-pressed=true]{background:#fff1dc;border-color:#80500f;color:#80500f}
 input,select{font:inherit;padding:8px 12px;border:1px solid #e5dee7;border-radius:10px;background:#fff}input.note{flex:1;min-width:180px}
@@ -45,7 +45,16 @@ function bubble(chat, m, showType) {
         media.src = 'data:' + (m.media === 'image' ? 'image/jpeg' : 'audio/ogg') + ';base64,' + f.data; if (m.media !== 'image') media.controls = true; else media.alt = 'Photo from the chat'; holder.replaceChildren(media); } catch { show.textContent = 'Could not load'; } };
       holder.append(show); }
     else b.append(el('em', '', m.media === 'image' ? 'Photo, not fetched' : 'Voice note, not fetched'));
-    if (m.media === 'voice_note') b.append(el('em', '', m.heard ? 'Heard as: ' + m.heard : m.unheard ? 'Not transcribed: ' + m.unheard : 'Not transcribed yet'));
+    if (m.media === 'voice_note') {
+      const names = { sarvam: 'Sarvam', openai: 'OpenAI' };
+      if (!m.by.length) b.append(el('em', '', 'Not transcribed yet'));
+      for (const h of m.by) b.append(el('em', '', names[h.service] + ' heard: ' + (h.text || 'nothing (' + (h.skip || 'empty') + ')')));
+      if (m.by.length > 1) { const pick = el('select'); pick.setAttribute('aria-label', 'Which service heard it right');
+        pick.append(new Option('Which heard it right?', ''), new Option('Sarvam', 'sarvam'), new Option('OpenAI', 'openai'), new Option('Both', 'both'), new Option('Neither', 'neither'));
+        pick.value = m.best || ''; pick.disabled = !canMark;
+        pick.onchange = async () => { try { await post('/prefer', { key: m.vkey, best: pick.value || null }); m.best = pick.value || null; } catch { pick.value = m.best || ''; } };
+        b.append(pick); }
+    }
   } else if (m.media) b.append(el('em', '', nice(m.media)));
   if (m.text) b.append(el('span', '', m.text));
   return b;
@@ -111,7 +120,7 @@ export function viewer({ source, at = port, token = randomBytes(24).toString('ba
     const host = `127.0.0.1:${server.address()?.port}`;
     if (req.headers.host !== host) return send(404, { error: 'not_found' });
     if (req.method === 'GET' && req.url === '/') return send(200, page(nonce), 'text/html; charset=utf-8');
-    if (req.method !== 'POST' || !['/data', '/file', '/mark'].includes(req.url)) return send(404, { error: 'not_found' });
+    if (req.method !== 'POST' || !['/data', '/file', '/mark', '/prefer'].includes(req.url)) return send(404, { error: 'not_found' });
     if (req.headers.origin !== `http://${host}` || req.headers['content-type'] !== 'application/json') return send(403, { error: 'refused' });
     if (!same(req.headers['x-link'], token)) return send(401, { error: 'expired' });
     let text = '';
@@ -121,6 +130,7 @@ export function viewer({ source, at = port, token = randomBytes(24).toString('ba
       if (req.url === '/data') return send(200, { data: source.data(), canMark: Boolean(source.mark) });
       if (req.url === '/file') { const data = typeof body.chat === 'string' && typeof body.id === 'string' ? source.file(body.chat, body.id) : null; return data ? send(200, { data }) : send(404, { error: 'not_found' }); }
       if (!source.mark) return send(403, { error: 'read_only' });
+      if (req.url === '/prefer') return typeof body.key === 'string' && (body.best === null || typeof body.best === 'string') && source.prefer(body.key, body.best) ? send(200, { ok: true }) : send(400, { error: 'invalid' });
       if (typeof body.key !== 'string' || typeof body.ok !== 'boolean') return send(400, { error: 'invalid' });
       return source.mark(body.key, body.ok, body.note) ? send(200, { ok: true }) : send(404, { error: 'not_found' });
     } catch { return send(500, { error: 'failed' }); }

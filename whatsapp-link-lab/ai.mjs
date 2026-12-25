@@ -18,6 +18,19 @@ export function claude({ key, model = process.env.LAB_MODEL || 'claude-sonnet-5-
   };
 }
 
+/** A second voice service, to compare with the first on the same notes. It also takes notes longer than 30 seconds. */
+export function openai({ key, model = process.env.LAB_VOICE_MODEL || 'gpt-transcribe', fetch = globalThis.fetch }) {
+  return async audio => {
+    const form = new FormData();
+    form.set('file', new Blob([audio], { type: 'audio/ogg' }), 'note.ogg');
+    form.set('model', model);
+    let res;
+    try { res = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: form }); } catch { throw fail('The second voice service', 0); }
+    if (!res.ok) throw fail('The second voice service', res.status);
+    return { text: String((await res.json()).text ?? '').slice(0, 4000), lang: null };
+  };
+}
+
 /** Writes down one voice note as it was spoken, Hindi and English mixed. Sarvam takes 30 seconds at most this way. */
 export function sarvam({ key, fetch = globalThis.fetch }) {
   return async audio => {

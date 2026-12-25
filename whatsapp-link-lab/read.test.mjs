@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { Outbox, Vault } from '../hq-whatsapp-mac/vault.mjs';
-import { claude, sarvam } from './ai.mjs';
+import { claude, openai, sarvam } from './ai.mjs';
 import { open, passphrase, seal } from './pack.mjs';
-import { chatOf, gather, mark, read, summary } from './read.mjs';
+import { chatOf, gather, mark, prefer, read, summary } from './read.mjs';
 import { viewer } from './view.mjs';
 
 const KIRAN = '919800000001', GROUP = '120363000000000001@g.us';
@@ -29,8 +29,8 @@ test('reads each message once, in batches by chat, with photos and transcripts, 
   const vault = kept(t, story()), asked = [], heard = [];
   vault.write(`media:${KIRAN}:k3`, Buffer.from('jpeg').toString('base64')); vault.write(`media:${KIRAN}:k4`, Buffer.from('ogg').toString('base64'));
   const ask = async q => { asked.push(q); return { answer: asked.length === 1 ? answer : { messages: [{ id: 'g1', type: 'asked_about_product' }], items: [{ kind: 'answer', title: 'A buyer asked the price', from: ['g1'], reply: 'Let me check.' }] }, tokens: { in: 100, out: 20 } }; };
-  const done = await read({ vault, ask, hear: async audio => { heard.push(audio.toString()); return { text: 'bees piece ready hai', lang: 'hi-IN' }; } });
-  assert.deepEqual(done, { voice: 1, voiceFailed: 0, messages: 5, items: 2, left: 0 });
+  const done = await read({ vault, ask, hear: { sarvam: async () => { throw Object.assign(Error('long'), { status: 400 }); }, openai: async audio => { heard.push(audio.toString()); return { text: 'bees piece ready hai', lang: null }; } } });
+  assert.deepEqual(done, { voice: 1, voiceFailed: 1, messages: 5, items: 2, left: 0 });
   assert.deepEqual(heard, ['ogg']); assert.equal(asked.length, 2);
   const first = asked[0].content[0].text;
   assert.match(first, /\[k1\] .* ME: 60 m cambric/); assert.match(first, /\[k3\] .* THEM: \[photo, shown below as photo 1\]/); assert.match(first, /\[voice note\] bees piece ready hai/);
@@ -44,9 +44,13 @@ test('reads each message once, in batches by chat, with photos and transcripts, 
   assert.equal(g.chats[1].items[0].reply, 'Let me check.'); assert.equal(kiran.name, 'Kiran Fabrics'); assert.equal(kiran.ref, 'chat-1');
   assert.ok(!JSON.stringify(g).includes(KIRAN));
   assert.deepEqual(g.usage, { requests: 2, in: 200, out: 40, voice: 1 });
+  const note = kiran.messages[3];
+  assert.deepEqual(note.by, [{ service: 'sarvam', text: null, skip: 'too long or unreadable' }, { service: 'openai', text: 'bees piece ready hai', skip: null }]);
+  assert.equal(prefer(vault, note.vkey, 'openai'), true); assert.equal(prefer(vault, note.vkey, 'google'), false); assert.equal(prefer(vault, 'vnope', 'both'), false);
+  assert.match(summary(vault), /heard by two services: 1\. Marked as heard right: sarvam 0, openai 1, both 0, neither 0/);
 
   // Nothing is read, heard or paid for twice.
-  assert.deepEqual(await read({ vault, ask, hear: async () => { throw Error('again'); } }), { voice: 0, voiceFailed: 0, messages: 0, items: 0, left: 0 });
+  assert.deepEqual(await read({ vault, ask, hear: { sarvam: async () => { throw Error('again'); }, openai: async () => { throw Error('again'); } } }), { voice: 0, voiceFailed: 0, messages: 0, items: 0, left: 0 });
   assert.equal(asked.length, 2);
 });
 
@@ -59,7 +63,7 @@ test('a run stops at its limit and says what is left; a refused key stops everyt
   const next = []; await read({ vault, ask: async q => { next.push(q.content[0].text); return ask(q); } });
   assert.match(next[0], /EARLIER[\s\S]*\[x29\][\s\S]*NEW:\n\[x30\]/); assert.equal(calls, 3);
   const v2 = kept(t, [m(KIRAN, 'v1', 1, null, { media: 'voice_note' })]); v2.write(`media:${KIRAN}:v1`, 'b2dn');
-  await assert.rejects(read({ vault: v2, ask, hear: async () => { throw Object.assign(Error('no'), { status: 401 }); } }));
+  await assert.rejects(read({ vault: v2, ask, hear: { sarvam: async () => { throw Object.assign(Error('no'), { status: 401 }); } } }));
 });
 
 test('marks, the counts summary and the file for the other founder', async t => {
@@ -82,7 +86,7 @@ test('marks, the counts summary and the file for the other founder', async t => 
 });
 
 test('the page answers only to its link, and a file can only be looked at', async t => {
-  const marks = [], source = { data: () => ({ chats: [] }), file: (ref, id) => (ref === 'chat-1' && id === 'k3' ? 'anBlZw==' : null), mark: (k, ok, note) => { marks.push([k, ok, note]); return k === 'good'; } };
+  const prefs = [], marks = [], source = { prefer: (k, best) => { prefs.push([k, best]); return k === 'v1'; }, data: () => ({ chats: [] }), file: (ref, id) => (ref === 'chat-1' && id === 'k3' ? 'anBlZw==' : null), mark: (k, ok, note) => { marks.push([k, ok, note]); return k === 'good'; } };
   const mine = await viewer({ source, at: 0 }), theirs = await viewer({ source: { ...source, mark: null }, at: 0 });
   t.after(() => { mine.close(); theirs.close(); });
   const call = (page, path, body, headers = {}) => { const origin = `http://127.0.0.1:${page.port}`; return fetch(origin + path, { method: 'POST', headers: { 'content-type': 'application/json', origin, 'x-link': page.link().split('#')[1], ...headers }, body: JSON.stringify(body) }); };
@@ -93,6 +97,8 @@ test('the page answers only to its link, and a file can only be looked at', asyn
   assert.equal((await call(mine, '/mark', { key: 'good', ok: true, note: 'n' })).status, 200); assert.equal((await call(mine, '/mark', { key: 'bad', ok: true })).status, 404); assert.equal((await call(mine, '/mark', { key: 'good', ok: 'yes' })).status, 400);
   assert.equal((await (await call(theirs, '/data', {})).json()).canMark, false); assert.equal((await call(theirs, '/mark', { key: 'good', ok: true })).status, 403);
   assert.equal(marks.length, 2);
+  assert.equal((await call(mine, '/prefer', { key: 'v1', best: 'both' })).status, 200); assert.equal((await call(mine, '/prefer', { key: 'v2', best: 'both' })).status, 400); assert.equal((await call(theirs, '/prefer', { key: 'v1', best: 'both' })).status, 403);
+  assert.deepEqual(prefs, [['v1', 'both'], ['v2', 'both']]);
 });
 
 test('the two services get the key in a header, the content in the body, and errors say nothing', async () => {
@@ -104,5 +110,8 @@ test('the two services get the key in a header, the content in the body, and err
   await assert.rejects(claude({ key: 'k', fetch: async () => ({ ok: false, status: 429, json: async () => ({ error: 'secret words' }) }) })({ tool: {} }), e => e.status === 429 && !e.message.includes('secret'));
   const voice = sarvam({ key: 'k-v', fetch: async (url, o) => { sent.push([url, o]); return { ok: true, json: async () => ({ transcript: 'bees piece', language_code: 'hi-IN' }) }; } });
   assert.deepEqual(await voice(Buffer.from('ogg')), { text: 'bees piece', lang: 'hi-IN' });
+  const second = openai({ key: 'k-o', model: 'vm', fetch: async (url, o) => { sent.push([url, o]); return { ok: true, json: async () => ({ text: 'bees piece' }) }; } });
+  assert.deepEqual(await second(Buffer.from('ogg')), { text: 'bees piece', lang: null });
+  assert.equal(sent[2][0], 'https://api.openai.com/v1/audio/transcriptions'); assert.equal(sent[2][1].headers.authorization, 'Bearer k-o'); assert.equal(sent[2][1].body.get('model'), 'vm');
   assert.equal(sent[1][0], 'https://api.sarvam.ai/speech-to-text'); assert.equal(sent[1][1].headers['api-subscription-key'], 'k-v'); assert.equal(sent[1][1].body.get('mode'), 'codemix');
 });
