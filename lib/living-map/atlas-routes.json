@@ -69,6 +69,8 @@
   "app/api/capture/runs/[id]/route.ts",
   "app/api/capture/runs/route.ts",
   "app/api/capture/selection/route.ts",
+  "app/api/checks/[check]/route.ts",
+  "app/api/checks/bill/route.ts",
   "app/api/colour-inventory/[id]/colour/route.ts",
   "app/api/colour-inventory/route.ts",
   "app/api/communications/automations/route.ts",
