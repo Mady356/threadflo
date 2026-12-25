@@ -596,7 +596,7 @@ function makeRecord(wholesale = false) {
     await page.goto(base + "/sales?visit=" + retail.id + "&context=correction");
     await expect(page.getByRole("heading", { name: "Invoice record", exact: true })).toBeVisible();
     const correct = page.getByRole("link", { name: /Correct amount/ });
-    await expect(correct).toContainText("no stock movement");
+    await expect(correct).toContainText("Fix a price entered wrongly");
     await expect(page.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
     await shot("A01");
     await correct.click();

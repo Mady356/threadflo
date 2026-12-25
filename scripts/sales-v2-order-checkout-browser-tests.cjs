@@ -411,7 +411,7 @@ fs.mkdirSync(out, { recursive: true });
       await expect(
         page
           .locator(".tf-order-checkout")
-          .getByRole("button", { name: "Reload original order" }),
+          .getByRole("button", { name: "Try again" }),
       ).toBeVisible();
       await expect(
         page
@@ -420,7 +420,7 @@ fs.mkdirSync(out, { recursive: true });
       ).toBeDisabled();
       await shot("source-" + mode);
       sourceMode = "";
-      await page.getByRole("button", { name: "Reload original order" }).click();
+      await page.getByRole("button", { name: "Try again" }).click();
       await expect(
         page
           .locator(".tf-order-checkout")
@@ -433,7 +433,7 @@ fs.mkdirSync(out, { recursive: true });
     await expect(
       page
         .getByRole("status")
-        .filter({ hasText: "Loading original Sales Order" }),
+        .filter({ hasText: "Opening the Sales Order" }),
     ).toBeVisible();
     await shot("source-loading");
     await expect(
@@ -516,7 +516,7 @@ fs.mkdirSync(out, { recursive: true });
     await page.getByRole("button", { name: "Issue invoice" }).click();
     const pendingReview = page.getByRole("dialog", { name: "Review invoice" });
     await expect(
-      pendingReview.getByRole("button", { name: "Recording…" }),
+      pendingReview.getByRole("button", { name: "Issuing…" }),
     ).toBeDisabled();
     await expect(
       pendingReview.locator("footer").getByRole("button", { name: "Back", exact: true }),
@@ -561,12 +561,12 @@ fs.mkdirSync(out, { recursive: true });
     );
     await expect(
       page.getByRole("button", {
-        name: "Invoice 3 reserved pieces",
+        name: "Invoice 3 held pieces",
         exact: true,
       }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Invoice 3 reserved pieces", exact: true })
+      .getByRole("button", { name: "Invoice 3 held pieces", exact: true })
       .click();
     await expect(page.locator('[data-figma-node="2472:9040"]')).toBeVisible();
     await expect(page.getByText("Reserved for SO-2072 · eligible")).toHaveCount(

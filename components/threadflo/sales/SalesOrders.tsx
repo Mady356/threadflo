@@ -523,7 +523,7 @@ function SalesOrderEditor({
               router.replace(`/sales/orders?id=${order.id}&cancel=1`)
             }
           />
-        ) : !overview?.custodyId ? (
+        ) : overview && !overview.custodyId ? (
           // One Sales Order page: the saved order opens on the order page itself.
           <OpenSalesOrder href={`/sales/orders/fulfilment?id=${order.id}&entity=${entity}`} />
         ) : (

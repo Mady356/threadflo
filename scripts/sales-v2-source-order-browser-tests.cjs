@@ -321,7 +321,7 @@ const match = {
     );
     await shot("O14");
     await root
-      .getByRole("button", { name: "Use EX-LH48", exact: true })
+      .getByRole("button", { name: "Use this item", exact: true })
       .click();
     await expect(
       root.getByRole("heading", { name: "Confirm actual item", exact: true }),
@@ -339,7 +339,7 @@ const match = {
       root.getByRole("heading", { name: "Choose an item", exact: true }),
     ).toBeVisible();
     await root
-      .getByRole("button", { name: "Use EX-LH48", exact: true })
+      .getByRole("button", { name: "Use this item", exact: true })
       .click();
     await root
       .getByRole("button", { name: "Use this item", exact: true })

@@ -250,14 +250,14 @@ fs.mkdirSync(out, { recursive: true });
     await expect(page.getByRole("button", { name: "Record cancellation" })).toBeDisabled();
     await custom.click();
     await expect(
-      page.getByRole("link", { name: /Unapplied advance ₹1,000/ }),
+      page.getByRole("link", { name: /Advance not yet used ₹1,000/ }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Record cancellation", exact: true }),
     ).toBeEnabled();
     await shot("2957-28847-mixed-review-390");
     assert.equal(posts, 0);
-    const advance = page.getByRole("link", { name: /Unapplied advance/ });
+    const advance = page.getByRole("link", { name: /Advance not yet used/ });
     assert((await advance.boundingBox()).height >= 44);
     await expect(advance).toHaveAttribute(
       "href",
@@ -273,7 +273,7 @@ fs.mkdirSync(out, { recursive: true });
     let releaseReview;
     reviewGate = new Promise(resolve => { releaseReview = resolve; });
     await page.goto(url);
-    await expect(page.getByText("Checking linked work and remaining advance…", { exact: true })).toBeVisible();
+    await expect(page.getByText("Checking production work and the advance…", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeDisabled();
     await shot("review-loading-390");
     releaseReview(); reviewGate = null;
@@ -290,7 +290,7 @@ fs.mkdirSync(out, { recursive: true });
     custodyReview = false; advanceRemaining = 0;
     await page.reload();
     await expect(page.getByRole("button", { name: /^Custom item 1 piece/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Unapplied advance/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Advance not yet used/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeEnabled();
     await shot("review-no-advance-390");
     assert.equal(posts, 0); advanceRemaining = 1000;

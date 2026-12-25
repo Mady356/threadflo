@@ -134,7 +134,7 @@ export function SalesOrderCancellation({
           plans.map(plan => <DirectoryRecord key={plan.productionOrderId} name={plan.reference || "Linked Production"}
             detail={plan.issued ? "Active work needs review" : "Planned work"} href={"/production?" +
               new URLSearchParams({section:"orders",entity:order.entity,order:plan.productionOrderId!})}/>)}
-        {review.advanceRemaining > 0 && <DirectoryRecord name="Advance not yet used" detail={advance + " · choose handling"}
+        {review.advanceRemaining > 0 && <DirectoryRecord name="Advance not yet used" detail={advance + " · refund or move"}
           href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}/>}
         <p className="source-mixed-note">Only outstanding quantities cancel. Existing sales and work history stay intact.</p>
         {!allSelected && <p role="status">The order cancellation covers all remaining items. Select each item to continue.</p>}

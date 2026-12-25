@@ -328,7 +328,7 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
               </div>
               <div className="tf-review-value">
                 <span>
-                  {l.disposition === "Back to sale" ? "Restocked" : "QC hold"}
+                  {l.disposition === "Back to sale" ? "Restocked" : "Kept aside"}
                 </span>
                 <span>
                   {focus.snapshot.location} · {l.quantity} {l.unit || "pcs"}

@@ -573,7 +573,7 @@ const nodes = {
     historyMode = "loading";
     await openAccount();
     await expect(
-      page.getByText("Opening the original customer account…", { exact: true }),
+      page.getByText("Opening the customer account…", { exact: true }),
     ).toBeVisible();
     await shot("account-loading");
     historyMode = "ok";

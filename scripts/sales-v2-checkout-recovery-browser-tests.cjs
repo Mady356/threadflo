@@ -675,7 +675,7 @@ function active(n = 39000, missingTax = false) {
       .click();
     await expect(page.locator('[data-figma-node="2956:29118"]')).toBeVisible();
     await expect(
-      page.getByText("HSN or SAC not verified", { exact: true }),
+      page.getByText("HSN or GST information missing", { exact: true }),
     ).toBeVisible();
     await shot("C33");
     await page.getByText("Tax and draft options",{exact:true}).click();
@@ -696,7 +696,7 @@ function active(n = 39000, missingTax = false) {
       page.getByText("Reviewed HSN or SAC recorded", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("HSN or SAC not verified", { exact: true }),
+      page.getByText("HSN or GST information missing", { exact: true }),
     ).toHaveCount(0);
     await page.getByText("Tax and draft options",{exact:true}).click();
     await page

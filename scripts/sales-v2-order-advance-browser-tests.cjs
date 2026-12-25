@@ -327,7 +327,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Show more advance events" })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
-      "Advance history changed",
+      "Nothing was saved",
     );
     await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     await shot("I32-concurrent-page-preserved-390", false);
@@ -338,7 +338,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Show more advance events" })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
-      "Advance history changed",
+      "Nothing was saved",
     );
     await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     mode = "normal";

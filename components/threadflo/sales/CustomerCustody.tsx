@@ -441,7 +441,7 @@ function CustomerCustodyWorkspace() {
   if (c?.stage === "ready" && state && !state.invoice && !history && !sheet && !locked && !error) {
     const done = () => router.push("/sales/services");
     const eventLabels: Record<string,string> = { intake: "Received", issue: "Issued", receive: "Received back" };
-    return <FullScreenTask title="Order details" context={state.reference + " · " + state.customer.name}
+    return <FullScreenTask title="Sales Order" context={state.reference + " · " + state.customer.name}
       node="2959:32824" className="checkout-native-task closed-garment-record" onBack={done}
       footer={<><Button variant="primary" onClick={() => setSheet("invoice")}>Service checkout</Button><Button onClick={done}>Done</Button></>}>
       <small className="invoice-register-status">Work received back from karigar</small>
@@ -461,7 +461,7 @@ function CustomerCustodyWorkspace() {
     const done = () => router.push("/sales/services");
     const completeHistory = ["intake", "issue", "receive", "handover"].every(action =>
       state.events.some(event => event.action === action));
-    return <FullScreenTask title="Order details" context={state.reference + " · " + state.customer.name}
+    return <FullScreenTask title="Sales Order" context={state.reference + " · " + state.customer.name}
       className="checkout-native-task closed-garment-record" node="2959:33067" onBack={done}
       footer={<Button variant="primary" onClick={done}>Done</Button>}>
       <small className="invoice-register-status">Handed over · complete</small>
