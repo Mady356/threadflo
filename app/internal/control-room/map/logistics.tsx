@@ -6,8 +6,8 @@ import { isOnline, relativeTime } from "@/lib/living-map/hq-work";
 import {
   accountFlags, accountStatus, cadenceText, fieldProblem, flagLabel, flagTone, formatMoney, formatTotal, limits, linkHost, loginIsLink,
   longDay, LogisticsError, minor, monthlyCosts, needsALook, personName, readFields, secretMessage, serviceIcon, shortDay, statusReasons,
-  upcomingRenewals, type AccountFlag, type AccountView, type ContactView, type CostView, type DocumentView, type LogisticsKind,
-  type LogisticsView, type RuleView, type SettingView,
+  tabOf, upcomingRenewals, type AccountFlag, type AccountView, type ContactView, type CostView, type DocumentView, type LogisticsKind,
+  type LogisticsTab, type LogisticsView, type RuleView, type SettingView,
 } from "@/lib/living-map/hq-logistics-view";
 import { settingGroups, settingHint } from "@/lib/living-map/hq-logistics-settings";
 import { connectUrl } from "./journey-model";
@@ -20,11 +20,17 @@ import work from "./hq-work.module.css";
 import styles from "./logistics.module.css";
 
 /**
- * Logistics, HQ's fourth place (Figma page 13, frames 80 Logistics, 81 Add or edit an account, 82 Empty state).
- * Accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, people and documents, house
- * rules. HQ never stores a secret, and works out every status itself. See docs/architecture/hq-logistics.md.
+ * Logistics, HQ's fourth place (Figma page 13, frame 113 Logistics v2; 81 Add or edit an account, 82 Empty state).
+ * One thing at a time, in four tabs: Logins (accounts, who can sign in and where each login lives), Expenses (what
+ * Threadflo pays each month and what renews next), Setup (the names of HQ's settings, Macs, connections) and People &
+ * docs (contacts, company documents, house rules). What needs a look is one strip on top. HQ never stores a secret, and
+ * works out every status itself. See docs/architecture/hq-logistics.md.
  * Documents lists links and the files HQ stores (logistics-files.tsx, docs/architecture/hq-files.md).
  */
+
+type Tab = LogisticsTab;
+const tabs: [Tab, string][] = [["logins", "Logins"], ["expenses", "Expenses"], ["setup", "Setup"], ["people", "People & docs"]];
+
 
 const endpoint = "/api/internal/hq-worker/logistics";
 type Load = { status: "loading" | "ready" | "unset" | "failed"; data: LogisticsView | null };
@@ -80,14 +86,34 @@ function editor(snapshot: MapSnapshot, id: string) {
 
 type Editing = { kind: LogisticsKind; entry: AccountView | CostView | ContactView | DocumentView | RuleView | null; position?: number };
 
+/** A phone gets the short list of accounts, not the table. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 735px)");
+    const follow = () => setNarrow(query.matches);
+    follow();
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, []);
+  return narrow;
+}
+
 export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
   const load = useLogistics(founder, snapshot);
   const files = useFiles(founder, snapshot);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [fileEditing, setFileEditing] = useState<FileEditing | null>(null);
+  const [tab, setTab] = useState<Tab>(() => typeof window === "undefined" ? "logins" : tabOf(window.location.hash));
   const close = useCallback(() => setEditing(null), []);
   const closeFile = useCallback(() => setFileEditing(null), []);
+  const narrow = useNarrow();
+  useEffect(() => {
+    const follow = () => setTab(tabOf(window.location.hash));
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
   if (!founder) return <div className={base.surface}><div className={base.body}><p role="status">Sign in as a founder to see Logistics.</p></div></div>;
   const data = load.data;
   // One side panel at a time.
@@ -99,7 +125,7 @@ export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Q
 
   if (load.status === "loading") return <div className={base.surface}><div className={base.body}><p role="status">Loading Logistics…</p></div></div>;
   if (!data) return <div className={`${base.surface} ${work.hq}`}><div className={base.body}>
-    <header className={work.head}><div><h1>Logistics</h1><p>Accounts, money, keys and contacts that keep Threadflo running.</p></div></header>
+    <header className={work.head}><div><h1>Logistics</h1><p>Logins, expenses and the setup that keep Threadflo running.</p></div></header>
     <div className={work.calm} role="status">
       <strong>{load.status === "unset" ? "Logistics isn’t available on this HQ." : "Logistics couldn’t be loaded."}</strong>
       <p>{load.status === "unset" ? "It runs on the hosted HQ only, like the Mac queue." : "Try again in a moment. Nothing was changed."}</p>
@@ -109,33 +135,48 @@ export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Q
   const empty = data.state !== "ready" || !(data.accounts.length || data.costs.length || data.contacts.length || data.documents.length || data.rules.length ||
     files.data?.files.length);
   const editable = data.state === "ready";
-  return <div className={`${base.surface} ${work.hq} ${styles.page}`} data-panel={Boolean(editing || fileEditing) || undefined}>
-    {empty ? <EmptyState data={data} open={open} upload={files.data?.state === "ready" ? () => openFile({ kind: "upload" }) : undefined} />
-      : <>
-        <header className={`${work.head} ${styles.full}`}>
-          <div><h1>Logistics</h1><p>Accounts, money, keys and contacts that keep Threadflo running.</p></div>
-          <button type="button" className={work.btn} data-primary onClick={() => open({ kind: "account", entry: null })}><Glyph name="plus" />Add account</button>
-        </header>
-        {!editing && !fileEditing && <Vault className={styles.full} />}
-        <Accounts data={data} compact={Boolean(editing || fileEditing)} selected={editing?.kind === "account" ? editing.entry?.id : undefined}
-          open={entry => open({ kind: "account", entry })} />
-      </>}
-    <div className={base.body}>
-      {!empty && <Money data={data} open={open} />}
-      <Settings settings={data.settings} />
-      {!empty && <Contacts data={data} open={open} files={files} who={who} openFile={openFile} />}
-    </div>
-    <aside className={base.rail}>
+  const openAccount = (id: string) => { const entry = data.accounts.find(account => account.id === id); if (entry) open({ kind: "account", entry }); };
+  const setup = <>
+    <Settings settings={data.settings} />
+    <div className={styles.pair}>
       <Devices queue={queue} />
       <section className={base.card} aria-labelledby="logistics-connections">
         <h2 id="logistics-connections" className={styles.cardHead}>Connections<Link href={connectUrl} prefetch={false}>Open <Glyph name="arrow-right" /></Link></h2>
         <small>WhatsApp, Slack, connected chats, notifications and the rest.</small>
       </section>
-      {!empty && <NeedsALook data={data} open={id => { const entry = data.accounts.find(account => account.id === id); if (entry) open({ kind: "account", entry }); }} />}
-      {editable && !empty && <Rules rules={data.rules} open={open} />}
-    </aside>
+    </div>
+  </>;
+  const panels = <>
     {editing && <Panel key={(editing.entry?.id ?? "new") + editing.kind} editing={editing} data={data} snapshot={snapshot} close={close} saved={saved} />}
     {fileEditing && <FilePanel key={fileEditing.kind === "file" ? fileEditing.entry.id + String(Boolean(fileEditing.confirm)) : "upload"} editing={fileEditing} who={who} close={closeFile} saved={savedFile} />}
+  </>;
+  const busy = Boolean(editing || fileEditing);
+  if (empty) return <div className={`${base.surface} ${work.hq} ${styles.page} ${styles.calm}`} data-panel={busy || undefined}>
+    <EmptyState data={data} open={open} upload={files.data?.state === "ready" ? () => openFile({ kind: "upload" }) : undefined} />
+    {setup}
+    {panels}
+  </div>;
+
+  const money = monthlyCosts(data.accounts, data.costs, data.people);
+  const add: Record<Tab, [string, Editing] | null> = { logins: ["Add account", { kind: "account", entry: null }], expenses: ["Add a cost", { kind: "cost", entry: null }],
+    setup: null, people: ["Add a contact", { kind: "contact", entry: null }] };
+  return <div className={`${base.surface} ${work.hq} ${styles.page} ${styles.calm}`} data-panel={busy || undefined}>
+    <header className={work.head}>
+      <div><h1>Logistics</h1>
+        <p>{[data.accounts.length === 1 ? "1 account" : data.accounts.length + " accounts", money.groups.length ? formatTotal(money.total) + " a month" : ""].filter(Boolean).join(" · ")}</p></div>
+      {editable && add[tab] && <button type="button" className={work.btn} data-primary onClick={() => open(add[tab]![1])}><Glyph name="plus" />{add[tab]![0]}</button>}
+    </header>
+    {!busy && <NeedsALook data={data} open={openAccount} setup={() => setTab("setup")} />}
+    <div className={styles.tabs} role="tablist" aria-label="Logistics">{tabs.map(([id, label]) =>
+      <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+    {tab === "logins" && <>
+      {!busy && <Vault />}
+      <Accounts data={data} compact={busy || narrow} selected={editing?.kind === "account" ? editing.entry?.id : undefined} open={entry => open({ kind: "account", entry })} />
+    </>}
+    {tab === "expenses" && <Money data={data} open={open} />}
+    {tab === "setup" && setup}
+    {tab === "people" && <><Contacts data={data} open={open} files={files} who={who} openFile={openFile} />{editable && <Rules rules={data.rules} open={open} />}</>}
+    {panels}
   </div>;
 }
 
@@ -174,6 +215,8 @@ function EmptyState({ data, open, upload }: { data: LogisticsView; open: (next: 
 
 // ---------------------------------------------------------------- Accounts & access
 
+/** The filters appear once there are more accounts than fit on a screen. Before that, the strip on top says what needs a look. */
+const filterFrom = 12;
 const filters: { id: "all" | "look" | AccountFlag; label: string }[] = [
   { id: "all", label: "All" }, { id: "look", label: "Needs a look" }, { id: "renewal_soon", label: "Renewing soon" },
   { id: "owner_only", label: "Owner only" }, { id: "missing_from_vault", label: "Missing from vault" },
@@ -193,9 +236,9 @@ function Accounts({ data, compact, selected, open }: { data: LogisticsView; comp
     : flags.get(account.id)!.includes(id))).length;
   const shown = data.accounts.filter(account => filter === "all" || (filter === "look" ? flags.get(account.id)!.length > 0 : flags.get(account.id)!.includes(filter)));
   const look = count("look");
-  return <section className={`${base.section} ${styles.full} ${styles.accounts}`} aria-labelledby="logistics-accounts">
-    <h2 id="logistics-accounts">Accounts &amp; access<small>{data.accounts.length} {data.accounts.length === 1 ? "account" : "accounts"}{!compact && look ? " · " + look + " need a look" : ""}</small></h2>
-    {!compact && <div className={styles.filters} role="group" aria-label="Show accounts">{filters.map(item =>
+  return <section className={`${base.section} ${styles.accounts}`} aria-labelledby="logistics-accounts">
+    <h2 id="logistics-accounts">Logins<small>{data.accounts.length} {data.accounts.length === 1 ? "account" : "accounts"}{!compact && look ? " · " + look + " need a look" : ""}</small></h2>
+    {!compact && data.accounts.length > filterFrom && <div className={styles.filters} role="group" aria-label="Show accounts">{filters.map(item =>
       <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}<span>{count(item.id)}</span></button>)}</div>}
     {!data.accounts.length ? <div className={work.calm}><strong>No accounts yet.</strong>
       <button type="button" className={`${work.link} ${styles.add}`} onClick={() => open(null)}>Add the first account</button></div>
@@ -210,7 +253,7 @@ function Accounts({ data, compact, selected, open }: { data: LogisticsView; comp
     })}</ul>
     : <div className={styles.tableWrap}><table className={styles.table}>
       <thead><tr><th scope="col">Service</th><th scope="col">Owner</th><th scope="col">Also has access</th><th scope="col">Where the login lives</th>
-        <th scope="col">2FA on</th><th scope="col">Plan &amp; cost</th><th scope="col">Renews</th><th scope="col">Status</th></tr></thead>
+        <th scope="col">2FA on</th><th scope="col">Status</th></tr></thead>
       <tbody>{shown.map(account => {
         const status = accountStatus(account, data.today);
         return <tr key={account.id}>
@@ -221,9 +264,6 @@ function Accounts({ data, compact, selected, open }: { data: LogisticsView; comp
           <td>{account.sharedWith.length ? account.sharedWith.map(personName).join(", ") : <span className={styles.warnText}>No one</span>}</td>
           <td><Where where={account.loginWhere} /></td>
           <td>{account.twoFactor ?? "—"}</td>
-          <td><span className={styles.stack}><span>{account.plan ?? "—"}</span><small>{account.costAmount && account.costCurrency && account.costCadence
-            ? cadenceText(account.costAmount, account.costCurrency, account.costCadence) : "—"}</small></span></td>
-          <td>{account.renewsOn ? shortDay(account.renewsOn) : "—"}</td>
           <td><Tag tone={flagTone[status]}>{flagLabel[status]}</Tag></td>
         </tr>;
       })}</tbody>
@@ -245,7 +285,7 @@ function Money({ data, open }: { data: LogisticsView; open: (next: Editing) => v
   };
   const kindOf = (id: string) => data.accounts.some(account => account.id === id) ? "account" as const : "cost" as const;
   return <section className={base.section} aria-labelledby="logistics-money">
-    <h2 id="logistics-money">Money &amp; renewals<small>{money.groups.length ? formatTotal(money.total) + " a month" : ""}</small></h2>
+    <h2 id="logistics-money">Expenses<small>{money.groups.length ? formatTotal(money.total) + " a month" : ""}</small></h2>
     <h3 className={styles.sub}>Coming up</h3>
     {renewals.length ? <ul className={styles.list}>{renewals.map(row => <li key={row.kind + row.id}>
       <button type="button" onClick={() => openRow(row.kind, row.id)}>
@@ -340,21 +380,25 @@ function Devices({ queue }: { queue: Queue }) {
   </section>;
 }
 
-function NeedsALook({ data, open }: { data: LogisticsView; open: (account: string) => void }) {
+/** What needs a look: one line above the tabs that opens to the list. Not shown when nothing does. */
+function NeedsALook({ data, open, setup }: { data: LogisticsView; open: (account: string) => void; setup: () => void }) {
+  const [shown, setShown] = useState(false);
   const rows = needsALook(data);
-  return <section className={base.card} aria-labelledby="logistics-look">
-    <h2 id="logistics-look">Needs a look</h2>
-    {rows.length ? <ul className={styles.look}>{rows.map(row => <li key={row.key}>
-      {row.account ? <button type="button" onClick={() => open(row.account!)}><strong>{row.title}</strong><small>{row.reason}</small></button>
-        : <span><strong className={styles.mono}>{row.title}</strong><small>{row.reason}</small></span>}
-    </li>)}</ul> : <p>Nothing needs a look.</p>}
+  if (!rows.length) return null;
+  return <section className={styles.strip} aria-label="Needs a look" id="logistics-look">
+    <button type="button" className={styles.stripHead} aria-expanded={shown} onClick={() => setShown(value => !value)}>
+      <Glyph name="triangle-alert" /><span>{rows.length === 1 ? "1 thing needs a look" : rows.length + " things need a look"}</span><b>{shown ? "Hide" : "Show"}</b></button>
+    {shown && <ul>{rows.map(row => <li key={row.key}>
+      <span><strong className={row.account ? undefined : styles.mono}>{row.title}</strong><small>{row.reason}</small></span>
+      <button type="button" className={work.btn} onClick={() => row.account ? open(row.account) : setup()}>{row.account ? "Open" : "See setup"}</button>
+    </li>)}</ul>}
   </section>;
 }
 
 function Rules({ rules, open }: { rules: RuleView[]; open: (next: Editing) => void }) {
   const [edit, setEdit] = useState(false);
   const next = rules.length ? Math.max(...rules.map(rule => rule.position)) + 1 : 0;
-  return <section className={base.card} aria-labelledby="logistics-rules">
+  return <section className={`${base.section} ${styles.rulesBlock}`} aria-labelledby="logistics-rules">
     <h2 id="logistics-rules" className={styles.cardHead}>House rules
       {rules.length > 0 && <button type="button" className={`${work.link} ${styles.add}`} aria-pressed={edit} onClick={() => setEdit(value => !value)}><Glyph name="pencil" />{edit ? "Done" : "Edit"}</button>}</h2>
     {rules.length ? <ol className={styles.rules}>{rules.map((rule, index) => <li key={rule.id}>

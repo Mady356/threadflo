@@ -2,7 +2,9 @@
 
 Founders' decision, 21 December 2026. Logistics is the founder HQ's fourth place, beside Today, Map and Work. It holds the housekeeping that keeps Threadflo running: which accounts exist, who owns each one, who else can sign in, where its login lives, what it costs and when it renews; other running costs; the names of the HQ's own settings; the Macs; people to call; documents (links, and since 25 December 2026 the files HQ stores, [hq-files.md](hq-files.md)); house rules.
 
-Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `80 · Logistics` (node 158:102), `81 · Logistics · Add or edit an account` (159:102) and `82 · Logistics · Empty state` (159:382).
+**The page (v2, 25 December 2026; frame `113 · Logistics · v2`):** one column and one thing at a time, in four tabs. **Logins**: every account, its owner, who else can sign in, where its login lives, who holds 2FA and its status (a short list on a phone). **Expenses**: what renews in the next 60 days, then what Threadflo pays each month by payer, with the monthly total. **Setup**: the names of HQ's settings, the Macs and a link to Connections. **People & docs**: contacts, linked company documents and the house rules. Above the tabs, one line says how many things need a look and opens to the list. A link that names a section (`#logistics-money`) opens its tab (`tabOf`). The filters over the accounts appear from thirteen accounts on.
+
+Earlier design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `80 · Logistics` (node 158:102), `81 · Logistics · Add or edit an account` (159:102) and `82 · Logistics · Empty state` (159:382).
 
 ## Rules
 

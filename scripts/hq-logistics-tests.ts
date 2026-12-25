@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { NextRequest } from "next/server";
 import { accountFlags, accountStatus, entropy, fieldProblem, formatMoney, formatTotal, isDate, linkHost, LogisticsError, looksSecret,
   monthlyCosts, monthlyMinor, needsALook, readFields, secretMessage, statusReasons, upcomingRenewals, type AccountView, type CostView,
-  type SettingView } from "../lib/living-map/hq-logistics-view";
+  type SettingView, tabOf } from "../lib/living-map/hq-logistics-view";
 import { settingHint, settingRules, settingsStatus } from "../lib/living-map/hq-logistics-settings";
 import { looksPrivate } from "../lib/living-map/hq-slack-notes";
 import { GET, POST } from "../app/api/internal/hq-worker/logistics/route";
@@ -209,4 +209,9 @@ test("the Logistics API answers founders only: anyone else gets not found, and n
   const post = await POST(req("POST", { action: "save", kind: "account", fields: { service: "Vercel" } }));
   assert.equal(post.status, 404);
   assert.equal(post.headers.get("cache-control"), "private, no-store");
+});
+
+test("a link to a section of Logistics opens the tab that holds it", () => {
+  assert.deepEqual(["", "#logistics-accounts", "#logistics-look", "#logistics-money", "#logistics-settings", "#logistics-devices", "#logistics-connections", "#logistics-contacts", "#logistics-rules"].map(tabOf),
+    ["logins", "logins", "logins", "expenses", "setup", "setup", "setup", "people", "people"]);
 });

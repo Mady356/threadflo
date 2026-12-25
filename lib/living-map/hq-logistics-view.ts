@@ -348,6 +348,11 @@ export function needsALook(view: Pick<LogisticsView, "accounts" | "settings" | "
   return rows;
 }
 
+export type LogisticsTab = "logins" | "expenses" | "setup" | "people";
+/** Links from Today and elsewhere name a section of Logistics ("#logistics-money"). Each section lives on one tab. */
+export const tabOf = (hash: string): LogisticsTab => /money|cost|renew/.test(hash) ? "expenses" : /settings|devices|connections/.test(hash) ? "setup"
+  : /contacts|rules|docs/.test(hash) ? "people" : "logins";
+
 /** Which Lucide icon a service gets: a few known names, else a key. */
 export function serviceIcon(service: string) {
   const name = service.toLowerCase();
