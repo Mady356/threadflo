@@ -6,6 +6,7 @@ import { requireOperationalActor } from "@/lib/server/operational/authz";
 import { salesActor } from "@/lib/server/sales-workspace";
 import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { productionActor, productionLocalDB, productionRows } from "@/lib/server/production-workspace";
+import { workspaceFlags } from "@/lib/intelligence/ask-switch";
 
 async function handleGET(request: Request) {
   try {
@@ -23,7 +24,7 @@ async function handleGET(request: Request) {
         db.from("business_groups").select("id,name,is_demo").eq("id", actor.businessGroupId).maybeSingle(),
       ]);
       if (!ids.length || entities.error || locations.error || group.error) throw new AuthError("Workspace configuration unavailable", 503);
-      return NextResponse.json({user:{id:actor.userId,role:actor.role},business:group.data,entities:entities.data,locations:locations.data,activeEntityId:ids[0]}, {headers:{"Cache-Control":"private, no-store"}});
+      return NextResponse.json({user:{id:actor.userId,role:actor.role},business:group.data,entities:entities.data,locations:locations.data,activeEntityId:ids[0],flags:workspaceFlags()}, {headers:{"Cache-Control":"private, no-store"}});
     }
     const salesLocal = salesLocalDB();
     const productionLocal = productionLocalDB();
@@ -80,6 +81,8 @@ async function handleGET(request: Request) {
       entities,
       locations,
       activeEntityId: entities[0].id,
+      // Server-side switches the browser needs to know about. See lib/intelligence/ask-switch.ts.
+      flags: workspaceFlags(),
       ...(checksOn.length ? { checksOn } : {}),
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

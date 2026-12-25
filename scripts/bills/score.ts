@@ -72,4 +72,4 @@ async function main() {
   writeFileSync(sheet, toCsv(rows), { mode: 0o600 });
   console.log(`\nDone. Not read: ${failed}. Tokens in ${tokensIn}, out ${tokensOut}.\nOpen ${sheet}, compare each line with the bill and fill the last column where it is wrong. Then run bills:score.`);
 }
-if (process.argv[1]?.endsWith("score.ts")) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1]?.endsWith("bills/score.ts")) main().catch((error) => { console.error(error.message); process.exitCode = 1; });

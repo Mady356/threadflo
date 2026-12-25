@@ -64,20 +64,20 @@ export function Connections() {
             )}
             <RecordRow
               title="Zoho Books"
-              detail={zoho?.company || "Invoices, bills and payments"}
+              detail={zoho?.company || "Invoices and bills"}
               value={zoho ? ZOHO_VALUE[zoho.statusLabel] || zoho.statusLabel : "Unavailable"}
               href="/more/integrations/zoho"
             />
           </section>
           <section aria-label="Selling">
             <Heading>{offered(razorpay?.state) ? "Selling and payments" : "Selling"}</Heading>
-            <RecordRow title="Shopify" detail={shopify?.accountName || "Products, orders and stock"} value={CHANNEL_VALUE[shopify?.state || "unavailable"]} href="/more/integrations/shopify" />
-            {offered(razorpay?.state) ? <RecordRow title="Razorpay" detail={razorpay?.accountName || "Payments and settlements"} value={CHANNEL_VALUE[razorpay?.state || "unavailable"]} href="/more/integrations/razorpay" /> : null}
+            <RecordRow title="Shopify" detail={shopify?.accountName || "Store name and product count"} value={CHANNEL_VALUE[shopify?.state || "unavailable"]} href="/more/integrations/shopify" />
+            {offered(razorpay?.state) ? <RecordRow title="Razorpay" detail={razorpay?.accountName || "Latest payment and settlement dates"} value={CHANNEL_VALUE[razorpay?.state || "unavailable"]} href="/more/integrations/razorpay" /> : null}
           </section>
           <section aria-label="Shipping">
             <Heading>Shipping</Heading>
-            <RecordRow title="Shiprocket" detail={shiprocket?.accountName || "Shipments and their status"} value={CHANNEL_VALUE[shiprocket?.state || "unavailable"]} href="/more/integrations/shiprocket" />
-            <RecordRow title="Delhivery" detail={delhivery?.accountName || "Shipment tracking"} value={CHANNEL_VALUE[delhivery?.state || "unavailable"]} href="/more/integrations/delhivery" />
+            <RecordRow title="Shiprocket" detail={shiprocket?.accountName || "Shipment count and latest status"} value={CHANNEL_VALUE[shiprocket?.state || "unavailable"]} href="/more/integrations/shiprocket" />
+            <RecordRow title="Delhivery" detail={delhivery?.accountName || "Tracking for one waybill"} value={CHANNEL_VALUE[delhivery?.state || "unavailable"]} href="/more/integrations/delhivery" />
           </section>
           {offered(meta?.state) ? <section aria-label="Marketing">
             <Heading>Marketing</Heading>

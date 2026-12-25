@@ -1,4 +1,5 @@
 import { AuthError } from "./auth";
+import { ASK_OFF_MESSAGE, askSwitchedOn } from "@/lib/intelligence/ask-switch";
 import {
   requireOperationalActor,
   type OperationalActor,
@@ -571,6 +572,8 @@ export async function send(
     refine?: { category?: string };
   },
 ) {
+  // Second lock behind the route: no question reaches a model or is saved while Ask is off.
+  if (!askSwitchedOn()) throw new AuthError(ASK_OFF_MESSAGE, 403);
   const started = Date.now();
   const chat = await thread(actor, body.threadId);
   if (chat.archived)

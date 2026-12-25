@@ -7,7 +7,7 @@ import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patch
 
 export const SHOPIFY_VERSION = "2026-10";
 export const SHOP_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/;
-/** Products, orders and stock by location: what the Connect Shopify screen promises (Figma 3051:145). */
+/** The read permissions asked for at sign-in. Today only the shop, a product count and a location count are read (SHOP_QUERY); the Connect Shopify screen says exactly that. */
 export const SHOPIFY_SCOPES = ["read_products", "read_orders", "read_locations", "read_inventory"];
 const CALLBACK_TTL_MS = 90_000;
 type Fetch = typeof fetch;

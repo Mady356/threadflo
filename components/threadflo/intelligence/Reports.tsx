@@ -22,7 +22,8 @@ export function ReportView({
   onOpen,
 }: {
   result: ReportResult;
-  onAsk: () => void;
+  /** Absent while Ask is switched off: the report shows without the Ask button. */
+  onAsk?: () => void;
   onSave?: () => void;
   onOpen?: () => void;
 }) {
@@ -290,7 +291,7 @@ export function ReportView({
         )}
         {onSave && <button onClick={onSave}>Save as report</button>}
         {onOpen && <button onClick={onOpen}>Open in Reports</button>}
-        <button onClick={onAsk}>Ask about this report</button>
+        {onAsk && <button onClick={onAsk}>Ask about this report</button>}
       </div>
     </section>
   );
@@ -304,7 +305,7 @@ export function Reports({
   entity: string;
   locations: { id: string; name: string }[];
   initial?: ReportResult | null;
-  onAsk: (r: ReportResult, question?: string) => void;
+  onAsk?: (r: ReportResult, question?: string) => void;
 }) {
   const [report, setReport] = useState<ReportResult | null>(initial || null),
     [saved, setSaved] = useState<Saved[]>([]),
@@ -425,7 +426,7 @@ export function Reports({
           <ReportView
             key={report.id}
             result={report}
-            onAsk={() => onAsk(report)}
+            onAsk={onAsk ? () => onAsk(report) : undefined}
             onSave={() => {
               setName(selected?.title || report.title);
               setSave(true);
@@ -435,9 +436,9 @@ export function Reports({
             Refresh current data
           </button>
           </div>
-          <form className="in-composer-wrap" onSubmit={e=>{e.preventDefault();if(followup.trim()){onAsk(report,followup.trim());setFollowup("");}}}>
+          {onAsk && <form className="in-composer-wrap" onSubmit={e=>{e.preventDefault();if(followup.trim()){onAsk(report,followup.trim());setFollowup("");}}}>
             <div className="in-composer"><textarea aria-label="Ask about this report" placeholder="Ask about this report…" rows={1} value={followup} onChange={e=>setFollowup(e.target.value)}/><button type="submit" disabled={!followup.trim()} aria-label="Continue in chat"><ArrowUp size={18}/></button></div>
-          </form>
+          </form>}
         </>
       ) : (
         <>
