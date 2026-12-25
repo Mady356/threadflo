@@ -1,4 +1,5 @@
 "use client";
+import { fullPieceCode } from "@/lib/scanner/piece-code";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -222,9 +223,11 @@ function ScannerSession({
     };
   }, []);
   async function lookup(
-    input: string,
+    scanned: string,
     signal: AbortSignal,
   ): Promise<ScanPanel> {
+    // A short label code becomes the piece's permanent code here, once, for every screen that scans.
+    const input = await fullPieceCode(scanned, signal);
     if (resolve) return resolve(input, signal);
     if (onScanValue) {
       const ok = await onScanValue(input, signal);

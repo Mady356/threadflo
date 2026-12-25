@@ -812,7 +812,7 @@ async function main() {
       productLabelPaper:'100x50',
       expectedLayout: productLabelV1('100x50'),
     };
-    assert.ok(labelIdentityFits(productLabelV1('38x25'),`UF-${'0'.repeat(36)}`,203),'a piece code fits the smallest standard paper');
+    assert.ok(labelIdentityFits(productLabelV1('38x25'),{piece_code:'TF7K3M9Q'},203),'a piece code fits the smallest standard paper');
     const wrongLayout = await ctx.request.post(
       base + "/api/retail/purchase-labels",
       {
