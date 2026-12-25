@@ -61,6 +61,7 @@
   height: 52px;
   color: var(--tf-ink);
 }
+.purchase-label-barcode.is-qr { width: 120px; height: 120px; }
 .purchase-label-paper {
   font: 400 12px/17px var(--tf-font);
   color: var(--tf-muted);

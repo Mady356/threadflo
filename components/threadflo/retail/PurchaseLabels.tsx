@@ -4,11 +4,14 @@ import { Button, EditableField, TaskHeader } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { LabelPreview } from "../../bridge/LabelPreview";
-import { getCode128Bars } from "@/lib/scannable-codes";
+import { getQrMatrix, qrPath, qrSvgSize } from "@/lib/scannable-codes";
 import {
   type LabelLayout,
   productLabelV1,
+  fitLabelText,
   labelIdentityFits,
+  PRODUCT_LABEL_PAPERS,
+  type ProductLabelPaper,
 } from "@/lib/bridge/labels";
 import { countableGarment } from "@/lib/threadflo/retail-workflow";
 import { number, type VoucherDocument } from "@/lib/threadflo/voucher-config";
@@ -32,7 +35,7 @@ type Printer = {
   location_id?: string;
   dpi?: number;
 };
-type Paper = "50x25" | "50x30" | "100x50";
+type Paper = ProductLabelPaper;
 type Selection = {
   ids: string[];
   printer: string;
@@ -48,25 +51,11 @@ type Job = {
 };
 
 /** Dynamic, scannable identity, never the illustrative Figma barcode asset. */
-function PieceBarcode({ value }: { value: string }) {
-  const code = useMemo(() => getCode128Bars(value), [value]);
+function PieceCode({ value }: { value: string }) {
+  const path = useMemo(() => qrPath(getQrMatrix(value)), [value]);
   return (
-    <svg
-      className="purchase-label-barcode"
-      viewBox={`-12 0 ${code.width + 24} 52`}
-      preserveAspectRatio="none"
-      role="img"
-      aria-label={`Piece barcode ${value}`}
-    >
-      {code.bars.map((bar, index) => (
-        <rect
-          key={index}
-          x={bar.x}
-          width={bar.width}
-          height="52"
-          fill="currentColor"
-        />
-      ))}
+    <svg className="purchase-label-barcode is-qr" viewBox={`0 0 ${qrSvgSize} ${qrSvgSize}`} role="img" aria-label={`Piece code ${value}`}>
+      <path d={path} fill="currentColor" />
     </svg>
   );
 }
@@ -463,7 +452,7 @@ export function PurchaseLabels({
                 <div className="purchase-label-quantity"><span>Quantity</span><span>{chosen.length}</span></div>
                 <details>
                   <summary aria-label={`Inspect ${chosen.length} unique piece labels for ${group.name} ${group.colour} ${group.size}`}>
-                    <PieceBarcode value={chosen[0].barcode} />
+                    <PieceCode value={chosen[0].barcode} />
                   </summary>
                   {chosen.map(unit => <p key={unit.id}>{unit.barcode}</p>)}
                 </details>
@@ -492,7 +481,7 @@ export function PurchaseLabels({
                 >
                   <option value="">Select printer and label size</option>
                   {printers.flatMap((choice) =>
-                    (["50x25", "50x30", "100x50"] as Paper[]).map((size) => (
+                    PRODUCT_LABEL_PAPERS.map((size) => (
                       <option
                         key={`${choice.id}:${size}`}
                         value={`${choice.id}:${size}`}
@@ -508,7 +497,7 @@ export function PurchaseLabels({
                 </select>
               </label>
             ) : null}
-            {!preview && !loading && <small>Labels include a fixed Threadflo barcode and no price.</small>}
+            {!preview && !loading && <small>Labels carry the piece’s own QR code and no price.</small>}
             {!preview && layout && selected.length ? (
               <details className="purchase-label-paper">
                 <summary>
@@ -523,14 +512,14 @@ export function PurchaseLabels({
                   return unit ? (
                     <LabelPreview
                       {...layout}
-                      fields={{
+                      fields={fitLabelText(layout, {
                         barcode: unit.barcode,
                         item_name: unit.name,
                         item_code: unit.code,
                         sku: unit.code,
                         colour: unit.colour,
                         size: unit.size,
-                      }}
+                      })}
                       maxWidth={310}
                       maxHeight={220}
                     />
@@ -546,7 +535,7 @@ export function PurchaseLabels({
             ) : null}
             {!fits ? (
               <p role="alert">
-                This paper is too narrow for the issued piece barcode. Choose
+                This paper is too small for the piece code. Choose
                 wider paper in Printer / size. Load that paper before printing.
               </p>
             ) : null}

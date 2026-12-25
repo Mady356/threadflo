@@ -3,7 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { expect: assertions } = require("@playwright/test");
-const { BitArray, Code128Reader } = require("@zxing/library");
+const { BinaryBitmap, HybridBinarizer, QRCodeReader, RGBLuminanceSource } = require("@zxing/library");
 const expect = assertions.configure({ timeout: 30000 });
 
 exports.issuedLabel = async function ({
@@ -44,14 +44,14 @@ exports.issuedLabel = async function ({
   await page
     .getByRole("button", { name: "Print 4 labels", exact: true })
     .click();
-  const label = page.getByRole("img", { name: /^Piece barcode / }).first();
+  const label = page.getByRole("img", { name: /^Piece code / }).first();
   await expect(label).toBeVisible();
   // Sample the actual preview ink. Its accessibility label and printed text are not decoder inputs.
-  const pixels = await label.evaluate(async (svg) => {
+  const side = 400;
+  const pixels = await label.evaluate(async (svg, side) => {
     const copy = svg.cloneNode(true);
-    const width = Math.ceil(svg.viewBox.baseVal.width) * 3;
-    copy.setAttribute("width", width);
-    copy.setAttribute("height", "120");
+    copy.setAttribute("width", side);
+    copy.setAttribute("height", side);
     copy.setAttribute("color", "black");
     const image = new Image();
     image.src =
@@ -59,20 +59,17 @@ exports.issuedLabel = async function ({
       encodeURIComponent(new XMLSerializer().serializeToString(copy));
     await image.decode();
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = 120;
+    canvas.width = canvas.height = side + 40;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, width, 120);
-    ctx.drawImage(image, 0, 0, width, 120);
-    const row = ctx.getImageData(0, 60, width, 1).data;
-    return Array.from({ length: width }, (_, i) => row[i * 4] < 128);
-  });
-  const row = new BitArray(pixels.length);
-  pixels.forEach((black, x) => {
-    if (black) row.set(x);
-  });
-  const code = new Code128Reader().decodeRow(0, row).getText();
+    ctx.fillRect(0, 0, side + 40, side + 40);
+    ctx.drawImage(image, 20, 20, side, side);
+    const data = ctx.getImageData(0, 0, side + 40, side + 40).data;
+    return Array.from({ length: data.length / 4 }, (_, i) => data[i * 4]);
+  }, side);
+  const code = new QRCodeReader()
+    .decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(new Uint8ClampedArray(pixels), side + 40, side + 40))))
+    .getText();
   assert.equal(code, units[0].barcode);
   await page.screenshot({
     path: path.join(output, "purchase-label-preview.png"),

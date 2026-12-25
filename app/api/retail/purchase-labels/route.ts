@@ -7,7 +7,7 @@ import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { UUID } from "@/lib/server/sales-workspace";
 import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
-import { productLabelV1 } from "@/lib/bridge/labels";
+import { productLabelV1, type ProductLabelPaper } from "@/lib/bridge/labels";
 import { createHash } from "node:crypto";
 
 const saleable = (unit: any) =>
@@ -330,7 +330,7 @@ export const POST = bridgeRoute(async (ctx, body) => {
     idempotencyKey: key,
     expectedLayout: body.expectedLayout,
     productLabelPaper: body.productLabelPaper as
-      "50x25" | "50x30" | "100x50" | undefined,
+      ProductLabelPaper | undefined,
   });
   check(result.job);
   return result;

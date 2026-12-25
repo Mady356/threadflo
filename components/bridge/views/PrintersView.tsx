@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Barcode, Copy, FileText, Info, Pencil, Plus, Printer, Receipt, Tag, Trash2, Truck } from "lucide-react";
-import { sampleFields } from "@/lib/bridge/labels";
+import { PRODUCT_LABEL_PAPERS, sampleFields } from "@/lib/bridge/labels";
 import type { BridgeContext, BridgeSettings, DeviceView, JobView, LocationRow, PrinterPurpose, PrinterView, PrintRequestView, TemplateView } from "@/lib/bridge/types";
 import { JobDrawer, PrintRequestCard } from "../jobs";
 import { LabelPreview } from "../LabelPreview";
@@ -135,7 +135,7 @@ export function PrintersView({ ctx, printers, templates, devices, locations, inc
       />
 
       {incoming.map((r) => <PrintRequestCard key={r.id} request={r} canOperate={ctx.canOperate} />)}
-      <div className="br-card pad"><label className="br-field"><span>Threadflo product label v1 · paper size</span><select className="br-select" disabled={!ctx.canManage || !!pending} value={paper} onChange={e => run("/api/bridge/settings", { productLabelPaper: e.target.value }, { method: "PUT", success: "Paper size saved for new jobs" })}><option value="50x25">50 × 25 mm</option><option value="50x30">50 × 30 mm</option><option value="100x50">100 × 50 mm</option></select></label><p className="br-subtle">New standard product-label jobs use this paper. Queued jobs and their barcodes stay unchanged. Use Test print to check alignment.</p></div>
+      <div className="br-card pad"><label className="br-field"><span>Threadflo product label v1 · paper size</span><select className="br-select" disabled={!ctx.canManage || !!pending} value={paper} onChange={e => run("/api/bridge/settings", { productLabelPaper: e.target.value }, { method: "PUT", success: "Paper size saved for new jobs" })}>{PRODUCT_LABEL_PAPERS.map(size => <option key={size} value={size}>{size.replace("x", " × ")} mm</option>)}</select></label><p className="br-subtle">New standard product-label jobs use this paper. The piece code prints as a QR code: scan it with a phone or a 2D scanner. Queued jobs stay unchanged. Use Test print to check alignment.</p></div>
 
       {labelPrinters.length ? <div className="br-card pad"><label className="br-field"><span>Default product-label printer</span><select className="br-select" disabled={!ctx.canManage || !!pending} value={defaultPrinterId ?? ""} onChange={e => run("/api/bridge/settings", { defaultPrinters: { productLabels: e.target.value || null } }, { method: "PUT", success: "Default printer saved" })}><option value="">Choose a printer</option>{labelPrinters.map(p => <option key={p.id} value={p.id}>{p.name} · {p.deviceName}</option>)}</select></label></div> : null}
 

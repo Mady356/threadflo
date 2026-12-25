@@ -59,8 +59,15 @@ export type LabelLayout = { widthMm: number; heightMm: number; gapMm: number; el
  * must be clipped even at one printer dot per module; reserve quiet zones too.
  * Passing this fit check is not a physical print/scan quality certification. */
 export function labelIdentityFits(layout:LabelLayout,barcode:string,dpi:number){
- return layout.elements.every(element=>element.type!=='barcode'||element.field!=='barcode'||element.symbology!=='code128'||Math.floor(element.w*dpi/25.4)>=11*(barcode.length+2)+13+20);
+ return layout.elements.every(element=>{
+  if(element.type==='qr'&&element.field==='barcode')return Math.floor(element.size*dpi/25.4/qrModules(barcode.length))>=MIN_QR_DOTS;
+  return element.type!=='barcode'||element.field!=='barcode'||element.symbology!=='code128'||Math.floor(element.w*dpi/25.4)>=11*(barcode.length+2)+13+20;
+ });
 }
+/** Squares per side the agent sizes a QR for; the same table as qr_modules in bridge-agent engine/label.rs. */
+const qrModules=(length:number)=>length<=14?21:length<=26?25:length<=42?29:length<=62?33:length<=84?37:41;
+/** 3 dots is 0.375 mm on a 203 dpi printer. Smaller squares are hard for a phone camera. */
+const MIN_QR_DOTS=3;
 
 export const LABEL_FIELDS: { key: LabelFieldKey; label: string; sample: string }[] = [
   { key: "barcode", label: "Barcode number", sample: "8901234567890" },
@@ -259,20 +266,42 @@ export const STARTER_TEMPLATES: Starter[] = [
   },
 ];
 
-/** Versioned product design; choosing paper does not create another identity
- * or mutate a saved job/template. Explicit advanced layouts remain separate. */
-export function productLabelV1(paper: "50x25" | "50x30" | "100x50"): LabelLayout {
+export const PRODUCT_LABEL_PAPERS = ["38x25", "50x25", "50x30", "100x50"] as const;
+export type ProductLabelPaper = (typeof PRODUCT_LABEL_PAPERS)[number];
+
+/** Standard product label. A piece code is 39 characters, too long for bars on small paper, so it prints as a QR code:
+ * the same code, on every size. Choosing paper does not create another identity or mutate a saved job/template; jobs
+ * queued with the earlier barcode design keep it. Explicit advanced layouts remain separate. */
+export function productLabelV1(paper: ProductLabelPaper): LabelLayout {
   const [widthMm, heightMm] = paper.split("x").map(Number);
-  const base = STARTER_TEMPLATES[0].layout;
-  const sx = widthMm / base.widthMm, sy = heightMm / base.heightMm;
-  return sanitizeLayout({ widthMm, heightMm, gapMm: base.gapMm, elements: base.elements.map(e => ({
-    ...e, x: e.x * sx, y: e.y * sy,
-    ...("w" in e ? { w: e.w * sx } : {}),
-    ...("h" in e ? { h: e.h * sy } : {}),
-    ...("fontSize" in e ? { fontSize: e.fontSize * Math.min(sx, sy) } : {}),
-  })) });
+  // Paper: QR size and position, then the name above it and the rest beside it. White space of 4 squares is kept around the QR.
+  const p = {
+    "38x25": { qr: 14.6, x: 2.5, y: 7, name: 2.1, small: 1.5, step: 4 },
+    "50x25": { qr: 18.2, x: 2.8, y: 5.4, name: 2, small: 2, step: 4.8 },
+    "50x30": { qr: 18.2, x: 3, y: 8, name: 2.4, small: 2.1, step: 5 },
+    "100x50": { qr: 33, x: 5.5, y: 13, name: 4, small: 3.4, step: 8 },
+  }[paper];
+  const quiet = (p.qr / 29) * 4, left = p.x + p.qr + quiet, wide = widthMm - left - 1.5;
+  return sanitizeLayout({ widthMm, heightMm, gapMm: 3, elements: [
+    t("name", p.x - 0.5, p.y > 7.5 ? 1.8 : 1.2, widthMm - 2 * (p.x - 0.5), p.name, "item_name", { bold: true }),
+    { id: "code", type: "qr", x: p.x, y: p.y, size: p.qr, field: "barcode" },
+    t("size", left, p.y + 0.5, wide, p.small * 1.4, "size", { bold: true }),
+    t("colour", left, p.y + 0.5 + p.step * 1.3, wide, p.small, "colour"),
+    t("sku", left, p.y + 0.5 + p.step * 2.3, wide, p.small, "sku"),
+  ] });
 }
 
+/** Printers print a too-long line over itself or off the edge, so words are cut to the width they have. Codes are never cut. */
+export function fitLabelText(layout: LabelLayout, fields: Record<string, string>): Record<string, string> {
+  const coded = new Set(layout.elements.flatMap((e) => (e.type === "barcode" || e.type === "qr" ? [e.field] : [])));
+  const out = { ...fields };
+  for (const e of layout.elements) {
+    if (e.type !== "text" || e.field === "text" || coded.has(e.field) || !out[e.field]) continue;
+    const room = Math.max(3, Math.floor(e.w / (e.fontSize * (/[a-z]/.test(out[e.field]) ? 0.78 : 0.95))) - e.text.length);
+    if (out[e.field].length > room) out[e.field] = `${out[e.field].slice(0, room - 2).trimEnd()}..`;
+  }
+  return out;
+}
 // ---------------------------------------------------------------------------
 // EAN-13 (Code 128 and QR reuse lib/scannable-codes.ts)
 // ---------------------------------------------------------------------------

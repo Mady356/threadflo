@@ -1,3 +1,4 @@
+import { PRODUCT_LABEL_PAPERS } from "./labels";
 import { cleanNudge } from "./setup-check-model";
 import type { BridgeSettings } from "./types";
 
@@ -44,7 +45,7 @@ export function mergeSettings(stored: Partial<BridgeSettings> | null | undefined
   const baseDp = { ...DEFAULT_SETTINGS.defaultPrinters, ...(base.defaultPrinters ?? {}) };
   const baseFp = { ...DEFAULT_SETTINGS.folders, ...(base.folders ?? {}) };
   return {
-    productLabelPaper: ["50x25", "50x30", "100x50"].includes(String(p.productLabelPaper ?? base.productLabelPaper)) ? (p.productLabelPaper ?? base.productLabelPaper) as BridgeSettings["productLabelPaper"] : "50x30",
+    productLabelPaper: (PRODUCT_LABEL_PAPERS as readonly string[]).includes(String(p.productLabelPaper ?? base.productLabelPaper)) ? (p.productLabelPaper ?? base.productLabelPaper) as BridgeSettings["productLabelPaper"] : "50x30",
     launchOnStartup: bool(p.launchOnStartup, base.launchOnStartup),
     autoReconnect: bool(p.autoReconnect, base.autoReconnect),
     allowOfflineQueue: bool(p.allowOfflineQueue, base.allowOfflineQueue),
