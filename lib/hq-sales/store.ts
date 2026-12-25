@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import { isChannel, readDraft, readKit, readPerson, SalesError, type Channel, type KitItem, type Person } from "./view";
+import { emailAddress, isChannel, phoneDigits, readDraft, readKit, readPerson, SalesError, type Channel, type KitItem, type Person, type PersonFields } from "./view";
 
 /**
  * Sales storage (supabase/hq/020_sales.sql, docs/architecture/hq-sales.md). Both founders read and edit the whole
@@ -47,14 +47,14 @@ export async function salesKit(db: Db, labels: (founder: string) => string | nul
 
 const duplicate = (error: unknown) => (error as { code?: unknown })?.code === "23505";
 
-/** Add a person (no `id`) or edit one (`id` and the `version` the founder was shown). A stale edit is refused. */
-export async function savePerson(db: Db, founder: string, input: Json, founders: string[]) {
+/** Add a person (no `id`) or edit one (`id` and the `version` the founder was shown). A stale edit is refused. `newId` is only for addPersonOnce. */
+export async function savePerson(db: Db, founder: string, input: Json, founders: string[], newId: string = randomUUID()) {
   const fields = readPerson(input, founders);
   await ready(db);
   const values = [fields.name, fields.shop, fields.wants, fields.closeness, fields.nextStep, fields.owner, fields.email, fields.phone];
   try {
     if (input.id === undefined || input.id === null) {
-      const id = randomUUID();
+      const id = newId;
       await db.query(`INSERT INTO threadflo_hq.sales_people (id, created_by, updated_by, name, shop, wants, closeness, next_step, owner, email, phone)
         VALUES ($1, $2, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, [id, founder, ...values]);
       return { ok: true, id };
@@ -69,6 +69,55 @@ export async function savePerson(db: Db, founder: string, input: Json, founders:
     if (duplicate(error)) throw new SalesError("duplicate_contact", 409);
     throw error;
   }
+}
+
+const sameFields = (person: Person, fields: PersonFields) => (Object.keys(fields) as (keyof PersonFields)[]).every(name => person[name] === fields[name]);
+
+/**
+ * Add a person from a chat (hq-chat-tools.ts), once per founder and `key`: the row's id is made from both, so a retry
+ * finds the row it already made and no extra column is needed. Someone already in the sheet is answered, not added twice.
+ */
+export async function addPersonOnce(db: Db, founder: string, key: string, input: Json, founders: string[]): Promise<{ state: "added" | "again" | "listed"; person: Person }> {
+  const fields = readPerson(input, founders);
+  await ready(db);
+  const id = createHash("sha256").update("hq-sales person\n" + founder + "\n" + key).digest("hex").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, "$1-$2-$3-$4-$5");
+  const earlier = async () => {
+    const { rows: [row] } = await db.query(`SELECT ${personColumns}, deleted_at IS NOT NULL AS removed FROM threadflo_hq.sales_people WHERE id=$1`, [id]);
+    if (!row) return null;
+    // A founder took them out: a late retry must not bring them back.
+    if (row.removed) throw new SalesError("removed", 409);
+    const found = person(row);
+    if (found.version === 1 && !sameFields(found, fields)) throw new SalesError("key_used", 409);
+    return { state: "again" as const, person: found };
+  };
+  const before = await earlier();
+  if (before) return before;
+  const same = (a: string | null, b: string | null) => (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
+  // The same address or number, or the same name and shop with nothing that tells the two apart.
+  const listed = (await salesPeople(db)).find(row => (fields.email && row.email === fields.email) || (fields.phone && row.phone === fields.phone)
+    || (same(row.name, fields.name) && same(row.shop, fields.shop) && !(row.email && fields.email) && !(row.phone && fields.phone)));
+  if (listed) return { state: listed.id === id ? "again" : "listed", person: listed };
+  try { await savePerson(db, founder, fields, founders, id); } catch (error) {
+    // Two calls with one key at the same moment: the second finds the first one's row.
+    const raced = error instanceof SalesError && error.code === "duplicate_contact" ? await earlier() : null;
+    if (raced) return raced;
+    throw error;
+  }
+  return { state: "added", person: await salesPerson(db, id) };
+}
+
+/**
+ * Change some fields of one person from a chat, from the `version` it was shown; the rest stay as they are. A retry of a
+ * change that was already saved changes nothing. An address or a number can be filled in here, never replaced: that is
+ * where the founders' replies go, so only a founder changes one, in HQ.
+ */
+export async function changePerson(db: Db, founder: string, input: { id: unknown; version: unknown; changes: Partial<Record<keyof PersonFields, unknown>> }, founders: string[]): Promise<{ changed: boolean; person: Person }> {
+  const { changes } = input, before = await salesPerson(db, input.id);
+  if ((changes.email !== undefined && before.email && emailAddress(changes.email) !== before.email) || (changes.phone !== undefined && before.phone && phoneDigits(changes.phone) !== before.phone)) throw new SalesError("contact_set", 409);
+  const fields = readPerson({ ...before, ...changes }, founders);
+  if (sameFields(before, fields)) return { changed: false, person: before };
+  await savePerson(db, founder, { ...fields, id: before.id, version: input.version }, founders);
+  return { changed: true, person: await salesPerson(db, before.id) };
 }
 
 export async function removePerson(db: Db, founder: string, input: Json) {
