@@ -70,7 +70,8 @@
       "claude/export-format-mapping-agents": false,
       "claude/customer-inbox-agent": false,
       "claude/handoff-worker-brain-keeper": false,
-      "claude/listing-studio-agent": false
+      "claude/listing-studio-agent": false,
+      "claude/wholesale-catalogue-buyer-followup": false
     }
   }
 }

@@ -308,7 +308,11 @@
     "test:intelligence:customer-message": "node --import tsx --test scripts/customer-assistance-message.test.ts",
     "test:intelligence:customer-message-advisors": "node --import tsx --test scripts/customer-assistance-advisors.test.ts",
     "test:agents:handoff-worker": "node --import tsx --test scripts/agents/handoff-worker.test.ts",
-    "test:agents:brain-keeper": "node --import tsx --test scripts/agents/brain-keeper.test.ts"
+    "test:agents:brain-keeper": "node --import tsx --test scripts/agents/brain-keeper.test.ts",
+    "test:agents:wholesale-catalogue": "node --import tsx --test scripts/agents/wholesale-catalogue.test.ts",
+    "test:agents:buyer-followup": "node --import tsx --test scripts/agents/buyer-followup.test.ts",
+    "test:agents:reorder-rhythm": "node --import tsx --test scripts/agents/reorder-rhythm.test.ts",
+    "test:agents:exhibition": "node --import tsx --test scripts/agents/exhibition.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
