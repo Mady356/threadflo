@@ -97,6 +97,9 @@ export const SUITES = [
   { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
   { name: 'agents-whatsapp-export-digest', area: 'Stand-alone WhatsApp exported-chat digest (off; INT-RESEARCH-07)', cmd: npm('test:agents:whatsapp-export-digest'), script: 'test:agents:whatsapp-export-digest' },
   { name: 'agents-books-export', area: 'Stand-alone books export explainer: ageing, changes, unusual entries', cmd: npm('test:agents:books-export'), script: 'test:agents:books-export' },
+  { name: 'agents-approval-tracker', area: 'pieces out on approval and consignment, overdue and follow-up', cmd: npm('test:agents:approval-tracker'), script: 'test:agents:approval-tracker' },
+  { name: 'agents-day-close', area: 'day-close cash, UPI and card check', cmd: npm('test:agents:day-close'), script: 'test:agents:day-close' },
+  { name: 'agents-stock-count', area: 'stock-count plan and variance explanation', cmd: npm('test:agents:stock-count'), script: 'test:agents:stock-count' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
