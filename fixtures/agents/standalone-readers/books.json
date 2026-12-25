@@ -1,0 +1,136 @@
+{
+  "note": "Synthetic. Every party, item, voucher and amount is invented.",
+  "receivablesPrevious": {
+    "kind": "outstanding_receivable",
+    "asOf": "2026-11-20",
+    "headers": [
+      "Date",
+      "Ref. No.",
+      "Party's Name",
+      "Pending Amount",
+      "Due on",
+      "Overdue by days"
+    ],
+    "rows": [
+      [
+        "5-Sep-26",
+        "SYN/077",
+        "Demo Saree Emporium",
+        "30,000.00 Dr",
+        "5-Oct-26",
+        "46"
+      ],
+      [
+        "1-May-26",
+        "SYN/010",
+        "Fictional Lehenga Mart",
+        "1,00,000.00 Dr",
+        "31-May-26",
+        "173"
+      ],
+      [
+        "2-Nov-26",
+        "SYN/099",
+        "Imaginary Blouse Corner",
+        "8,000.00 Dr",
+        "2-Dec-26",
+        ""
+      ]
+    ]
+  },
+  "receivablesCurrent": {
+    "kind": "outstanding_receivable",
+    "asOf": "2026-12-20",
+    "headers": [
+      "Date",
+      "Ref. No.",
+      "Party's Name",
+      "Pending Amount",
+      "Due on",
+      "Overdue by days"
+    ],
+    "rows": [
+      [
+        "1-Nov-26",
+        "SYN/101",
+        "Demo Saree Emporium",
+        "45,000.00 Dr",
+        "1-Dec-26",
+        "19"
+      ],
+      [
+        "5-Sep-26",
+        "SYN/077",
+        "Demo Saree Emporium",
+        "30,000.00 Dr",
+        "5-Oct-26",
+        "76"
+      ],
+      [
+        "10-Dec-26",
+        "SYN/120",
+        "Sample Kurta House",
+        "12,500.50 Dr",
+        "9-Jan-27",
+        ""
+      ],
+      [
+        "1-May-26",
+        "SYN/010",
+        "Fictional Lehenga Mart",
+        "1,00,000.00 Dr",
+        "31-May-26",
+        "203"
+      ],
+      ["15-Nov-26", "SYN/111", "Placeholder Dupatta Co", "5,000.00 Cr", "", ""],
+      ["", "", "Total", "1,82,500.50 Dr", "", ""]
+    ]
+  },
+  "payables": {
+    "kind": "outstanding_payable",
+    "asOf": "2026-12-20",
+    "headers": ["Supplier Name", "Bill Date", "Debit", "Credit"],
+    "rows": [
+      ["Madeup Dyeing Works", "20/10/2026", "", "60,000.00"],
+      ["Invented Zari Traders", "05/12/2026", "", "15,000.00"],
+      ["Madeup Dyeing Works", "25/11/2026", "10,000.00", ""]
+    ]
+  },
+  "dayBook": {
+    "kind": "day_book",
+    "asOf": "2026-12-20",
+    "headers": [
+      "Date",
+      "Particulars",
+      "Vch Type",
+      "Vch No.",
+      "Debit",
+      "Credit"
+    ],
+    "rows": [
+      ["1-Dec-26", "Demo Saree Emporium", "Sales", "201", "45,000.00", ""],
+      ["2-Dec-26", "Cash", "Receipt", "55", "50,000.00", ""],
+      ["3-Dec-26", "Cash", "Payment", "31", "", "9,000.00"],
+      ["4-Dec-26", "Cash", "Payment", "32", "", "12,345.00"],
+      ["5-Dec-26", "Sample Kurta House", "Sales", "202", "12,500.50", ""],
+      ["20-Nov-26", "Fictional Lehenga Mart", "Sales", "203", "20,000.00", ""],
+      ["6-Dec-26", "Demo Saree Emporium", "Sales", "202", "7,000.00", ""],
+      ["7-Dec-26", "Invented Zari Traders", "Purchase", "14", "", "15,000.00"],
+      ["7-Dec-26", "Purchase Account", "Purchase", "14", "15,000.00", ""],
+      ["25-Dec-26", "Demo Saree Emporium", "Sales", "204", "1,000.00", ""]
+    ]
+  },
+  "stock": {
+    "kind": "stock_summary",
+    "asOf": "2026-12-20",
+    "headers": ["Name of Item", "Closing Quantity", "Closing Value"],
+    "rows": [
+      ["Demo Cotton Saree Red", "40 Pcs", "18,000.00"],
+      ["Demo Kurta Blue M", "(-)5 Pcs", ""],
+      ["Demo Dupatta Bandhani", "-2.5 Mtr", ""],
+      ["Demo Lehenga Green", "", ""],
+      ["Demo Blouse Gold", "0 Pcs", ""],
+      ["Grand Total", "32.5", "18,000.00"]
+    ]
+  }
+}

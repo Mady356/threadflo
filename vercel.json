@@ -77,7 +77,8 @@
       "claude/returns-costing-agents": false,
       "claude/merchant-onboarding-agent": false,
       "claude/agent-handoffs-briefing": false,
-      "claude/supplier-agents": false
+      "claude/supplier-agents": false,
+      "claude/standalone-readers": false
     }
   }
 }
