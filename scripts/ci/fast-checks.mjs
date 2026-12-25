@@ -96,6 +96,7 @@ export const SUITES = [
   { name: 'agents-supplier-scorecard', area: 'Supplier scorecard: sample-gated delivery, QC, returns and price counts', cmd: npm('test:agents:supplier-scorecard'), script: 'test:agents:supplier-scorecard' },
   { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
   { name: 'piece-codes', area: 'Short piece codes: assignment, lookup, printing and barcode guns', cmd: npm('test:piece-codes'), script: 'test:piece-codes' },
+  { name: 'scanner-camera-controls', area: 'Label camera torch and zoom appear only when the phone offers them', cmd: nodeTest('scripts/scanner-camera-controls.test.ts'), requires: ['scripts/scanner-camera-controls.test.ts'] },
   { name: 'bill-reading', area: 'Bill reading: model choice, provider contract and the scoring sheet', cmd: npm('test:bills'), script: 'test:bills' },
   { name: 'agents-whatsapp-export-digest', area: 'Stand-alone WhatsApp exported-chat digest (off; INT-RESEARCH-07)', cmd: npm('test:agents:whatsapp-export-digest'), script: 'test:agents:whatsapp-export-digest' },
   { name: 'agents-books-export', area: 'Stand-alone books export explainer: ageing, changes, unusual entries', cmd: npm('test:agents:books-export'), script: 'test:agents:books-export' },

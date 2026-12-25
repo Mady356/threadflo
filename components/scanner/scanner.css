@@ -122,6 +122,35 @@ dialog.label-scanner {
   border-radius: 12px;
   box-shadow: 0 0 0 100vmax #1113;
 }
+/* Torch and zoom: shown only when the phone's camera offers them. */
+.label-camera button.label-camera-control,
+.label-scanner .label-camera button.label-camera-control {
+  position: absolute;
+  bottom: 8px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 10px;
+  background: rgb(26 26 46 / 0.6);
+  color: white;
+  font: 600 14px/20px var(--tf-font);
+  text-shadow: none;
+}
+.label-camera button.label-camera-torch {
+  left: 8px;
+}
+.label-camera button.label-camera-zoom {
+  right: 8px;
+}
+.label-camera button.label-camera-control[aria-pressed="true"],
+.label-scanner .label-camera button.label-camera-control[aria-pressed="true"] {
+  background: white;
+  color: #1a1a2e;
+}
 .label-example {
   display: grid;
   justify-items: center;

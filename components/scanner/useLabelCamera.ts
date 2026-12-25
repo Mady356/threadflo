@@ -5,6 +5,13 @@ import {
   UnsupportedLabelDecoder,
   type FrameDecoder,
 } from "@/lib/scanner/decoder";
+import {
+  cameraConstraints,
+  cameraControls,
+  nextZoom,
+  NO_CAMERA_CONTROLS,
+  type CameraControls,
+} from "@/lib/scanner/camera-controls";
 
 type CameraState =
   "idle" | "starting" | "active" | "denied" | "unsupported" | "interrupted";
@@ -22,9 +29,18 @@ export function useLabelCamera(
   const reading = useRef({ paused, onRead });
   reading.current = { paused, onRead };
   const [state, setState] = useState<CameraState>("idle");
+  // Torch and zoom: offered only when this phone's camera says it has them.
+  const track = useRef<MediaStreamTrack | null>(null);
+  const [controls, setControls] = useState<CameraControls>(NO_CAMERA_CONTROLS);
+  const [torchOn, setTorchOn] = useState(false),
+    [zoom, setZoom] = useState(0);
   const stop = useCallback(() => {
     session.current++;
     running.current = false;
+    track.current = null;
+    setControls(NO_CAMERA_CONTROLS);
+    setTorchOn(false);
+    setZoom(0);
     if (timer.current !== null) clearTimeout(timer.current);
     if (stream.current)
       for (const track of stream.current.getTracks()) {
@@ -89,6 +105,16 @@ export function useLabelCamera(
         track.onended = interrupted;
       });
       setState("active");
+      const lens = media.getVideoTracks()[0];
+      let offered = NO_CAMERA_CONTROLS;
+      try {
+        offered = cameraControls(lens?.getCapabilities?.());
+      } catch {
+        // A camera that cannot say what it offers gets no extra controls.
+      }
+      track.current = lens ?? null;
+      setControls(offered);
+      setZoom(offered.zoomLevels[0] ?? 0);
       let previous = "",
         emptySince = 0;
       const next = async () => {
@@ -195,5 +221,39 @@ export function useLabelCamera(
       window.removeEventListener("pageshow", foreground);
     };
   }, [open, start, stop]);
-  return { video, state, start, stop };
+  const apply = useCallback(
+    async (want: { torch?: boolean; zoom?: number }) => {
+      const lens = track.current,
+        constraints = cameraConstraints(controls, want);
+      if (!lens || !constraints) return;
+      try {
+        await lens.applyConstraints(constraints as MediaTrackConstraints);
+        if (track.current !== lens) return;
+        if (want.torch !== undefined) setTorchOn(want.torch);
+        if (want.zoom !== undefined) setZoom(want.zoom);
+      } catch {
+        // The camera refused: leave the button showing what the camera is really doing.
+      }
+    },
+    [controls],
+  );
+  const toggleTorch = useCallback(
+    () => apply({ torch: !torchOn }),
+    [apply, torchOn],
+  );
+  const cycleZoom = useCallback(
+    () => apply({ zoom: nextZoom(controls, zoom) }),
+    [apply, controls, zoom],
+  );
+  return {
+    video,
+    state,
+    start,
+    stop,
+    controls,
+    torchOn,
+    zoom,
+    toggleTorch,
+    cycleZoom,
+  };
 }
