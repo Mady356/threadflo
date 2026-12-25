@@ -56,6 +56,8 @@ export const SUITES = [
   { name: 'agents-gst-compliance-calendar', area: 'GST & compliance agent: due dates from the reviewed rule table, e-way validity', cmd: npm('test:agents:gst-compliance-calendar'), script: 'test:agents:gst-compliance-calendar' },
   { name: 'agents-connection-health', area: 'Connection Health agent (integration verdicts)', cmd: npm('test:agents:connection-health'), script: 'test:agents:connection-health' },
   { name: 'agents-books-posting', area: 'Books Posting agent (accounting outbox safety)', cmd: npm('test:agents:books-posting'), script: 'test:agents:books-posting' },
+  { name: 'agents-export-format', area: 'Export Format agent: CSV column mapping proposals (read-only)', cmd: npm('test:agents:export-format'), script: 'test:agents:export-format' },
+  { name: 'agents-mapping-linking', area: 'Mapping & Linking agent: variant batches and link review (read-only)', cmd: npm('test:agents:mapping-linking'), script: 'test:agents:mapping-linking' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
