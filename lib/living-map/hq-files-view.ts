@@ -197,10 +197,10 @@ export const fileProblem = (code: string) => fileProblems[code] ?? "HQ couldn’
 
 // ------------------------------------------------------------------ A file posted in Slack
 
-const storeWord = /^(store|save|file|keep)(?![\p{L}\p{N}_-])[\s:,.-]*/iu;
+const storeWord = /^(store|save)(?![\p{L}\p{N}_-])[\s:,.-]*/iu;
 /**
- * Whether a founder's words to HQ ask it to store the files that came with them: they start with store, save, file or
- * keep. Returns the rest of the words; null when the message is something else (a task, as before).
+ * Whether a founder's words to HQ ask it to store the files that came with them: they start with store or save.
+ * Returns the rest of the words; null when the message is something else (a task, as before).
  */
 export function storeRequest(words: string): { rest: string } | null {
   const text = words.trim(), found = storeWord.exec(text);

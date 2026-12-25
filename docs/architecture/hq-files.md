@@ -57,7 +57,7 @@ Logistics → **Contacts & docs** → **Documents** (`app/internal/control-room/
 
 ## From Slack
 
-Post one or more files in the founders' channel, mention HQ, and start with **store**, **save**, **file** or **keep**:
+Post one or more files in the founders' channel, mention HQ, and start with **store** or **save**:
 
 > @Threadflo HQ store Meera Textiles bill for November
 

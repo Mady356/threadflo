@@ -296,17 +296,17 @@ test("no Slack secret or address is written in the code; the setup guide names e
 
 // ------------------------------------------------------------------ "Store this" (docs/architecture/hq-files.md)
 
-test("store, save, file or keep after the mention stores the files; any other words are a task, as before", () => {
+test("store or save after the mention stores the files; any other words are a task, as before", () => {
   const bot = "U0HQBOT";
   const asked = (text: string) => storeRequest(plainWords(text, bot))?.rest ?? null;
   assert.equal(asked("<@U0HQBOT> store Meera Textiles bill for November"), "Meera Textiles bill for November");
   assert.equal(asked("<@U0HQBOT> Save this: karigar slip, Lakshmi"), "karigar slip, Lakshmi");
-  assert.equal(asked("<@U0HQBOT>   KEEP these"), "");
-  assert.equal(asked("<@U0HQBOT> file"), "");
-  assert.equal(asked("<@U0HQBOT> file: pitch deck v3"), "pitch deck v3");
+  assert.equal(asked("<@U0HQBOT>   STORE these"), "");
+  assert.equal(asked("<@U0HQBOT> save"), "");
+  assert.equal(asked("<@U0HQBOT> save: pitch deck v3"), "pitch deck v3");
   assert.equal(asked("store it under company <@U0HQBOT>"), "under company");
   for (const text of ["<@U0HQBOT> this button is cut off", "<@U0HQBOT>", "<@U0HQBOT> please store this", "<@U0HQBOT> stored bills look wrong", "<@U0HQBOT> files are missing on the purchase screen",
-    "<@U0HQBOT> keeper list is empty", "<@U0HQBOT> saves fail on the sales screen", "<@U0HQBOT> fix the store page", "<@U0HQBOT> file-upload button is broken", "<@U0HQBOT> cloud: store the report"]) {
+    "<@U0HQBOT> keeper list is empty", "<@U0HQBOT> file a bug: the total is wrong", "<@U0HQBOT> keep the button blue", "<@U0HQBOT> saves fail on the sales screen", "<@U0HQBOT> fix the store page", "<@U0HQBOT> file-upload button is broken", "<@U0HQBOT> cloud: store the report"]) {
     assert.equal(asked(text), null, text);
   }
   // The files of a signed message: Slack's ids only, each once, kept by Slack itself, twenty at most.
@@ -527,7 +527,7 @@ test("in the channel: a founder's store message stores and starts nothing; the s
   assert.deepEqual(stored, [{ files: ["F0BILLNOV01", "F0SLIP00002"], rest: "Meera Textiles bill for November", founder, ts: "1766311200.000100" }]);
   assert.deepEqual(said, ["Stored in HQ under *Supplier bills*."]);
   // A reply in a thread, and a picture: stored all the same, never read as a picture for a job.
-  assert.equal(await heard(`<@${bot}> keep`, { thread_ts: "1766311100.000200", files: [{ id: "F0PHOTO0003", mimetype: "image/gif", mode: "hosted" }] }), "files");
+  assert.equal(await heard(`<@${bot}> save`, { thread_ts: "1766311100.000200", files: [{ id: "F0PHOTO0003", mimetype: "image/gif", mode: "hosted" }] }), "files");
   assert.deepEqual([stored.length, stored[1].files, stored[1].rest, said.length], [2, ["F0PHOTO0003"], "", 2]);
 
   // Not a store message: HQ's file storage is never called, and the message goes down the task path it always took.

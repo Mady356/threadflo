@@ -9,7 +9,7 @@ import { mentionsIn, slackPermalink, type MatchItem, type SlackConfig } from "./
 
 /**
  * "Store this" in Slack (docs/architecture/hq-files.md, "From Slack"). A founder posts one or more files in the founders'
- * channel, mentions HQ and starts with store, save, file or keep. HQ reads each file from Slack with the bot token, puts
+ * channel, mentions HQ and starts with store or save. HQ reads each file from Slack with the bot token, puts
  * it in its private bucket, records it under a category and answers once in the thread.
  *
  *  - The bot token goes to two addresses only, slack.com and files.slack.com, and no redirect is followed: the same

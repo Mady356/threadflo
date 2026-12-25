@@ -163,7 +163,7 @@ Code: `lib/living-map/hq-slack-plans.ts`. Tests: `scripts/hq-slack-plans-tests.t
 
 ### Storing files
 
-Since 25 December 2026 HQ stores files ([hq-files.md](hq-files.md)). Post one or more files in the channel, mention HQ and start with **store**, **save**, **file** or **keep** ("@Threadflo HQ store Meera Textiles bill for November"). HQ puts them in its private file storage under a category, starts no task, and replies once in the thread with what it stored and a link to Documents in HQ, or with why a file was not stored. At most 10 files a message and 50 MB a file. A message that mentions HQ with a file and any other first word is a task, exactly as before, and a picture given for a job is still never kept. It uses the same `files:read` scope and the same two Slack addresses as "Pictures".
+Since 25 December 2026 HQ stores files ([hq-files.md](hq-files.md)). Post one or more files in the channel, mention HQ and start with **store** or **save** ("@Threadflo HQ store Meera Textiles bill for November"). HQ puts them in its private file storage under a category, starts no task, and replies once in the thread with what it stored and a link to Documents in HQ, or with why a file was not stored. At most 10 files a message and 50 MB a file. A message that mentions HQ with a file and any other first word is a task, exactly as before, and a picture given for a job is still never kept. It uses the same `files:read` scope and the same two Slack addresses as "Pictures".
 
 ### Answers to Slack
 
