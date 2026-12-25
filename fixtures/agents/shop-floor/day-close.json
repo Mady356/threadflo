@@ -1,0 +1,226 @@
+{
+  "schema": "day-close-snapshot-v1",
+  "businessId": "biz-synthetic-shop",
+  "timezone": "Asia/Kolkata",
+  "businessDate": "2026-12-24",
+  "policy": {
+    "discountLimitBps": 1500,
+    "priceOverrideLimitBps": 2000,
+    "cashTolerancePaise": 1000
+  },
+  "openingFloatPaise": 500000,
+  "bills": [
+    {
+      "id": "B1",
+      "billNo": "INV-2401",
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-01",
+      "grossPaise": 1000000,
+      "discountPaise": 0,
+      "totalPaise": 1000000,
+      "status": "final"
+    },
+    {
+      "id": "B2",
+      "billNo": "INV-2402",
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-02",
+      "grossPaise": 2000000,
+      "discountPaise": 400000,
+      "totalPaise": 1600000,
+      "status": "final"
+    },
+    {
+      "id": "B3",
+      "billNo": "INV-2403",
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-01",
+      "grossPaise": 500000,
+      "discountPaise": 50000,
+      "totalPaise": 450000,
+      "status": "final",
+      "priceOverrides": [
+        {
+          "itemCode": "KU-COTTON-021",
+          "listPaise": 200000,
+          "chargedPaise": 150000
+        },
+        {
+          "itemCode": "DU-PLAIN-050",
+          "listPaise": 100000,
+          "chargedPaise": 90000
+        }
+      ]
+    },
+    {
+      "id": "B4",
+      "billNo": "INV-2404",
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-02",
+      "grossPaise": 300000,
+      "discountPaise": 0,
+      "totalPaise": 300000,
+      "status": "void"
+    },
+    {
+      "id": "B5",
+      "billNo": "INV-2405",
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-03",
+      "grossPaise": 250000,
+      "discountPaise": 0,
+      "totalPaise": 250000,
+      "status": "final"
+    },
+    {
+      "id": "B6",
+      "billNo": "INV-2406",
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-01",
+      "grossPaise": 800000,
+      "discountPaise": 0,
+      "totalPaise": 800000,
+      "status": "final"
+    },
+    {
+      "id": "B7",
+      "billNo": "INV-2400",
+      "at": "2026-12-23T19:00:00Z",
+      "staffId": "ST-02",
+      "grossPaise": 120000,
+      "discountPaise": 0,
+      "totalPaise": 120000,
+      "status": "final"
+    },
+    {
+      "id": "B8",
+      "billNo": "INV-2407",
+      "at": "2026-12-24T19:00:00Z",
+      "staffId": "ST-02",
+      "grossPaise": 99900,
+      "discountPaise": 0,
+      "totalPaise": 99900,
+      "status": "final"
+    }
+  ],
+  "payments": [
+    {
+      "id": "P1",
+      "billId": "B1",
+      "mode": "cash",
+      "amountPaise": 1000000,
+      "at": "2026-12-24T06:30:00Z"
+    },
+    {
+      "id": "P2",
+      "billId": "B2",
+      "mode": "upi",
+      "amountPaise": 1600000,
+      "at": "2026-12-24T06:30:00Z"
+    },
+    {
+      "id": "P3",
+      "billId": "B3",
+      "mode": "card",
+      "amountPaise": 450000,
+      "at": "2026-12-24T06:30:00Z"
+    },
+    {
+      "id": "P4",
+      "billId": "B4",
+      "mode": "cash",
+      "amountPaise": 300000,
+      "at": "2026-12-24T06:30:00Z"
+    },
+    {
+      "id": "P6a",
+      "billId": "B6",
+      "mode": "cash",
+      "amountPaise": 300000,
+      "at": "2026-12-24T06:30:00Z"
+    },
+    {
+      "id": "P6b",
+      "billId": "B6",
+      "mode": "credit",
+      "amountPaise": 200000,
+      "at": "2026-12-24T06:30:00Z"
+    },
+    {
+      "id": "P7",
+      "billId": "B7",
+      "mode": "upi",
+      "amountPaise": 120000,
+      "at": "2026-12-23T19:01:00Z"
+    },
+    {
+      "id": "P8",
+      "billId": "B8",
+      "mode": "cash",
+      "amountPaise": 99900,
+      "at": "2026-12-24T19:01:00Z"
+    }
+  ],
+  "refunds": [
+    {
+      "id": "R1",
+      "billId": "B1",
+      "kind": "refund",
+      "mode": "cash",
+      "amountPaise": 150000,
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-01"
+    },
+    {
+      "id": "R2",
+      "kind": "exchange",
+      "mode": "cash",
+      "amountPaise": 20000,
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-02"
+    },
+    {
+      "id": "R3",
+      "billId": "B2",
+      "kind": "refund",
+      "mode": "upi",
+      "amountPaise": 100000,
+      "at": "2026-12-24T06:30:00Z",
+      "staffId": "ST-02"
+    }
+  ],
+  "cashMovements": [
+    {
+      "id": "M1",
+      "kind": "paid_out",
+      "amountPaise": 50000,
+      "at": "2026-12-24T06:30:00Z"
+    },
+    {
+      "id": "M2",
+      "kind": "bank_deposit",
+      "amountPaise": 1000000,
+      "at": "2026-12-24T06:30:00Z"
+    }
+  ],
+  "countedCash": {
+    "denominations": [
+      {
+        "valuePaise": 50000,
+        "count": 16
+      },
+      {
+        "valuePaise": 10000,
+        "count": 7
+      },
+      {
+        "valuePaise": 1000,
+        "count": 5
+      }
+    ]
+  },
+  "settlements": {
+    "upiPaise": 1620000,
+    "cardPaise": 441000
+  }
+}

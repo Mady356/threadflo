@@ -1,0 +1,430 @@
+{
+ "asOf": "2026-12-20T09:00:00Z",
+ "shipmentsThrough": "2026-12-19",
+ "orders": [
+  {
+   "orderId": "SYN-ORD-001",
+   "reference": "SYN-SO-1001",
+   "revision": "3",
+   "customerId": "SYN-CUST-A",
+   "customerVerified": true,
+   "paymentMethod": "cod",
+   "dispatchState": "awaiting_dispatch",
+   "orderValuePaise": 420000,
+   "createdAt": "2026-12-19T10:00:00Z",
+   "address": {
+    "line1": "Plot 14, Shanti Nagar, Tonk Road",
+    "line2": null,
+    "landmark": "Near Durgapura bus stand",
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "pin": "302001"
+   }
+  },
+  {
+   "orderId": "SYN-ORD-002",
+   "reference": "SYN-SO-1002",
+   "revision": "1",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "paymentMethod": "cod",
+   "dispatchState": "awaiting_dispatch",
+   "orderValuePaise": 210000,
+   "createdAt": "2026-12-19T11:00:00Z",
+   "address": {
+    "line1": "Flat 302, Lakeview Residency, 4th Cross",
+    "line2": null,
+    "landmark": "Opposite Fictional Park",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pin": "560001"
+   }
+  },
+  {
+   "orderId": "SYN-ORD-003",
+   "reference": "SYN-SO-1003",
+   "revision": "2",
+   "customerId": "SYN-CUST-C",
+   "customerVerified": true,
+   "paymentMethod": "cod",
+   "dispatchState": "awaiting_dispatch",
+   "orderValuePaise": 650000,
+   "createdAt": "2026-12-19T12:00:00Z",
+   "address": {
+    "line1": "House 9, Example Lane, MG Road",
+    "line2": null,
+    "landmark": "Near clock tower",
+    "city": "Jaipur",
+    "state": "Karnataka",
+    "pin": "560001"
+   }
+  },
+  {
+   "orderId": "SYN-ORD-004",
+   "reference": "SYN-SO-1004",
+   "revision": "1",
+   "customerId": null,
+   "customerVerified": false,
+   "paymentMethod": "cod",
+   "dispatchState": "awaiting_dispatch",
+   "orderValuePaise": 150000,
+   "createdAt": "2026-12-19T13:00:00Z",
+   "address": {
+    "line1": "Temple street",
+    "line2": null,
+    "landmark": null,
+    "city": "New Delhi",
+    "state": "Delhi",
+    "pin": "110001"
+   }
+  },
+  {
+   "orderId": "SYN-ORD-005",
+   "reference": "SYN-SO-1005",
+   "revision": "1",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "paymentMethod": "prepaid",
+   "dispatchState": "awaiting_dispatch",
+   "orderValuePaise": 99000,
+   "createdAt": "2026-12-19T13:00:00Z",
+   "address": null
+  },
+  {
+   "orderId": "SYN-ORD-006",
+   "reference": "SYN-SO-1006",
+   "revision": "1",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "paymentMethod": "unknown",
+   "dispatchState": "awaiting_dispatch",
+   "orderValuePaise": 99000,
+   "createdAt": "2026-12-19T13:00:00Z",
+   "address": null
+  }
+ ],
+ "shipments": [
+  {
+   "shipmentId": "SYN-SHP-J00",
+   "orderId": "SYN-OLD-J00",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "rto",
+   "closedAt": "2026-11-01"
+  },
+  {
+   "shipmentId": "SYN-SHP-J01",
+   "orderId": "SYN-OLD-J01",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "rto",
+   "closedAt": "2026-11-02"
+  },
+  {
+   "shipmentId": "SYN-SHP-J02",
+   "orderId": "SYN-OLD-J02",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "rto",
+   "closedAt": "2026-11-03"
+  },
+  {
+   "shipmentId": "SYN-SHP-J03",
+   "orderId": "SYN-OLD-J03",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "rto",
+   "closedAt": "2026-11-04"
+  },
+  {
+   "shipmentId": "SYN-SHP-J04",
+   "orderId": "SYN-OLD-J04",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-05"
+  },
+  {
+   "shipmentId": "SYN-SHP-J05",
+   "orderId": "SYN-OLD-J05",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-06"
+  },
+  {
+   "shipmentId": "SYN-SHP-J06",
+   "orderId": "SYN-OLD-J06",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-07"
+  },
+  {
+   "shipmentId": "SYN-SHP-J07",
+   "orderId": "SYN-OLD-J07",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-08"
+  },
+  {
+   "shipmentId": "SYN-SHP-J08",
+   "orderId": "SYN-OLD-J08",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-09"
+  },
+  {
+   "shipmentId": "SYN-SHP-J09",
+   "orderId": "SYN-OLD-J09",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-10"
+  },
+  {
+   "shipmentId": "SYN-SHP-B00",
+   "orderId": "SYN-OLD-B00",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-01"
+  },
+  {
+   "shipmentId": "SYN-SHP-B01",
+   "orderId": "SYN-OLD-B01",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-02"
+  },
+  {
+   "shipmentId": "SYN-SHP-B02",
+   "orderId": "SYN-OLD-B02",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-03"
+  },
+  {
+   "shipmentId": "SYN-SHP-B03",
+   "orderId": "SYN-OLD-B03",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-04"
+  },
+  {
+   "shipmentId": "SYN-SHP-B04",
+   "orderId": "SYN-OLD-B04",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-05"
+  },
+  {
+   "shipmentId": "SYN-SHP-B05",
+   "orderId": "SYN-OLD-B05",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-06"
+  },
+  {
+   "shipmentId": "SYN-SHP-B06",
+   "orderId": "SYN-OLD-B06",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-07"
+  },
+  {
+   "shipmentId": "SYN-SHP-B07",
+   "orderId": "SYN-OLD-B07",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-08"
+  },
+  {
+   "shipmentId": "SYN-SHP-B08",
+   "orderId": "SYN-OLD-B08",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-09"
+  },
+  {
+   "shipmentId": "SYN-SHP-B09",
+   "orderId": "SYN-OLD-B09",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-10"
+  },
+  {
+   "shipmentId": "SYN-SHP-A1",
+   "orderId": "SYN-OLD-A1",
+   "customerId": "SYN-CUST-A",
+   "customerVerified": true,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "refused",
+   "closedAt": "2026-10-02"
+  },
+  {
+   "shipmentId": "SYN-SHP-A2",
+   "orderId": "SYN-OLD-A2",
+   "customerId": "SYN-CUST-A",
+   "customerVerified": true,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "rto",
+   "closedAt": "2026-10-20"
+  },
+  {
+   "shipmentId": "SYN-SHP-X1",
+   "orderId": "SYN-OLD-X1",
+   "customerId": "SYN-CUST-A",
+   "customerVerified": false,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "rto",
+   "closedAt": "2026-10-05"
+  },
+  {
+   "shipmentId": "SYN-SHP-BB0",
+   "orderId": "SYN-OLD-BB0",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-09-10"
+  },
+  {
+   "shipmentId": "SYN-SHP-BB1",
+   "orderId": "SYN-OLD-BB1",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-09-11"
+  },
+  {
+   "shipmentId": "SYN-SHP-BB2",
+   "orderId": "SYN-OLD-BB2",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "pin": "560001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-09-12"
+  },
+  {
+   "shipmentId": "SYN-SHP-DUP",
+   "orderId": "SYN-OLD-DUP",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "delivered",
+   "closedAt": "2026-11-20"
+  },
+  {
+   "shipmentId": "SYN-SHP-DUP",
+   "orderId": "SYN-OLD-DUP",
+   "customerId": null,
+   "customerVerified": false,
+   "pin": "302001",
+   "paymentMethod": "cod",
+   "outcome": "rto",
+   "closedAt": "2026-11-22"
+  }
+ ],
+ "pastOrders": [
+  {
+   "orderId": "SYN-OLD-BB0",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "valuePaise": 180000,
+   "createdAt": "2026-09-01",
+   "status": "completed"
+  },
+  {
+   "orderId": "SYN-OLD-BB1",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "valuePaise": 200000,
+   "createdAt": "2026-09-02",
+   "status": "completed"
+  },
+  {
+   "orderId": "SYN-OLD-BB2",
+   "customerId": "SYN-CUST-B",
+   "customerVerified": true,
+   "valuePaise": 220000,
+   "createdAt": "2026-09-03",
+   "status": "completed"
+  },
+  {
+   "orderId": "SYN-OLD-A1",
+   "customerId": "SYN-CUST-A",
+   "customerVerified": true,
+   "valuePaise": 350000,
+   "createdAt": "2026-09-25",
+   "status": "completed"
+  },
+  {
+   "orderId": "SYN-OLD-A2",
+   "customerId": "SYN-CUST-A",
+   "customerVerified": true,
+   "valuePaise": 290000,
+   "createdAt": "2026-10-10",
+   "status": "completed"
+  }
+ ]
+}
