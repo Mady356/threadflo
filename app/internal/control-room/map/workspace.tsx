@@ -19,7 +19,7 @@ import { Logistics } from "./logistics";
 import { Research } from "./research";
 import { useWorkerQueue } from "./hq-work";
 import { useWaitingBadge } from "./hq-notify";
-import { attentionCount } from "@/lib/living-map/hq-today";
+import { attentionCount, logisticsCount } from "@/lib/living-map/hq-today";
 import { manifestoFor } from "@/lib/living-map/manifesto";
 import { AtlasIndex } from "./atlas-index";
 import { AtlasPage, explorerHref } from "./atlas-page";
@@ -218,13 +218,14 @@ export function LivingMapWorkspace() {
   // One read of the Mac queue for the whole HQ page, on the snapshot's refresh: Today, Work, the count beside Today
   // and the tab title all show the same jobs.
   const queue = useWorkerQueue(Boolean(data?.notesAllowed && data.author && (inbox || landing || journey)), null, data);
-  // Everything in Today's "Needs attention", shown or folded: the count beside Today and in the tab title.
+  // Today's "Waiting on you": the count beside Today and in the tab title. Logistics has its own count.
   const waiting = queue.status === "ready" && queue.data ? attentionCount(queue.data, id => manifestoFor(id)?.revision) : 0;
   useWaitingBadge(waiting);
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
       <JourneyShell selection={selection} place={inbox ? "today" : work ? "work" : logistics ? "logistics" : research ? "research" : connect || gmail ? "connect" : "map"} waiting={waiting}
+        logistics={queue.status === "ready" && queue.data ? logisticsCount(queue.data) : 0}
         detail={journey ? component?.id : undefined} fixture={data?.designFixture} snapshot={data}>
         {notice}
         {data && (inbox ? <Today reviews={reviews} snapshot={data} queue={queue} />

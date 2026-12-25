@@ -45,10 +45,12 @@ function Tools({ id }: { id?: string }) {
   </details>;
 }
 
-export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0 }: {
+export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0, logistics = 0 }: {
   selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean; snapshot?: MapSnapshot | null;
-  /** Things that need a founder: every row of Today's "Needs attention". Shown beside Today wherever the founder is in HQ. */
+  /** What waits on a founder: Today's "Waiting on you". Shown beside Today wherever the founder is in HQ. */
   waiting?: number;
+  /** Renewals, accounts and settings to look at. Shown beside Logistics. */
+  logistics?: number;
 }) {
   const founders = snapshot?.today?.founders ?? [];
   const map = place === "map";
@@ -85,7 +87,9 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
         <Link key={key} href={url} prefetch={false} aria-current={key === place ? "page" : undefined}>
           <Glyph name={icon} />{label}
           {key === "today" && waiting > 0 && <span className={styles.count} data-waiting={waiting}
-            aria-label={waiting === 1 ? "1 thing needs attention" : waiting + " things need attention"}>{waiting > 99 ? "99+" : waiting}</span>}
+            aria-label={waiting === 1 ? "1 thing waits on you" : waiting + " things wait on you"}>{waiting > 99 ? "99+" : waiting}</span>}
+          {key === "logistics" && logistics > 0 && <span className={styles.count} data-waiting={logistics}
+            aria-label={logistics === 1 ? "1 thing to look at" : logistics + " things to look at"}>{logistics > 99 ? "99+" : logistics}</span>}
         </Link>)}</nav>
       {fixture && <span className={styles.tag}>Sample data</span>}
       <div className={styles.aside}>

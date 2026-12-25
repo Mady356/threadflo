@@ -1,8 +1,8 @@
-# HQ Today v2
+# HQ Today
 
-Founders' decision, 21 December 2026. Today is the founder HQ's first place: what waits on a founder, what runs on the Macs, one to-do list per founder, recent decisions and what changed since the last visit.
+Today is the founder HQ's first place. Since 25 December 2026 (v3) it is a calm page of two things: the founders' to-dos and the active work. Above them it shows only what waits on a founder before work can go on. Recent decisions and what changed since the last visit open from the foot of the page.
 
-Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `92 · Today · v2` (node 171:386), `93 · Today · v2 · Quiet` (171:1090), `94 · To-do item · states` (169:335), `95 · Needs attention · item kinds` (170:386) and `96 · Running now · card` (170:582); components `HQ / Attention row`, `HQ / Running card`, `HQ / To-do row`, `HQ / To-do source` and `HQ / To-do quick add`.
+Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frame `110 · Today · v3 · Calm` (198:978) with its two row components. Frames 92–96 are the earlier v2.
 
 ## Rules
 
@@ -16,9 +16,14 @@ Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `9
 
 `?area=overview` or no area (`today.tsx`, `today.module.css`). The page reads nothing of its own: it uses the one founder API read (`GET /api/internal/hq-worker/founder`) the workspace makes for the whole HQ when it opens and on its 60-second refresh, plus the workspace snapshot for Since you were last here.
 
-### Needs attention
+### Where each row lives
 
-`attentionItems` in `lib/living-map/hq-today.ts`. In this order, and within a kind the most urgent first:
+`attentionItems` in `lib/living-map/hq-today.ts` still works out every row below. `todayParts` decides where each one is shown:
+
+- **Waiting on you**, the soft card on top: a plan to approve, an open question, a stalled job to release, and WhatsApp chats to answer. Three rows, then "n more". The card is not shown when nothing waits. The number beside **Today** in the top bar, in the tab title and on the app icon counts these (`attentionCount`).
+- **Active work**: stopped jobs fold into one line ("3 jobs stopped in the last three days · Show"), and a spent subscription is one line. A plan waiting on a Mac is a row there.
+- **Logistics**: renewals, one-person accounts, missing vault links and HQ settings are counted beside **Logistics** in the top bar (`logisticsCount`) and are no longer on Today.
+- **Not on Today**: unfiled notes (a to-do note is already on a to-do list, a job draft is on Work) and out-of-date ratings (on the item).
 
 | Kind | Shows when | Clears when | Action |
 | --- | --- | --- | --- |
@@ -38,13 +43,13 @@ Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `9
 | Unfiled note (Slack or a chat) | An open to-do or job draft note is not filed under an item | Attached to an item | Attach (opens the note in place) |
 | Rating out of date | The latest agent verdict for an item was judged against an older manifesto | The item is judged again | Re-rate (the item's brief) |
 
-The five most urgent are shown; the rest fold into one line: "3 more, less urgent: 1 unfiled note, 1 rating out of date, 1 one-person account". The number beside **Today** in the top bar, in the tab title and on the app icon counts every row, shown or folded (`attentionCount`).
-
 HQ checks its own settings and Logistics' entries itself; it never asks a founder to look in Vercel or the vault. It cannot read Vercel or the vault, so the design's "Setting HQ cannot see · Mark checked" row is not built.
 
-### Running now
+### Active work
 
-`runningCards` and `macRows`. One card per job a Mac holds, plus approved plans that wait for a Mac and jobs whose Mac has been silent for less than 30 minutes. Newest first. A card leaves when the job finishes.
+`runningCards`, `reviewCards` and `macRows`. One line per job (its title, the step in a tag, then what it is doing, where and for how long), and the whole line opens the job. Finished jobs whose draft pull request is open and not merged are listed for seven days as "Ready to review", three at most. Under the rows: the Macs in one sentence ("Mady’s Mac is busy · Advik’s Mac is free · Cloud is on") and **All work**. New work starts on Work, not here.
+
+One row per job a Mac holds, plus approved plans that wait for a Mac and jobs whose Mac has been silent for less than 30 minutes. Newest first. A card leaves when the job finishes.
 
 | Step (tag) | When | Line |
 | --- | --- | --- |
@@ -57,15 +62,15 @@ HQ checks its own settings and Logistics' entries itself; it never asks a founde
 | Finishing | `candidate_ready` | "Recording the result" |
 | Not heard from | `stalled`, under 30 minutes | "The Mac has been silent since 10:02. It may pick the job up again." |
 
-The bar shows Plan · Build · Review · Done for a job that builds. A read-only job shows a bar only when the Mac's line says "n of m". The footer shows how long it has run (since the Mac confirmed it; planning since it was claimed), the Mac and the agent that builds the current task (from the plan; "Judge · …" or "Check"). Under the cards, the Macs: Busy with how many jobs, Free, or Offline since when. With nothing running: "Nothing is running" and whether the Macs are free, with **New work**.
+With nothing running: "Nothing is running."
 
 The founder API adds `activity: { progress, builders, exhausted }` (`todayActivity` in `lib/living-map/hq-worker.ts`): the latest screened `progress` line of each held or stalled job, the builder of each planned task, and the `provider_exhausted` events of the last day. All three only for jobs the founder can read. No packet, prompt or plan is returned.
 
 ### To-dos
 
-One list per founder side by side, "Mady's to-dos" and "Advik's to-dos", the signed-in founder's first. Labels come from `THREADFLO_HQ_SLACK_FOUNDERS` (else `mady` and `advik`), the same labels Logistics uses (`founderLabels` in `lib/living-map/hq-logistics.ts`). Which list is the signed-in founder's is worked out from their e-mail address (`founderLabelFor`: the label their address starts with, or the longest shared beginning of three letters or more; nobody is guessed when two fit equally). The address is not stored.
+The signed-in founder's list is open ("Your to-dos"), in two groups: **Today** (due today or overdue) and **Next** (five, then "n more"). Each other founder's list is folded under it ("Advik’s to-dos · 8 open · 5 due today") and opens in place. A row shows the words, the date at its end, and where it came from only for a job or a Slack message. Labels come from `THREADFLO_HQ_SLACK_FOUNDERS` (else `mady` and `advik`), the same labels Logistics uses (`founderLabels` in `lib/living-map/hq-logistics.ts`). Which list is the signed-in founder's is worked out from their e-mail address (`founderLabelFor`: the label their address starts with, or the longest shared beginning of three letters or more; nobody is guessed when two fit equally). The address is not stored.
 
-- **Any founder can do anything on either list:** add (quick add at the top of each list, owner and due date pickers), edit the words, reassign (picker, the row menu, or drag to the other list), set or clear a due date (Today, Tomorrow, This Friday, Next week, Pick a date…, No date), reorder by dragging (a blue line shows where it lands), mark done and back, delete.
+- **Any founder can do anything on either list:** add (quick add at the top of each list, owner and due date pickers), edit the words, reassign (picker or the row menu), set or clear a due date (Today, Tomorrow, This Friday, Next week, Pick a date…, No date), reorder by dragging (a blue line shows where it lands), mark done and back, delete.
 - **Who changed it.** When the other founder changed a to-do after your previous visit to Today, the row says "Edited by Advik · changed the date · today 10:12", or "Moved here by Mady" for a reassignment. Each row stores who last changed it, as which founder, what they changed and when.
 - **Order.** Overdue to-dos first (amber "Overdue · was due Thu 17 Dec"), then the founders' order. "Due today" is blue.
 - **Done.** Done to-dos fold into "N done this week · Show". Done more than seven days ago they leave Today and stay stored.
@@ -77,6 +82,8 @@ One list per founder side by side, "Mady's to-dos" and "Advik's to-dos", the sig
 - One to-do per Slack note and per job (`unique (source, source_ref)`), so reading a note again, seeing a finished job again, or a deleted to-do never makes a second one.
 
 ### Recent decisions and Since you were last here
+
+Two buttons at the foot of the page open them in place, with a link to the WhatsApp chats when those are set up.
 
 **Recent decisions**: decision notes sent from Slack in the last fourteen days, newest first, four at most, each with its item, who decided, when, and how HQ read it.
 
