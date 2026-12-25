@@ -100,6 +100,9 @@ export const SUITES = [
   { name: 'agents-approval-tracker', area: 'pieces out on approval and consignment, overdue and follow-up', cmd: npm('test:agents:approval-tracker'), script: 'test:agents:approval-tracker' },
   { name: 'agents-day-close', area: 'day-close cash, UPI and card check', cmd: npm('test:agents:day-close'), script: 'test:agents:day-close' },
   { name: 'agents-stock-count', area: 'stock-count plan and variance explanation', cmd: npm('test:agents:stock-count'), script: 'test:agents:stock-count' },
+  { name: 'agents-listing-health', area: 'Online listing health: ranked fix list from a Shopify products export', cmd: npm('test:agents:listing-health'), script: 'test:agents:listing-health' },
+  { name: 'agents-review-digest', area: 'Customer review themes, trend and routed handoffs', cmd: npm('test:agents:review-digest'), script: 'test:agents:review-digest' },
+  { name: 'agents-marketplace-payout-audit', area: 'Marketplace settlement report audit against its own columns and the shop order list', cmd: npm('test:agents:marketplace-payout-audit'), script: 'test:agents:marketplace-payout-audit' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

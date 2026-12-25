@@ -21,6 +21,7 @@
       "claude/hq-slack": false,
       "claude/hq-slack-commands": false,
       "claude/hq-chat-drafts": false,
+      "claude/online-selling-agents": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,
