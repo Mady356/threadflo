@@ -44,7 +44,7 @@ exports.issuedLabel = async function ({
   await page
     .getByRole("button", { name: "Print 4 labels", exact: true })
     .click();
-  const label = page.getByRole("img", { name: /^Piece barcode / }).first();
+  const label = page.getByRole("img", { name: /^Piece code / }).first();
   await expect(label).toBeVisible();
   // Sample the actual preview ink. Its accessibility label and printed text are not decoder inputs.
   const pixels = await label.evaluate(async (svg) => {
@@ -73,7 +73,7 @@ exports.issuedLabel = async function ({
     if (black) row.set(x);
   });
   const code = new Code128Reader().decodeRow(0, row).getText();
-  assert.equal(code, units[0].barcode);
+  assert.equal(code, (await db.query("select code from piece_codes where barcode=$1", [units[0].barcode])).rows[0].code);
   await page.screenshot({
     path: path.join(output, "purchase-label-preview.png"),
   });

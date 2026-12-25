@@ -14,7 +14,7 @@ import * as svc from "@/lib/bridge/service";
 import { buildAdjustmentXml, buildSettlementXml, buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
 import { SuccessConnector } from "@/lib/bridge/erp/success";
 import { ErpCapabilityError } from "@/lib/bridge/erp/connector";
-import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, productLabelV1 } from "@/lib/bridge/labels";
+import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, labelIdentityFits, PRODUCT_LABEL_PAPERS, productLabelV1 } from "@/lib/bridge/labels";
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
@@ -377,7 +377,7 @@ async function withPrinter(ctx: BridgeContext, device: BridgeDeviceRow, systemNa
   return svc.addPrinter(ctx, { deviceId: device.id, systemName, purpose: "labels", locationId: "loc-w" });
 }
 
-const label = (copies: number) => [{ copies, fields: { item_name: "Cotton Kurta", size: "M", sku: "KUR-M", barcode: "8901234567890", mrp: "₹999" } }];
+const label = (copies: number) => [{ copies, fields: { item_name: "Cotton Kurta", size: "M", sku: "KUR-M", barcode: "8901234567890", piece_code: "TF7K3M9Q", mrp: "₹999" } }];
 
 // ---------------------------------------------------------------------------
 
@@ -510,8 +510,20 @@ test("purchase label preview: paper changes reject before queueing, exact layout
   const actual=productLabelV1("50x25"), result=await svc.createPrintJob(ctxA,{labels:label(2),expectedLayout:actual,idempotencyKey:"reviewed-layout"});
   assert.equal(result.job.template_snapshot?.height_mm,25);
   const longBarcode='UF-00000000-0000-4000-8000-000000000001';
-  await assert.rejects(svc.createPrintJob(ctxA,{labels:[{copies:1,fields:{barcode:longBarcode}}],expectedLayout:actual}),/too narrow/);
-  const wide=await svc.createPrintJob(ctxA,{labels:[{copies:1,fields:{barcode:longBarcode}}],productLabelPaper:'100x50',expectedLayout:productLabelV1('100x50')});
+  // The short piece code prints as an ordinary barcode on every standard paper. Words are cut to the paper, never the code.
+  const piece={barcode:longBarcode,piece_code:'TF7K3M9Q'};
+  for(const paper of PRODUCT_LABEL_PAPERS){
+    const layout=productLabelV1(paper);assert.deepEqual(layout.elements.filter(e=>e.type==='qr'||e.type==='barcode').map(e=>[e.type,'field' in e&&e.field]),[['barcode','piece_code']]);
+    for(const dpi of [203,300])assert.ok(labelIdentityFits(layout,piece,dpi),`${paper} at ${dpi} dpi`);
+    for(const e of layout.elements)assert.ok(e.x+('size' in e?e.size:e.w)<=layout.widthMm&&e.y+('size' in e?e.size:e.type==='text'?e.fontSize*1.45:e.h)<=layout.heightMm,`${paper} ${e.id}`);
+    const {job}=await svc.createPrintJob(ctxA,{labels:[{copies:1,fields:{...piece,item_name:'Hand embroidered maroon bridal lehenga with dupatta, silk'}}],productLabelPaper:paper,expectedLayout:layout});
+    assert.deepEqual([job.payload[0].fields.barcode,job.payload[0].fields.piece_code],[longBarcode,'TF7K3M9Q']);if(paper!=='100x50')assert.match(job.payload[0].fields.item_name,/\.\.$/);
+  }
+  const item=await svc.createPrintJob(ctxA,{labels:[{copies:1,fields:{barcode:'8901234567890',item_name:'Kurta'}}],productLabelPaper:'50x30'});
+  assert.deepEqual(item.job.template_snapshot?.elements.filter(e=>e.type==='barcode').map(e=>[e.type==='barcode'&&e.field,e.type==='barcode'&&e.w]),[['barcode',45]],'an item without a piece code still prints its own barcode');
+  assert.equal(labelIdentityFits(actual,{barcode:longBarcode},203),false,'a label without its code is never printed');
+  assert.equal(labelIdentityFits({...actual,elements:actual.elements.map(e=>e.type==='barcode'?{...e,field:'barcode' as const}:e)},piece,203),false,'the long code is still refused as bars');
+  const wide=await svc.createPrintJob(ctxA,{labels:[{copies:1,fields:piece}],productLabelPaper:'100x50',expectedLayout:productLabelV1('100x50')});
   assert.equal(wide.job.template_snapshot?.width_mm,100);
   await svc.saveSettings(ctxA,{productLabelPaper:"100x50"});
   const replay=await svc.createPrintJob(ctxA,{labels:label(2),expectedLayout:actual,idempotencyKey:"reviewed-layout"});
