@@ -1,0 +1,145 @@
+{
+ "asOf": "2026-12-20",
+ "jobs": [
+  {
+   "id": "SYN-JOB-01",
+   "revision": "2",
+   "kind": "blouse_stitching",
+   "source": "alteration_request",
+   "orderId": "SYN-ORD-101",
+   "orderLineId": "SYN-LINE-101A",
+   "status": "with_tailor",
+   "statusSince": "2026-12-17",
+   "promisedOn": "2026-12-18",
+   "tailorId": "SYN-KARIGAR-1",
+   "measurementsRef": "SYN-MEAS-01",
+   "instructions": "Princess cut, 3/4 sleeves"
+  },
+  {
+   "id": "SYN-JOB-02",
+   "revision": "1",
+   "kind": "blouse_stitching",
+   "source": "customer_custody",
+   "orderId": "SYN-ORD-102",
+   "orderLineId": "SYN-LINE-102A",
+   "status": "not_started",
+   "statusSince": "2026-12-19",
+   "promisedOn": "2026-12-24",
+   "tailorId": null,
+   "measurementsRef": null,
+   "instructions": null
+  },
+  {
+   "id": "SYN-JOB-03",
+   "revision": "1",
+   "kind": "fall_pico",
+   "source": "alteration_request",
+   "orderId": "SYN-ORD-101",
+   "orderLineId": "SYN-LINE-101B",
+   "status": "in_progress",
+   "statusSince": "2026-12-19",
+   "promisedOn": "2026-12-21",
+   "tailorId": "SYN-KARIGAR-2",
+   "measurementsRef": null,
+   "instructions": null
+  },
+  {
+   "id": "SYN-JOB-04",
+   "revision": "1",
+   "kind": "saree_pre_pleating",
+   "source": "manual",
+   "orderId": "SYN-ORD-103",
+   "orderLineId": null,
+   "status": "ready",
+   "statusSince": "2026-12-15",
+   "promisedOn": "2026-12-16",
+   "tailorId": null,
+   "measurementsRef": null,
+   "instructions": null
+  },
+  {
+   "id": "SYN-JOB-05",
+   "revision": "1",
+   "kind": "alteration",
+   "source": "alteration_request",
+   "orderId": "SYN-ORD-104",
+   "orderLineId": "SYN-LINE-104A",
+   "status": "in_progress",
+   "statusSince": "2026-12-19",
+   "promisedOn": "2026-12-30",
+   "tailorId": "SYN-KARIGAR-1",
+   "measurementsRef": "SYN-MEAS-05",
+   "instructions": "Take in waist by 1 inch"
+  },
+  {
+   "id": "SYN-JOB-06",
+   "revision": "1",
+   "kind": "other",
+   "source": "manual",
+   "orderId": "SYN-ORD-104",
+   "orderLineId": null,
+   "status": "in_progress",
+   "statusSince": "2026-12-19",
+   "promisedOn": null,
+   "tailorId": null,
+   "measurementsRef": null,
+   "instructions": null
+  },
+  {
+   "id": "SYN-JOB-07",
+   "revision": "1",
+   "kind": "alteration",
+   "source": "alteration_request",
+   "orderId": "SYN-ORD-105",
+   "orderLineId": "SYN-LINE-105A",
+   "status": "delivered",
+   "statusSince": "2026-12-10",
+   "promisedOn": "2026-12-09",
+   "tailorId": null,
+   "measurementsRef": "SYN-MEAS-07",
+   "instructions": null
+  }
+ ],
+ "orders": [
+  {
+   "orderId": "SYN-ORD-101",
+   "reference": "SYN-SO-2101",
+   "revision": "4",
+   "fulfilment": "shipping",
+   "dispatchState": "awaiting_dispatch",
+   "shipBy": "2026-12-22"
+  },
+  {
+   "orderId": "SYN-ORD-102",
+   "reference": "SYN-SO-2102",
+   "revision": "1",
+   "fulfilment": "collection",
+   "dispatchState": "awaiting_dispatch",
+   "shipBy": null
+  },
+  {
+   "orderId": "SYN-ORD-103",
+   "reference": "SYN-SO-2103",
+   "revision": "2",
+   "fulfilment": "collection",
+   "dispatchState": "awaiting_dispatch",
+   "shipBy": null
+  },
+  {
+   "orderId": "SYN-ORD-104",
+   "reference": "SYN-SO-2104",
+   "revision": "1",
+   "fulfilment": "shipping",
+   "dispatchState": "awaiting_dispatch",
+   "shipBy": null
+  },
+  {
+   "orderId": "SYN-ORD-105",
+   "reference": "SYN-SO-2105",
+   "revision": "1",
+   "fulfilment": "shipping",
+   "dispatchState": "awaiting_dispatch",
+   "shipBy": null
+  }
+ ]
+}

@@ -1,0 +1,404 @@
+{
+  "scannedOn": "2026-12-20",
+  "method": "git show origin/<branch>:<file> for each lib/**/*.ts file changed against origin/main, then reading caveat, abstention, gap, hold, reason and finding code unions and code: literals. Prose caveats (free-text strings) on returns-insight, costing-pricing, merchant-onboarding, connection-health, books-posting and buyer-followup were not codes and are listed under proseCaveatAgents.",
+  "proseCaveatAgents": [
+    "returns-insight",
+    "costing-pricing",
+    "merchant-onboarding",
+    "connection-health",
+    "books-posting",
+    "buyer-followup",
+    "wholesale-catalogue",
+    "listing-studio",
+    "gst-compliance"
+  ],
+  "branches": [
+    {
+      "branch": "claude/returns-costing-agents",
+      "groups": [
+        {
+          "file": "lib/intelligence/returns-insight/engine.ts",
+          "where": "Case.reasonCodes (Cluster, sample_${Sample}, partial_coverage)",
+          "codes": [
+            "sample_unknown",
+            "sample_insufficient",
+            "sample_small",
+            "sample_adequate",
+            "partial_coverage",
+            "size_runs_small",
+            "size_runs_large",
+            "colour_differs_from_photo",
+            "fabric_feel",
+            "stitching_defect",
+            "damaged_in_transit",
+            "changed_mind",
+            "courier_rto",
+            "unclassified"
+          ]
+        },
+        {
+          "file": "lib/intelligence/costing-pricing/engine.ts",
+          "where": "Case.reasonCodes",
+          "codes": [
+            "cost_unknown",
+            "gst_profile_missing",
+            "gst_profile_not_approved",
+            "gst_unreviewed",
+            "input_conflict",
+            "rate_varies_across_jobs"
+          ]
+        },
+        {
+          "file": "lib/intelligence/costing-pricing/engine.ts",
+          "where": "Case.kind",
+          "codes": [
+            "cost_unknown",
+            "price_proposal",
+            "price_below_floor",
+            "slow_stock_proposal",
+            "gst_unreviewed",
+            "input_conflict"
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "claude/listing-studio-agent",
+      "groups": [
+        {
+          "file": "lib/intelligence/listing-studio/studio.ts",
+          "where": "GapReason",
+          "codes": [
+            "evidence_unavailable",
+            "no_hero_photo",
+            "missing_angles",
+            "unreviewed_facts",
+            "colour_cast_risk",
+            "image_quality",
+            "variant_mapping_missing",
+            "photos_not_measured"
+          ]
+        },
+        {
+          "file": "lib/intelligence/listing-studio/studio.ts",
+          "where": "checklist code",
+          "codes": [
+            "evidence_stale",
+            "set_price",
+            "inventory_policy",
+            "background_provider",
+            "approve_publish"
+          ]
+        },
+        {
+          "file": "lib/intelligence/listing-studio/background/render.ts",
+          "where": "render status",
+          "codes": ["needs_segmenter", "needs_scene_provider"]
+        },
+        {
+          "file": "lib/intelligence/listing-studio/image-qa.ts",
+          "where": "backgroundStatus",
+          "codes": ["needs_provider"]
+        },
+        {
+          "file": "lib/intelligence/listing-studio/background/mask-qa.ts",
+          "where": "mask QA code",
+          "codes": [
+            "mask_ghosted",
+            "mask_fragmented",
+            "mask_whole_frame",
+            "mask_size_mismatch",
+            "subject_not_found",
+            "models_disagree",
+            "soft_edges"
+          ]
+        },
+        {
+          "file": "lib/intelligence/listing-studio/image-qa.ts",
+          "where": "photo issue code",
+          "codes": [
+            "blurred",
+            "low_resolution",
+            "overexposed",
+            "underexposed",
+            "busy_background",
+            "background_tint",
+            "extreme_aspect",
+            "too_small",
+            "possibly_soft",
+            "colour_mismatch_risk",
+            "colour_reference_unknown",
+            "not_measured"
+          ]
+        },
+        {
+          "file": "lib/intelligence/listing-studio/background/scene.ts, background/mask-qa.ts",
+          "where": "scene QA code",
+          "codes": [
+            "scene_blank",
+            "scene_busy_behind_product",
+            "scene_wrong_size",
+            "product_small_in_frame",
+            "subject_cropped_by_frame",
+            "low_contrast_with_product"
+          ]
+        },
+        {
+          "file": "lib/intelligence/listing-studio/variants.ts",
+          "where": "variant issue code",
+          "codes": [
+            "duplicate_option_values",
+            "duplicate_sku",
+            "hsn_missing",
+            "item_master_missing",
+            "item_master_not_active",
+            "no_distinguishing_option",
+            "option_value_missing",
+            "shopify_limits",
+            "sku_differs_from_item_master",
+            "sku_missing",
+            "variant_mapping_missing"
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "claude/festive-karigar-planners",
+      "groups": [
+        {
+          "file": "lib/intelligence/festive-planner/types.ts",
+          "where": "QuantityReason",
+          "codes": [
+            "no_merchant_intent",
+            "conflicting_intent",
+            "invalid_intent",
+            "insufficient_history",
+            "conflicting_history",
+            "min_history_not_reviewed"
+          ]
+        },
+        {
+          "file": "lib/intelligence/festive-planner/engine.ts",
+          "where": "Caveat.code",
+          "codes": [
+            "invalid_lead_time",
+            "calendar_not_reviewed",
+            "open_production_late_for_event"
+          ]
+        },
+        {
+          "file": "lib/intelligence/festive-planner/types.ts",
+          "where": "excluded.reason",
+          "codes": [
+            "window_ended",
+            "beyond_horizon",
+            "invalid_dates",
+            "duplicate_event"
+          ]
+        },
+        {
+          "file": "lib/intelligence/karigar-planner/engine.ts",
+          "where": "Caveat.code",
+          "codes": [
+            "duplicate_karigar",
+            "capacity_unknown",
+            "non_piece_output",
+            "job_due_missing",
+            "load_unplaced",
+            "materials_not_supplied"
+          ]
+        },
+        {
+          "file": "lib/intelligence/karigar-planner/engine.ts",
+          "where": "Allocation reasons",
+          "codes": [
+            "need_by_invalid",
+            "material_unverified",
+            "finishes_after_need_by",
+            "piece_rate_unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "claude/wholesale-catalogue-buyer-followup",
+      "groups": [
+        {
+          "file": "lib/intelligence/wholesale-catalogue/types.ts",
+          "where": "ExclusionReason",
+          "codes": [
+            "out_of_stock",
+            "no_hero_photo",
+            "price_missing_for_tier",
+            "unreviewed_facts",
+            "variant_out_of_stock"
+          ]
+        },
+        {
+          "file": "lib/intelligence/wholesale-catalogue/share.ts",
+          "where": "ShareHoldReason",
+          "codes": [
+            "tier_not_recorded",
+            "unknown_tier",
+            "opted_out",
+            "catalogue_abstained",
+            "no_products"
+          ]
+        },
+        {
+          "file": "lib/intelligence/buyer-followup/engine.ts",
+          "where": "invoice review reasons",
+          "codes": [
+            "invalid_amount",
+            "disputed",
+            "accounting_says_paid",
+            "accounting_says_due",
+            "accounting_balance_differs",
+            "overpaid_or_misapplied"
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "claude/gst-compliance-agent",
+      "groups": [
+        {
+          "file": "lib/intelligence/gst-compliance/types.ts",
+          "where": "FindingCode",
+          "codes": [
+            "snapshot_invalid",
+            "tax_snapshot_missing",
+            "buyer_gstin_invalid",
+            "seller_gstin_invalid",
+            "place_of_supply_review",
+            "place_of_supply_mismatch",
+            "interstate_mismatch",
+            "hsn_too_short",
+            "hsn_rule_unconfigured",
+            "profile_missing",
+            "profile_unreviewed",
+            "profile_not_used_on_invoice",
+            "rate_mismatch",
+            "tax_amount_inconsistent",
+            "inclusive_price_band",
+            "apparel_quantity_unclear",
+            "unsupported_treatment",
+            "series_gap",
+            "series_duplicate",
+            "irn_required_no_evidence",
+            "irn_cannot_determine",
+            "irn_reporting_window_passed",
+            "eway_required_no_evidence",
+            "eway_cannot_determine",
+            "eway_state_rules_review",
+            "b2cl_threshold_unconfigured",
+            "credit_note_original_missing",
+            "credit_note_tax_missing",
+            "tally_missing_voucher",
+            "tally_extra_voucher",
+            "tally_total_mismatch",
+            "tally_rate_mismatch",
+            "tally_duplicate_voucher",
+            "tally_not_supplied",
+            "tally_stale"
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "claude/merchant-onboarding-agent",
+      "groups": [
+        {
+          "file": "lib/intelligence/merchant-onboarding/types.ts",
+          "where": "ReviewCase.kind",
+          "codes": [
+            "cross_source_conflict",
+            "cross_source_same_code",
+            "same_name_needs_review",
+            "similar_name_not_identity",
+            "duplicate_code_in_file",
+            "duplicate_party_gstin",
+            "same_pan_other_registration",
+            "same_party_name_no_gstin"
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "claude/connection-health-books-posting-agents",
+      "groups": [
+        {
+          "file": "lib/agents/integrations/connection-health/types.ts",
+          "where": "REASON_CODES",
+          "codes": [
+            "fresh",
+            "insufficient_evidence",
+            "never_synced",
+            "stale_two_cadences",
+            "status_unrecognised",
+            "disconnected_not_monitored",
+            "reauthorization_required",
+            "reconnect_required",
+            "meta_token_expired",
+            "meta_token_expiring_soon",
+            "credential_rekey_pending",
+            "credential_unreadable",
+            "bridge_heartbeat_never_seen",
+            "bridge_heartbeat_stale",
+            "bridge_offline",
+            "bridge_device_revoked",
+            "tally_not_running",
+            "tally_not_running_burst",
+            "tally_not_running_intermittent",
+            "tally_company_unavailable",
+            "tally_company_review",
+            "zoho_oauth_refresh_failed",
+            "rate_limit_interrupted",
+            "unrecognised_recent_error"
+          ]
+        },
+        {
+          "file": "lib/agents/integrations/books-posting/types.ts",
+          "where": "CLASSIFICATIONS",
+          "codes": [
+            "uncertain_outcome_needs_readback",
+            "company_mismatch_or_unpinned",
+            "mapping_changed_review",
+            "auth_expired",
+            "target_not_running",
+            "validation_rejected",
+            "unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "claude/customer-inbox-agent",
+      "groups": [
+        {
+          "file": "lib/intelligence/customer-assistance-message/engine.ts",
+          "where": "caveats",
+          "codes": [
+            "catalogue_missing",
+            "catalogue_stale",
+            "orders_unchecked",
+            "permission:sales_access_required",
+            "unverified_claim",
+            "untrusted_instruction"
+          ]
+        },
+        {
+          "file": "lib/intelligence/customer-assistance-message/types.ts",
+          "where": "ReferenceStatus",
+          "codes": [
+            "availability_unknown",
+            "not_in_catalogue",
+            "ambiguous",
+            "insufficient_stock",
+            "out_of_stock"
+          ]
+        }
+      ]
+    }
+  ]
+}
