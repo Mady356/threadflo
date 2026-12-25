@@ -1,5 +1,7 @@
-import { Badge, Empty, Photo, Row, Screen } from "@/components/threadflo/ui";
+import { Alert, Badge, Empty, Photo, Row, Screen } from "@/components/threadflo/ui";
 import { MonitorCog } from "lucide-react";
+import type { BridgeNotice } from "@/lib/bridge/attention";
+import { timeAgo } from "@/lib/bridge/format";
 import type { DeviceView } from "@/lib/bridge/types";
 import { RegisterComputer } from "./RegisterComputer";
 
@@ -7,12 +9,10 @@ export const BRIDGE_PERMISSION_MESSAGE = "Only an owner or admin can connect a s
 
 function lastSeenLabel(iso: string | null) {
   if (!iso) return "Never seen";
-  return `Last seen ${new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(new Date(iso))} UTC`;
+  return `Last seen ${timeAgo(iso)}`;
 }
+
+const NOTICE_TONE = { healthy: "neutral", attention: "watch", error: "urgent" } as const;
 
 export function BridgePermissionScreen() {
   return (
@@ -24,8 +24,9 @@ export function BridgePermissionScreen() {
   );
 }
 
-export function MobileBridgeSettings({ devices, backendError = false, windowsDownload }: {
+export function MobileBridgeSettings({ devices, notices = [], backendError = false, windowsDownload }: {
   devices: DeviceView[];
+  notices?: BridgeNotice[];
   backendError?: boolean;
   windowsDownload?: { version: string; downloadPath: string } | null;
 }) {
@@ -40,6 +41,17 @@ export function MobileBridgeSettings({ devices, backendError = false, windowsDow
           <a className="tf-button tf-primary" href={windowsDownload.downloadPath}>
             Download Bridge {windowsDownload.version} for Windows
           </a>
+        </div>
+      ) : null}
+
+      {notices.length ? (
+        <div className="tf-stack" data-testid="bridge-status">
+          <div className="tf-eyebrow">Status</div>
+          {notices.map((notice) => (
+            <Alert key={notice.id} title={notice.title} tone={NOTICE_TONE[notice.tone]}>
+              <p>{notice.body}</p>
+            </Alert>
+          ))}
         </div>
       ) : null}
 
@@ -59,7 +71,7 @@ export function MobileBridgeSettings({ devices, backendError = false, windowsDow
                 title={device.name}
                 photo={<Photo icon={<MonitorCog />} />}
                 meta={[
-                  `${device.online ? "Online" : "Offline"} · ${lastSeenLabel(device.lastSeenAt)}`,
+                  device.online ? "Online now" : lastSeenLabel(device.lastSeenAt),
                   device.tools.length ? device.tools.join(", ") : null,
                 ].filter(Boolean).join(" · ")}
                 end={<Badge tone={device.online ? "healthy" : "neutral"}>{device.online ? "Online" : "Offline"}</Badge>}
