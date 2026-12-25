@@ -19,6 +19,8 @@ import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToke
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
 import { bridgeAttention } from "@/lib/bridge/attention";
+import { nudgeLayout, nudgeAwayFrom, cleanNudge, setupCheckLayout, sameCheckCode, newCheckCode } from "@/lib/bridge/setup-check-model";
+import { getSetupCheck, printSetupCheck, confirmSetupCheck, nudgeSetupCheck } from "@/lib/bridge/setup-check";
 import { parseTallyReceipts } from "@/lib/bridge/erp/tally-receipts";
 import { stageReceipts, listReceiptEvidence } from "@/lib/bridge/receipt-review";
 import { validateSourceRecords } from "@/lib/bridge/identity-review";
@@ -1428,6 +1430,92 @@ test("Bridge status tells an owner what is wrong and what to do, in plain words"
   // Never a wall of alerts.
   const many = bridgeAttention({ overview: quiet, devices: [pc], printers: Array.from({ length: 9 }, (_, i) => ({ ...printer, id: `p${i}`, online: false })) }, now);
   assert.equal(many.length, 6);
+});
+
+test("setup check: one bordered label, read back by its code, proves the loop", async () => {
+  fresh();
+  // Nothing paired, then a computer without a printer.
+  assert.deepEqual(await getSetupCheck(ctxA), { computer: null, printer: null, otherPrinters: [], label: null, done: false });
+  const { device } = await pair(ctxA);
+  await svc.heartbeat(device, {}, null);
+  const bare = await getSetupCheck(ctxA);
+  assert.equal(bare.computer?.online, true); assert.equal(bare.printer, null);
+  await assert.rejects(printSetupCheck(ctxA), /Add your label printer/);
+  const printer = await withPrinter(ctxA, device);
+  await assert.rejects(printSetupCheck(viewer), /permission/);
+  const { jobId } = await printSetupCheck(staff);
+  const [job] = await store.select<PrintJobRow>("print_jobs", { business_id: ctxA.businessId, id: jobId });
+  assert.equal(job.kind, "test"); assert.equal(job.quantity, 1); assert.equal(job.printer_id, printer.id); assert.equal(job.entity_type, "bridge_setup_check");
+  assert.match(job.entity_id!, /^[2-9A-HJKMNP-Z]{6}$/); assert.equal(job.payload[0].fields.barcode, `TFCHECK-${job.entity_id}`);
+  // The border sits 1 mm inside every edge of the configured paper.
+  const lines = job.template_snapshot!.elements.filter((e) => e.type === "line");
+  assert.equal(lines.length, 4); assert.equal(job.template_snapshot!.width_mm, 50); assert.equal(job.template_snapshot!.height_mm, 30);
+  assert.ok(lines.every((l) => l.x >= 1 && l.y >= 1 && l.x + l.w <= 49 && l.y + l.h <= 29));
+  // A second tap while the first is on its way does not print twice.
+  await assert.rejects(printSetupCheck(staff), /already on its way/);
+  assert.equal((await getSetupCheck(ctxA)).label?.state, "waiting");
+  await store.update("print_jobs", { business_id: ctxA.businessId, id: jobId }, { status: "completed", labels_printed: 1 });
+  const printed = await getSetupCheck(ctxA);
+  assert.equal(printed.label?.state, "printed"); assert.equal(printed.done, false);
+  // Wrong code, another business and a stranger's job are all refused.
+  await assert.rejects(confirmSetupCheck(staff, { jobId, code: "AAAAAA" }), /isn't the code/);
+  await assert.rejects(confirmSetupCheck(ctxB, { jobId, code: job.entity_id }), /wasn't found/);
+  const other = await svc.createPrintJob(ctxA, { labels: label(1) });
+  await assert.rejects(confirmSetupCheck(staff, { jobId: other.job.id, code: "8901234567890" }), /wasn't found/);
+  // Typed in lower case, or scanned with its prefix, both pass.
+  await confirmSetupCheck(staff, { jobId, code: `tfcheck-${job.entity_id!.toLowerCase()}` });
+  await confirmSetupCheck(staff, { jobId, code: ` ${job.entity_id} ` });
+  const done = await getSetupCheck(ctxA);
+  assert.equal(done.done, true); assert.equal(done.label?.confirmed, true);
+  assert.equal((await store.select("bridge_events", { business_id: ctxA.businessId, kind: "setup_check_passed" })).length, 1);
+  // A failed label says why in plain words.
+  await store.update("print_jobs", { business_id: ctxA.businessId, id: jobId }, { status: "failed", error_code: "printer_offline" });
+  const failed = await getSetupCheck(ctxA);
+  assert.equal(failed.label?.state, "failed"); assert.ok(failed.label?.problem);
+});
+
+test("label nudge: a cut-off border moves that printer's labels, within limits, without touching the design", async () => {
+  assert.deepEqual(nudgeAwayFrom({ x: 0, y: 0 }, "left"), { x: 1, y: 0 }); assert.deepEqual(nudgeAwayFrom({ x: 0, y: 0 }, "bottom"), { x: 0, y: -1 });
+  assert.deepEqual(nudgeAwayFrom({ x: 5, y: 0 }, "left"), { x: 5, y: 0 }); assert.deepEqual(cleanNudge({ x: "9", y: -40 }), { x: 5, y: -5 }); assert.deepEqual(cleanNudge(null), { x: 0, y: 0 });
+  const base = setupCheckLayout(50, 30);
+  assert.equal(nudgeLayout(base, { x: 0, y: 0 }), base); assert.equal(nudgeLayout(base, null), base);
+  const right = nudgeLayout(base, { x: 2, y: -1 });
+  for (const [i, el] of right.elements.entries()) {
+    const was = base.elements[i];
+    assert.ok(el.x >= 0 && el.y >= 0);
+    if (el.type !== "text" && was.type === el.type && el.type !== "qr" && was.type !== "qr") { assert.equal(el.w, was.w); assert.equal(el.h, was.h); assert.ok(el.x + el.w <= 50.05 && el.y + el.h <= 30.05); }
+  }
+  assert.equal(right.elements.find((e) => e.id === "code")!.x, 5);
+  assert.equal(sameCheckCode("k7m2qx", "K7M2QX"), true); assert.equal(sameCheckCode("TFCHECK-K7M2QX", "K7M2QX"), true); assert.equal(sameCheckCode("K7M2Q", "K7M2QX"), false); assert.equal(sameCheckCode(123456, "123456"), false);
+  assert.match(newCheckCode(() => 0), /^2{6}$/);
+  fresh();
+  const { device } = await pair(ctxA);
+  const printer = await withPrinter(ctxA, device);
+  const before = await svc.createPrintJob(ctxA, { labels: label(1) });
+  await assert.rejects(nudgeSetupCheck(staff, { printerId: printer.id, side: "left" }), /owners and admins/);
+  await assert.rejects(nudgeSetupCheck(ctxA, { printerId: printer.id, side: "sideways" }), /Choose which side/);
+  await assert.rejects(nudgeSetupCheck(ctxA, { printerId: "nope", side: "left" }), /wasn't found/);
+  assert.deepEqual((await nudgeSetupCheck(ctxA, { printerId: printer.id, side: "left" })).nudge, { x: 1, y: 0 });
+  assert.deepEqual((await nudgeSetupCheck(ctxA, { printerId: printer.id, side: "top" })).nudge, { x: 1, y: 1 });
+  assert.deepEqual((await svc.getSettings(ctxA.businessId)).labelNudge, { [printer.id]: { x: 1, y: 1 } });
+  // Other settings survive a calibration, and a calibration survives other settings.
+  await svc.saveSettings(ctxA, { holdLabelsAbove: 500 });
+  assert.deepEqual((await svc.getSettings(ctxA.businessId)).labelNudge, { [printer.id]: { x: 1, y: 1 } });
+  // New product labels and the next test label are moved; the earlier job and the standard design are not.
+  const after = await svc.createPrintJob(ctxA, { labels: label(1) });
+  const standard = productLabelV1("50x30");
+  assert.deepEqual(before.job.template_snapshot!.elements, standard.elements);
+  assert.deepEqual(after.job.template_snapshot!.elements, nudgeLayout(standard, { x: 1, y: 1 }).elements);
+  assert.notDeepEqual(after.job.template_snapshot!.elements, standard.elements);
+  const { jobId } = await printSetupCheck(ctxA);
+  const [check] = await store.select<PrintJobRow>("print_jobs", { business_id: ctxA.businessId, id: jobId });
+  assert.equal(check.template_snapshot!.elements.find((e) => e.id === "top")!.x, 2);
+  // A reviewed purchase preview still matches: the nudge moves the print, not the design it was approved against.
+  await svc.createPrintJob(ctxA, { labels: label(1), expectedLayout: standard });
+  for (let i = 0; i < 4; i++) await nudgeSetupCheck(ctxA, { printerId: printer.id, side: "left" });
+  await assert.rejects(nudgeSetupCheck(ctxA, { printerId: printer.id, side: "left" }), /as far as Threadflo can move it/);
+  assert.deepEqual((await nudgeSetupCheck(ctxA, { printerId: printer.id, reset: true })).nudge, { x: 0, y: 0 });
+  assert.deepEqual((await svc.getSettings(ctxA.businessId)).labelNudge, {});
 });
 
 (async () => {

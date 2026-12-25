@@ -3,6 +3,7 @@ import { BridgePermissionScreen, MobileBridgeSettings } from "@/components/bridg
 import { getBridgePageAccess } from "@/lib/bridge/context";
 import { bridgeAttention, type BridgeNotice } from "@/lib/bridge/attention";
 import { getOverview, listDevices, listPrinters } from "@/lib/bridge/service";
+import { getSetupCheck, type SetupCheckView } from "@/lib/bridge/setup-check";
 import type { DeviceView } from "@/lib/bridge/types";
 import { windowsBridgeRelease } from "@/lib/bridge/windows-release";
 
@@ -15,6 +16,7 @@ export default async function Page() {
 
   let devices: DeviceView[] = [];
   let notices: BridgeNotice[] = [];
+  let setupCheck: SetupCheckView | null = null;
   let backendError = false;
   try {
     devices = (await listDevices(access.context)).devices;
@@ -27,11 +29,15 @@ export default async function Page() {
         console.error("[bridge settings] Could not load Bridge status.", error);
       }
     }
+    if (devices.length) setupCheck = await getSetupCheck(access.context).catch((error) => {
+      console.error("[bridge settings] Could not load the setup check.", error);
+      return null;
+    });
   } catch (error) {
     backendError = true;
     console.error("[bridge settings] Could not load devices. Verify Bridge migration 053 and service-role configuration.", error);
   }
   const release = windowsBridgeRelease(access.context.businessId);
   const windowsDownload = release ? { version: release.version, downloadPath: release.downloadPath } : null;
-  return <MobileBridgeSettings devices={devices} notices={notices} backendError={backendError} windowsDownload={windowsDownload} />;
+  return <MobileBridgeSettings devices={devices} notices={notices} setupCheck={setupCheck} backendError={backendError} windowsDownload={windowsDownload} />;
 }

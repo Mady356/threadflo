@@ -14,6 +14,7 @@ import { sourceOperationKinds, stageSourceRecords } from "./identity-review";
 import type { ConnectorPlan, ErpMappings, ErpReturn, ErpVoucher } from "./erp/connector";
 import { capabilitiesFor, createConnector, ErpCapabilityError } from "./erp/registry";
 import { describeTemplate, LABEL_FIELDS, productLabelV1, labelIdentityFits, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
+import { nudgeLayout } from "./setup-check-model";
 import { friendlyError } from "./messages";
 import {
   generateDeviceSecret,
@@ -651,6 +652,17 @@ export async function saveSettings(ctx: BridgeContext, patch: unknown) {
   return merged;
 }
 
+/** Set by the setup check. Kept apart from saveSettings so a calibration can't change any other setting. */
+export async function saveLabelNudge(ctx: BridgeContext, printerId: string, nudge: { x: number; y: number }) {
+  requireManage(ctx);
+  const row = await ensureOrganisation(ctx);
+  const current = mergeSettings(row.settings);
+  const merged = mergeSettings(row.settings, { labelNudge: { ...current.labelNudge, [printerId]: nudge } });
+  await store().update("bridge_settings", { business_id: ctx.businessId }, { settings: merged, updated_by: ctx.userId || null });
+  await recordEvent(ctx.businessId, { kind: "settings_changed", title: "Label position adjusted", actor_user_id: ctx.userId || null, audit: true, detail: { printerId, nudge } });
+  return merged.labelNudge[printerId] ?? { x: 0, y: 0 };
+}
+
 // ---------------------------------------------------------------------------
 // Devices and pairing
 // ---------------------------------------------------------------------------
@@ -920,6 +932,7 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
   const actualLayout=standard||(template?{widthMm:template.width_mm,heightMm:template.height_mm,gapMm:template.gap_mm,elements:template.elements}:null);
   if(input.expectedLayout!==undefined&&JSON.stringify(input.expectedLayout)!==JSON.stringify(actualLayout))throw new BridgeError('The label paper or layout changed after preview. Review it again before printing.',409,'label_layout_changed');
   if(input.expectedLayout!==undefined&&actualLayout&&labels.some(row=>!labelIdentityFits(actualLayout,row.fields.barcode||'',printer.dpi)))throw new BridgeError('This paper is too narrow for the issued piece barcode. Choose wider paper in Printer / size and review again.',400,'label_identity_too_wide');
+  const nudge = settings.labelNudge[printer.id];
   const requestedFrom = REQUESTED_FROM.has(input.requestedFrom as RequestedFrom) ? input.requestedFrom! : "threadflo_web";
   const first = labels[0].fields;
   const title = str(input.title, 120) || [first.item_name, first.size ? `(${first.size})` : ""].filter(Boolean).join(" ") || "Labels";
@@ -934,7 +947,8 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
       requested_from: requestedFrom,
       printer_id: printer.id,
       template_id: template?.id ?? null,
-      template_snapshot: standard ? { name: "Product Label", version: 1, width_mm: standard.widthMm, height_mm: standard.heightMm, gap_mm: standard.gapMm, elements: standard.elements } : template ? { name: template.name, version: template.version, width_mm: template.width_mm, height_mm: template.height_mm, gap_mm: template.gap_mm, elements: template.elements } : null,
+      // The printer's nudge moves the print, not the design: previews and saved templates stay as designed.
+      template_snapshot: standard ? { name: "Product Label", version: 1, width_mm: standard.widthMm, height_mm: standard.heightMm, gap_mm: standard.gapMm, elements: nudgeLayout(standard, nudge).elements } : template ? { name: template.name, version: template.version, width_mm: template.width_mm, height_mm: template.height_mm, gap_mm: template.gap_mm, elements: nudgeLayout({ widthMm: template.width_mm, heightMm: template.height_mm, gapMm: template.gap_mm, elements: template.elements }, nudge).elements } : null,
       entity_type: str(input.entityType, 40) || null,
       entity_id: str(input.entityId, 80) || null,
       payload: labels,
