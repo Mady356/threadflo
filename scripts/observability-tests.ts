@@ -240,6 +240,7 @@ for (const file of [
   "app/api/internal/ops/signals/route.ts",
   "app/api/internal/ops/issues/[id]/route.ts",
   "app/internal/ops/page.tsx",
+  "app/internal/ops/bridge/page.tsx",
 ]) {
   assert.match(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"), /requireOperatorUser/);
 }
