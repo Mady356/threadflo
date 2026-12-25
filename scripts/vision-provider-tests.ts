@@ -35,6 +35,14 @@ async function main() {
       };
       assert.deepEqual(await documentExtractionService.extract([photo]),expectedInvoice);
     });
+    await test("a retiring or missing model setting reads with the current one; an explicit current one is kept", async () => {
+      const seen:unknown[]=[];
+      globalThis.fetch=async(_url,init)=>{const request=JSON.parse(String(init?.body));seen.push([request.model,request.reasoning?.effort??null]);return complete(compactInvoice(invoiceFixture));};
+      const before=[process.env.OPENAI_VISION_MODEL,process.env.OPENAI_OCR_MODEL];
+      for(const [vision,ocr] of [["",""],["","gpt-4.1-mini"],["gpt-4o-2024-08-06","gpt-6.2-sol"],["gpt-5.4-mini",""]]){process.env.OPENAI_VISION_MODEL=vision;process.env.OPENAI_OCR_MODEL=ocr;await documentExtractionService.extract([photo]);}
+      ["OPENAI_VISION_MODEL","OPENAI_OCR_MODEL"].forEach((name,i)=>{if(before[i]===undefined)delete process.env[name];else process.env[name]=before[i];});
+      assert.deepEqual(seen,[["gpt-6.1-terra","low"],["gpt-6.1-terra","low"],["gpt-6.2-sol","low"],["gpt-5.4-mini",null]]);
+    });
     await test("Fast mode is opt-in for OCR requests", async () => {
       process.env.OPENAI_OCR_SERVICE_TIER = "fast";
       globalThis.fetch = async (_url,init) => {

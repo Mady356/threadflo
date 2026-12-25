@@ -1,3 +1,4 @@
+import { reasoningFor, visionModel } from "@/lib/server/ai-model";
 import { ResultCache } from "@/lib/async-work";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -383,7 +384,7 @@ function validateSource(source: OCRSource, kind: OCRKind) {
 }
 
 async function runOpenAI(kind: OCRKind, source: OCRSource) {
-  const model = process.env.OPENAI_OCR_MODEL || "gpt-4.1-mini";
+  const model = visionModel();
   const filePart = source.mimeType === "application/pdf" || source.mimeType === "text/plain"
     ? { type: "input_file", filename: source.fileName || `satvaseekr-${kind}`, file_data: source.mediaUrl }
     : { type: "input_image", image_url: source.mediaUrl };
@@ -397,6 +398,7 @@ async function runOpenAI(kind: OCRKind, source: OCRSource) {
     },
     body: JSON.stringify({
       model,
+      ...reasoningFor(model, "low"),
       input: [{
         role: "user",
         content: [
@@ -471,7 +473,7 @@ export async function runOCR(kind: OCRKind, source: OCRSource): Promise<Universa
         request_id: requestId,
         media_id: source.mediaId,
         provider: "openai",
-        model: process.env.OPENAI_OCR_MODEL || process.env.OPENAI_VISION_MODEL || "gpt-4.1-mini",
+        model: visionModel(),
         status: "extracted",
         kind,
         confidence: invoice.confidence.overall,
@@ -538,7 +540,7 @@ const extractionCache = new ResultCache<UniversalOCRResult>();
 export async function runCachedOCR(kind: OCRKind, source: OCRSource, verifiedScope: string | null) {
   if (!verifiedScope || !source.mediaUrl.startsWith("data:")) return runOCR(kind, source);
   const digest = createHash("sha256").update(source.mimeType).update(dataUrlBytes(source.mediaUrl)).digest("hex");
-  const key = JSON.stringify([kind==='product_photo'?'surface-v1':"invoice-review-v2", verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, process.env.OPENAI_OCR_SERVICE_TIER, digest]);
+  const key = JSON.stringify([kind==='product_photo'?'surface-v1':"invoice-review-v2", verifiedScope, kind, visionModel(), process.env.OPENAI_OCR_SERVICE_TIER, digest]);
   const result = await extractionCache.get(key, () => runOCR(kind, source), value => value.status === "extracted");
   return {...structuredClone(result), request_id: randomUUID(), media_id: source.mediaId, ...(result.document_reference ? {document_reference:source.mediaId} : {})};
 }
