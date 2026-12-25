@@ -1,31 +1,36 @@
-import { Badge, Empty, Photo, Row, Screen } from "@/components/threadflo/ui";
+import { Alert, Badge, Empty, Photo, Row, Screen } from "@/components/threadflo/ui";
 import { MonitorCog } from "lucide-react";
+import type { BridgeNotice } from "@/lib/bridge/attention";
+import { timeAgo } from "@/lib/bridge/format";
 import type { DeviceView } from "@/lib/bridge/types";
+import type { SetupCheckView } from "@/lib/bridge/setup-check";
 import { RegisterComputer } from "./RegisterComputer";
+import { SetupCheck } from "./SetupCheck";
 
 export const BRIDGE_PERMISSION_MESSAGE = "Only an owner or admin can connect a shop computer.";
 
 function lastSeenLabel(iso: string | null) {
   if (!iso) return "Never seen";
-  return `Last seen ${new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(new Date(iso))} UTC`;
+  return `Last seen ${timeAgo(iso)}`;
 }
 
-export function BridgePermissionScreen() {
+const NOTICE_TONE = { healthy: "neutral", attention: "watch", error: "urgent" } as const;
+
+export function BridgePermissionScreen({ message = BRIDGE_PERMISSION_MESSAGE }: { message?: string }) {
   return (
     <Screen title="Threadflo Bridge" back="/more/settings" detail>
       <div className="tf-card tf-bridge-intro">
-        <p>{BRIDGE_PERMISSION_MESSAGE}</p>
+        <p>{message}</p>
       </div>
     </Screen>
   );
 }
 
-export function MobileBridgeSettings({ devices, backendError = false, windowsDownload }: {
+export function MobileBridgeSettings({ devices, notices = [], setupCheck = null, week = null, backendError = false, windowsDownload }: {
   devices: DeviceView[];
+  notices?: BridgeNotice[];
+  setupCheck?: SetupCheckView | null;
+  week?: string | null;
   backendError?: boolean;
   windowsDownload?: { version: string; downloadPath: string } | null;
 }) {
@@ -43,6 +48,26 @@ export function MobileBridgeSettings({ devices, backendError = false, windowsDow
         </div>
       ) : null}
 
+      {notices.length ? (
+        <div className="tf-stack" data-testid="bridge-status">
+          <div className="tf-eyebrow">Status</div>
+          {notices.map((notice) => (
+            <Alert key={notice.id} title={notice.title} tone={NOTICE_TONE[notice.tone]}>
+              <p>{notice.body}</p>
+            </Alert>
+          ))}
+        </div>
+      ) : null}
+
+      {week && !backendError ? (
+        <div className="tf-card tf-bridge-intro" data-testid="bridge-week">
+          <strong>Last 7 days</strong>
+          <p>{week}</p>
+        </div>
+      ) : null}
+
+      {setupCheck && !backendError ? <SetupCheck initial={setupCheck} /> : null}
+
       <div className="tf-stack">
         <div className="tf-eyebrow">Connected computers</div>
         {backendError ? (
@@ -59,7 +84,7 @@ export function MobileBridgeSettings({ devices, backendError = false, windowsDow
                 title={device.name}
                 photo={<Photo icon={<MonitorCog />} />}
                 meta={[
-                  `${device.online ? "Online" : "Offline"} · ${lastSeenLabel(device.lastSeenAt)}`,
+                  device.online ? "Online now" : lastSeenLabel(device.lastSeenAt),
                   device.tools.length ? device.tools.join(", ") : null,
                 ].filter(Boolean).join(" · ")}
                 end={<Badge tone={device.online ? "healthy" : "neutral"}>{device.online ? "Online" : "Offline"}</Badge>}
@@ -75,6 +100,7 @@ export function MobileBridgeSettings({ devices, backendError = false, windowsDow
         )}
       </div>
 
+      {!backendError ? <div className="tf-list"><Row title="Entries for Tally" meta="Check what goes to Tally, and what went today" href="/more/settings/bridge/tally" /></div> : null}
       {!backendError ? <div className="tf-list"><Row title="Existing Tally shop data" meta="Import, review and reconcile your shop records" href="/more/settings/bridge/shop" /></div> : null}
       <div className="tf-list"><Row title="Zoho Books" meta="Cloud accounting · no shop computer needed" href="/more/settings/bridge/zoho" /></div>
       {!backendError ? <RegisterComputer hasDevices={devices.length > 0} /> : null}
