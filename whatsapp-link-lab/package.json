@@ -1,0 +1,21 @@
+{
+  "name": "threadflo-whatsapp-link-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A test, not a product: can one person's WhatsApp be linked by code and read, photos and voice notes included, keeping only the chats they choose? Read-only. Step 1 of product/whatsapp-link-test-plan-20261225.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "link": "node cli.mjs link",
+    "start": "node cli.mjs run",
+    "report": "node cli.mjs report",
+    "check": "node cli.mjs check",
+    "unlink": "node cli.mjs unlink",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "baileys": "7.2.4"
+  }
+}
