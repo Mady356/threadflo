@@ -104,6 +104,7 @@ export const SUITES = [
   { name: 'agents-supplier-po-chaser', area: 'Purchase-order chaser: open, overdue, short and over-supplied lines', cmd: npm('test:agents:supplier-po-chaser'), script: 'test:agents:supplier-po-chaser' },
   { name: 'agents-supplier-scorecard', area: 'Supplier scorecard: sample-gated delivery, QC, returns and price counts', cmd: npm('test:agents:supplier-scorecard'), script: 'test:agents:supplier-scorecard' },
   { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
+  { name: 'google-shop', area: 'the shop on Google: only chosen items, no counts, costs or codes, and never half a file', cmd: npm('test:google-shop'), script: 'test:google-shop' },
   { name: 'whatsapp-part', area: 'WhatsApp part: what each person sees, privacy between owner and workers, and the screens', cmd: npm('test:whatsapp-part'), script: 'test:whatsapp-part' },
   { name: 'bill-inbox', area: 'Bills forwarded on WhatsApp: linking, limits, retries and the draft purchase', cmd: npm('test:bill-inbox'), script: 'test:bill-inbox' },
   { name: 'photo-reading', area: 'Product photo details from the hosted reader: questions, checks and dispatch', cmd: npm('test:photo-reading'), script: 'test:photo-reading' },

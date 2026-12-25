@@ -117,6 +117,7 @@
     "bills:score": "node --import tsx scripts/bills/score.ts score",
     "whatsapp:sample": "node scripts/whatsapp/sample-page.mjs",
     "test:whatsapp-part": "node --import tsx --test scripts/whatsapp/whatsapp.test.ts",
+    "test:google-shop": "node --import tsx --test scripts/google-shop/google-shop.test.ts",
     "test:bill-inbox": "node --import tsx --test scripts/bill-inbox.test.ts scripts/bill-draft.test.ts",
     "photos:judge": "node --import tsx scripts/photos/score.ts judge",
     "photos:read": "node --import tsx scripts/photos/score.ts read",
