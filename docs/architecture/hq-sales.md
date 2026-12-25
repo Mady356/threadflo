@@ -19,24 +19,12 @@ This page replaces the board that [the earlier plan](../plans/hq-sales.md) descr
   - An email is read from what the founder's Gmail label "Threadflo" already sends to HQ ([hq-mail.md](hq-mail.md)), by the person's address. The newest conversation with that address is shown.
   - Sales stores no message. Removing a chat from tracking, or the label from a conversation, removes it here too.
 - **The reply area.** "Suggest a reply" (only when HQ's AI credit is set up and the other person has written), "Your draft" (kept for the founder who typed it, per person and channel; emptied means deleted), and Send.
-- **Send, today, hands the draft over. HQ itself still sends nothing.**
-  - WhatsApp: "Send in WhatsApp" opens WhatsApp on the founder's own phone or computer with the text ready (`https://wa.me/<number>?text=…`). It goes out when the founder presses send there.
-  - Gmail: "Copy for Gmail". The founder pastes it into the reply in Gmail.
-
-## From a chat
-
-Maadhavan's decision, 25 December 2026: a connected chat ([hq-chat-connector.md](hq-chat-connector.md)) can keep the sheet up to date with `hq_sales`, `hq_sales_add` and `hq_sales_update`.
-
-- **The same rules as the page:** the same field limits, secret screen, owners and one person per address and number. There are still no stages: where someone stands is in the next step, and how close Threadflo is stays 1 to 5.
-- **Nobody is added twice.** The row's id is made from the founder and the chat's `key`, so a retry finds the row it made, and needs no new column. With another key, someone with the same address or number is answered and not added; so is someone with the same name and shop, unless their address or number differs.
-- **A change carries the version it was read at**, like an edit on the page. An older one is refused.
-- **Addresses and numbers go in and never come out.** A chat is told only that HQ has one. It can fill in an empty one and never replace or empty one, because replies go there and a chat also reads text other people wrote.
-- **It cannot** remove a person, touch the kit or a reply draft, read a conversation, or send anything.
-- A line does not say that a chat wrote it: it names the founder whose chat it was.
+- **Send.**
+  - Gmail: **Send from Gmail** sends the draft from the founder's own mailbox, as a reply in that conversation, within a minute (migration 022, [hq-mail.md](hq-mail.md), "Sending"). The reply area lists what was sent or is waiting, with "Take it back" while it waits. Where HQ cannot send (an older script, a conversation only the other founder labelled, 022 not run) it says why and offers "Copy for Gmail".
+  - WhatsApp: "Send in WhatsApp" opens WhatsApp on the founder's own phone or computer with the text ready (`https://wa.me/<number>?text=…`). It goes out when the founder presses send there. HQ itself sends no WhatsApp message.
 
 ## Not built yet
 
-- **Sending an email from HQ in one press.** The Gmail script would need Google's permission to send, so each founder makes a new script. Planned next.
 - **Sending a WhatsApp message from HQ in one press.** The founders' numbers are linked through an unofficial connection that WhatsApp does not allow; it can restrict or ban a number, and automated sending raises that risk. This needs both founders to agree, since it is their own numbers, before any send code is added to the Mac connector.
 - Importing the Notion board, call notes, and Sales rows on Today (parts 3 to 5 of the earlier plan).
 
@@ -52,7 +40,7 @@ Maadhavan's decision, 25 December 2026: a connected chat ([hq-chat-connector.md]
 
 ## Setting it up
 
-Once: run `supabase/hq/020_sales.sql` in the `threadflo-hq` database. It is additive and safe to run twice. Until then the page says "Not set up yet" and nothing else in HQ changes. No Vercel setting is needed: suggestions use the AI credit HQ already uses for Slack notes.
+Once: run `supabase/hq/020_sales.sql` in the `threadflo-hq` database, and `022_sales_send.sql` for sending email. It is additive and safe to run twice. Until then the page says "Not set up yet" and nothing else in HQ changes. No Vercel setting is needed: suggestions use the AI credit HQ already uses for Slack notes.
 
 ## Code
 
@@ -60,6 +48,7 @@ Once: run `supabase/hq/020_sales.sql` in the `threadflo-hq` database. It is addi
 | --- | --- |
 | Rules and pure functions | `lib/hq-sales/view.ts` |
 | Storage | `lib/hq-sales/store.ts`, `supabase/hq/020_sales.sql` |
+| Sending an email | `lib/hq-sales/outbox.ts`, `lib/hq-mail/script.ts`, `supabase/hq/022_sales_send.sql` |
 | What the page reads, and suggestions | `lib/hq-sales/service.ts` |
 | API (founders only, HQ's own host, own origin for writes) | `app/api/internal/hq-worker/sales/route.ts` |
 | Page | `app/internal/control-room/map/sales.tsx`, `sales.module.css` |

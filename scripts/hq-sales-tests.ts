@@ -112,7 +112,7 @@ test("the migration agrees with the rules, and the API is for founders on HQ's o
   const route = readFileSync("app/api/internal/hq-worker/sales/route.ts", "utf8");
   assert.match(route, /requireEngineeringFounder\(\)/); assert.match(route, /sameOriginEngineeringCommand\(req, allowed\.founder\.origin\)/); assert.match(route, /not_found" \}, 404/);
   assert.ok(readFileSync("middleware.ts", "utf8").includes('"/api/internal/hq-worker/sales"'));
-  // Sales has no code that sends a message or an email.
+  // Sales itself calls no mail or message service: an email waits for the founder's own Gmail script, and WhatsApp is opened for the founder.
   for (const file of ["lib/hq-sales/view.ts", "lib/hq-sales/store.ts", "lib/hq-sales/service.ts", "app/api/internal/hq-worker/sales/route.ts"])
     assert.doesNotMatch(readFileSync(file, "utf8"), /sendMessage|messages\.send|smtp|nodemailer/i, file);
   for (const code of ["stale", "duplicate_contact", "sales_unstored", "private_text", "suggest_off"]) assert.ok(salesMessages[code], code);

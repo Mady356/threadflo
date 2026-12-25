@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { splitQuoted } from "@/lib/hq-mail/view";
-import { closenessLabel, closenessLevels, draftLimit, headline, kitKindLabel, kitKinds, salesMessages, salesTabOf, waitingOn, whatsappSendLink,
+import { closenessLabel, closenessLevels, draftLimit, headline, kitKindLabel, kitKinds, mailSendWhy, outboxLabel, salesMessages, salesTabOf, waitingOn, whatsappSendLink,
   type Channel, type ChatView, type KitItem, type Row, type SalesTab, type SalesView } from "@/lib/hq-sales/view";
 import { personName } from "@/lib/living-map/hq-todos-view";
 import { relativeTime } from "@/lib/living-map/hq-work";
@@ -288,15 +288,20 @@ function Chat({ row, channel, view }: { row: Row; channel: Channel; view: SalesV
         <div><small>{message.ours ? "You" : message.who ?? row.name} · {when(message.at)}</small><p>{channel === "gmail" ? splitQuoted(message.text).fresh || message.text : message.text}</p></div>
       </div>)}
     </div>
-    {chat.status === "ready" && chat.view && <Reply key={chat.view.person + channel} row={row} channel={channel} name={name} chat={chat.view} canSuggest={view.suggest} />}
+    {chat.status === "ready" && chat.view && <Reply key={chat.view.person + channel} row={row} channel={channel} name={name} chat={chat.view} canSuggest={view.suggest} reload={() => setAgain(value => value + 1)} />}
   </article>;
 }
 
-function Reply({ row, channel, name, chat, canSuggest }: { row: Row; channel: Channel; name: string; chat: ChatView; canSuggest: boolean }) {
+function Reply({ row, channel, name, chat, canSuggest, reload }: { row: Row; channel: Channel; name: string; chat: ChatView; canSuggest: boolean; reload: () => void }) {
   const [draft, setDraft] = useState(chat.draft);
   const [kept, setKept] = useState(chat.draft);
   const [suggestion, setSuggestion] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"" | "suggest" | "save">("");
+  const [busy, setBusy] = useState<"" | "suggest" | "save" | "send">("");
+  // This form's own id for one press of Send, so pressing twice sends one email.
+  const [key, setKey] = useState(() => crypto.randomUUID());
+  const mail = chat.mail, waiting = mail?.outbox.some(item => item.state === "queued" || item.state === "sending");
+  // While a reply waits for Gmail, look again every 20 seconds, so "Sent" shows without a reload.
+  useEffect(() => { if (!waiting) return; const timer = setTimeout(reload, 20_000); return () => clearTimeout(timer); }, [waiting, reload, chat]);
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const theyWrote = chat.messages.some(message => !message.ours);
   const keep = (text = draft) => {
@@ -309,8 +314,22 @@ function Reply({ row, channel, name, chat, canSuggest }: { row: Row; channel: Ch
     setBusy("suggest"); setNote(null);
     send({ action: "suggest", person: row.id, channel }).then(value => setSuggestion(String(value.reply)), error => setNote({ text: (error as Error).message, bad: true })).finally(() => setBusy(""));
   };
+  const sendMail = () => {
+    setBusy("send"); setNote(null);
+    send({ action: "mail_send", person: row.id, text: draft, key }).then(() => { setDraft(""); setKept(""); setKey(crypto.randomUUID()); reload(); },
+      error => setNote({ text: (error as Error).message, bad: true })).finally(() => setBusy(""));
+  };
+  const unsend = (id: string) => void send({ action: "mail_unsend", id }).then(reload, error => { setNote({ text: (error as Error).message, bad: true }); reload(); });
   const copy = () => void navigator.clipboard.writeText(draft).then(() => setNote({ text: "Copied. Paste it into your reply in Gmail." }), () => setNote({ text: "Your browser blocked copying.", bad: true }));
   return <div className={styles.reply}>
+    {mail && mail.outbox.length > 0 && <ul className={styles.outbox} aria-label="Replies sent from HQ">{mail.outbox.map(item => <li key={item.id} data-state={item.state}>
+      <div><Tag tone={item.state === "sent" ? "ok" : item.state === "failed" || item.state === "unconfirmed" ? "warn" : "accent"}>{outboxLabel[item.state]}</Tag>
+        <small>{item.mine ? "You" : item.by ? personName(item.by) : "A founder"} · {relativeTime(item.at)}</small>
+        {item.state === "queued" && item.mine && <button type="button" className={styles.link} onClick={() => unsend(item.id)}>Take it back</button>}</div>
+      <p>{item.text}</p>
+      {item.state === "unconfirmed" && <small>Gmail was given this and never said what happened. Look in Gmail’s Sent before you send it again.</small>}
+      {item.state === "failed" && <small>Gmail could not send this. It is not in the conversation. Send it again, or reply in Gmail.</small>}
+    </li>)}</ul>}
     {suggestion !== null ? <div className={styles.suggestion}>
       <div><strong><Glyph name="sparkles" />Suggested reply</strong><small>Suggested by HQ. Check it before you use it.</small></div>
       <p>{suggestion}</p>
@@ -328,11 +347,13 @@ function Reply({ row, channel, name, chat, canSuggest }: { row: Row; channel: Ch
     <div className={styles.sendRow}>
       <small data-bad={note?.bad || undefined} role={note?.bad ? "alert" : "status"}><Glyph name="lock" />{note?.text ?? (channel === "whatsapp"
         ? "Send opens WhatsApp with this text ready. It goes out when you press send there, from your own number."
-        : "Copy this into your reply in Gmail. HQ does not send email yet.")}</small>
+        : mail?.can ? "Send goes from your own Gmail, as a reply in this conversation, within a minute. You can take it back until Gmail has it."
+          : mailSendWhy[mail?.why ?? "unavailable"])}</small>
       <button type="button" className={work.btn} disabled={busy === "save" || draft === kept} onClick={() => keep()}>{busy === "save" ? "Saving…" : "Save draft"}</button>
       {channel === "whatsapp" && row.phone
         ? <a className={work.btn} data-primary aria-disabled={!draft.trim() || undefined} href={draft.trim() ? whatsappSendLink(row.phone, draft) : undefined} target="_blank" rel="noreferrer noopener" onClick={() => keep()}><Glyph name="send" />Send in WhatsApp</a>
-        : <button type="button" className={work.btn} data-primary disabled={!draft.trim()} onClick={copy}><Glyph name="send" />Copy for {name}</button>}
+        : mail?.can ? <button type="button" className={work.btn} data-primary disabled={!draft.trim() || busy === "send"} onClick={sendMail}><Glyph name="send" />{busy === "send" ? "Sending…" : "Send from Gmail"}</button>
+          : <button type="button" className={work.btn} data-primary disabled={!draft.trim()} onClick={copy}><Glyph name="send" />Copy for {name}</button>}
     </div>
   </div>;
 }

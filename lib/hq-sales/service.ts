@@ -5,6 +5,7 @@ import type { PilotStore } from "@/lib/communication-pilot/store";
 import { mailMessages, mailView } from "@/lib/hq-mail/store";
 import type { MailHead } from "@/lib/hq-mail/view";
 import { gatewayModel, gatewayToken, gatewayUrl } from "@/lib/living-map/hq-slack-notes";
+import { cancelReply, mailSend, queueReply } from "./outbox";
 import { draftFor, salesKit, salesPeople, salesPerson, salesStored } from "./store";
 import { isChannel, mailFor, SalesError, sheet, suggestedReply, suggestRequest, whatsappChat, whatsappContacts, type Channel, type ChatMessage, type ChatView, type Contact, type SalesView } from "./view";
 
@@ -70,8 +71,16 @@ export async function salesChat(db: Pool, founder: Founder, personId: unknown, c
   if (!isChannel(channel)) throw new SalesError("invalid_command");
   const person = await salesPerson(db, personId);
   const [found, draft] = await Promise.all([messagesFor(db, founder, person, channel, deps), draftFor(db, founder.id, person.id, channel)]);
-  return { person: person.id, channel, messages: found.messages, draft, thread: found.thread };
+  return { person: person.id, channel, messages: found.messages, draft, thread: found.thread,
+    ...(channel === "gmail" && { mail: await mailSend(db, founder, person, (await mailHeads(db, founder)).heads) }) };
 }
+
+/** Send: the reply waits for the founder's own Gmail script, which sends it within a minute. */
+export async function sendMail(db: Pool, founder: Founder, input: Record<string, unknown>) {
+  const person = await salesPerson(db, input.person);
+  return queueReply(db, founder, person, input, (await mailHeads(db, founder)).heads);
+}
+export const unsendMail = (db: Pool, founder: Founder, input: Record<string, unknown>) => cancelReply(db, founder, input.id);
 
 /**
  * A suggested reply, written only when a founder presses the button. The model is given this person's line of the

@@ -116,6 +116,12 @@
 .message small { display: block; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; }
 .message p { margin: 4px 0 0; color: var(--hq-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .reply { display: grid; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--hq-rule); }
+.outbox { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.outbox li { display: grid; gap: 4px; padding: 10px 14px; border: 1px solid var(--hq-rule); border-radius: 10px; }
+.outbox li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.outbox small { color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.outbox p { margin: 0; color: var(--hq-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.outbox li[data-state="sent"] p { color: var(--hq-muted); }
 .suggestion { display: grid; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--hq-soft); }
 .suggestion > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .suggestion strong { display: inline-flex; align-items: center; gap: 6px; color: var(--hq-accent); font-size: 12px; font-weight: 600; }
