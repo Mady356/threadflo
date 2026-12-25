@@ -341,7 +341,10 @@
     "test:agents:order-cash": "node --import tsx --test scripts/rto-risk.test.mjs scripts/alterations.test.mjs scripts/cod-calendar.test.mjs scripts/payment-claims.test.mjs scripts/courier-bill-audit.test.mjs scripts/courier-chooser.test.mjs",
     "test:agents:agent-network": "node --import tsx --test scripts/agents/agent-network-handoffs.test.ts scripts/agents/agent-network-abstentions.test.ts scripts/agents/agent-network-morning.test.ts",
     "test:agents:whatsapp-export-digest": "node --import tsx --test scripts/standalone-readers/whatsapp-export-digest.test.ts",
-    "test:agents:books-export": "node --import tsx --test scripts/standalone-readers/books-export.test.ts"
+    "test:agents:books-export": "node --import tsx --test scripts/standalone-readers/books-export.test.ts",
+    "test:agents:approval-tracker": "node --import tsx --test scripts/shop-floor-approval-tracker.test.ts",
+    "test:agents:day-close": "node --import tsx --test scripts/shop-floor-day-close.test.ts",
+    "test:agents:stock-count": "node --import tsx --test scripts/shop-floor-stock-count.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

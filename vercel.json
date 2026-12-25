@@ -78,7 +78,8 @@
       "claude/merchant-onboarding-agent": false,
       "claude/agent-handoffs-briefing": false,
       "claude/supplier-agents": false,
-      "claude/standalone-readers": false
+      "claude/standalone-readers": false,
+      "claude/shop-floor-agents": false
     }
   }
 }
