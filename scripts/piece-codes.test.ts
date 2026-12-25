@@ -13,7 +13,7 @@ import { forgetPieceCodes, fullPieceCode, shortPieceCode } from "../lib/scanner/
 const MIGRATION = "supabase/migrations/20261225120000_short_piece_codes.sql", uf = (n: number) => `UF-00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 test("every piece gets one short code, old and new, and keeps it", async () => {
   const pg = new PGlite(), all = async () => (await pg.query("select code,barcode from piece_codes order by barcode")).rows as { code: string; barcode: string }[];
-  await pg.exec(`create role anon; create role authenticated; create role service_role; create table inventory_units(id serial primary key, barcode text, quantity numeric default 1, metadata jsonb default '{}'::jsonb);
+  await pg.exec(`create role anon; create role authenticated; create role service_role; alter default privileges in schema public grant all on tables to anon, authenticated, service_role; create table inventory_units(id serial primary key, barcode text, quantity numeric default 1, metadata jsonb default '{}'::jsonb);
     insert into inventory_units(barcode,metadata) values('${uf(1)}','{"physicalIdentityVersion":1}'),('${uf(1)}','{"physicalIdentityVersion":"1"}'),('${uf(2)}','{"physicalIdentityVersion":1}'),('LOT-9','{}'),(null,'{}');`);
   await pg.exec(readFileSync(MIGRATION, "utf8"));
   const before = await all(); assert.deepEqual(before.map((r) => r.barcode), [uf(1), uf(2)]); for (const r of before) assert.equal(shortPieceCode(r.code), r.code);
@@ -24,7 +24,7 @@ test("every piece gets one short code, old and new, and keeps it", async () => {
   const after = await all(); assert.equal(after.length, 3003); assert.equal(new Set(after.map((r) => r.code)).size, 3003);
   for (const r of before) assert.equal(after.find((x) => x.barcode === r.barcode)!.code, r.code);
   for (const role of ["anon", "authenticated"]) { await assert.rejects(pg.exec(`set role ${role}; select * from piece_codes`)); await pg.exec(`reset role; set role ${role}`); await assert.rejects(pg.query("select give_piece_code('UF-x')")); await pg.exec("reset role"); }
-  await pg.exec("set role service_role"); await pg.query("select * from piece_codes limit 1"); await assert.rejects(pg.query("delete from piece_codes")); await pg.exec("reset role");
+  await pg.exec("set role service_role"); await pg.query("select * from piece_codes limit 1"); await assert.rejects(pg.query("delete from piece_codes")); await pg.query("insert into inventory_units(barcode,metadata) values('UF-by-server','{\"physicalIdentityVersion\":1}')").catch(() => undefined); await pg.exec("reset role");
 });
 
 test("a short code becomes the permanent one; every other code passes through untouched", async () => {

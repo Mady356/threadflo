@@ -10,7 +10,8 @@ create table public.piece_codes (
  created_at timestamptz not null default now()
 );
 alter table public.piece_codes enable row level security;
-revoke all on public.piece_codes from public, anon, authenticated;
+-- The server may read codes, never change one: a printed label has to stay true. Only the function below adds them.
+revoke all on public.piece_codes from public, anon, authenticated, service_role;
 grant select on public.piece_codes to service_role;
 
 create function public.give_piece_code(p_barcode text) returns void
