@@ -11,6 +11,8 @@ import { chatDataNotice, chatLimits, type ChatDeps } from "../lib/living-map/hq-
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { draftLoop } from "../lib/living-map/hq-loop";
 import { deleteRecap } from "../lib/living-map/hq-chat-recaps";
+import { forgetFilesStored } from "../lib/living-map/hq-files";
+import type { FilesStorage } from "../lib/living-map/hq-files-storage";
 import { deleteNote, editNote, isChatNote, noteGoals, notesView, queueNoteJob } from "../lib/living-map/hq-slack-notes";
 import { jobDrafts } from "../lib/living-map/hq-slack-notes-view";
 import { todosView } from "../lib/living-map/hq-todos";
@@ -60,8 +62,17 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   const deps = (caller: ChatCaller): ChatDeps => ({ db, caller, origin, registry, people, today: "2026-12-22", readable: async (founder, goals) => goals.filter(goal => handoffs.get(goal) === founder),
     rating: async (_founder, component) => component === "module:purchase" ? { score: 3, next: "Check returns" } : null,
     notes: scope => notesView(db, scope, { ready: false, founders: null, people }),
+    files: { storage: bucket.on ? bucket.storage : null, missing: bucket.on ? [] : ["THREADFLO_HQ_FILES_URL", "THREADFLO_HQ_FILES_KEY"], who: id => id === advik.id ? "advik" : id === mady.id ? "mady" : null },
     ...(caller.runs && { act: chatActions(app, caller, { repository: "https://example.com/chat.git", baseline: "c".repeat(40), components }, (_db, notice) => { told.push(notice); }) }) });
   const told: unknown[] = [];
+  // HQ's bucket is a local fake: these tests are about the connector and the database. Every name here is made up.
+  const objects = new Map<string, number>();
+  const bucket: { on: boolean; storage: FilesStorage } = { on: true, storage: {
+    signUpload: async path => "https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/upload/sign/hq-files/" + path + "?token=made-up",
+    info: async path => objects.has(path) ? { bytes: objects.get(path)! } : null,
+    signDownload: async () => { throw new Error("a chat never opens a file"); },
+    upload: async () => { throw new Error("a chat never sends bytes through HQ"); },
+    remove: async path => { objects.delete(path); } } };
   const post = (path: string, headers: Record<string, string>, body: string) => new NextRequest(origin + path, { method: "POST", headers: { host: config.host, ...headers }, body });
   const form = (fields: Record<string, string>) => new URLSearchParams(fields).toString();
   const formType = { "content-type": "application/x-www-form-urlencoded" };
@@ -85,7 +96,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
     const result = await raw(access, name, args);
     assert.equal(result.isError, undefined, result.content[0].text);
     const text = result.content[0].text;
-    if (!["hq_add", "hq_queue", "hq_approve", "hq_control", "hq_save_chat"].includes(name)) assert.ok(text.startsWith(chatDataNotice + "\n"), name);
+    if (!["hq_add", "hq_queue", "hq_approve", "hq_control", "hq_save_chat", "hq_store_file", "hq_file_stored"].includes(name)) assert.ok(text.startsWith(chatDataNotice + "\n"), name);
     assert.ok(text.length < 24_000, name);
     return JSON.parse(text.slice(text.indexOf("{"))) as any;
   };
@@ -205,7 +216,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal((await mcp(m.access, ping, { "mcp-protocol-version": "2026-07-28" })).status, 400);
   assert.equal((await mcp(m.access, ping, { "content-type": "text/plain" })).status, 415);
   assert.equal((await mcp(m.access, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
-  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 10);
+  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 13);
   // Refresh replaces the token. The old one at once is refused; later it ends the connection.
   const refresh = (refreshToken: string, over: Record<string, string> = {}) => token({ grant_type: "refresh_token", refresh_token: refreshToken, ...over });
   assert.equal((await refresh(m.refresh, { client_id: hqChatClients["claude-code"].id })).body.error, "invalid_grant");
@@ -525,6 +536,65 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal(await revokeChatConnection(app, advik.id, gId), true);
   assert.equal((await mcp(g.body.access_token, ping)).status, 401);
   assert.equal((await basic({ grant_type: "refresh_token", refresh_token: g.body.refresh_token })).body.error, "invalid_grant");
+
+  // ---------------------------------------------------------------- Files (migrations 018 and 019)
+  await admin.query("DELETE FROM threadflo_hq.chat_limits");
+  forgetFilesStored();
+  const fileSlip = { category: "job-work", title: "Karigar slip, lot 14", note: "Zari work, 12 pieces", item: "module:purchase", name: "slip-lot-14.pdf", bytes: 20_480 };
+  const advikChat = (await connect(advik)).access;
+  if (await exists("files")) await admin.query("DROP TABLE threadflo_hq.files");
+  // Before 018: said in HQ's own words, and no query fails.
+  const noFiles = await use(me, "hq_files");
+  assert.deepEqual([noFiles.files, noFiles.more], [[], 0]);
+  assert.match(noFiles.problem, /File storage isn’t set up on this HQ yet: its database is missing the files table \(migration 018\)/);
+  assert.match(await refused(me, "hq_store_file", { key: key(), ...fileSlip }), /migration 018.*Nothing was stored/);
+  assert.deepEqual(failures, []);
+  // 018 without 019: a chat lists, and storing from a chat says what is missing.
+  await sql("018_files.sql");
+  assert.deepEqual((await use(me, "hq_files")).summary, "HQ stores no file yet.");
+  assert.match(await refused(me, "hq_store_file", { key: key(), ...fileSlip }), /Storing files from a chat isn’t set up on this HQ yet: its database is missing migration 019/);
+  assert.deepEqual([await count("files"), failures], [0, []]);
+  await sql("019_files_from_chats.sql");
+  await sql("019_files_from_chats.sql");
+  // A chat that may only draft and read stores a file: an address to send the bytes to, never the bytes.
+  const fileKey = key();
+  const upload = await use(advikChat, "hq_store_file", { key: fileKey, ...fileSlip });
+  const { rows: [pendingRow] } = await admin.query("SELECT id::text, source, state, chat_key, created_by::text, component, path, mime FROM threadflo_hq.files");
+  assert.deepEqual([pendingRow.id, pendingRow.source, pendingRow.state, pendingRow.chat_key, pendingRow.created_by, pendingRow.component, pendingRow.mime], [upload.file, "chat", "pending", fileKey, advik.id, "module:purchase", "application/pdf"]);
+  assert.deepEqual([upload.upload.url, upload.upload.method, upload.upload.headers, upload.upload.validForSeconds, upload.stored],
+    ["https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/upload/sign/hq-files/" + pendingRow.path + "?token=made-up", "PUT", { "content-type": "application/pdf", "x-upsert": "false" }, 7200, false]);
+  assert.equal((await use(advikChat, "hq_store_file", { key: fileKey, ...fileSlip })).file, upload.file);
+  assert.match(await refused(advikChat, "hq_store_file", { key: fileKey, ...fileSlip, bytes: 1 }), /key was already used for a different file/);
+  assert.match(await refused(advikChat, "hq_store_file", { key: key(), ...fileSlip, title: "the key is ghp_" + "a".repeat(36) }), /looks like a password/);
+  assert.equal(await count("files"), 1);
+  // Not listed, and not stored, until the bytes are there. The other founder's chat cannot confirm it.
+  assert.deepEqual((await use(me, "hq_files")).files, []);
+  assert.deepEqual((await use(advikChat, "hq_file_stored", { id: upload.file })).stored, false);
+  assert.match(await refused(me, "hq_file_stored", { id: upload.file }), /no upload of yours/);
+  objects.set(pendingRow.path, 20_480);
+  const confirmed = await use(advikChat, "hq_file_stored", { id: upload.file });
+  assert.deepEqual([confirmed.stored, confirmed.category, confirmed.title, confirmed.link], [true, "Job work slips", "Karigar slip, lot 14", origin + "/internal/control-room/map?area=logistics#logistics-documents"]);
+  // Both founders' chats see it, with a name instead of an account id.
+  const listedFiles = await use(me, "hq_files", { category: "job-work", query: "zari" });
+  assert.deepEqual(listedFiles.files, [{ id: upload.file, category: "Job work slips", title: "Karigar slip, lot 14", note: "Zari work, 12 pieces", item: listedFiles.files[0].item, name: "slip-lot-14.pdf", bytes: 20_480, from: "a chat", by: "Advik",
+    added: listedFiles.files[0].added }]);
+  assert.equal((await use(advikChat, "hq_files")).files[0].by, "this founder");
+  assert.deepEqual((await use(me, "hq_files", { category: "pitch" })).files, []);
+  // A wrong size: removed, nothing kept.
+  const wrongSize = await use(me, "hq_store_file", { key: key(), ...fileSlip, title: "Second slip" });
+  objects.set((await admin.query("SELECT path FROM threadflo_hq.files WHERE id=$1", [wrongSize.file])).rows[0].path, 5);
+  assert.match((await use(me, "hq_file_stored", { id: wrongSize.file })).problem, /not the size/);
+  assert.deepEqual([objects.size, await count("files", "state='stored' AND deleted_at IS NULL")], [1, 1]);
+  // Without the storage settings nothing is started; the list is still shown.
+  bucket.on = false;
+  assert.match(await refused(me, "hq_store_file", { key: key(), ...fileSlip }), /THREADFLO_HQ_FILES_URL and THREADFLO_HQ_FILES_KEY are missing/);
+  assert.equal((await use(me, "hq_files")).files.length, 1);
+  bucket.on = true;
+  // Storing a file queued, approved and ran nothing, and was counted as adding.
+  assert.deepEqual((await admin.query("SELECT action, used FROM threadflo_hq.chat_limits WHERE founder=$1 ORDER BY action", [advik.id])).rows, [{ action: "add", used: 6 }, { action: "read", used: 1 }]);
+  assert.deepEqual(failures, []);
+  // The limits below start from this founder's rows alone, as before.
+  await admin.query("DELETE FROM threadflo_hq.chat_limits WHERE founder=$1", [advik.id]);
 
   // ---------------------------------------------------------------- Limits, per founder across chats
   await admin.query("UPDATE threadflo_hq.chat_limits SET used=$1, window_start=clock_timestamp()", [chatLimits.add]);

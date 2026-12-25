@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { filesStored, insertSlackFile, slackFileKept } from "./hq-files";
 import { StorageFailure, type FilesStorage } from "./hq-files-storage";
-import { categoryLabel, cleanName, fileLimits, formatBytes, mimeOf, objectPath, setupProblem, slackCategory, slackTitle, storedName } from "./hq-files-view";
+import { categoryLabel, cleanName, documentsPath, fileLimits, formatBytes, mimeOf, objectPath, setupProblem, slackCategory, slackTitle, storedName } from "./hq-files-view";
 import { looksSecret } from "./hq-logistics-view";
 import { limited, pictureAddress, slackFile } from "./hq-picture";
 import { mentionsIn, slackPermalink, type MatchItem, type SlackConfig } from "./hq-slack";
@@ -75,7 +75,7 @@ const why: Record<SlackFileProblem | "already" | "storage" | "time", string> = {
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 /** A file's name as HQ says it in Slack: never one that looks like a secret. */
 const shown = (name: string | null) => name && !looksSecret(name) ? escape(name) : "One file";
-export const documentsPath = "/internal/control-room/map?area=logistics#logistics-documents";
+export { documentsPath };
 
 export type StoreDeps = {
   config: Pick<SlackConfig, "channel" | "origin">; storage: FilesStorage | null;

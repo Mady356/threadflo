@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { categoryLabel, fileCategories, fileLimits, fileProblem, formatBytes, FilesError, readFileFields, slackCategory, titleFromName,
+import { categoryLabel, fileCategories, fileLimits, fileProblem, formatBytes, FilesError, readFileFields, slackCategory, sourceLabel, titleFromName,
   type FileCategory, type FileView, type FilesView } from "@/lib/living-map/hq-files-view";
 import { fieldProblem, linkHost, longDay, secretMessage, type DocumentView } from "@/lib/living-map/hq-logistics-view";
 import { Glyph } from "./journey-icon";
@@ -110,7 +110,7 @@ export function Documents({ documents, files, who, openLink, openFile }: {
           <span>
             <strong>{file.title}</strong>
             <small>{[categoryLabel(file.category), formatBytes(file.bytes), "Added by " + who(file.createdBy) + " on " + longDay(file.createdAt.slice(0, 10)),
-              file.source === "slack" ? "From Slack" : "Uploaded in HQ"].join(" · ")}</small>
+              sourceLabel(file.source)].join(" · ")}</small>
             {file.note && <small>{file.note}</small>}
             {error?.id === file.id && <small className={styles.warnText} role="alert">{error.text}</small>}
           </span>
@@ -214,7 +214,7 @@ export function FilePanel({ editing, who, close, saved }: { editing: FileEditing
       <span className={styles.badge}><Glyph name="file-text" /></span>
       <div><small>{entry ? "Edit file" : "Upload a file"}</small>
         <h2 id={titleId}>{entry ? entry.title : "New file"}</h2>
-        {entry && <small className={styles.edited}>{entry.name} · {formatBytes(entry.bytes)} · {entry.source === "slack" ? "from Slack" : "uploaded in HQ"} · last edited by {who(entry.updatedBy)} on {longDay(entry.updatedAt.slice(0, 10))}</small>}</div>
+        {entry && <small className={styles.edited}>{entry.name} · {formatBytes(entry.bytes)} · {sourceLabel(entry.source).replace(/^./, letter => letter.toLowerCase())} · last edited by {who(entry.updatedBy)} on {longDay(entry.updatedAt.slice(0, 10))}</small>}</div>
       <button type="button" className={styles.close} onClick={close} aria-label="Close"><Glyph name="x" /></button>
     </header>
     <form className={styles.form} onSubmit={event => { event.preventDefault(); void save(); }}>

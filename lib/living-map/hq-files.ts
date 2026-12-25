@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { StorageFailure, type FilesStorage } from "./hq-files-storage";
-import { FilesError, fileLimits, objectPath, readFileFields, readNewFile, setupProblem, type FileCategory, type FileView, type FilesView } from "./hq-files-view";
+import { FilesError, fileLimits, objectPath, readFileFields, readNewFile, setupProblem, type FileCategory, type FileSource, type FileView, type FilesView, type NewFile } from "./hq-files-view";
 
 /**
  * HQ's files (migration 018, docs/architecture/hq-files.md). Every founder sees, opens, edits and deletes every file;
@@ -24,15 +24,24 @@ export async function filesStored(db: Db) {
   stored = Boolean((await db.query("SELECT to_regclass('threadflo_hq.files') IS NOT NULL AS found")).rows[0]?.found);
   return stored;
 }
+// Migration 019 (files from chats) is applied by hand too, after this code. Asked the same quiet way: the page and
+// Slack never name its column, so they work with or without it.
+let fromChats = false;
+export async function filesFromChatsStored(db: Db) {
+  if (fromChats) return true;
+  fromChats = Boolean((await db.query(`SELECT EXISTS (SELECT 1 FROM information_schema.columns
+    WHERE table_schema='threadflo_hq' AND table_name='files' AND column_name='chat_key') AS found`)).rows[0]?.found);
+  return fromChats;
+}
 /** For tests that drop and re-create the table. */
-export const forgetFilesStored = () => { stored = false; };
+export const forgetFilesStored = () => { stored = false; fromChats = false; };
 
 const stamp = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ${column}`;
 const columns = `id, category, title, note, component, name, mime, bytes::text AS bytes, source, slack_permalink, created_by, ${stamp("created_at")},
   updated_by, ${stamp("updated_at")}`;
 type Row = Record<string, unknown>;
 const view = (row: Row): FileView => ({ id: row.id as string, category: row.category as FileCategory, title: row.title as string, note: (row.note as string | null) ?? null,
-  component: (row.component as string | null) ?? null, name: row.name as string, mime: row.mime as string, bytes: Number(row.bytes), source: row.source as "hq" | "slack",
+  component: (row.component as string | null) ?? null, name: row.name as string, mime: row.mime as string, bytes: Number(row.bytes), source: row.source as FileSource,
   slackPermalink: (row.slack_permalink as string | null) ?? null, createdBy: row.created_by as string, createdAt: row.created_at as string,
   updatedBy: row.updated_by as string, updatedAt: row.updated_at as string });
 
@@ -84,8 +93,53 @@ export async function startUpload(db: Db, storage: FilesStorage | null, founder:
   const url = await reaching(() => bucket.signUpload(path));
   await db.query(`INSERT INTO threadflo_hq.files (id, category, title, note, component, name, mime, bytes, path, source, state, created_by, updated_by)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::bigint, $9, 'hq', 'pending', $10, $10)`, [id, file.category, file.title, file.note, file.component, file.name, file.mime, file.bytes, path, founder]);
-  // The browser sends the file itself, with the type HQ decided and without replacing anything.
-  return { ok: true, id, upload: { url, method: "PUT", headers: { "content-type": file.mime, "x-upsert": "false" } } };
+  return { ok: true, id, upload: uploadTo(url, file.mime) };
+}
+// The browser, or a chat, sends the file itself, with the type HQ decided and without replacing anything.
+const uploadTo = (url: string, mime: string) => ({ url, method: "PUT", headers: { "content-type": mime, "x-upsert": "false" } });
+
+type ChatUpload = { id: string; again: boolean; mime: string } & ({ state: "pending"; upload: ReturnType<typeof uploadTo> } | { state: "arrived" } | { state: "stored" });
+/**
+ * A founder's connected chat is about to send a file (migration 019). The same checks, limits and place as an upload
+ * from the page; the row says it came from a chat. `key` is the chat's own id for this file: the same key with the same
+ * fields answers with the same pending upload and adds no second row, a key used for something else is refused. The
+ * bytes never come here: the chat gets the signed address and sends them itself.
+ */
+export async function startChatUpload(db: Db, storage: FilesStorage | null, founder: string, key: string, input: Json, items: ReadonlySet<string> | null = null, now = new Date()): Promise<ChatUpload> {
+  if (!uuid.test(founder) || !/^[A-Za-z0-9_-]{8,100}$/.test(key)) throw new FilesError("invalid_command");
+  const file = readNewFile(input.fields, items);
+  if (!(await filesStored(db).catch(() => false))) throw new FilesError("files_unstored");
+  if (!(await filesFromChatsStored(db).catch(() => false))) throw new FilesError("chats_unstored");
+  if (!storage) throw new FilesError("files_unset");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { rows: [saved] } = await db.query<Row>(`SELECT id, category, title, note, component, name, mime, bytes::text AS bytes, path, state, deleted_at IS NOT NULL AS deleted
+      FROM threadflo_hq.files WHERE created_by=$1 AND chat_key=$2`, [founder, key]);
+    if (saved) {
+      // A key names one file for good: also one HQ refused or a founder deleted since.
+      if (saved.deleted || !sameFile(saved, file)) throw new FilesError("key_used");
+      const id = saved.id as string, path = saved.path as string;
+      if (saved.state === "stored") return { id, again: true, mime: file.mime, state: "stored" };
+      // The storage signs no second address for an object that is already there.
+      if (await reaching(() => storage.info(path))) return { id, again: true, mime: file.mime, state: "arrived" };
+      return { id, again: true, mime: file.mime, state: "pending", upload: uploadTo(await reaching(() => storage.signUpload(path)), file.mime) };
+    }
+    const id = randomUUID(), path = objectPath(file.category, id, file.name, now);
+    const url = await reaching(() => storage.signUpload(path));
+    const { rowCount } = await db.query(`INSERT INTO threadflo_hq.files (id, category, title, note, component, name, mime, bytes, path, source, chat_key, state, created_by, updated_by)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8::bigint, $9, 'chat', $11, 'pending', $10, $10)
+      ON CONFLICT (created_by, chat_key) WHERE chat_key IS NOT NULL DO NOTHING`, [id, file.category, file.title, file.note, file.component, file.name, file.mime, file.bytes, path, founder, key]);
+    if (rowCount) return { id, again: false, mime: file.mime, state: "pending", upload: uploadTo(url, file.mime) };
+    // The same call arrived twice at once and the other one won: answer from its row.
+  }
+  throw new FilesError("storage_failed");
+}
+const sameFile = (row: Row, file: NewFile) => row.category === file.category && row.title === file.title && (row.note ?? null) === file.note && (row.component ?? null) === file.component
+  && row.name === file.name && row.mime === file.mime && Number(row.bytes) === file.bytes;
+
+/** What a chat is told about a file it has just stored: its category and title. Null when it is not listed. */
+export async function storedFile(db: Db, id: string) {
+  const { rows: [row] } = await db.query<{ category: FileCategory; title: string }>("SELECT category, title FROM threadflo_hq.files WHERE id=$1 AND deleted_at IS NULL AND state='stored'", [idOf(id)]);
+  return row ?? null;
 }
 
 /**
@@ -174,4 +228,4 @@ export async function insertSlackFile(db: Db, row: SlackFileRow) {
 /** HTTP status for a refusal. */
 export const filesStatus = (code: FilesError["code"]) =>
   code === "invalid_command" || code === "private_text" ? 400 : code === "too_big" ? 413 : code === "unknown_file" ? 404
-    : code === "files_unstored" || code === "files_unset" || code === "storage_failed" ? 503 : 409;
+    : code === "files_unstored" || code === "files_unset" || code === "chats_unstored" || code === "storage_failed" ? 503 : 409;

@@ -4,9 +4,10 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Pool } from "pg";
 import { NextRequest } from "next/server";
-import { deleteFile, filesStatus, filesView, finishUpload, forgetFilesStored, openFile, saveFile, startUpload } from "../lib/living-map/hq-files";
+import { deleteFile, filesStatus, filesView, finishUpload, forgetFilesStored, openFile, saveFile, startChatUpload, startUpload } from "../lib/living-map/hq-files";
+import { answerChat, chatDataNotice, chatLimits, chatToolList, type ChatDeps } from "../lib/living-map/hq-chat-tools";
 import { defaultBucket, filesConfig, filesMissing, filesStorage, filesVariables, StorageFailure, type FilesStorage } from "../lib/living-map/hq-files-storage";
-import { categoryLabel, cleanName, fileCategories, fileLimits, fileProblem, FilesError, formatBytes, mimeOf, objectPath, plainBytes, readFileFields, readNewFile,
+import { categoryLabel, cleanName, fileCategories, fileLimits, fileProblem, FilesError, formatBytes, mimeOf, objectPath, plainBytes, readFileFields, readNewFile, sourceLabel,
   safeName, safeTypes, setupProblem, storedName, titleFromName } from "../lib/living-map/hq-files-view";
 import { looksSecret } from "../lib/living-map/hq-logistics-view";
 import { settingGroups, settingRules, settingsStatus } from "../lib/living-map/hq-logistics-settings";
@@ -200,20 +201,31 @@ test("every call to the storage goes to the configured project only, with the ke
 // ------------------------------------------------------------------ The server logic, on a fake database and bucket
 
 type Stored = Record<string, unknown> & { id: string; path: string; bytes: number; state: string; updated_at: string; deleted_at: string | null };
-function fakes({ table = true }: { table?: boolean } = {}) {
-  const rows: Stored[] = [], objects = new Map<string, number>(), log: string[] = [];
+function fakes({ table = true, chats = true }: { table?: boolean; chats?: boolean } = {}) {
+  const rows: Stored[] = [], objects = new Map<string, number>(), log: string[] = [], asked: string[] = [];
+  // Calls counted against a founder's ten minutes, as the connector counts them.
+  const used: Record<string, number> = { add: 0, read: 0, run: 0 };
   let tick = Date.UTC(2026, 11, 25, 10, 0, 0);
   const now = () => new Date(tick += 1000).toISOString().replace("Z", "000Z");
   const live = (id: unknown) => rows.find(row => row.id === id && !row.deleted_at);
   const db = { async query(sql: string, params: unknown[] = []) {
-    const text = sql.replace(/\s+/g, " ");
+    const text = sql.replace(/\s+/g, " ").trim();
+    asked.push(text);
+    if (text.startsWith("INSERT INTO threadflo_hq.chat_limits")) return { rows: [{ used: ++used[params[1] as string] }], rowCount: 1 };
     if (text.includes("to_regclass")) return { rows: [{ found: table }], rowCount: 1 };
+    if (text.includes("information_schema.columns")) return { rows: [{ found: table && chats }], rowCount: 1 };
     if (!table) throw Object.assign(new Error("no table"), { code: "42P01" });
+    // Before migration 019 the column is not there: naming it fails, as it would in Postgres.
+    if (!chats && text.includes("chat_key")) throw Object.assign(new Error("no column"), { code: "42703" });
+    if (text.includes("WHERE created_by=$1 AND chat_key=$2")) { const row = rows.find(item => item.created_by === params[0] && item.chat_key === params[1]);
+      return { rows: row ? [{ ...row, bytes: String(row.bytes), deleted: Boolean(row.deleted_at) }] : [], rowCount: row ? 1 : 0 }; }
+    if (text.startsWith("SELECT category, title FROM")) { const row = live(params[0]); return row?.state === "stored" ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 }; }
     if (text.startsWith("INSERT INTO threadflo_hq.files")) {
-      const [id, category, title, note, component, name, mime, bytes, path, founder] = params as string[];
+      const [id, category, title, note, component, name, mime, bytes, path, founder, key = null] = params as string[];
       if (rows.some(row => row.path === path)) throw Object.assign(new Error("duplicate"), { code: "23505" });
+      if (key !== null && rows.some(row => row.created_by === founder && row.chat_key === key)) return { rows: [], rowCount: 0 };
       const at = now();
-      rows.push({ id, category, title, note, component, name, mime, bytes: Number(bytes), path, source: "hq", slack_permalink: null, state: "pending", created_by: founder, created_at: at,
+      rows.push({ id, category, title, note, component, name, mime, bytes: Number(bytes), path, source: key === null ? "hq" : "chat", chat_key: key, slack_permalink: null, state: "pending", created_by: founder, created_at: at,
         updated_by: founder, updated_at: at, deleted_at: null, deleted_by: null });
       log.push("insert");
       return { rows: [], rowCount: 1 };
@@ -250,7 +262,7 @@ function fakes({ table = true }: { table?: boolean } = {}) {
     async upload(path, bytes) { objects.set(path, bytes.length); },
     async remove(path) { if (failing.remove) throw new StorageFailure("answer"); log.push("remove"); objects.delete(path); },
   };
-  return { db, rows, objects, log, storage, failing };
+  return { db, rows, objects, log, storage, failing, asked, used };
 }
 
 test("a file is listed only after HQ has seen it arrive at the size it was told; a path from the browser is ignored", async t => {
@@ -438,4 +450,302 @@ test("018 only adds, the bucket is private, the key stays on the server, and the
   }
   assert.match(read("docs/architecture/hq-logistics.md"), /hq-files\.md/);
   assert.match(read("docs/architecture/hq-slack.md"), /hq-files\.md/);
+});
+
+// ------------------------------------------------------------------ From a chat (hq-chat-tools.ts, migration 019)
+
+const chatOrigin = "https://hq.example.test";
+type Said = { isError?: boolean; content: { text: string }[] };
+/** A founder's connected chat on the fakes: the same `answerChat` the connector's address calls. */
+function chat(kit: ReturnType<typeof fakes>, founder: string, over: Partial<ChatDeps["files"]> = {}, runs = false) {
+  const people: Record<string, string> = {};
+  const deps = { db: kit.db, caller: { founder, label: "mady", connection: randomUUID(), client: "claude", runs }, origin: chatOrigin,
+    registry: { components: [{ id: "module:purchase", name: "Purchase", summary: "Buying cloth" }] }, people: ["mady", "advik"], today: "2026-12-25",
+    files: { storage: kit.storage, missing: [], who: (id: string) => people[id] ?? null, ...over } } as unknown as ChatDeps;
+  const raw = async (name: string, args: unknown = {}) => (await answerChat({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }, () => deps, runs)).body!.result as Said;
+  const use = async (name: string, args: unknown = {}) => {
+    const result = await raw(name, args), text = result.content[0].text;
+    assert.equal(result.isError, undefined, text);
+    return { text, value: JSON.parse(text.slice(text.indexOf("{"))) as Record<string, any> };
+  };
+  const refusedBy = async (name: string, args: unknown = {}) => { const result = await raw(name, args); assert.equal(result.isError, true, result.content[0].text); return result.content[0].text; };
+  return { use, refusedBy, people };
+}
+const key = () => randomUUID();
+const slip = { category: "job-work", title: "Karigar slip, lot 14", note: "Zari work, 12 pieces", name: "slip-lot-14.pdf", bytes: 20_480 };
+
+test("a chat lists files and stores them: three tools for every connection, closed schemas, and none of them queues, approves or runs", async () => {
+  for (const runs of [false, true]) {
+    const tools = Object.fromEntries(chatToolList(runs).map(tool => [tool.name, tool]));
+    assert.deepEqual([tools.hq_files.annotations.readOnlyHint, tools.hq_store_file.annotations.readOnlyHint, tools.hq_file_stored.annotations.readOnlyHint], [true, false, false]);
+    for (const name of ["hq_files", "hq_store_file", "hq_file_stored"]) assert.deepEqual([tools[name].annotations.destructiveHint, (tools[name].inputSchema as { additionalProperties: boolean }).additionalProperties], [false, false], name);
+  }
+  const { hq_files: list, hq_store_file: store, hq_file_stored: done } = Object.fromEntries(chatToolList().map(tool => [tool.name, tool.inputSchema as { properties: Record<string, Record<string, unknown>>; required: string[] }]));
+  const ids = fileCategories.map(category => category.id);
+  assert.deepEqual([list.required, Object.keys(list.properties), list.properties.category.enum], [[], ["category", "query"], ids]);
+  assert.deepEqual([store.required, Object.keys(store.properties)], [["key", "category", "title", "name", "bytes"], ["key", "category", "title", "note", "item", "name", "bytes", "mime"]]);
+  assert.deepEqual([store.properties.category.enum, store.properties.bytes, store.properties.title.maxLength, store.properties.note.maxLength, store.properties.name.maxLength],
+    [ids, { type: "integer", minimum: 1, maximum: fileLimits.bytes, description: store.properties.bytes.description }, fileLimits.title, fileLimits.note, fileLimits.name]);
+  assert.deepEqual([done.required, done.properties.id.format], [["id"], "uuid"]);
+  const description = chatToolList().find(tool => tool.name === "hq_store_file")!.description;
+  for (const words of [/only when the founder asks to store a file in HQ/, /Never for passwords, keys or tokens/, /does not take the file/, /hq_file_stored/]) assert.match(description, words);
+  // Nothing in a tool's input can carry a file: no field for bytes, base64 or content.
+  assert.doesNotMatch(Object.keys(store.properties).join(" "), /content|data|base64|body|file\b/);
+  const hello = (await answerChat({ jsonrpc: "2.0", id: 1, method: "initialize" }, (() => { throw new Error("no data needed"); }) as () => ChatDeps)).body!.result as { instructions: string };
+  assert.match(hello.instructions, /hq_files lists the files HQ stores\. Use hq_store_file only when the founder asks to store a file in HQ, never for passwords or keys/);
+  assert.match(hello.instructions, /hq_file_stored/);
+  // The tools reach the files only through hq-files.ts, and never see the storage key.
+  for (const file of ["lib/living-map/hq-chat-tools.ts", "lib/living-map/hq-chat-http.ts"]) assert.doesNotMatch(read(file), /THREADFLO_HQ_FILES_KEY|config\.key|\.upload\(|\.remove\(|signDownload/, file);
+});
+
+test("a chat gets a signed upload address and sends the bytes itself; HQ lists the file only after it has seen it arrive", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const kit = fakes(), mady = randomUUID(), advik = randomUUID(), mine = chat(kit, mady), theirs = chat(kit, advik);
+  const first = key();
+  const { text, value: started } = await mine.use("hq_store_file", { key: first, ...slip, item: "module:purchase", mime: "application/pdf" });
+  const [row] = kit.rows;
+  assert.deepEqual([row.source, row.state, row.created_by, row.chat_key, row.component, row.mime, row.bytes], ["chat", "pending", mady, first, "module:purchase", "application/pdf", slip.bytes]);
+  assert.match(row.path, new RegExp(`^job-work/\\d{4}/${row.id}-slip-lot-14\\.pdf$`));
+  const address = `https://${project}.supabase.co/storage/v1/object/upload/sign/${defaultBucket}/${row.path}?token=made-up`;
+  assert.deepEqual(started.upload, { url: address, method: "PUT", headers: { "content-type": "application/pdf", "x-upsert": "false" }, body: started.upload.body, bytes: slip.bytes, validForSeconds: 7200,
+    takes: started.upload.takes, curl: `curl --fail -X PUT -H 'content-type: application/pdf' -H 'x-upsert: false' --data-binary @FILE '${address}'` });
+  assert.deepEqual([started.file, started.category, started.stored, started.note], [row.id, "Job work slips", false, undefined]);
+  assert.match(started.next, /Nothing is stored yet\..*hq_file_stored/);
+  // An answer holds the signed address and nothing else of the storage: no key, no second copy of the path, no file.
+  assert.ok(!text.startsWith(chatDataNotice));
+  assert.deepEqual(Object.keys(started).sort(), ["category", "file", "keepPrivate", "next", "stored", "upload"]);
+  assert.equal(text.split(row.path).length, 3, "the path is in the address and in the curl line that repeats it, nowhere else");
+  assert.doesNotMatch(text, /sb_secret_|apikey|authorization|Bearer/i);
+  assert.deepEqual((await filesView(kit.db, [])).files, []);
+
+  // The same key and the same fields: the same upload, no second row. A key used for another file is refused.
+  const again = (await mine.use("hq_store_file", { key: first, ...slip, item: "module:purchase", mime: "application/pdf" })).value;
+  assert.deepEqual([again.file, again.upload.url, kit.rows.length], [row.id, address, 1]);
+  assert.match(again.note, /already started/);
+  assert.match(await mine.refusedBy("hq_store_file", { key: first, ...slip, title: "Another slip" }), /key was already used for a different file.*Nothing was stored/);
+  assert.match(await mine.refusedBy("hq_store_file", { key: first, ...slip, item: "module:purchase", bytes: slip.bytes + 1 }), /key was already used/);
+  // The other founder's chat has its own keys, and cannot finish this founder's upload.
+  const other = (await theirs.use("hq_store_file", { key: first, ...slip })).value;
+  assert.notEqual(other.file, row.id);
+  assert.match(await theirs.refusedBy("hq_file_stored", { id: row.id }), /no upload of yours/);
+  assert.equal(kit.rows.length, 2);
+
+  // The bytes have not arrived: said plainly, nothing listed. Then they arrive at the size HQ was told.
+  const early = (await mine.use("hq_file_stored", { id: row.id })).value;
+  assert.deepEqual([early.stored, early.problem], [false, "The file’s bytes have not arrived in HQ’s storage."]);
+  assert.match(early.next, /same key/);
+  kit.objects.set(row.path, slip.bytes);
+  // Asked again before it is confirmed: the storage signs no second address for an object that is there.
+  const arrived = (await mine.use("hq_store_file", { key: first, ...slip, item: "module:purchase" })).value;
+  assert.deepEqual([arrived.file, arrived.upload, arrived.stored], [row.id, undefined, false]);
+  assert.match(arrived.next, /hq_file_stored/);
+  const done = (await mine.use("hq_file_stored", { id: row.id })).value;
+  assert.deepEqual(done, { stored: true, file: row.id, category: "Job work slips", title: slip.title, link: chatOrigin + "/internal/control-room/map?area=logistics#logistics-documents", next: done.next });
+  assert.deepEqual((await mine.use("hq_file_stored", { id: row.id })).value.stored, true);
+  const kept = (await mine.use("hq_store_file", { key: first, ...slip, item: "module:purchase" })).value;
+  assert.deepEqual([kept.stored, kept.upload, kept.file], [true, undefined, row.id]);
+  const view = await filesView(kit.db, []);
+  assert.deepEqual(view.files.map(file => [file.id, file.source, file.createdBy, file.title]), [[row.id, "chat", mady, slip.title]]);
+
+  // Something else arrived: HQ removes it, keeps nothing, and that key is spent.
+  const second = key();
+  const wrong = (await mine.use("hq_store_file", { key: second, ...slip, title: "Second slip" })).value;
+  const wrongRow = kit.rows.find(item => item.id === wrong.file)!;
+  kit.objects.set(wrongRow.path, 7);
+  const refusedSize = (await mine.use("hq_file_stored", { id: wrong.file })).value;
+  assert.deepEqual([refusedSize.stored, kit.objects.has(wrongRow.path), Boolean(wrongRow.deleted_at)], [false, false, true]);
+  assert.match(refusedSize.problem, /not the size hq_store_file was told/);
+  assert.match(refusedSize.next, /new key/);
+  assert.match(await mine.refusedBy("hq_file_stored", { id: wrong.file }), /no upload of yours/);
+  assert.match(await mine.refusedBy("hq_store_file", { key: second, ...slip, title: "Second slip" }), /key was already used/);
+  assert.equal((await filesView(kit.db, [])).files.length, 1);
+
+  // The storage cannot be reached: nothing is added.
+  const before = kit.rows.length;
+  const down = chat(kit, mady, { storage: { ...kit.storage, signUpload: async () => { throw new StorageFailure("unreachable"); } } });
+  const errors = console.error; console.error = () => undefined;
+  try { assert.match(await down.refusedBy("hq_store_file", { key: key(), ...slip }), /couldn’t reach its file storage.*Nothing was stored/); } finally { console.error = errors; }
+  assert.equal(kit.rows.length, before);
+});
+
+test("what a chat says about a file is checked like the page's fields: limits, the secret screen, map items, and a founder HQ knows", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const kit = fakes(), mady = randomUUID(), mine = chat(kit, mady);
+  for (const [fields, words] of [
+    [{ title: "Hunter2024!" }, /looks like a password/], [{ note: "PIN: 4821" }, /looks like a password/], [{ title: "key ghp_" + "a".repeat(36) }, /looks like a password/],
+    [{ bytes: fileLimits.bytes + 1 }, /larger than 50 MB/], [{ bytes: 0 }, /exact size/], [{ bytes: 1.5 }, /exact size/], [{ bytes: "20480" }, /exact size/],
+    [{ category: "bills" }, /category must be one of: supplier-bills/], [{ title: "" }, /title is empty/], [{ title: "t".repeat(121) }, /at most 120 characters/], [{ note: "n".repeat(241) }, /at most 240/],
+    [{ name: "" }, /Check the fields/], [{ name: "n".repeat(201) + ".pdf" }, /Check the fields/], [{ name: 7 }, /name must be text/], [{ item: "module:nothing" }, /no map item with that id/],
+    [{ key: "short" }, /key must be a new random id/], [{ mime: 7 }, /mime must be/], [{ path: "company/2020/mine" }, /does not know one of the fields/], [{ content: "JVBERi0=" }, /does not know one of the fields/],
+  ] as const) assert.match(await mine.refusedBy("hq_store_file", { key: key(), ...slip, ...fields }), words, JSON.stringify(fields));
+  kit.used.add = 0;
+  for (const id of ["", "x", 7, undefined]) assert.match(await mine.refusedBy("hq_file_stored", { id }), /id must be the file id/);
+  assert.match(await mine.refusedBy("hq_file_stored", { id: randomUUID() }), /no upload of yours/);
+  assert.match(await mine.refusedBy("hq_files", { category: "bills" }), /category must be one of/);
+  assert.match(await mine.refusedBy("hq_files", { query: "key ghp_" + "a".repeat(36) }), /looks like a password/);
+  assert.deepEqual([kit.rows, kit.log], [[], []]);
+  // A camera's file name reads like a password to the screen. As on the page it is not refused: HQ keeps the title as the name.
+  const photo = (await mine.use("hq_store_file", { key: key(), category: "product-photos", title: "Blue silk saree", name: "IMG_4821.jpg", bytes: 900 })).value;
+  assert.deepEqual([kit.rows[0].name, kit.rows[0].mime, photo.upload.headers["content-type"]], ["Blue silk saree.jpg", "image/jpeg", "image/jpeg"]);
+  // A page is kept as plain bytes, and a claimed type counts only for a name without an extension.
+  const page = (await mine.use("hq_store_file", { key: key(), ...slip, name: "page.html", mime: "text/html" })).value;
+  assert.equal(page.upload.headers["content-type"], plainBytes);
+  assert.equal((await mine.use("hq_store_file", { key: key(), ...slip, name: "scan", mime: "application/pdf" })).value.upload.headers["content-type"], "application/pdf");
+  // A connection HQ cannot tie to a founder's account stores nothing.
+  const count = kit.rows.length;
+  kit.used.add = 0;
+  for (const founder of ["mady", "", "not-a-uuid"]) {
+    const nobody = chat(kit, founder);
+    assert.match(await nobody.refusedBy("hq_store_file", { key: key(), ...slip }), /can’t tell which founder’s account.*Nothing was stored/);
+    assert.match(await nobody.refusedBy("hq_file_stored", { id: randomUUID() }), /can’t tell which founder’s account/);
+  }
+  assert.equal(kit.rows.length, count);
+});
+
+test("storing counts as adding and listing as reading; a chat that may only draft and read can do both", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const kit = fakes(), mady = randomUUID(), mine = chat(kit, mady);
+  const { value } = await mine.use("hq_store_file", { key: key(), ...slip });
+  await mine.use("hq_file_stored", { id: value.file });
+  await mine.use("hq_files");
+  assert.deepEqual(kit.used, { add: 2, read: 1, run: 0 });
+  // The same for a connection allowed to queue and approve: storing a file is never counted, or treated, as running a job.
+  await chat(kit, mady, {}, true).use("hq_files");
+  assert.deepEqual(kit.used, { add: 2, read: 2, run: 0 });
+  const rows = kit.rows.length;
+  kit.used.add = chatLimits.add;
+  assert.match(await mine.refusedBy("hq_store_file", { key: key(), ...slip }), /too many requests/);
+  assert.match(await mine.refusedBy("hq_file_stored", { id: value.file }), /too many requests/);
+  assert.equal(kit.rows.length, rows);
+  await mine.use("hq_files");
+  kit.used.read = chatLimits.read;
+  assert.match(await mine.refusedBy("hq_files"), /too many requests/);
+});
+
+test("hq_files lists what is stored, newest first, by category and by words, thirty at a time", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const kit = fakes(), mady = randomUUID(), advik = randomUUID(), mine = chat(kit, mady);
+  mine.people[advik] = "advik";
+  assert.deepEqual((await mine.use("hq_files")).value, { files: [], more: 0, summary: "HQ stores no file yet.", link: chatOrigin + "/internal/control-room/map?area=logistics#logistics-documents" });
+  const add = async (founder: string, fields: Record<string, unknown>, from: "hq" | "chat" = "hq") => {
+    const started = from === "chat" ? await startChatUpload(kit.db, kit.storage, founder, key(), { fields: { ...bill, ...fields } }) : await startUpload(kit.db, kit.storage, founder, { fields: { ...bill, ...fields } });
+    const row = kit.rows.find(item => item.id === started.id)!;
+    kit.objects.set(row.path, row.bytes);
+    await finishUpload(kit.db, kit.storage, founder, { id: started.id });
+    return row;
+  };
+  const meera = await add(advik, { component: "module:purchase" });
+  const deck = await add(mady, { category: "pitch", title: "Investor deck, December", note: null, name: "deck-dec.pptx", bytes: 1_048_576 }, "chat");
+  const slack = await add(advik, { category: "job-work", title: "Karigar slip", note: "Lot 14 zari", name: "slip.jpg", bytes: 900 });
+  slack.source = "slack";
+  // A pending upload and a deleted file are never listed.
+  await startUpload(kit.db, kit.storage, mady, { fields: { ...bill, title: "Not sent yet" } });
+  const { text, value: all } = await mine.use("hq_files");
+  assert.ok(text.startsWith(chatDataNotice + "\n"));
+  assert.deepEqual(all.files, [
+    { id: slack.id, category: "Job work slips", title: "Karigar slip", note: "Lot 14 zari", item: null, name: "slip.jpg", bytes: 900, from: "Slack", by: "Advik", added: "2026-12-25" },
+    { id: deck.id, category: "Pitch and investors", title: "Investor deck, December", note: null, item: null, name: "deck-dec.pptx", bytes: 1_048_576, from: "a chat", by: "this founder", added: "2026-12-25" },
+    { id: meera.id, category: "Supplier bills", title: bill.title, note: bill.note, item: "Purchase", name: bill.name, bytes: bill.bytes, from: "HQ", by: "Advik", added: "2026-12-25" },
+  ]);
+  assert.deepEqual([all.more, all.summary, all.problem], [0, undefined, undefined]);
+  // Never where the bytes are, a link that opens them, or an account id.
+  assert.ok(!text.includes(meera.path) && !text.includes("token=") && !text.includes(advik) && !text.includes(mady));
+  const found = async (args: Record<string, unknown>) => (await mine.use("hq_files", args)).value.files.map((file: { id: string }) => file.id);
+  assert.deepEqual(await found({ category: "pitch" }), [deck.id]);
+  assert.deepEqual(await found({ query: "ZARI" }), [slack.id]);                         // the note
+  assert.deepEqual(await found({ query: "deck-dec" }), [deck.id]);                      // the file name
+  assert.deepEqual(await found({ query: "meera november" }), [meera.id]);               // every word, in the title
+  assert.deepEqual(await found({ query: "meera december" }), []);
+  assert.deepEqual(await found({ category: "job-work", query: "meera" }), []);
+  assert.deepEqual((await mine.use("hq_files", { query: "nothing like it" })).value.summary, "No stored file matches.");
+  // Text other people wrote is returned as data, one bounded line, with anything that looks like a secret withheld.
+  slack.note = "the key is ghp_" + "a".repeat(36);
+  assert.match((await mine.use("hq_files", { category: "job-work" })).value.files[0].note, /^\[withheld/);
+  for (let index = 0; index < chatLimits.files; index++) await add(mady, { category: "screens", title: "Screen " + index, name: `screen-${index}.png`, bytes: 100 + index });
+  const many = (await mine.use("hq_files")).value;
+  assert.deepEqual([many.files.length, many.more, many.files[0].title], [chatLimits.files, 3, "Screen " + (chatLimits.files - 1)]);
+  assert.deepEqual([(await mine.use("hq_files", { category: "screens" })).value.more, (await mine.use("hq_files", { query: "screen" })).value.files.length], [0, chatLimits.files]);
+});
+
+test("before migration 019, before 018, or without the storage settings, a chat is told what is missing and no query fails", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const mady = randomUUID(), names = ["THREADFLO_HQ_FILES_URL", "THREADFLO_HQ_FILES_KEY"];
+  // 018 is applied, 019 is not: the page and Slack's table work as before, a chat lists, and storing from a chat says what is missing.
+  const old = fakes({ chats: false }), mine = chat(old, mady);
+  const { id } = await startUpload(old.db, old.storage, mady, { fields: bill });
+  old.objects.set(old.rows[0].path, bill.bytes);
+  await finishUpload(old.db, old.storage, mady, { id });
+  assert.deepEqual((await mine.use("hq_files")).value.files.map((file: { id: string; from: string }) => [file.id, file.from]), [[id, "HQ"]]);
+  assert.ok(old.asked.every(sql => !sql.includes("chat_key")), "the page's path never names the new column");
+  const said = await mine.refusedBy("hq_store_file", { key: key(), ...slip });
+  assert.match(said, /^Storing files from a chat isn’t set up on this HQ yet: its database is missing migration 019\. .*Logistics → Documents\. Nothing was stored\.$/);
+  await assert.rejects(startChatUpload(old.db, old.storage, mady, key(), { fields: bill }), refused("chats_unstored"));
+  assert.deepEqual([old.rows.length, old.asked.filter(sql => sql.includes("chat_key")).every(sql => sql.includes("information_schema.columns"))], [1, true]);
+  // What was started on the page can still be confirmed and is unaffected.
+  assert.deepEqual((await mine.use("hq_file_stored", { id })).value.stored, true);
+  // Once 019 is seen it is not asked about again.
+  forgetFilesStored();
+  const ready = fakes();
+  await startChatUpload(ready.db, ready.storage, mady, key(), { fields: bill });
+  await startChatUpload(ready.db, ready.storage, mady, key(), { fields: bill });
+  assert.equal(ready.asked.filter(sql => sql.includes("information_schema.columns")).length, 1);
+
+  // No files table at all (before 018): the existing words, nothing listed, nothing written, and only the two quiet questions asked.
+  forgetFilesStored();
+  const bare = fakes({ table: false }), none = chat(bare, mady, { missing: names });
+  const empty = (await none.use("hq_files")).value;
+  assert.deepEqual([empty.files, empty.more, empty.problem, empty.summary], [[], 0, setupProblem({ stored: false, missing: names }), undefined]);
+  assert.equal(await none.refusedBy("hq_store_file", { key: key(), ...slip }), setupProblem({ stored: false, missing: names }) + " Nothing was stored.");
+  assert.match(await none.refusedBy("hq_file_stored", { id: randomUUID() }), /migration 018/);
+  assert.ok(bare.asked.every(sql => sql.includes("to_regclass") || sql.startsWith("INSERT INTO threadflo_hq.chat_limits")));
+  assert.deepEqual([bare.rows, bare.log], [[], []]);
+
+  // The table is there and the settings are not: the list is still shown with what is missing, and nothing can be stored.
+  forgetFilesStored();
+  const unset = chat(old, mady, { storage: null, missing: names });
+  const listed = (await unset.use("hq_files")).value;
+  assert.deepEqual([listed.files.length, listed.problem], [1, setupProblem({ stored: true, missing: names })]);
+  forgetFilesStored();
+  const set = fakes(), without = chat(set, mady, { storage: null, missing: names });
+  assert.equal(await without.refusedBy("hq_store_file", { key: key(), ...slip }), setupProblem({ stored: true, missing: names }) + " Nothing was stored.");
+  assert.match(await without.refusedBy("hq_file_stored", { id: randomUUID() }), /THREADFLO_HQ_FILES_URL and THREADFLO_HQ_FILES_KEY are missing/);
+  assert.deepEqual([set.rows, set.log], [[], []]);
+  // The database cannot be read: said as a failure, not as an empty HQ.
+  const errors = console.error; console.error = () => undefined;
+  try {
+    forgetFilesStored();
+    const broken = { ...set, db: { query: async (sql: string, params: unknown[]) => { if (sql.includes("chat_limits")) return (set.db as unknown as { query: (sql: string, params: unknown[]) => Promise<unknown> }).query(sql, params);
+      throw Object.assign(new Error("made-up outage"), { code: "08006" }); } } as unknown as Pool };
+    assert.match(await chat(broken, mady).refusedBy("hq_files"), /couldn’t read that right now/);
+  } finally { console.error = errors; }
+});
+
+test("019 only adds to the files table, can be run twice on a table with rows, and 018 is as it was applied", () => {
+  const migration = read("supabase/hq/019_files_from_chats.sql"), sql = migration.split("\n").filter(line => !line.trimStart().startsWith("--")).join("\n");
+  assert.ok(!/\b(drop table|drop column|truncate|delete from|update threadflo_hq|create table|alter table threadflo_hq\.(?!files\b))/i.test(sql));
+  assert.match(sql, /^begin;[\s\S]*commit;\s*$/);
+  assert.match(sql, /add column if not exists chat_key text;/);
+  assert.match(sql, /create unique index if not exists files_chat_key on threadflo_hq\.files \(created_by, chat_key\) where chat_key is not null;/);
+  // Every constraint it adds is first dropped by the same name, so a second run changes nothing; and it drops no other.
+  const dropped = [...sql.matchAll(/drop constraint if exists (\w+);\s*alter table threadflo_hq\.files add constraint (\w+) check/g)].map(match => [match[1], match[2]]);
+  assert.deepEqual(dropped, [["files_source_check", "files_source_check"], ["files_chat_key_check", "files_chat_key_check"], ["files_chat_source_check", "files_chat_source_check"]]);
+  assert.equal([...sql.matchAll(/drop constraint/g)].length, 3);
+  assert.equal([...sql.matchAll(/add constraint/g)].length, 3);
+  assert.match(sql, /check \(source in \('hq', 'slack', 'chat'\)\)/);
+  assert.match(sql, /check \(\(source = 'chat'\) = \(chat_key is not null\)\)/);
+  assert.match(sql, /revoke all on threadflo_hq\.files from public, anon, authenticated, service_role/);
+  assert.match(sql, /grant select, insert, update \(category, title, note, component, state, updated_by, updated_at, deleted_by, deleted_at\)\s+on threadflo_hq\.files to threadflo_hq_writer/);
+  assert.doesNotMatch(sql, /grant [^;]*\b(delete|chat_key|source)\b/i);
+  // 018 is already applied on the hosted database: it still says what it said, and its Slack rule is not touched by 019.
+  const first = read("supabase/hq/018_files.sql");
+  assert.match(first, /source text not null check \(source in \('hq', 'slack'\)\),/);
+  assert.match(first, /check \(\(source = 'slack'\) = \(slack_file is not null\)\),/);
+  assert.doesNotMatch(first, /chat/);
+  assert.doesNotMatch(sql, /slack_file|files_check\b/);
+  // The page says where a file came from, and both guides say how a chat stores one.
+  assert.deepEqual(["hq", "slack", "chat", "x"].map(sourceLabel), ["Uploaded in HQ", "From Slack", "From a chat", "Uploaded in HQ"]);
+  assert.match(read("app/internal/control-room/map/logistics-files.tsx"), /sourceLabel\(file\.source\)/);
+  const guide = read("docs/architecture/hq-files.md"), connector = read("docs/architecture/hq-chat-connector.md");
+  for (const word of ["## From a chat", "019_files_from_chats.sql", "hq_store_file", "hq_file_stored", "hq_files", "two hours", "one object", "curl --fail -X PUT"]) assert.ok(guide.includes(word), word);
+  for (const word of ["hq_files", "hq_store_file", "hq_file_stored", "019_files_from_chats.sql", "hq-files.md"]) assert.ok(connector.includes(word), word);
 });
