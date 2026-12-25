@@ -84,7 +84,7 @@ test("a steward job is worded as a read-only check in lists, steps, statuses and
   assert.deepEqual([jobKindLabel(steward), jobKindLabel(job({ kind: "assess" })), jobKindLabel(job({ kind: "handoff" })), jobKindLabel(job({}))],
     ["Steward job · read only", "Judge job · read only", "HQ job", "HQ job"]);
   assert.equal(stewardSteps.length, steps.length);
-  assert.deepEqual([...stewardSteps], ["Check", "Plan", "Approved in HQ", "Confirmed on Mac", "Run (read only)", "Report"]);
+  assert.deepEqual([...stewardSteps], ["Check", "Plan", "Approved in HQ", "Mac’s go-ahead", "Run (read only)", "Report"]);
   const devices = [{ id: "m", name: "Advik's Mac" }];
   assert.equal(jobStatus({ ...steward, state: "running", worker: "m" }, devices).label, "Checking on Advik's Mac");
   assert.equal(jobStatus({ ...steward, state: "awaiting_delivery" }).label, "Report ready");

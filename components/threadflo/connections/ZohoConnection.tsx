@@ -7,6 +7,7 @@ import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, RecordRow, Valu
 
 type Status = {
   configured: boolean;
+  writesLocked?: boolean;
   connection: null | { status: string; organizationId: string | null; organizationName: string | null; dataCenter: string | null; lastSuccessfulSyncAt: string | null; lastErrorMessage: string | null };
 };
 type Organisation = { id: string; name: string; currency_code?: string };
@@ -132,7 +133,9 @@ export function ZohoConnection() {
       <Value label="Books" value="Organisation, accounts, taxes" />
       <Value label="Documents" value="Invoices, bills, credit notes" />
       <Value label="Money" value="Payments received and made" />
-      <Notice tone="attention" title="Posting stays off">Zoho also asks you to allow creating invoices and bills. Threadflo sends nothing until you finish setup and turn posting on.</Notice>
+      {status.writesLocked
+        ? <Notice title="Your books are not changed">Threadflo asks Zoho for read access only. Posting to Zoho is locked.</Notice>
+        : <Notice tone="attention" title="Posting stays off">Zoho also asks you to allow creating invoices and bills. Threadflo sends nothing until you finish setup and turn posting on.</Notice>}
     </>);
   }
 
@@ -165,7 +168,7 @@ export function ZohoConnection() {
     <Value label="Organisation" value={connection.organizationName || connection.organizationId} />
     {regionName(connection.dataCenter) ? <Value label="Region" value={regionName(connection.dataCenter)} /> : null}
     <Value label="Reading" value={attention ? "Stopped" : "On"} />
-    <Value label="Posting to Zoho" value={posting} />
+    <Value label="Posting to Zoho" value={status.writesLocked ? "Locked" : posting} />
     <Heading>Next</Heading>
     <NavRow title={posting === "On" ? "Posting settings" : "Set up posting"} status={setup} href={SETUP} />
     <Heading>Manage</Heading>
