@@ -485,6 +485,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal((await use(me, "hq_sales_add", { name: "Meena", shop: "Jaipur Blocks", email: "meena@home.example.test", key: key() })).saved, true);
   assert.deepEqual([meena.person.closenessMeans, meena.person.owner], ["3 of 5 · Being built", "Advik"]);
   // Found by words or by one whole address. No address and no number is in any answer.
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- `use` is this file's own helper that calls a chat tool, not a React hook
   const seen = async (query: string) => (await use(me, "hq_sales", { query })).people.map((row: { person: string }) => row.person);
   assert.deepEqual([await seen("TITAN waiting"), await seen("Meena@shop.example.test"), await seen("shop.example.test nobody")], [[one.person.person], [meena.person.person], []]);
   assert.doesNotMatch(JSON.stringify([one, meena, await use(me, "hq_sales")]), /example\.test"|9876543210|@(?!example)/);

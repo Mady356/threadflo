@@ -13,6 +13,8 @@ export type Bootstrap = {
   flags?: { ask?: boolean };
   /** Branches where the in-app checks are switched on. Absent means none. */
   checksOn?: string[];
+  /** Present only when this business has the WhatsApp part: which of the other parts it uses. */
+  whatsapp?: { purchase: boolean; production: boolean; sales: boolean };
 };
 type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiveEntityId: (id: string) => void; retry: () => void; refresh: () => void };
 const Context = createContext<Value | null>(null);

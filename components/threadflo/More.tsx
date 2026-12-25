@@ -3,6 +3,7 @@ import { useState } from "react";
 import { HomeHeader } from "./foundation";
 import { Row, Sheet } from "./ui";
 import { useAuth } from "@/lib/auth";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
 import { HelpReport } from "@/components/observability/HelpReport";
@@ -14,7 +15,9 @@ export function More() {
   const { signOut } = useAuth();
   const access = useOSAccess(),
     [account, setAccount] = useState(false);
+  const whatsapp = useWorkspaceBootstrap().data?.whatsapp;
   const groups = [
+    ...(whatsapp ? [{ title: "WhatsApp", rows: [["Demand", "/whatsapp/demand"], ["People", "/whatsapp/people"], ["Your WhatsApp and parts", "/whatsapp/more"]] }] : []),
     {
       title: "Records",
       rows: [
