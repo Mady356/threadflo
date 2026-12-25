@@ -1,0 +1,57 @@
+{
+  "note": "Synthetic. Suppliers, bills and cash figures are invented.",
+  "asOf": "2026-12-24",
+  "cash": [
+    { "date": "2026-12-24", "lowPaise": 9000000, "highPaise": 14000000 },
+    { "date": "2026-12-27", "lowPaise": 7000000, "highPaise": 12000000 },
+    { "date": "2026-12-30", "lowPaise": 8000000, "highPaise": 15000000 },
+    { "date": "2027-01-05", "lowPaise": 1000000, "highPaise": 2000000 }
+  ],
+  "bills": [
+    {
+      "billId": "B-1",
+      "supplier": "Example Weaves (fictional)",
+      "amountPaise": 3000000,
+      "invoiceDate": "2026-11-10",
+      "dueDate": "2026-12-10"
+    },
+    {
+      "billId": "B-2",
+      "supplier": "Sample Fabrics Co (fictional)",
+      "amountPaise": 2500000,
+      "invoiceDate": "2026-11-27",
+      "dueDate": null,
+      "creditDays": 30
+    },
+    {
+      "billId": "B-3",
+      "supplier": "Example Weaves (fictional)",
+      "amountPaise": 4000000,
+      "invoiceDate": "2026-11-29",
+      "dueDate": "2026-12-29"
+    },
+    {
+      "billId": "B-4",
+      "supplier": "Demo Dyers (fictional)",
+      "amountPaise": 1000000,
+      "invoiceDate": "2026-12-20",
+      "dueDate": "2027-01-19",
+      "earlyDiscount": { "bps": 200, "ifPaidBy": "2026-12-28" }
+    },
+    {
+      "billId": "B-5",
+      "supplier": "Demo Dyers (fictional)",
+      "amountPaise": 600000,
+      "invoiceDate": "2026-12-01",
+      "dueDate": null
+    },
+    {
+      "billId": "B-6",
+      "supplier": "Sample Fabrics Co (fictional)",
+      "amountPaise": 2000000,
+      "invoiceDate": "2026-12-15",
+      "dueDate": "2027-01-14",
+      "earlyDiscount": { "bps": 150, "ifPaidBy": "2027-01-02" }
+    }
+  ]
+}
