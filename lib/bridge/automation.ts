@@ -7,6 +7,7 @@ import type { ErpConnectionRow } from "./types";
 import { saleVoucher, type ApprovedIdentity } from "./sale-voucher";
 import {pumpFinancial} from "./financial-automation";
 import { pumpPurchases } from "./purchase-automation";
+import { automationGate, gatedOutbox } from "./review-gate";
 
 /** Bounded outbox drain on the existing authenticated device poll; no second worker. */
 export async function pumpAutomation(device: AgentDevice) {
@@ -16,18 +17,20 @@ export async function pumpAutomation(device: AgentDevice) {
   const connections = await s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, device_id: device.id, provider: "tally", disconnected_at: null });
   for (const c of connections) {
     const scope = connectionScope(c);
-    const [enabled] = await s.select<{ approved_by: string }>("bridge_automation", { business_id: c.business_id, connection_id: c.id, connection_scope: scope, enabled: true });
+    const [enabled] = await s.select<{ approved_by: string; mode?: string | null; released_through?: string | null }>("bridge_automation", { business_id: c.business_id, connection_id: c.id, connection_scope: scope, enabled: true });
     if (!enabled) continue;
     const owner = await db.from("user_profiles").select("role").eq("business_id", c.business_id).eq("user_id", enabled.approved_by).maybeSingle();
     if (owner.error || !["owner", "admin"].includes(owner.data?.role)) continue;
     const connector = await connectorFor(c);
     if (!connector) continue;
+    // Review first: entries the owner has not released stay pending. Reads from Tally are unaffected.
+    const gate = automationGate(enabled);
     // Tally being down must not mint another failed receipt read every poll.
     // Staged receipt evidence below is local and still applied.
     if (!tallyAutomaticHold(c)) {
     const bucket = Math.floor(Date.now() / 300_000);
     await enqueuePlan(c.business_id,c,connector.getPayments(), { idempotencyKey:`auto-receipts:${c.id}:${bucket}`,requestedBy:enabled.approved_by });
-    const rows = await s.select<{ id: string; snapshot: Parameters<typeof saleVoucher>[0]; visit_id: string }>("bridge_sale_outbox", { business_id: c.business_id, connection_id:c.id, connection_scope:scope, status:"pending" }, { order:[{column:"created_at"}],limit:5 });
+    const rows = await gatedOutbox<{ id: string; snapshot: Parameters<typeof saleVoucher>[0]; visit_id: string }>(s, "bridge_sale_outbox", { business_id: c.business_id, connection_id:c.id, connection_scope:scope }, gate, { limit:5, pending:["pending"], inFlight:[] });
     const identities = rows.length ? await s.select<ApprovedIdentity>("bridge_current_source_records", {business_id:c.business_id,connection_id:c.id,connection_scope:scope,decision:"linked"}, {limit:10000}) : [];
     for (const row of rows) {
       try {
@@ -43,8 +46,8 @@ export async function pumpAutomation(device: AgentDevice) {
         await s.update("bridge_sale_outbox",{business_id:c.business_id,id:row.id,status:"pending"},{status:"blocked",error:e instanceof Error ? e.message.slice(0,500):"Export requires review"});
       }
     }
-    await pumpPurchases({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
-    await pumpFinancial({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
+    await pumpPurchases({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db,gate);
+    await pumpFinancial({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db,gate);
     }
     const receipts = await s.select<{id:string}>("bridge_receipt_evidence", {business_id:c.business_id,connection_id:c.id,connection_scope:scope,status:"pending"}, {limit:5,order:[{column:"auto_checked_at"},{column:"created_at"}]});
     for (const e of receipts) {
