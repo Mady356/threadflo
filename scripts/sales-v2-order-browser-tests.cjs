@@ -945,11 +945,11 @@ const nativeFrames = JSON.parse(
     };
     await page.goto(`${base}/sales/orders?id=${order.id}&cancel=1`);
     await expect(
-      page.getByRole("button", { name: "Record cancellation", exact: true }),
+      page.getByRole("button", { name: "Cancel these items", exact: true }),
     ).toBeEnabled();
     await shot("2464-14591-O20-cancellation-review");
     await page
-      .getByRole("button", { name: "Record cancellation", exact: true })
+      .getByRole("button", { name: "Cancel these items", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Order cancellation", exact: true }),

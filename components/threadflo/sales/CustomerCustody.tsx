@@ -454,7 +454,7 @@ function CustomerCustodyWorkspace() {
           <RecordIdentity name={custodyDate(event.at) + " · " + eventLabels[event.action]} detail={detail} />
           <span aria-hidden="true">›</span></Link>;
       })}
-      <div className="tf-review-value"><span>Service quote</span><span>{money(c.quote)}</span></div>
+      <div className="tf-review-value"><span>Service charge</span><span>{money(c.quote)}</span></div>
     </FullScreenTask>;
   }
   if (c?.stage === "handed_over" && state?.invoice && invoiceSummary && handover && !history && !locked && !error && !invoiceError) {
@@ -580,7 +580,7 @@ function CustomerCustodyWorkspace() {
               />
             </label>
             <label className="sales-v2-custody-field">
-              <small>Quoted service</small>
+              <small>Service charge</small>
               <input
                 value={
                   editingQuote
@@ -635,7 +635,7 @@ function CustomerCustodyWorkspace() {
               }
             />
             <p className="sales-v2-custody-footnote">
-              Customer-owned · not available for sale
+              This garment belongs to the customer and is never shown for sale.
             </p>
           </>
         ) : c && state ? (
@@ -720,7 +720,7 @@ function CustomerCustodyWorkspace() {
                 ? invoiceSummary
                   ? `${state.invoice.reference} · ${money(invoiceSummary.total)} ${invoiceSummary.status}`
                   : `${state.invoice.reference} · ${invoiceError ? "Invoice details unavailable" : "Opening saved invoice…"}`
-                : `Quoted service · ${money(c.quote)}`}
+                : `Service charge · ${money(c.quote)}`}
             </div>
             {c.stage === "handed_over" && !history ? (
               <Link
@@ -763,7 +763,7 @@ function CustomerCustodyWorkspace() {
             {history
               ? `${state?.reference} · history recorded`
               : isNew
-                ? `1 garment · ${money(Number(draft.quote) || 0)} quote`
+                ? `1 garment · ${money(Number(draft.quote) || 0)}`
                 : c?.stage === "with_karigar"
                   ? "1 piece with karigar"
                   : c?.stage === "ready"
@@ -801,7 +801,7 @@ function CustomerCustodyWorkspace() {
                 })
               }
             >
-              Receive &amp; save service
+              Take in garment
             </Button>
           ) : state?.invoice &&
             (c?.stage === "ready" || c?.stage === "handed_over") ? (

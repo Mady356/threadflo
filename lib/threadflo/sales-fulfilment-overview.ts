@@ -347,7 +347,7 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
             ? `${count} ready · not held`
             : group.key === "make"
               ? state.overview
-                ? `${state.reservations.length ? "Needs" : "Need"} Production · ${allocated} / ${quantity} planned`
+                ? allocated ? `${quantity - allocated} to make · ${allocated} planned` : `${quantity} to make · not planned yet`
                 : "Production plan not yet verified"
               : group.lines[0].fulfilment === "Source"
                 ? "Waiting for the supplier"

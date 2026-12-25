@@ -359,7 +359,7 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
               new URLSearchParams({ accountReturn })
             }
           >
-            <RecordIdentity name="View return" detail="Issued document" />
+            <RecordIdentity name="View return" detail="Open the return" />
             <span aria-hidden="true">›</span>
           </Link>
           {(!payable || refundIssue) && (

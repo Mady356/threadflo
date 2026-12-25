@@ -106,15 +106,15 @@ export function OrderFulfilmentSummary({
     const description =
       state?.preference === "together" && invoices.size === 1
         ? "Combined invoice"
-        : "Linked invoice";
+        : "";
     return (
       <DirectoryRecord
         key={visitId}
         name={invoice.reference}
         detail={
           v?.pieceOnly
-            ? description + " · " + invoice.quantity + " pcs"
-            : description
+            ? [description, invoice.quantity + (description ? " pcs" : invoice.quantity === 1 ? " piece" : " pieces")].filter(Boolean).join(" · ")
+            : description || "Invoice"
         }
         value={issued ? money(issued.invoiceTotal) : undefined}
         href={`/sales?visit=${visitId}&fromOrder=${id}`}
@@ -149,7 +149,7 @@ export function OrderFulfilmentSummary({
   const advanceLink = v && (
     <DirectoryRecord
       name={readyForNextInvoice ? "Advance remaining" : "Order advance"}
-      detail={remainingAdvance ? "" : "See what was collected and used"}
+      detail="See what was collected and used"
       value={
         remainingAdvance
           ? money(remainingAdvance) + (readyForNextInvoice ? "" : " available")
@@ -308,7 +308,7 @@ export function OrderFulfilmentSummary({
               <>
                 {showContext && (
                   <h2 className="order-fulfilment-heading">
-                    Items · {v.orderedLabel}
+                    Items · {v.orderedLabel.replace(/ pieces?$/, " pcs")}
                   </h2>
                 )}
                 <div className="sales-v2-fulfilment-items">

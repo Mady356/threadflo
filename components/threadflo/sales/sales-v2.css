@@ -3417,3 +3417,6 @@
 /* Statuses that need attention are amber, as in Production (Figma attention colour). */
 .tf-app :is(.order-fulfilment-status,.invoice-register-status,.tf-invoice-safeguard-status,.sales-v3-conflict-status)[data-attention] { color:var(--tf-warning); }
 .tf-app :is(.order-fulfilment-status,.invoice-register-status,.tf-invoice-safeguard-status,.sales-v3-conflict-status)[data-attention]::before { background:var(--tf-warning); }
+
+/* "Open or print PDF" sits inside the document card, in the link colour (Figma 02.16, 04.11, 05.06). */
+.tf-app :is(.sales-return-document,.invoice-receipt-summary) article .tf-inline-add-action { min-height:24px; padding:0; color:var(--tf-action-text); text-decoration:none; }

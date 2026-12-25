@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import type { orderInvoiceDocumentValues } from "@/lib/threadflo/sales-issued-display";
 import { money } from "../ui";
@@ -36,7 +37,7 @@ export function OrderInvoiceDocument({
     >
       <dl>
         {row("Customer", values.customer)}
-        {row("Sales Order", values.order)}
+        {row("Sales Order", shortRefs(values.order))}
         {values.itemRows.map((item) => row(item.label, money(item.amount)))}
         {row("Invoice total", money(record.total), true)}
         {values.funding.advance > 0 &&

@@ -467,7 +467,7 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible();
     await shot("service-checkout-received-390");
     await page
-      .getByRole("button", { name: "Review service invoice", exact: true })
+      .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Review invoice", exact: true }),
@@ -607,12 +607,12 @@ mkdirSync(out, { recursive: true });
       .getByLabel("Garment", { exact: true })
       .fill("Blue silk blouse · 1 piece");
     await page.getByLabel("Work", { exact: true }).fill("Shorten sleeves");
-    await page.getByLabel("Quoted service", { exact: true }).fill("1200");
+    await page.getByLabel("Service charge", { exact: true }).fill("1200");
     await page
       .getByRole("heading", { name: "Alteration intake", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Receive & save service", exact: true }),
+      page.getByRole("button", { name: "Take in garment", exact: true }),
     ).toBeEnabled();
     await expect(
       page.getByRole("button", { name: "Garment photo Add photo", exact: true }),
@@ -624,7 +624,7 @@ mkdirSync(out, { recursive: true });
       "Native custody task never hides its action behind bottom tabs",
     );
     const receive = page.getByRole("button", {
-      name: "Receive & save service",
+      name: "Take in garment",
       exact: true,
     });
     assert(

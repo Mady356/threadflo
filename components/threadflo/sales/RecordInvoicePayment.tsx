@@ -682,7 +682,7 @@ export function RecordInvoicePayment({
             {payments.length < 4 ? (
               <button
                 type="button"
-                className="sv-text-link sales-v2-collection-split"
+                className="tf-inline-add-action sales-v2-collection-split"
                 disabled={locked}
                 onClick={() => {
                   const mode = methods.find(

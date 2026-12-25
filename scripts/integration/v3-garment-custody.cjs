@@ -65,10 +65,10 @@ async function readyService(
     await page.getByRole("button", {name:/Meera Shah/}).click();
     await page.getByRole("textbox", {name:"Garment",exact:true}).fill("Blue silk blouse");
     await page.getByLabel("Work",{exact:true}).fill("Shorten sleeves");
-    await page.getByLabel("Quoted service").fill(String(price));
+    await page.getByLabel("Service charge").fill(String(price));
     await page.getByLabel("Receive at").selectOption(location);
     await capture("2959:32769");
-    await page.getByRole("button", {name:"Receive & save service"}).click();
+    await page.getByRole("button", {name:"Take in garment"}).click();
     await expect(page.getByRole("heading",{name:"Received from customer",exact:true})).toBeVisible();
     custody = new URL(page.url()).searchParams.get("id");
     assert(custody);
@@ -146,7 +146,7 @@ exports.verify = async function (args) {
   await expect(page.getByRole("button",{name:/Received via UPI ₹1,200/})).toBeVisible();
   const visitId = new URL(page.url()).searchParams.get("visit");
   await capture("2959:32888");
-  await button(page,"Review service invoice").click();
+  await button(page,"Review invoice").click();
   const review = page.getByRole("dialog",{name:"Review invoice",exact:true});
   await expect(review).toContainText("Received · UPI");
   await expect(review).toContainText("Outstanding₹0");

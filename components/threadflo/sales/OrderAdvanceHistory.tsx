@@ -34,7 +34,7 @@ export function OrderAdvanceHistory({
         aria-label="Original advance balance"
       >
         <div>
-          <dt>Available unapplied advance</dt>
+          <dt>Advance not yet used</dt>
           <dd>{money(data.remaining)}</dd>
         </div>
         <div>

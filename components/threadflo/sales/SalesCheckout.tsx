@@ -685,7 +685,7 @@ export function SalesCheckout({
                   <span>
                     Outstanding
                     {visit.document.h.due_date
-                      ? " · " + invoiceDate(visit.document.h.due_date)
+                      ? " · " + invoiceDate(visit.document.h.due_date).replace(/ \d{4}$/, "")
                       : ""}
                   </span>
                   <span>{money(allocation.remaining)}</span>

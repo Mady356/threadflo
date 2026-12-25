@@ -586,7 +586,7 @@ async function main() {
     );
     await capture("T11");
     await page
-      .getByRole("button", { name: "Receive & save service", exact: true })
+      .getByRole("button", { name: "Take in garment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -643,7 +643,7 @@ async function main() {
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await capture("T15");
     await page
-      .getByRole("button", { name: "Review service invoice", exact: true })
+      .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Issue invoice", exact: true }),
@@ -924,7 +924,7 @@ async function main() {
     );
     await expect(
       page.getByRole("button", {
-        name: "Receive & save service",
+        name: "Take in garment",
         exact: true,
       }),
     ).toBeDisabled();

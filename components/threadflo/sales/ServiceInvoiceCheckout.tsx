@@ -129,7 +129,7 @@ export function ServiceInvoiceCheckout({
           disabled={reviewBusy || !allocation}
           onClick={() => setReview(true)}
         >
-          Review service invoice
+          Review invoice
         </Button>
         {verifiedOriginal ? (
           <small>Original request verified · retry with same ID</small>

@@ -212,11 +212,8 @@ export function PaymentReceipt({
                 </div>
               )}
             </dl>
-            <small>
-              {originalSplit
-                ? display.footer
-                : "Issued sales invoice remains unchanged."}
-            </small>
+            {originalSplit ? <small>{display.footer}</small> : null}
+            <a className="tf-inline-add-action" href={endpoint} target="_blank" rel="noreferrer">Open or print PDF ›</a>
           </article>
         </div>
       ) : preview ? (
@@ -307,7 +304,6 @@ export function PaymentReceipt({
           ) : null}
         </div>
       )}
-      {summary ? <a className="tf-inline-add-action" href={endpoint} target="_blank" rel="noreferrer">Open or print PDF ›</a> : null}
       {summary ? (
         <PrimaryActionBar flow>
           <Button variant="primary" onClick={openShare}>

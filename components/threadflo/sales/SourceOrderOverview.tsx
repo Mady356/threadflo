@@ -121,7 +121,7 @@ export function SourceOrderOverview({
           name={ready ? "Ready-made items" : "Ready-made"}
           detail={
             ready
-              ? readyPieces + " pieces · original order"
+              ? readyPieces + " pieces"
               : readyOrderGroupLabel(readyLines)
           }
           value={money(readyTotal)}
@@ -141,7 +141,7 @@ export function SourceOrderOverview({
           </>
         )}
         <div className="tf-review-value source-mixed-value">
-          <span>Quote</span>
+          <span>Order total</span>
           <span>{money(readyTotal + line.quantity * line.estimatedRate)}</span>
         </div>
         {ready && (

@@ -136,7 +136,7 @@ export function InvoiceRegisterRecord({
                   <dt>
                     {line.name}
                     {!line.serviceOnly &&
-                      " · " + quantity + " " + (line.unit || "pcs")}
+                      " · " + quantity + " " + (quantity === 1 && (line.unit || "pcs") === "pcs" ? "pc" : line.unit || "pcs")}
                   </dt>
                   <dd>{amount}</dd>
                 </div>
@@ -208,7 +208,7 @@ export function InvoiceRegisterRecord({
               ? quantity + (quantity === 1 ? " service" : " services")
               : retailPaid || accountReturn
                 ? quantity + " × " + money(Number(line.rate))
-                : quantity + " " + (line.unit || "pcs"),
+                : quantity + " " + (quantity === 1 && (line.unit || "pcs") === "pcs" ? "pc" : line.unit || "pcs"),
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -330,7 +330,7 @@ export function InvoiceRegisterRecord({
           <RecordIdentity
             name="View invoice"
             detail={
-              accountReturn ? "Original issued document" : "Issued document"
+              "Open the invoice"
             }
           />
           <span aria-hidden="true">›</span>

@@ -34,16 +34,16 @@ exports.verifyCancellation = async function ({
   const custom = task.getByRole("button", { name: /Custom item/ });
   await expect(ready).toHaveAttribute("aria-pressed", "true");
   await expect(custom).toHaveAttribute("aria-pressed", "true");
-  await expect(task.getByText("3 pcs · unaffected")).toBeVisible();
+  await expect(task.getByText("3 pcs · not changed")).toBeVisible();
   await expect(
     task.getByRole("link", { name: /^Production/ }),
   ).toHaveAttribute("href", new RegExp(planId));
   await expect(
     task.getByRole("link", { name: /Advance not yet used/ }),
   ).toContainText("₹1,000");
-  await capture("2957:28847", button("Record cancellation"));
+  await capture("2957:28847", button("Cancel these items"));
   await ready.click();
-  await expect(button("Record cancellation")).toBeDisabled();
+  await expect(button("Cancel these items")).toBeDisabled();
   await button("Keep order open").click();
   const before = await progressState();
   assert.equal(before.order.status, "open");
@@ -52,7 +52,7 @@ exports.verifyCancellation = async function ({
   assert.equal(ledger.slips, 1);
   await page.goto(orderURL + "&cancel=1");
   await expect(task).toBeVisible();
-  await button("Record cancellation").click();
+  await button("Cancel these items").click();
   await expect(
     page.getByRole("heading", { name: "Order cancellation", exact: true }),
   ).toBeVisible();

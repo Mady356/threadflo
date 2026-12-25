@@ -343,7 +343,7 @@ async function main() {
       document.getByText("Example Studio", { exact: true }),
     ).toBeVisible();
     await expect(
-      document.getByText(order.reference, { exact: true }),
+      document.getByText("SO-" + order.reference.slice(-6), { exact: true }),
     ).toBeVisible();
     for (const [label, value] of [
       ["Ready-made pieces", "₹2,730"],

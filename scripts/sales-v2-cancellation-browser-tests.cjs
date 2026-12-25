@@ -247,13 +247,13 @@ fs.mkdirSync(out, { recursive: true });
     await expect(custom).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("button", { name: /^Ready-made item 1 piece/ })).toHaveAttribute("aria-pressed", "true");
     await custom.click();
-    await expect(page.getByRole("button", { name: "Record cancellation" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Cancel these items" })).toBeDisabled();
     await custom.click();
     await expect(
       page.getByRole("link", { name: /Advance not yet used ₹1,000/ }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Record cancellation", exact: true }),
+      page.getByRole("button", { name: "Cancel these items", exact: true }),
     ).toBeEnabled();
     await shot("2957-28847-mixed-review-390");
     assert.equal(posts, 0);
@@ -274,24 +274,24 @@ fs.mkdirSync(out, { recursive: true });
     reviewGate = new Promise(resolve => { releaseReview = resolve; });
     await page.goto(url);
     await expect(page.getByText("Checking production work and the advance…", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Cancel these items", exact: true })).toBeDisabled();
     await shot("review-loading-390");
     releaseReview(); reviewGate = null;
-    await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Cancel these items", exact: true })).toBeEnabled();
     staleReview = true;
     await page.reload();
     await expect(page.getByText("The order changed. Return to the order and reload before cancelling.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Cancel these items", exact: true })).toBeDisabled();
     await shot("review-stale-390");
     staleReview = false; custodyReview = true;
     await page.reload();
     await expect(page.getByText(/This is a customer-owned garment/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Cancel these items", exact: true })).toBeDisabled();
     custodyReview = false; advanceRemaining = 0;
     await page.reload();
     await expect(page.getByRole("button", { name: /^Custom item 1 piece/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Advance not yet used/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Record cancellation", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Cancel these items", exact: true })).toBeEnabled();
     await shot("review-no-advance-390");
     assert.equal(posts, 0); advanceRemaining = 1000;
     failure = "Could not verify cancellation details. Nothing changed.";
@@ -300,7 +300,7 @@ fs.mkdirSync(out, { recursive: true });
       page.locator('.sales-v2-order-cancellation [role="alert"]'),
     ).toContainText("Could not verify cancellation details");
     await expect(
-      page.getByRole("button", { name: "Record cancellation", exact: true }),
+      page.getByRole("button", { name: "Cancel these items", exact: true }),
     ).toBeDisabled();
     await shot("review-unavailable-390");
     failure = "";
@@ -308,17 +308,17 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Reload cancellation details", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Record cancellation", exact: true }),
+      page.getByRole("button", { name: "Cancel these items", exact: true }),
     ).toBeEnabled();
     lost = true;
     await page
-      .getByRole("button", { name: "Record cancellation", exact: true })
+      .getByRole("button", { name: "Cancel these items", exact: true })
       .click();
     await expect(
       page.getByText(/Cancellation status is uncertain/),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Record cancellation", exact: true }),
+      page.getByRole("button", { name: "Cancel these items", exact: true }),
     ).toBeDisabled();
     await shot("lost-response-390");
     await page.reload();
