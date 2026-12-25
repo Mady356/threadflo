@@ -109,9 +109,9 @@ exports.verify = async function (args) {
     page.getByRole("button", { name: /Settlement Refund later · UPI/ }),
   ).toBeVisible();
   await capture("2967:39302");
-  await button(page, "Confirm return").click();
+  await button(page, "Review return").click();
   const review = page.getByRole("dialog", {
-    name: "Confirm return",
+    name: "Review return",
     exact: true,
   });
   await expect(review).toContainText("₹1,050");
@@ -243,10 +243,10 @@ exports.verify = async function (args) {
   );
   await capture("2967:39517");
   await form
-    .getByRole("button", { name: "Confirm refund", exact: true })
+    .getByRole("button", { name: "Review refund", exact: true })
     .click();
   const refundReview = page.getByRole("dialog", {
-    name: "Confirm refund",
+    name: "Review refund",
     exact: true,
   });
   await expect(refundReview).toContainText("Refund due after₹0");
@@ -414,10 +414,10 @@ async function verifyServiceCorrection(
   );
   await capture("2967:39677");
   await page
-    .getByRole("button", { name: "Confirm correction", exact: true })
+    .getByRole("button", { name: "Review correction", exact: true })
     .click();
   const review = page.getByRole("dialog", {
-    name: "Confirm correction",
+    name: "Review correction",
     exact: true,
   });
   await expect(review).toContainText("₹500");

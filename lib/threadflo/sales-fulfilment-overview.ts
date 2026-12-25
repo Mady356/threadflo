@@ -407,6 +407,8 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
     held,
     planned,
     unplanned,
+    planHref,
+    linkedPlanHref,
     planIds,
     groups,
     status,

@@ -240,11 +240,12 @@ async function main() {
       await expect(select).toBeVisible();
       assert.equal((await (await context.request.get(stateURL)).json()).preference,"partial");
       await capture("2960:32199", select);
-      await select.click();
+      // The piece list now opens from checkout with "Choose pieces" (choose=1).
+      await page.goto(overviewURL + "&choose=1");
       const exact = page.locator(".sales-v2-piece-task .sales-v2-exact-selection");
       await expect(exact).toHaveCount(3);
       for (const piece of pieces) await expect(exact.filter({hasText:piece.stockBarcode})).toHaveAttribute("aria-pressed","true");
-      await capture("2960:32251",page.getByRole("heading",{name:"3 eligible pieces"}));
+      await capture("2960:32251",page.getByRole("heading",{name:"3 ready pieces"}));
       await page.getByRole("button",{name:"Back",exact:true}).click();
     } else await post("/api/sales/fulfilment", {
       entity: branch,

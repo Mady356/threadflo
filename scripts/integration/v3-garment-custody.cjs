@@ -63,7 +63,6 @@ async function readyService(
     await page.getByRole("button", {name:/Choose customer/}).click();
     await page.getByRole("textbox", {name:"Search by name or phone"}).fill("9800002071");
     await page.getByRole("button", {name:/Meera Shah/}).click();
-    await page.getByRole("button", {name:"Use this customer"}).click();
     await page.getByRole("textbox", {name:"Garment",exact:true}).fill("Blue silk blouse");
     await page.getByLabel("Work",{exact:true}).fill("Shorten sleeves");
     await page.getByLabel("Quoted service").fill(String(price));

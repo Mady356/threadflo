@@ -112,7 +112,7 @@ exports.verify = async function verify({
   );
   await expect(picker).toHaveAccessibleName("Select return pieces");
   await capture("2960:32991");
-  const search = picker.getByPlaceholder("Search or scan sold piece");
+  const search = picker.getByPlaceholder("Search or scan the piece");
   await search.fill(codes[1]);
   await expect(one).toHaveCount(0);
   await two.click();
@@ -127,10 +127,9 @@ exports.verify = async function verify({
   await one.click();
   await button(picker, "Add selected items").click();
   const entry = page.getByRole("dialog", {name: "Return goods", exact: true});
-  const settlement = page.getByRole("dialog", {name: "Settlement", exact: true});
-  const review = page.getByRole("dialog", {name: "Confirm return", exact: true});
-  const paymentForm = page.getByRole("dialog", {name: "Refund payment", exact: true});
-  const changeSettlement = () => entry.getByRole("button", {name: /^Settlement/}).click();
+  // One Refund list replaces Settlement + Refund payment, and there is no review page.
+  const refundList = page.getByRole("dialog", {name: "Refund", exact: true});
+  const changeRefund = () => entry.getByRole("button", {name: /^Refund/}).click();
   await expect(entry).toContainText(codes[0]);
   await expect(entry).not.toContainText(codes[1]);
   await expect(button(entry, "Confirm return")).toBeDisabled();
@@ -139,42 +138,27 @@ exports.verify = async function verify({
   await expect(button(entry, "Good to sell")).toHaveAttribute("aria-pressed", "true");
   await expect(entry).toContainText("Main Godown");
   await capture("2959:29641");
-  await changeSettlement();
-  await expect(settlement.getByRole("button", {name: /^Refund later/})).toHaveAttribute("aria-pressed", "true");
+  await changeRefund();
   await capture("2959:29768");
-  await settlement.getByRole("button", {name: /^Refund now/}).click();
-  await button(settlement, "Cancel").click();
-  await expect(entry.getByRole("button", {name: /^Settlement/})).toContainText("Refund later");
-  await changeSettlement();
-  await settlement.getByRole("button", {name: /^Refund now/}).click();
-  await button(settlement, "Use settlement").click();
-  await paymentForm.getByRole("button", {name:/^UPI /}).click();
-  await paymentForm.getByLabel("UPI reference").fill("UPI-RF-1125");
-  await capture("2959:29815");
-  await button(paymentForm, "Use payment").click();
+  await refundList.getByRole("button", {name: /^Refund now · UPI/}).click();
+  await button(refundList, "Cancel").click();
+  await expect(entry.getByRole("button", {name: /^Refund/})).toContainText("Refund later");
+  await changeRefund();
+  await refundList.getByRole("button", {name: /^Refund now · UPI/}).click();
+  await button(refundList, "Done").click();
+  await entry.getByLabel("UPI reference").fill("UPI-RF-1125");
   await expect(entry.getByLabel("UPI reference")).toHaveValue("UPI-RF-1125");
   await capture("2959:29866");
-  await button(entry, "Confirm return").click();
-  await expect(review).toContainText("Refund paid · UPI₹1,050");
-  await capture("2959:30040");
-  await button(review, "Back to return").click();
-  await changeSettlement();
-  await settlement.getByRole("button", {name: /^Store credit/}).click();
-  await button(settlement, "Use settlement").click();
+  await changeRefund();
+  await refundList.getByRole("button", {name: /^Store credit/}).click();
+  await button(refundList, "Done").click();
   await expect(entry).toContainText("Aditi Sharma");
   await capture("2959:30726");
-  await button(entry, "Confirm return").click();
-  await expect(review).toContainText("Store credit for Aditi Sharma₹1,050");
-  await capture("2959:30788");
-  await button(review, "Back to return").click();
-  await changeSettlement();
-  await settlement.getByRole("button", {name: /^Refund later/}).click();
-  await button(settlement, "Use settlement").click();
-  await button(entry, "Confirm return").click();
-  await expect(review).toContainText("Refund due₹1,050");
-  await capture("2959:29931");
+  await changeRefund();
+  await refundList.getByRole("button", {name: /^Refund later/}).click();
+  await button(refundList, "Done").click();
   assert.deepEqual(await snapshots(), sold);
-  await button(review, "Confirm return").click();
+  await button(entry, "Confirm return").click();
   await expect(page).toHaveURL(new RegExp("/sales/return-documents/" + cart.id + "/"));
   const source = (
     await db.query(
@@ -256,11 +240,8 @@ exports.verify = async function verify({
   await button(entry, "Not fit to sell").click();
   await expect(entry).toContainText("Kept aside");
   await capture("2959:29703");
+  await expect(entry).toContainText("Refund later");
   await button(entry, "Confirm return").click();
-  await expect(review).toContainText("Kept aside");
-  await expect(review).toContainText("Refund due₹1,050");
-  await capture("2959:29984");
-  await button(review, "Confirm return").click();
   await expect(page).toHaveURL(new RegExp("/sales/return-documents/" + cart.id + "/"));
   const held = (
     await db.query(
@@ -314,18 +295,13 @@ exports.verify = async function verify({
     await picker.getByRole("button", {name: new RegExp(barcode)}).click();
     await button(picker, "Add selected items").click();
     await button(entry, "Good to sell").click();
-    await changeSettlement();
-    await settlement.getByRole("button", {name: outcome === "Refund" ? /^Refund now/ : /^Store credit/}).click();
-    await button(settlement, "Use settlement").click();
-    if (outcome === "Refund") {
-      await paymentForm.getByRole("button", {name: /^UPI /}).click();
-      await paymentForm.getByLabel("UPI reference").fill("LOCAL-UPI-RETURN");
-      await button(paymentForm, "Use payment").click();
-    }
-    await button(entry, "Confirm return").click();
+    await changeRefund();
+    await refundList.getByRole("button", {name: outcome === "Refund" ? /^Refund now · UPI/ : /^Store credit/}).click();
+    await button(refundList, "Done").click();
+    if (outcome === "Refund") await entry.getByLabel("UPI reference").fill("LOCAL-UPI-RETURN");
     const documents = () => db.query("select event_id,amount,outcome,snapshot from sales_return_documents where visit_id=$1 order by created_at,event_id", [next.cart.id]);
     assert.equal((await documents()).rowCount,index);
-    await button(review, outcome === "Refund" ? "Confirm return" : "Confirm return + credit").click();
+    await button(entry, "Confirm return").click();
     await expect(page).toHaveURL(new RegExp("/sales/return-documents/" + next.cart.id + "/"));
     const verified = await documents();
     assert.equal(verified.rowCount,index+1);
@@ -342,7 +318,7 @@ exports.verify = async function verify({
       const credits = await db.query("select reference,amount from sales_store_credit_documents where visit_id=$1 and customer_id=$2 and event_id=$3", [next.cart.id,customer,original.event_id]);
       assert.equal(credits.rowCount,1);assert.equal(Number(credits.rows[0].amount),1050);
       await expect(paper).toContainText("Credit issued · " + credits.rows[0].reference + "₹1,050");
-      await expect(paper).toContainText("No cash refund");
+      await expect(paper).toContainText("Store credit can only be used by this customer");
       await capture("2959:30841");
       await button(page, "Done").click();
       const accountLink = page.locator("a.tf-store-credit-return-link").filter({hasText:credits.rows[0].reference});

@@ -370,6 +370,22 @@ export function OrderFulfilmentSummary({
             ) : (
               showAdvance && advanceLink
             )}
+            {order.status === "open" && Number(v.unplanned) > 0 && v.action.href !== v.planHref && (
+              <DirectoryRecord
+                name="Create Production Order"
+                label="Create Production Order"
+                detail={`${v.unplanned} to make · not planned yet`}
+                href={v.planHref}
+              />
+            )}
+            {v.planIds.length > 0 && v.action.href !== v.linkedPlanHref && (
+              <DirectoryRecord
+                name="Open Production Order"
+                label="Open Production Order"
+                detail={v.planIds.length === 1 ? "See the work for this order" : `${v.planIds.length} Production Orders`}
+                href={v.linkedPlanHref}
+              />
+            )}
             {order.status === "open" && v.remaining > 0 && (
               <DirectoryRecord
                 name="Change or cancel"

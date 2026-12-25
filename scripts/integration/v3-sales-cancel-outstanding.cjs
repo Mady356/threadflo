@@ -36,10 +36,10 @@ exports.verifyCancellation = async function ({
   await expect(custom).toHaveAttribute("aria-pressed", "true");
   await expect(task.getByText("3 pcs · unaffected")).toBeVisible();
   await expect(
-    task.getByRole("link", { name: /Linked Production/ }),
+    task.getByRole("link", { name: /^Production/ }),
   ).toHaveAttribute("href", new RegExp(planId));
   await expect(
-    task.getByRole("link", { name: /Unapplied advance/ }),
+    task.getByRole("link", { name: /Advance not yet used/ }),
   ).toContainText("₹1,000");
   await capture("2957:28847", button("Record cancellation"));
   await ready.click();
