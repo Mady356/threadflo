@@ -1,0 +1,532 @@
+{
+ "schemaVersion": 1,
+ "synthetic": true,
+ "note": "An invented healthy pilot: two made-up shops and the demo business.",
+ "generatedAt": "2026-12-24T12:00:00Z",
+ "window": {
+  "from": "2026-09-30T18:30:00Z",
+  "to": "2026-12-24T18:30:00Z",
+  "timezone": "Asia/Kolkata"
+ },
+ "organisations": [
+  {
+   "id": "11111111-aaaa-4aaa-8aaa-000000000001",
+   "label": "Shop Saanjh (invented)",
+   "kind": "real"
+  },
+  {
+   "id": "22222222-bbbb-4bbb-8bbb-000000000002",
+   "label": "Shop Neelkamal (invented)",
+   "kind": "real"
+  },
+  {
+   "id": "33333333-cccc-4ccc-8ccc-000000000003",
+   "label": "Demo business",
+   "kind": "demo"
+  }
+ ],
+ "signals": {
+  "organisations": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-10-28","dims":{},"n":{"created_in_window":1,"is_demo":0,"members":4}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-05","dims":{},"n":{"created_in_window":1,"is_demo":0,"members":3}},
+    {"org":"33333333-cccc-4ccc-8ccc-000000000003","day":"2026-10-03","dims":{},"n":{"created_in_window":1,"is_demo":1,"members":1}}
+   ]
+  },
+  "sign_ins": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-23","dims":{},"n":{"members":4,"signed_in":4,"never_signed_in":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-23","dims":{},"n":{"members":3,"signed_in":3,"never_signed_in":0}},
+    {"org":"33333333-cccc-4ccc-8ccc-000000000003","day":"2026-10-06","dims":{},"n":{"members":1,"signed_in":1,"never_signed_in":0}}
+   ]
+  },
+  "people_active": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-23","dims":{"span":"window"},"n":{"people":4,"active_days":45}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"span":"week"},"n":{"people":3,"active_days":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-23","dims":{"span":"window"},"n":{"people":3,"active_days":39}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"span":"week"},"n":{"people":3,"active_days":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"span":"week"},"n":{"people":3,"active_days":3}},
+    {"org":"33333333-cccc-4ccc-8ccc-000000000003","day":"2026-10-06","dims":{"span":"window"},"n":{"people":1,"active_days":1}}
+   ]
+  },
+  "ops_events": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"event":"sale.completed","status":"success","device":"mobile"},"n":{"events":6}}
+   ]
+  },
+  "search_results": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{},"n":{"searches":36,"zero_results":2}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{},"n":{"searches":36,"zero_results":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{},"n":{"searches":36,"zero_results":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{},"n":{"searches":36,"zero_results":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{},"n":{"searches":36,"zero_results":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{},"n":{"searches":36,"zero_results":2}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{},"n":{"searches":36,"zero_results":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{},"n":{"searches":18,"zero_results":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{},"n":{"searches":24,"zero_results":2}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{},"n":{"searches":24,"zero_results":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{},"n":{"searches":24,"zero_results":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{},"n":{"searches":24,"zero_results":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{},"n":{"searches":24,"zero_results":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{},"n":{"searches":24,"zero_results":2}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{},"n":{"searches":12,"zero_results":0}}
+   ]
+  },
+  "ops_errors": {
+   "status": "ok",
+   "rows": []
+  },
+  "support_reports": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-25","dims":{"module":"purchase","status":"resolved","severity":"normal"},"n":{"reports":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-25","dims":{"module":"purchase","status":"resolved","severity":"normal"},"n":{"reports":1}}
+   ]
+  },
+  "saved_drafts": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"form":"pe"},"n":{"drafts":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"form":"pe"},"n":{"drafts":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"form":"pe"},"n":{"drafts":8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"form":"pe"},"n":{"drafts":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"form":"pe"},"n":{"drafts":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"form":"pe"},"n":{"drafts":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"form":"pe"},"n":{"drafts":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"form":"pe"},"n":{"drafts":4}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"form":"pe"},"n":{"drafts":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"form":"pe"},"n":{"drafts":5}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"form":"pe"},"n":{"drafts":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"form":"pe"},"n":{"drafts":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"form":"pe"},"n":{"drafts":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"form":"pe"},"n":{"drafts":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"form":"ji"},"n":{"drafts":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"form":"pe"},"n":{"drafts":2}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"form":"ji"},"n":{"drafts":1}}
+   ]
+  },
+  "open_drafts": {
+   "status": "ok",
+   "rows": []
+  },
+  "invoice_review_drafts": {
+   "status": "ok",
+   "rows": []
+  },
+  "purchase_discards": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-20","dims":{},"n":{"discards":2}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-20","dims":{},"n":{"discards":2}}
+   ]
+  },
+  "purchase_receipts": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"step":"received"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"step":"posted"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"step":"received"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"step":"posted"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"step":"received"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"step":"posted"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"step":"received"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"step":"posted"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"step":"received"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"step":"posted"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"step":"received"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"step":"posted"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"step":"received"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"step":"posted"},"n":{"purchases":6}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"step":"received"},"n":{"purchases":4}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"step":"posted"},"n":{"purchases":4}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"step":"received"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"step":"posted"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"step":"received"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"step":"posted"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"step":"received"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"step":"posted"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"step":"received"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"step":"posted"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"step":"received"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"step":"posted"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"step":"received"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"step":"posted"},"n":{"purchases":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"step":"received"},"n":{"purchases":2}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"step":"posted"},"n":{"purchases":2}}
+   ]
+  },
+  "invoice_uploads": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"status":"ready"},"n":{"uploads":6,"pages":12,"timed":6,"ready_seconds_avg":3.1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"status":"ready"},"n":{"uploads":6,"pages":12,"timed":6,"ready_seconds_avg":3.1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"status":"ready"},"n":{"uploads":6,"pages":12,"timed":6,"ready_seconds_avg":3.1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"status":"ready"},"n":{"uploads":6,"pages":12,"timed":6,"ready_seconds_avg":3.1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"status":"ready"},"n":{"uploads":6,"pages":12,"timed":6,"ready_seconds_avg":3.1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"status":"ready"},"n":{"uploads":6,"pages":12,"timed":6,"ready_seconds_avg":3.1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"status":"ready"},"n":{"uploads":6,"pages":12,"timed":6,"ready_seconds_avg":3.1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"status":"ready"},"n":{"uploads":4,"pages":8,"timed":4,"ready_seconds_avg":3.1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"status":"ready"},"n":{"uploads":3,"pages":6,"timed":3,"ready_seconds_avg":3.1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"status":"ready"},"n":{"uploads":3,"pages":6,"timed":3,"ready_seconds_avg":3.1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"status":"ready"},"n":{"uploads":3,"pages":6,"timed":3,"ready_seconds_avg":3.1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"status":"ready"},"n":{"uploads":3,"pages":6,"timed":3,"ready_seconds_avg":3.1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"status":"ready"},"n":{"uploads":3,"pages":6,"timed":3,"ready_seconds_avg":3.1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"status":"ready"},"n":{"uploads":3,"pages":6,"timed":3,"ready_seconds_avg":3.1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"status":"ready"},"n":{"uploads":2,"pages":4,"timed":2,"ready_seconds_avg":3.1}}
+   ]
+  },
+  "invoice_extractions": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"status":"ready"},"n":{"extractions":6,"attempts":6,"timed":6,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"status":"ready"},"n":{"extractions":6,"attempts":6,"timed":6,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"status":"ready"},"n":{"extractions":6,"attempts":6,"timed":6,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"status":"ready"},"n":{"extractions":6,"attempts":6,"timed":6,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"status":"ready"},"n":{"extractions":6,"attempts":6,"timed":6,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"status":"ready"},"n":{"extractions":6,"attempts":6,"timed":6,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"status":"ready"},"n":{"extractions":6,"attempts":6,"timed":6,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"status":"ready"},"n":{"extractions":4,"attempts":4,"timed":4,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"status":"ready"},"n":{"extractions":2,"attempts":2,"timed":2,"seconds_avg":14.2,"seconds_p50":13.5,"seconds_p90":19.8}}
+   ]
+  },
+  "capture_runs": {
+   "status": "ok",
+   "rows": []
+  },
+  "sales_visits": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"status":"confirmed"},"n":{"visits":24,"with_invoice":24,"paid_in_full":24,"part_paid":0,"unpaid":0,"fulfilled":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"status":"confirmed"},"n":{"visits":24,"with_invoice":24,"paid_in_full":24,"part_paid":0,"unpaid":0,"fulfilled":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"status":"confirmed"},"n":{"visits":24,"with_invoice":24,"paid_in_full":24,"part_paid":0,"unpaid":0,"fulfilled":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"status":"confirmed"},"n":{"visits":24,"with_invoice":24,"paid_in_full":24,"part_paid":0,"unpaid":0,"fulfilled":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"status":"confirmed"},"n":{"visits":24,"with_invoice":24,"paid_in_full":24,"part_paid":0,"unpaid":0,"fulfilled":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"status":"confirmed"},"n":{"visits":24,"with_invoice":24,"paid_in_full":24,"part_paid":0,"unpaid":0,"fulfilled":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"status":"confirmed"},"n":{"visits":24,"with_invoice":24,"paid_in_full":24,"part_paid":0,"unpaid":0,"fulfilled":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"status":"confirmed"},"n":{"visits":12,"with_invoice":12,"paid_in_full":12,"part_paid":0,"unpaid":0,"fulfilled":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"status":"confirmed"},"n":{"visits":12,"with_invoice":12,"paid_in_full":12,"part_paid":0,"unpaid":0,"fulfilled":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"status":"confirmed"},"n":{"visits":12,"with_invoice":12,"paid_in_full":12,"part_paid":0,"unpaid":0,"fulfilled":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"status":"confirmed"},"n":{"visits":12,"with_invoice":12,"paid_in_full":12,"part_paid":0,"unpaid":0,"fulfilled":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"status":"confirmed"},"n":{"visits":12,"with_invoice":12,"paid_in_full":12,"part_paid":0,"unpaid":0,"fulfilled":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"status":"confirmed"},"n":{"visits":12,"with_invoice":12,"paid_in_full":12,"part_paid":0,"unpaid":0,"fulfilled":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"status":"confirmed"},"n":{"visits":12,"with_invoice":12,"paid_in_full":12,"part_paid":0,"unpaid":0,"fulfilled":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"status":"confirmed"},"n":{"visits":6,"with_invoice":6,"paid_in_full":6,"part_paid":0,"unpaid":0,"fulfilled":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"status":"no_purchase"},"n":{"visits":1,"with_invoice":0,"paid_in_full":0,"part_paid":0,"unpaid":0,"fulfilled":0}},
+    {"org":"33333333-cccc-4ccc-8ccc-000000000003","day":"2026-10-06","dims":{"status":"confirmed"},"n":{"visits":30,"with_invoice":30,"paid_in_full":30,"part_paid":0,"unpaid":0,"fulfilled":30}}
+   ]
+  },
+  "sales_receipts": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"mode":"upi"},"n":{"receipts":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"mode":"upi"},"n":{"receipts":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"mode":"upi"},"n":{"receipts":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"mode":"upi"},"n":{"receipts":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"mode":"upi"},"n":{"receipts":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"mode":"upi"},"n":{"receipts":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"mode":"upi"},"n":{"receipts":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"mode":"upi"},"n":{"receipts":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"mode":"upi"},"n":{"receipts":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"mode":"upi"},"n":{"receipts":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"mode":"upi"},"n":{"receipts":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"mode":"upi"},"n":{"receipts":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"mode":"upi"},"n":{"receipts":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"mode":"upi"},"n":{"receipts":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"mode":"upi"},"n":{"receipts":6}}
+   ]
+  },
+  "sales_orders": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-01","dims":{"status":"open"},"n":{"orders":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-01","dims":{"status":"open"},"n":{"orders":2}}
+   ]
+  },
+  "sales_returns": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-10","dims":{"outcome":"exchange"},"n":{"documents":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-10","dims":{"outcome":"exchange"},"n":{"documents":1}}
+   ]
+  },
+  "job_work": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"step":"issued"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"step":"received"},"n":{"records":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"step":"issued"},"n":{"records":1}}
+   ]
+  },
+  "stock_movements": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"type":"inward"},"n":{"movements":36}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"type":"sale"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"type":"inward"},"n":{"movements":36}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"type":"sale"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"type":"inward"},"n":{"movements":36}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"type":"sale"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"type":"inward"},"n":{"movements":36}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"type":"sale"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"type":"inward"},"n":{"movements":36}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"type":"sale"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"type":"inward"},"n":{"movements":36}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"type":"sale"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"type":"inward"},"n":{"movements":36}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"type":"sale"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"type":"inward"},"n":{"movements":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"type":"sale"},"n":{"movements":12}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"type":"transfer"},"n":{"movements":2}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"type":"inward"},"n":{"movements":18}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"type":"sale"},"n":{"movements":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"type":"inward"},"n":{"movements":18}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"type":"sale"},"n":{"movements":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"type":"inward"},"n":{"movements":18}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"type":"sale"},"n":{"movements":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"type":"inward"},"n":{"movements":18}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"type":"sale"},"n":{"movements":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"type":"inward"},"n":{"movements":18}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"type":"sale"},"n":{"movements":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"type":"inward"},"n":{"movements":18}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"type":"sale"},"n":{"movements":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"type":"inward"},"n":{"movements":12}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"type":"sale"},"n":{"movements":6}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"type":"transfer"},"n":{"movements":2}}
+   ]
+  },
+  "sync_jobs": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":30,"attempts":30}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":30,"attempts":30}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":30,"attempts":30}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":30,"attempts":30}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":30,"attempts":30}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":30,"attempts":30}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":30,"attempts":30}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":16,"attempts":16}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"provider":"tally","category":"erp","direction":"check","status":"failed","reason":"tally_not_running"},"n":{"jobs":3,"attempts":9}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":15,"attempts":15}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":15,"attempts":15}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":15,"attempts":15}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":15,"attempts":15}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":15,"attempts":15}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":15,"attempts":15}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"provider":"tally","category":"erp","direction":"push","status":"completed","reason":"none"},"n":{"jobs":8,"attempts":8}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"provider":"tally","category":"erp","direction":"check","status":"failed","reason":"tally_not_running"},"n":{"jobs":3,"attempts":9}}
+   ]
+  },
+  "sync_outboxes": {
+   "status": "ok",
+   "rows": []
+  },
+  "accounting_events": {
+   "status": "ok",
+   "rows": []
+  },
+  "print_jobs": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"printed"},"n":{"jobs":2,"labels_asked":24,"labels_printed":24}}
+   ]
+  },
+  "connections": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-23","dims":{"source":"books_bridge","provider":"tally","status":"connected","reason":"none"},"n":{"connections":1,"created_in_window":1,"quiet_over_7d":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-23","dims":{"source":"bridge_device","provider":"windows","status":"paired","reason":"none"},"n":{"connections":1,"created_in_window":1,"quiet_over_7d":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-23","dims":{"source":"books_bridge","provider":"tally","status":"connected","reason":"none"},"n":{"connections":1,"created_in_window":1,"quiet_over_7d":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-23","dims":{"source":"bridge_device","provider":"windows","status":"paired","reason":"none"},"n":{"connections":1,"created_in_window":1,"quiet_over_7d":0}}
+   ]
+  },
+  "master_imports": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"kind":"items","state":"confirmed"},"n":{"imports":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"kind":"supplier","state":"confirmed"},"n":{"imports":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"kind":"items","state":"confirmed"},"n":{"imports":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"kind":"supplier","state":"confirmed"},"n":{"imports":1}}
+   ]
+  },
+  "master_import_rows": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"kind":"items","state":"created"},"n":{"import_rows":180}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"kind":"supplier","state":"created"},"n":{"import_rows":22}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"kind":"items","state":"created"},"n":{"import_rows":108}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"kind":"supplier","state":"created"},"n":{"import_rows":13}}
+   ]
+  },
+  "staff_invitations": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"status":"accepted"},"n":{"invitations":3}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"status":"accepted"},"n":{"invitations":2}}
+   ]
+  },
+  "milestones": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"milestone":"first_invoice_read"},"n":{"reached_in_window":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"milestone":"first_purchase_posted"},"n":{"reached_in_window":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"milestone":"first_sale"},"n":{"reached_in_window":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"milestone":"first_job_issued"},"n":{"reached_in_window":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"milestone":"first_books_sync"},"n":{"reached_in_window":1}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{"milestone":"first_label_printed"},"n":{"reached_in_window":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"milestone":"first_invoice_read"},"n":{"reached_in_window":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"milestone":"first_purchase_posted"},"n":{"reached_in_window":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"milestone":"first_sale"},"n":{"reached_in_window":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"milestone":"first_job_issued"},"n":{"reached_in_window":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"milestone":"first_books_sync"},"n":{"reached_in_window":1}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{"milestone":"first_label_printed"},"n":{"reached_in_window":1}},
+    {"org":"33333333-cccc-4ccc-8ccc-000000000003","day":"2026-10-06","dims":{"milestone":"first_sale"},"n":{"reached_in_window":1}}
+   ]
+  },
+  "health_purchase_stock": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-02","dims":{},"n":{"posted":6,"without_stock_movement":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-09","dims":{},"n":{"posted":6,"without_stock_movement":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-16","dims":{},"n":{"posted":6,"without_stock_movement":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-23","dims":{},"n":{"posted":6,"without_stock_movement":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-11-30","dims":{},"n":{"posted":6,"without_stock_movement":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-07","dims":{},"n":{"posted":6,"without_stock_movement":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-14","dims":{},"n":{"posted":6,"without_stock_movement":0}},
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-21","dims":{},"n":{"posted":4,"without_stock_movement":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-09","dims":{},"n":{"posted":3,"without_stock_movement":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-16","dims":{},"n":{"posted":3,"without_stock_movement":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-23","dims":{},"n":{"posted":3,"without_stock_movement":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-11-30","dims":{},"n":{"posted":3,"without_stock_movement":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-07","dims":{},"n":{"posted":3,"without_stock_movement":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-14","dims":{},"n":{"posted":3,"without_stock_movement":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-21","dims":{},"n":{"posted":2,"without_stock_movement":0}}
+   ]
+  },
+  "health_sales_money": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-23","dims":{},"n":{"visits":200,"confirmed_without_invoice":0,"paid_more_than_total":0,"returned_more_than_total":0,"payment_without_sale":0}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-23","dims":{},"n":{"visits":200,"confirmed_without_invoice":0,"paid_more_than_total":0,"returned_more_than_total":0,"payment_without_sale":0}}
+   ]
+  },
+  "health_negative_stock": {
+   "status": "ok",
+   "rows": [
+    {"org":"11111111-aaaa-4aaa-8aaa-000000000001","day":"2026-12-23","dims":{},"n":{"stock_records":400,"below_zero":0,"changed_in_window":400}},
+    {"org":"22222222-bbbb-4bbb-8bbb-000000000002","day":"2026-12-23","dims":{},"n":{"stock_records":240,"below_zero":0,"changed_in_window":240}}
+   ]
+  },
+  "health_duplicate_purchases": {
+   "status": "ok",
+   "rows": []
+  },
+  "health_unattributed": {
+   "status": "ok",
+   "rows": []
+  },
+  "stuck_work": {
+   "status": "ok",
+   "rows": []
+  }
+ }
+}

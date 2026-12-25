@@ -105,6 +105,7 @@ export const SUITES = [
   { name: 'agents-marketplace-payout-audit', area: 'Marketplace settlement report audit against its own columns and the shop order list', cmd: npm('test:agents:marketplace-payout-audit'), script: 'test:agents:marketplace-payout-audit' },
   { name: 'agents-money-position', area: 'Where is my money: position statement from any one bucket, never a profit figure', cmd: npm('test:agents:money-position'), script: 'test:agents:money-position' },
   { name: 'agents-occasion-list', area: 'Occasion call list for staff: consent, do-not-contact, cadence not forecast', cmd: npm('test:agents:occasion-list'), script: 'test:agents:occasion-list' },
+  { name: 'agents-pilot-pulse', area: 'Pilot Pulse: live-use adoption, funnels, friction and data health from aggregate snapshots', cmd: npm('test:agents:pilot-pulse'), script: 'test:agents:pilot-pulse' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

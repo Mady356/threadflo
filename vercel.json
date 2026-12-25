@@ -81,7 +81,8 @@
       "claude/agent-handoffs-briefing": false,
       "claude/supplier-agents": false,
       "claude/standalone-readers": false,
-      "claude/shop-floor-agents": false
+      "claude/shop-floor-agents": false,
+      "claude/pilot-pulse": false
     }
   }
 }

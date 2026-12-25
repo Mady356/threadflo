@@ -1,0 +1,158 @@
+{
+ "schemaVersion": 1,
+ "synthetic": true,
+ "note": "An empty database: every statement ran and returned no rows.",
+ "generatedAt": "2026-12-24T12:00:00Z",
+ "window": {
+  "from": "2026-09-30T18:30:00Z",
+  "to": "2026-12-24T18:30:00Z",
+  "timezone": "Asia/Kolkata"
+ },
+ "organisations": [],
+ "signals": {
+  "organisations": {
+   "status": "ok",
+   "rows": []
+  },
+  "sign_ins": {
+   "status": "ok",
+   "rows": []
+  },
+  "people_active": {
+   "status": "ok",
+   "rows": []
+  },
+  "ops_events": {
+   "status": "ok",
+   "rows": []
+  },
+  "search_results": {
+   "status": "ok",
+   "rows": []
+  },
+  "ops_errors": {
+   "status": "ok",
+   "rows": []
+  },
+  "support_reports": {
+   "status": "ok",
+   "rows": []
+  },
+  "saved_drafts": {
+   "status": "ok",
+   "rows": []
+  },
+  "open_drafts": {
+   "status": "ok",
+   "rows": []
+  },
+  "invoice_review_drafts": {
+   "status": "ok",
+   "rows": []
+  },
+  "purchase_discards": {
+   "status": "ok",
+   "rows": []
+  },
+  "purchase_receipts": {
+   "status": "ok",
+   "rows": []
+  },
+  "invoice_uploads": {
+   "status": "ok",
+   "rows": []
+  },
+  "invoice_extractions": {
+   "status": "ok",
+   "rows": []
+  },
+  "capture_runs": {
+   "status": "ok",
+   "rows": []
+  },
+  "sales_visits": {
+   "status": "ok",
+   "rows": []
+  },
+  "sales_receipts": {
+   "status": "ok",
+   "rows": []
+  },
+  "sales_orders": {
+   "status": "ok",
+   "rows": []
+  },
+  "sales_returns": {
+   "status": "ok",
+   "rows": []
+  },
+  "job_work": {
+   "status": "ok",
+   "rows": []
+  },
+  "stock_movements": {
+   "status": "ok",
+   "rows": []
+  },
+  "sync_jobs": {
+   "status": "ok",
+   "rows": []
+  },
+  "sync_outboxes": {
+   "status": "ok",
+   "rows": []
+  },
+  "accounting_events": {
+   "status": "ok",
+   "rows": []
+  },
+  "print_jobs": {
+   "status": "ok",
+   "rows": []
+  },
+  "connections": {
+   "status": "ok",
+   "rows": []
+  },
+  "master_imports": {
+   "status": "ok",
+   "rows": []
+  },
+  "master_import_rows": {
+   "status": "ok",
+   "rows": []
+  },
+  "staff_invitations": {
+   "status": "ok",
+   "rows": []
+  },
+  "milestones": {
+   "status": "ok",
+   "rows": []
+  },
+  "health_purchase_stock": {
+   "status": "ok",
+   "rows": []
+  },
+  "health_sales_money": {
+   "status": "ok",
+   "rows": []
+  },
+  "health_negative_stock": {
+   "status": "ok",
+   "rows": []
+  },
+  "health_duplicate_purchases": {
+   "status": "ok",
+   "rows": []
+  },
+  "health_unattributed": {
+   "status": "ok",
+   "rows": []
+  },
+  "stuck_work": {
+   "status": "ok",
+   "rows": []
+  }
+ }
+}
