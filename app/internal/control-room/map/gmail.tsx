@@ -107,7 +107,7 @@ export function Gmail({ snapshot }: { snapshot: MapSnapshot }) {
   return <div className={`${base.surface} ${work.hq}`}>
     <div className={base.body}>
       <nav className={work.crumbs} aria-label="Path"><Link href={connectUrl} prefetch={false}>Connections</Link><Glyph name="chevron-right" /><strong aria-current="page">Gmail</strong></nav>
-      <header className={work.head}><div><h1>Gmail</h1><p>Conversations with the label Threadflo, from both founders’ mailboxes. HQ only reads: it never sends, changes or deletes an email.</p></div></header>
+      <header className={work.head}><div><h1>Gmail</h1><p>Conversations with the label Threadflo, from both founders’ mailboxes. HQ never changes or deletes an email. It sends one only when a founder presses Send on a reply in Sales, from that founder’s own mailbox.</p></div></header>
       {problem && <p role="alert" className={work.notice} data-tone="warn">{problem}</p>}
       {!founder ? <p role="status">Sign in as a founder to see Gmail.</p>
         : state.status === "loading" ? <p role="status">Loading emails…</p>
@@ -130,6 +130,7 @@ export function Gmail({ snapshot }: { snapshot: MapSnapshot }) {
             <small>{box.mine ? "You" : box.label ? personName(box.label) : "Other founder"}{box.seenAt && " · read " + relativeTime(box.seenAt, now) + " · " + box.conversations + (box.conversations === 1 ? " conversation" : " conversations")}</small>
             <Tag tone={said.tone}>{said.status}</Tag>
             {said.problem && <small data-warn>{said.problem}</small>}
+            {box.seenAt && <small>{box.canSend ? "Sends the replies you press Send on in Sales." : box.mine ? "Reads only. Press New script to send replies from Sales." : "Reads only."}</small>}
             {box.mine && <div className={styles.buttons}>
               {box.seenAt && <button type="button" className={work.btn} disabled={busy} onClick={() => void connect(box.id)}>New script</button>}
               <button type="button" className={work.btn} data-danger disabled={busy} onClick={() => void disconnect(box.id)}>Disconnect</button></div>}
