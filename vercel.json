@@ -75,7 +75,8 @@
       "claude/wholesale-catalogue-buyer-followup": false,
       "claude/festive-karigar-planners": false,
       "claude/returns-costing-agents": false,
-      "claude/merchant-onboarding-agent": false
+      "claude/merchant-onboarding-agent": false,
+      "claude/agent-handoffs-briefing": false
     }
   }
 }
