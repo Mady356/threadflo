@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { attentionCount } from "@/lib/living-map/hq-today";
+import { attentionCount, logisticsCount } from "@/lib/living-map/hq-today";
 import { manifestoFor } from "@/lib/living-map/manifesto";
 import { useWaitingBadge } from "../control-room/map/hq-notify";
 import { useWorkerQueue } from "../control-room/map/hq-work";
@@ -35,6 +35,6 @@ export function HqFrame({ children }: { children: ReactNode }) {
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [router]);
   return <main className={workspace.workspace}>
-    <JourneyShell selection={selection} place="today" waiting={waiting} fixture={snapshot?.designFixture} snapshot={snapshot}>{children}</JourneyShell>
+    <JourneyShell selection={selection} place="today" waiting={waiting} logistics={queue.status === "ready" && queue.data ? logisticsCount(queue.data) : 0} fixture={snapshot?.designFixture} snapshot={snapshot}>{children}</JourneyShell>
   </main>;
 }

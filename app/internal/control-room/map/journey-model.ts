@@ -13,6 +13,7 @@ export const directories = {
 };
 export const todayUrl = mapRoute + "?area=overview";
 export const workUrl = mapRoute + "?area=work";
+export const salesUrl = mapRoute + "?area=sales";
 export const logisticsUrl = mapRoute + "?area=logistics";
 export const researchUrl = mapRoute + "?area=research";
 export const connectUrl = mapRoute + "?area=connect";

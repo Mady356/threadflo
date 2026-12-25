@@ -13,6 +13,7 @@ import { passportDetails, label } from "@/lib/passport/shared";
 import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.json';
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
 import { Button } from "@/components/threadflo/ui";
+import { ItemReturns } from "@/components/threadflo/checks/ItemReturns";
 import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import { quantityUnit } from "@/lib/threadflo/quantity-unit";
@@ -294,6 +295,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                   <span>Available stock</span><strong>{onlyVariant.available === undefined ? "Unavailable" : availableLabel(onlyVariant.available, onlyVariant.unit)}</strong>
                 </Link>
                 <ItemTaxProfile key={onlyVariant.id} productId={onlyVariant.id} more fact />
+                <ItemReturns entity={data.product.entity} product={data.product.id} name={data.product.title} code={data.product.code || ""} />
                 {menu("Activity", "View recorded movements", () => setSection("activity"))}
                 {knownAttributes}
               </> : <>
@@ -305,6 +307,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 "Rates and tax classification",
                 () => setSection("pricing"),
               )}
+              <ItemReturns entity={data.product.entity} product={data.product.id} name={data.product.title} code={data.product.code || ""} />
               {menu(
                 "Stock & movements",
                 props.stockError
