@@ -648,7 +648,7 @@ function AdvanceManagementWorkspace({
         )
       )
         throw Error(
-          "Advance history changed. Refresh the original balance before continuing.",
+          "Nothing was saved. Check the advance again before continuing.",
         );
       setData({
         ...data,
@@ -1077,8 +1077,8 @@ function AdvanceManagementWorkspace({
                         : money(data.remaining),
                     )}
                     <p className="advance-note">
-                      No refund or transfer recorded. Refresh the linked advance
-                      before continuing.
+                      Nothing was saved. Check the advance again before
+                      continuing.
                     </p>
                   </>
                 ) : last?.action === "transfer" ? (
@@ -1086,22 +1086,22 @@ function AdvanceManagementWorkspace({
                     {valueRow("Customer", data.order.customer.name)}
                     {valueRow("Transferred", money(last.amount))}
                     {valueRow(
-                      "Source remaining",
+                      "Left on " + order.reference,
                       money(lastResult?.state.remaining ?? data.remaining),
                     )}
-                    {valueRow("Target increase", money(last.amount))}
+                    {valueRow("Added to " + ((transferEvent ? transferEvent.targetOrderReference : target?.reference) || "the other order"), money(last.amount))}
                     <DirectoryRecord
-                      name="Source order"
+                      name="From order"
                       detail={order.reference}
                       onClick={() => router.push(back)}
                     />
                     <DirectoryRecord
-                      name="Destination order"
+                      name="To order"
                       detail={
                         transferEvent
                           ? transferEvent.targetOrderReference ||
-                            "Open linked order"
-                          : target?.reference || "Open linked order"
+                            "Open order"
+                          : target?.reference || "Open order"
                       }
                       onClick={() =>
                         router.push(
@@ -1346,7 +1346,7 @@ function AdvanceManagementWorkspace({
         >
           {mode === "ledger"
             ? stale
-              ? "Refresh advance"
+              ? "Check again"
               : data && data.remaining > 0
                 ? "Manage advance"
                 : dueRows.length === 1

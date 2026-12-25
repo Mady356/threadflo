@@ -243,7 +243,7 @@ const document = {
     }
     await page.goto(`${base}/sales/drafts`);
     await expect(
-      page.getByRole("button", { name: "Resume Aditi Sharma", exact: true }),
+      page.getByRole("button", { name: "Open Aditi Sharma", exact: true }),
     ).toBeEnabled();
     await page
       .getByRole("button", { name: "Rename Aditi Sharma", exact: true })
@@ -327,7 +327,7 @@ const document = {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Resume Aditi — wedding", exact: true }),
+      page.getByRole("button", { name: "Open Aditi — wedding", exact: true }),
     ).toBeDisabled();
     assert.deepEqual(await cachedOperation(), original);
     await page.setViewportSize({ width: 320, height: 568 });
@@ -341,7 +341,7 @@ const document = {
       })
       .click();
     await expect(
-      page.getByRole("button", { name: "Resume Aditi — wedding", exact: true }),
+      page.getByRole("button", { name: "Open Aditi — wedding", exact: true }),
     ).toBeEnabled();
     assert.equal(await cachedOperation(), null);
     assert.equal(renameCommits, 1);

@@ -276,7 +276,7 @@ fs.mkdirSync(out, { recursive: true });
     gate = new Promise((r) => (release = r));
     await page.reload();
     await expect(screen.getByRole("status")).toHaveText(
-      "Opening original handover…",
+      "Opening…",
     );
     await shot("F19-loading-390", false);
     gate = null;

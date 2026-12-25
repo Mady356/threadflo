@@ -581,7 +581,7 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     assert.equal(writes.length, 0);
     const resume = page.getByRole("button", {
-      name: "Resume Meera Textiles",
+      name: "Open Meera Textiles",
       exact: true,
     });
     await resume.click();

@@ -280,7 +280,7 @@ export function SalesCheckoutTaxException({
       </div>
       <PrimaryActionBar flow>
         <Button variant="primary" disabled={busy || !valid} onClick={review}>
-          Save and review
+          Save and continue
         </Button>
         <Button disabled={busy} onClick={back}>
           Back to checkout

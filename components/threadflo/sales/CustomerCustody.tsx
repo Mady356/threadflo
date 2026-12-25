@@ -867,8 +867,7 @@ function CustomerCustodyWorkspace() {
           ) : sheet === "invoice" ? (
             <>
               <p>
-                Select the existing reviewed service SAC. No merchandise is
-                sold.
+                Choose the service. Nothing is sold from stock.
               </p>
               <select
                 aria-label="Reviewed service"

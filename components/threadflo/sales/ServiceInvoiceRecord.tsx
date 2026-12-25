@@ -179,6 +179,6 @@ export function IssuedServiceDocument({record, values, issuer, onDone, onPreview
         <div key={p.id}><dt>{receiptMethodLabel(p.mode)} received</dt><dd>{money(p.amount)}</dd></div>)}
       <div className="invoice-receipt-total"><dt>Outstanding</dt><dd>{money(values.due)}</dd></div>
     </dl>
-    <small>Customer-owned garment is not merchandise sold.</small>
+    <small>Service only. The garment belongs to the customer.</small>
   </SalesInvoicePaper>;
 }

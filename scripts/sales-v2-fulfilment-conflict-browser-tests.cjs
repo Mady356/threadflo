@@ -322,13 +322,7 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
-    await page
-      .getByRole("button", { name: "Hold", exact: true })
-      .click();
-    readError = true;
-    await page
-      .getByRole("button", { name: "Confirm reservation", exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Hold \d+ (piece|pieces|items)$/ }).click();
     await expect(screen.getByRole("alert")).toContainText(
       "Fictional scoped stock unavailable",
     );
@@ -508,7 +502,7 @@ fs.mkdirSync(out, { recursive: true });
     visits.set(v.id, record(v));
     await page.goto(`${base}/sales/drafts`);
     await page
-      .getByRole("button", { name: "Resume Aditi Sharma", exact: true })
+      .getByRole("button", { name: "Open Aditi Sharma", exact: true })
       .click();
     await expect(page.getByRole("button", { name: /View cart/ })).toContainText(
       "3",

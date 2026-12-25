@@ -148,7 +148,7 @@ export function SalesOrderRevisionFlow({
         )}
         {issuedReview ? (
           <div className="sales-issued-revision">
-            <p className="sales-issued-revision-status">Work already issued</p>
+            <p className="sales-issued-revision-status">Work is with the karigar</p>
             {issues.map((issue) => (
               <DirectoryRecord
                 key={issue.id + ":" + issue.version}
@@ -377,29 +377,27 @@ export function SalesOrderRevisionFlow({
               <>
                 {impacts.length ? (
                   <div className="sales-v2-source-detail">
-                    <strong>Production review required</strong>
+                    <strong>Change asked for</strong>
                     <small>
                       {linked
-                        ? `${linked} · linked work`
-                        : "Linked Production work"}
+                        ? linked
+                        : "Production work"}
                     </small>
-                    <span>Update pending</span>
+                    <span>Karigar has not agreed yet</span>
                   </div>
                 ) : null}
                 {issues.map((j) => (
                   <div className="sales-v2-source-detail" key={j.id + ":" + j.version}>
-                    <strong>Job already issued</strong>
+                    <strong>Karigar has the first instructions</strong>
                     <small>
-                      {j.reference} · original instructions v{j.version}
+                      {j.reference}
                     </small>
                     <span>Not changed</span>
                   </div>
                 ))}
                 <aside>
-                  <strong>No silent karigar update</strong>
                   <p>
-                    Production must explicitly review and acknowledge changes to
-                    work already issued.
+                    The karigar must agree before the work changes.
                   </p>
                 </aside>
               </>
