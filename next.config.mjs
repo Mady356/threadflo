@@ -25,8 +25,6 @@ const nextConfig = {
   skipMiddlewareUrlNormalize: true,
   outputFileTracingRoot: path.join(process.cwd()),
   serverExternalPackages: ['pdf-lib'],
-  // The app needs about 4 GB to build, which is all `npm run build` allows. This keeps less in memory while building.
-  experimental: { webpackMemoryOptimizations: true },
   images: {
     remotePatterns: [
       ...(publicStorageHost ? [{protocol:"https", hostname:publicStorageHost, pathname:"/storage/v1/object/public/**"}] : []),
