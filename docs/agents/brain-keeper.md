@@ -4,7 +4,7 @@
 
 ## Purpose
 
-The Brain (Google Drive) is the founders' source of truth for decisions. `AGENTS.md` asks contributors to do two things:
+Until 25 December 2026 the Brain (Google Drive) was the founders' source of truth for decisions. HQ now holds that role and the Brain is the archive (`AGENTS.md`), so this agent's proposals concern the archive; new decisions go to HQ. `AGENTS.md` asks contributors to do two things:
 
 - Verify approval before changing a business workflow or the information it records.
 - Update the Brain under DEC-010 / UPD-01, linking PR or test evidence and preserving prior decisions.
