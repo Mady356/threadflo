@@ -73,7 +73,8 @@
       "claude/listing-studio-agent": false,
       "claude/wholesale-catalogue-buyer-followup": false,
       "claude/festive-karigar-planners": false,
-      "claude/returns-costing-agents": false
+      "claude/returns-costing-agents": false,
+      "claude/merchant-onboarding-agent": false
     }
   }
 }

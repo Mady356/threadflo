@@ -324,7 +324,8 @@
     "test:agents:karigar-quality": "node --import tsx --test scripts/karigar-quality.test.ts",
     "test:agents:karigar-khata": "node --import tsx --test scripts/karigar-khata.test.ts",
     "test:agents:materials-plan": "node --import tsx --test scripts/materials-plan.test.ts",
-    "test:agents:ad-calendar": "node --import tsx --test scripts/ad-calendar.test.ts"
+    "test:agents:ad-calendar": "node --import tsx --test scripts/ad-calendar.test.ts",
+    "test:agents:merchant-onboarding": "node --import tsx --test lib/intelligence/merchant-onboarding/merchant-onboarding.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

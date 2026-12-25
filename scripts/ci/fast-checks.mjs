@@ -82,6 +82,7 @@ export const SUITES = [
   { name: 'costing-pricing', area: 'Costing & pricing agent (build-for-review)', cmd: npm('test:agents:costing-pricing'), script: 'test:agents:costing-pricing' },
   { name: 'dead-stock-rescue', area: 'Dead-stock rescue options (costing-pricing, build-for-review)', cmd: npm('test:agents:dead-stock-rescue'), script: 'test:agents:dead-stock-rescue' },
   { name: 'quote-builder', area: 'Custom and bulk order quotes (costing-pricing, build-for-review)', cmd: npm('test:agents:quote-builder'), script: 'test:agents:quote-builder' },
+  { name: 'agents-merchant-onboarding', area: 'Merchant onboarding agent: import proposal from existing-business files (read-only)', cmd: npm('test:agents:merchant-onboarding'), script: 'test:agents:merchant-onboarding' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
