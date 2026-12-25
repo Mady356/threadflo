@@ -66,6 +66,10 @@ export const SUITES = [
   { name: 'agent-listing-studio-background', area: 'Listing Studio background step (cut-out checks, product pixels preserved)', cmd: npm('test:agents:listing-studio-background'), script: 'test:agents:listing-studio-background' },
   { name: 'agent-listing-studio-capture', area: 'Listing Studio capture tools (colour truth, detail crops, bulk grouping; propose only)', cmd: npm('test:agents:listing-studio-capture'), script: 'test:agents:listing-studio-capture' },
   { name: 'agent-listing-studio-search', area: 'Listing Studio buyer search words (reviewed facts only)', cmd: npm('test:agents:listing-studio-search'), script: 'test:agents:listing-studio-search' },
+  { name: 'wholesale-catalogue', area: 'Wholesale catalogue agent (tier-safe plans, PDF)', cmd: npm('test:agents:wholesale-catalogue'), script: 'test:agents:wholesale-catalogue' },
+  { name: 'buyer-followup', area: 'Wholesale buyer follow-up agent', cmd: npm('test:agents:buyer-followup'), script: 'test:agents:buyer-followup' },
+  { name: 'reorder-rhythm', area: 'Buyer follow-up reorder rhythm (cadence, not forecast)', cmd: npm('test:agents:reorder-rhythm'), script: 'test:agents:reorder-rhythm' },
+  { name: 'exhibition', area: 'Wholesale catalogue exhibition mode (plan, order sheet, reconciliation)', cmd: npm('test:agents:exhibition'), script: 'test:agents:exhibition' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
