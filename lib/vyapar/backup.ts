@@ -34,6 +34,8 @@ export async function openBackup(file: Blob): Promise<Uint8Array> {
     if (f.locked) throw new BackupError("This backup is locked with a password. Make one without a password in Vyapar.");
     const bytes = await unpack(file, f); if (isSqlite(bytes)) return bytes;
   }
+  // The shop is there, but not as a plain file: a newer Vyapar may lock it.
+  if (files.some((f) => /\.vyp$/i.test(f.name))) throw new BackupError("Threadflo cannot open this version of Vyapar’s backup yet. Contact Threadflo and we will bring your lists in with you.");
   throw new BackupError("There is no Vyapar shop in this file. Choose the file whose name ends in .vyb.");
 }
 

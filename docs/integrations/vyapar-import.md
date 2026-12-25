@@ -49,7 +49,7 @@ The backup is opened by the page, on the merchant's own phone or computer. It is
 
 Vyapar does not publish how its file is laid out. The names we look for (`kb_items`, `kb_names`, `kb_transactions` and so on) come from what is public about it, not from Vyapar and not from a real shop's file. So:
 
-- A backup without those tables is refused. The merchant can copy the table and column names for us. They hold no items, people or amounts.
+- A backup we cannot open, or one without those tables, is refused. The merchant can copy the table and column names for us. They hold no items, people or amounts.
 - Vyapar marks each price as with or without tax using a number we cannot explain, so the merchant is asked once for each kind.
 - We do not know which way round its balances run, so the shop's own buyers and sellers decide it.
 

@@ -45,7 +45,7 @@ test("a damaged, locked or wrong file is refused in plain words and never hangs"
   const good = sqliteFile(madeUpShop), backup = zip([{ name: "photo.jpg", bytes: Buffer.alloc(50_000, 1) }, { name: "1.vyp", bytes: good }]);
   for (const file of [good, backup, zip([{ name: "1.vyp", bytes: good, store: true }])]) assert.equal((await shopOf(file)).name, "Made Up Sarees");
   const refused = async (file: Uint8Array, why: RegExp) => assert.rejects(shopOf(file), (e: Error) => e instanceof BackupError && why.test(e.message));
-  await refused(Buffer.from("Name,Phone\nA,1"), /not a Vyapar backup/); await refused(new Uint8Array(0), /not a Vyapar backup/); await refused(zip([{ name: "notes.txt", bytes: Buffer.alloc(900, 65) }]), /no Vyapar shop/);
+  await refused(Buffer.from("Name,Phone\nA,1"), /not a Vyapar backup/); await refused(new Uint8Array(0), /not a Vyapar backup/); await refused(zip([{ name: "notes.txt", bytes: Buffer.alloc(900, 65) }]), /no Vyapar shop/); await refused(zip([{ name: "1.vyp", bytes: Buffer.alloc(9000, 65) }]), /this version of Vyapar/);
   await refused(zip([{ name: "1.vyp", bytes: good, locked: true }]), /password/); await refused(backup.subarray(0, backup.length - 400), /damaged/); await refused(zip([{ name: "1.vyp", bytes: good, lie: good.length - 5000 }]), /damaged/); await refused(zip([{ name: "1.vyp", bytes: good, lie: 900 * 1024 * 1024 }]), /too large/);
   for (let i = 0; i < 400; i++) { const bad = Buffer.from(good); for (let j = 0; j <= any(4); j++) bad[any(bad.length)] = any(256); try { readShop(readSqlite(any(4) ? bad : bad.subarray(0, any(bad.length)))); } catch (e) { assert.ok(e instanceof BackupError || e instanceof RangeError, String(e)); } }
 });
