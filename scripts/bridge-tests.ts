@@ -18,6 +18,13 @@ import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, produc
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
+import { summarisePilots } from "@/lib/bridge/pilot-health-model";
+import { getWeekSummary, weekSentence } from "@/lib/bridge/week-summary";
+import { automationGate, gatedOutbox, released, OPEN_GATE } from "@/lib/bridge/review-gate";
+import { getTallyReview, releaseTallyReview, setTallyReviewMode } from "@/lib/bridge/tally-review";
+import { bridgeAttention } from "@/lib/bridge/attention";
+import { nudgeLayout, nudgeAwayFrom, cleanNudge, setupCheckLayout, sameCheckCode, newCheckCode } from "@/lib/bridge/setup-check-model";
+import { getSetupCheck, printSetupCheck, confirmSetupCheck, nudgeSetupCheck } from "@/lib/bridge/setup-check";
 import { parseTallyReceipts } from "@/lib/bridge/erp/tally-receipts";
 import { stageReceipts, listReceiptEvidence } from "@/lib/bridge/receipt-review";
 import { validateSourceRecords } from "@/lib/bridge/identity-review";
@@ -1390,6 +1397,254 @@ test("deferred refund payouts follow refund_payment → payable → original ret
  await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:cashRow.id},{status:'pending'});await pumpFinancial(ctxA,c,db);
  assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),2,'uncertain payout is never re-sent');
  assert.equal(receipts[1].amount,120);assert.equal(payable.paid,210);assert.equal(legacyNote.job.status,'completed');
+});
+
+test("Bridge status tells an owner what is wrong and what to do, in plain words", () => {
+  const now = Date.parse("2026-12-24T10:00:00Z");
+  const quiet = { jobs: { pending: 0, running: 0, failed: 0 }, failures: [], incoming: [], erpConnections: [] };
+  const pc = { id: "d1", name: "Billing PC", online: true, lastSeenAt: "2026-12-24T09:59:50Z" };
+  const printer = { id: "p1", name: "Label printer", deviceId: "d1", online: true, statusDetail: null };
+  // Nothing paired: the empty state speaks, not the status.
+  assert.deepEqual(bridgeAttention({ overview: quiet, devices: [], printers: [] }, now), []);
+  // Healthy.
+  const healthy = bridgeAttention({ overview: quiet, devices: [pc], printers: [printer] }, now);
+  assert.equal(healthy.length, 1); assert.equal(healthy[0].tone, "healthy"); assert.equal(healthy[0].title, "Everything is running");
+  // Only computer offline, with work waiting: one notice, and its printer is not blamed separately.
+  const off = bridgeAttention({ overview: { ...quiet, jobs: { pending: 3, running: 0, failed: 0 } }, devices: [{ ...pc, online: false, lastSeenAt: "2026-12-24T08:00:00Z" }], printers: [{ ...printer, online: false, statusDetail: "Billing PC is offline" }] }, now);
+  assert.equal(off.length, 1); assert.equal(off[0].tone, "error"); assert.equal(off[0].title, "Billing PC is offline");
+  assert.match(off[0].body, /^3 jobs are waiting\. It was last online 2 hr ago\. Turn the computer on/);
+  assert.match(bridgeAttention({ overview: { ...quiet, jobs: { pending: 1, running: 0, failed: 0 } }, devices: [{ ...pc, online: false, lastSeenAt: null }], printers: [] }, now)[0].body, /^1 job is waiting\. It has not come online yet\./);
+  // One of two computers offline is a warning, not an outage.
+  const partial = bridgeAttention({ overview: quiet, devices: [pc, { id: "d2", name: "Godown PC", online: false, lastSeenAt: "2026-12-23T10:00:00Z" }], printers: [] }, now);
+  assert.equal(partial.length, 1); assert.equal(partial[0].tone, "attention"); assert.equal(partial[0].title, "Godown PC is offline");
+  // Printer trouble on an online computer.
+  const jam = bridgeAttention({ overview: quiet, devices: [pc], printers: [{ ...printer, online: false, statusDetail: "Out of paper." }] }, now);
+  assert.equal(jam[0].title, "Label printer is not printing"); assert.match(jam[0].body, /^Out of paper\. Check that it is switched on/);
+  // Tally closed, a held request and a failed job reuse the existing friendly wording.
+  const tally = friendlyError("tally_not_running", { device: "Billing PC" });
+  const busy = bridgeAttention({ overview: { ...quiet,
+    erpConnections: [{ id: "e1", status: "needs_attention", error: tally } as never, { id: "e2", status: "connected", error: null } as never],
+    failures: [{ id: "j1", source: "print", title: "40 labels", subtitle: "PO-1032", error: friendlyError("submission_uncertain") } as never, { id: "j2", source: "sync", title: "Sale", subtitle: null, error: null } as never] },
+    devices: [pc], printers: [printer], heldRequests: 2 }, now);
+  assert.deepEqual(busy.map((n) => n.id), ["erp:e1", "held", "job:print:j1"]);
+  assert.equal(busy[0].title, "Could not reach TallyPrime."); assert.match(busy[0].body, /open on the Billing PC/);
+  assert.equal(busy[1].title, "2 large label requests are waiting for a check");
+  assert.match(busy[2].body, /^40 labels · PO-1032\. /);
+  assert.ok(busy.every((n) => n.tone !== "healthy"));
+  // Never a wall of alerts.
+  const many = bridgeAttention({ overview: quiet, devices: [pc], printers: Array.from({ length: 9 }, (_, i) => ({ ...printer, id: `p${i}`, online: false })) }, now);
+  assert.equal(many.length, 6);
+});
+
+test("setup check: one bordered label, read back by its code, proves the loop", async () => {
+  fresh();
+  // Nothing paired, then a computer without a printer.
+  assert.deepEqual(await getSetupCheck(ctxA), { computer: null, printer: null, otherPrinters: [], label: null, done: false });
+  const { device } = await pair(ctxA);
+  await svc.heartbeat(device, {}, null);
+  const bare = await getSetupCheck(ctxA);
+  assert.equal(bare.computer?.online, true); assert.equal(bare.printer, null);
+  await assert.rejects(printSetupCheck(ctxA), /Add your label printer/);
+  const printer = await withPrinter(ctxA, device);
+  await assert.rejects(printSetupCheck(viewer), /permission/);
+  const { jobId } = await printSetupCheck(staff);
+  const [job] = await store.select<PrintJobRow>("print_jobs", { business_id: ctxA.businessId, id: jobId });
+  assert.equal(job.kind, "test"); assert.equal(job.quantity, 1); assert.equal(job.printer_id, printer.id); assert.equal(job.entity_type, "bridge_setup_check");
+  assert.match(job.entity_id!, /^[2-9A-HJKMNP-Z]{6}$/); assert.equal(job.payload[0].fields.barcode, `TFCHECK-${job.entity_id}`);
+  // The border sits 1 mm inside every edge of the configured paper.
+  const lines = job.template_snapshot!.elements.filter((e) => e.type === "line");
+  assert.equal(lines.length, 4); assert.equal(job.template_snapshot!.width_mm, 50); assert.equal(job.template_snapshot!.height_mm, 30);
+  assert.ok(lines.every((l) => l.x >= 1 && l.y >= 1 && l.x + l.w <= 49 && l.y + l.h <= 29));
+  // A second tap while the first is on its way does not print twice.
+  await assert.rejects(printSetupCheck(staff), /already on its way/);
+  assert.equal((await getSetupCheck(ctxA)).label?.state, "waiting");
+  await store.update("print_jobs", { business_id: ctxA.businessId, id: jobId }, { status: "completed", labels_printed: 1 });
+  const printed = await getSetupCheck(ctxA);
+  assert.equal(printed.label?.state, "printed"); assert.equal(printed.done, false);
+  // Wrong code, another business and a stranger's job are all refused.
+  await assert.rejects(confirmSetupCheck(staff, { jobId, code: "AAAAAA" }), /isn't the code/);
+  await assert.rejects(confirmSetupCheck(ctxB, { jobId, code: job.entity_id }), /wasn't found/);
+  const other = await svc.createPrintJob(ctxA, { labels: label(1) });
+  await assert.rejects(confirmSetupCheck(staff, { jobId: other.job.id, code: "8901234567890" }), /wasn't found/);
+  // Typed in lower case, or scanned with its prefix, both pass.
+  await confirmSetupCheck(staff, { jobId, code: `tfcheck-${job.entity_id!.toLowerCase()}` });
+  await confirmSetupCheck(staff, { jobId, code: ` ${job.entity_id} ` });
+  const done = await getSetupCheck(ctxA);
+  assert.equal(done.done, true); assert.equal(done.label?.confirmed, true);
+  assert.equal((await store.select("bridge_events", { business_id: ctxA.businessId, kind: "setup_check_passed" })).length, 1);
+  // A failed label says why in plain words.
+  await store.update("print_jobs", { business_id: ctxA.businessId, id: jobId }, { status: "failed", error_code: "printer_offline" });
+  const failed = await getSetupCheck(ctxA);
+  assert.equal(failed.label?.state, "failed"); assert.ok(failed.label?.problem);
+});
+
+test("label nudge: a cut-off border moves that printer's labels, within limits, without touching the design", async () => {
+  assert.deepEqual(nudgeAwayFrom({ x: 0, y: 0 }, "left"), { x: 1, y: 0 }); assert.deepEqual(nudgeAwayFrom({ x: 0, y: 0 }, "bottom"), { x: 0, y: -1 });
+  assert.deepEqual(nudgeAwayFrom({ x: 5, y: 0 }, "left"), { x: 5, y: 0 }); assert.deepEqual(cleanNudge({ x: "9", y: -40 }), { x: 5, y: -5 }); assert.deepEqual(cleanNudge(null), { x: 0, y: 0 });
+  const base = setupCheckLayout(50, 30);
+  assert.equal(nudgeLayout(base, { x: 0, y: 0 }), base); assert.equal(nudgeLayout(base, null), base);
+  const right = nudgeLayout(base, { x: 2, y: -1 });
+  for (const [i, el] of right.elements.entries()) {
+    const was = base.elements[i];
+    assert.ok(el.x >= 0 && el.y >= 0);
+    if (el.type !== "text" && was.type === el.type && el.type !== "qr" && was.type !== "qr") { assert.equal(el.w, was.w); assert.equal(el.h, was.h); assert.ok(el.x + el.w <= 50.05 && el.y + el.h <= 30.05); }
+  }
+  assert.equal(right.elements.find((e) => e.id === "code")!.x, 5);
+  assert.equal(sameCheckCode("k7m2qx", "K7M2QX"), true); assert.equal(sameCheckCode("TFCHECK-K7M2QX", "K7M2QX"), true); assert.equal(sameCheckCode("K7M2Q", "K7M2QX"), false); assert.equal(sameCheckCode(123456, "123456"), false);
+  assert.match(newCheckCode(() => 0), /^2{6}$/);
+  fresh();
+  const { device } = await pair(ctxA);
+  const printer = await withPrinter(ctxA, device);
+  const before = await svc.createPrintJob(ctxA, { labels: label(1) });
+  await assert.rejects(nudgeSetupCheck(staff, { printerId: printer.id, side: "left" }), /owners and admins/);
+  await assert.rejects(nudgeSetupCheck(ctxA, { printerId: printer.id, side: "sideways" }), /Choose which side/);
+  await assert.rejects(nudgeSetupCheck(ctxA, { printerId: "nope", side: "left" }), /wasn't found/);
+  assert.deepEqual((await nudgeSetupCheck(ctxA, { printerId: printer.id, side: "left" })).nudge, { x: 1, y: 0 });
+  assert.deepEqual((await nudgeSetupCheck(ctxA, { printerId: printer.id, side: "top" })).nudge, { x: 1, y: 1 });
+  assert.deepEqual((await svc.getSettings(ctxA.businessId)).labelNudge, { [printer.id]: { x: 1, y: 1 } });
+  // Other settings survive a calibration, and a calibration survives other settings.
+  await svc.saveSettings(ctxA, { holdLabelsAbove: 500 });
+  assert.deepEqual((await svc.getSettings(ctxA.businessId)).labelNudge, { [printer.id]: { x: 1, y: 1 } });
+  // New product labels and the next test label are moved; the earlier job and the standard design are not.
+  const after = await svc.createPrintJob(ctxA, { labels: label(1) });
+  const standard = productLabelV1("50x30");
+  assert.deepEqual(before.job.template_snapshot!.elements, standard.elements);
+  assert.deepEqual(after.job.template_snapshot!.elements, nudgeLayout(standard, { x: 1, y: 1 }).elements);
+  assert.notDeepEqual(after.job.template_snapshot!.elements, standard.elements);
+  const { jobId } = await printSetupCheck(ctxA);
+  const [check] = await store.select<PrintJobRow>("print_jobs", { business_id: ctxA.businessId, id: jobId });
+  assert.equal(check.template_snapshot!.elements.find((e) => e.id === "top")!.x, 2);
+  // A reviewed purchase preview still matches: the nudge moves the print, not the design it was approved against.
+  await svc.createPrintJob(ctxA, { labels: label(1), expectedLayout: standard });
+  for (let i = 0; i < 4; i++) await nudgeSetupCheck(ctxA, { printerId: printer.id, side: "left" });
+  await assert.rejects(nudgeSetupCheck(ctxA, { printerId: printer.id, side: "left" }), /as far as Threadflo can move it/);
+  assert.deepEqual((await nudgeSetupCheck(ctxA, { printerId: printer.id, reset: true })).nudge, { x: 0, y: 0 });
+  assert.deepEqual((await svc.getSettings(ctxA.businessId)).labelNudge, {});
+});
+
+test("review first: held Tally entries are never prepared or sent until an owner releases them", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const c = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture", companyGuid: "selected-guid" } });
+  const [row] = await store.select<ErpConnectionRow>("erp_connections", { business_id: ctxA.businessId, id: c.id });
+  const scope = connectionScope(row), base = { business_id: ctxA.businessId, connection_id: c.id, connection_scope: scope };
+  const t = (minute: number) => new Date(Date.parse("2026-12-24T06:00:00Z") + minute * 60_000).toISOString();
+  const now = Date.parse(t(60));
+  // Gate rules. Existing connections have no mode and stay live.
+  assert.equal(automationGate(null), OPEN_GATE); assert.equal(automationGate({ mode: null }), OPEN_GATE); assert.equal(automationGate({ mode: "live", released_through: t(1) }), OPEN_GATE);
+  assert.deepEqual(automationGate({ mode: "review" }), { hold: true, before: null });
+  assert.equal(released(OPEN_GATE, t(5)), true); assert.equal(released({ hold: true, before: null }, t(5)), false);
+  assert.equal(released({ hold: true, before: t(10) }, t(5)), true); assert.equal(released({ hold: true, before: t(10) }, t(10)), false);
+  assert.equal(released({ hold: true, before: "2026-12-24T06:10:00.000Z" }, "2026-12-24T06:05:00.123456+00:00"), true, "Postgres timestamps compare by time, not by text");
+  // Nothing is offered until automation is on.
+  assert.deepEqual((await getTallyReview(ctxA, now)).connections, []);
+  await assert.rejects(setTallyReviewMode(ctxA, c.id, "review"), /not switched on/);
+  await store.insert("bridge_automation", { ...base, company_entity_id: "store", enabled: true, approved_by: ctxA.userId });
+  const fin = async (kind: string, minute: number, status = "pending", extra: Record<string, unknown> = {}) => (await store.insert<any>("bridge_financial_outbox", { ...base, kind, record_id: `r-${kind}-${minute}`, status, check_job_id: null, sync_job_id: null, error: null, snapshot: { record: { amount: 500 + minute }, date: "2026-12-24" }, created_at: t(minute), ...extra }))[0];
+  await store.insert("bridge_sale_outbox", { ...base, visit_id: "visit-1", status: "pending", sync_job_id: null, error: null, snapshot: { id: "visit-1", customer_id: "cu", total: 1180, document: { document: { h: { date: "2026-12-24" } } } }, created_at: t(1) });
+  await store.insert("bridge_purchase_outbox", { ...base, purchase_id: "pur-1", status: "pending", check_job_id: null, sync_job_id: null, error: null, snapshot: { h: { vchr: "PE-0042", bill_no: "INV/77", date: "2026-12-23" }, sourceTotal: 25000 }, created_at: t(2) });
+  const receipt = await fin("receipt", 3), refund = await fin("refund", 20), checking = await fin("sales_return", 30, "checking");
+  await fin("supplier_payment", 4, "blocked", { error: "Map the bank ledger first." });
+  const invoices = async (ids: string[]) => new Map(ids.map((id) => [id, "SI-0101"]));
+  const select = (gate: Parameters<typeof gatedOutbox>[3]) => gatedOutbox<{ id: string }>(store, "bridge_financial_outbox", base, gate, { limit: 5, pending: ["pending"], inFlight: ["checking"] });
+  // Live: exactly what the pump read before, pending and in-flight, oldest first.
+  const live = await getTallyReview(ctxA, now, invoices);
+  assert.equal(live.connections[0].mode, "live"); assert.equal(live.connections[0].waiting.count, 0); assert.equal(live.connections[0].needsReview.count, 1);
+  assert.deepEqual((await select(OPEN_GATE)).map((r) => r.id), [receipt.id, refund.id, checking.id]);
+  await assert.rejects(releaseTallyReview(ctxA, c.id, t(5), now), /already send automatically/);
+  // Only an owner or admin sees amounts, changes the mode or releases.
+  await assert.rejects(getTallyReview(viewer, now, invoices), /owner or admin/); await assert.rejects(getTallyReview(staff, now, invoices), /owner or admin/);
+  await assert.rejects(setTallyReviewMode(staff, c.id, "review"), /owner or admin/); await assert.rejects(setTallyReviewMode(ctxA, c.id, "sometimes"), /supported option/);
+  await setTallyReviewMode(ctxA, c.id, "review");
+  const held = await getTallyReview(ctxA, now, invoices);
+  assert.equal(Date.parse(held.connections[0].waiting.through!), Date.parse(t(20)) + 1); assert.equal(held.connections[0].mode, "review"); assert.equal(held.connections[0].company, "Fixture");
+  assert.deepEqual(held.connections[0].waiting.entries.map((e) => [e.kindLabel, e.reference, e.amount, e.date]), [["Sale", "SI-0101", 1180, "2026-12-24"], ["Purchase", "PE-0042", 25000, "2026-12-23"], ["Customer payment", null, 503, "2026-12-24"], ["Refund", null, 520, "2026-12-24"]]);
+  assert.equal(held.connections[0].needsReview.entries[0].problem, "Map the bank ledger first.");
+  // Held: the pumps see nothing pending. An entry already being checked carries on.
+  assert.deepEqual((await select({ hold: true, before: null })).map((r) => r.id), [checking.id]);
+  const untouchable = new Proxy({}, { get() { throw new Error("a held entry reached the database"); } }) as never;
+  await store.update("bridge_financial_outbox", { business_id: ctxA.businessId, id: checking.id }, { status: "blocked" });
+  const jobsBefore = await store.count("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id });
+  await pumpFinancial(ctxA, row, untouchable, { hold: true, before: null });
+  await pumpPurchases(ctxA, row, untouchable, { hold: true, before: null });
+  assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id }), jobsBefore, "nothing was read from or written to Tally");
+  assert.equal((await store.select<any>("bridge_financial_outbox", { business_id: ctxA.businessId, id: receipt.id }))[0].status, "pending");
+  // Release what the owner saw at minute 10: the refund recorded at minute 20 keeps waiting.
+  await assert.rejects(releaseTallyReview(viewer, c.id, t(10), now), /owner or admin/);
+  await assert.rejects(releaseTallyReview(ctxA, c.id, t(600), now), /Open the list again/); await assert.rejects(releaseTallyReview(ctxA, c.id, "soon", now), /Open the list again/);
+  assert.equal((await releaseTallyReview(ctxA, c.id, t(10), now)).through, t(10));
+  const [automation] = await store.select<any>("bridge_automation", { business_id: ctxA.businessId, connection_id: c.id });
+  assert.deepEqual((await select(automationGate(automation))).map((r) => r.id), [receipt.id]);
+  const after = await getTallyReview(ctxA, now, invoices);
+  assert.deepEqual(after.connections[0].waiting.entries.map((e) => e.kindLabel), ["Refund"]);
+  // An older view can't pull the release point backwards.
+  assert.equal((await releaseTallyReview(ctxA, c.id, t(5), now)).through, t(10));
+  // Today's delivery, India day: what Tally accepted, refused, and what needs a look.
+  const job = (operation: string, status: string, error_code: string | null, minute: number) => store.insert("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id, device_id: device.id, category: "export", operation, direction: "push", title: operation, status, error_code, connection_scope: scope, created_at: t(minute) });
+  await job("create_sale", "completed", null, 5); await job("create_sale", "completed", null, 6); await job("create_purchase", "failed", "tally_missing_ledger", 7);
+  await job("create_settlement", "failed", "write_uncertain", 8); await job("create_return", "queued", null, 9); await job("get_payments", "completed", null, 9); await job("create_sale", "completed", null, -60 * 24);
+  const today = (await getTallyReview(ctxA, now, invoices)).connections[0].today;
+  assert.deepEqual(today, { accepted: 2, failed: 1, uncertain: 1, onTheWay: 1, problems: [{ title: "A ledger is missing in Tally.", count: 1 }] });
+  // A full page never releases rows it could not load.
+  await store.insert("bridge_sale_outbox", Array.from({ length: 501 }, (_, i) => ({ ...base, visit_id: `bulk-${i}`, status: "pending", sync_job_id: null, error: null, snapshot: { total: 1 }, created_at: new Date(Date.parse(t(21)) + i * 1000).toISOString() })));
+  const big = (await getTallyReview(ctxA, now, invoices)).connections[0].waiting;
+  const releasable = await gatedOutbox<any>(store, "bridge_sale_outbox", base, { hold: true, before: big.through }, { limit: 1000, pending: ["pending"], inFlight: [] });
+  assert.ok(!releasable.some((r) => r.visit_id === "bulk-500")); assert.ok(releasable.some((r) => r.visit_id === "bulk-400"));
+  // Back to live clears the release point, and everything flows as before.
+  await setTallyReviewMode(ctxA, c.id, "live");
+  const [again] = await store.select<any>("bridge_automation", { business_id: ctxA.businessId, connection_id: c.id });
+  assert.equal(again.mode, "live"); assert.equal(again.released_through, null); assert.equal(automationGate(again), OPEN_GATE);
+  assert.equal((await store.select("bridge_events", { business_id: ctxA.businessId, audit: true, kind: ["tally_review_mode", "tally_review_released"] })).length, 4);
+  // Another business sees none of it.
+  assert.deepEqual((await getTallyReview(ctxB, now)).connections, []); await assert.rejects(setTallyReviewMode(ctxB, c.id, "review"), /wasn't found/);
+});
+
+test("week summary counts only finished work, never tests, reads or other businesses", async () => {
+  fresh();
+  const now = Date.parse("2026-12-24T10:00:00Z"), day = (n: number) => new Date(now - n * 86400_000).toISOString();
+  assert.equal(weekSentence(await getWeekSummary(ctxA, now)), null);
+  const print = (over: Record<string, unknown>) => store.insert("print_jobs", { business_id: ctxA.businessId, kind: "labels", title: "x", quantity: 50, labels_printed: 50, status: "completed", completed_at: day(1), ...over });
+  await print({}); await print({ labels_printed: 1200, completed_at: day(6) }); await print({ kind: "document", labels_printed: 1 });
+  await print({ completed_at: day(8) }); await print({ status: "failed" }); await print({ kind: "test" }); await print({ business_id: ctxB.businessId });
+  const sync = (operation: string, status = "completed") => store.insert("sync_jobs", { business_id: ctxA.businessId, operation, status, category: "export", direction: "push", title: "x", completed_at: day(2) });
+  await sync("create_sale"); await sync("create_settlement"); await sync("get_payments"); await sync("create_purchase", "failed");
+  const week = await getWeekSummary(ctxA, now);
+  assert.deepEqual(week, { labels: 1250, labelsAtLeast: false, documents: 1, entries: 2 });
+  assert.equal(weekSentence(week), "Printed 1,250 labels and 1 document, and posted 2 accounting entries.");
+  assert.equal(weekSentence({ labels: 0, labelsAtLeast: false, documents: 0, entries: 1 }), "Posted 1 accounting entry.");
+});
+
+test("pilot health ranks businesses worst first from counts and statuses only", () => {
+  const now = Date.parse("2026-12-24T10:00:00Z"); // 15:30 IST
+  const at = (minutesAgo: number) => new Date(now - minutesAgo * 60_000).toISOString();
+  const device = (business_id: string, minutesAgo: number | null) => ({ id: `d-${business_id}`, business_id, name: "Billing PC", os: "windows", bridge_version: "0.5.1", last_seen_at: minutesAgo === null ? null : at(minutesAgo), revoked_at: null });
+  const print = (business_id: string, status: string, minutesAgo: number, extra: Record<string, unknown> = {}) => ({ business_id, status, error_code: null, quantity: 10, labels_printed: status === "completed" ? 10 : 0, created_at: at(minutesAgo), completed_at: status === "completed" || status === "failed" ? at(minutesAgo) : null, ...extra });
+  const sync = (business_id: string, status: string, minutesAgo: number, error_code: string | null = null) => ({ business_id, status, error_code, direction: "push", created_at: at(minutesAgo), completed_at: status === "queued" ? null : at(minutesAgo) });
+  const pilots = summarisePilots({
+    businesses: [
+      { id: "ok", name: "Healthy shop", isDemo: false }, { id: "off", name: "Offline shop", isDemo: false },
+      { id: "tally", name: "Tally shop", isDemo: false }, { id: "new", name: "New shop", isDemo: false },
+      { id: "stuck", name: "Stuck shop", isDemo: true }, { id: "quiet", name: "Quiet shop", isDemo: false },
+    ],
+    devices: [device("ok", 0.5), device("off", 180), device("tally", 0.2), device("stuck", 0.2), device("quiet", 600), { ...device("ok", 0.1), id: "revoked", revoked_at: at(5) }],
+    connections: [
+      { id: "c1", business_id: "tally", provider: "tally", display_name: "TallyPrime", status: "needs_attention", last_error_code: "tally_not_running", last_sync_at: at(300) },
+      { id: "c2", business_id: "ok", provider: "tally", display_name: "TallyPrime", status: "connected", last_error_code: null, last_sync_at: at(3) },
+    ],
+    printJobs: [print("ok", "completed", 30), print("ok", "completed", 60 * 20), print("off", "queued", 100), print("off", "queued", 90), print("stuck", "queued", 12), print("ok", "failed", 60 * 30, { error_code: "printer_offline" })],
+    syncJobs: [sync("ok", "completed", 10), sync("tally", "failed", 60 * 26, "tally_not_running"), sync("tally", "failed", 60 * 27, "tally_not_running"), sync("tally", "failed", 60 * 28, "timeout")],
+  }, now, (code) => friendlyError(code).title);
+  assert.deepEqual(pilots.map((p) => [p.name, p.state]), [["Offline shop", "down"], ["Stuck shop", "down"], ["Tally shop", "attention"], ["Healthy shop", "healthy"], ["New shop", "idle"], ["Quiet shop", "idle"]]);
+  const by = Object.fromEntries(pilots.map((p) => [p.businessId, p]));
+  assert.equal(by.off.headline, "Computer offline with 2 jobs waiting."); assert.equal(by.off.oldestWaitingAt, at(100));
+  assert.equal(by.stuck.headline, "1 job has been waiting more than 5 minutes."); assert.equal(by.stuck.isDemo, true);
+  assert.equal(by.tally.headline, "Could not reach TallyPrime.");
+  assert.deepEqual(by.tally.topProblems[0], { title: "Could not reach TallyPrime.", count: 2 }); assert.equal(by.tally.topProblems.length, 2);
+  // Today is the India day: 20 hours ago was yesterday there, so only one print job and 10 labels count.
+  assert.deepEqual(by.ok.today, { labelsPrinted: 10, printDone: 1, printFailed: 0, entriesDone: 1, entriesFailed: 0 });
+  assert.deepEqual(by.ok.week, { printDone: 2, printFailed: 1, entriesDone: 1, entriesFailed: 0 });
+  assert.equal(by.ok.computers.length, 1, "revoked computers are not shown"); assert.equal(by.ok.computers[0].version, "0.5.1");
+  assert.equal(by.new.headline, "No computer paired yet."); assert.equal(by.quiet.headline, "Computer is offline. Nothing is waiting.");
 });
 
 (async () => {

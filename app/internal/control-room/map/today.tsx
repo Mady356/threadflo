@@ -8,7 +8,7 @@ import { manifestoFor } from "@/lib/living-map/manifesto";
 import { sinceLastVisit, type Update } from "@/lib/living-map/today";
 import { attentionItems, foldedSummary, macRows, recentDecisions, runningCards, runningCount, type AttentionItem, type MacRow, type RunningCard,
   type TodayContext } from "@/lib/living-map/hq-today";
-import { readNotesView, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
+import { isChatNote, readNotesView, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { dueChoices, dueText, editedBy, isOverdue, listCount, personName, positionBetween, readTodosView, sourceText, todoChangesSince,
   todoLists, todoProblem, todoSecretMessage, type TodoList, type TodosView, type TodoView } from "@/lib/living-map/hq-todos-view";
 import { errorText, jobStatus, type WorkerJobView } from "@/lib/living-map/hq-work";
@@ -67,7 +67,10 @@ export function Today({ snapshot, reviews, queue }: { reviews: Reviews; snapshot
       <div><h1>Today</h1>
         <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}.
           {today && (today.since ? " You were last here " + visitTime(today.since) + "." : " This is your first visit.")}</p></div>
-      {founder && <Link className={work.btn} data-primary href={workUrl} prefetch={false}><Glyph name="plus" />New work</Link>}
+      {founder && <div className={styles.headActions}>
+        {data?.whatsapp && <Link className={work.btn} href="/internal/communication-pilot" prefetch={false}><Glyph name="message-circle" />WhatsApp</Link>}
+        <Link className={work.btn} data-primary href={workUrl} prefetch={false}><Glyph name="plus" />New work</Link>
+      </div>}
     </header>
     {!founder ? <>
       <p role="status" className={styles.quietText}>Sign in as a founder to see what needs attention, what is running and the to-do lists.</p>
@@ -100,11 +103,11 @@ function Attention({ items, queue, snapshot, notes, founders }: { items: Attenti
     <h2 id="today-attention">Needs attention{items.length > 0 && <span className={styles.count} data-tone="warn">{items.length}</span>}</h2>
     {queue.status === "loading" ? <p role="status" className={styles.sub}>Checking what waits for you…</p>
       : queue.status === "unset" ? <Quiet icon="laptop" title="The Mac queue isn’t set up on this HQ yet.">
-        Needs attention reads the queue, Slack notes and Logistics through it. The rest of HQ works as usual.</Quiet>
+        Needs attention reads the queue, notes and Logistics through it. The rest of HQ works as usual.</Quiet>
       : queue.status === "failed" ? <div role="status"><p className={styles.sub}>Couldn’t load what needs attention.</p>
         <button type="button" className={work.btn} onClick={queue.reload}>Retry</button></div>
       : !items.length ? <Quiet icon="circle-check" tone="ok" title="Nothing needs you right now">
-        Plans to approve, questions from Slack, stopped jobs and renewals will show up here as they come in.</Quiet>
+        Plans to approve, open questions, stopped jobs and renewals will show up here as they come in.</Quiet>
       : <>
         <p className={styles.sub}>Waiting on one of you. Most urgent first.</p>
         <ul className={styles.list}>{rows.map(item => {
@@ -235,7 +238,7 @@ function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send }
     </header>
     <QuickAdd owner={list.owner} people={view.people} today={view.today} send={send} />
     {!list.open.length ? <div className={styles.clear}><strong>All clear for {name}</strong>
-      <small>Add one above, or type /hq todo in Slack and HQ will put it here.</small></div>
+      <small>Add one above, type /hq todo in Slack, or ask a connected chat to add it.</small></div>
       : <ul className={styles.list}>{list.open.map(todo => <TodoRow key={todo.id} todo={todo} view={view} jobs={jobs} snapshot={snapshot} since={since} send={send}
         dragging={drag?.id === todo.id} line={target?.id === todo.id ? (target.after ? "after" : "before") : null}
         onDragStart={() => setDrag(todo)} onDragEnd={() => { setDrag(null); setTarget(null); }}
@@ -333,7 +336,7 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, dragging, line, onDr
     : <span><Glyph name="hash" />{sourceText(todo)}</span>)
     : todo.source === "job" && todo.sourceRef ? <Link href={jobUrl(todo.sourceRef)} prefetch={false}><Glyph name="repeat-2" />
       {"From job" + (job ? " · " + titleOf(snapshot, job) : "")}</Link>
-    : <span className={styles.muted}><Glyph name="plus" />{sourceText(todo)}</span>;
+    : <span className={styles.muted}><Glyph name={todo.source === "chat" ? "message-circle" : "plus"} />{sourceText(todo)}</span>;
   const dueLabel = dueText(todo, view.today);
   return <li className={styles.todo} data-done={done || undefined} data-overdue={overdue || undefined} data-dragging={dragging || undefined}
     data-line={line ?? undefined} draggable={!done && !editing} onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", todo.id); onDragStart?.(); }}
@@ -392,14 +395,14 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, dragging, line, onDr
 function Decisions({ notes, ctx, ready }: { notes: NoteView[]; ctx: TodayContext; ready: boolean }) {
   return <section className={styles.section} aria-labelledby="today-decisions">
     <h2 id="today-decisions">Recent decisions{notes.length > 0 && <small>Last 14 days</small>}</h2>
-    {!notes.length ? <p className={styles.sub}>{ready ? "No decisions sent from Slack in the last 14 days. Type /hq decision in Slack to record one."
-      : "Decisions from Slack show here once Slack notes are set up."}</p>
+    {!notes.length ? <p className={styles.sub}>{ready ? "No decisions in the last 14 days. Type /hq decision in Slack, or tell a connected chat to add one to HQ."
+      : "Decisions show here once Slack notes or chats are set up."}</p>
       : <ul className={styles.list}>{notes.slice(0, 4).map(note => <li key={note.id} className={styles.decision}>
         <Glyph name="flag" />
         <span className={styles.text}>
           <small>Decision · {note.component ? <Link href={mapHref(note.component) + "&explore=1"} prefetch={false}>{ctx.itemName(note.component)}</Link> : "Unfiled"}</small>
           <strong>{note.summary}</strong>
-          <small>{note.author ? personName(note.author) : "A founder"} · decided {ctx.day(note.at)} · from Slack</small>
+          <small>{note.author ? personName(note.author) : "A founder"} · decided {ctx.day(note.at)} · from {isChatNote(note) ? "a chat" : "Slack"}</small>
           {note.understood === "model" && <small className={styles.read}><Glyph name="eye" />Read by HQ{note.component ? " · " + ctx.itemName(note.component) : ""} · {note.confidence === "low" ? "not sure" : "high confidence"}</small>}
         </span>
         {note.permalink && <a className={styles.textLink} href={note.permalink} target="_blank" rel="noreferrer">Slack ↗</a>}
@@ -434,7 +437,7 @@ function Since({ rows, reviews, since, extra }: { rows: Update[]; reviews: Revie
     {reviews.feed.source !== "github" && merged.some(row => row.kind === "pull") && <p className={styles.sub}>
       {reviews.feed.source === "snapshot" ? "Pull requests come from the saved review. Automatic GitHub checks are off." : "GitHub could not be reached; pull requests may be out of date."}</p>}
     {!merged.length ? <Quiet icon="sun" title={since ? "Quiet since " + clock(since) : "Nothing new yet"}>
-      No new jobs, pull requests or Slack notes. A good time to pick the next check from the Map.</Quiet>
+      No new jobs, pull requests or notes. A good time to pick the next check from the Map.</Quiet>
       : <ul className={styles.list}>{list.map(row => {
         const body = <>
           {row.kind === "pull" ? <ChangeIcon state={row.state ?? ""} /> : <Glyph name={row.icon} />}

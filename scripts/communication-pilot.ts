@@ -69,8 +69,8 @@ async function run(db: Pool, store: SqlPilotStore) {
       return;
 
     case "add-account": {
-      const provider = need("provider") === "meta" ? "meta_cloud_api" : flags.get("provider") === "periskope" ? "periskope" : null;
-      if (!provider) throw Error("--provider must be meta or periskope");
+      const provider = ({ meta: "meta_cloud_api", periskope: "periskope", mac: "linked_device" } as const)[need("provider")] ?? null;
+      if (!provider) throw Error("--provider must be meta, periskope or mac");
       const owner = need("owner");
       const policy = parsePolicy({ mode: need("mode"), numbers: list("numbers"), groups: list("groups") });
       const viewers = [...new Set([owner, ...list("viewers")].map((v) => v.toLowerCase()))];
@@ -144,7 +144,7 @@ async function run(db: Pool, store: SqlPilotStore) {
     case "revoke": {
       const a = await account(positional[0]);
       await db.query("update threadflo_hq.whatsapp_accounts set state = 'revoked', revoked_at = now() where id = $1", [a.id]);
-      console.log(`Revoked ${a.id}: no new events are stored. Also disconnect on the provider side (${providerFor(a).kind === "meta_cloud_api" ? "WhatsApp Business app and Meta Business Manager" : "Periskope and WhatsApp Linked devices"}). Stored data stays until \`delete\`.`);
+      console.log(`Revoked ${a.id}: no new events are stored. Also disconnect on the provider side (${providerFor(a).kind === "meta_cloud_api" ? "WhatsApp Business app and Meta Business Manager" : "WhatsApp > Linked devices, and Periskope if it is used"}). Stored data stays until \`delete\`.`);
       return;
     }
 

@@ -8,7 +8,7 @@ Two HQs existed and did not sync: the repository HQ (Vercel project `threadflo-h
 
 ## Shape
 
-Four places, one top navigation:
+Five places, one top navigation:
 
 - **Today** (v2, 21 December 2026): Needs attention, Running now, one to-do list per founder, Recent decisions, Since you were last here ([hq-today.md](hq-today.md)). The number of things that need attention is shown beside Today on every page and in the tab title.
 - **Map**: five parts, shown as tabs. Every item has one home. Other parts link to it.
@@ -19,6 +19,7 @@ Four places, one top navigation:
   - **Integrations**: someone else's system that can break without a Threadflo change.
 - **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
 - **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, document links and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)).
+- **Research** (23 December 2026): what the founders' Claude and ChatGPT chats settled, by topic. See [hq-research.md](hq-research.md).
 
 Vocabulary shown to founders: goal, note, work, decision.
 

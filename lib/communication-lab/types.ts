@@ -42,7 +42,7 @@ export type Capabilities = Record<CapabilityKey, { support: Support; note?: stri
 
 // ── Provider-side shapes (what a provider hands the engine after normalising) ─
 
-export type ProviderKind = "simulated_linked_device" | "simulated_cloud_api" | "periskope" | "meta_cloud_api";
+export type ProviderKind = "simulated_linked_device" | "simulated_cloud_api" | "periskope" | "meta_cloud_api" | "linked_device";
 
 export type NormalizedEvent =
   | {
@@ -54,6 +54,8 @@ export type NormalizedEvent =
       providerMessageId: string;
       sender: ProviderIdentity;
       fromBusiness: boolean; // sent by the connected number itself
+      /** Groups: the message mentions the connected number, or replies to it. */
+      addressedToUs?: boolean;
       sentAt: string;
       sequence: number | null; // only when the provider supplies one
       body: MessageBody;

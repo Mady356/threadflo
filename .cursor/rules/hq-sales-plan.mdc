@@ -1,0 +1,9 @@
+---
+description: Building the HQ Sales CRM (board, Gmail, call notes) from docs/plans/hq-sales.md
+globs: lib/hq-sales/**,app/api/internal/hq-worker/sales/**,app/api/internal/hq-sales/**,docs/plans/hq-sales.md
+alwaysApply: false
+---
+- `docs/plans/hq-sales.md` is the plan. Read its rules before any change. Do only the first unticked step.
+- Never edit the plan or tick a step. `node scripts/plans/loop.mjs docs/plans/hq-sales.md --check` checks the step and ticks it.
+- Never weaken, skip or delete a test to make a check pass.
+- Stop at a FOUNDER line. Never merge, deploy, run SQL against a real database, or read `.env*`.

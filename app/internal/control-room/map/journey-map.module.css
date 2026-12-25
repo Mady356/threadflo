@@ -60,6 +60,9 @@
   font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
 }
 .aside { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.connect { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 9px; color: var(--hq-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.connect:hover { background: var(--hq-hover); }
+.connect[aria-current] { color: var(--hq-accent); background: var(--hq-soft); }
 .people { display: flex; margin: 0; padding: 0; list-style: none; }
 .people li {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--hq-soft);
@@ -138,13 +141,19 @@
   padding: 8px 13px; border: 1px solid var(--hq-rule); border-radius: 9px;
 }
 .focus a svg { width: 14px; height: 14px; }
+@media (max-width:1240px) {
+  .connect { padding: 0 10px; }
+  .connect span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (max-width:1099px) {
+  .top { flex-wrap: wrap; padding-block: 10px 8px; }
+  .top > nav { order: 3; width: 100%; }
   .land { padding: 32px 4.5%; }
   .stack { gap: 14px; }
   .land .node, .land .trunk { padding: 9px 13px; }
 }
 @media (max-width:735px) {
-  .top { padding: 0 16px; column-gap: 14px; }
+  .top { padding-inline: 16px; column-gap: 14px; }
   .top > nav a { padding: 8px 10px; gap: 6px; }
   .parts { flex-wrap: wrap; padding: 8px 14px; }
   .land, .land[data-many="true"] { column-gap: 6%; padding: 24px 3.5%; grid-template-columns: minmax(0,.86fr) minmax(0,1.16fr) minmax(0,1.5fr); }
@@ -176,7 +185,7 @@
   .stack[data-next] .node { gap: 3px; padding-inline: 6px; }
 }
 @media (pointer:coarse) {
-  .top > nav a, .tools summary, .focus a, .parts nav:first-child a { min-height: 44px; display: flex; align-items: center; }
+  .top > nav a, .tools summary, .focus a, .connect, .parts nav:first-child a { min-height: 44px; display: flex; align-items: center; }
 }
 @media (prefers-reduced-motion:reduce) { .land .node { transition: none; } }
 

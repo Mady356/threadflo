@@ -28,11 +28,14 @@ import {
   type CloudJob,
 } from "../lib/bridge/zoho/types";
 import { cloudPlans } from "../lib/bridge/zoho/source";
+import { PREVIEW_LIMIT, previewPosting, readOnlyApi } from "../lib/bridge/zoho/preview";
 import { receiptProof } from "../lib/bridge/zoho/receipts";
 import { assertOAuthContext } from "../lib/integrations/accounting/providers/zoho-books/oauth-state";
 import { cloudOwner } from "../lib/bridge/zoho/service";
 import { cloudJobFailure } from "../lib/bridge/zoho/worker";
 import { assertRecovery } from "./recovery-conformance";
+// These suites exercise posting itself. The lock has its own suite: zoho-write-lock-tests.ts.
+process.env.ZOHO_BOOKS_WRITES = "on";
 const id = (n: number) =>
   `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const mappings: ZohoMappings = [
@@ -735,6 +738,12 @@ async function sourceCases() {
         limit() {
           return query;
         },
+        order() {
+          return query;
+        },
+        in() {
+          return query;
+        },
         single: async () => {
           const r = all();
           return {
@@ -878,6 +887,46 @@ async function sourceCases() {
   console.log(
     "PASS canonical planning: saved inclusive/exclusive totals, exact approved masters/units, original invoice links, receipts/refunds/payments/returns, branch isolation and unchanged codes/barcodes",
   );
+  // Posting check: the same fixture, read-only.
+  const connection = { id: conn, provider_organization_id: "100" } as any;
+  const preview = (over: Partial<ZohoApi> = {}) =>
+    previewPosting(db as any, connection, business, group, branch, { ...api, ...over });
+  const result = async (over: Partial<ZohoApi> = {}) =>
+    Object.fromEntries((await preview(over)).rows.map((r) => [r.kind, r]));
+  let checked = await result();
+  assert.equal(checked.sale.result, "matches");
+  assert.equal(checked.sale.number, "EXISTING-SALE");
+  assert.equal(checked.sale.total, 210);
+  assert.equal(checked.purchase.result, "matches");
+  checked = await result({
+    get: async (path, q) => {
+      const body = await api.get(path, q);
+      return path === "/invoices/901" ? { invoice: { ...body.invoice, total: 999 } } : body;
+    },
+  });
+  assert.equal(checked.sale.result, "differs");
+  assert.equal(checked.purchase.result, "matches", "one bad document does not hide another");
+  const saved = tables.accounting_entity_links;
+  tables.accounting_entity_links = saved.filter((l) => !["sales_invoice", "purchase_entry"].includes(l.local_entity_type));
+  checked = await result();
+  assert.equal(checked.sale.result, "ready");
+  assert.equal(checked.purchase.result, "ready");
+  tables.accounting_entity_links = saved.filter((l) => l.local_entity_type !== "customer");
+  checked = await result();
+  assert.equal(checked.sale.result, "review");
+  assert.match(checked.sale.detail!, /not linked to Zoho yet/);
+  tables.accounting_entity_links = saved;
+  await assert.rejects(
+    preview({ get: async () => { throw new AccountingError("Zoho authentication failed", { code: "auth_failed" }); } }),
+    /authentication/,
+    "an expired sign-in is not reported as a document problem",
+  );
+  assert.equal(JSON.stringify(tables), before, "The check changes nothing");
+  assert.equal(PREVIEW_LIMIT, 5);
+  let posts = 0;
+  await assert.rejects(readOnlyApi({ ...api, post: async () => { posts++; return {}; } }).post("/invoices", {}), /never writes/);
+  assert.equal(posts, 0);
+  console.log("PASS posting check: ready, matching, different and unlinked documents; no writes even with the lock open; outages stop the check");
 }
 async function main() {
   await clientCases();

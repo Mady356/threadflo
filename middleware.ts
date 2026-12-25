@@ -11,6 +11,8 @@ import { bridgeUrl, isBridgeHost, isBridgePassthroughPath } from "@/lib/bridge/h
 import { hostedHqConfig, isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
 import { hostedHqChatGptReader, hqChatGptConsentPath, hqChatGptMcpPath, hqChatGptMetadataPath } from "@/lib/observability/hosted-hq-chatgpt-config";
 
+import { hqChatConnectionsPath, hqChatConsentPath, hqChatDecidePath, hqChatOpenRoutes } from "@/lib/observability/hosted-hq-chat-config";
+
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
 const PUBLIC_ASSETS = new Set([
@@ -27,7 +29,12 @@ const HQ_SERVICE_WORKER = "/hq-sw.js";
 // people write), the /hq slash command and interactivity (the "Send to HQ" shortcut and its form).
 const HQ_SLACK_ROUTES = ["/api/internal/hq-slack/events", "/api/internal/hq-slack/commands", "/api/internal/hq-slack/interactions"];
 // WhatsApp providers for founders' own numbers. Each request is signed; each route checks the signature itself.
-const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-whatsapp/periskope"];
+const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-whatsapp/periskope", "/api/internal/hq-whatsapp/connector"];
+
+// The script in a founder's own Google account that sends labelled emails. The route checks its key itself.
+const HQ_MAIL_ROUTE = "/api/internal/hq-mail/gmail";
+// A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
+const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
 
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
@@ -84,8 +91,8 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/auth/me", "/api/auth/signout",
-      "/internal/communication-pilot"];
+      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/research", "/api/internal/hq-worker/mail", "/api/auth/me", "/api/auth/signout",
+      "/internal/communication-pilot", ...(config?.pilot ? [] : [hqChatConsentPath, hqChatDecidePath, hqChatConnectionsPath])];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
@@ -96,16 +103,23 @@ async function handleRequest(request: NextRequest) {
     // Each approved HQ route verifies its own session or scoped tool credential.
     if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
     // Enrolled Macs authenticate every worker call with a short-lived device token. No session is involved.
-    if (["enrol", "token", "claim", "heartbeat", "report", "result"].some(name => pathname === `/api/internal/hq-worker/${name}`)) {
+    if (["enrol", "token", "claim", "heartbeat", "report", "result", "picture"].some(name => pathname === `/api/internal/hq-worker/${name}`)) {
       return NextResponse.next();
     }
     // Slack for the founders' channel. Slack signs every request; each route checks the signature. POST only.
     if (HQ_SLACK_ROUTES.includes(pathname)) {
       return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     }
+    if (pathname === HQ_CLOUD_ROUTE && !config.pilot) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
+    if (pathname === HQ_MAIL_ROUTE) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     // Meta also sends a GET to confirm the subscription; Periskope only POSTs.
     if (HQ_WHATSAPP_ROUTES.includes(pathname)) {
       return request.method === "POST" || (request.method === "GET" && pathname.endsWith("/meta")) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
+    }
+    // The HQ connector for Claude chats: discovery, sign-in and the connector itself. Claude has no founder session here;
+    // each route checks its own proof (docs/architecture/hq-chat-connector.md). The consent page needs a session, above.
+    if (Object.hasOwn(hqChatOpenRoutes, pathname)) {
+      return !config.pilot && hqChatOpenRoutes[pathname].includes(request.method) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     }
     // Read-only Living Map routes added with the explorer (#116). Each checks the founder itself.
     const livingMapReads = pathname === "/api/internal/living-map/atlas" || /^\/api\/internal\/living-map\/nodes\/[^/]+$/.test(pathname);
@@ -251,6 +265,12 @@ export async function middleware(request: NextRequest) {
   if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname)
     && !isMarketingHost(request.headers.get("host"))) {
     response.headers.set("Cache-Control", "private, no-store");
+  }
+  if (pathname === hqChatConsentPath) {
+    // Nobody can put the Allow button inside their own page. same-origin, not no-referrer: the form must send its Origin.
+    response.headers.set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
+    response.headers.set("X-Frame-Options", "DENY");
+    response.headers.set("Referrer-Policy", "same-origin");
   }
   return response;
 }
