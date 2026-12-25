@@ -25,7 +25,7 @@ const { pathToFileURL } = require("node:url");
     window.sent = [];
     window.showInstalledPrinters = () => { available = true; };
     window.threadfloBridge = {
-      status: async () => ({ paired, online: paired, version: "0.5.1", businessName: "Fixture Textiles", deviceName: "Windows counter", printers: available ? native : [] }),
+      status: async () => ({ paired, online: paired, version: "0.5.2", businessName: "Fixture Textiles", deviceName: "Windows counter", printers: available ? native : [] }),
       workspace: async () => ({ printers, jobs: job.rawStatus === "failed" ? [view(job)] : [], connections: [] }),
       pair: async (code) => { if (code === "TF-AAA-AAA") throw Error("Expired pairing code"); paired = true; },
       unpair: async () => { paired = false; },
@@ -125,7 +125,7 @@ const { pathToFileURL } = require("node:url");
     assert.equal((await button("Cancel").boundingBox()).width, 90);
     await shot("2915-9671");
     await button("Print test label").click();
-    await page.getByText("OS queue accepted", { exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Sent to printer", exact: true }).waitFor();
     await shot("2915-9698");
     await button("Did not print").click();
     await heading("Barcode printer").waitFor();
@@ -138,7 +138,7 @@ const { pathToFileURL } = require("node:url");
     await button("Close without reprinting").waitFor();
     await button("Review whole batch or remainder").click();
     await button("Reprint 12 labels").waitFor();
-    await button(/^Unacknowledged part/).click();
+    await button(/^Only what may not have printed/).click();
     await button("Reprint 10 labels").waitFor();
     await button("Cancel").click();
     await button("Review reprint").click();

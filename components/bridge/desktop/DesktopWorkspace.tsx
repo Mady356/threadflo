@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ShopImport } from "../ShopImport";
-import { BridgeAction, BridgeBrand, BridgeRow, ScreenTitle } from "./Chrome";
+import { BridgeAction, BridgeBrand, BridgeNotice, BridgeRow, ScreenTitle } from "./Chrome";
 import { PrintersWorkspace } from "./PrintersWorkspace";
 import { TallyPaymentAccounts } from "./TallyPaymentAccounts";
 import { TallyReview } from "./TallyReview";
@@ -12,6 +12,7 @@ import {
   tallyCompanies,
   type DesktopAdapter,
   type NativeStatus,
+  type StartupState,
   type Workspace,
 } from "./adapter";
 import "../bridge.css";
@@ -49,6 +50,7 @@ function tallyStatus(tally?: Tally) {
   if (!tally.setupComplete || tally.status === "pending_setup")
     return "Setup incomplete";
   if (tally.syncEnabled === false) return "Sync paused";
+  if (tally.checkFirst) return "Checking first";
   return tally.statusLabel || "Status unavailable";
 }
 
@@ -65,6 +67,8 @@ export function DesktopWorkspace({
   const [data, setData] = useState<Workspace>(empty);
   const [read, setRead] = useState(false);
   const [readError, setReadError] = useState("");
+  const [stopped, setStopped] = useState(false);
+  const [startup, setStartup] = useState<StartupState | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [pairScreen, setPairScreen] = useState<"welcome" | "code" | "done">(
@@ -87,8 +91,12 @@ export function DesktopWorkspace({
     if (activeRead.current) return activeRead.current;
     const request = (async () => {
       try {
-        const next = await adapter.status();
+        const next = await adapter.status().catch((e) => {
+          if (mounted.current) setStopped(true);
+          throw e;
+        });
         if (!mounted.current) return;
+        setStopped(false);
         setStatus(next);
         if (next.paired) {
           const workspace = await adapter.workspace();
@@ -153,6 +161,11 @@ export function DesktopWorkspace({
     setScreen(target);
   };
   const goHome = () => open("home");
+  const openSettings = () => {
+    open("settings");
+    void adapter.startup?.().then(setStartup).catch(() => setStartup(null));
+  };
+  const offline = !adapter.preview && Boolean(status && !status.online && status.lastError);
   const navigate = (target: Area) => {
     setArea(target);
     goHome();
@@ -226,6 +239,7 @@ export function DesktopWorkspace({
               <h1>Bridge connected</h1>
               {status.businessName && <strong>{status.businessName}</strong>}
               <p>This computer is paired with your workspace.</p>
+              <p>You can close this window. Bridge keeps printing in the background.</p>
               <BridgeAction
                 role="primary"
                 className="bd-wide"
@@ -335,13 +349,26 @@ export function DesktopWorkspace({
           <BridgeRow
             title="Device"
             detail={status.deviceName || "This computer"}
-            status={status.online ? "Connected" : "Offline"}
+            status={stopped ? "Not responding" : status.online ? "Connected" : "Offline"}
           />
           <BridgeRow
             title="Bridge version"
             detail={`v${status.desktopVersion || status.version}`}
             status="Installed"
           />
+          {startup?.available && (
+            <BridgeRow
+              title="Start with Windows"
+              detail={startup.enabled
+                ? "Labels print after this computer restarts"
+                : "Off. After a restart, nothing prints until someone opens Bridge"}
+              status={startup.enabled ? "On · Turn off" : "Off · Turn on"}
+              disabled={busy}
+              onClick={() => void action(async () => {
+                setStartup(await adapter.startup!(!startup.enabled));
+              })}
+            />
+          )}
           <div className="bd-actions">
             <BridgeAction
               role="contextual"
@@ -357,10 +384,9 @@ export function DesktopWorkspace({
             retained.
           </p>
           <details className="bd-diagnostic-detail">
-            <summary>Diagnostics & startup</summary>
+            <summary>Diagnostics</summary>
             <p>
-              Use the system tray to quit Bridge or change launch at Windows
-              login.
+              To quit Bridge, right-click its icon next to the Windows clock.
             </p>
             <BridgeDiagnostics status={status} tally={tally} />
           </details>
@@ -372,7 +398,7 @@ export function DesktopWorkspace({
         <>
           <ScreenTitle
             title="Unpair this computer"
-            back={() => open("settings")}
+            back={openSettings}
           />
           <h2>Unpair this Windows computer?</h2>
           <p>Local printer and Tally work will stop on this device.</p>
@@ -393,7 +419,7 @@ export function DesktopWorkspace({
             >
               Unpair
             </BridgeAction>
-            <BridgeAction onClick={() => open("settings")}>Cancel</BridgeAction>
+            <BridgeAction onClick={openSettings}>Cancel</BridgeAction>
           </div>
         </>
       );
@@ -496,7 +522,7 @@ export function DesktopWorkspace({
               {screen === "tally" && <BridgeRow
                 title={needsAttention(tally) ? "Status" : "Connection"}
                 detail={needsAttention(tally) ? "Local TallyPrime · port 9000" : String(tally.config.company || "Company awaiting verification")}
-                status={tallyStatus(tally)}
+                status={tallyStatus({ ...tally, checkFirst: false })}
               />}
               {needsAttention(tally) && screen === "tally" && (
                 <>
@@ -527,13 +553,15 @@ export function DesktopWorkspace({
               {(!needsAttention(tally) || screen === "tallyOptions") && <><BridgeRow
                 title="Accounting sync"
                 detail={
-                  tally.lastSyncAt
+                  tally.syncEnabled && tally.checkFirst
+                    ? "Entries wait until they are sent from Threadflo"
+                    : tally.lastSyncAt
                     ? `Last sync ${new Date(tally.lastSyncAt).toLocaleString()}`
                     : "New transactions"
                 }
                 status={
                   tally.syncEnabled
-                    ? "Active"
+                    ? tally.checkFirst ? "Checking first" : "Active"
                     : tally.syncEnabled === false
                       ? "Paused"
                       : "Setup incomplete"
@@ -747,6 +775,7 @@ export function DesktopWorkspace({
             adapter={adapter}
             data={data}
             status={status}
+            offline={offline || stopped}
             refresh={refreshAfterAction}
           />
         );
@@ -773,18 +802,20 @@ export function DesktopWorkspace({
         </nav>
         <footer>
           <span>
-            <i className={status.online ? "online" : ""} />
+            <i className={status.online && !stopped ? "online" : ""} />
             {adapter.preview
               ? "Internal preview"
-              : status.online
-                ? "Bridge connected"
-                : "Bridge offline"}
+              : stopped
+                ? "Bridge not responding"
+                : status.online
+                  ? "Bridge connected"
+                  : offline ? "Bridge offline" : "Connecting…"}
           </span>
           <div>
             <small>v{status.desktopVersion || status.version}</small>
             <button
               aria-label="Bridge settings"
-              onClick={() => open("settings")}
+              onClick={openSettings}
             >
               Settings
             </button>
@@ -797,7 +828,21 @@ export function DesktopWorkspace({
             {adapter.previewLabel || "Development preview"}
           </p>
         )}
-        {readError && (
+        {stopped ? (
+          <BridgeNotice title="Bridge stopped and is starting again">
+            Nothing prints until it is back. If this message stays for more than two minutes, restart this computer.
+          </BridgeNotice>
+        ) : offline ? (
+          status.lastError === "Bridge needs to be paired again" ? (
+            <BridgeNotice title="This computer needs to be paired again">
+              Open Settings, unpair this computer, then pair it with a new code from Threadflo.
+            </BridgeNotice>
+          ) : (
+            <BridgeNotice title="Bridge can’t reach Threadflo">
+              Check this computer’s internet. Prints sent from phones wait in Threadflo and start when the connection is back.
+            </BridgeNotice>
+          )
+        ) : readError && (
           <p role="alert" className="bd-error-text">
             Could not refresh workspace data.{" "}
             <button onClick={() => void refresh()}>Retry</button>

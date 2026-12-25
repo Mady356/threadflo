@@ -514,7 +514,7 @@ const { pathToFileURL } = require("node:url");
     await page
       .getByRole("button", { name: "Bridge settings", exact: true })
       .click();
-    await page.getByText("Diagnostics & startup", { exact: true }).click();
+    await page.getByText("Diagnostics", { exact: true }).click();
     await page.getByText("Native engine version", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     const calls = await page.evaluate(() => window.fixtureCalls);
