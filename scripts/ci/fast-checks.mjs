@@ -103,6 +103,7 @@ export const SUITES = [
   { name: 'agents-supplier-scorecard', area: 'Supplier scorecard: sample-gated delivery, QC, returns and price counts', cmd: npm('test:agents:supplier-scorecard'), script: 'test:agents:supplier-scorecard' },
   { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
   { name: 'bill-inbox', area: 'Bills forwarded on WhatsApp: linking, limits, retries and the draft purchase', cmd: npm('test:bill-inbox'), script: 'test:bill-inbox' },
+  { name: 'photo-reading', area: 'Product photo details from the hosted reader: questions, checks and dispatch', cmd: npm('test:photo-reading'), script: 'test:photo-reading' },
   { name: 'piece-codes', area: 'Short piece codes: assignment, lookup, printing and barcode guns', cmd: npm('test:piece-codes'), script: 'test:piece-codes' },
   { name: 'bill-reading', area: 'Bill reading: model choice, provider contract and the scoring sheet', cmd: npm('test:bills'), script: 'test:bills' },
   { name: 'agents-whatsapp-export-digest', area: 'Stand-alone WhatsApp exported-chat digest (off; INT-RESEARCH-07)', cmd: npm('test:agents:whatsapp-export-digest'), script: 'test:agents:whatsapp-export-digest' },

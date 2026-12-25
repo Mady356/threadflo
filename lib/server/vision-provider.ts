@@ -32,6 +32,10 @@ export async function clothingProposals(files:(VisionFile&{assetId:string})[],pr
  return validateVisual({schema_version:'1.0.0',category_suggestion:null,evidence,observations:merged,requested_views:[]},files.map(f=>f.assetId),profile);
 }
 
+/** One product, all its photos, in order. The caller builds the questions and checks every answer against the item. */
+export const photoDetails = (files: VisionFile[], instruction: string, schema: Schema, signal?: AbortSignal) =>
+  structured(files, instruction, schema, "product_photo_details_v1", undefined, undefined, signal);
+
 const INVOICE_RESPONSE_SCHEMA = "purchase_invoice_compact_v2";
 
 async function structured(files: VisionFile[], instruction: string, schema: Schema, name: string, userText?: string,onUsage?:(usage:VisionUsage)=>void,signal?:AbortSignal,override?:{key:string;transport:typeof fetch;model?:string}) {

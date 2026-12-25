@@ -28,13 +28,14 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext,classif
  const sourceProfile:ClothingProfile=original.document;
  const stages:any[]=job.stages||[];
  const publish=async(op:string,status='processing',profileRevision?:number,profileDocument?:unknown)=>ctx.publish(`${job.claim_token}:${op}`,{status,stages,output,profileRevision,profileDocument});
- async function importProposal(proposal:VisualProposal,key:string,geometry=false,raw?:import('@/lib/visual-decomposition/contracts').Decomposition,assetId?:string){
+ async function importProposal(proposal:VisualProposal,key:string,source:boolean|string=false,raw?:import('@/lib/visual-decomposition/contracts').Decomposition,assetId?:string){
+  const geometry=source===true,version=geometry?GARMENT_MAPPING_VERSION:typeof source==='string'?source:undefined;
   // Every retry rereads current human decisions. The RPC atomically fences the
   // lease AND the profile CAS; a retake/category change is rejected by SQL.
   for(let n=0;n<4;n++){
    const latest=await clothingProfile(await workerActor(job),input.profileId);
    if(latest.document.analysis_runs.some((r:{run_id:string})=>r.run_id===key))return;
-   const document=appendVisual(latest.document,proposal,{id:key,model:geometry?GARMENT_MAPPING_VERSION:visionModel(),assetIds:assetId?[assetId]:input.assetIds,at:new Date().toISOString(),trustedGeometry:geometry,mappingVersion:geometry?GARMENT_MAPPING_VERSION:undefined,visualEvidence:raw?.surfaceAnalysis&&assetId?{run_id:job.id,asset_id:assetId,pipeline_version:'surface-v1',source_image_id:raw.image.id,surface_ids:raw.surfaceAnalysis.surfaces.map(s=>s.id)}:undefined});
+   const document=appendVisual(latest.document,proposal,{id:key,model:geometry?GARMENT_MAPPING_VERSION:visionModel(),assetIds:assetId?[assetId]:input.assetIds,at:new Date().toISOString(),trustedGeometry:geometry,mappingVersion:version,visualEvidence:raw?.surfaceAnalysis&&assetId?{run_id:job.id,asset_id:assetId,pipeline_version:'surface-v1',source_image_id:raw.image.id,surface_ids:raw.surfaceAnalysis.surfaces.map(s=>s.id)}:undefined});
    try{await publish(`import:${key}`, 'processing',latest.revision,document);return;}catch(e){if(!isConflictCode((e as {code?:string}).code)||n===3)throw e;}
   }
  }
@@ -84,6 +85,16 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext,classif
    catch(e){if(!isConflictCode((e as {code?:string}).code)||attempt===3)throw e;}
   }
   stages.push({id:'cap_design_match',status:match.outcome==='processing_error'?'failed':'ready'});
+  await publish('complete','needs_review');return;
+ }
+
+ // On the app's own server: the hosted model reads all photos together. No SAM, DINO or Qwen machine is involved.
+ if(ctx.hostedPhotos){
+  const {readProductPhotos,PHOTO_READING_VERSION}=await import('./photo-reading');
+  const reading=await readProductPhotos(files.map(f=>({assetId:f.assetId,bytes:f.bytes})),original.document,ctx.signal);
+  output.photoReading={version:PHOTO_READING_VERSION,model:reading.model,suggestions:reading.proposal.observations.length};
+  stages.splice(0,stages.length,{id:'photo_reading',status:'ready'});
+  await importProposal(reading.proposal,`${job.id}:photos:${reading.key}`,PHOTO_READING_VERSION);
   await publish('complete','needs_review');return;
  }
 
