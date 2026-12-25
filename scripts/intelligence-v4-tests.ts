@@ -24,6 +24,8 @@ import { seedV4 } from "./intelligence-v4-fixtures";
 
 // This suite sends ~20 runs; the per-minute limit is exercised separately by its existing test.
 process.env.INTELLIGENCE_RUNS_PER_MINUTE = "30";
+// Ask is off by default; this suite asks questions on purpose.
+process.env.INTELLIGENCE_ASK_ENABLED = "1";
 const id = (n: number) => `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const owner: OperationalActor = { userId: id(1), businessId: id(2), businessGroupId: id(3), role: "owner", isDemo: true };
 const manager: OperationalActor = { ...owner, userId: id(6), role: "manager" };
