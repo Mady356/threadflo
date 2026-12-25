@@ -22,6 +22,7 @@ export type NativeStatus = {
   lastError?: string;
   printers: { systemName: string; driver?: string; status: string }[];
 };
+export type StartupState = { available: boolean; enabled: boolean };
 export type PrintJob = JobView & {
   printerArchived?: boolean;
   printKind?: string;
@@ -51,6 +52,8 @@ export type Workspace = {
   connections: (ErpConnectionView & {
     setupComplete?: boolean;
     syncEnabled?: boolean | null;
+    /** Entries wait until someone sends them from Threadflo. */
+    checkFirst?: boolean;
     pendingReview?: number;
   })[];
 };
@@ -64,6 +67,8 @@ export type DesktopAdapter = {
   preview?: boolean;
   previewLabel?: string;
   status(): Promise<NativeStatus>;
+  /** Read, or with a value change, whether Bridge starts with Windows. */
+  startup?(enabled?: boolean): Promise<StartupState>;
   workspace(): Promise<Workspace>;
   printQueue?(
     view: "pending" | "history" | "test",

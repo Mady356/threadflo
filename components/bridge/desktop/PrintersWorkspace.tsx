@@ -9,7 +9,7 @@ import type {
   Workspace,
 } from "./adapter";
 import { ReprintLabels } from "./ReprintLabels";
-import { BridgeAction, BridgeRow, ScreenTitle } from "./Chrome";
+import { BridgeAction, BridgeNotice, BridgeRow, ScreenTitle } from "./Chrome";
 
 const purposeLabel = {
   labels: "Barcode labels",
@@ -34,7 +34,7 @@ function jobStatus(job: PrintJob) {
   if (job.operatorOutcome === "printed") return "Printed · confirmed";
   if (job.operatorOutcome === "missing") return "Output not found";
   if (job.operatorOutcome === "closed") return "Closed after review";
-  if (job.rawStatus === "completed") return "OS queue accepted";
+  if (job.rawStatus === "completed") return "Sent to printer";
   if (job.rawStatus === "failed") return "Needs attention";
   if (job.printerArchived && ["queued", "held"].includes(job.rawStatus))
     return "Waiting for printer";
@@ -46,7 +46,7 @@ function jobDetail(job: PrintJob) {
     new Date(job.requestedAt || job.startedAt).toLocaleString(),
     job.printerName,
     job.remaining !== null && !job.operatorOutcome
-      ? "Physical output not confirmed"
+      ? "Check that it printed"
       : null,
   ]
     .filter(Boolean)
@@ -63,11 +63,14 @@ export function PrintersWorkspace({
   adapter,
   data,
   status,
+  offline = false,
   refresh,
 }: {
   adapter: DesktopAdapter;
   data: Workspace;
   status: NativeStatus;
+  /** Printer states are old while Bridge is offline, so say nothing about them. */
+  offline?: boolean;
   refresh: () => Promise<void>;
 }) {
   const [view, setView] = useState<View>(home);
@@ -227,6 +230,11 @@ export function PrintersWorkspace({
               </BridgeAction>
             }
           />
+          {!offline && data.printers.filter((printer) => !printer.online).map((printer) => (
+            <BridgeNotice key={printer.id} title={`${printer.name} is not ready`}>
+              {printer.statusDetail ? `${printer.statusDetail.replace(/\.$/, "")}. ` : ""}Check that it is switched on, has labels or paper, and its cable is plugged in.
+            </BridgeNotice>
+          ))}
           <section aria-label="Printers">
             <h2>Printers</h2>
             {data.printers.length ? (
@@ -235,7 +243,7 @@ export function PrintersWorkspace({
                   key={printer.id}
                   title={printer.name}
                   detail={printer.purposeLabel}
-                  status={printer.online ? "Connected" : printer.statusLabel}
+                  status={offline ? "Not known" : printer.online ? "Connected" : printer.statusLabel}
                   onClick={() => open({ kind: "detail", printer })}
                 />
               ))
@@ -307,7 +315,7 @@ export function PrintersWorkspace({
             </BridgeAction>
           )}
           <p className="bd-muted">
-            Queue acceptance does not confirm physical output.
+            “Sent to printer” does not prove a label came out. Check the printer.
           </p>
         </>
       );
@@ -714,7 +722,7 @@ export function PrintersWorkspace({
                 <summary className="bd-row" aria-label="Status and print job actions">
                   <span className="bd-row-copy">
                     <strong>Status</strong>
-                    <small>{job.error?.title || "Physical output not confirmed"}</small>
+                    <small>{job.error?.title || "Check that it printed"}</small>
                   </span>
                   <span className="bd-row-status">{jobStatus(job)}</span>
                 </summary>
@@ -728,7 +736,7 @@ export function PrintersWorkspace({
             ) : <BridgeRow title="Status" detail={job.error?.title} status={jobStatus(job)} />}
             {job.rawStatus === "failed" && !job.operatorOutcome && (
               <p className="bd-warning">
-                {job.printKind === "labels" ? "Check the printer and existing labels before reprinting." : "Check the Windows queue and physical output before reprinting."}
+                {job.printKind === "labels" ? "Check the printer and existing labels before reprinting." : "Check the printer and the Windows print queue before reprinting."}
               </p>
             )}
             <div className="bd-actions">
@@ -775,16 +783,16 @@ export function PrintersWorkspace({
             />
             <h2>{job.subtitle || job.title}{labels && job.progress ? ` · ${countLabel(job.progress.total)}` : ""}</h2>
             <p>{labels ? "Only reprint labels that are missing or damaged. Check the physical output first." :
-              "Inspect the physical output first. A previous batch may already have printed."}</p>
+              "Check the printer first. Some of it may already have printed."}</p>
             <BridgeRow
-              title="Entire original job"
+              title="The whole job"
               detail={labels && job.progress ? countLabel(job.progress.total) : undefined}
               status={retry === "retryAll" ? "Selected" : "Select"}
               onClick={() => setRetry("retryAll")}
             />
             {partial && (
               <BridgeRow
-                title="Unacknowledged part of original batch"
+                title="Only what may not have printed"
                 detail={labels && job.progress ? countLabel(job.progress.total - job.progress.done) : undefined}
                 status={retry === "retryRemaining" ? "Selected" : "Select"}
                 onClick={() => setRetry("retryRemaining")}
@@ -797,7 +805,7 @@ export function PrintersWorkspace({
                 disabled={!canRepeat || busy}
                 onClick={() => resolve(job, retry, from)}
               >
-                {labels && selectedCount ? `Reprint ${countLabel(selectedCount)}` : "Authorise reprint"}
+                {labels && selectedCount ? `Reprint ${countLabel(selectedCount)}` : "Print again"}
               </BridgeAction>
               <BridgeAction
                 onClick={() => open({ kind: "review", job, from: view.from })}

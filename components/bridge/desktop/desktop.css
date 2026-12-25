@@ -296,3 +296,8 @@ button.bd-row:disabled { cursor: wait; }
 
 .bd-root .bd-native-zoho .bd-field { line-height: 17px; }
 .bd-root .bd-native-zoho .bd-field input { line-height: 20px; }
+
+.bd-notice { width: 100%; max-width: 740px; background: var(--bd-warning-bg); border-radius: 14px; padding: 14px 16px; }
+.bd-notice strong { display: block; color: var(--bd-warning); font-size: 15px; font-weight: 600; }
+.bd-notice p { margin: 4px 0 0; font-size: 13px; }
+.bd-content > .bd-notice { margin-bottom: 16px; }
