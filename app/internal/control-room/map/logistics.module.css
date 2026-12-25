@@ -208,3 +208,8 @@
   .page[data-panel] { padding-inline: 16px; }
   .empty { margin-top: 24px; }
 }
+
+/* Connected chats: an address or a command to copy */
+.copy { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.copy code { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; background: var(--hq-hover); color: var(--hq-ink); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.copy button { flex: none; }

@@ -39,7 +39,7 @@ export function parse(brief){
 }
 export function gate(plan,enabled,receipts,consent){
  requireThat(consent,'Enable V2 handoffs in the Mac menu first.');
- for(const name of [plan.builder,plan.reviewer].filter(Boolean)){
+ for(const name of [plan.builder,plan.reviewer,plan.backup].filter(Boolean)){
   requireThat(enabled.includes(name),'Enable '+name+' on this Mac.');
   requireThat(receipts[name]?.status==='Passed','Verify '+name+' on this Mac first.');
  }
@@ -141,7 +141,7 @@ export function loadDraft(root,id,sha,component,base){
  requireThat(lstatSync(path).isDirectory(),'Invalid draft location.');
  const m=JSON.parse(localFile(join(path,'draft.json'),65536));
  requireThat(m.schema===2&&m.id===id&&fingerprint(m)===sha&&m.component===component&&m.base===base&&
-  ['codex','claude','gemini','local','cloud'].includes(m.builder)&&Array.isArray(m.files),'Wrong component, patch or starting commit.');
+  ['codex','claude','gemini','cursor','local','cloud'].includes(m.builder)&&Array.isArray(m.files),'Wrong component, patch or starting commit.');
  requireThat(digest(localFile(join(path,'draft.patch'),maxBytes))===m.sha256,'Patch checksum mismatch.');
  return m;
 }
@@ -168,6 +168,21 @@ export function summary(m,review){
  return lines.join('\n');
 }
 
+// The reviewed drafts together in a new clone that stays, for the repository tests of a loop (suites.mjs).
+// The clone is thrown away after them: nothing is ever read back from it.
+export function placeSet(repo,dest,base,items){
+ clone(repo,dest,base);
+ for(const {dir,m} of items){
+  const patch=localFile(join(dir,'draft.patch'),maxBytes);
+  requireThat(m.base===base&&digest(patch)===m.sha256,'Combined replay checksum mismatch.');
+  const path=join(dirname(dest),'verified-'+randomUUID()+'.patch');
+  try{
+   writeFileSync(path,patch,{flag:'wx',mode:0o400});
+   git(dest,['apply','--index','--whitespace=error',path]);
+  }finally{rmSync(path,{force:true})}
+ }
+ return tree(dest);
+}
 // Reconstruct the exact reviewed bytes in a throwaway checkout. Never apply
 // patches to the original repo, run project scripts or keep the temporary tree.
 export function replaySet(repo,folder,base,items,inspect){

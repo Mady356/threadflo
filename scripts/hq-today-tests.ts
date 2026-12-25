@@ -91,7 +91,7 @@ test("Needs attention lists every kind with one action, most urgent first, and t
   // Nothing about a secret's value: a setting is named, never shown.
   assert.doesNotMatch(JSON.stringify(items), /[0-9a-f]{32}/);
   // Five are shown; the rest fold into one line. The count beside Today is every item.
-  assert.equal(foldedSummary(items.slice(5)), "8 more, less urgent: 1 Slack question, 2 renewals, 1 one-person account, 1 account missing from the vault, 1 setting to fix, 1 unfiled Slack note, 1 rating out of date");
+  assert.equal(foldedSummary(items.slice(5)), "8 more, less urgent: 1 open question, 2 renewals, 1 one-person account, 1 account missing from the vault, 1 setting to fix, 1 unfiled note, 1 rating out of date");
   assert.equal(foldedSummary([]), "");
   assert.equal(attentionCount(everything(), ctx.revisionOf, now), items.length);
   assert.equal(attentionCount(null, ctx.revisionOf, now), 0);

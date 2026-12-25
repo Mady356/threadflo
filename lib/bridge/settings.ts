@@ -1,3 +1,4 @@
+import { cleanNudge } from "./setup-check-model";
 import type { BridgeSettings } from "./types";
 
 export const DEFAULT_SETTINGS: BridgeSettings = {
@@ -11,6 +12,7 @@ export const DEFAULT_SETTINGS: BridgeSettings = {
   holdLabelsAbove: 0,
   defaultPrinters: { productLabels: null, cartonLabels: null, documents: null, receipts: null },
   folders: { erpImport: "C:\\Threadflo\\Import", erpExport: "C:\\Threadflo\\Export" },
+  labelNudge: {},
 };
 
 const int = (v: unknown, min: number, max: number, fallback: number) => {
@@ -22,6 +24,17 @@ const id = (v: unknown) => (typeof v === "string" && /^[\w-]{1,64}$/.test(v) ? v
 // Windows or POSIX absolute paths; no traversal, no control characters.
 const folder = (v: unknown, fallback: string) =>
   typeof v === "string" && /^([A-Za-z]:\\|\/|\\\\)[^\u0000-\u001f<>|"?*]{0,240}$/.test(v) && !v.includes("..") ? v : fallback;
+
+/** At most 50 printers; zero nudges are dropped so the default stays an empty object. */
+function nudges(v: unknown): BridgeSettings["labelNudge"] {
+  const out: BridgeSettings["labelNudge"] = {};
+  if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+  for (const [key, value] of Object.entries(v as Record<string, unknown>).slice(0, 50)) {
+    const nudge = cleanNudge(value);
+    if (id(key) && (nudge.x !== 0 || nudge.y !== 0)) out[key] = nudge;
+  }
+  return out;
+}
 
 export function mergeSettings(stored: Partial<BridgeSettings> | null | undefined, patch: unknown = {}): BridgeSettings {
   const base = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
@@ -49,5 +62,6 @@ export function mergeSettings(stored: Partial<BridgeSettings> | null | undefined
       erpImport: folder(fp.erpImport ?? baseFp.erpImport, baseFp.erpImport),
       erpExport: folder(fp.erpExport ?? baseFp.erpExport, baseFp.erpExport),
     },
+    labelNudge: nudges(p.labelNudge ?? base.labelNudge),
   };
 }

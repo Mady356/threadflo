@@ -1,10 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import {
-  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, formatCode, formatDuration, formatHours,
+  agentName, countdown, difficultyLabel, errorText, exhaustedDetail, exhaustedLabel, exhaustionNote, flatten, openModelRecord, formatCode, formatDuration, formatHours,
   formatTokens, isLeased, jobStatus, jobStep, jobTitle, jobUsage, needsApproval, plannedAround, plannedLine, readPlan, readUsage, reasonText, sentTo,
   serviceName, taskAgents, tierName, titleFor, totalTokens, usageLine, usageRowText, usageTotalsText, weekUsage, type WorkerJobView,
 } from "../lib/living-map/hq-work";
+
+import { canChange, canCheck, checkLines, jobShip, mergeMeaning, readShipReport, shipReason, shipText } from "../lib/living-map/hq-ship";
+import { canRequestPullRequest, deliveryReason, jobDelivery, pullRequestNumber, pullRequestUrl, readDeliveryReport } from "../lib/living-map/hq-delivery";
+import { endsWith } from "../lib/living-map/hq-work";
+import { defaultLoop, draftLoop, loopChecks, loopHours, loopLimits, loopRounds, loopRoundsOf, loopSuites, planLoop, readLoop, suggestLoop, suites } from "../lib/living-map/hq-loop";
+import { draftObjective } from "../lib/living-map/hq-slack-notes-view";
+// @ts-ignore The Mac app is plain JavaScript with no type declarations.
+import * as mac10 from "../hq-mac/rounds.mjs";
 
 const a = "a".repeat(64), b = "b".repeat(64);
 const mac = "11111111-1111-4111-8111-111111111111", other = "22222222-2222-4222-8222-222222222222";
@@ -226,6 +236,23 @@ test("a cloud-built task names the service and model, and the page says where si
   assert.equal(readPlan({ openModel: { backend: "openrouter" } })?.kind, "fallback");
 });
 
+test("the plan says who takes over from an open model, and HQ counts how often that happened", () => {
+  const task = (files: string[], over = {}) => ({ ...known.tasks[0], files, difficulty: "simple", builder: "cloud", backup: "claude", reviewer: "codex", ...over });
+  const planned = { ...known, tasks: [task(["a.ts"]), task(["b.ts"]), task(["c.ts"], { builder: "claude", backup: undefined })], limits: { ...known.limits, backupCorrections: "1" },
+    openModel: { backend: "openrouter", model: "m" } };
+  const plan = readPlan(planned);
+  assert.equal(plan?.kind === "plan" && taskAgents(plan.tasks[0], plan), "Open model on OpenRouter (m), then Claude Code if it cannot finish · reviewed by Codex");
+  assert.equal(plan?.kind === "plan" && taskAgents(plan.tasks[2], plan), "Built by Claude Code · reviewed by Codex");
+  assert.equal(plan?.kind === "plan" && plan.limits.backupCorrections, "1");
+  const done = (first: string, second: string) => job({ state: "awaiting_delivery", plan: planned,
+    candidate: { receipt: { patches: [{ files: ["a.ts"], builder: first }, { files: ["b.ts"], builder: second }, { files: ["c.ts"], builder: "claude" }] } } });
+  assert.deepEqual(openModelRecord([done("cloud", "claude"), done("cloud", "cloud"), job({ state: "failed", plan: planned, macApproved: true }),
+    // Declined before anything ran, still running, and a job without an open model: none of them says anything about it.
+    job({ state: "failed", plan: planned, macApproved: false }), job({ state: "running", plan: planned }), job({ state: "awaiting_delivery", plan: known })]),
+  { own: 3, taken: 1, stopped: 1 });
+  assert.equal(openModelRecord([job({ state: "awaiting_delivery", plan: known }), job({ state: "queued" })]), null);
+});
+
 test("a plan made around the cloud free tier, and a job stopped by it, read plainly", () => {
   assert.equal(plannedAround(["codex"]), "Planned around Codex: out of tokens on the Mac.");
   assert.equal(plannedAround(["claude", "codex"]), "Planned around Claude Code and Codex: out of tokens on the Mac.");
@@ -319,4 +346,132 @@ test("This week adds up the finished jobs of the last seven days: jobs, hours, a
   const silent = weekUsage([finished({}, { format: "threadflo-hq-mac/usage/1", totals: { starts: 1, seconds: 600, input: null, output: null, reported: 0 },
     rows: [{ task: 1, role: "builder", provider: "gemini", model: null, tier: "subscription", starts: 1, seconds: 600, input: null, output: null, reported: 0 }] })], now)!;
   assert.deepEqual([silent.jobs, silent.seconds, silent.tokens, silent.agents[0].tokens], [1, 600, null, null]);
+});
+
+test("a pull request is accepted only as this repository's address, for this job, and HQ builds the link", () => {
+  assert.equal(pullRequestNumber("https://github.com/Mady356/threadflo/pull/41"), 41);
+  for (const url of ["http://github.com/Mady356/threadflo/pull/41", "https://github.com/other/threadflo/pull/41", "https://github.com/Mady356/threadflo/pull/41/files",
+    "https://github.com/Mady356/threadflo/pull/041", "https://github.com/Mady356/threadflo/pull/0", "https://github.com/Mady356/threadflo/pull/41?x=1", "https://github.com/Mady356/threadflo/pull/41\n",
+    "https://github.com.evil.example/Mady356/threadflo/pull/41", "https://github.com/Mady356/threadflo/issues/41", "javascript:alert(1)", "", null, 41]) assert.equal(pullRequestNumber(url), null, String(url));
+  assert.equal(pullRequestUrl(41), "https://github.com/Mady356/threadflo/pull/41");
+  const goal = "33333333-3333-4333-8333-333333333333";
+  const good = { state: "opened", url: pullRequestUrl(41), branch: "hq/job-33333333", commit: "a".repeat(40) };
+  assert.deepEqual(readDeliveryReport(good, goal), { state: "opened", number: 41, branch: good.branch, commit: good.commit });
+  assert.ok(readDeliveryReport({ ...good, branch: "hq/job-33333333-2" }, goal));
+  for (const bad of [{ url: "https://evil.example/pull/41" }, { branch: "main" }, { branch: "hq/job-44444444" }, { branch: "hq/job-33333333/../main" }, { commit: "HEAD" }, { note: "x" }]) {
+    assert.equal(readDeliveryReport({ ...good, ...bad }, goal), null, JSON.stringify(bad));
+  }
+  assert.deepEqual(readDeliveryReport({ state: "kept", reason: "gh_missing" }, goal), { state: "kept", reason: "gh_missing" });
+  for (const bad of [{ state: "kept" }, { state: "kept", reason: "Not a code" }, { state: "kept", reason: "x", detail: "a\nb" }, { state: "kept", reason: "x", url: good.url }, { state: "merged" }, null]) assert.equal(readDeliveryReport(bad, goal), null);
+});
+
+test("a finished job says where its draft pull request stands, and when a founder can ask for one", () => {
+  const receipt = { objective: "x" };
+  const with_ = (delivery: unknown, state = "awaiting_delivery") => job({ state, worker: mac, kind: "note", candidate: { receipt, ...(delivery ? { delivery } : {}) } });
+  const opened = with_({ state: "opened", number: 41, branch: "hq/job-33333333", attempt: 1 });
+  assert.deepEqual([jobDelivery(opened)!.url, jobStatus(opened).label, canRequestPullRequest(opened)], ["https://github.com/Mady356/threadflo/pull/41", "Draft pull request ready", false]);
+  assert.equal(jobDelivery(with_({ state: "opened", number: "41" })), null);
+  assert.equal(jobStatus(with_({ state: "opening", attempt: 1 }, "candidate_ready")).label, "Opening a draft pull request");
+  assert.equal(jobDelivery(with_({ state: "opening", attempt: 2 }))!.state, "opening");
+  // Three tries without an answer: a founder decides.
+  const lost = with_({ state: "opening", attempt: 3 });
+  assert.deepEqual([jobDelivery(lost)!.state, jobDelivery(lost)!.reason, canRequestPullRequest(lost)], ["kept", "delivery_interrupted", true]);
+  for (const [reason, again] of [["gh_not_signed_in", true], ["push_failed", true], ["sensitive_files", false], ["private_text", false], ["patch_changed", false]] as const) {
+    const kept = with_({ state: "kept", reason, attempt: 1 });
+    assert.deepEqual([jobStatus(kept).label, canRequestPullRequest(kept)], ["Result ready", again], reason);
+    assert.doesNotMatch(deliveryReason(reason), /_/);
+  }
+  // Jobs from before this existed can be asked for. Judge jobs and checks never.
+  assert.equal(canRequestPullRequest(with_(null)), true);
+  assert.equal(canRequestPullRequest({ ...with_(null), kind: "assess" }), false);
+  assert.equal(canRequestPullRequest({ ...with_(null), kind: "steward" }), false);
+  assert.equal(canRequestPullRequest(with_({ state: "planned", attempt: 0 })), false);
+  assert.equal(canRequestPullRequest({ ...with_(null), plan: { delivery: { mode: "keep", reason: "sensitive_files" } } }), false);
+  assert.equal(canRequestPullRequest({ ...with_(null), state: "cancelled" }), false);
+});
+
+test("the plan says how the job ends; an older plan says nothing", () => {
+  const shape = { format: "threadflo-hq-mac/v5-objective/1", tasks: [], limits: {} };
+  const end = (delivery?: unknown) => { const plan = readPlan({ ...shape, ...(delivery ? { delivery } : {}) }); return plan?.kind === "plan" ? endsWith(plan) : null; };
+  assert.equal(end(), null);
+  const opens = { mode: "draft_pull_request", repository: "Mady356/threadflo", base: "main", branch: "hq/job-33333333" };
+  assert.equal(end(opens)!.title, "Opens a draft pull request when it passes");
+  assert.match(end(opens)!.detail, /hq\/job-33333333.*Nothing is merged/);
+  assert.match(end({ mode: "keep", reason: "gh_missing" })!.detail, /gh\) is not installed/);
+  // Another repository or branch is not what HQ would let a Mac do, so it is never described as a pull request to main.
+  assert.equal(end({ ...opens, base: "production" })!.title, "Patches stay on the Mac");
+});
+
+test("loops: HQ and the Mac app hold the same limits and tests, and read them the same way", () => {
+  assert.deepEqual(Object.keys(suites).sort(), [...mac10.suiteNames].sort());
+  assert.deepEqual([loopRounds[0], loopRounds.at(-1), loopHours[0], loopHours.at(-1), loopSuites].map(Number),
+    [...mac10.loopLimits.rounds, ...mac10.loopLimits.hours, mac10.loopLimits.suites]);
+  const good = { rounds: "3", hours: "1", until: ["test:zoho", "test:sales-refunds"] };
+  for (const value of [good, defaultLoop, null, [], { ...good, rounds: "1" }, { ...good, rounds: 3 }, { ...good, hours: "5" }, { ...good, until: ["test:zoho", "test:zoho"] },
+    { ...good, until: ["toString"] }, { ...good, until: Object.keys(suites).slice(0, 4) }, { ...good, extra: "x" }]) assert.deepEqual(readLoop(value), mac10.readLoop(value), JSON.stringify(value));
+  assert.deepEqual([defaultLoop.rounds, defaultLoop.hours], ["5", "2"]);
+});
+
+test("loops: a plan, a suggestion and the rounds are read strictly and said plainly", () => {
+  const loop = { rounds: "2", hours: "1", until: ["test:zoho"] };
+  assert.deepEqual(planLoop({ loop: { ...loop, text: "In rounds." } }), { ...loop, text: "In rounds." });
+  for (const plan of [null, {}, { loop: "yes" }, { loop: { ...loop, rounds: "50", text: "" } }]) assert.equal(planLoop(plan), null);
+  assert.equal(loopLimits(loop), "Up to 2 rounds or 1 hour");
+  assert.match(loopChecks(loop), /Zoho bridge \(test:zoho\)/);
+  assert.match(loopChecks(defaultLoop), /only by the example checks/);
+  for (const value of [loop, defaultLoop, { ...loop, until: ["test:zoho", "test:sales:v2:fulfilment"] }]) {
+    assert.deepEqual(draftLoop("What done means.\n\n" + suggestLoop(value)), { detail: "What done means.", loop: value });
+    assert.deepEqual(draftLoop(suggestLoop(value)), { detail: null, loop: value });
+  }
+  assert.equal(draftObjective({ summary: "Fix it", detail: "Done means X.\n\n" + suggestLoop(loop) }), "Fix it\n\nDone means X.");
+  for (const text of [null, "Plain words", "Suggested loop: up to 9 rounds or 1 hour.", "Suggested loop: up to 2 rounds or 1 hour, until test:fast pass.", suggestLoop(loop) + "\nmore"])
+    assert.deepEqual(draftLoop(text), { detail: text, loop: null });
+  const at = "2026-12-22T10:00:00.000Z", event = (details: unknown, kind = "round") => ({ kind, details, at });
+  assert.deepEqual(loopRoundsOf([event({ round: "0", of: "2", outcome: "before_failed", text: "Before" }), event({ text: "x" }, "progress"), event({ round: "77", of: "2" }),
+    event({ round: "2", of: "2", outcome: "passed", text: "Passed" })]).map(row => [row.title, row.ok, row.text]), [["Before the first round", false, "Before"], ["Round 2 of 2", true, "Passed"]]);
+  for (const code of ["loop_scope", "loop_rounds_used", "loop_time_used", "loop_no_progress", "loop_needs_founder", "loop_round_stopped", "loop_tests_unavailable", "loop_dependencies", "sandbox_unavailable", "loop_invalid"])
+    assert.notEqual(reasonText(code), code.replaceAll("_", " "), code);
+});
+
+// Vercel builds without the Mac app (.vercelignore), and its build type-checks these files too. An import that is not
+// marked passes here and stops every deployment, as #168 did.
+test("nothing Vercel type-checks needs the Mac app's files", () => {
+  const files = execFileSync("git", ["ls-files", "*.ts", "*.tsx"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }).split("\n").filter(name => name && !/^(?:hq-mac|bridge-agent)\//.test(name) && existsSync(name));
+  for (const name of files) readFileSync(name, "utf8").split("\n").forEach((line, at, lines) => {
+    if (/^import .* from "[./]*(?:hq-mac|bridge-agent)\//.test(line)) assert.match(lines[at - 1] ?? "", /^\/\/ @ts-ignore/, name + ":" + (at + 1));
+  });
+});
+
+test("a Mac's answer about a pull request is read strictly, and only as an answer to what it was asked", () => {
+  const checked = { state: "checked", head: "c".repeat(40), main: "d".repeat(40), files: 2, added: 9, removed: 1, linted: 1, suites: ["test:surface"], github: { passed: 0, failed: 4, running: 0 } };
+  assert.ok(readShipReport(checked, "checking"));
+  for (const [value, asked] of [[checked, "merging"], [checked, "ready"], [checked, undefined], [checked, "constructor"], [{ ...checked, url: "https://evil.test" }, "checking"], [{ ...checked, head: "main" }, "checking"],
+    [{ ...checked, suites: ["test:mine"] }, "checking"], [{ ...checked, suites: ["test:surface", "test:surface"] }, "checking"], [{ ...checked, files: 0 }, "checking"], [{ ...checked, github: {} }, "checking"],
+    [{ state: "blocked", reason: "Bad Words" }, "checking"], [{ state: "blocked", reason: "x", detail: "a\nb" }, "checking"], [{ state: "merged", head: "c".repeat(40), merge: "x", by_hand: false, exact: true }, "merging"],
+    [{ state: "deployment", live: "live" }, "merging"], [{ state: "deployment", live: "yes" }, "watching"], [null, "checking"]] as const) assert.equal(readShipReport(value, asked), null, JSON.stringify(value));
+});
+
+test("Merge is offered only for a checked commit, and every state says plainly what is true", () => {
+  const checks = { main: "d".repeat(40), files: 1, added: 1, removed: 0, linted: 1, suites: [], github: { passed: 0, failed: 3, running: 1 } };
+  const with_ = (ship: unknown, state = "awaiting_delivery") => job({ state, worker: mac, kind: "note", candidate: { receipt: {}, delivery: { state: "opened", number: 41, attempt: 1 }, ...(ship ? { ship } : {}) } });
+  const view = (ship: Record<string, unknown>, state?: string) => jobShip(with_(ship, state))!;
+  assert.equal(jobShip(with_(null)), null);
+  assert.equal(view({ state: "ready", head: "c".repeat(40), checks }).state, "ready");
+  // "Ready" without what was checked is not ready.
+  for (const bad of [{ state: "ready" }, { state: "ready", head: "c".repeat(40) }, { state: "ready", checks }]) assert.equal(view(bad).state, "blocked");
+  assert.deepEqual([view({ state: "merging", attempt: 3 }).reason, view({ state: "checking", attempt: 3 }).reason, view({ state: "merging", attempt: 3 }, "candidate_ready").state], ["merge_unknown", "check_interrupted", "merging"]);
+  assert.match(shipText(view({ state: "merging", attempt: 3 })).text, /^Unclear: .*does not know whether it was merged/);
+  // An unknown merge may be looked at again, but not changed as if it had not happened.
+  assert.deepEqual([canCheck(with_({ state: "merging", attempt: 3 })), canChange(with_({ state: "merging", attempt: 3 }))], [true, false]);
+  for (const state of ["merge", "merged", "closed", "close", "replaced"]) assert.equal(canChange(with_({ state })), false, state);
+  for (const reason of ["head_changed", "extra_commits"]) assert.equal(canCheck(with_({ state: "blocked", reason })), false);
+  assert.equal(canCheck(with_({ state: "blocked", reason: "conflicts" })), true);
+  assert.match(mergeMeaning, /rebuilds HQ.*never releases the merchant app/);
+  const { passed, not } = checkLines(checks as never);
+  assert.match(passed.join(), /Full type check/); assert.match(not.join(), /production build.*browser.*No repository test.*3 failed.*still running/);
+  const merged = (extra: object) => shipText(view({ state: "merged", head: "c".repeat(40), merge: "e".repeat(40), ...extra }), "Mady").text;
+  assert.match(merged({ live: "waiting" }), /being rebuilt/); assert.match(merged({ live: "live" }), /HQ is live/); assert.match(merged({ live: "failed" }), /FAILED/);
+  assert.match(merged({ live: "unknown" }), /could not tell/); assert.match(merged({ exact: false }), /was not checked/); assert.doesNotMatch(merged({ live: "waiting" }), /live with it/);
+  assert.equal(jobStatus(with_({ state: "ready", head: "c".repeat(40), checks })).label, "Pull request · ready to merge");
+  for (const reason of ["sandbox_unavailable", "types_failed", "release_guard_changed", "merge_unknown", "main_moving"]) assert.doesNotMatch(shipReason(reason), /_/);
 });

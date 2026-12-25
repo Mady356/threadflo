@@ -19,6 +19,8 @@ export type PurchaseRecord = {
   local?: boolean;
   itemCount?: number;
   summary?: PurchaseRecordSummary;
+  /** The search the server matched to an item on this purchase. The list row itself carries no item lines. */
+  matchedItem?: string;
 };
 export function mergePurchaseRecords(
   local: PurchaseRecord[],

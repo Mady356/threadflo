@@ -90,7 +90,7 @@ test('routing: simple tasks to the local model with a subscription reviewer, har
  // The local model never reviews, and every task it builds has a subscription reviewer.
  assert.ok(plan.tasks.every(t=>t.reviewer!=='local'&&['claude','codex','gemini'].includes(t.reviewer)&&t.reviewer!==t.builder));
  assert.equal(plan.localModel,'qwen2.5-coder:32b');
- assert.deepEqual(plan.limits,{sessions:'2',tasks:'3',starts:'6',maxStarts:'14',corrections:'2',minutes:'45',localCorrections:'1',localMinutes:'10'});
+ assert.deepEqual(plan.limits,{sessions:'2',tasks:'3',starts:'6',maxStarts:'22',corrections:'2',minutes:'45',localCorrections:'1',localMinutes:'10',backupCorrections:'1'});
  assert.equal(plan.unavailable,undefined);
  // Off (the default): nothing changes, every existing plan and digest stays the same.
  assert.deepEqual(packetPlan(packetFor(simpleDrill),{...env,team:{...local,openModel:'off'}}).tasks.map(t=>t.builder),['claude','codex','claude']);

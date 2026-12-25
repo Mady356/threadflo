@@ -14,6 +14,7 @@ import { ZohoDeviceAccess } from "./ZohoDeviceAccess";
 import "./zoho.css";
 type State = {
   configured: boolean;
+  writesLocked?: boolean;
   setupRequired: boolean;
   connection: null | {
     id: string;
@@ -569,6 +570,78 @@ function MappingEditor({
     </section>
   );
 }
+type CheckRow = {
+  id: string;
+  kind: "sale" | "purchase";
+  number: string | null;
+  date: string | null;
+  total: number | null;
+  lines: number | null;
+  result: "ready" | "matches" | "differs" | "review";
+  detail: string | null;
+};
+const CHECK_RESULT = {
+  ready: "Ready to post",
+  matches: "Already in Zoho and matches",
+  differs: "Does not match Zoho",
+  review: "Needs review",
+} as const;
+/** Prepares recent documents as posting would and compares them with Zoho. Sends nothing. */
+function PostingCheck({ disabled }: { disabled: boolean }) {
+  const [rows, setRows] = useState<CheckRow[] | null>(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  async function check() {
+    setBusy(true);
+    setError("");
+    setRows(null);
+    try {
+      setRows((await json("/api/bridge/zoho", { action: "check" })).rows);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="zb-section">
+      <h2>Check before posting</h2>
+      <p>
+        Prepares your 5 newest sales invoices and 5 newest purchase bills as
+        Threadflo would post them, then compares them with Zoho. Nothing is
+        sent. Payments and returns are not included.
+      </p>
+      <Button loading={busy} disabled={disabled} onClick={() => void check()}>
+        Run check
+      </Button>
+      {error ? <p role="alert">{error}</p> : null}
+      {rows && !rows.length ? (
+        <p role="status">This branch has no confirmed invoices or bills yet.</p>
+      ) : null}
+      {rows?.map((row) => (
+        <div className="zb-record" key={`${row.kind}:${row.id}`}>
+          <strong>
+            {row.kind === "sale" ? "Sales invoice" : "Purchase bill"} ·{" "}
+            {row.number || "No number"}
+          </strong>
+          <small>
+            {[
+              row.date,
+              row.total === null ? null : money(row.total),
+              row.lines === null
+                ? null
+                : `${row.lines} ${row.lines === 1 ? "line" : "lines"}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+          <p>{CHECK_RESULT[row.result]}</p>
+          {row.detail ? <p>{row.detail}</p> : null}
+        </div>
+      ))}
+    </section>
+  );
+}
 function IncomingReceipts({
   state,
   act,
@@ -1114,8 +1187,15 @@ export function ZohoBooksSettings() {
                     </p>
                   ))}
                 </details>
+                <PostingCheck disabled={busy || !state.settings} />
                 <section className="zb-section">
                   <h2>Automatic posting</h2>
+                  {state.writesLocked ? (
+                    <p role="status">
+                      Posting to Zoho Books is locked. Threadflo can only read,
+                      so you can finish setup and run checks safely.
+                    </p>
+                  ) : null}
                   <Field
                     label="Threadflo branch"
                     value={entity}
@@ -1165,7 +1245,9 @@ export function ZohoBooksSettings() {
                   </label>
                   <Button
                     variant="primary"
-                    disabled={busy || !entity || !reviewed}
+                    disabled={
+                      busy || !entity || !reviewed || state.writesLocked === true
+                    }
                     onClick={() => {
                       setError("");
                       setPanel("syncReview");

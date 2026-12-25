@@ -31,6 +31,9 @@ test("Logistics refuses anything that looks like a password, key or token, in ev
   ];
   for (const secret of secrets) assert.equal(looksSecret(secret), true, secret);
   for (const secret of secrets) assert.equal(fieldProblem(secret), secretMessage, secret);
+  // One that scored too low once, and many more: a random key never gets through by luck.
+  assert.equal(looksSecret("b89bf9199b6b44f92c4491cc236d1418"), true);
+  for (let i = 0; i < 5000; i++) { const key = randomBytes(16).toString("hex"); assert.equal(looksSecret(key), true, key); }
   assert.equal(secretMessage, "This looks like a password. Put it in the vault and link it here.");
 
   // The rest of HQ's screen is never weaker here.

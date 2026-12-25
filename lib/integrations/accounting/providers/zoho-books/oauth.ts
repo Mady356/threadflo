@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { generateOAuthState } from "@/lib/integrations/accounting/crypto";
 import { AccountingError } from "@/lib/integrations/accounting/errors";
 import {
-  ZOHO_BOOKS_SCOPES,
+  zohoBooksScopes,
   ZOHO_DEFAULT_ACCOUNTS_SERVER,
   getZohoOAuthConfig,
   zohoBooksConfigured,
@@ -47,7 +47,7 @@ export function buildZohoAuthorizeUrl(input: {
     "accounts",
   );
   const url = new URL(`${accounts}/oauth/v2/auth`);
-  url.searchParams.set("scope", ZOHO_BOOKS_SCOPES);
+  url.searchParams.set("scope", zohoBooksScopes());
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("access_type", "offline");
