@@ -33,6 +33,8 @@ const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-
 
 // The script in a founder's own Google account that sends labelled emails. The route checks its key itself.
 const HQ_MAIL_ROUTE = "/api/internal/hq-mail/gmail";
+// The online agent on shops' own Shopify pages: shoppers have no session. The route checks the store, the chat and the limits itself.
+const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile"];
 // A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
 const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
 
@@ -171,6 +173,7 @@ async function handleRequest(request: NextRequest) {
   if (pathname === "/api/bridge/cloud/worker" || pathname === "/api/bridge/research/tally") return NextResponse.next();
   // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
+  if (SHOP_CHAT_ROUTES.includes(pathname)) return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
   // This loopback-only route authenticates connector credentials in its handler.
   if (pathname === "/api/internal/living-map/sessions" && process.env.SATVASEEKR_APP_ENV === "development" &&
@@ -262,7 +265,8 @@ async function handleRequest(request: NextRequest) {
 export async function middleware(request: NextRequest) {
   const response = await handleRequest(request);
   const { pathname } = request.nextUrl;
-  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname)
+  // The shop-chat routes say for themselves how long an answer may be kept: the public card a minute, a chat never.
+  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname) && !SHOP_CHAT_ROUTES.includes(pathname)
     && !isMarketingHost(request.headers.get("host"))) {
     response.headers.set("Cache-Control", "private, no-store");
   }

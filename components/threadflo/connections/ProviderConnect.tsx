@@ -41,7 +41,7 @@ const ERRORS: Record<string, string> = {
  * Razorpay: connect (Figma 3051:243) and the same connected pattern.
  * Both are read-only. The owner signs in on the provider's own page.
  */
-export function ProviderConnect({ provider, variantReview = false }: { provider: keyof typeof PROVIDERS; variantReview?: boolean }) {
+export function ProviderConnect({ provider, variantReview = false, onlineAgent = false }: { provider: keyof typeof PROVIDERS; variantReview?: boolean; onlineAgent?: boolean }) {
   const p = PROVIDERS[provider];
   const params = useSearchParams();
   const [status, setStatus] = useState<Status | null>(null);
@@ -101,9 +101,10 @@ export function ProviderConnect({ provider, variantReview = false }: { provider:
       <Value label={p.account} value={connection.accountName && connection.accountName !== connection.accountId ? `${connection.accountName} · ${connection.accountId}` : connection.accountId} />
       <Value label="Access" value="Read only" />
       <Value label="Connected by" value={`${connection.connectedByYou ? "You" : "Owner or admin"} · ${day(connection.connectedAt)}`} />
-      {provider === "shopify" && variantReview ? <>
+      {provider === "shopify" && (variantReview || onlineAgent) ? <>
         <Heading>Next</Heading>
-        <NavRow title="Match products to items" href="/more/integrations/shopify-variants" />
+        {variantReview ? <NavRow title="Match products to items" href="/more/integrations/shopify-variants" /> : null}
+        {onlineAgent ? <NavRow title="Online agent" href="/more/integrations/shopify/online-agent" /> : null}
       </> : null}
       <Heading>Manage</Heading>
       <Button loading={busy} onClick={() => void read()}>Read again now</Button>

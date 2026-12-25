@@ -1,0 +1,91 @@
+/** What a shopper's browser can reach. Everything it sends is doubted: the store, the chat and every limit are checked in the database, in one step. */
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { appUrl } from "@/lib/marketing";
+import { saleableUnit } from "@/lib/threadflo/retail-workflow";
+import { openaiModel } from "./model";
+import { agentShops } from "./release";
+import { dayOf, hostOf, MOST, said, waLink, type Line, type Settings } from "./rules";
+import { PRODUCT, shopifyShop, type Place, type Shop } from "./shop";
+import { reply, Unanswered, type Card, type Floor, type Model, type OnFloor } from "./talk";
+
+/** The generated types do not know these tables yet. */
+type DB = any;
+export const database = (): DB => createSupabaseAdminClient();
+export class Refused extends Error { constructor(message: string, readonly status: number, readonly code: string) { super(message); } }
+const NO: Record<string, [number, string]> = {
+  off: [404, "This assistant is not available right now."],
+  busy: [409, "One moment, still answering your last message."], slow: [429, "That is a lot of messages for one day. The shop can still help you."], resting: [429, "The assistant is resting for today. The shop can still help you."],
+};
+const refuse = (code: string): never => { const [status, message] = NO[code] ?? [503, "I could not answer just now. Try again."]; throw new Refused(message, status, code); };
+export const hashOf = (key: string) => createHash("sha256").update(`online-agent:${key}`).digest("hex");
+const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
+const newRef = () => Array.from({ length: 12 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
+/** One home or phone. An IPv6 home owns a whole /64, so its last half says nothing. */
+export const visitorOf = (ip: string | null) => { const v = (ip ?? "").split(",")[0].trim().toLowerCase(); return v.includes(":") ? v.split(":").slice(0, 4).join(":") : v || "unknown"; };
+
+/** Pieces free to sell for each size the owner has matched to a Threadflo item. A match Shopify has since changed is not used. */
+export function floorOf(db: DB, business: string, shop: string): Floor {
+  const here = { business_id: business, provider: "shopify", provider_account_id: shop }, got = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error || !r.data) throw Error("Stock could not be read"); return r.data; };
+  return async (products) => {
+    const out = new Map<string, OnFloor[]>(); if (!products.length) return out;
+    const seen = got<{ external_variant_id: string; external_product_id: string; options: Record<string, string>; fingerprint: string }[]>(await db.from("channel_variant_observations").select("external_variant_id,external_product_id,options,fingerprint").match(here).is("deleted_at", null).in("external_product_id", products));
+    if (!seen.length) return out;
+    const matched = got<{ external_variant_id: string; product_id: string; decided_fingerprint: string }[]>(await db.from("channel_variant_mappings").select("external_variant_id,product_id,decided_fingerprint").match({ ...here, decision: "confirmed" }).in("external_variant_id", seen.map((v) => v.external_variant_id)));
+    const items = new Map(matched.map((m) => [m.external_variant_id, m])), ids = [...new Set(matched.map((m) => m.product_id))]; if (!ids.length) return out;
+    const group = (await db.from("business_groups").select("id").or(`auth_business_id.eq.${business},id.eq.${business}`).maybeSingle()).data?.id ?? business;
+    const units = got<{ product_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]>(await db.rpc("sales_catalogue_stock_summary", { p_group: group, p_products: ids })), free = new Map<string, number>();
+    for (const u of units) if (saleableUnit(u)) free.set(u.product_id, (free.get(u.product_id) ?? 0) + Number(u.quantity));
+    for (const v of seen) { const m = items.get(v.external_variant_id); if (m?.decided_fingerprint === v.fingerprint) out.set(v.external_product_id, [...(out.get(v.external_product_id) ?? []), { variant: v.external_variant_id, label: Object.values(v.options).join(" / ") || "One size", pieces: free.get(m.product_id) ?? 0 }]); }
+    return out;
+  };
+}
+export type Outside = { db: DB; model: (label: string) => Model; shop: (domain: string, place: Place, signal: AbortSignal) => Shop; floor: (business: string, shop: string) => Floor };
+export function outside(db = database()): Outside {
+  const key = process.env.OPENAI_API_KEY?.trim();
+  return {
+    db, floor: (business, shop) => floorOf(db, business, shop),
+    model: (label) => { if (!key) return refuse("down"); return openaiModel({ key, label }); },
+    shop: (domain, place, signal) => shopifyShop({ domain, place, signal, profile: appUrl("/api/shop-chat/profile") }),
+  };
+}
+
+export type Asked = { shop: string; chat?: string; say: string; product?: string | null; place?: Place; host: string; ip: string; /** The owner trying it, by business id. */ trial?: string };
+export type Told = { chat: string; ref: string; say: string; pieces: Card[]; choices: string[]; whatsapp: string | null };
+export async function answerShopper(ask: Asked, out = outside(), now = Date.now()): Promise<Told> {
+  const on = ask.trial ? [ask.trial] : agentShops(), say = said(ask.say), day = dayOf(now), base = { p_on: on, p_host: ask.host, p_trial: Boolean(ask.trial), p_ip: ask.ip, p_day: day, p_most: MOST };
+  if (!on.length) refuse("off");
+  if (!say) throw new Refused("Type a message first.", 400, "empty");
+  const call = async (name: string, args: object) => { const { data, error } = await out.db.rpc(name, args); if (error) { console.error("online agent:", name, error.code ?? ""); refuse("down"); } return data; };
+  let key = ask.chat ?? "", got = key ? await call("online_agent_ask", { ...base, p_key_hash: hashOf(key) }) : { no: "ended" };
+  // A first message, a chat left for a day or one that grew too long: a new chat starts by itself.
+  if (got.no === "ended" || got.no === "long") {
+    key = randomBytes(24).toString("base64url");
+    const opened = await call("online_agent_open", { ...base, p_shop: ask.shop, p_key_hash: hashOf(key), p_ref: newRef() });
+    got = opened.no ? opened : await call("online_agent_ask", { ...base, p_key_hash: hashOf(key) });
+  }
+  if (got.no) refuse(got.no);
+  const chat = got as { chat: string; ref: string; talk: Line[]; business: string; shop: string; domains: string[]; settings: Settings; called: string | null };
+  const line = (who: Line["who"], text: string, pieces?: Line["pieces"]): Line => ({ who, text, at: new Date(now).toISOString(), ...(pieces?.length ? { pieces } : {}) });
+  const note = (lines: Line[], more: { wanted?: unknown; person?: boolean; cost: number }) => call("online_agent_said", { p_chat: chat.chat, p_lines: lines, p_wanted: more.wanted ?? null, p_person: more.person ?? false, p_cost: more.cost, p_day: day });
+  try {
+    const signal = AbortSignal.timeout(27_000), product = ask.product && PRODUCT.test(ask.product) ? ask.product : null;
+    const r = await reply({ say, talk: chat.talk, product, shopName: chat.called || chat.settings.name, settings: chat.settings, now }, { model: out.model(`online-agent:${chat.business}`), shop: out.shop(chat.domains[0], ask.place ?? {}, signal), floor: out.floor(chat.business, chat.shop) }, signal);
+    if (r.stopped.length) console.warn("online agent: a reply was held back:", r.stopped.join(","));
+    await note([line("shopper", say), line("agent", r.text, r.pieces.map((p) => ({ id: p.id, title: p.title, price: p.price })))], { wanted: r.wanted, person: r.person, cost: r.cost }).catch(() => undefined);
+    const about = r.pieces[0]?.title ?? chat.talk.flatMap((l) => l.pieces ?? []).pop()?.title;
+    return { chat: key, ref: chat.ref, say: r.text, pieces: r.pieces, choices: r.choices, whatsapp: r.person ? waLink(chat.settings.whatsapp, about ? `Hi, I was looking at "${about}" on your website.` : "Hi, I have a question about your website.") : null };
+  } catch (e) {
+    // The chat is freed and what it cost is counted, so a bad minute at the AI provider neither blocks a shopper nor hides a cost.
+    await note([line("shopper", say)], { cost: e instanceof Unanswered ? e.cost : 0 }).catch(() => undefined);
+    if (e instanceof Refused) throw e;
+    if (!(e instanceof Unanswered)) console.error("online agent:", (e as Error).message);
+    return refuse("down");
+  }
+}
+export async function pieceAdded(ask: { chat: string; host: string }, db = database()) { const on = agentShops(); if (on.length) await db.rpc("online_agent_added", { p_on: on, p_host: ask.host, p_key_hash: hashOf(ask.chat) }); }
+export async function agentCard(shop: string, db = database()): Promise<{ on: false } | { on: true; name: string; whatsapp: string | null }> {
+  const on = agentShops(); if (!on.length) return { on: false };
+  const { data } = await db.rpc("online_agent_card", { p_on: on, p_shop: shop });
+  return data?.name ? { on: true, name: data.name, whatsapp: waLink(data.whatsapp ?? "", "Hi, I have a question about your website.") } : { on: false };
+}
