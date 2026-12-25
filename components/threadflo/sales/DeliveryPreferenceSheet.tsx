@@ -86,7 +86,7 @@ export function DeliveryPreferenceSheet({
               detail={
                 value === "together"
                   ? "Hold ready pieces until the whole order is ready."
-                  : "Invoice and hand over eligible pieces separately."
+                  : "Invoice and hand over ready pieces as they come."
               }
             />
           </button>

@@ -269,7 +269,7 @@ export function MinimalReturnForm(p: {
       p.record.document.document.h.customer_name || "Walk-in"].filter(Boolean).join(" · ")}
       customer={p.record.customer_id ? String(p.record.document.document.h.customer_name || "the original customer") : undefined}
       locations={p.locations} location={p.location} amount={settlementAmount} outcome={p.outcome} paid={paid}
-      method={p.method} reference={p.refundReference} busy={p.busy} valid={valid} review={p.review}
+      method={p.method} reference={p.refundReference} busy={p.busy} valid={valid}
       close={() => router.push(invoiceHref)} addMore={remaining.length ? () => setPicking(true) : undefined}
       remove={id => {
         p.setSelected(old => { const next = {...old}; delete next[id]; return next; });
@@ -277,7 +277,7 @@ export function MinimalReturnForm(p: {
       }}
       condition={selectCondition} receiveAt={p.setLocation} setReference={p.setRefundReference}
       settle={(option, reference) => { choosePayment(option); setRefundChosen(option !== "Store credit"); p.setRefundReference(reference); }}
-      setReview={p.setReview} confirm={p.confirm} />;
+      confirm={p.confirm} />;
   }
   return (
     <section className="tf-minimal-return" data-figma-node={node}>

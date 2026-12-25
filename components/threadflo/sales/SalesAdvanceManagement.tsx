@@ -354,7 +354,7 @@ function AdvanceManagementWorkspace({
               throw Error(
                 object(body) && typeof body.error === "string"
                   ? body.error
-                  : "Eligible orders unavailable.",
+                  : "Orders could not be loaded.",
               );
             const page = readAdvanceManagementTargets(
               body,
@@ -382,7 +382,7 @@ function AdvanceManagementWorkspace({
           .catch((e: unknown) => {
             if (!abort.signal.aborted)
               setTargetError(
-                e instanceof Error ? e.message : "Eligible orders unavailable.",
+                e instanceof Error ? e.message : "Orders could not be loaded.",
               );
           })
           .finally(() => {
@@ -523,14 +523,14 @@ function AdvanceManagementWorkspace({
       }
     }
   }
-  async function confirm() {
-    if (!review || !editable || lock.current) return;
+  async function confirm(intent: AdvanceManagementIntent) {
+    if (!editable || lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
     try {
-      retain(review);
-      await send(review, true);
+      retain(intent);
+      await send(intent, true);
     } catch {
       setRecoveryError(
         "This device could not retain the original advance request. Nothing new was sent.",
@@ -574,7 +574,8 @@ function AdvanceManagementWorkspace({
       if (mounted.current) setBusy(false);
     }
   }
-  function openReview() {
+  /** The entry page shows the amount and where it goes, so it confirms directly. */
+  function submit() {
     if (
       !data ||
       !editable ||
@@ -616,17 +617,15 @@ function AdvanceManagementWorkspace({
         handling === "later"
           ? { ...base, action: "refund_due" }
           : { ...base, action: "refund_paid", method, reference, sent: true };
-    setReview(
-      readAdvanceManagementIntent({
-        version: 2,
-        entity: order.entity,
-        orderId: order.id,
-        operation: crypto.randomUUID(),
-        request,
-      }),
-    );
-    scroll.current?.scrollTo(0, 0);
-    setPanel("review");
+    const intent = readAdvanceManagementIntent({
+      version: 2,
+      entity: order.entity,
+      orderId: order.id,
+      operation: crypto.randomUUID(),
+      request,
+    });
+    setReview(intent);
+    void confirm(intent);
   }
   async function moreEvents() {
     if (!data || data.next === null || loading) return;
@@ -1158,7 +1157,7 @@ function AdvanceManagementWorkspace({
                     {mode === "ledger"
                       ? stale
                         ? "Available now"
-                        : "Unapplied balance"
+                        : "Advance not yet used"
                       : mode === "payout"
                         ? "Refund due · not yet paid"
                         : mode === "transfer"
@@ -1264,7 +1263,7 @@ function AdvanceManagementWorkspace({
                         {mode === "transfer"
                           ? target
                             ? `${target.reference} · ${target.customerName}`
-                            : "Choose eligible Sales Order"
+                            : "Choose Sales Order"
                           : handling === "later"
                             ? "Record for later"
                             : `${methodLabel} · already ${handling === "Cash" ? "returned" : "sent"}`}
@@ -1330,7 +1329,7 @@ function AdvanceManagementWorkspace({
           loading={busy}
           disabled={mode === "ledger" ? !editable && !stale : !canReview}
           onClick={() => {
-            if (mode !== "ledger") openReview();
+            if (mode !== "ledger") submit();
             else if (stale) {
               setStale(false);
               setRefresh((n) => n + 1);
@@ -1353,10 +1352,10 @@ function AdvanceManagementWorkspace({
                     ? "Choose refund due"
                     : "Done"
             : mode === "transfer"
-              ? "Review transfer"
+              ? "Confirm transfer"
               : mode === "payout"
-                ? "Review payout"
-                : "Review refund"}
+                ? "Confirm payout"
+                : "Confirm refund"}
         </Button>
         {formNode ? (
           <Button onClick={leave} disabled={paused}>
@@ -1383,7 +1382,7 @@ function AdvanceManagementWorkspace({
                 ? handling === "Cash"
                   ? "Cash payment must already have occurred"
                   : "Advance was already adjusted"
-                : "Review amount and source before posting"}
+                : "Check the amount before confirming"}
           </small>
         )}
       </footer>
@@ -1397,85 +1396,19 @@ function AdvanceManagementWorkspace({
         >
           <DirectoryRecord
             name="Refund advance"
-            detail="Record refundable amount or actual payout"
+            detail="Give it back now or later"
             disabled={!editable}
             onClick={() => enter("refund")}
           />
           <DirectoryRecord
             name="Transfer advance"
-            detail="Same verified customer · another order"
+            detail="To another order of the same customer"
             disabled={!editable}
             onClick={() => enter("transfer")}
           />
           <p className="advance-note">
-            Only unapplied advance can be refunded or transferred.
+            Only advance not yet used on an invoice can be refunded or moved.
           </p>
-        </FullScreenTask>
-      ) : panel === "review" && approvalNode && data && reviewRequest ? (
-        <FullScreenTask
-          title={
-            reviewTransfer
-              ? "Review transfer"
-              : reviewPayout
-                ? "Review payout"
-                : "Review advance refund"
-          }
-          context={reviewTransfer ? data.order.customer.name : source}
-          node={approvalNode}
-          className="checkout-native-task"
-          locked={paused}
-          onBack={close}
-          footer={
-            <>
-              <Button
-                variant="primary"
-                disabled={!editable}
-                loading={busy}
-                onClick={() => void confirm()}
-              >
-                {reviewPayout ? "Confirm payout" : confirmLabel}
-              </Button>
-              <Button disabled={paused} onClick={close}>
-                Back
-              </Button>
-            </>
-          }
-        >
-          {reviewTransfer ? (
-            <>
-              {valueRow("From", data.order.reference)}
-              {valueRow("To", target?.reference || "Linked order")}
-              {valueRow("Amount", money(reviewValue))}
-              {valueRow(
-                "Source available after",
-                money(data.remaining - reviewValue),
-              )}
-              {valueRow("Target advance increase", money(reviewValue))}
-              <p className="production-caption">
-                No money is paid or received.
-              </p>
-            </>
-          ) : reviewRequest.action === "refund_payment" ? (
-            <>
-              {valueRow("Refund amount paid", money(reviewValue))}
-              {valueRow("Method", reviewMethod)}
-              {valueRow("Reference", reviewRequest.reference)}
-              {valueRow(
-                "Refund due after",
-                money((payable?.remaining || 0) - reviewValue),
-              )}
-            </>
-          ) : (
-            <>
-              {valueRow("Available before", money(data.remaining))}
-              {valueRow("Refund due", money(reviewValue))}
-              {valueRow("Available after", money(data.remaining - reviewValue))}
-              {valueRow("Payout", "Not yet sent")}
-              <p className="production-caption">
-                A linked refund obligation is recorded; no cash movement.
-              </p>
-            </>
-          )}
         </FullScreenTask>
       ) : panel && panel !== "manage" ? (
         <div
@@ -1490,7 +1423,7 @@ function AdvanceManagementWorkspace({
                 : panel === "targets"
                   ? "Choose Sales Order"
                   : panel === "search"
-                    ? "Search eligible orders"
+                    ? "Search orders"
                     : reviewTitle
             }
             onClose={close}
@@ -1555,7 +1488,7 @@ function AdvanceManagementWorkspace({
                       alt=""
                     />
                     <input
-                      aria-label="Search eligible Sales Orders"
+                      aria-label="Search Sales Orders"
                       value={query}
                       onChange={(e) => {
                         setQuery(e.target.value);
@@ -1584,7 +1517,7 @@ function AdvanceManagementWorkspace({
                 ) : null}
                 {targetError ? <p role="alert">{targetError}</p> : null}
                 {targetLoading ? (
-                  <p role="status">Checking eligible orders…</p>
+                  <p role="status">Checking orders…</p>
                 ) : null}
                 <div className="advance-target-list">
                   {targets.map((row) => (
@@ -1594,7 +1527,7 @@ function AdvanceManagementWorkspace({
                       detail={
                         row.neededBy
                           ? `Open order · needed by ${row.neededBy}`
-                          : "Eligible same-customer open order"
+                          : "Open order of the same customer"
                       }
                       onClick={() => {
                         setTarget(row);
@@ -1604,7 +1537,7 @@ function AdvanceManagementWorkspace({
                     />
                   ))}
                   {!targetLoading && !targetError && !targets.length ? (
-                    <p>No eligible open orders for this customer.</p>
+                    <p>No other open orders for this customer.</p>
                   ) : null}
                   {targetNext !== null ? (
                     <Button
@@ -1617,7 +1550,7 @@ function AdvanceManagementWorkspace({
                 </div>
                 {panel === "targets" ? (
                   <Choice
-                    title="Search eligible orders"
+                    title="Search orders"
                     detail="Same customer only"
                     onClick={() => {
                       setPanel("search");
@@ -1631,85 +1564,6 @@ function AdvanceManagementWorkspace({
                     ? "Only open orders for the same verified customer."
                     : "Only same-customer orders; no cash collected."}
                 </p>
-              </div>
-            ) : null}
-            {panel === "review" && reviewRequest ? (
-              <div className="advance-review-content">
-                <p className="advance-review-source">
-                  {reviewTransfer
-                    ? `${data?.order.reference} → ${target?.reference || "linked order"} · ${data?.order.customer.name}`
-                    : source}
-                </p>
-                <section className="advance-review-details">
-                  <small>
-                    {reviewTransfer
-                      ? "Advance to transfer"
-                      : reviewDue
-                        ? "Refund due"
-                        : reviewPayout
-                          ? "Amount actually returned"
-                          : "Refund actually paid"}
-                  </small>
-                  <strong>{money(reviewValue)}</strong>
-                  <p>
-                    {reviewTransfer
-                      ? "Same customer · source and target linked"
-                      : reviewDue
-                        ? "Record for later · no payout"
-                        : reviewRequest.action === "refund_paid" &&
-                            reviewMethod === "Cash"
-                          ? "Cash already returned"
-                          : `${reviewMethod} · ${"reference" in reviewRequest ? reviewRequest.reference : ""}`}
-                  </p>
-                  <small>
-                    {reviewTransfer
-                      ? "No payout or new payment receipt"
-                      : reviewDue
-                        ? "No money sent yet"
-                        : reviewPayout
-                          ? `Recorded payout · ${dateLabel(reviewRequest.date)}`
-                          : reviewMethod === "Cash"
-                            ? "Recorded payout · reference required"
-                            : "Actual payment must already be complete"}
-                  </small>
-                  <b>
-                    {reviewTransfer
-                      ? `Source ${money(data?.remaining || 0)} → ${money((data?.remaining || 0) - reviewValue)} · target +${money(reviewValue)}`
-                      : reviewPayout
-                        ? `Refund due ${money(payable?.remaining || 0)} → ${money((payable?.remaining || 0) - reviewValue)} after payout`
-                        : `${reviewDue ? "" : "Available "}${money(data?.remaining || 0)}${reviewDue ? " available" : ""} → ${money((data?.remaining || 0) - reviewValue)}${reviewDue ? " after adjustment" : ""}`}
-                  </b>
-                </section>
-                <aside className="advance-review-warning">
-                  <p>
-                    {reviewTransfer
-                      ? "Moves an existing liability between Sales Orders."
-                      : reviewDue
-                        ? "Creates one linked refundable balance."
-                        : reviewPayout
-                          ? reviewMethod === "Cash"
-                            ? "Settles the existing refund liability only."
-                            : `Settles one existing refund due with ${reviewMethod} payout.`
-                          : `Records one actual ${reviewMethod === "Cash" ? "cash outflow" : reviewMethod + " payout"} and advance use.`}
-                  </p>
-                  <small>
-                    {reviewTransfer
-                      ? "Does not create stock, invoice or cash."
-                      : reviewDue
-                        ? "Payout remains due; no cash movement or new invoice."
-                        : reviewPayout
-                          ? "Does not consume the advance again or change invoice."
-                          : "No new Sales invoice or duplicate refund."}
-                  </small>
-                </aside>
-                <Button
-                  variant="primary"
-                  disabled={!editable}
-                  loading={busy}
-                  onClick={() => void confirm()}
-                >
-                  {confirmLabel}
-                </Button>
               </div>
             ) : null}
           </Sheet>

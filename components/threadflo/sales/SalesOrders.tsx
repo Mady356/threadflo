@@ -495,7 +495,7 @@ function SalesOrderEditor({
       <TaskHeader
         title={
           order?.revision && !editing
-            ? "Order details"
+            ? "Sales Order"
             : fromVisit && !id
               ? "New Sales Order"
               : "Sales order"
@@ -503,7 +503,7 @@ function SalesOrderEditor({
         backIcon={mixedEditor ? undefined : "invoice"}
         back={
           params.get("actions") === "1"
-            ? `/sales/orders?id=${id}`
+            ? `/sales/orders/fulfilment?id=${id}&entity=${entity}`
             : "/sales/orders"
         }
       />

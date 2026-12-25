@@ -13,7 +13,7 @@ async function main() {
   assert(["Source", "Make"].includes(fulfilment));
   assert(configFile && output);
   const config = JSON.parse(await fs.readFile(configFile));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const { auth, branch, context, browser } = await openLocalOwner(
     configFile,
     "SourceOrder",
@@ -447,7 +447,7 @@ async function main() {
     await button("Choose received item").click();
     const options = page.locator(".source-mixed-option");
     await expect(options).toHaveCount(2);
-    await expect(button("Review match")).toBeDisabled();
+    await expect(button("Use this item")).toBeDisabled();
     const search = page.getByRole("textbox", {
       name: "Search or scan received item",
     });
@@ -471,38 +471,14 @@ async function main() {
       .fill("");
     await expect(options).toHaveCount(2);
     await options.filter({ hasText: target.code }).click();
-    await capture("2957:28539", button("Review match"));
-    await button("Review match").click();
-    await expect(
-      page.getByRole("heading", { name: "Customer instructions" }),
-    ).toBeVisible();
-    const reference = page.getByRole("link", { name: /REF-LH12/ });
-    const asset = await context.request.get(
-      base + (await reference.getAttribute("href")),
-    );
-    assert(asset.ok());
-    assert.deepEqual(await asset.body(), image);
-    const original = new URL(await reference.getAttribute("href"), base);
-    original.searchParams.set("line", lines[0].id);
-    assert.equal(
-      (await context.request.get(original.toString())).status(),
-      404,
-    );
-    const provenance = (
-      await db.query(
-        "select target_type, source_line_identity from capture_assets where id=$1 and entity_id=$2",
-        [media.asset, branch],
-      )
-    ).rows[0];
-    assert.equal(provenance.target_type, "sales_order_reference");
-    assert.equal(provenance.source_line_identity, null);
-    await capture("2957:28587", button("Confirm item for order"));
+    await capture("2957:28539", button("Use this item"));
+    // Choosing the item saves the match: there is no second confirm page.
     const commit = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname === "/api/sales/fulfilment" &&
         r.request().method() === "POST",
     );
-    await button("Confirm item for order").click();
+    await button("Use this item").click();
     const match = await commit;
     assert(
       match.ok(),

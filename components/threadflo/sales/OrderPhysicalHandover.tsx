@@ -51,7 +51,7 @@ export function OrderPhysicalHandover({
     return (
       <section className="sales-v2-fulfilment sales-v2-physical-handover">
         <TaskHeader
-          title="Record handover"
+          title="Hand over"
           back="/sales/orders"
           backIcon="invoice-wholesale"
         />
@@ -341,7 +341,7 @@ function HandoverWorkspace({
       }
     >
       <TaskHeader
-        title="Record handover"
+        title="Hand over"
         backIcon="invoice-wholesale"
         disabled={locked}
         context={

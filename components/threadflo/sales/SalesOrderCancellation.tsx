@@ -133,7 +133,7 @@ export function SalesOrderCancellation({
           plans.map(plan => <DirectoryRecord key={plan.productionOrderId} name={plan.reference || "Linked Production"}
             detail={plan.issued ? "Active work needs review" : "Planned work"} href={"/production?" +
               new URLSearchParams({section:"orders",entity:order.entity,order:plan.productionOrderId!})}/>)}
-        {review.advanceRemaining > 0 && <DirectoryRecord name="Unapplied advance" detail={advance + " · choose handling"}
+        {review.advanceRemaining > 0 && <DirectoryRecord name="Advance not yet used" detail={advance + " · choose handling"}
           href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}/>}
         <p className="source-mixed-note">Only outstanding quantities cancel. Existing sales and work history stay intact.</p>
         {!allSelected && <p role="status">The order cancellation covers all remaining items. Select each item to continue.</p>}
@@ -237,14 +237,14 @@ export function SalesOrderCancellation({
             variant="navigation"
             href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}
           >
-            <strong>Unapplied order advance</strong>
+            <strong>Advance not yet used</strong>
             <small>{advance} available</small>
             <span>Refund / retain / credit ›</span>
           </ActionLink>
         ) : (
           <div className="sales-v2-source-detail">
             <strong>
-              {recorded ? "Advance balance" : "Unapplied order advance"}
+              {recorded ? "Advance balance" : "Advance not yet used"}
             </strong>
             <small>
               {review

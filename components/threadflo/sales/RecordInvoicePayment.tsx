@@ -16,8 +16,6 @@ import {
   collectionToday,
 } from "@/lib/threadflo/sales-collection";
 import { Button, TaskHeader, Sheet, money } from "../ui";
-import { PrimaryActionBar } from "../foundation";
-import { ProductionFlow } from "../production/ProductionFlow";
 
 const methods = ["Cash", "UPI", "Bank transfer", "Card"] as const;
 const methodLabel = (mode: string) =>
@@ -68,7 +66,7 @@ function ReceivedAmount({
   );
 }
 
-/** I07/I08/I09: draft -> explicit review -> authoritative linked receipt. */
+/** I07/I08/I09: draft -> confirm -> authoritative linked receipt. The customer-account sheet keeps its confirm sheet. */
 export function RecordInvoicePayment({
   record,
   scope,
@@ -322,92 +320,6 @@ export function RecordInvoicePayment({
         ) : null}
       </div>
     ) : null;
-  if (review && allocation && !collection && !accountContext) {
-    const leaveReview = () => {
-      if (!locked) setReview(false);
-    };
-    return (
-      <ProductionFlow
-        label="Review payment"
-        locked={locked}
-        onClose={leaveReview}
-        className="invoice-payment-review"
-      >
-        <TaskHeader
-          title="Review payment"
-          context={`${reference} · ${customer}`}
-          backLabel="Back to payment entry"
-          onBack={leaveReview}
-          disabled={locked}
-        />
-        <div
-          className="invoice-payment-review-body"
-          data-figma-node={finalPayment ? "2959:31644" : "2959:31393"}
-        >
-          <dl>
-            <div>
-              <dt>Received</dt>
-              <dd>{money(allocation.amount)}</dd>
-            </div>
-            <div>
-              <dt>Method</dt>
-              <dd>
-                {payments
-                  .map((payment) => methodLabel(payment.mode))
-                  .join(" + ")}
-              </dd>
-            </div>
-            <div>
-              <dt>Date</dt>
-              <dd>{invoiceDate(date)}</dd>
-            </div>
-            {payments.map((payment) => (
-              <div key={payment.id}>
-                <dt>
-                  {payments.length > 1
-                    ? `${methodLabel(payment.mode)} · ${money(payment.amount)}`
-                    : "Reference / counter"}
-                </dt>
-                <dd>
-                  {payment.reference ||
-                    (payment.mode === "Cash" ? location : "") ||
-                    "Not provided"}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <h2>Balance</h2>
-          <dl>
-            <div>
-              <dt>Before</dt>
-              <dd>{money(due)}</dd>
-            </div>
-            <div>
-              <dt>After</dt>
-              <dd>{money(allocation.remaining)}</dd>
-            </div>
-          </dl>
-          <p>
-            Records actual funds received as a linked receipt. Does not reissue
-            the invoice or move stock.
-          </p>
-          {recovery}
-        </div>
-        <PrimaryActionBar flow>
-          <Button
-            variant="primary"
-            disabled={locked}
-            onClick={() => void confirm()}
-          >
-            {locked ? "Recording…" : "Confirm payment"}
-          </Button>
-          <Button disabled={locked} onClick={leaveReview}>
-            Back
-          </Button>
-        </PrimaryActionBar>
-      </ProductionFlow>
-    );
-  }
   return (
     <section
       className={`sales-v2-collection-task${!accountContext && !collection ? " invoice-payment-entry" : ""}`}
@@ -826,15 +738,17 @@ export function RecordInvoicePayment({
                     );
                   input?.focus();
                   input?.select();
+                } else if (!accountContext) {
+                  // The entry page already shows what is left after this payment, so it confirms directly.
+                  void confirm();
                 } else {
-                  if (accountContext && sourceScroll.current)
-                    sourceScroll.current.scrollTop = 0;
+                  if (sourceScroll.current) sourceScroll.current.scrollTop = 0;
                   setReview(true);
                 }
               }}
             >
               {!accountContext
-                ? "Review payment"
+                ? locked ? "Recording…" : "Confirm payment"
                 : overpayment
                   ? "Edit payment amount"
                   : firstCreditPayment

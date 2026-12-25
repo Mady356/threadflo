@@ -166,7 +166,7 @@ export function OrderInvoiceProgress({
                       ? "Handed over"
                       : invoice.handed
                         ? `${invoice.handed} handed over · ${invoice.quantity - invoice.handed} pending`
-                        : "Handover pending";
+                        : "Waiting for collection";
                 return (
                   <Link
                     key={invoice.id}

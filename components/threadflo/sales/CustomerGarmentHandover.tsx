@@ -206,7 +206,7 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
         <span aria-hidden="true">›</span>
       </Button>
       {open ? (
-        <FullScreenTask title="Record handover" node="2959:33031" className="checkout-native-task"
+        <FullScreenTask title="Hand over" node="2959:33031" className="checkout-native-task"
           context={[state?.reference, record.invoice_number].filter(Boolean).join(" · ")}
           onBack={() => setOpen(false)} locked={busy}
           footer={<>

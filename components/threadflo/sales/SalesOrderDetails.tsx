@@ -190,7 +190,7 @@ export function SalesOrderDetails({
       });
     return (
       <FullScreenTask
-        title="Order details"
+        title="Sales Order"
         context={order.reference + " · " + order.customer.name}
         node="2957:28419"
         className="checkout-native-task source-mixed-task"
@@ -213,7 +213,7 @@ export function SalesOrderDetails({
         <h2>Items</h2>
         <DirectoryRecord
           name="Ready-made"
-          detail={readyOrderGroupLabel(ready, true) + " · not reserved"}
+          detail={readyOrderGroupLabel(ready, true) + " · not held"}
           value={money(
             ready.reduce(
               (sum, row) => sum + row.quantity * row.estimatedRate,
@@ -395,8 +395,8 @@ export function SalesOrderDetails({
           <b>
             {overview
               ? overview.reserved
-                ? `${overview.reserved} reserved`
-                : "Not reserved"
+                ? `${overview.reserved} held`
+                : "Not held"
               : "Check availability"}{" "}
           </b>
         </Link>
@@ -482,7 +482,7 @@ export function SalesOrderDetails({
             <span>Ready-made fulfillment</span>
             <small>{remaining} pcs to match</small>
             <p>Exact saleable stock must be checked before invoice.</p>
-            <em>Not reserved or sold by saving the order.</em>
+            <em>Saving the order does not hold or sell any stock.</em>
           </div>
         ) : null}
         {overview?.impacts.length ? (
@@ -524,7 +524,7 @@ export function SalesOrderDetails({
             : source
               ? "Order saved · no Purchase or stock created"
               : ready.length === order.lines.length
-                ? "Order saved · stock not reserved or sold"
+                ? "Order saved · no stock held or sold"
                 : justSaved
                   ? "Sales Order saved · no stock moved"
                   : "Planning production does not move stock."}

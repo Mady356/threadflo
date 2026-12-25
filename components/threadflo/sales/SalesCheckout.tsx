@@ -54,6 +54,9 @@ export function SalesCheckout({
   onPiece,
   onChannel,
   onConfirm,
+  handNow = true,
+  setHandNow = () => {},
+  onChoosePieces = () => {},
   onReconcile,
   onAcknowledgeKnownFailure,
   onRetry,
@@ -81,6 +84,9 @@ export function SalesCheckout({
   onPiece: (id: string) => void;
   onChannel: (channel: string) => void;
   onConfirm: () => void;
+  handNow?: boolean;
+  setHandNow?: (now: boolean) => void;
+  onChoosePieces?: () => void;
   onReconcile: () => void | Promise<unknown>;
   onAcknowledgeKnownFailure: () => boolean;
   onRetry: () => void | Promise<unknown>;
@@ -369,6 +375,9 @@ export function SalesCheckout({
         onComplexCredit={showCompleteOrderCheckout}
         review={review}
         setReview={setReview}
+        handNow={handNow}
+        setHandNow={setHandNow}
+        onChoosePieces={onChoosePieces}
       >
         {split ? (
           <CheckoutPaymentBreakdown

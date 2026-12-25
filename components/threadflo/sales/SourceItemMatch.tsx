@@ -400,7 +400,7 @@ export function SourceItemMatch({
                   <span className="source-mixed-radio" aria-hidden="true" />
                   <RecordIdentity
                     name={item.code}
-                    detail={"Eligible received piece · " + place(item)}
+                    detail={"Received · " + place(item)}
                   />
                   <span className="tf-directory-value">
                     {item.quantity} {item.quantity === 1 ? "pc" : "pcs"}
@@ -428,7 +428,7 @@ export function SourceItemMatch({
               <p>
                 {query
                   ? "No matching received items."
-                  : "No eligible Purchase receipts yet."}
+                  : "Nothing has arrived from the supplier yet."}
               </p>
             ) : null}
             {next ? (
@@ -492,7 +492,7 @@ export function SourceItemMatch({
               </p>
             ) : (
               <aside>
-                <strong>Only actual received stock is eligible</strong>
+                <strong>Only items that have arrived can be chosen</strong>
                 <p>
                   A supplier invoice draft or unreceived line cannot fulfil an
                   order.
@@ -506,17 +506,11 @@ export function SourceItemMatch({
         <Button
           variant="primary"
           disabled={locked || loading || query !== search.trim() || !actual}
-          onClick={() => (review && actual ? commit(actual) : setReview(true))}
+          onClick={() => actual && commit(actual)}
         >
           {busy
             ? "Saving…"
-            : review
-              ? "Confirm item for order"
-              : mixed
-                ? "Review match"
-                : actual
-                  ? `Use ${actual.code}`
-                  : "Choose a received item"}
+            : "Use this item"}
         </Button>
         <Button
           variant="secondary"

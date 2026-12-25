@@ -587,6 +587,7 @@
   "app/sales/discount-approval/page.tsx",
   "app/sales/drafts/page.tsx",
   "app/sales/history/page.tsx",
+  "app/sales/invoices/page.tsx",
   "app/sales/orders/fulfilment/page.tsx",
   "app/sales/orders/page.tsx",
   "app/sales/page.tsx",

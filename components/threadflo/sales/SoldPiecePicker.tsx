@@ -166,7 +166,7 @@ export function SoldPiecePicker({
           </details>
         </>
       ) : !selected.length ? (
-        <p className="checkout-note">Select the physical piece being returned. Only eligible pieces from this invoice can be returned.</p>
+        <p className="checkout-note">Choose the exact piece by its barcode.</p>
       ) : (
         <div className="tf-review-value">
           <span>Selected</span>

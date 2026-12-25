@@ -157,7 +157,7 @@ export function OrderFulfilmentSummary({
       href={v.base + "&view=advance"}
     />
   );
-  let note = "Ready pieces are not reserved yet.",
+  let note = "Ready pieces are not held yet.",
     detail =
       v?.unplanned === null
         ? "Production planning has not been verified."
@@ -192,7 +192,7 @@ export function OrderFulfilmentSummary({
       footnote = "Invoice issuance is not proof of handover.";
     } else if (v.invoiced && v.ready) {
       note = `${v.ready} custom pieces received from Production.`;
-      detail = "Only the uninvoiced pieces are eligible next.";
+      detail = "Only pieces not yet invoiced can go on the next invoice.";
       footer = `${order.reference} · ${v.ready} pieces ready to invoice`;
       footnote = "Earlier invoices and already applied advance stay unchanged.";
     } else if (v.handed) {
@@ -222,7 +222,7 @@ export function OrderFulfilmentSummary({
       footnote = "Reservation affects availability, not sold stock.";
     } else if (state.preference === "partial") {
       note = `${v.ready} ready pieces may be invoiced now.`;
-      detail = "Only physically received and uninvoiced pieces are eligible.";
+      detail = "Only pieces that have arrived and are not yet invoiced can be chosen.";
       footnote = "Uninvoiced quantities remain on this Sales Order.";
     }
     if (!v.pieceOnly) {
@@ -240,14 +240,14 @@ export function OrderFulfilmentSummary({
   return (
     <>
       <TaskHeader
-        title="Order fulfillment"
+        title="Sales Order"
         context={
           order
             ? [order.reference, order.customer.name].filter(Boolean).join(" · ")
             : undefined
         }
         backIcon="invoice-wholesale"
-        back={`/sales/orders?id=${id}`}
+        back="/sales/orders"
         disabled={locked}
       />
       <div className="sales-v2-fulfilment-scroll">
@@ -262,7 +262,7 @@ export function OrderFulfilmentSummary({
           </div>
         ) : null}
         {recovery}
-        {!state && !error ? <p role="status">Opening fulfillment…</p> : null}
+        {!state && !error ? <p role="status">Opening the Sales Order…</p> : null}
         {state && order && v ? (
           <>
             <div className="sales-v2-order-context order-fulfilment-status">
@@ -304,7 +304,7 @@ export function OrderFulfilmentSummary({
               <>
                 {showContext && (
                   <h2 className="order-fulfilment-heading">
-                    Fulfilment · {v.orderedLabel}
+                    Items · {v.orderedLabel}
                   </h2>
                 )}
                 <div className="sales-v2-fulfilment-items">
@@ -333,8 +333,8 @@ export function OrderFulfilmentSummary({
                       {group.lines[0].fulfilment === "Source" &&
                         group.pending > 0 && (
                           <DirectoryRecord
-                            name="Match received item"
-                            detail="Open original purchase"
+                            name="Item received"
+                            detail="When it arrives, choose it here."
                             href={
                               v.base + "&view=source&line=" + group.lines[0].id
                             }
@@ -362,8 +362,15 @@ export function OrderFulfilmentSummary({
             ) : (
               showAdvance && advanceLink
             )}
+            {order.status === "open" && v.remaining > 0 && (
+              <DirectoryRecord
+                name="Change or cancel"
+                detail="Change instructions or cancel items"
+                href={`/sales/orders?id=${id}&actions=1`}
+              />
+            )}
             <details className="order-fulfilment-extra">
-              <summary>Fulfilment details</summary>
+              <summary>More details</summary>
               {order.customer.phone && (
                 <p>Customer phone · •••• {order.customer.phone.slice(-4)}</p>
               )}
@@ -432,7 +439,7 @@ export function OrderFulfilmentSummary({
               <p role="status">
                 This is a bounded stock preview.{" "}
                 {state.piecePagingVersion === 1
-                  ? "Open selection to load more eligible stock records or scan an exact barcode."
+                  ? "Open the piece list to load more, or scan a barcode."
                   : "The stock-paging update is required before confirming quantities."}
               </p>
             ) : null}
@@ -442,7 +449,7 @@ export function OrderFulfilmentSummary({
       {state && order && v ? (
         <footer className="sales-v2-fulfilment-footer sales-v2-overview-footer">
           {combinedComplete ? (
-            <ActionLink variant="primary" href={`/sales/orders?id=${id}`}>
+            <ActionLink variant="primary" href="/sales/orders">
               Done
             </ActionLink>
           ) : v.action.kind === "link" && v.action.href && !locked ? (
@@ -464,7 +471,7 @@ export function OrderFulfilmentSummary({
             </Button>
           )}
           {!combinedComplete && (
-            <ActionLink variant="secondary" href={`/sales/orders?id=${id}`}>
+            <ActionLink variant="secondary" href="/sales/orders">
               Done
             </ActionLink>
           )}

@@ -166,7 +166,7 @@ export function StoreCreditInvoiceReview({
               ? "Issuing invoice…"
               : checking
                 ? "Checking credit…"
-                : "Finalize invoice"}
+                : "Issue invoice"}
           </Button>
           <Button disabled={busy || checking} onClick={onClose}>
             Back

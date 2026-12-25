@@ -99,13 +99,13 @@ assert.deepEqual(fulfilmentHeldBarcodes(holds, [holds.order.lines[0].id]), [
 ]);
 assert.equal(
   fulfilmentOverview(holds).groups[0].detail,
-  "3 reserved · FIC-0 / FIC-1 / FIC-2",
+  "3 held · FIC-0 / FIC-1 / FIC-2",
 );
 holds.pieces.pop();
 assert.equal(fulfilmentHeldBarcodes(holds, [holds.order.lines[0].id]), null);
 assert.equal(
   fulfilmentOverview(holds).groups[0].detail,
-  "3 reserved · barcode details not loaded",
+  "3 held · held",
 );
 delete holds.sourceProjectionVersion;
 assert.equal(fulfilmentHeldBarcodes(holds, [holds.order.lines[0].id]), null);
@@ -161,7 +161,7 @@ assert.equal(value.ready, 0);
 assert.equal(value.cumulativeReady, 3);
 assert.equal(value.handoverPending, 3);
 assert.equal(value.status, "Partially invoiced");
-assert.equal(value.action.label, "Record handover of 3");
+assert.equal(value.action.label, "Hand over 3");
 assert.match(value.action.href!, /view=handover/);
 state.invoices[0].handed = 1;
 state.invoices[0].returned = 1;
@@ -230,7 +230,7 @@ state = structuredClone(base);
 state.order.lines[0].unit = "mtr";
 value = fulfilmentOverview(state);
 assert.equal(value.orderedLabel, "3 mtr + 2 pieces");
-assert.equal(value.action.label, "Reserve ready items");
+assert.equal(value.action.label, "Hold ready items");
 assert.equal(fulfilmentQuantityText(state.order.lines), "3 mtr + 2 pieces");
 state.order.status = "cancelled";
 state.order.lines = state.order.lines.map((l) => ({

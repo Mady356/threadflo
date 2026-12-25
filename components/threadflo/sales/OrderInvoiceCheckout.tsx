@@ -8,7 +8,7 @@ import {
   readOrderCheckoutSource,
   orderCheckoutPresentation,
 } from "@/lib/threadflo/order-checkout-presentation";
-import { Button, TaskHeader, money } from "../ui";
+import { Button, DirectoryRecord, TaskHeader, money } from "../ui";
 import { FullScreenTask } from "../FullScreenTask";
 import { CheckoutAdvance } from "./CheckoutAdvance";
 import { loadCheckoutCredit } from "./CheckoutCredit";
@@ -39,6 +39,9 @@ export function OrderInvoiceCheckout({
   onComplexCredit,
   review,
   setReview,
+  handNow,
+  setHandNow,
+  onChoosePieces,
   children,
 }: {
   visit: SalesVisit;
@@ -56,6 +59,9 @@ export function OrderInvoiceCheckout({
   onComplexCredit: () => void;
   review: boolean;
   setReview: (review: boolean) => void;
+  handNow: boolean;
+  setHandNow: (now: boolean) => void;
+  onChoosePieces: () => void;
   children?: ReactNode;
 }) {
   const [source, setSource] = useState<SalesOrderFulfilmentState | null>(null),
@@ -94,7 +100,7 @@ export function OrderInvoiceCheckout({
       .then(async (response) => {
         const body = await response.json();
         if (!response.ok)
-          throw Error(body.error || "Original Sales Order unavailable");
+          throw Error(body.error || "The Sales Order could not be opened");
         return body;
       })
       .then((body) => {
@@ -199,12 +205,22 @@ export function OrderInvoiceCheckout({
           : group.quantity +
             " verified pieces · " +
             (location || "Location unavailable");
-      return (
+      return reviewing ? (
         <div className="sales-v3-held-source" key={group.key}>
           <strong>{title}</strong>
           <span>{money(group.amount)}</span>
           <small>{detail}</small>
         </div>
+      ) : (
+        <DirectoryRecord
+          key={group.key}
+          name={title}
+          detail={detail}
+          value={money(group.amount)}
+          disabled={busy}
+          label={`${title} · Choose pieces`}
+          onClick={onChoosePieces}
+        />
       );
     });
   }
@@ -222,7 +238,7 @@ export function OrderInvoiceCheckout({
         onBack={onBack}
       />
       <div className="tf-order-checkout-scroll">
-        {loading ? <p role="status">Loading original Sales Order…</p> : null}
+        {loading ? <p role="status">Opening the Sales Order…</p> : null}
         {sourceError ? (
           <div role="alert">
             <p>{sourceError}</p>
@@ -230,7 +246,7 @@ export function OrderInvoiceCheckout({
               disabled={busy || loading}
               onClick={() => setAttempt((value) => value + 1)}
             >
-              Reload original order
+              Try again
             </Button>
           </div>
         ) : null}
@@ -276,7 +292,7 @@ export function OrderInvoiceCheckout({
                     label={
                       combined
                         ? "Order advance available"
-                        : "Unapplied order advance"
+                        : "Advance not yet used"
                     }
                     value={money(available)}
                   />
@@ -308,6 +324,18 @@ export function OrderInvoiceCheckout({
               />
             )}
             <InvoiceValue label="Outstanding" value={outstanding} />
+            <Button
+              variant="navigation"
+              className="tf-order-checkout-new-payment"
+              disabled={busy}
+              aria-pressed={handNow}
+              onClick={() => setHandNow(!handNow)}
+            >
+              <span>Handover</span>
+              <span>
+                {handNow ? "Handing over now" : "Customer collects later"}
+              </span>
+            </Button>
             {model.alreadyApplied > 0 && (
               <details className="tf-order-invoice-history">
                 <summary>Earlier advance allocation</summary>
@@ -322,12 +350,12 @@ export function OrderInvoiceCheckout({
             )}
             {needsTaxReview && (
               <p className="tf-order-checkout-tax-note">
-                Review GST, HSN and place of supply before issuing the invoice.
+                Check GST, HSN and place of supply before issuing the invoice.
               </p>
             )}
             {!location && (
               <p role="alert">
-                Return to the order and verify the selling godown.
+                Go back to the order and choose the godown.
               </p>
             )}
           </>
@@ -367,7 +395,7 @@ export function OrderInvoiceCheckout({
                 disabled={reviewDisabled}
                 onClick={onConfirm}
               >
-                {busy ? "Recording…" : "Finalize invoice"}
+                {busy ? "Issuing…" : "Issue invoice"}
               </Button>
               <Button disabled={busy} onClick={() => setReview(false)}>
                 Back
@@ -387,9 +415,9 @@ export function OrderInvoiceCheckout({
           ))}
           <InvoiceValue label="Outstanding" value={outstanding} />
           <p className="tf-order-review-note">
-            {combined
-              ? "Invoice issue does not record physical handover."
-              : "Invoice issue is separate from physical handover."}
+            {handNow
+              ? `The pieces will be marked as handed over to ${checked.order.customer.name}.`
+              : "The pieces stay here until the customer collects them."}
           </p>
           {(model.priorAllocation || model.remaining > 0) && (
             <details className="tf-order-invoice-history">
