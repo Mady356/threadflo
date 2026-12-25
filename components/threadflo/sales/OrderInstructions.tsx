@@ -228,7 +228,7 @@ export function OrderInstructions({
           e.target.value = "";
         }}
       />
-      {busy ? <p role="status">Saving original attachment…</p> : null}
+      {busy ? <p role="status">Saving attachment…</p> : null}
       {error ? (
         <div role="alert">
           {error}

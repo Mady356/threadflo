@@ -401,7 +401,7 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
           Opening recorded refund history…
         </p>
       ) : null}
-      {sourceBusy ? <p role="status">Opening older original returns…</p> : null}
+      {sourceBusy ? <p role="status">Opening older returns…</p> : null}
       {next !== null ? (
         <Button
           variant="navigation"

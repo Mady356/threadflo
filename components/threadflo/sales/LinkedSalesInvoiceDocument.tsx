@@ -150,9 +150,9 @@ export function LinkedSalesInvoiceDocument({
       <small>
         {exchange
           ? exchange.payments.length
-            ? "Original invoice and return remain separate linked records."
-            : "Original invoice unchanged."
-          : "Credit consumption remains linked to its original return."}
+            ? "The first invoice and the return are kept as separate records."
+            : "The first invoice is not changed."
+          : "This store credit came from a return."}
       </small>
     </SalesInvoicePaper>
   );

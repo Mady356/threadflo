@@ -291,7 +291,7 @@ export function OrderInvoiceCheckout({
                   <InvoiceValue
                     label={
                       combined
-                        ? "Order advance available"
+                        ? "Advance available"
                         : "Advance not yet used"
                     }
                     value={money(available)}

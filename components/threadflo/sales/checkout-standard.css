@@ -32,7 +32,7 @@
   padding: 8px 0; border-bottom: 1px solid var(--tf-border); font: var(--tf-type-item);
 }
 .tf-app .sales-v2-checkout[data-standard] .checkout-split-action {
-  min-height: 44px; border: 0; padding: 0; background: transparent; color: var(--tf-muted); text-align: left;
+  min-height: 44px; border: 0; padding: 0; background: transparent; color: var(--tf-action-text); text-align: left;
 }
 .tf-app .sales-v2-checkout[data-standard] .sales-v2-checkout-footer { padding: 10px var(--tf-gutter) 12px; gap: 6px; height: auto; min-height: 0; grid-template-rows: auto 48px; }
 

@@ -97,7 +97,7 @@ export function PaymentReceipt({
             The original receipt could not be verified. Its saved record is
             unchanged; do not record the payment again.
           </p>
-          <Button onClick={onInvoice}>View linked invoice</Button>
+          <Button onClick={onInvoice}>View invoice</Button>
         </div>
       </section>
     );
@@ -307,6 +307,7 @@ export function PaymentReceipt({
           ) : null}
         </div>
       )}
+      {summary ? <a className="tf-inline-add-action" href={endpoint} target="_blank" rel="noreferrer">Open or print PDF ›</a> : null}
       {summary ? (
         <PrimaryActionBar flow>
           <Button variant="primary" onClick={openShare}>

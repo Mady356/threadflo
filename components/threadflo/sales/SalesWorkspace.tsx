@@ -503,7 +503,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   }
   async function changeChannel(channel: string) {
     if (channel === visit.document.h.sale_type) return;
-    if (visit.document.lines.length && !window.confirm("Use the selected channel's presets for catalogue-priced items? Agreed invoice prices, Sales Order quotes and line discounts will be retained.")) return;
+    if (visit.document.lines.length && !window.confirm("Use the selected channel's presets for catalogue-priced items? Agreed invoice prices, Sales Order totals and line discounts will be retained.")) return;
     const fingerprint = JSON.stringify(visit.document.lines);
     try {
       const ids = Array.from(new Set(visit.document.lines.map((l) => l.pid).filter(Boolean))) as string[];
@@ -947,7 +947,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           />:null}
           {issued && !newlyIssued && !issuedService && !invoiceHistory && !invoiceDetails && !invoicePreview && !['return','exchange','correction'].includes(params.get('context')||'') && (
             <details className="sales-v2-invoice-actions"><summary>Invoice actions</summary><div className="sv-issued-actions">
-              {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={params.get('context')==='return'?`/sales/sales-returns?visit=${visit.id}`:`/sales?visit=${visit.id}&context=return`}>Return goods ›</Link>
+              {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment ›</Link>:<><Link className="wf-text-action" href={params.get('context')==='return'?`/sales/sales-returns?visit=${visit.id}`:`/sales?visit=${visit.id}&context=return`}>Return goods ›</Link>
               <Link className="wf-text-action" href={params.get('context')==='exchange'?`/sales/sales-returns?visit=${visit.id}&mode=exchange`:`/sales?visit=${visit.id}&context=exchange`}>Exchange item ›</Link></>}
               <Link className="wf-text-action" href={params.get('context')==='correction'?`/sales/corrections?visit=${visit.id}`:`/sales?visit=${visit.id}&context=correction`}>Correct amount ›</Link>
               {record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}

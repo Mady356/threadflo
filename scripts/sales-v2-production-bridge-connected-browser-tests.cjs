@@ -367,7 +367,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         await expect(tender).toContainText("₹" + paymentAmount.toLocaleString("en-IN"));
         await shot(`connected-order-${index}-invoice-review`);
         const confirm = review.getByRole("button", {
-          name: /Finalize invoice|Confirm.*invoice|Issue.*invoice/i,
+          name: /Issue invoice|Confirm.*invoice|Issue.*invoice/i,
         });
         await expect(confirm).toBeEnabled();
         await confirm.click();
@@ -392,7 +392,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         );
         await expect(
           page.getByRole("heading", {
-            name: "Record handover",
+            name: "Hand over",
             exact: true,
           }),
         ).toBeVisible();
@@ -406,7 +406,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
           new RegExp(`/sales/orders/fulfilment\\?id=${order.id}`),
         );
         await expect(
-          page.getByRole("heading", { name: "Order fulfillment", exact: true }),
+          page.getByRole("heading", { name: "Sales Order", exact: true }),
         ).toBeVisible();
         await shot(`connected-order-${index}-handover-acknowledged`);
       }

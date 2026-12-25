@@ -104,7 +104,7 @@ export function ServiceInvoiceCheckout({
           <span>{visit.payments.length ? "Received · " + visit.payments.map(p => p.mode === "Bank transfer" ? "Bank" : p.mode).join(" + ") : "Received"}</span>
           <span>{allocation ? money(allocation.paid) : "Review amount"}</span>
         </button>
-        <p className="production-caption">Service only. No merchandise or barcode sold.</p>
+        <p className="production-caption">Service only. Nothing is sold from stock.</p>
         {error && !verifiedOriginal ? (
           <div role="alert" className="sales-v2-warning">
             {error}
@@ -139,7 +139,7 @@ export function ServiceInvoiceCheckout({
         <CheckoutPaymentBreakdown visit={visit} credit={0} busy={busy} update={update} close={() => setPayment(false)}/>
       ) : payment ? (
         <Sheet
-          title="Actual payment received"
+          title="Payment received"
           paused={busy}
           onClose={() => setPayment(false)}
         >

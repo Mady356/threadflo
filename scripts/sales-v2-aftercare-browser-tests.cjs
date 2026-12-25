@@ -438,7 +438,7 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm work received", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     await shot("custody-work-ready-390");
     await page
@@ -473,7 +473,7 @@ mkdirSync(out, { recursive: true });
       page.getByRole("dialog", { name: "Review invoice", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Finalize invoice", exact: true }),
+      page.getByRole("button", { name: "Issue invoice", exact: true }),
     ).toBeEnabled();
     const reviewBox = await page
       .getByRole("dialog", { name: "Review invoice", exact: true })
@@ -574,7 +574,7 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Record garment handover", exact: true })
       .click();
-    const handover = page.getByRole("dialog", { name: "Record handover", exact: true });
+    const handover = page.getByRole("dialog", { name: "Hand over", exact: true });
     await expect(handover).toContainText("Customer-owned · work complete · 1 piece");
     assert.equal(
       custody.custody.stage,
@@ -583,7 +583,7 @@ mkdirSync(out, { recursive: true });
     );
     await handover.getByRole("button", { name: "Confirm handover", exact: true }).click();
     await expect(
-      page.getByRole("dialog", {name:"Order details",exact:true}).getByText("Handed over · complete",{exact:true}),
+      page.getByRole("dialog", {name:"Sales Order",exact:true}).getByText("Handed over · complete",{exact:true}),
     ).toBeVisible();
     assert.equal(
       writes.filter(

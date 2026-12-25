@@ -68,7 +68,7 @@ export function SoldPiecePicker({
     <SearchInput
       value={query}
       onChange={setQuery}
-      placeholder="Search or scan sold piece"
+      placeholder="Search or scan the piece"
       onScan={() => setScanning(true)}
       scanLabel="Scan sold piece"
     />
@@ -166,7 +166,7 @@ export function SoldPiecePicker({
           </details>
         </>
       ) : !selected.length ? (
-        <p className="checkout-note">Choose the exact piece by its barcode.</p>
+        <p className="checkout-note">Tick the piece the customer is returning.</p>
       ) : (
         <div className="tf-review-value">
           <span>Selected</span>

@@ -241,7 +241,7 @@ export function StoreCreditInvoiceReview({
       </div>
       <p className="production-caption">
         {applied > 0
-          ? "Credit balance changes only when invoice is issued."
+          ? "Store credit is used when the invoice is issued."
           : customer + "’s store credit remains available."}
       </p>
       {error && <p role="alert">{error}</p>}

@@ -569,7 +569,7 @@ function SalesOrderFulfilmentWorkspace() {
               </Button>
             </div>
           ) : (
-            <p role="status">Opening original advance ledger…</p>
+            <p role="status">Opening the advance…</p>
           )}
         </div>
       </section>
@@ -630,7 +630,7 @@ function SalesOrderFulfilmentWorkspace() {
               </Button>
             </div>
           ) : (
-            <p role="status">Reading original received-item matches…</p>
+            <p role="status">Checking received items…</p>
           )}
           {pending ? (
             <div role="status">

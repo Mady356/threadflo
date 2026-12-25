@@ -320,10 +320,10 @@ fs.mkdirSync(out, { recursive: true });
     }
     await page.goto(url());
     await page
-      .getByRole("button", { name: "Reserve 3 ready pieces", exact: true })
+      .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     readError = true;
     await page
@@ -372,7 +372,7 @@ fs.mkdirSync(out, { recursive: true });
       .locator(".sales-v2-exact-selection")
       .filter({ hasText: "TF-REPLACEMENT" })
       .click();
-    await select.getByRole("button", { name: "Review reservation" }).click();
+    await select.getByRole("button", { name: "Hold" }).click();
     await page
       .getByRole("button", { name: "Confirm reservation", exact: true })
       .click();
@@ -516,7 +516,7 @@ fs.mkdirSync(out, { recursive: true });
     await page.getByRole("button", { name: /View cart/ }).click();
     await page
       .getByRole("button", {
-        name: "Continue to invoice checkout",
+        name: "Go to checkout",
         exact: true,
       })
       .click();
@@ -555,11 +555,11 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Finalize invoice", exact: true }),
+      page.getByRole("button", { name: "Issue invoice", exact: true }),
     ).toBeEnabled();
     piecePageFault = true;
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
       "Original order stock could not be verified",
@@ -716,7 +716,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       screen.getByText("Availability not verified", { exact: true }).first(),
@@ -747,7 +747,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Check invoice status" }),
@@ -759,7 +759,7 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(posts.filter(p => p.action === "confirm").length, priorAttempts);
     denied = true;
     await page.getByRole("button", { name: "Review invoice", exact:true }).click();
-    await page.getByRole("button", { name: "Finalize invoice", exact:true }).click();
+    await page.getByRole("button", { name: "Issue invoice", exact:true }).click();
     await expect.poll(()=>posts.filter(p => p.action === "confirm").length).toBe(priorAttempts + 1);
     await expect(
       page.getByRole("button", { name: "Check invoice status" }),

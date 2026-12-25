@@ -267,7 +267,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Keep order open", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     assert.deepEqual(order, initial);
     let releaseReview;
@@ -377,7 +377,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Back to order", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     assert.deepEqual(errors, []);
     fs.writeFileSync(

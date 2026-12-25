@@ -412,7 +412,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
         exact: true,
       })
       .fill("2");
-    await page.getByRole("button", { name: "Saleable", exact: true }).click();
+    await page.getByRole("button", { name: "Good to sell", exact: true }).click();
     await expect(
       page.getByText(
         "These units have already been credited. Their physical return creates no new refund or credit.",

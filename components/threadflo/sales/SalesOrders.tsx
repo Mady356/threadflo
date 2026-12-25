@@ -498,7 +498,7 @@ function SalesOrderEditor({
             ? "Sales Order"
             : fromVisit && !id
               ? "New Sales Order"
-              : "Sales order"
+              : id ? "Sales Order" : "New Sales Order"
         }
         backIcon={mixedEditor ? undefined : "invoice"}
         back={
@@ -522,6 +522,9 @@ function SalesOrderEditor({
               router.replace(`/sales/orders?id=${order.id}&cancel=1`)
             }
           />
+        ) : !overview?.custodyId ? (
+          // One Sales Order page: the saved order opens on the order page itself.
+          <OpenSalesOrder href={`/sales/orders/fulfilment?id=${order.id}&entity=${entity}`} />
         ) : (
           <SalesOrderDetails
             order={order}
@@ -776,7 +779,7 @@ function SalesOrderEditor({
                     disabled={locked || !location}
                     onClick={() => setSheet("catalogue")}
                   >
-                    ＋ From catalogue
+                    + Catalogue
                   </button>
                   <button
                     disabled={locked}
@@ -798,7 +801,13 @@ function SalesOrderEditor({
                       })
                     }
                   >
-                    ＋ Custom item
+                    + Custom
+                  </button>
+                  <button
+                    disabled={locked}
+                    onClick={() => router.push("/sales/services?new=1")}
+                  >
+                    + Alteration
                   </button>
                 </div>
               ) : null}
@@ -817,7 +826,7 @@ function SalesOrderEditor({
                     onClick={() => setSheet("advance")}
                   />
                   <div className="so-mixed-quote">
-                    <span>Order quote</span>
+                    <span>Order total</span>
                     <span>{money(total)}</span>
                   </div>
                 </>
@@ -843,7 +852,7 @@ function SalesOrderEditor({
                     router.replace(`/sales/orders?id=${order.id}&cancel=1`)
                   }
                 >
-                  Cancel remaining demand
+                  Cancel these items
                 </Button>
               ) : null}
               {history.length ? (
@@ -882,7 +891,7 @@ function SalesOrderEditor({
             {busy
               ? "Saving…"
               : order.customer.id
-                ? "Save sales order"
+                ? "Save Sales Order"
                 : "Choose customer"}
           </Button>
           {!mixedEditor && (
@@ -927,7 +936,7 @@ function SalesOrderEditor({
         />
       ) : null}
       {sheet === "catalogue" ? (
-        <Sheet title="From catalogue" onClose={() => setSheet(null)}>
+        <Sheet title="Catalogue" onClose={() => setSheet(null)}>
           <OrderCatalogue
             entity={entity}
             location={location}
@@ -1017,7 +1026,7 @@ function SalesOrderEditor({
               </select>
             </label>
             <label>
-              Estimated rate
+              Price
               <input
                 type="number"
                 min="0"
@@ -1030,7 +1039,7 @@ function SalesOrderEditor({
             </label>
             {line.kind === "custom" ? (
               <label>
-                Fulfilment
+                How will you get it?
                 <select
                   aria-label="Fulfilment"
                   value={line.fulfilment}
@@ -1043,7 +1052,7 @@ function SalesOrderEditor({
                   }
                 >
                   {["Make", "Source", "Later"].map((option) => (
-                    <option key={option}>{option}</option>
+                    <option key={option} value={option}>{{ Make: "Make it", Source: "Buy it", Later: "Decide later" }[option]}</option>
                   ))}
                 </select>
               </label>
@@ -1085,7 +1094,7 @@ function SalesOrderEditor({
       ) : null}
       {reviewImpact && order ? (
         <Sheet
-          title="Review Production impact"
+          title="Change order"
           paused={busy}
           onClose={() => setReviewImpact(false)}
         >
@@ -1118,7 +1127,7 @@ function SalesOrderEditor({
               })
             }
           >
-            Save revision for Production review
+            Save change
           </Button>
         </Sheet>
       ) : null}
@@ -1202,4 +1211,12 @@ function OrderCatalogue({
       ) : null}
     </div>
   );
+}
+
+function OpenSalesOrder({ href }: { href: string }) {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace(href);
+  }, [router, href]);
+  return <p role="status">Opening the Sales Order…</p>;
 }

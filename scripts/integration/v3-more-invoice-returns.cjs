@@ -62,7 +62,7 @@ exports.verify = async function (args) {
     exact: true,
   });
   await expect(
-    accountRecord.getByRole("heading", { name: "Original items" }),
+    accountRecord.getByRole("heading", { name: "Items" }),
   ).toBeVisible();
   await expect(
     accountRecord.getByRole("link", { name: /Correct amount/ }),

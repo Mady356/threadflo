@@ -289,7 +289,7 @@ export function SourceItemMatch({
                   : `/sales/orders?id=${order.id}&entity=${order.entity}`
               }
             />
-            <h2>Actual item received</h2>
+            <h2>Item received</h2>
             <DirectoryRecord
               name={actual.code}
               detail={
@@ -321,7 +321,7 @@ export function SourceItemMatch({
               <span>Requested article</span>
             </div>
             <div className="source-order-detail">
-              <strong>Actual item received</strong>
+              <strong>Item received</strong>
               <small>
                 {actual.code} · {actual.quantity}{" "}
                 {Number(actual.quantity) === 1 ? "piece" : "pieces"}
@@ -488,7 +488,7 @@ export function SourceItemMatch({
             ) : null}
             {mixed ? (
               <p className="source-mixed-note">
-                The actual article can differ from the customer reference.
+                It may differ from the customer’s reference photo.
               </p>
             ) : (
               <aside>

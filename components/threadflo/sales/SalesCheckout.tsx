@@ -778,7 +778,7 @@ export function SalesCheckout({
                   )}
                   {!nativeCredit && !standardCheckout ? (
                     <button disabled={busy} onClick={() => setSplit(!split)}>
-                      Split / credit ›
+                      Split payment or credit ›
                     </button>
                   ) : null}
                 </div>
@@ -788,7 +788,7 @@ export function SalesCheckout({
                     disabled={busy}
                     onClick={() => setSplit(!split)}
                   >
-                    Split / credit
+                    Split payment or credit
                   </button>
                 )}
                 {split ? (

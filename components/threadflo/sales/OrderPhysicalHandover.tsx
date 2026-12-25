@@ -372,7 +372,7 @@ function HandoverWorkspace({
           </div>
         ) : null}
         {!loaded && !error ? (
-          <p role="status">Opening original handover…</p>
+          <p role="status">Opening…</p>
         ) : null}
         {loaded && order && record ? (
           <>
@@ -438,7 +438,7 @@ function HandoverWorkspace({
             )}
             {!groups.length ? (
               <p role="status">
-                These original order items have already been handed over.
+                These pieces have already been handed over.
               </p>
             ) : null}
             <div className="sales-v3-custody-fields">
@@ -452,7 +452,7 @@ function HandoverWorkspace({
                 />
               </EditableField>
               <p>
-                Records physical handover only. The invoice remains unchanged.
+                Tick the pieces the customer is taking.
               </p>
               {!combined && (
                 <details>
@@ -467,8 +467,8 @@ function HandoverWorkspace({
       {loaded ? (
         <footer className="sales-v2-fulfilment-footer">
           <strong>
-            {selectedText} verified{" "}
-            {pieceOnly ? (quantity === 1 ? "piece" : "pieces") : "items"}
+            {selectedText}{" "}
+            {pieceOnly ? (quantity === 1 ? "piece" : "pieces") : "items"} ticked
           </strong>
           {groups.length ? (
             <Button

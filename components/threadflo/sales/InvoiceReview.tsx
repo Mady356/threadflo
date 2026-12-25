@@ -97,7 +97,7 @@ export function InvoiceReview({
       {row(methods?(wholesale?methods+" received":"Received · "+methods):"Received",money(allocation?.paid||0))}
       {change>0&&row("Cash change",money(change))}
       {row("Outstanding"+(due&&allocation?.remaining?" · "+due:""),money(allocation?.remaining??Math.max(0,totals.net-credit)))}
-      {wholesale&&!allocation?.paid&&allocation?.remaining ? <p className="production-caption">No payment receipt will be created.</p>:null}
+      {wholesale&&!allocation?.paid&&allocation?.remaining ? <p className="production-caption">No payment receipt is created until money is received.</p>:null}
       {needsTaxReview&&<p role="alert">Review configured HSN, rate and place of supply before issue.</p>}
       {creditApprovalRequired&&<p role="alert">Record the actual payment, or choose an identified customer with manager approval for the outstanding amount.</p>}
     </FullScreenTask>;
@@ -115,7 +115,7 @@ export function InvoiceReview({
       {allocation?.allocations.length ? allocation.allocations.map(p => row("Received · " + p.mode, money(p.amount),p.id)) : row("Received",money(0))}
       {change > 0 && row("Cash change",money(change))}
       {row("Outstanding",allocation ? money(allocation.remaining) : "Review amount")}
-      <p className="production-caption">Records the service charge. Garment handover remains separate.</p>
+      <p className="production-caption">Hand the garment over after the invoice.</p>
       {(needsTaxReview || creditApprovalRequired) && <p role="alert">{needsTaxReview ? "Review the service SAC and place of supply before issue." : "Record the actual payment or obtain approval for the outstanding amount."}</p>}
     </FullScreenTask>;
   }
@@ -315,7 +315,7 @@ export function InvoiceReview({
           <>
             Item tax and place of supply verified before issue.
             <br />
-            <span>Item tax and place of supply verified before issue.</span>
+            <span>Item tax and place of supply are checked.</span>
           </>
         ) : wholesale ? (
           <>

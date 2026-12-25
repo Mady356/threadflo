@@ -224,7 +224,7 @@ export function MinimalReturnForm(p: {
         {row("Receive at", locationName)}
         {row("Return value", money(p.amount))}
         {row("Refund payable", money(settlementAmount))}
-        <p className="checkout-note">Refund is not yet paid. Original invoice and service charge remain unchanged.</p>
+        <p className="checkout-note">Refund is not yet paid. The invoice is not changed.</p>
       </> : <>
         <h2>Condition</h2>
         {["Saleable", "Not saleable"].map((label, i) => <button type="button" className="tf-directory-row" key={label}
@@ -306,7 +306,7 @@ export function MinimalReturnForm(p: {
         ) : null}
         {p.locked ? (
           <div className="tf-minimal-return-notice" role="status">
-            <p>Check the original return before making another.</p>
+            <p>Check whether the return was saved before making another.</p>
             <Button disabled={p.busy} onClick={p.recover}>
               Check saved return
             </Button>
@@ -607,7 +607,7 @@ export function MinimalReturnForm(p: {
       {picking && serialized ? <SoldPiecePicker record={p.record} lines={remaining} locked={locked} accountContext={Boolean(p.accountReturn)} close={()=>setPicking(false)} add={ids=>add(...ids)}/> : picking ? (
         <div className="tf-minimal-return-picker">
           <Sheet
-            title="Original invoice items"
+            title="Items on invoice"
             onClose={() => setPicking(false)}
           >
             {remaining.map((l) => (
@@ -809,9 +809,9 @@ export function MinimalReturnForm(p: {
               onClick={p.confirm}
             >
               {settlementAmount===0?"Confirm return":paid
-                ? "Confirm return + refund"
+                ? "Confirm return"
                 : p.outcome === "Store credit"
-                  ? "Confirm return + credit"
+                  ? "Confirm return"
                   : "Confirm return"}
             </Button>
             <p className="tf-minimal-return-sheet-caption">

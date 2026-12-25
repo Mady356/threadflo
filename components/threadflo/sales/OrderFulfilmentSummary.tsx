@@ -148,7 +148,7 @@ export function OrderFulfilmentSummary({
   const advanceLink = v && (
     <DirectoryRecord
       name={readyForNextInvoice ? "Advance remaining" : "Order advance"}
-      detail={remainingAdvance ? "" : "View allocation and payments"}
+      detail={remainingAdvance ? "" : "See what was collected and used"}
       value={
         remainingAdvance
           ? money(remainingAdvance) + (readyForNextInvoice ? "" : " available")
@@ -265,10 +265,13 @@ export function OrderFulfilmentSummary({
         {!state && !error ? <p role="status">Opening the Sales Order…</p> : null}
         {state && order && v ? (
           <>
-            <div className="sales-v2-order-context order-fulfilment-status">
+            <div
+              className="sales-v2-order-context order-fulfilment-status"
+              data-attention={v.status === "Invoiced · waiting for collection" || undefined}
+            >
               <span>{v.status}</span>
               {v.pieceOnly &&
-                (final || v.status === "Fully invoiced") &&
+                (final || v.status === "Invoiced · waiting for collection") &&
                 v.handed !== null &&
                 ` · ${v.handed} handed over`}
             </div>
@@ -345,6 +348,10 @@ export function OrderFulfilmentSummary({
                 </div>
               </>
             )}
+            <div className="order-fulfilment-fact">
+              <span>Order total</span>
+              <strong>{money(v.groups.reduce((sum, group) => sum + group.amount, 0))}</strong>
+            </div>
             {!readyForNextInvoice && links}
             {combinedComplete ? (
               <>
@@ -355,7 +362,7 @@ export function OrderFulfilmentSummary({
                   </strong>
                 </div>
                 <div className="order-fulfilment-fact">
-                  <span>Unfulfilled</span>
+                  <span>Still to deliver</span>
                   <strong>{v.remainingLabel}</strong>
                 </div>
               </>
@@ -405,7 +412,7 @@ export function OrderFulfilmentSummary({
               {combinedComplete && v.action.href && (
                 <DirectoryRecord
                   name={v.action.label}
-                  detail="Original invoices and handovers"
+                  detail="Invoices and handovers"
                   href={v.action.href}
                 />
               )}

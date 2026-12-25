@@ -83,10 +83,11 @@ export function CheckoutInvoiceDocument({
       ]
         .filter(Boolean)
         .join(" · ")
-    : (h.tax_inclusive ? "GST included in item price. " : "") +
-      (received
-        ? "Issued invoice and receipt remain linked."
-        : "No receipt at issue.");
+    : h.tax_inclusive
+      ? "GST is included in the item price."
+      : received
+        ? ""
+        : "No payment receipt is created until money is received.";
   const row = (label: string, value: string, total = false) => (
     <div key={label} className={total ? "invoice-receipt-total" : undefined}>
       <dt>{label}</dt>

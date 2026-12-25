@@ -320,7 +320,7 @@ mkdirSync(out, { recursive: true });
     await shot("cart-mixed-390");
     await page
       .getByRole("button", {
-        name: "Continue to invoice checkout",
+        name: "Go to checkout",
         exact: true,
       })
       .click();
@@ -364,7 +364,7 @@ mkdirSync(out, { recursive: true });
       page.getByRole("region", { name: "Invoice needs details", exact: true }).getByRole("heading", { name: "Review tax details" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Finalize invoice", exact: true }),
+      page.getByRole("button", { name: "Issue invoice", exact: true }),
     ).toHaveCount(0);
     await expect(page.getByText("Invoice not issued", {exact:true})).toBeVisible();
     await shot("review-missing-tax-blocked-390");
@@ -386,7 +386,7 @@ mkdirSync(out, { recursive: true });
       `${base}/sales/orders/fulfilment?id=${order.id}&entity=${entity}`,
     );
     await expect(
-      page.getByRole("button", { name: "Reserve 3 ready pieces", exact: true }),
+      page.getByRole("button", { name: "Hold 3 ready pieces", exact: true }),
     ).toBeVisible();
     await shot("fulfilment-together-390");
     await page.getByRole("button", { name: /Deliver together/ }).click();

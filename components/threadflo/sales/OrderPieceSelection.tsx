@@ -275,7 +275,7 @@ export function OrderPieceSelection({
         {hold && term && !visibleRows.length && (
           <p role="status">No matching pieces in the loaded stock.</p>
         )}
-        {loading ? <p role="status">Checking original order stock…</p> : null}
+        {loading ? <p role="status">Checking stock…</p> : null}
         {more && loadMore ? (
           <Button disabled={loading || busy} onClick={loadMore}>
             Load more pieces

@@ -129,7 +129,7 @@ export function SalesOrderCancellation({
             <span className="tf-directory-value">{quantity} {quantity === 1 ? "pc" : "pcs"}</span>
           </button>;
         })}
-        {plans.length === 1 ? <DirectoryRecord name="Linked Production" detail="Active work needs review" href={detail}/> :
+        {plans.length === 1 ? <DirectoryRecord name="Production" detail="Active work needs review" href={detail}/> :
           plans.map(plan => <DirectoryRecord key={plan.productionOrderId} name={plan.reference || "Linked Production"}
             detail={plan.issued ? "Active work needs review" : "Planned work"} href={"/production?" +
               new URLSearchParams({section:"orders",entity:order.entity,order:plan.productionOrderId!})}/>)}
@@ -183,7 +183,7 @@ export function SalesOrderCancellation({
           </small>
         </div>
         {!review && !readError ? (
-          <p role="status">Checking linked work and remaining advance…</p>
+          <p role="status">Checking production work and the advance…</p>
         ) : null}
         {review && !current && !pending ? (
           <p role="alert">

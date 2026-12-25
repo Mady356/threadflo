@@ -1096,7 +1096,7 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible();
     await shot("I41");
     await expect(
-      page.getByRole("button", { name: "View linked invoice", exact: true }),
+      page.getByRole("button", { name: "View invoice", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText(
@@ -1170,7 +1170,7 @@ mkdirSync(out, { recursive: true });
       page.getByRole("button", { name: "Share payment receipt", exact: true }),
     ).toHaveCount(0);
     await page
-      .getByRole("button", { name: "View linked invoice", exact: true })
+      .getByRole("button", { name: "View invoice", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Invoice", exact: true, level: 1 }),
@@ -1252,7 +1252,7 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: /View payment receipt details · RC/ })
       .click();
     await expect(
-      page.getByRole("button", { name: "View linked invoice", exact: true }),
+      page.getByRole("button", { name: "View invoice", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText(

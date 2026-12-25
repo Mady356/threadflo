@@ -220,7 +220,7 @@ async function main() {
       .click();
     await capture(
       fulfilment === "Make" ? "2957:28163" : "2957:28234",
-      button("Save sales order"),
+      button("Save Sales Order"),
     );
     if (fulfilment === "Make") {
       await page.getByRole("button",{name:/Custom lehenga.*Make/}).click();
@@ -238,7 +238,7 @@ async function main() {
         new URL(r.url()).pathname === "/api/sales/orders" &&
         r.request().method() === "POST",
     );
-    await button("Save sales order").click();
+    await button("Save Sales Order").click();
     const response = await confirmed;
     assert(
       response.ok(),
@@ -485,14 +485,14 @@ async function main() {
       "Explicit match " + match.status() + " " + (await match.json()).error,
     );
     await expect(
-      page.getByText("Actual sourced item matched", { exact: true }),
+      page.getByText("Item received and matched", { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /Advance/ })).toContainText(
       "₹3,000 collected",
     );
-    await capture("2957:28633", button("Select eligible pieces"));
+    await capture("2957:28633", button("Invoice ready pieces"));
     await page.reload();
-    await expect(button("Select eligible pieces")).toBeVisible();
+    await expect(button("Invoice ready pieces")).toBeVisible();
     const matches = (
       await db.query(
         "select line_id,source_snapshot,stock_id,purchase_id from sales_order_source_matches where order_id=$1",

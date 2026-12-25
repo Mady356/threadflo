@@ -197,7 +197,7 @@ function ExchangeForScope({
         />
         <div className="tf-exchange-scroll">
           {loading ? (
-            <p role="status">Loading original invoice…</p>
+            <p role="status">Loading invoice…</p>
           ) : (
             <>
               <p className="tf-exchange-notice" role="alert">
@@ -232,7 +232,7 @@ function ExchangeForScope({
                     .finally(() => setLoading(false));
                 }}
               >
-                Reload original invoice
+                Reload invoice
               </Button>
             </>
           )}
@@ -502,7 +502,7 @@ function ExchangeTask({
           ) : null}
           {sourceChanged && !state.uncertain ? (
             <Button disabled={locked} onClick={() => void refreshOriginal()}>
-              Reload original invoice
+              Reload invoice
             </Button>
           ) : null}
           {selected.length ? <header className="exchange-return-heading">
@@ -552,7 +552,7 @@ function ExchangeTask({
 
           ) : selected.map(selection => {
             const line = source.lines?.find(row => row.id === selection.id);
-            if (!line) return <p role="alert" key={selection.id}>The original item is unavailable. Reload the original invoice.</p>;
+            if (!line) return <p role="alert" key={selection.id}>This item could not be loaded. Reload the invoice.</p>;
             return <article className="tf-exchange-selected" key={line.id}>
               <DirectoryRecord name={originalIdentity(line.snapshot)}
                 detail={[line.snapshot.name, exchangeVariant(line.snapshot), "sold at " + money(line.total / line.quantity)].filter(Boolean).join(" · ")}
@@ -592,7 +592,7 @@ function ExchangeTask({
                 <h3>Receive at</h3>
                 <details className="exchange-receiving-location">
                   <summary>{held ? "Kept aside · " + locationName : locationName}</summary>
-                  <p>Returns are received at the original selling location.</p>
+                  <p>Returns are received where the piece was sold.</p>
                 </details>
                 <h3>Replacement</h3>
               </>}
@@ -908,7 +908,7 @@ function ExchangeReplacementPicker({
           </button>;
         })}
       </div>
-      <p className="tf-exchange-picker-caption">Select a verified physical barcode before confirming.</p>
+      <p className="tf-exchange-picker-caption">Choose the exact piece by its barcode.</p>
       {catalogue.hasMore ? (
         <Button
           disabled={locked || busy || catalogue.loadingMore}

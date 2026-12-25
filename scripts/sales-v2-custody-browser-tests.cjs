@@ -543,11 +543,11 @@ async function main() {
       await reset(stage, invoiced);
       await page.goto(`${base}/sales/services?id=${custodyId}`);
       if (stage === "handed_over" && invoiced) {
-        const task = page.getByRole("dialog", {name:"Order details", exact:true});
+        const task = page.getByRole("dialog", {name:"Sales Order", exact:true});
         await expect(task).toContainText("SO-2071");
         await expect(task).toContainText("Handed over · complete");
       } else if (stage === "ready" && !invoiced) {
-        await expect(page.getByRole("dialog",{name:"Order details"})).toContainText("Work received back from karigar");
+        await expect(page.getByRole("dialog",{name:"Sales Order"})).toContainText("Work received back from karigar");
       } else await expect(page.getByRole("heading", {name:"SO-2071", exact:true})).toBeVisible();
     }
     await reset();
@@ -619,7 +619,7 @@ async function main() {
       .getByRole("button", { name: "Confirm work received", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     await capture("T14");
     // The service source/classification selection is real; no customer garment is
@@ -646,7 +646,7 @@ async function main() {
       .getByRole("button", { name: "Review service invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Finalize invoice", exact: true }),
+      page.getByRole("button", { name: "Issue invoice", exact: true }),
     ).toBeVisible();
     await capture("T16");
     // Use a source-verified saved SI fixture for the issued route; its linked IDs
@@ -665,7 +665,7 @@ async function main() {
       page.getByRole("button", { name: "Confirm handover", exact: true }),
     ).toBeEnabled();
     await capture("T30");
-    await page.getByRole("dialog", {name:"Record handover"}).getByRole("button", { name: "Back", exact: true }).last().click();
+    await page.getByRole("dialog", {name:"Hand over"}).getByRole("button", { name: "Back", exact: true }).last().click();
     assert.equal(
       posts.filter((p) => p.request?.action === "handover").length,
       before,
@@ -678,13 +678,13 @@ async function main() {
       .getByRole("button", { name: "Confirm handover", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText("SI-1131 · ₹1,200 paid", { exact: true }),
     ).toBeVisible();
     await capture("T18");
-    await page.getByRole("link", { name: /^Custody history/ }).click();
+    await page.getByRole("link", { name: /^Garment history/ }).click();
     await expect(
       page.getByRole("heading", { name: "Service history", exact: true }),
     ).toBeVisible();
@@ -894,7 +894,7 @@ async function main() {
       .getByRole("button", { name: "Check saved result", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     assert.equal(
       posts.filter((p) => p.operation === operation).length,

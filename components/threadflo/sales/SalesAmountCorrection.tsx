@@ -890,7 +890,7 @@ function SalesAmountCorrectionWorkspace() {
         {reviewing ? (
           <>
             <div className="tf-review-value">
-              <span>Original charge</span>
+              <span>Charge before</span>
               <span>{money(before)}</span>
             </div>
             <div className="tf-review-value">
@@ -1353,7 +1353,7 @@ function RecordedCorrection({
                   : line?.unit || "units"}
             </small>
             <div>
-              <span>Original amount</span>
+              <span>Amount before</span>
               <b>{Number.isFinite(before) ? money(before) : "Not recorded"}</b>
             </div>
             <div>

@@ -342,7 +342,7 @@ const match = {
       .getByRole("button", { name: "Use EX-LH48", exact: true })
       .click();
     await root
-      .getByRole("button", { name: "Confirm item for order", exact: true })
+      .getByRole("button", { name: "Use this item", exact: true })
       .click();
     await expect(
       root.getByText("Independent Purchase receipt", { exact: true }),

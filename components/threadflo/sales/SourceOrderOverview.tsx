@@ -74,7 +74,7 @@ export function SourceOrderOverview({
     const received = advances.reduce((sum, advance) => sum + advance.amount, 0);
     return (
       <FullScreenTask
-        title="Order details"
+        title="Sales Order"
         context={order.reference + " · " + order.customer.name}
         onBack={back}
         locked={locked}
@@ -87,7 +87,7 @@ export function SourceOrderOverview({
               disabled={locked}
               onClick={ready ? invoice : choose}
             >
-              {ready ? "Select eligible pieces" : "Choose received item"}
+              {ready ? "Invoice ready pieces" : "Choose received item"}
             </Button>
             <Button disabled={locked} onClick={back}>
               Done
@@ -96,7 +96,7 @@ export function SourceOrderOverview({
         }
       >
         <p className="source-mixed-status">
-          {ready ? "Actual sourced item matched" : "Awaiting supplier receipt"}
+          {ready ? "Item received and matched" : "Waiting for the supplier"}
         </p>
         {ready ? (
           <>
@@ -104,7 +104,7 @@ export function SourceOrderOverview({
             <DirectoryRecord
               name={line.name}
               detail={
-                source?.code + " → " + actual.code + " · verified actual piece"
+                source?.code + " · received as " + actual.code
               }
               value={money(line.estimatedRate * line.quantity)}
               href={`/more/products/${actual.product_id}`}
@@ -130,12 +130,12 @@ export function SourceOrderOverview({
           <>
             <DirectoryRecord
               name="Purchase"
-              detail="Open related Purchase records"
+              detail="See the purchase"
               href="/purchase"
             />
-            <h2>Actual item</h2>
+            <h2>Item received</h2>
             <p className="source-mixed-note">
-              Match a received item to the order only after receipt.
+              When it arrives, choose it here.
             </p>
           </>
         )}
@@ -159,7 +159,7 @@ export function SourceOrderOverview({
       data-figma-node={ready ? "2464:14456" : "2464:14356"}
     >
       <TaskHeader
-        title="Order details"
+        title="Sales Order"
         backIcon="invoice"
         onBack={back}
         disabled={locked}
@@ -192,11 +192,11 @@ export function SourceOrderOverview({
         {ready ? (
           <>
             <div className="source-order-detail">
-              <strong>Reference preserved</strong>
+              <strong>Customer reference</strong>
               <small>
                 {[source?.code, source?.name].filter(Boolean).join(" · ")}
               </small>
-              <span>Linked to SO line</span>
+              <span>On this order</span>
             </div>
             <div className="source-order-detail">
               <strong>Source receipt</strong>

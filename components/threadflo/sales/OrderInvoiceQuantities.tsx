@@ -259,14 +259,14 @@ export function OrderInvoiceQuantities({
             );
           })}
         </div>
-        {loading ? <p role="status">Checking original order stock…</p> : null}
+        {loading ? <p role="status">Checking stock…</p> : null}
         {more && loadMore ? (
           <Button disabled={loading || busy} onClick={loadMore}>
             Load more eligible pieces
           </Button>
         ) : null}
         {!loading && !available ? (
-          <p role="status">No eligible exact pieces loaded for this order.</p>
+          <p role="status">No ready pieces found for this order yet.</p>
         ) : null}
         {selectedLocations.length > 1 ? (
           <p className="sales-v2-warning" role="alert">
@@ -274,7 +274,7 @@ export function OrderInvoiceQuantities({
           </p>
         ) : null}
         <aside className="order-invoice-quantities-note">
-          <span>Order quote is the starting price; review final rates</span>
+          <span>Order total is the starting price; review final rates</span>
           <span>and tax in checkout.</span>
         </aside>
       </div>

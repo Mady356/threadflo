@@ -63,7 +63,7 @@ export function InitialOrderAdvance({
           onChange={(v) => setReference(String(v))}
         />
         <Field
-          label="Actual receipt date"
+          label="Date received"
           type="date"
           value={date}
           onChange={(v) => setDate(String(v))}

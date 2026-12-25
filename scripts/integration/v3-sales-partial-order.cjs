@@ -357,7 +357,7 @@ async function main() {
           .locator("dd"),
       ).toHaveText(value);
     }
-    await capture("2960:32404", document.getByText("Handover pending."));
+    await capture("2960:32404", document.getByText("The customer will collect the pieces later."));
     await document
       .getByRole("button", { name: "Share invoice", exact: true })
       .click();
@@ -379,7 +379,7 @@ async function main() {
     );
     if (reviewFulfilment) {
       await page.goto(overviewURL);
-      await page.getByRole("link",{name:"Record handover of 3"}).click();
+      await page.getByRole("link",{name:"Hand over 3"}).click();
       const handover=page.locator(".sales-v2-physical-handover");
       await expect(handover.locator(".sales-v2-exact-selection")).toHaveCount(3);
       for (const piece of pieces) await expect(handover.getByRole("button",{name:new RegExp(piece.stockBarcode)})).toHaveAttribute("aria-pressed","true");

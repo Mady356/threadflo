@@ -51,7 +51,7 @@ exports.verify = async function verify({
       .click();
     await page
       .getByRole("dialog", { name: "Review invoice" })
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     const paper = page.getByRole("region", {
       name: "Issued invoice",
@@ -166,7 +166,7 @@ exports.verify = async function verify({
     } else {
       await page
         .getByRole("dialog", { name: "Review invoice" })
-        .getByRole("button", { name: "Finalize invoice", exact: true })
+        .getByRole("button", { name: "Issue invoice", exact: true })
         .click();
       const ex = page.getByRole("region", { name: "Checkout needs review" });
       await expect(ex).toContainText("1 of 2 available at Main Godown");

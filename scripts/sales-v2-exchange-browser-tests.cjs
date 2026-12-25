@@ -726,7 +726,7 @@ function activeRecord(visit, revision = visit.revision) {
       await capture("X02");
       await page.getByRole("button", { name: "+ Add to exchange" }).click();
       await capture("X03");
-      await page.getByRole("button", { name: "Saleable", exact: true }).click();
+      await page.getByRole("button", { name: "Good to sell", exact: true }).click();
       await capture("X04");
       await page
         .getByRole("button", { name: "Choose replacement", exact: true })
@@ -1014,14 +1014,14 @@ function activeRecord(visit, revision = visit.revision) {
     ).toBeVisible();
     await page.getByRole("button", { name: "+ Add to exchange" }).click();
     await page
-      .getByRole("button", { name: "Not saleable", exact: true })
+      .getByRole("button", { name: "Not fit to sell", exact: true })
       .click();
     await expect(
       page.getByText("QC hold · Main Godown", { exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Saleable", exact: true }).click();
+    await page.getByRole("button", { name: "Good to sell", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Saleable", exact: true }),
+      page.getByRole("button", { name: "Good to sell", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await page
       .getByRole("button", { name: "Choose replacement", exact: true })
@@ -1052,7 +1052,7 @@ function activeRecord(visit, revision = visit.revision) {
     await scanner.getByRole("button", { name: "Close scanner" }).click();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Saleable", exact: true }),
+      page.getByRole("button", { name: "Good to sell", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await capture("picker-back-preserves-return-condition");
     const noPrice = makeVisit({ replacement: true });

@@ -229,7 +229,7 @@ function ScopedRefundDetails({
               <strong>
                 {context.reference} · {context.customer}
               </strong>
-              <small>Original invoice and return retained</small>
+              <small>The invoice and the return are not changed</small>
             </div>
             {state.payables.map((payable) => (
               <section
@@ -799,7 +799,7 @@ function RecordRefund({
         </div>
         <div className="wf-refund-datum">
           <small>Stock</small>
-          <strong>Already received by the original return</strong>
+          <strong>Already received with the return</strong>
           <span>Quality holds and owner approval remain unchanged.</span>
         </div>
       </div>

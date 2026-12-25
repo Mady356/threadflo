@@ -277,7 +277,7 @@ exports.finishRemaining = async function ({
         .locator("dd"),
     ).toHaveText(value);
   }
-  await capture("2960:32666", document.getByText("Handover pending."));
+  await capture("2960:32666", document.getByText("The customer will collect the pieces later."));
   await button(document, "Done").click();
   await expect(
     page.getByRole("link", { name: new RegExp(last.invoice_number) }),

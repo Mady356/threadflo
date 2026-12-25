@@ -261,7 +261,7 @@ export function SalesOrderDetails({
           </div>
         )}
         <div className="tf-review-value source-mixed-value">
-          <span>Quote</span>
+          <span>Order total</span>
           <span>{money(total)}</span>
         </div>
         <DirectoryRecord
@@ -401,12 +401,12 @@ export function SalesOrderDetails({
           </b>
         </Link>
         <div className="sales-v2-order-quote">
-          <span>Quote</span>
+          <span>Order total</span>
           <b>{money(total)}</b>
           <Link href={`${base}&view=advance`}>
             {overview
               ? `Advance · ${overview.advanceReceived ? money(overview.advanceReceived) : "None"}`
-              : "View advance receipts"}
+              : "See what was collected and used"}
           </Link>
         </div>
         {makeQuantity ? (
@@ -442,7 +442,7 @@ export function SalesOrderDetails({
               {fullyPlanned
                 ? plans.some((p) => p.issued) || planIds.length > 1
                   ? "Planned does not mean manufactured or received."
-                  : "Plan created; Job Issue has not started."
+                  : "Planned · no Job Issue yet"
                 : planned
                   ? `Existing ${
                       plans
@@ -452,7 +452,7 @@ export function SalesOrderDetails({
                     } allocation is preserved.`
                   : justSaved
                     ? "Planning creates no stock movement."
-                    : "Ready-made lines are not sent to Production."}
+                    : "Only the custom pieces go to Production."}
             </em>
           </div>
         ) : sourced.length && sourceRemaining > 0 ? (
@@ -520,7 +520,7 @@ export function SalesOrderDetails({
           {fullyPlanned
             ? planIds.length > 1 || plans.some((p) => p.issued)
               ? "Sales Order remains open until fulfilled; planning does not move stock."
-              : "Planning saved · no Job Issue or stock movement"
+              : "Planned · no Job Issue yet"
             : source
               ? "Order saved · no Purchase or stock created"
               : ready.length === order.lines.length
@@ -581,7 +581,7 @@ export function SalesOrderActions({
             </small>
             <span>
               {line.started
-                ? "Cannot silently stop work"
+                ? "Work is with a karigar"
                 : "Can cancel remaining only"}
             </span>
           </div>
@@ -597,8 +597,8 @@ export function SalesOrderActions({
           </div>
         ))}
         <div className="sales-v2-source-note">
-          <strong>Existing invoices stay unchanged</strong>
-          <p>Change or cancellation affects only eligible open quantities.</p>
+          <strong>Invoices already issued are not changed</strong>
+          <p>Only items not yet invoiced are cancelled.</p>
         </div>
       </div>
       <footer className="sales-v2-order-details-footer actions">

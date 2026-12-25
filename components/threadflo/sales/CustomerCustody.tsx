@@ -445,7 +445,7 @@ function CustomerCustodyWorkspace() {
       footer={<><Button variant="primary" onClick={() => setSheet("invoice")}>Service checkout</Button><Button onClick={done}>Done</Button></>}>
       <small className="invoice-register-status">Work received back from karigar</small>
       <div className="tf-directory-row"><RecordIdentity name={c.garment} detail="Customer-owned · 1 piece" /></div>
-      <h2>Custody history</h2>
+      <h2>Garment history</h2>
       {state.events.filter(event => eventLabels[event.action]).map(event => {
         const detail = event.action === "intake" ? "From " + state.customer.name : event.action === "issue"
           ? issueReference || "Issued to karigar" : "At " + location;
@@ -471,7 +471,7 @@ function CustomerCustodyWorkspace() {
         <span aria-hidden="true">›</span>
       </Link>
       <Link className="tf-directory-row" href={`/sales/services?id=${c.id}&history=1`}>
-        <RecordIdentity name="Custody history" detail={completeHistory ? "Received, issued, returned and handed over" : "View recorded custody events"} />
+        <RecordIdentity name="Garment history" detail={completeHistory ? "Received, issued, returned and handed over" : "View recorded custody events"} />
         <span aria-hidden="true">›</span>
       </Link>
     </FullScreenTask>;

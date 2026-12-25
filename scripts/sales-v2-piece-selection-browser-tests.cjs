@@ -242,7 +242,7 @@ fs.mkdirSync(out, { recursive: true });
       });
       captures.push(name);
     }
-    await open("default", "Reserve 3 ready pieces");
+    await open("default", "Hold 3 ready pieces");
     await expect(
       screen.getByRole("heading", { name: "3 of 3 selected" }),
     ).toBeVisible();
@@ -263,11 +263,11 @@ fs.mkdirSync(out, { recursive: true });
     await page.keyboard.press("Enter");
     await expect(first).toHaveAttribute("aria-pressed", "true");
     await screen
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     const dialog = page.getByRole("dialog");
     await expect(
-      dialog.getByRole("heading", { name: "Review reservation" }),
+      dialog.getByRole("heading", { name: "Hold" }),
     ).toBeVisible();
     assert.equal((await dialog.boundingBox()).height, page.viewportSize().height);
     assert.equal(
@@ -286,14 +286,14 @@ fs.mkdirSync(out, { recursive: true });
     await expect(dialog).toHaveCount(0);
     assert.equal(requests.length, 0);
     await screen
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     await expect(dialog).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     assert.equal(requests.length, 0);
     await screen
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     await dialog
       .getByRole("button", { name: "Confirm reservation", exact: true })
@@ -318,7 +318,7 @@ fs.mkdirSync(out, { recursive: true });
     fixture.state.pieces.push(alternate);
     await page.goto(url());
     await page
-      .getByRole("button", { name: "Reserve 3 ready pieces", exact: true })
+      .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
     await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(4);
     const originalA = screen.getByRole("button", { name: /TF-001A/ }),
@@ -333,7 +333,7 @@ fs.mkdirSync(out, { recursive: true });
     await expect(alternative).toHaveAttribute("aria-pressed", "true");
     await shot("F03-explicit-alternative-source-390");
     await screen
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     await expect(dialog.locator(".production-task-content")).toContainText(
       "TF-ALTERNATE",
@@ -376,7 +376,7 @@ fs.mkdirSync(out, { recursive: true });
     const pagedReadStart = pieceReads.length;
     await page.goto(url());
     await page
-      .getByRole("button", { name: "Reserve 3 ready pieces", exact: true })
+      .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
     await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(100);
     const pagedA = screen.getByRole("button", { name: /TF-001A/ });
@@ -394,7 +394,7 @@ fs.mkdirSync(out, { recursive: true });
     await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(100);
     await expect(pagedA).toHaveAttribute("aria-pressed", "false");
     await expect(
-      screen.getByRole("button", { name: "Review reservation", exact: true }),
+      screen.getByRole("button", { name: "Hold", exact: true }),
     ).toBeDisabled();
     await shot("F03-page-race-preserves-loaded-390", false);
     await page.setViewportSize({ width: 320, height: 568 });
@@ -453,7 +453,7 @@ fs.mkdirSync(out, { recursive: true });
         .every((r) => r.snapshot && r.snapshot.length === 32),
     );
     await screen
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     await expect(dialog.locator(".production-task-content")).toContainText(
       "TF-PAGED-202",
@@ -492,13 +492,13 @@ fs.mkdirSync(out, { recursive: true });
     fixture.state.pieces = [lot, fixture.state.pieces[2]];
     await page.goto(url());
     await page
-      .getByRole("button", { name: "Reserve 3 ready pieces", exact: true })
+      .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
     const lotQuantity = screen.getByRole("spinbutton", {
         name: "Quantity to hold from TF-LOT-10",
       }),
       reviewLot = screen.getByRole("button", {
-        name: "Review reservation",
+        name: "Hold",
         exact: true,
       });
     await expect(lotQuantity).toHaveValue("2");
@@ -605,7 +605,7 @@ fs.mkdirSync(out, { recursive: true });
           l.handover === "Collect later",
       ),
     );
-    await open("default", "Reserve 3 ready pieces");
+    await open("default", "Hold 3 ready pieces");
     fixture.state.order.customer.name =
       "Fictional customer name long enough to need a second line";
     fixture.state.pieces[0].name =
@@ -613,23 +613,23 @@ fs.mkdirSync(out, { recursive: true });
     await page.setViewportSize({ width: 320, height: 568 });
     await page.reload();
     await page
-      .getByRole("button", { name: "Reserve 3 ready pieces", exact: true })
+      .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
     await shot("F03-short-long-sources-320", false);
     await screen
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     await shot("F04-short-long-review-320", false);
     await dialog
       .locator("footer").getByRole("button", { name: "Back", exact: true })
       .click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await open("default", "Reserve 3 ready pieces");
+    await open("default", "Hold 3 ready pieces");
     lost = true;
     absent = true;
     const baseline = commits;
     await screen
-      .getByRole("button", { name: "Review reservation", exact: true })
+      .getByRole("button", { name: "Hold", exact: true })
       .click();
     await dialog
       .getByRole("button", { name: "Confirm reservation", exact: true })

@@ -41,7 +41,7 @@ const expect=baseExpect.configure({timeout:30000}),base=process.env.FINAL_TEST_B
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:`${out}/${name}.png`,animations:"disabled"});captures.push(name);}
  for(const [stage,node,status,action] of [
-  ["default","F01","Open","Reserve 3 ready pieces"],["held","F05","Held for together delivery","Plan production for 2"],["planned","F06","Partially ready","View Production Order"],["ready","F07","All ready","Invoice all five pieces"],["partial","F14","3 eligible now","Invoice 3 ready pieces"],["issued","F18","Partially invoiced","Record handover of 3"],["handed","F20","Partially handed over","Plan 2 custom pieces"],["lastready","F21","Last 2 ready","Invoice remaining two"],["fullyinvoiced","F25","Fully invoiced","Record final handover"],["complete","F27","Complete","View linked invoices"],["combinedissued","F11","Fully invoiced","Record handover of five"],["combinedcomplete","F13","Complete","Done"],
+  ["default","F01","Open","Hold 3 ready pieces"],["held","F05","Held for together delivery","Plan production for 2"],["planned","F06","Partially ready","View Production Order"],["ready","F07","All ready","Invoice all five pieces"],["partial","F14","3 eligible now","Invoice 3 ready pieces"],["issued","F18","Partially invoiced","Hand over 3"],["handed","F20","Partially handed over","Create Production Order"],["lastready","F21","Last 2 ready","Invoice remaining two"],["fullyinvoiced","F25","Invoiced · waiting for collection","Record final handover"],["complete","F27","Complete","View invoices"],["combinedissued","F11","Invoiced · waiting for collection","Hand over five"],["combinedcomplete","F13","Complete","Done"],
  ]){
   fixture=fulfilmentFixture(stage);await page.goto(url());await expect(screen.locator(".sales-v2-order-context >span")).toHaveText(status);await expect(screen.locator("footer>.tf-primary")).toHaveText(action);await expect(screen.locator(".sales-v2-order-metrics>div:first-child>strong")).toHaveText("5");if(fixture.state.invoices.length){
     const source=handoverFixture(stage.startsWith("combined")?"combined":"first").record;
@@ -49,13 +49,13 @@ const expect=baseExpect.configure({timeout:30000}),base=process.env.FINAL_TEST_B
     await expect(link).toContainText("₹"+source.total.toLocaleString("en-IN"));
   }
   await shot(`${node}-${stage}-390`,stage!=="held");
-  if(stage==="held") await expect(screen.locator('.sales-v2-fulfilment-line').first().locator('small')).toHaveText('3 reserved · TF-001A / TF-001B / TF-002C');
+  if(stage==="held") await expect(screen.locator('.sales-v2-fulfilment-line').first().locator('small')).toHaveText('3 held · TF-001A / TF-001B / TF-002C');
   if(stage==="ready" || stage==="lastready")await expect(screen.locator(".sales-v2-fulfilment-line").last()).toContainText("TF-003D / TF-003E");
   if(stage==="planned")await expect(screen.locator("footer>a.tf-primary")).toHaveAttribute("href",new RegExp(`order=${id(2460)}`));
   if(stage==="handed")await expect(screen.locator("footer>a.tf-primary")).toHaveAttribute("href",new RegExp(`sourceOrder=${fixture.state.order.id}`));
  }
  fixture=fulfilmentFixture();await page.goto(url());await screen.getByRole("button",{name:/Delivery preference/i}).click();await shot('F02-canonical-preference-together-390',false);await page.getByRole("radio",{name:/Allow partial delivery/}).click();await shot('F31-canonical-preference-partial-390',false);assert.equal(writes,0);await page.getByRole("button",{name:"Save preference"}).click();await expect(screen.locator("footer>.tf-primary")).toHaveText("Invoice 3 ready pieces");assert.equal(writes,1);
- fixture=fulfilmentFixture("complete");await page.reload();await screen.getByRole("link",{name:"View linked invoices"}).click();await expect(page.getByRole("heading",{name:"Order invoices"})).toBeVisible();
+ fixture=fulfilmentFixture("complete");await page.reload();await screen.getByRole("link",{name:"View invoices"}).click();await expect(page.getByRole("heading",{name:"Order invoices"})).toBeVisible();
  totalsUnavailable=true;fixture=fulfilmentFixture("combinedissued");await page.goto(url());
  const original=screen.getByRole("link",{name:/SI-0103/});await expect(original).toBeVisible();await expect(original).toHaveAttribute("href",/visit=/);await expect(original).not.toContainText("₹");totalsUnavailable=false;
  fixture=fulfilmentFixture();failure="Original fulfilment temporarily unavailable";await page.goto(url());await expect(screen.locator('[role="alert"]')).toContainText(failure);await shot("F-unavailable-390",false);failure="";await screen.getByRole("button",{name:"Retry",exact:true}).click();await expect(screen.locator(".sales-v2-order-context")).toBeVisible();

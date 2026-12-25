@@ -112,7 +112,7 @@ export function OrderAdvanceLedger({
           </div>
         ) : null}
         {!data && loading ? (
-          <p role="status">Opening original advance ledger…</p>
+          <p role="status">Opening the advance…</p>
         ) : null}
         {data ? (
           <>
@@ -124,7 +124,7 @@ export function OrderAdvanceLedger({
             </div>
             <div className="sales-v2-order-invoices-summary">
               <strong>{money(total!)}</strong>
-              <span>Original advance collected</span>
+              <span>Advance collected</span>
               <small>
                 {money(data.applied)} applied · {money(remaining!)} still
                 available
@@ -229,7 +229,7 @@ export function OrderAdvanceLedger({
           >
             View linked invoices
           </Link>
-          <small>All related records retained · no duplicated balances</small>
+          <small>Nothing is counted twice.</small>
         </footer>
       ) : null}
       {open && data ? (

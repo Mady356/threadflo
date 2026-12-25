@@ -221,7 +221,7 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
           </div>
           <div className="custody-recipient"><small>Received by</small><span>{state?.customer.name || customer}</span></div>
           <div className="tf-review-value"><span>Service invoice</span><span>{[record.invoice_number, summary?.status].filter(Boolean).join(" · ")}</span></div>
-          <p className="production-caption">Closes customer-owned garment custody. No stock sale.</p>
+          <p className="production-caption">The garment goes back to the customer.</p>
               {!state && !error ? (
                 <p role="status">Checking saved garment…</p>
               ) : null}

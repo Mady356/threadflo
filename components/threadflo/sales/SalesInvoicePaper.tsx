@@ -49,6 +49,7 @@ export function SalesInvoicePaper({
           <h2>{heading ?? ((serviceOnly ? "Service invoice" : "Sales invoice") + " · " + reference)}</h2>
           {children}
         </article>
+        <a className="tf-inline-add-action" href={`/print/sales-visit/${record.id}`} target="_blank" rel="noreferrer">Open or print PDF ›</a>
         {message && <p role="status">{message}</p>}
       </div>
       <PrimaryActionBar>

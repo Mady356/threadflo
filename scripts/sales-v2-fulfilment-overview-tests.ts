@@ -111,7 +111,7 @@ delete holds.sourceProjectionVersion;
 assert.equal(fulfilmentHeldBarcodes(holds, [holds.order.lines[0].id]), null);
 state.reservations = [{ stock_id: id(2110), line_id: id(2101), quantity: 3 }];
 value = fulfilmentOverview(state);
-assert.equal(value.action.label, "Plan production for 2");
+assert.equal(value.action.label, "Create Production Order");
 assert.match(value.action.href!, /sourceOrder=/);
 state.overview = {
   plans: [
@@ -174,7 +174,7 @@ state.invoices[0].returned = 0;
 state.invoices[0].handed = 3;
 value = fulfilmentOverview(state);
 assert.equal(value.status, "Partially handed over");
-assert.equal(value.action.label, "Plan 2 custom pieces");
+assert.equal(value.action.label, "Create Production Order");
 state.pieces = [
   {
     ...base.pieces[0],
@@ -204,7 +204,7 @@ state.invoices.push({
   returned: 0,
 });
 value = fulfilmentOverview(state);
-assert.equal(value.status, "Fully invoiced");
+assert.equal(value.status, "Invoiced · waiting for collection");
 assert.equal(value.action.label, "Record final handover");
 assert.equal(value.handoverPending, 2);
 state.invoices[1].handed = 2;

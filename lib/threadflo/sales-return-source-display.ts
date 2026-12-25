@@ -42,7 +42,7 @@ export function returnSourcePresentation(
   const location =
     document.snapshot.location || "Recorded location unavailable";
   const destination = held
-    ? "QC hold"
+    ? "Kept aside · not for sale"
     : saleable
       ? location
       : "Mixed dispositions";
@@ -50,10 +50,10 @@ export function returnSourcePresentation(
     ? lines.every((line) =>
         ["Worn", "Damaged", "Repair"].includes(line.condition),
       )
-      ? "Not saleable · QC hold"
-      : "QC hold"
+      ? "Not fit to sell · kept aside"
+      : "Kept aside · not for sale"
     : saleable
-      ? "Saleable · " + location
+      ? "Good to sell · " + location
       : "Mixed dispositions · " + location;
   const payable = refunds?.payables.find(
     (row) => row.id === document.event_id && row.visit_id === document.visit_id,
@@ -96,7 +96,7 @@ export function returnSourcePresentation(
             (line, index) =>
               labels[index] +
               " · " +
-              (line.disposition === "Hold for check" ? "QC hold" : location),
+              (line.disposition === "Hold for check" ? "Kept aside" : location),
           )
         : [],
   };

@@ -82,7 +82,7 @@ export function InvoiceDetails({
         </p>
       </aside>
       <div className="sales-v2-immutable-total">
-        <span>Original invoice total</span>
+        <span>Invoice total</span>
         <strong>{money(record.total)}</strong>
       </div>
       {onPreview ? (
@@ -91,7 +91,7 @@ export function InvoiceDetails({
           className="sales-v2-record-option"
           onClick={onPreview}
         >
-          <span>Preview original issued tax invoice</span>
+          <span>Open the invoice</span>
           <span aria-hidden="true">›</span>
         </button>
       ) : (
@@ -99,7 +99,7 @@ export function InvoiceDetails({
           className="sales-v2-record-option"
           href={`/print/sales-visit/${record.id}`}
         >
-          <span>Preview original issued tax invoice</span>
+          <span>Open the invoice</span>
           <span aria-hidden="true">›</span>
         </Link>
       )}

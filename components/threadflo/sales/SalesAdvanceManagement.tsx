@@ -665,21 +665,21 @@ function AdvanceManagementWorkspace({
   const dueRows = data?.payables.filter((row) => row.remaining > 0) || [];
   const lastMethod = last && "method" in last ? labelMethod(last.method) : null;
   const ledgerNote = stale
-    ? "Advance balance changed. Recheck before continuing."
+    ? "Nothing was saved. Check the advance again before continuing."
     : data?.refundDue
-      ? `${money(data.refundDue)} remains owed until actual refund payment is recorded.`
+      ? `${money(data.refundDue)} is owed to the customer until the refund is paid.`
       : last?.action === "transfer"
-        ? "No new cash received. Transfer remains linked to both Sales Orders."
+        ? "No money changed hands. The advance moved to the other order."
         : lastMethod
           ? lastMethod === "Cash"
-            ? "Actual cash returned; original receipt and order preserved."
-            : `Actual ${lastMethod} refund recorded and linked to original order.`
+            ? "Cash was given back to the customer."
+            : `Refund paid by ${lastMethod}.`
           : "Only available amounts can be refunded or transferred.";
   const summaryDetail =
     mode === "payout"
       ? "Advance already adjusted · no second deduction"
       : stale
-        ? "Balance changed · attempted action not posted"
+        ? "Advance no longer available"
         : mode === "ledger" && data?.refundDue
           ? `${money(data.applied)} applied · ${money(data.refundDue)} refund due`
           : mode === "ledger" && last?.action === "transfer"
@@ -689,16 +689,16 @@ function AdvanceManagementWorkspace({
               : `${money(data?.received || 0)} collected · ${money(data?.applied || 0)} applied`;
   const formNote =
     mode === "transfer"
-      ? "A transfer reallocates liability; it does not collect money."
+      ? "Moves the advance to another order. No money changes hands."
       : mode === "payout"
         ? `Record actual ${methodLabel} payment once; this settles refund due.`
         : handling === "later"
-          ? `This creates ${money(validAmount ? value : 0)} refundable. Payout is recorded separately.`
+          ? "Nothing is paid yet. Record the payout when the money is sent."
           : handling === "Cash"
-            ? "Cash must have been returned before recording a paid refund."
+            ? "Record this only after the cash is given back."
             : handling === "UPI"
-              ? "Money already sent using UPI; verify actual payout reference."
-              : "Money already transferred by bank; verify actual payout reference.";
+              ? "Record this only after the money is sent by UPI."
+              : "Record this only after the bank transfer is made.";
   const title =
     mode === "ledger"
       ? "Order advance"
@@ -1009,7 +1009,7 @@ function AdvanceManagementWorkspace({
         ) : null}
         {pending ? (
           <section className="advance-recovery">
-            <strong>Original advance request retained</strong>
+            <strong>Not sure if it was saved</strong>
             <p>
               No new payment or transfer is assumed. Check this unchanged
               request before continuing.
@@ -1028,7 +1028,7 @@ function AdvanceManagementWorkspace({
           </section>
         ) : null}
         {!data && loading ? (
-          <p role="status">Opening original order advance…</p>
+          <p role="status">Opening the advance…</p>
         ) : null}
         {data && originalHistory ? (
           <OrderAdvanceHistory
@@ -1051,7 +1051,10 @@ function AdvanceManagementWorkspace({
               )
             ) : showOutcome ? (
               <div className="advance-outcome">
-                <p className="order-fulfilment-status">
+                <p
+                  className="order-fulfilment-status"
+                  data-attention={stale || Boolean(data?.refundDue) || undefined}
+                >
                   {stale
                     ? "Advance no longer available"
                     : last?.action === "transfer"
@@ -1127,7 +1130,7 @@ function AdvanceManagementWorkspace({
                     {valueRow("Refundable amount", money(data.refundDue))}
                     {valueRow("Available advance", money(data.remaining))}
                     <DirectoryRecord
-                      name="Original advance"
+                      name="Advance"
                       detail={order.reference + " · linked"}
                       onClick={() => router.push(back)}
                     />
@@ -1235,7 +1238,7 @@ function AdvanceManagementWorkspace({
                     <h2>To Sales Order</h2>
                     <DirectoryRecord
                       name={target.reference + " · " + target.customerName}
-                      detail="Same verified customer"
+                      detail="Same customer"
                       className="advance-selected-target"
                       disabled={!editable}
                       onClick={openTargets}
@@ -1301,7 +1304,7 @@ function AdvanceManagementWorkspace({
                 {mode !== "payout" && (
                   <p className="advance-note">
                     {mode === "refund" && handling === "later"
-                      ? "Creates a refundable balance; no payout yet."
+                      ? "Nothing is paid yet. Record the payout when the money is sent."
                       : formNote}
                   </p>
                 )}

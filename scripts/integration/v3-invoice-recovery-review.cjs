@@ -39,7 +39,7 @@ exports.verify = async function verify({
   };
   await page.route(pattern, loseAck);
   try {
-    await button(review, "Finalize invoice").click();
+    await button(review, "Issue invoice").click();
     const safeguard = page.locator(".tf-invoice-safeguard");
     await expect(safeguard).toBeVisible();
     assert.equal(responseStatus, 200, responseError || "Local invoice commit");

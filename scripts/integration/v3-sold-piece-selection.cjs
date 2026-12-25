@@ -135,8 +135,8 @@ exports.verify = async function verify({
   await expect(entry).not.toContainText(codes[1]);
   await expect(button(entry, "Review return")).toBeDisabled();
   await capture("2959:29590");
-  await button(entry, "Saleable").click();
-  await expect(button(entry, "Saleable")).toHaveAttribute("aria-pressed", "true");
+  await button(entry, "Good to sell").click();
+  await expect(button(entry, "Good to sell")).toHaveAttribute("aria-pressed", "true");
   await expect(entry).toContainText("Main Godown");
   await capture("2959:29641");
   await changeSettlement();
@@ -208,7 +208,7 @@ exports.verify = async function verify({
   const card = page.locator(".sales-return-document article");
   await expect(card).toContainText(codes[0]);
   await expect(card).not.toContainText(codes[1]);
-  await expect(card).toContainText("Saleable");
+  await expect(card).toContainText("Good to sell");
   await expect(card).toContainText("Refund due₹1,050");
   await capture("2959:30093");
   await button(page, "Share return").click();
@@ -253,7 +253,7 @@ exports.verify = async function verify({
   await expect(one).toHaveCount(0);
   await two.click();
   await button(picker, "Add selected items").click();
-  await button(entry, "Not saleable").click();
+  await button(entry, "Not fit to sell").click();
   await expect(entry).toContainText("QC hold");
   await capture("2959:29703");
   await button(entry, "Review return").click();
@@ -272,7 +272,7 @@ exports.verify = async function verify({
   assert.equal(held[0].snapshot.lines[0].disposition, "Hold for check");
   await expect(page).toHaveURL(base + "/sales/return-documents/" + cart.id + "/" + held[0].event_id);
   await expect(card).toContainText(codes[1]);
-  await expect(card).toContainText("Not saleable");
+  await expect(card).toContainText("Not fit to sell");
   await expect(card).toContainText("QC hold");
   await expect(card).toContainText("Refund due₹1,050");
   await expect(card).not.toContainText("UPI-RF-1125");
@@ -313,7 +313,7 @@ exports.verify = async function verify({
     await page.goto(base + "/sales/sales-returns?visit=" + next.cart.id);
     await picker.getByRole("button", {name: new RegExp(barcode)}).click();
     await button(picker, "Add selected items").click();
-    await button(entry, "Saleable").click();
+    await button(entry, "Good to sell").click();
     await changeSettlement();
     await settlement.getByRole("button", {name: outcome === "Refund" ? /^Refund now/ : /^Store credit/}).click();
     await button(settlement, "Use settlement").click();

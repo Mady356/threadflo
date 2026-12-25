@@ -151,7 +151,7 @@ export function FulfilmentStockConflict({
           ) : !verified ? (
             <h2>Current availability unverified</h2>
           ) : (
-            <p className="sales-v3-conflict-status" role="status">
+            <p className="sales-v3-conflict-status" role="status" data-attention>
               {unavailable.length === 1
                 ? "One piece is no longer available"
                 : unavailable.length
@@ -185,7 +185,7 @@ export function FulfilmentStockConflict({
                           .filter(Boolean)
                           .join(" · ")
                       : verified
-                        ? "Unavailable · select an alternative"
+                        ? "No longer available · choose another"
                         : "Availability unverified"
                   }
                   status=""
@@ -205,8 +205,8 @@ export function FulfilmentStockConflict({
           )}
           <p className="sales-v2-piece-safety">
             {verified && unavailable.length === 1
-              ? "No reservation was recorded for the unavailable piece."
-              : "No reservation was recorded by this operation."}
+              ? "Nothing was held. Choose another piece."
+              : "Nothing was held. Choose the pieces again."}
           </p>
         </div>
         <footer className="sales-v2-fulfilment-footer sales-v2-piece-footer">
@@ -215,7 +215,7 @@ export function FulfilmentStockConflict({
             disabled={loading || !verified || valid <= 0}
             onClick={() => openSelection({ review: true })}
           >
-            Review updated selection
+            Choose pieces
           </Button>
           <Button variant="secondary" onClick={back}>
             Back

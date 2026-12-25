@@ -105,8 +105,8 @@ export function SalesCheckoutException({
         disabled={busy}
       />
       <div className="sales-v2-exception-scroll">
-        <p className="invoice-register-status">
-          Stock changed before invoice issue
+        <p className="invoice-register-status" data-attention>
+          Stock changed before the invoice was issued
         </p>
         <div className="tf-directory-row checkout-stock-affected">
           <RecordIdentity
@@ -238,7 +238,7 @@ export function SalesCheckoutTaxException({
         disabled={busy}
       />
       <div className="sales-v2-exception-scroll">
-        <p className="invoice-register-status">
+        <p className="invoice-register-status" data-attention={!valid || undefined}>
           {valid ? "Tax details verified" : "Tax details need attention"}
         </p>
         {groupCartLines(doc.lines).map((group) => (
@@ -253,7 +253,7 @@ export function SalesCheckoutTaxException({
               detail={
                 group.every(classified)
                   ? "Reviewed HSN or SAC recorded"
-                  : "HSN or SAC not verified"
+                  : "HSN or GST information missing"
               }
             />
             <span aria-hidden="true">›</span>
@@ -263,7 +263,7 @@ export function SalesCheckoutTaxException({
           <small>Place of supply</small>
           <span>{gstStates[place] || "Needs review"}</span>
         </button>
-        <p>Correct missing values before confirming the invoice.</p>
+        <p>Fill in what is missing before issuing the invoice.</p>
         <details>
           <summary>Tax and draft options</summary>
           {issues.map((issue, index) => (

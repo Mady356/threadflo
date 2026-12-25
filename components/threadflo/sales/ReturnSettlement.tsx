@@ -190,7 +190,7 @@ function SettlementSheet(
                   ))}
                 </select>
               </label>
-              <small>Actual refund reference can be recorded later</small>
+              <small>The refund reference can be added later</small>
             </>
           ) : (
             <p>

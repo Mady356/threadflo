@@ -428,7 +428,7 @@ function source() {
       ).toBeDisabled();
       await page
         .getByRole("button", {
-          name: held ? "Not saleable" : "Saleable",
+          name: held ? "Not fit to sell" : "Good to sell",
           exact: true,
         })
         .click();
@@ -747,7 +747,7 @@ function source() {
     assert.equal(retained.length, 1);
     assert.equal(JSON.parse(retained[0][1]).eventId, original.eventId);
     await expect(
-      page.getByRole("button", { name: "Saleable", exact: true }),
+      page.getByRole("button", { name: "Good to sell", exact: true }),
     ).toBeDisabled();
     await capture("supplemental-unknown-then403");
     await page

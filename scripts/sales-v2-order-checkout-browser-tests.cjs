@@ -323,7 +323,7 @@ fs.mkdirSync(out, { recursive: true });
         await dialog.getByText("Order balance",{exact:true}).click();
       }
       await expect(
-        dialog.getByRole("button", { name: "Finalize invoice" }),
+        dialog.getByRole("button", { name: "Issue invoice" }),
       ).toBeEnabled();
       await expect(dialog.locator('.tf-order-invoice-value').filter({hasText:"Invoice total"})).toContainText('₹'+f.total.toLocaleString('en-IN'));
       await shot(
@@ -494,7 +494,7 @@ fs.mkdirSync(out, { recursive: true });
     await expect(
       page
         .getByRole("dialog", { name: "Review invoice", exact: true })
-        .getByRole("button", { name: "Finalize invoice", exact: true }),
+        .getByRole("button", { name: "Issue invoice", exact: true }),
     ).toBeEnabled();
     await shot("actual-order-tax-return-opens-native-review");
     assert.deepEqual(f.record.document.payments, originalTaxDraft.payments);
@@ -513,7 +513,7 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
-    await page.getByRole("button", { name: "Finalize invoice" }).click();
+    await page.getByRole("button", { name: "Issue invoice" }).click();
     const pendingReview = page.getByRole("dialog", { name: "Review invoice" });
     await expect(
       pendingReview.getByRole("button", { name: "Recording…" }),
@@ -611,7 +611,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(page.locator('[data-figma-node="2470:9591"]')).toBeVisible();
     await shot("actual-order-known-stock-guard");
@@ -637,7 +637,7 @@ fs.mkdirSync(out, { recursive: true });
             "Actual operational UI with fictional intercepted HTTP; not persistence proof",
           differences: [
             "Native device status strip excluded",
-            "Finalize invoice does not fabricate future SI number",
+            "Issue invoice does not fabricate future SI number",
             "Full real source barcodes/names are not abbreviated",
             "Complex credit/adjustments use established complete checkout",
           ],

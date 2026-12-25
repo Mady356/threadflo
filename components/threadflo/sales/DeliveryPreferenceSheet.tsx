@@ -85,16 +85,15 @@ export function DeliveryPreferenceSheet({
               }
               detail={
                 value === "together"
-                  ? "Hold ready pieces until the whole order is ready."
-                  : "Invoice and hand over ready pieces as they come."
+                  ? "Hold ready pieces until the whole order is ready"
+                  : "Invoice and hand over pieces as they become ready"
               }
             />
           </button>
         ))}
       </div>
       <p className="checkout-note">
-        Changing preference does not automatically release existing
-        reservations.
+        Pieces already held stay held.
       </p>
     </FullScreenTask>
   );

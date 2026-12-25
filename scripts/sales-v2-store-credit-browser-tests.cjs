@@ -477,7 +477,7 @@ const nodes = {
       "Selection and review cannot consume credit",
     );
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Sales invoice", level: 1, exact: true }),
@@ -530,7 +530,7 @@ const nodes = {
     ).toBeVisible();
     await shot("SC22");
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Sales invoice", level: 1, exact: true }),
@@ -696,7 +696,7 @@ const nodes = {
       .click();
     creditMode = "error";
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page
@@ -707,7 +707,7 @@ const nodes = {
     creditMode = "ok";
     used = true;
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("dialog", {

@@ -209,8 +209,8 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
     action = {
       kind: "link",
       label: invoiced
-        ? `Plan ${unplanned} custom pieces`
-        : `Plan production for ${unplanned}`,
+        ? "Create Production Order"
+        : "Create Production Order",
       href: planHref,
     };
   else if (remaining > 0 && held >= ready && planIds.length)
@@ -227,7 +227,7 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
   else if (remaining > 0 && unplanned)
     action = {
       kind: "link",
-      label: `Plan ${unplanned} custom pieces`,
+      label: "Create Production Order",
       href: planHref,
     };
   else if (remaining > 0 && planIds.length)
@@ -283,7 +283,7 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
   let status = "Open";
   if (order.status === "cancelled") status = "Cancelled";
   else if (!remaining && !handoverPending && handedKnown) status = "Complete";
-  else if (!remaining) status = "Fully invoiced";
+  else if (!remaining) status = "Invoiced · waiting for collection";
   else if (handoverPending) status = "Partially invoiced";
   else if (invoiced && ready >= remaining)
     status = pieceOnly ? `Last ${remaining} ready` : "Remaining items ready";
@@ -340,7 +340,7 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
         group.lines.map((l) => l.id),
       );
       let detail = billed
-        ? `${billed} invoiced · ${delivered === null ? "handover not known" : `${delivered} handed over`}`
+        ? `${billed} invoiced · ${delivered === null ? "handover not known" : delivered ? `${delivered} handed over` : "to be collected"}`
         : reserved
           ? `${reserved} held · ${state.preference === "partial" ? "can be invoiced now" : heldBarcodes?.length ? heldBarcodes.join(" / ") : "held"}`
           : count

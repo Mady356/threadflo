@@ -660,10 +660,10 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
       "Commit selected customer to local SO draft; retain exact2ready pcs/₹2100; no SO/receipt/stock write before Save.",
     );
     await page
-      .getByRole("button", { name: "Save sales order", exact: true })
+      .getByRole("button", { name: "Save Sales Order", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     assert.equal(
       writes.filter((w) => w.path === "/api/sales/orders").length,

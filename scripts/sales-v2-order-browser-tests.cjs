@@ -381,7 +381,7 @@ const nativeFrames = JSON.parse(
     }
     await page.goto(`${base}/sales/orders?id=${order.id}&saved=1`);
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Plan production", exact: true }),
@@ -770,10 +770,10 @@ const nativeFrames = JSON.parse(
       workState: { unplanned: 0 },
     };
     await page
-      .getByRole("button", { name: "Save sales order", exact: true })
+      .getByRole("button", { name: "Save Sales Order", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".sales-v2-order-details")).toContainText(
       "2 ready-made pieces",

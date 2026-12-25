@@ -38,7 +38,7 @@ export function OrderCustomItemSheet({
     return (
       <FullScreenTask
         title="Custom item"
-        context="Sales order"
+        context="New Sales Order"
         onBack={onClose}
         locked={uploading}
         className="checkout-native-task sales-custom-task"
@@ -95,12 +95,12 @@ export function OrderCustomItemSheet({
           />
         </EditableField>
         <DirectoryRecord
-          name="Details & attachments"
+          name="Details and attachments"
           detail="Photos, video, voice or note"
           onClick={() => setView("details")}
         />
         <fieldset>
-          <legend>Fulfil through</legend>
+          <legend>How will you get it?</legend>
           <div className="sales-custom-methods">
             {(["Make", "Source", "Later"] as const).map((mode) => (
               <button
@@ -109,14 +109,14 @@ export function OrderCustomItemSheet({
                 aria-pressed={line.fulfilment === mode}
                 onClick={() => setLine({ ...line, fulfilment: mode })}
               >
-                {mode}
+                {{ Make: "Make it", Source: "Buy it", Later: "Decide later" }[mode]}
               </button>
             ))}
           </div>
         </fieldset>
-        <EditableField label="Quoted price">
+        <EditableField label="Price">
           <input
-            aria-label="Quoted price"
+            aria-label="Price"
             type="text"
             inputMode="decimal"
             value={

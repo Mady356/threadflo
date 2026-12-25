@@ -366,7 +366,7 @@ export function RecordInvoicePayment({
               />
             </div>
             <h2>Payment recorded</h2>
-            <p>A linked receipt has been created for this collection.</p>
+            <p>A payment receipt was created.</p>
             <section className="sales-v2-collection-receipt-summary">
               <div>
                 <strong>{collection.reference}</strong>
@@ -643,7 +643,7 @@ export function RecordInvoicePayment({
                 </dl>
                 {overpayment && (
                   <p role="alert" className="invoice-payment-warning">
-                    Amount exceeds outstanding balance{" "}
+                    Amount exceeds outstanding balance.{" "}
                     <button
                       type="button"
                       onClick={() => {
@@ -768,7 +768,7 @@ export function RecordInvoicePayment({
                       ? "Full-credit invoice remains unchanged."
                       : finalPayment
                         ? "Final balance will be ₹0 when received."
-                        : "No receipt until payment is confirmed."}
+                        : "No payment receipt is created until money is received."}
               </small>
             )}
           </footer>

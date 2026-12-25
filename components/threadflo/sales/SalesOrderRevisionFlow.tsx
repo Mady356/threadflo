@@ -277,7 +277,7 @@ export function SalesOrderRevisionFlow({
               </p>
             )}
             <aside>
-              <strong>Earlier version is preserved</strong>
+              <strong>The earlier version is kept</strong>
               <p>
                 The change is linked to this SO line; it never overwrites
                 instructions already issued to a karigar.
@@ -392,7 +392,7 @@ export function SalesOrderRevisionFlow({
                     <small>
                       {j.reference} · original instructions v{j.version}
                     </small>
-                    <span>Snapshot unchanged</span>
+                    <span>Not changed</span>
                   </div>
                 ))}
                 <aside>
@@ -431,8 +431,8 @@ export function SalesOrderRevisionFlow({
               : stage === "edit"
                 ? "Review work impact"
                 : impacts.length
-                  ? "Save revision & flag work"
-                  : "Save revision"}
+                  ? "Save change"
+                  : "Save change"}
           </Button>
         )}
         <Button
