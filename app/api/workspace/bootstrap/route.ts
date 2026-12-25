@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { releasedBranches } from "@/lib/app-checks/release";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
+import { whatsappOn } from "@/lib/whatsapp/release";
 import { instrumentRoute } from "@/lib/server/performance";
 import { requireOperationalActor } from "@/lib/server/operational/authz";
 import { salesActor } from "@/lib/server/sales-workspace";
@@ -75,6 +76,7 @@ async function handleGET(request: Request) {
       if (!defaults.error) entities = entities.map(entity => ({ ...entity, default_godown_id: (defaults.data || []).find(row => row.id === entity.id && locations.some(location => location.id === row.default_godown_id && location.company_entity_id === entity.id))?.default_godown_id || null }));
     }
     const checksOn = releasedBranches(entities.map((entity) => entity.id));
+    const whatsapp = !productionLocal && !salesLocal && whatsappOn(actor.businessId) ? await (await import("@/lib/whatsapp/server")).partsFor(actor.businessId) : null;
     return NextResponse.json({
       user: { id: actor.userId, role: actor.role },
       business: group || { id: actor.businessGroupId, name: "Business", is_demo: actor.isDemo },
@@ -84,6 +86,7 @@ async function handleGET(request: Request) {
       // Server-side switches the browser needs to know about. See lib/intelligence/ask-switch.ts.
       flags: workspaceFlags(),
       ...(checksOn.length ? { checksOn } : {}),
+      ...(whatsapp ? { whatsapp } : {}),
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return error instanceof AuthError ? authErrorResponse(error) : NextResponse.json({ error: "Workspace configuration unavailable" }, { status: 503 });

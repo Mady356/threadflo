@@ -345,6 +345,8 @@
   "app/api/visual-decomposition/session/route.ts",
   "app/api/visual-decomposition/similarity/route.ts",
   "app/api/webhooks/zoho/route.ts",
+  "app/api/whatsapp/media/[id]/route.ts",
+  "app/api/whatsapp/route.ts",
   "app/api/workspace/bootstrap/route.ts",
   "app/api/workspace/business-details/route.ts",
   "app/api/workspace/contacts/route.ts",
@@ -622,5 +624,6 @@
   "app/transfer/page.tsx",
   "app/vocabulary/page.tsx",
   "app/welcome/page.tsx",
+  "app/whatsapp/[[...view]]/page.tsx",
   "app/work/page.tsx"
 ]
