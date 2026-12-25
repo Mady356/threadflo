@@ -24,7 +24,11 @@ test("every piece gets one short code, old and new, and keeps it", async () => {
   const after = await all(); assert.equal(after.length, 3003); assert.equal(new Set(after.map((r) => r.code)).size, 3003);
   for (const r of before) assert.equal(after.find((x) => x.barcode === r.barcode)!.code, r.code);
   for (const role of ["anon", "authenticated"]) { await assert.rejects(pg.exec(`set role ${role}; select * from piece_codes`)); await pg.exec(`reset role; set role ${role}`); await assert.rejects(pg.query("select give_piece_code('UF-x')")); await pg.exec("reset role"); }
-  await pg.exec("set role service_role"); await pg.query("select * from piece_codes limit 1"); await assert.rejects(pg.query("delete from piece_codes")); await pg.query("insert into inventory_units(barcode,metadata) values('UF-by-server','{\"physicalIdentityVersion\":1}')").catch(() => undefined); await pg.exec("reset role");
+  await pg.exec("set role service_role"); await pg.query("select * from piece_codes limit 1"); await assert.rejects(pg.query("delete from piece_codes")); await pg.exec("reset role");
+  // The app's server adds stock without being able to write codes itself: the piece still gets one.
+  await pg.exec("grant usage on all sequences in schema public to service_role; set role service_role");
+  await pg.query(`insert into inventory_units(barcode,metadata) values('UF-by-server','{"physicalIdentityVersion":1}')`); await pg.query("update inventory_units set metadata=metadata||'{\"pieceRevision\":2}' where barcode='UF-by-server'");
+  assert.equal((await pg.query("select 1 from piece_codes where barcode='UF-by-server'")).rows.length, 1); await pg.exec("reset role");
 });
 
 test("a short code becomes the permanent one; every other code passes through untouched", async () => {
