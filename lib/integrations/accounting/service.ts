@@ -24,9 +24,11 @@ import type {
   AccountingOrganization,
 } from "./types";
 import { zohoBooksConfigured, zohoRegion, assertZohoRegionPair } from "./providers/zoho-books/config";
+import { splitScopes, writeScopes, zohoWritesUnlocked } from "./providers/zoho-books/write-lock";
 import {
   beginZohoOAuth,
   exchangeZohoCode,
+  revokeZohoToken,
   validateZohoOAuthCallback,
 } from "./providers/zoho-books/oauth";
 import { ZohoBooksClient } from "./providers/zoho-books/client";
@@ -36,6 +38,8 @@ import type { ZohoOrganization } from "./providers/zoho-books/types";
 export type AccountingIntegrationStatus = {
   provider: "zoho_books";
   configured: boolean;
+  /** True while the server-wide lock stops every write to Zoho. */
+  writesLocked: boolean;
   connection: null | {
     id: string;
     status: AccountingConnection["status"];
@@ -59,12 +63,13 @@ export class AccountingService {
     const configured = this.isZohoConfigured();
     const connection = await getAccountingConnection(businessId, "zoho_books");
     if (!connection) {
-      return { provider: "zoho_books", configured, connection: null };
+      return { provider: "zoho_books", configured, writesLocked: !zohoWritesUnlocked(), connection: null };
     }
     const counts = await countSyncEventsByStatus(businessId, connection.id);
     return {
       provider: "zoho_books",
       configured,
+      writesLocked: !zohoWritesUnlocked(),
       connection: {
         id: connection.id,
         status: connection.status,
@@ -106,6 +111,11 @@ export class AccountingService {
       });
     }
 
+    const granted = splitScopes(tokens.scope);
+    if (!zohoWritesUnlocked() && writeScopes(granted).length) {
+      await revokeZohoToken({ accountsServer, refreshToken: tokens.refresh_token });
+      throw new AccountingError("Zoho granted more than read access, so nothing was connected", { code: "extra_permissions", status: 403 });
+    }
     assertZohoRegionPair(accountsServer,tokens.api_domain || "");
     const previous=await getAccountingConnection(businessId,"zoho_books");
     if(previous?.provider_organization_id && previous.api_domain!==tokens.api_domain) throw new AccountingError("Reconnect to the original Zoho data center",{code:"organization_scope_changed",status:409});
@@ -123,7 +133,7 @@ export class AccountingService {
       encrypted_refresh_token: encryptedRefresh,
       access_token_ciphertext: accessCipher,
       access_token_expires_at: expiresAt,
-      granted_scopes: tokens.scope ? tokens.scope.split(" ") : null,
+      granted_scopes: granted.length ? granted : null,
       connected_by: input.connectedBy,
       connected_at: new Date().toISOString(),
       last_error_message: null,

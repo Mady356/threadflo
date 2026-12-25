@@ -1,3 +1,4 @@
+import { cloudFireUrl, cloudToken, githubToken } from "./hq-cloud-config";
 import type { SettingView } from "./hq-logistics-view";
 
 /**
@@ -16,7 +17,7 @@ type Rule = {
   shape: (value: string, env: Env) => boolean;
 };
 
-export const settingGroups = ["Sign-in", "Database", "Mac queue", "Notifications", "Slack", "Slack notes and AI", "ChatGPT"] as const;
+export const settingGroups = ["Sign-in", "Database", "Mac queue", "Notifications", "Slack", "Slack notes and AI", "Cloud jobs", "ChatGPT"] as const;
 type Group = (typeof settingGroups)[number];
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -60,6 +61,9 @@ export const settingRules: Rule[] = [
   { name: "AI_GATEWAY_API_KEY", group: "Slack notes and AI", need: "optional", purpose: "AI Gateway key; Vercel's own sign-in is used when empty", shape: any },
   { name: "VERCEL_OIDC_TOKEN", group: "Slack notes and AI", need: "optional", purpose: "Vercel's own sign-in for AI Gateway, set by Vercel",
     shape: value => /^[A-Za-z0-9._-]{20,8192}$/.test(value) },
+  { name: "THREADFLO_HQ_CLOUD_URL", group: "Cloud jobs", need: "feature", purpose: "Where HQ asks Claude to start a cloud session", shape: value => cloudFireUrl.test(value) },
+  { name: "THREADFLO_HQ_CLOUD_TOKEN", group: "Cloud jobs", need: "feature", purpose: "The key for exactly that task in Claude", shape: value => cloudToken.test(value) },
+  { name: "THREADFLO_MAP_GITHUB_TOKEN", group: "Cloud jobs", need: "feature", purpose: "Reads pull requests on GitHub, to check cloud jobs and show them on the map", shape: value => githubToken.test(value) },
   { name: "THREADFLO_HQ_CHATGPT_CLIENT_ID", group: "ChatGPT", need: "feature", purpose: "The ChatGPT connector's client", shape: any },
   { name: "THREADFLO_HQ_CHATGPT_OWNER_ID", group: "ChatGPT", need: "feature", purpose: "The founder who approves the connector", shape: value => uuid.test(value) },
   { name: "THREADFLO_HQ_CHATGPT_CALLBACK", group: "ChatGPT", need: "feature", purpose: "The connector's return address", shape: value => /^https:\/\/\S+$/.test(value) },

@@ -1,9 +1,9 @@
-import {readFileSync,existsSync,mkdirSync,unlinkSync,rmSync,writeFileSync,lstatSync} from 'node:fs';
+import {readFileSync,existsSync,mkdirSync,unlinkSync,rmSync,renameSync,writeFileSync,lstatSync} from 'node:fs';
 import {join} from 'node:path';
 import {clone,prepareReview,assertUnchanged,placeDiff,capture,write,Stop,fingerprint,gate,sensitive} from './handoff.mjs';
-import {recordReview,reviewBrief,sources,inlinePatch,loopContext,loopReview} from './review.mjs';
+import {documentBuild,isDocument,notesRule,notesFor,recordReview,reviewBrief,sources,inlinePatch,loopContext,loopReview} from './review.mjs';
 import {evaluate} from './evaluate.mjs';
-import {startMinutes} from './local.mjs';
+import {startMinutes,startsFor,hasBackup,backupCorrections} from './local.mjs';
 
 const VERSION=3, duration=45*60000;
 function ensure(ok,message){if(!ok)throw new Stop(message)}
@@ -17,7 +17,7 @@ function briefLine(r){
  const t=r.tests;
  return 'Round '+r.number+' · '+r.sha256.slice(0,12)+' · '+(r.verdict||'review pending')+(t?' · '+(t.count?t.failed+' failed / '+t.count:t.detail)+' · '+t.syntax+' syntax, '+t.other+' structural only':'');
 }
-export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launch,resume,now=Date.now,subdir,seed}){
+export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launch,resume,now=Date.now,subdir,seed,notes=null}){
  const folder=subdir?join(root,brief.id,subdir):join(root,brief.id);
  const version=n=>join(folder,'round-'+n);
  const manifest=join(folder,'v3.json');
@@ -27,8 +27,27 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
  const key=fingerprint({version:VERSION,plan,base,id:brief.id,component:brief.component,expires:brief.expires});
  const s=resume?structuredClone(resume):{key,limit,started:now(),calls:0,round:0,step:'initial',rounds:[],events:[]};
  const job={phase:'working',summary:'',get proc(){return active?.proc},get step(){return s.step},
+  get builder(){return builder()},
   get checkpoint(){return structuredClone(s)},get ready(){return ['review-ready','repair-ready','build-ready'].includes(s.step)},
   get label(){return 'V3 · '+s.step+' · round '+s.round+'/'+s.limit+' · '+s.calls+' CLI starts'}};
+ // Who builds now: the plan's builder, or its backup once that took over. One handover per task, never back.
+ function builder(){return s.handover?plan.backup:plan.builder}
+ const document=!plan.loop&&isDocument(plan.files,plan.checks);
+ const canHandOver=()=>!s.handover&&hasBackup(plan,s.limit);
+ // The approved plan names a backup for a task an open model builds. It starts again from the original files, not from
+ // the draft that failed, and the same reviewer reads its work. Nothing of the open model's attempt is deleted but its clone.
+ function handOver(why){
+  if(s.rounds.length>s.round)s.round++; // the last draft was reviewed: it stays as its own round
+  else{
+   // This round made no usable draft. Its folder is set aside and its number is used again.
+   const dir=version(s.round),aside=join(folder,'round-'+s.round+'-'+plan.builder);
+   rmSync(join(dir,'work'),{recursive:true,force:true});
+   ensure(!existsSync(aside),'Unexpected handover record.');
+   renameSync(dir,aside);
+  }
+  s.handover={round:s.round,why};
+  log('handed-over');log('repair-ready');job.phase='testing';
+ }
  function log(step){
   s.step=step;s.events.push({step,round:s.round,calls:s.calls,at:now()});
   write(manifest,s);
@@ -45,12 +64,14 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   ensure(m.id===brief.id&&m.base===base&&m.component===brief.component&&fingerprint(m)===row.digest&&m.sha256===row.sha256,'Saved draft changed.');
   return m;
  }
- function finish(reason,success=false,isolated=true){
+ // cause: a fixed word HQ can explain to a founder. Absent when the runner itself failed.
+ function finish(reason,success=false,isolated=true,cause=''){
   s.isolated=isolated;
+  if(cause)s.cause=cause;
   const last=s.rounds.at(-1);
   job.phase=success?'review':'blocked';
   const lines=['V3 · '+(success?'Awaiting founder review':'Stopped for founder review'),reason,
-   plan.builder+' → '+plan.reviewer+' · '+s.calls+' CLI starts · '+s.events.filter(e=>e.step==='correcting').length+' of '+(s.limit??0)+' corrections',
+   plan.builder+(s.handover?', then '+plan.backup+' ('+s.handover.why+')':'')+' → '+plan.reviewer+' · '+s.calls+' CLI starts · '+s.events.filter(e=>e.step==='correcting').length+' of '+(s.limit??0)+' corrections',
    'Base '+base,...s.rounds.map(briefLine)];
   if(last){
    lines.push('Patch SHA-256 '+last.sha256,'Tree '+last.tree,'Files '+last.files.join(', ').slice(0,400));
@@ -70,7 +91,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   active=null;
   const message=e instanceof Stop&&!sensitive(e.message)?e.message.slice(0,460):'Could not confirm the local checkout or report. Inspect the session folder.';
   // A rejected reply is local to its task. Integrity and shared runner failures stop the batch.
-  const isolated=e instanceof Stop&&/^(Review rejected:|No progress\.|Unrecognized builder response|Builder produced no|Empty patch)/.test(message);
+  const isolated=e instanceof Stop&&/^(Review rejected:|No progress\.|Unrecognized builder response|Builder produced no|Empty patch|Cursor’s edits were not applied: (?!Cursor changed))/.test(message);
   try{finish(message,false,isolated)}catch{job.phase='blocked';s.step='blocked';job.summary='V3 stopped. Cannot save the local record. No automatic retry.'}
  }
  function info(provider){
@@ -82,7 +103,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
  function start(provider,step,details,dir,dest){
   const result=info(provider);
   check();
-  ensure(s.calls<2*(s.limit+1),'CLI allowance reached.');
+  ensure(s.calls<startsFor(plan,s.limit),'CLI allowance reached.');
   s.calls++;
   log(step);
   active=launch({provider,id:brief.id,component:brief.component,...details},base,
@@ -93,13 +114,15 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
  function build(){
   const n=s.round,dir=version(n),dest=join(dir,'work');
   mkdirSync(dir,{mode:0o700});
+  // A backup's first build starts from the original files, like any first build.
+  const again=n>0&&s.handover?.round!==n;
   let feedback;
-  if(n){
+  if(again){
    const prev=currentDraft(n-1),row=s.rounds[n-1];
    prepareReview(root,dest,repo,prev,version(n-1));
    feedback={previous:row.sha256,findings:row.review.findings,failedChecks:row.tests.ok?null:row.tests.detail};
   }else clone(repo,dest,base);
-  if(n&&plan.checks.mode==='gallery')feedback.regression='Construct both queries inside separate promise callbacks. Settle setup throws as well as rejections, preserving product_media error priority and concurrency.';
+  if(again&&plan.checks.mode==='gallery')feedback.regression='Construct both queries inside separate promise callbacks. Settle setup throws as well as rejections, preserving product_media error priority and concurrency.';
   if(!n&&plan.drill){
    const sub=join(dest,'hq-checks');
    if(!existsSync(sub))mkdirSync(sub,{mode:0o700});
@@ -108,17 +131,18 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
    saveDraft('Bundled synthetic receipt fixture.','fixture');
    return;
   }
-  const request={instructions:buildFormat,task:plan.task,allowedFiles:plan.files,checks:plan.checks,feedback,assignedSources:sources(dest,plan.files)};
+  const own=notesFor(builder(),notes);
+  const request={instructions:(document?documentBuild(buildFormat):buildFormat)+(own?notesRule:''),...(own?{notes:own}:{}),task:plan.task,allowedFiles:plan.files,checks:plan.checks,feedback,assignedSources:sources(dest,plan.files)};
   if(plan.loop){
    const {intent,current,prior}=plan.loop;
    request.loop={intent,current,prior};
    request.instructions+=loopContext+' If the proposed change does not directly advance the prompt, respond DISPUTE and a short reason. Only the current task is assigned.';
   }
-  start(plan.builder,n?'correcting':'building',request,dir,dest);
+  start(builder(),again?'correcting':'building',request,dir,dest);
  }
  function saveDraft(report,versionName){
   const dir=version(s.round);
-  const m=capture({folder:dir,repo,base,brief,plan,version:versionName,report,tests:'Pending independent verification.'});
+  const m=capture({folder:dir,repo,base,brief,plan:{...plan,builder:builder()},version:versionName,report,tests:'Pending independent verification.'});
   ensure(!s.rounds.some(r=>r.tree===m.tree||r.sha256===m.sha256),'No progress. The same patch or an earlier version returned.');
   s.rounds.push({number:s.round,sha256:m.sha256,tree:m.tree,files:m.files,digest:fingerprint(m),change:report.slice(0,500),builderVersion:versionName,reviewer:plan.reviewer,checks:plan.checks});
   // This disposable checkout was created here. Keep all captured versions and receipts.
@@ -133,7 +157,7 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   prepareReview(root,dest,repo,m,dir);
   const diffFile=placeDiff(root,dest,m,dir);
   s.diff=diffFile;
-  const prompt=reviewBrief(dir,m,diffFile,plan.files);
+  const prompt=reviewBrief(dir,m,diffFile,plan.files,{document,earlier:document&&s.round>0?s.rounds[s.round-1].review?.findings||[]:[],notes:notesFor(plan.reviewer,notes)});
   if(measured){
    const result=s.rounds[s.round].tests;
    prompt.runnerEvidence={sha256:m.sha256,matchedGate:result.ok,summary:result.detail};
@@ -168,17 +192,27 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
   rmSync(clean,{recursive:true,force:true});
   check();
  }
+ // Points are left and no correction is. A document goes to the founder with them; code stops.
+ function unresolved(reason,cause,tests){
+  if(!document||!tests.ok||tests.count)return finish(reason,false,true,cause);
+  s.open=true;
+  return finish('Document finished with review points still open. A founder reads them.',true);
+ }
  function assess(row,m,dir,v){
   if(!row.tests)runChecks(row,m,dir);
   const tests=row.tests;
-  if(v.verdict==='escalate')return finish('Reviewer requested a decision.');
+  if(v.verdict==='escalate')return finish('Reviewer requested a decision.',false,true,'review_decision');
   if(v.verdict==='pass'&&tests.ok)return finish(tests.count?'Independent review and behavior checks passed.':'Independent review and static checks passed. Behavior untested.',true);
-  if(s.round>=s.limit)return finish(s.limit?'Correction limit reached with unresolved findings or tests.':'No repair allowance. Founder decision needed.');
-  if(s.round>0){
+  const first=s.handover?.round??0,most=s.handover?backupCorrections:s.limit;
+  if(s.round-first>=most){
+   if(canHandOver())return handOver('its work did not pass review');
+   return unresolved(s.limit?'Correction limit reached with unresolved findings or tests.':'No repair allowance. Founder decision needed.','review_unresolved',tests);
+  }
+  if(s.round>first){
    const prev=s.rounds[s.round-1];
    const issues=r=>r.review.findings.map(f=>f.file+' '+f.issue.trim().toLowerCase()).sort().join('|');
    if((issues(row)&&issues(row)===issues(prev)&&tests.failed>=prev.tests.failed)||(!tests.ok&&tests.detail===prev.tests.detail&&tests.failed>=prev.tests.failed))
-    return finish('Repeated issue without measurable improvement.');
+    return canHandOver()?handOver('it repeated the same mistake'):unresolved('Repeated issue without measurable improvement.','review_repeated',tests);
   }
   s.round++;log('repair-ready');
  }
@@ -191,14 +225,21 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
     if(s.step==='review-ready')review();else build();
     return;
    }
+   const opened=['building','correcting'].includes(s.step)&&canHandOver();
+   // The open model's process failed, ran out of time or met its free-tier limit. check() above already refused a stopped job.
+   if(opened&&active?.phase==='blocked'){active=null;return handOver('it returned no result')}
    ensure(active&&active.phase==='review',active?.summary||'CLI failed or was interrupted. No automatic replay.');
    const {report,version:cli}=active;active=null;
    if(s.step==='reviewing')grade(report,cli);
-   else{
+   else try{
     ensure(typeof report==='string'&&report.trim()&&!sensitive(report),'Missing or sensitive agent report.');
-    if(/^DISPUTE\b/i.test(report.trim()))return finish('Builder disputed the request. '+report.trim().replace(/\s+/g,' ').slice(0,340));
+    if(/^DISPUTE\b/i.test(report.trim()))return opened?handOver('it disputed the task'):finish('Builder disputed the request. '+report.trim().replace(/\s+/g,' ').slice(0,340),false,true,'builder_disputed');
     ensure(/^CHANGED(?:\r?\n|$)/.test(report.trim()),'Unrecognized builder response. No further calls.');
     saveDraft(report.trim().slice(7).trim(),cli);
+   }catch(e){
+    // An answer or a draft that was refused before it counted: out of scope, empty, unreadable. Its clone is thrown away.
+    if(!opened||!(e instanceof Stop)||s.rounds.length>s.round)throw e;
+    handOver('its answer was refused');
    }
   }catch(e){fail(e)}
  };
@@ -219,6 +260,8 @@ export function cycle({brief,plan,base,repo,root,policy,revision,preflight,launc
     const patch=inlinePatch(seed.source,m);
     writeFileSync(join(dir,'draft.patch'),patch,{flag:'wx',mode:0o400});
     write(join(dir,'draft.json'),m);
+    // A later round of a loop keeps going with whoever wrote the patch it starts from.
+    if(m.builder===plan.backup&&canHandOver())s.handover={round:0,why:'it took over in an earlier round'};
     const row={number:0,sha256:m.sha256,tree:m.tree,files:m.files,digest:fingerprint(m),reviewer:plan.reviewer,checks:plan.checks,origin:seed.m.id};
     s.rounds.push(row);
     if(seed.answer){

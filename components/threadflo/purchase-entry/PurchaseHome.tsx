@@ -54,7 +54,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
   // First page: show the last result for this branch at once, then refresh.
   const cacheKey=!offset?`purchase-home:${recordsOnly?'v11':'v10'}:${scope}:${recordsOnly?'records':returnPicker?'returns':'unfinished'}:${query}`:'';
   const applyBody=(b:any)=>{
-   const remote:PurchaseRecord[]=[...b.drafts.map((d:any)=>({id:d.document.id,key:d.draft_key,doc:d.document,stage:'draft',savedAt:Number(d.saved_at),itemCount:d.item_count,href:`/purchase/purchase-entry?draft=${encodeURIComponent(d.document.id)}`})),...b.receipts.map((r:any)=>({id:r.draft_id,doc:r.document,stage:r.stage,savedAt:Date.parse(r.received_at),itemCount:r.item_count,summary:r.summary,href:`/r/${r.purchase_id}`}))];
+   const remote:PurchaseRecord[]=[...b.drafts.map((d:any)=>({id:d.document.id,key:d.draft_key,doc:d.document,stage:'draft',savedAt:Number(d.saved_at),itemCount:d.item_count,href:`/purchase/purchase-entry?draft=${encodeURIComponent(d.document.id)}`})),...b.receipts.map((r:any)=>({id:r.draft_id,doc:r.document,stage:r.stage,savedAt:Date.parse(r.received_at),itemCount:r.item_count,summary:r.summary,matchedItem:r.matched_item?query:undefined,href:`/r/${r.purchase_id}`}))];
    const hidden=[...b.discarded,...(b.resolved||[]).filter((id:string)=>!remote.some(r=>r.id===id))];
    const locals=local;
    setRecords(previous=>mergePurchaseRecords(offset?previous:locals,remote,hidden));setNext(b.next??null);setCleanup(b.cleanup||[]);
@@ -76,13 +76,13 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
   }if(active)timer=setTimeout(()=>void poll(),15000);}
   void poll();return()=>{active=false;controller.abort();clearTimeout(timer);};
  },[runIds,refresh]);
- const rows=records.filter(r=>(recordsOnly||returnPicker?r.stage!=='draft':r.stage==='draft')&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
+ const rows=records.filter(r=>(recordsOnly||returnPicker?r.stage!=='draft':r.stage==='draft')&&(!query||r.matchedItem===query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
  function returnMode(value:boolean){setReturnPicker(value);setReturnId('');setSearch('');setQuery('');setOffset(0);setRecords([]);}
  return <section ref={container} className={`purchase-workspace${recordsOnly?' purchase-records-workspace':''}`} data-figma-node={recordsOnly ? "2965:33476" : !returnPicker && !query ? "2931:22227" : undefined}>
   {recordsOnly?<TaskHeader title="Purchase records" back="/more"/>:<HomeHeader title="Purchase"/>}
   <div className="purchase-home-content">
-  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly?"Search supplier, invoice or item code":"Search supplier or invoice"} onScan={recordsOnly?undefined:()=>setScanning(true)} scanLabel="Scan purchase reference"/>
-  {scanning?<ReferenceScanner open title="Scan purchase reference" manualPlaceholder="Supplier or invoice reference" onClose={()=>setScanning(false)} onScanValue={async value=>{setSearch(value);setScanning(false);return true;}}/>:null}
+  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly||returnPicker?"Search supplier, invoice or item code":"Search supplier or invoice"} onScan={recordsOnly?undefined:()=>setScanning(true)} scanLabel={returnPicker?"Scan item or invoice":"Scan purchase reference"}/>
+  {scanning?<ReferenceScanner open title={returnPicker?"Scan item or invoice":"Scan purchase reference"} manualPlaceholder={returnPicker?"Item code or invoice":"Supplier or invoice reference"} onClose={()=>setScanning(false)} onScanValue={async value=>{setSearch(value);setScanning(false);return true;}}/>:null}
   {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button>}</div>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}
@@ -91,7 +91,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
   {loading?<p className="ph-loading" role="status">Loading purchases…</p>:null}
   {recordsOnly&&!loading&&!error?<h2 className="purchase-register-heading">{query?(rows.length===0?'No matching purchases':'Matching purchases'):'Recent purchases'}</h2>:null}
   {!recordsOnly&&!returnPicker&&!loading&&!error?<h2 className="purchase-draft-heading">Draft purchases</h2>:null}
-  {!loading&&!error&&!rows.length?<div className="ph-empty-state" role="status"><strong>{recordsOnly?'No recorded purchases yet':returnPicker?'No recorded purchases found':query?'No purchases found':'No purchases yet'}</strong><p>{recordsOnly?'Recorded purchases will appear here.':query?'Try another supplier or invoice reference.':returnPicker?'Only eligible received purchases appear here.':'Add a purchase to get started.'}</p></div>:null}
+  {!loading&&!error&&!rows.length?<div className="ph-empty-state" role="status"><strong>{recordsOnly?'No recorded purchases yet':returnPicker?'No recorded purchases found':query?'No purchases found':'No purchases yet'}</strong><p>{recordsOnly?'Recorded purchases will appear here.':query?(returnPicker?'Try another supplier, invoice or item code. Only purchases with stock left to return appear here.':'Try another supplier or invoice reference.'):returnPicker?'Only eligible received purchases appear here.':'Add a purchase to get started.'}</p></div>:null}
   {recordsOnly?<RecordList label="Purchase records" className="purchase-records-list">{rows.map(record=>{
    const header = record.doc.h;
    const summary = record.summary;

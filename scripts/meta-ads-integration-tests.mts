@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { assertReadOnlyGrant, buildAuthorizeUrl, graph, insightsRange, MetaAdsError } from "../lib/integrations/meta-ads/meta";
 
 const { owner } = await import("../lib/integrations/meta-ads/route-helpers");
-await assert.rejects(owner(), (err: MetaAdsError) => err.status === 404 && err.code === "unavailable");
+// Released to merchants on 20 December 2026: a signed-out request is asked to sign in.
+await assert.rejects(owner(), (err: MetaAdsError) => err.status === 401);
 
 // Authorize URL: Facebook Login for Business by config_id, code flow, state round-trips.
 const url = new URL(buildAuthorizeUrl({ appId: "123", configId: "cfg9", redirectUri: "https://app.example/api/integrations/meta-ads/callback", state: "st" }));

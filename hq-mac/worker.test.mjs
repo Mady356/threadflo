@@ -10,7 +10,7 @@ import {execFileSync,spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {planDigest,canonical,sha256} from './digest.mjs';
-import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam,openModels,notice,jobTitle} from './worker.mjs';
+import {worker,packetPlan,plannedPlan,receipt,screened,Refuse,format,team,defaultTeam,openModels,notice,jobTitle,assign} from './worker.mjs';
 import {backends} from './cloud.mjs';
 import {planPrompt} from './planning.mjs';
 import {assessPlan,assessPolicy,readAnswer,checkEvidence} from './judge.mjs';
@@ -47,7 +47,7 @@ function hq(){
   if(h.down)throw Object.assign(Error('unreachable'),{status:0});
   if(route==='claim'){
    assert.equal(body.repository,repository);
-   const j=h.jobs.find(x=>x.state==='queued'||x.state==='awaiting_plan_approval'&&x.parked&&(x.force||x.approvedPlanSha256===x.planSha256));
+   const j=h.jobs.find(x=>x.state==='queued'&&!body.approved||x.state==='awaiting_plan_approval'&&x.parked&&(x.force||x.approvedPlanSha256===x.planSha256));
    if(!j)return {job:null};
    j.fence++;j.held=true;j.parked=false;if(j.state==='queued')j.state='claimed';
    return wire({job:{goal:j.goal,fence:j.fence,state:j.state,packet:j.packet,control:j.control,plan:j.plan,planSha256:j.planSha256,approvedPlanSha256:j.approvedPlanSha256,leaseExpiresAt:'2030-01-01T00:00:00.000Z'}});
@@ -65,7 +65,7 @@ function hq(){
     assert.ok(Number.isSafeInteger(e.seq)&&/^[a-z][a-z0-9_.-]{0,63}$/.test(e.kind));
     assert.ok(JSON.stringify(e.details??{}).length<=4096);
     if(e.kind==='mac_approved'){
-     assert.deepEqual(Object.keys(e.details),['planSha256']);
+     assert.ok(['planSha256','planSha256,automatic'].includes(Object.keys(e.details).join())&&e.details.automatic!==false);
      if(parked)throw refuse('stale_claim');
      if(e.details.planSha256!==j.planSha256)throw refuse('stale_plan');
     }
@@ -122,7 +122,7 @@ function mac(t,h,options={}){
    // Like the real runner, which saves what ran and returns it when a run stops early.
    const stopped=()=>{
     if(m.ran){mkdirSync(join(root,'objective-'+id));writeFileSync(join(root,'objective-'+id,'objective.json'),JSON.stringify({id,status:'Stopped',plan:{base,groups:m.ran.groups},runs:m.ran.runs}))}
-    return {complete:false,id,message:'Stopped · A shared check stopped the objective.',starts:2};
+    return {complete:false,id,message:'Stopped · A shared check stopped the objective.',...m.why,starts:2};
    };
    try{for(let i=0;i<m.beats;i++){m.clock+=25000;await m.during?.(i);await run.heartbeat({})}}
    catch(e){if(!m.ran)throw e;return stopped()}
@@ -224,7 +224,8 @@ test('nothing runs while the founder has not approved in HQ',async t=>{
  await m.w.tick();
  for(let i=0;i<5;i++){m.clock+=61000;assert.match(await m.w.tick(),/waiting for a founder/)}
  assert.equal(m.dialogs.length,0);assert.equal(m.starts.length,0);assert.equal(j.fence,1);
- assert.equal(h.sent('claim').length,1);
+ // It only asks for work a founder already approved, and there is none.
+ assert.equal(h.sent('claim').length,6);assert.ok(h.sent('claim').slice(1).every(c=>c.approved===true));
  // The server refuses a run without the founder approval, and without this Mac's own confirmation.
  const k=h.queue(packetFor(tiny)),held=(await h.call('claim',{repository})).job;
  await assert.rejects(h.call('report',{goal:k.goal,fence:held.fence,state:'running'}),{code:'approval_required'});
@@ -387,11 +388,27 @@ test('static-only work asks for human review, and an incomplete run records no r
  assert.equal(k.state,'failed');assert.equal(k.reason,'run_incomplete');assert.equal(g.sent('result').length,0);
 });
 
+test('a plan nobody approved does not hold up one a founder did, and is still run once it is approved',async t=>{
+ // 24 December 2026: the same task was sent twice. The Mac waited on the copy nobody approved.
+ const h=hq(),m=mac(t,h),copy=h.queue(packetFor(prose));
+ answer(m,drill);
+ await m.w.tick();assert.equal(copy.parked,true);
+ // Another job of this Mac, planned earlier and approved now.
+ const p=packetFor(tiny),plan=packetPlan(p,{base,repository}),d=planDigest(p.spec,plan),other=h.queue(p,{state:'awaiting_plan_approval',parked:true,plan,planSha256:d});
+ m.clock+=61000;assert.match(await m.w.tick(),/waiting for a founder/);
+ h.approve(other);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);assert.equal(other.state,'awaiting_delivery');
+ // The first plan kept its text, so nobody plans it again.
+ assert.equal(copy.state,'awaiting_plan_approval');assert.equal(copy.parked,true);
+ h.approve(copy);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);assert.equal(copy.state,'awaiting_delivery');assert.equal(m.planned.length,1);
+});
+
 test('one job at a time, and no claim while this Mac is not ready',async t=>{
  const h=hq(),m=mac(t,h),a=h.queue(packetFor(tiny)),b=h.queue(packetFor(drill));
  await m.w.tick();
  for(let i=0;i<3;i++){m.clock+=61000;await m.w.tick()}
- assert.equal(b.state,'queued');assert.equal(h.sent('claim').length,1);
+ assert.equal(b.state,'queued');assert.ok(h.sent('claim').slice(1).every(c=>c.approved===true));
  const both=[];
  m.during=async()=>{both.push(await m.w.tick())};
  h.approve(a);m.clock+=61000;await m.w.tick();
@@ -594,7 +611,7 @@ else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',[bin,...a].join(' ')+'\\n');
   if(!msg.n)return;
   const body=JSON.parse(msg.payload);
   if(msg.route==='claim'){
-   assert.deepEqual(body,{repository});
+   assert.deepEqual(body,{repository,deliver:true,ship:true,pictures:true,parts:true});
    if(!queue.length){drained();send({n:msg.n,status:200,data:{job:null}});return}
    claims++;send({n:msg.n,status:200,data:queue.shift()});
   }else if(msg.route==='report'){
@@ -630,14 +647,14 @@ else{fs.appendFileSync(process.env.HOME+'/LAUNCHED',[bin,...a].join(' ')+'\\n');
 
 // main.swift cannot be compiled here. These are text checks only: they catch a retired
 // path coming back, not a build error.
-test('Swift and installer source: one transport, six routes, no site, no retired grants',()=>{
+test('Swift and installer source: one transport, seven routes, no site, no retired grants',()=>{
  const swift=readFileSync(new URL('main.swift',import.meta.url),'utf8'),install=readFileSync(new URL('install.sh',import.meta.url),'utf8');
  const service=readFileSync(new URL('service.mjs',import.meta.url),'utf8');
  assert.ok(!/chatgpt\.site|WKWebView|import WebKit|callAsyncJavaScript|WKWebsiteDataStore/.test(swift));
  for(const gone of ['Allow V2 handoffs','Allow one V3 session','Allow one V4 batch','Copy V2 request','Copy V3 request','Copy V4 request','Stop V4 or V3','Open HQ / Sign in','Open Operations','Open planner in HQ','armToken','"handoffs"','"v3"','"enabled"','"cancelV3"'])
   assert.ok(!swift.includes(gone),gone);
- assert.ok(swift.includes('let nodeRoutes: Set<String> = ["claim","heartbeat","report","result"]'));
- assert.ok(swift.includes('let workerRoutes: Set<String> = ["claim","heartbeat","report","result","enrol","token"]'));
+ assert.ok(swift.includes('let nodeRoutes: Set<String> = ["claim","heartbeat","report","result","picture"]'));
+ assert.ok(swift.includes('let workerRoutes: Set<String> = ["claim","heartbeat","report","result","picture","enrol","token"]'));
  assert.ok(swift.includes('url.scheme == "https", url.host == base.host'));
  assert.ok(swift.includes('let siteFeatures = false'));
  assert.ok(swift.includes('guard nodeRoutes.contains(route)'));
@@ -693,7 +710,7 @@ test('Gemini builds and reviews in turn, never its own work, and the plan names 
  }
  // The default is exactly what compile() assigns, so existing plans and digests are unchanged.
  assert.deepEqual(packetPlan(packetFor(drill),{...env,team:defaultTeam}),packetPlan(packetFor(drill),env));
- for(const bad of [{builders:['gemini'],planner:'codex'},{builders:['gemini','gemini'],planner:'codex'},{builders:['cursor','codex'],planner:'codex'},
+ for(const bad of [{builders:['gemini'],planner:'codex'},{builders:['gemini','gemini'],planner:'codex'},{builders:['cursor'],planner:'codex'},
   {builders:['claude','codex'],planner:'cursor'},{builders:['claude','codex','gemini','claude'],planner:'codex'},{builders:'gemini,codex',planner:'codex'},null])
   assert.deepEqual(team(bad),defaultTeam,JSON.stringify(bad));
  const crew={builders:['gemini','codex'],planner:'gemini'},ready=()=>({claude:'ready',codex:'ready',gemini:'ready'});
@@ -707,7 +724,7 @@ test('Gemini builds and reviews in turn, never its own work, and the plan names 
  assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
  assert.deepEqual(m.dialogs[0].plan,j.plan);
  // The runner gets exactly the plan's builder and reviewer for every task.
- for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})})));
  assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
  // A different choice on this Mac after the founder approved: the plan no longer matches, nothing runs.
  const k=hq(),o=mac(t,k,{team:()=>o.crew,agents:ready}),l=k.queue(packetFor(drill));
@@ -715,6 +732,24 @@ test('Gemini builds and reviews in turn, never its own work, and the plan names 
  await o.w.tick();k.approve(l);o.crew={builders:['claude','codex','gemini'],planner:'codex'};o.clock+=61000;
  await o.w.tick();
  assert.equal(l.reason,'plan_mismatch');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
+});
+
+test('Cursor builds every task and the others take turns reviewing; it never plans, and running out leaves no gap',()=>{
+ const tasks=()=>[1,2,3].map(()=>({difficulty:'hard',files:['lib/a.ts']})),pairs=x=>x.map(t=>t.builder+'>'+t.reviewer);
+ for(const builders of [['cursor','claude','codex'],['claude','cursor','codex']]){
+  const a=tasks();assign(a,{builders,planner:'codex'});
+  assert.deepEqual(pairs(a),['cursor>claude','cursor>codex','cursor>claude']);
+  const b=tasks();assign(b,{builders,planner:'codex'},['claude']);
+  assert.deepEqual(pairs(b),['cursor>codex','cursor>codex','cursor>codex']);
+ }
+ // Nobody left to review: refused. Cursor never reviews its own work.
+ assert.throws(()=>assign(tasks(),{builders:['cursor','claude'],planner:'codex'},['claude']),e=>e.reason==='subscriptions_exhausted');
+ assert.deepEqual(team({builders:['cursor','claude'],planner:'cursor'}),defaultTeam);
+ // The menu offers only teams Node accepts.
+ const swift=readFileSync(new URL('./main.swift',import.meta.url),'utf8');
+ const offered=[...swift.slice(swift.indexOf('let builderChoices'),swift.indexOf('let plannerChoices')).matchAll(/",(\["[^\]]+\])\)/g)].map(m=>JSON.parse(m[1]));
+ assert.equal(offered.length,7);
+ for(const builders of offered)assert.deepEqual(team({builders,planner:'codex'}).builders,builders);
 });
 
 // The planning step. A prose goal becomes a V5 objective through one read-only
@@ -787,7 +822,7 @@ test('an approved prose plan without its journal is plan_unavailable: never plan
  assert.equal(l.reason,'plan_unavailable');assert.equal(q.planned.length,1);
 });
 
-test('a planned objective that fails compile, the scope or the screens is plan_rejected and never retried',async t=>{
+test('a planned objective that fails compile, the scope or the screens is planned once more, then plan_rejected; private text never is',async t=>{
  const secret='sk-'+'a'.repeat(30);
  const cases={
   hidden:drill.replace('hq-checks/available-v5.mjs','.env'),
@@ -805,9 +840,10 @@ test('a planned objective that fails compile, the scope or the screens is plan_r
   answer(m,text);
   assert.match(await m.w.tick(),/plan rejected/,name);
   assert.equal(j.state,'failed',name);assert.equal(j.reason,'plan_rejected',name);
-  assert.equal(m.planned.length,1,name);assert.equal(m.prepared.length,0,name);assert.equal(j.plan,null,name);
-  // Never retried: the next tick has nothing to do.
-  assert.equal(await m.w.tick(),'Waiting for HQ jobs',name);assert.equal(m.planned.length,1,name);
+  const starts=['path','key','credential','mail'].includes(name)?1:2;
+  assert.equal(m.planned.length,starts,name);assert.equal(m.prepared.length,0,name);assert.equal(j.plan,null,name);
+  // Never a third time: the next tick has nothing to do.
+  assert.equal(await m.w.tick(),'Waiting for HQ jobs',name);assert.equal(m.planned.length,starts,name);
   const sent=JSON.stringify(h.calls);
   assert.ok(!sent.includes(secret)&&!sent.includes('/Users/')&&!sent.includes('abcdefghijklmnop')&&!sent.includes('someone@'),name);
   assert.equal(existsSync(join(m.dir,'worker-job.json')),false,name);
@@ -826,6 +862,31 @@ test('a planned objective that fails compile, the scope or the screens is plan_r
   answer(m,drill);
   await m.w.tick();
   assert.equal(j.reason,reason);assert.equal(m.planned.length,0,reason);
+ }
+});
+
+test('a plan that breaks a rule is planned once more with the rule, and the approved plan says there were two starts',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(prose)),prompts=[];
+ m.plan=async({prompt})=>{prompts.push(prompt);return {text:prompts.length===1?drill.replace('hq-checks/available-v5.mjs','.env'):drill,usage:{input:10,output:5}}};
+ await m.w.tick();
+ assert.equal(j.state,'awaiting_plan_approval');assert.equal(j.plan.limits.planningStarts,'2');
+ assert.equal(prompts.length,2);assert.ok(prompts[1].startsWith(prompts[0]));assert.match(prompts[1],/refused by the rules above[\s\S]*objective_rejected/);
+ assert.equal(journal(m).plans[0].starts,2);assert.deepEqual(journal(m).plans[0].usage,{input:20,output:10});
+ // The approved plan is derived again from the journal, equal to itself, and runs.
+ h.approve(j);m.w=m.make();m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);assert.equal(prompts.length,2);
+ // A planner that fails is not asked again.
+ const g=hq(),n=mac(t,g),k=g.queue(packetFor(prose));
+ n.plan=async()=>({error:'CLI exited with code 1'});await n.w.tick();
+ assert.equal(k.reason,'planning_failed');assert.equal(n.planned.length,1);
+});
+
+test('a run that stops says which rule stopped it, with the reviewer\'s words; an unknown one stays general',async t=>{
+ for(const [why,reason,detail] of [[{cause:'review_unresolved',note:'The total is still wrong.'},'review_unresolved','The total is still wrong.'],
+  [{cause:'review_decision',note:''},'review_decision','Stopped · A shared check stopped the objective.'],[{cause:'made_up',note:'x'},'run_incomplete','Stopped · A shared check stopped the objective.']]){
+  const h=hq(),m=mac(t,h),j=h.queue(packetFor(drill));
+  m.complete=false;m.why=why;await m.through(j);
+  assert.equal(j.reason,reason);assert.equal(j.events.find(e=>e.kind==='failed').details.detail,detail);
  }
 });
 
@@ -868,13 +929,13 @@ test('local builds simple tasks, a subscription reviews them, and both approvals
  assert.match(await m.through(j),/result recorded/);
  assert.deepEqual(j.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['hard','claude','codex'],['simple','local','codex'],['simple','local','claude']]);
  assert.equal(j.plan.localModel,'qwen2.5-coder:32b');
- assert.deepEqual([j.plan.limits.localCorrections,j.plan.limits.localMinutes,j.plan.limits.maxStarts],['1','10','14']);
+ assert.deepEqual([j.plan.limits.localCorrections,j.plan.limits.localMinutes,j.plan.limits.maxStarts],['1','10','22']);
  assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
  assert.deepEqual(m.dialogs[0].plan,j.plan);assert.equal(m.dialogs[0].planSha256,j.planSha256);
  assert.deepEqual(j.events.filter(e=>e.kind==='mac_approved').map(e=>e.details.planSha256),[j.planSha256]);
  // The runner gets exactly the plan's builder and reviewer for every task, local included.
  assert.equal(m.routings.length,2);
- for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})})));
  assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
  // The local model never reviews, in any plan this Mac makes.
  assert.ok(j.plan.tasks.every(x=>x.reviewer!=='local'));
@@ -1086,7 +1147,7 @@ test('cloud builds simple tasks, a subscription reviews them, and both approvals
  assert.match(await m.through(j),/result recorded/);
  assert.deepEqual(j.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['hard','claude','codex'],['simple','cloud','codex'],['simple','cloud','claude']]);
  assert.deepEqual(j.plan.openModel,openChoice);assert.equal(j.plan.localModel,undefined);
- assert.deepEqual([j.plan.limits.cloudCorrections,j.plan.limits.cloudMinutes,j.plan.limits.maxStarts],['1','10','14']);
+ assert.deepEqual([j.plan.limits.cloudCorrections,j.plan.limits.cloudMinutes,j.plan.limits.maxStarts],['1','10','22']);
  // One digest over the plan that names the service: HQ approved it and the Mac dialog showed it.
  assert.equal(j.planSha256,planDigest(j.packet.spec,j.plan));assert.equal(j.approvedPlanSha256,j.planSha256);
  assert.deepEqual(m.dialogs[0].plan,j.plan);assert.equal(m.dialogs[0].planSha256,j.planSha256);
@@ -1096,7 +1157,7 @@ test('cloud builds simple tasks, a subscription reviews them, and both approvals
  assert.notEqual(planDigest(j.packet.spec,{...j.plan,openModel:{...openChoice,model:'other/model:free'}}),j.planSha256);
  // The runner gets exactly the plan's builder and reviewer for every task, cloud included.
  assert.equal(m.routings.length,2);
- for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer})=>({builder,reviewer})));
+ for(const routing of m.routings)assert.deepEqual(routing,j.plan.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})})));
  assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
  // The cloud model never reviews or plans, in any plan this Mac makes.
  assert.ok(j.plan.tasks.every(x=>x.reviewer!=='cloud'));assert.equal(m.planned.length,0);
@@ -1116,7 +1177,8 @@ test('cloud builds simple tasks, a subscription reviews them, and both approvals
  assert.deepEqual(order,['usage','result']);
 });
 
-test('the cloud free tier at its limit: simple tasks go to the subscriptions in the plan, and a limit hit after approval stops the job',async t=>{
+test('the cloud free tier at its limit: simple tasks go to the subscriptions in the plan, and a limit hit after approval stops a job that names no backup',async t=>{
+ const lone=drill.replace(/^(Checks: .*)$/gm,'$1\nDifficulty: simple');
  // At its limit when the job is planned: no task goes to the cloud, and the plan says what it was planned around.
  const h=hq(),m=mac(t,h,{team:()=>withCloud,agents:cloudReady,usage:()=>m.out}),j=h.queue(packetFor(mixedDrill));
  m.receipts.cloud={status:'Passed'};m.out={cloud:{until:null}};
@@ -1127,10 +1189,18 @@ test('the cloud free tier at its limit: simple tasks go to the subscriptions in 
  h.approve(j);m.out={};m.clock+=61000;
  assert.match(await m.w.tick(),/result recorded/);
  assert.ok(!m.routings.at(-1).some(r=>r.builder==='cloud'));
- // The limit is hit between the approval and the run: refused before the dialog. A new plan needs new approvals.
- const e=hq(),o=mac(t,e,{team:()=>withCloud,agents:cloudReady,usage:()=>o.out}),l=e.queue(packetFor(mixedDrill));
- o.receipts.cloud={status:'Passed'};o.out={};
+ // The approved plan names who takes over, so a limit hit after the approval, or during the run, does not end the job.
+ const c=hq(),b=mac(t,c,{team:()=>withCloud,agents:cloudReady,usage:()=>b.out}),d=c.queue(packetFor(mixedDrill));
+ b.receipts.cloud={status:'Passed'};b.out={};
+ await b.w.tick();c.approve(d);b.out={cloud:{until:null}};b.clock+=61000;
+ const taken=[];b.during=async()=>{taken.push(b.w.exhausted({provider:'cloud'}))};
+ assert.match(await b.w.tick(),/result recorded/);
+ assert.ok(taken.length>0&&taken.every(x=>x===false));assert.equal(b.stops,0);assert.equal(d.events.filter(x=>x.kind==='provider_exhausted').length,0);
+ // With one subscription nobody can take over. The limit is hit between the approval and the run: refused before the dialog.
+ const e=hq(),o=mac(t,e,{team:()=>withCloud,agents:cloudReady,usage:()=>o.out}),l=e.queue(packetFor(lone));
+ o.receipts.cloud={status:'Passed'};o.out={codex:{until:null}};
  await o.w.tick();
+ assert.ok(l.plan.tasks.every(x=>x.builder==='cloud'&&!x.backup));
  assert.deepEqual(l.plan.openModel,openChoice);
  const until=o.clock+3*3600000;
  e.approve(l);o.out={cloud:{until}};o.clock+=61000;
@@ -1138,8 +1208,8 @@ test('the cloud free tier at its limit: simple tasks go to the subscriptions in 
  assert.equal(l.reason,'provider_exhausted');assert.equal(o.dialogs.length,0);assert.equal(o.starts.length,0);
  assert.deepEqual(l.events.filter(x=>x.kind==='provider_exhausted').map(x=>x.details),[{provider:'cloud',until:new Date(until).toISOString()}]);
  // During the run: the task stops, one event names the cloud model, and what was used so far is still reported.
- const g=hq(),n=mac(t,g,{team:()=>withCloud,agents:cloudReady}),k=g.queue(packetFor(mixedDrill));
- n.receipts.cloud={status:'Passed'};n.ran=ran();n.complete=false;
+ const g=hq(),n=mac(t,g,{team:()=>withCloud,agents:cloudReady,usage:()=>n.out}),k=g.queue(packetFor(lone));
+ n.receipts.cloud={status:'Passed'};n.ran=ran();n.complete=false;n.out={codex:{until:null}};
  n.during=async i=>{if(i===1)n.w.exhausted({provider:'cloud'})};
  assert.match(await n.through(k),/provider exhausted/);
  assert.equal(k.state,'failed');assert.equal(k.reason,'provider_exhausted');assert.equal(n.stops,1);assert.equal(n.starts.length,1);
@@ -1391,4 +1461,92 @@ test('Swift and service source: notifications are shown as text, open only HQ, a
  // Braces, brackets and parentheses still pair up outside strings and comments.
  const code=swift.replace(/"(?:\\.|[^"\\\n])*"/g,'""').replace(/\/\/[^\n]*/g,'');
  for(const [a,b] of ['{}','()','[]'])assert.equal(code.split(a).length,code.split(b).length,a+b);
+});
+
+// ---- This Mac follows HQ's version (follow.mjs), so a merge does not strand a job.
+const newer='4'.repeat(40);
+test('a job for a newer HQ version moves this Mac there first, both before the plan and after the approval',async t=>{
+ const h=hq();let m;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async commit=>{m.followed.push(commit);m.revision=commit;return ''}}});
+ m.followed=[];m.revision=newer;
+ const j=h.queue(packetFor(tiny));
+ await m.w.tick();
+ assert.equal(j.state,'awaiting_plan_approval');assert.deepEqual(m.followed,[base]);
+ assert.ok(m.states.includes('HQ job · updating this Mac to HQ\'s version'));
+ // Another merge moves the checkout while the founder decides. The approved plan is still for its own commit.
+ h.approve(j);m.revision=newer;m.clock+=61000;
+ await m.w.tick();
+ assert.deepEqual(m.followed,[base,base]);assert.equal(m.dialogs.length,1);assert.equal(m.starts.length,1);assert.equal(j.state,'awaiting_delivery');
+ // Already there: nothing is asked for.
+ const k=h.queue(packetFor(tiny));await m.w.tick();assert.equal(m.followed.length,2);assert.equal(k.state,'awaiting_plan_approval');
+});
+test('when this Mac cannot move, the job stops with the reason and nothing is planned; a job for another repository never moves it',async t=>{
+ for(const [why,reason] of [['checkout_changed','checkout_changed'],['baseline_not_on_main','baseline_not_on_main'],['something else','update_failed']]){
+  const h=hq();let m;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async()=>why}});m.revision=newer;
+  const j=h.queue(packetFor(tiny));await m.w.tick();
+  assert.deepEqual([j.state,j.reason,m.dialogs.length,m.starts.length],['failed',reason,0,0]);
+ }
+ const h=hq();let m;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async()=>assert.fail('moved')}});m.revision=newer;
+ const packet=packetFor(tiny);packet.spec.repository='https://github.com/other/repo.git';
+ const j=h.queue(packet);await m.w.tick();assert.equal(j.reason,'repository_mismatch');
+});
+test('a founder can cancel while this Mac is updating',async t=>{
+ const h=hq();let m,j;m=mac(t,h,{local:{revision:()=>m?.revision??base,hasSpace:()=>true,follow:async commit=>{j.control='cancel';m.revision=commit;return ''}}});m.revision=newer;
+ j=h.queue(packetFor(tiny));await m.w.tick();
+ assert.equal(j.state,'cancelled');assert.equal(j.plan,null);assert.equal(m.starts.length,0);
+});
+
+// ---- Small jobs without a click (size.mjs). The switch is this Mac's own; HQ and the plan cannot turn it on.
+test('with the switch off, a small job asks exactly as before',async t=>{
+ const h=hq(),m=mac(t,h),j=h.queue(packetFor(tiny));
+ assert.match(await m.through(j),/result recorded/);
+ assert.equal(m.dialogs.length,1);
+ assert.deepEqual(j.events.find(e=>e.kind==='mac_approved').details,{planSha256:j.planSha256});
+});
+test('with the switch on, a small approved job starts by itself, says so, and is still bound to the plan',async t=>{
+ const h=hq(),alerts=[];let began=0;
+ const m=mac(t,h,{small:()=>true,started:()=>{began++},alert:n=>alerts.push(n)}),j=h.queue(packetFor(tiny));
+ // Not before a founder approves.
+ await m.through(j,false);
+ assert.deepEqual([m.starts.length,m.dialogs.length,j.state],[0,0,'awaiting_plan_approval']);
+ h.approve(j);m.clock+=61000;
+ assert.match(await m.w.tick(),/result recorded/);
+ assert.deepEqual([m.dialogs.length,m.starts.length,began,j.state],[0,1,1,'awaiting_delivery']);
+ assert.deepEqual(j.events.find(e=>e.kind==='mac_approved').details,{planSha256:j.planSha256,automatic:true});
+ assert.equal(alerts[0].title,'Small job started');
+ assert.match(alerts[0].body,/without a click/);
+ assert.ok(!alerts.some(a=>/Confirm the plan/.test(a.title)));
+});
+test('with the switch on, a big job still asks once, and no means no',async t=>{
+ const h=hq(),m=mac(t,h,{small:()=>true}),big=h.queue(packetFor(drill));
+ m.answer=false;
+ assert.match(await m.through(big),/mac declined/);
+ assert.deepEqual([m.dialogs.length,m.starts.length,big.reason],[1,0,'mac_declined']);
+ const again=h.queue(packetFor(drill.replace('Goal: ','Goal: Again ')));
+ m.answer=true;
+ await m.through(again);
+ assert.deepEqual([m.dialogs.length,m.starts.length],[2,1]);
+ assert.deepEqual(Object.keys(again.events.find(e=>e.kind==='mac_approved').details),['planSha256']);
+});
+test('an automatic start never skips the digest, a pause, or a different plan',async t=>{
+ // HQ returns another plan than the one this Mac derives.
+ const h=hq(),m=mac(t,h,{small:()=>true}),j=h.queue(packetFor(tiny));
+ await m.w.tick();h.approve(j);
+ j.plan={...j.plan,boundary:'Anything goes.'};j.planSha256=j.approvedPlanSha256=planDigest(j.packet.spec,j.plan);
+ m.w=m.make();rmSync(join(m.dir,'worker-job.json'),{force:true});m.w=m.make();
+ await m.w.tick();
+ assert.deepEqual([m.starts.length,j.reason],[0,'plan_mismatch']);
+ // A founder pauses right after approving.
+ const h2=hq(),m2=mac(t,h2,{small:()=>true}),k=h2.queue(packetFor(tiny));
+ await m2.w.tick();h2.approve(k);m2.clock+=61000;
+ const real=h2.call;let claimed=false;
+ h2.call=async(r,b)=>{if(claimed&&r==='heartbeat')k.control='cancel';const v=await real(r,b);if(r==='claim'&&v.job)claimed=true;return v};
+ m2.w=m2.make();await m2.w.tick();
+ assert.equal(m2.starts.length,0);
+ assert.equal(k.state,'cancelled');
+});
+test('Stop in the menu ends an automatic job',async t=>{
+ const h=hq(),m=mac(t,h,{small:()=>true}),j=h.queue(packetFor(tiny));
+ m.during=i=>{if(i===1)m.w.stop()};
+ assert.match(await m.through(j),/stopped on mac/);
+ assert.deepEqual([m.dialogs.length,m.stops>0,j.reason],[0,true,'stopped_on_mac']);
 });

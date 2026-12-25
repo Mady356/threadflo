@@ -26,7 +26,11 @@ export const SUITES = [
   { name: 'sharing-v2', area: 'shared links and permissions', cmd: npm('test:sharing-v2'), script: 'test:sharing-v2' },
   { name: 'pwa-offline-notes', area: 'offline notes stay on the device, scoped to one business, never posted', cmd: tsx('scripts/pwa-offline-notes-tests.ts'), requires: ['scripts/pwa-offline-notes-tests.ts'] },
   { name: 'business-calendar', area: 'transaction dates on the business timezone on any device', cmd: tsx('scripts/business-calendar-device-tests.ts'), requires: ['scripts/business-calendar-device-tests.ts'] },
+  { name: 'purchase-item-search', area: 'an item or piece code finds its original invoices, within one store', cmd: tsx('scripts/purchase-item-search-tests.ts'), requires: ['scripts/purchase-item-search-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
+  { name: 'delhivery-connection', area: 'one tracking read, token storage rules', cmd: tsx('scripts/delhivery-connection-tests.ts'), requires: ['scripts/delhivery-connection-tests.ts'] },
+  { name: 'shiprocket-connection', area: 'password never stored, three requests only', cmd: tsx('scripts/shiprocket-connection-tests.ts'), requires: ['scripts/shiprocket-connection-tests.ts'] },
+  { name: 'zoho-write-lock', area: 'Zoho Books stays read-only until unlocked', cmd: tsx('scripts/zoho-write-lock-tests.ts'), requires: ['scripts/zoho-write-lock-tests.ts'] },
   { name: 'merchant-recovery-messages', area: 'staff told whether a transaction happened; conflicts answer at once', cmd: tsx('scripts/merchant-recovery-message-tests.ts'), requires: ['scripts/merchant-recovery-message-tests.ts'] },
   { name: 'auth-onboarding', area: 'sign-in and staff invitations', cmd: tsx('scripts/auth-onboarding-tests.ts'), requires: ['scripts/auth-onboarding-tests.ts'] },
   { name: 'digital-invoice', area: 'PDF invoice output', cmd: tsx('scripts/product-ops/digital-invoice-tests.ts'), requires: ['scripts/product-ops/digital-invoice-tests.ts'] },
@@ -39,6 +43,7 @@ export const SUITES = [
   { name: 'product-stock-forecast', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-forecast-tests.ts'), requires: ['scripts/product-stock-forecast-tests.ts'] },
   { name: 'product-stock-v2', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-v2-tests.ts'), requires: ['scripts/product-stock-v2-tests.ts'] },
   { name: 'product-stock-v3', area: 'Product & Stock agent posting safety', cmd: tsx('scripts/product-stock-v3-tests.ts'), requires: ['scripts/product-stock-v3-tests.ts'] },
+  { name: 'agents-gst-compliance', area: 'GST & compliance agent (GSTR-1 review draft, checks, Tally comparison)', cmd: npm('test:agents:gst-compliance'), script: 'test:agents:gst-compliance' },
   { name: 'cash-import-format', area: 'Cash agent courier/bank import', cmd: nodeTest('scripts/cash-import-format.test.mjs'), requires: ['scripts/cash-import-format.test.mjs'] },
   { name: 'cash-reconciliation-v2', area: 'Cash agent settlement matching', cmd: nodeTest('scripts/cash-reconciliation-v2.test.mjs'), requires: ['scripts/cash-reconciliation-v2.test.mjs'] },
   // HQ Control Room agents (read/propose only; synthetic fixtures).
@@ -47,6 +52,10 @@ export const SUITES = [
   // HQ agents (read/propose only).
   { name: 'agents-evaluation-steward', area: 'HQ evaluation score history and regression diff', cmd: npm('test:agents:evaluation-steward'), script: 'test:agents:evaluation-steward' },
   { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
+  { name: 'agents-gst-itc-matcher', area: 'GST & compliance agent: GSTR-2B against purchase register (review only)', cmd: npm('test:agents:gst-itc-matcher'), script: 'test:agents:gst-itc-matcher' },
+  { name: 'agents-gst-compliance-calendar', area: 'GST & compliance agent: due dates from the reviewed rule table, e-way validity', cmd: npm('test:agents:gst-compliance-calendar'), script: 'test:agents:gst-compliance-calendar' },
+  { name: 'agents-connection-health', area: 'Connection Health agent (integration verdicts)', cmd: npm('test:agents:connection-health'), script: 'test:agents:connection-health' },
+  { name: 'agents-books-posting', area: 'Books Posting agent (accounting outbox safety)', cmd: npm('test:agents:books-posting'), script: 'test:agents:books-posting' },
   { name: 'agents-export-format', area: 'Export Format agent: CSV column mapping proposals (read-only)', cmd: npm('test:agents:export-format'), script: 'test:agents:export-format' },
   { name: 'agents-mapping-linking', area: 'Mapping & Linking agent: variant batches and link review (read-only)', cmd: npm('test:agents:mapping-linking'), script: 'test:agents:mapping-linking' },
   // CI selection policy itself.

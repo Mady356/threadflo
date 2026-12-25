@@ -71,7 +71,7 @@ test("every request must carry Slack's v0 signature over its exact bytes, made i
 test("only a person's message in the configured public channel of the configured workspace is kept", () => {
   const kept = readSlackEvent(message({ thread_ts: "1766311100.000200" }), config);
   assert.deepEqual({ ...kept, eventId: undefined }, { kind: "message", eventId: undefined, channel: config.channel, ts: "1766311200.000100",
-    threadTs: "1766311100.000200", user: "U0MADY", text: "hello", files: false });
+    threadTs: "1766311100.000200", user: "U0MADY", text: "hello", files: false, bot: null });
   // The parent of a thread carries its own ts as thread_ts: it is not a reply.
   assert.equal((readSlackEvent(message({ thread_ts: "1766311200.000100" }), config) as { threadTs: string | null }).threadTs, null);
   assert.deepEqual(readSlackEvent({ type: "url_verification", challenge: "3eZbrw1aBm2rZgRNFdxV2595E9CY3gmdALWMmHkvFXO7tYXAYM8P" }, config),
@@ -234,8 +234,8 @@ test("the page shows Slack text as plain words and says what Slack cannot do", (
   assert.equal(slackPlain("see <https://hq.example.test/x?a=1&amp;b=2|the job> &lt;b&gt; <@U0MADY> <#C0HQ|founders> <!here>"),
     "see the job (https://hq.example.test/x?a=1&b=2) <b> @U0MADY #founders @here");
   assert.equal(slackPlain("<https://example.com>"), "https://example.com");
-  assert.match(slackBoundary, /approve, queue, cancel or run/);
-  assert.match(slackBoundary, /never put into a plan, a prompt or a job/);
+  assert.match(slackBoundary, /HQ does nothing with these messages.*only with its button/);
+  assert.match(slackBoundary, /HQ does nothing with these messages/);
   assert.deepEqual(readSlackView(undefined), { state: "unset", missing: [], channelUrl: null, messages: [] });
   assert.equal(readSlackView({ state: "ready", channelUrl: "javascript:alert(1)", messages: [] }).channelUrl, null);
 });

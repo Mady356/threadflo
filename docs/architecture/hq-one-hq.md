@@ -8,7 +8,7 @@ Two HQs existed and did not sync: the repository HQ (Vercel project `threadflo-h
 
 ## Shape
 
-Four places, one top navigation:
+Five places, one top navigation:
 
 - **Today** (v2, 21 December 2026): Needs attention, Running now, one to-do list per founder, Recent decisions, Since you were last here ([hq-today.md](hq-today.md)). The number of things that need attention is shown beside Today on every page and in the tab title.
 - **Map**: five parts, shown as tabs. Every item has one home. Other parts link to it.
@@ -19,6 +19,7 @@ Four places, one top navigation:
   - **Integrations**: someone else's system that can break without a Threadflo change.
 - **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
 - **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, document links and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)).
+- **Research** (23 December 2026): what the founders' Claude and ChatGPT chats settled, by topic. See [hq-research.md](hq-research.md).
 
 Vocabulary shown to founders: goal, note, work, decision.
 
@@ -87,6 +88,9 @@ The Site's source and private export are held outside this repository. Never com
 
 ## Deploying HQ
 
-HQ deploys itself (set up 22 Dec 2026). The `threadflo-hq` Vercel project builds every push to `claude/hq-worker-queue` as a **Preview** deployment, and `hq.threadflo.in` is attached to that branch, so it always shows the latest build. Keep that branch after PRs from it merge. `scripts/vercel-ignore-build.mjs` (vercel.json `ignoreCommand`) decides: threadflo-hq builds only that branch, and the merchant app skips it.
+HQ deploys itself (set up 22 Dec 2026). The `threadflo-hq` Vercel project builds every push to `main` as a **Preview** deployment, and `hq.threadflo.in` is attached to that branch. Until the domain is switched it follows `claude/hq-worker-queue`, which also builds. `scripts/vercel-ignore-build.mjs` (vercel.json `ignoreCommand`) decides: threadflo-hq builds only those branches, and the merchant app skips them.
 
-`main` stays `false` in vercel.json. It is the merchant app's production branch, both projects share the file, and a Git build of `main` would deploy the merchant app to production. So a merge to `main` does not reach HQ by itself: bring `main` into `claude/hq-worker-queue` and push. The HQ project's own production branch is `hq-production`, a placeholder nobody pushes to and vercel.json never builds; HQ's settings live in Preview.
+Both projects share vercel.json, so two things keep a merge to `main` from putting the merchant app live. Keep both:
+
+1. The script skips `main` for every project except threadflo-hq.
+2. In Vercel, the production branch of **both** projects is `hq-production` (Settings → Environments → Production → Branch Tracking), a placeholder nobody pushes to and vercel.json never builds. Do not set it back to `main`. Merchant releases stay manual.

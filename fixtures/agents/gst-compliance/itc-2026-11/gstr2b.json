@@ -1,0 +1,187 @@
+{
+  "chksum": "synthetic-fixture-not-a-portal-file",
+  "data": {
+    "gstin": "27ZZZCZ0001Z1Z0",
+    "rtnprd": "112026",
+    "version": "1.0",
+    "gendt": "14-12-2026",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "24ZZZFS0101Z1Z6",
+          "trdnm": "Fictional Zari Mills",
+          "supfildt": "10-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "FZM/0012/26-27",
+              "typ": "R",
+              "dt": "03-11-2026",
+              "val": 105000.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 5,
+                  "txval": 60000.0,
+                  "igst": 3000.0,
+                  "cgst": 0,
+                  "sgst": 0,
+                  "cess": 0
+                },
+                {
+                  "num": 2,
+                  "rt": 5,
+                  "txval": 40000.0,
+                  "igst": 2000.0,
+                  "cgst": 0,
+                  "sgst": 0,
+                  "cess": 0
+                }
+              ]
+            },
+            {
+              "inum": "FZM/0019/26-27",
+              "typ": "R",
+              "dt": "12-11-2026",
+              "val": 42000.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 40000.0,
+              "igst": 2000.0,
+              "cgst": 0,
+              "sgst": 0,
+              "cess": 0
+            },
+            {
+              "inum": "FZM/0025/26-27",
+              "typ": "R",
+              "dt": "20-11-2026",
+              "val": 52500.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 50000.0,
+              "igst": 2500.0
+            }
+          ]
+        },
+        {
+          "ctin": "27ZZZFS0102Z1ZZ",
+          "trdnm": "Fictional Dye House",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "DH-501",
+              "typ": "R",
+              "dt": "05-11-2026",
+              "val": 21000.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 20000.0,
+              "cgst": 500.0,
+              "sgst": 500.0
+            },
+            {
+              "inum": "DH-502",
+              "typ": "R",
+              "dt": "06-11-2026",
+              "val": 10500.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 10000.0,
+              "cgst": 250.0,
+              "sgst": 250.0
+            }
+          ]
+        },
+        {
+          "ctin": "08ZZZFS0103Z1ZY",
+          "trdnm": "Fictional Block Prints",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "BP/87",
+              "typ": "R",
+              "dt": "15-11-2026",
+              "val": 31500.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 30000.0,
+              "igst": 1500.0
+            }
+          ]
+        },
+        {
+          "ctin": "29ZZZFS0105Z1ZS",
+          "trdnm": "Fictional Kasuti Works",
+          "supfildt": "09-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "KA/300",
+              "typ": "R",
+              "dt": "08-11-2026",
+              "val": 15750.0,
+              "pos": "29",
+              "rev": "Y",
+              "itcavl": "N",
+              "txval": 15000.0,
+              "igst": 750.0
+            }
+          ]
+        },
+        {
+          "ctin": "19ZZZFS0106Z1ZS",
+          "trdnm": "Fictional Weave Co",
+          "supfildt": "10-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "WB-11",
+              "typ": "R",
+              "dt": "17-11-2026",
+              "val": 8400.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 8000.0,
+              "igst": 400.0
+            }
+          ]
+        }
+      ],
+      "b2ba": [{ "ctin": "24ZZZFS0101Z1Z6", "inv": [] }],
+      "cdnr": [
+        {
+          "ctin": "24ZZZFS0101Z1Z6",
+          "trdnm": "Fictional Zari Mills",
+          "supfildt": "10-12-2026",
+          "supprd": "112026",
+          "nt": [
+            {
+              "ntnum": "CN-4",
+              "typ": "C",
+              "suptyp": "R",
+              "dt": "18-11-2026",
+              "val": 2100.0,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 2000.0,
+              "igst": 100.0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
