@@ -43,6 +43,8 @@ import { answerSlackCommand, answerSlackInteraction, deleteNote, editNote, noteG
   type NotesOptions, type NotesSend, type Understand } from "../lib/living-map/hq-slack-notes";
 import { deleteEntry, forgetLogisticsStored, logisticsView, saveEntry } from "../lib/living-map/hq-logistics";
 import { settingsStatus } from "../lib/living-map/hq-logistics-settings";
+import { deleteFile, filesFromChatsStored, filesView, finishUpload, forgetFilesStored, insertSlackFile, openFile, saveFile, slackFileKept, startChatUpload, startUpload, storedFile } from "../lib/living-map/hq-files";
+import type { FilesStorage } from "../lib/living-map/hq-files-storage";
 import { jobDelivery } from "../lib/living-map/hq-delivery";
 import { noticeMessage } from "../lib/living-map/hq-notify";
 import { addTodo, backfillNoteTodos, deleteTodo, editTodo, forgetTodosStored, todoFromNote, todosView } from "../lib/living-map/hq-todos";
@@ -1917,6 +1919,224 @@ test("Logistics: nothing breaks before migration 007, then founders add, edit an
     [randomUUID(), mady]), { code: "23514" });
   await assert.rejects(app.query(`INSERT INTO threadflo_hq.logistics_accounts (id, service, owner, cost_amount, created_by, updated_by) VALUES ($1, 'x', 'mady', 5, $2, $2)`,
     [randomUUID(), mady]), { code: "23514" });
+});
+
+test("Files: nothing breaks before migration 018, then founders add, edit and delete files, a Slack file is kept once and a stale edit loses", async t => {
+  const host = process.env.THREADFLO_HQ_TEST_SOCKET;
+  assert.match(host ?? "", /^\/(?:private\/)?tmp\/threadflo-hq-pg\.[a-zA-Z0-9]+$/);
+  const options = { host, database: "postgres", port: 56771 };
+  const admin = new Pool(options);
+  const app = new Pool({ ...options, user: "threadflo_hq_runtime" });
+  t.after(async () => { await admin.query("DROP SCHEMA IF EXISTS storage CASCADE").catch(() => undefined); await app.end(); await admin.end(); });
+  if (!(await admin.query("SELECT to_regnamespace('threadflo_hq') AS found")).rows[0].found) {
+    await admin.query("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE threadflo_hq_runtime LOGIN");
+    await admin.query(await readFile(new URL("../supabase/hq/001_private_ledger.sql", import.meta.url), "utf8"));
+    await admin.query("GRANT threadflo_hq_writer TO threadflo_hq_runtime");
+  }
+  const failures: unknown[] = [];
+  const watched = new Proxy(app, { get(target, key) {
+    if (key === "query") return (...args: Parameters<Pool["query"]>) => (target.query as (...input: unknown[]) => Promise<unknown>)(...args)
+      .catch((error: unknown) => { failures.push(error); throw error; });
+    const value = Reflect.get(target, key);
+    return typeof value === "function" ? value.bind(target) : value;
+  } }) as Pool;
+  // The bucket is a local fake: this test is about the database. Every name here is made up.
+  const objects = new Map<string, number>(), steps: string[] = [];
+  const storage: FilesStorage = {
+    signUpload: async path => "https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/upload/sign/hq-files/" + path + "?token=made-up",
+    info: async path => objects.has(path) ? { bytes: objects.get(path)! } : null,
+    signDownload: async (path, name) => "https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/sign/hq-files/" + path + "?token=made-up&download=" + encodeURIComponent(name),
+    upload: async (path, bytes) => { objects.set(path, bytes.length); },
+    remove: async path => { steps.push("remove"); objects.delete(path); },
+  };
+  const mady = randomUUID(), advik = randomUUID();
+  const bill = { category: "supplier-bills", title: "Meera Textiles bill, November", note: "Cotton, 40 metres", component: null, name: "meera-textiles-nov.pdf", bytes: 48_211, type: "application/pdf" };
+  const names = ["THREADFLO_HQ_FILES_URL", "THREADFLO_HQ_FILES_KEY"];
+  forgetFilesStored();
+
+  // Before 018: the page says what is missing, nothing can be added, and no query fails.
+  assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.files') AS found")).rows[0].found, null);
+  const early = await filesView(watched, names);
+  assert.deepEqual([early.state, early.files, early.missing], ["unstored", [], names]);
+  assert.match(early.problem ?? "", /migration 018/);
+  await assert.rejects(startUpload(watched, storage, mady, { fields: bill }), { code: "files_unstored" });
+  await assert.rejects(deleteFile(watched, storage, mady, { id: randomUUID(), since: new Date().toISOString() }), { code: "files_unstored" });
+  await assert.rejects(startUpload(watched, storage, mady, { fields: { ...bill, title: "Hunter2024!" } }), { code: "private_text" });
+  assert.deepEqual(failures, []);
+
+  // 018 is additive and can be run again. Without Supabase file storage it makes no bucket; with it, one private bucket, once.
+  const migration = await readFile(new URL("../supabase/hq/018_files.sql", import.meta.url), "utf8");
+  await admin.query(migration);
+  await admin.query("CREATE SCHEMA storage; CREATE TABLE storage.buckets (id text PRIMARY KEY, name text NOT NULL, public boolean NOT NULL DEFAULT false, file_size_limit bigint)");
+  await admin.query(migration);
+  await admin.query(migration);
+  assert.deepEqual((await admin.query("SELECT id, name, public, file_size_limit::text AS file_size_limit FROM storage.buckets")).rows,
+    [{ id: "hq-files", name: "hq-files", public: false, file_size_limit: "52428800" }]);
+  // A bucket a founder already made is left as it is.
+  await admin.query("UPDATE storage.buckets SET file_size_limit=1");
+  await admin.query(migration);
+  assert.equal((await admin.query("SELECT file_size_limit::text AS file_size_limit FROM storage.buckets")).rows[0].file_size_limit, "1");
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try {
+      await client.query(`SET ROLE ${role}`);
+      await assert.rejects(client.query("SELECT 1 FROM threadflo_hq.files"), { code: "42501" });
+    } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+  // The app cannot delete a row, nor change who added a file, its name, its size or where its bytes are.
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.files"), { code: "42501" });
+  for (const column of ["created_by=gen_random_uuid()", "created_at=now()", "name='x'", "bytes=1", "path='x'", "mime='text/html'", "sha256=NULL", "source='hq'", "slack_file=NULL", "id=gen_random_uuid()"]) {
+    await assert.rejects(app.query(`UPDATE threadflo_hq.files SET ${column}`), { code: "42501" }, column);
+  }
+  const empty = await filesView(app, []);
+  assert.deepEqual([empty.state, empty.problem, empty.files], ["ready", null, []]);
+
+  // Add: a pending row that is not listed until HQ has seen the bytes arrive at the size it was told.
+  const started = await startUpload(app, storage, mady, { fields: { ...bill, path: "company/2020/elsewhere" } });
+  const { rows: [made] } = await admin.query("SELECT path, state, source, mime, bytes::text AS bytes, created_by FROM threadflo_hq.files WHERE id=$1", [started.id]);
+  assert.match(made.path, new RegExp(`^supplier-bills/\\d{4}/${started.id}-meera-textiles-nov\\.pdf$`));
+  assert.deepEqual([made.state, made.source, made.mime, made.bytes, made.created_by], ["pending", "hq", "application/pdf", "48211", mady]);
+  assert.deepEqual((await filesView(app, [])).files, []);
+  await assert.rejects(finishUpload(app, storage, mady, { id: started.id }), { code: "upload_missing" });
+  await assert.rejects(finishUpload(app, storage, advik, { id: started.id }), { code: "unknown_file" });
+  objects.set(made.path, 48_211);
+  assert.deepEqual(await finishUpload(app, storage, mady, { id: started.id }), { ok: true, id: started.id });
+  let view = await filesView(app, []);
+  assert.deepEqual(view.files.map(file => [file.id, file.category, file.title, file.note, file.name, file.mime, file.bytes, file.source, file.createdBy]),
+    [[started.id, "supplier-bills", "Meera Textiles bill, November", "Cotton, 40 metres", "meera-textiles-nov.pdf", "application/pdf", 48_211, "hq", mady]]);
+  assert.match((await openFile(app, storage, { id: started.id })).url, /download=meera-textiles-nov\.pdf$/);
+  // Something else arrived for a second upload: its bytes are removed and it is never listed.
+  const wrong = await startUpload(app, storage, advik, { fields: { ...bill, title: "Second bill" } });
+  const wrongPath = (await admin.query("SELECT path FROM threadflo_hq.files WHERE id=$1", [wrong.id])).rows[0].path;
+  objects.set(wrongPath, 7);
+  await assert.rejects(finishUpload(app, storage, advik, { id: wrong.id }), { code: "size_mismatch" });
+  assert.equal(objects.has(wrongPath), false);
+  assert.equal((await filesView(app, [])).files.length, 1);
+
+  // Edit: the other founder edits; who last edited is recorded. An edit made on an older copy is refused.
+  const shown = view.files[0], fields = { category: "company", title: "GST certificate", note: null, component: "module:purchase" };
+  await saveFile(app, advik, { id: started.id, since: shown.updatedAt, fields }, new Set(["module:purchase"]));
+  await assert.rejects(saveFile(app, mady, { id: started.id, since: shown.updatedAt, fields: { ...fields, title: "Mine" } }), { code: "file_changed" });
+  view = await filesView(app, []);
+  const edited = view.files[0];
+  assert.deepEqual([edited.category, edited.title, edited.note, edited.component, edited.updatedBy, edited.createdBy], ["company", "GST certificate", null, "module:purchase", advik, mady]);
+  await assert.rejects(saveFile(app, mady, { id: started.id, since: edited.updatedAt, fields: { ...fields, note: "PIN: 4821" } }), { code: "private_text" });
+  await assert.rejects(saveFile(app, mady, { id: randomUUID(), since: edited.updatedAt, fields }), { code: "unknown_file" });
+  assert.equal((await filesView(app, [])).files[0].updatedAt, edited.updatedAt);
+
+  // From Slack: one row for one Slack file, however often it is tried; a deleted one may be stored again.
+  const slack = (id: string) => ({ id, category: "job-work" as const, title: "Karigar slip", component: null, name: "slip.jpg", mime: "image/jpeg", bytes: 900,
+    sha256: "a".repeat(64), path: `job-work/2026/${id}-slip.jpg`, slackFile: "F0SLIP00002", permalink: "https://slack.com/archives/C0HQFOUNDERS/p1766311200000100", founder: advik });
+  const first = randomUUID();
+  assert.equal(await slackFileKept(app, "F0SLIP00002"), false);
+  assert.equal(await insertSlackFile(app, slack(first)), true);
+  assert.equal(await insertSlackFile(app, slack(randomUUID())), false);
+  assert.equal(await slackFileKept(app, "F0SLIP00002"), true);
+  view = await filesView(app, []);
+  assert.deepEqual(view.files.map(file => [file.title, file.source, file.slackPermalink, file.createdBy]), [["Karigar slip", "slack", "https://slack.com/archives/C0HQFOUNDERS/p1766311200000100", advik],
+    ["GST certificate", "hq", null, mady]]);
+
+  // Delete: the bytes first, then the row is hidden and kept with who deleted it. A stale delete loses.
+  objects.set(slack(first).path, 900);
+  await assert.rejects(deleteFile(app, storage, mady, { id: started.id, since: shown.updatedAt }), { code: "file_changed" });
+  steps.length = 0;
+  assert.deepEqual(await deleteFile(app, storage, mady, { id: started.id, since: edited.updatedAt }), { ok: true });
+  assert.deepEqual([steps, objects.has(made.path)], [["remove"], false]);
+  await assert.rejects(deleteFile(app, storage, mady, { id: started.id, since: edited.updatedAt }), { code: "unknown_file" });
+  await assert.rejects(openFile(app, storage, { id: started.id }), { code: "unknown_file" });
+  const { rows: [gone] } = await admin.query("SELECT title, deleted_by, deleted_at IS NOT NULL AS deleted FROM threadflo_hq.files WHERE id=$1", [started.id]);
+  assert.deepEqual(gone, { title: "GST certificate", deleted_by: mady, deleted: true });
+  await deleteFile(app, storage, advik, { id: first, since: view.files[0].updatedAt });
+  assert.equal(await slackFileKept(app, "F0SLIP00002"), false);
+  assert.equal(await insertSlackFile(app, slack(randomUUID())), true);
+  assert.equal((await filesView(app, [])).files.length, 1);
+
+  // The database refuses what the app would never send.
+  const row = (over: Record<string, unknown>) => { const id = randomUUID(); const value = { id, category: "other", title: "x", name: "x.pdf", mime: "application/pdf", bytes: 1, path: `other/2026/${id}-x.pdf`, source: "hq", slack_file: null, ...over };
+    return app.query(`INSERT INTO threadflo_hq.files (id, category, title, name, mime, bytes, path, source, slack_file, created_by, updated_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10)`,
+      [value.id, value.category, value.title, value.name, value.mime, value.bytes, value.path, value.source, value.slack_file, mady]); };
+  for (const bad of [{ category: "bills" }, { title: "" }, { title: "two\nlines" }, { bytes: 0 }, { bytes: 52_428_801 }, { path: "../x" }, { path: "other/2026/x.pdf" }, { name: "a/b.pdf" }, { mime: "text/html; charset=utf-8" },
+    { source: "mail" }, { source: "slack" }, { slack_file: "F0SLIP00009" }]) await assert.rejects(row(bad), { code: "23514" }, JSON.stringify(bad));
+  await assert.rejects(row({ path: made.path }), { code: "23505" });
+  assert.deepEqual(failures, []);
+
+  // ---------------------------------------------------------------- Files from chats (migration 019)
+  // Before 019, with 018 applied and files in the table: a chat is told it is not set up, and no query fails or names the column.
+  assert.equal(await filesFromChatsStored(watched), false);
+  await assert.rejects(startChatUpload(watched, storage, mady, "chat-key-0001", { fields: bill }), { code: "chats_unstored" });
+  assert.ok((await filesView(watched, [])).files.length > 0);
+  assert.deepEqual(failures, []);
+  await assert.rejects(row({ source: "chat" }), { code: "23514" });
+  const snapshot = async () => (await admin.query("SELECT id, source, slack_file, state, title, deleted_at IS NULL AS live FROM threadflo_hq.files ORDER BY id")).rows;
+  const held = await snapshot();
+  assert.ok(held.some(item => item.source === "slack") && held.some(item => item.source === "hq") && held.some(item => !item.live));
+
+  // 019 runs on that table, twice, and leaves every row as it was.
+  const fromChats = await readFile(new URL("../supabase/hq/019_files_from_chats.sql", import.meta.url), "utf8");
+  await admin.query(fromChats);
+  await admin.query(fromChats);
+  assert.deepEqual(await snapshot(), held);
+  const checks = async () => (await admin.query(`SELECT conname FROM pg_constraint WHERE conrelid='threadflo_hq.files'::regclass AND contype='c' ORDER BY conname`)).rows.map(item => item.conname as string);
+  const named = await checks();
+  for (const name of ["files_source_check", "files_chat_key_check", "files_chat_source_check", "files_check"]) assert.ok(named.includes(name), name);
+  await admin.query(fromChats);
+  assert.deepEqual(await checks(), named);
+  assert.equal(new Set(named).size, named.length);
+  // 018's rules still hold: a Slack file, and only a Slack file, has Slack's id; and only the three sources exist.
+  for (const bad of [{ source: "slack" }, { slack_file: "F0SLIP00009" }, { source: "mail" }, { source: "chat" }, { source: "chat", slack_file: "F0SLIP00009" }]) await assert.rejects(row(bad), { code: "23514" }, JSON.stringify(bad));
+  const keyed = (over: Record<string, unknown>) => { const id = randomUUID(); const value = { id, source: "chat", chat_key: "chat-key-" + id.slice(0, 8), by: mady, ...over };
+    return admin.query(`INSERT INTO threadflo_hq.files (id, category, title, name, mime, bytes, path, source, chat_key, created_by, updated_by) VALUES ($1, 'other', 'x', 'x.pdf', 'application/pdf', 1, $2, $3, $4, $5, $5)`,
+      [value.id, `other/2026/${id}-x.pdf`, value.source, value.chat_key, value.by]); };
+  for (const bad of [{ source: "hq" }, { chat_key: "short" }, { chat_key: "has a space in it" }, { chat_key: "k".repeat(101) }]) await assert.rejects(keyed(bad), { code: "23514" }, JSON.stringify(bad));
+  await keyed({ chat_key: "one-key-0001" });
+  await assert.rejects(keyed({ chat_key: "one-key-0001" }), { code: "23505" });
+  await keyed({ chat_key: "one-key-0001", by: advik });
+  // Grants are 018's: the app cannot change a row's key or source, cannot delete, and the public roles see nothing.
+  for (const column of ["chat_key=NULL", "chat_key='another-key-1'", "source='hq'", "source='chat'"]) await assert.rejects(app.query(`UPDATE threadflo_hq.files SET ${column}`), { code: "42501" }, column);
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.files"), { code: "42501" });
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try { await client.query(`SET ROLE ${role}`); await assert.rejects(client.query("SELECT chat_key FROM threadflo_hq.files"), { code: "42501" }); } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+
+  // A chat starts an upload: one pending row from a chat, however often the same call arrives.
+  const slip = { category: "job-work", title: "Karigar slip, lot 14", note: null, component: null, name: "slip-lot-14.pdf", bytes: 20_480, type: "application/pdf" };
+  const [one, twin] = await Promise.all([startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip }), startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip })]);
+  assert.equal(one.id, twin.id);
+  assert.deepEqual([one.again, twin.again].sort(), [false, true]);
+  const retry = await startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip });
+  assert.deepEqual([retry.id, retry.again, retry.state], [one.id, true, "pending"]);
+  const { rows: chatRows } = await admin.query("SELECT id, source, chat_key, state, created_by, path FROM threadflo_hq.files WHERE chat_key='drive-file-0001'");
+  assert.deepEqual(chatRows.map(item => [item.id, item.source, item.state, item.created_by]), [[one.id, "chat", "pending", mady]]);
+  await assert.rejects(startChatUpload(watched, storage, mady, "drive-file-0001", { fields: { ...slip, title: "Another file" } }), { code: "key_used" });
+  // The other founder's chat may use the same key for its own file.
+  const theirs = await startChatUpload(watched, storage, advik, "drive-file-0001", { fields: slip });
+  assert.notEqual(theirs.id, one.id);
+  // Listed only after HQ saw the bytes; then the same call says it is stored.
+  assert.equal(await storedFile(watched, one.id), null);
+  await assert.rejects(finishUpload(app, storage, mady, { id: one.id }), { code: "upload_missing" });
+  objects.set(chatRows[0].path, 20_480);
+  assert.equal((await startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip })).state, "arrived");
+  assert.deepEqual(await finishUpload(watched, storage, mady, { id: one.id }), { ok: true, id: one.id });
+  assert.deepEqual(await storedFile(watched, one.id), { category: "job-work", title: "Karigar slip, lot 14" });
+  assert.equal((await startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip })).state, "stored");
+  const listed = (await filesView(watched, [])).files.find(file => file.id === one.id)!;
+  assert.deepEqual([listed.source, listed.createdBy, listed.bytes], ["chat", mady, 20_480]);
+  // A wrong size is removed and its key is spent.
+  const { rows: [{ path: theirPath }] } = await admin.query("SELECT path FROM threadflo_hq.files WHERE id=$1", [theirs.id]);
+  objects.set(theirPath, 9);
+  await assert.rejects(finishUpload(app, storage, advik, { id: theirs.id }), { code: "size_mismatch" });
+  await assert.rejects(startChatUpload(watched, storage, advik, "drive-file-0001", { fields: slip }), { code: "key_used" });
+  // After 019 the page and Slack still work, and their rows have no key.
+  const paged = await startUpload(watched, storage, advik, { fields: { ...bill, title: "After 019" } });
+  assert.equal(await insertSlackFile(watched, { ...slack(randomUUID()), slackFile: "F0SLIP00019" }), true);
+  assert.deepEqual((await admin.query("SELECT source, chat_key FROM threadflo_hq.files WHERE id=$1 OR slack_file='F0SLIP00019' ORDER BY source", [paged.id])).rows,
+    [{ source: "hq", chat_key: null }, { source: "slack", chat_key: null }]);
+  // A founder edits and deletes a file from a chat like any other.
+  await saveFile(watched, advik, { id: one.id, since: listed.updatedAt, fields: { category: "company", title: "Slip, refiled", note: null, component: null } });
+  const refiled = (await filesView(watched, [])).files.find(file => file.id === one.id)!;
+  assert.deepEqual(await deleteFile(watched, storage, advik, { id: one.id, since: refiled.updatedAt }), { ok: true });
+  assert.deepEqual(failures, []);
 });
 
 test("To-dos: nothing breaks before migration 008, then one list whatever the source, Slack and jobs once each, both founders edit either list and a stale change loses", async t => {

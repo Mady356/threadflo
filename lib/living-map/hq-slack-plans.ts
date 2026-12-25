@@ -14,6 +14,7 @@ import { pictureNotice, pictureOf, pictureProblems, pictureWords, type PictureRe
 import { mentionsIn, slackPermalink, type MatchItem, type SlackConfig, type SlackInbound } from "./hq-slack";
 import { fallbackSummary, finishNote, helpText, insertNote, looksPrivate, notePacket, notesStored, parseHqCommand, readUnderstood, screenNoteText,
   type NoteItem, type NotesSend, type SlackFounders, type Understand } from "./hq-slack-notes";
+import { storeRequest } from "./hq-files-view";
 import { indiaToday } from "./hq-logistics";
 import { aboutTodos, readTodos, saveTodos, todosSaved } from "./hq-slack-todos";
 import { todosStored } from "./hq-todos";
@@ -54,7 +55,9 @@ export type PlansDeps = { config: SlackConfig; founders: SlackFounders; send: No
   /** Whether this HQ can start cloud jobs (hq-cloud.ts). */
   cloud?: boolean;
   /** Whether HQ may open a picture in Slack. Without it no picture starts a job. */
-  picture?: PictureReader["check"] };
+  picture?: PictureReader["check"];
+  /** Stores the files of a "store this" message and returns HQ's one reply (hq-files-slack.ts). Without it nothing is stored. */
+  files?: (input: { files: string[]; rest: string; founder: string; ts: string }) => Promise<{ text: string }> };
 /** What HQ's own notices need: no founder and no model. */
 export type ThreadDeps = Pick<PlansDeps, "config" | "send" | "label">;
 
@@ -487,10 +490,23 @@ export async function heardMessage(db: Pool, event: Message, deps: PlansDeps) {
     return "private";
   }
   try {
+    // "@HQ store …" with files keeps them and starts nothing. Any other words are a task, as before.
+    const keep = named && event.fileIds?.length ? storeRequest(text) : null;
+    if (keep) return await keepFiles(event, root, keep.rest, label, deps);
     if (event.picture && "problem" in event.picture) { await say(deps, root, pictureProblems.picture_unsupported); return "picture_refused"; }
     if (thread) return await reply(db, thread, event, text, label, deps);
     return await newTask(db, event, root, text, label, deps);
   } catch (error) { await tellError(deps, root, error); return "refused"; }
+}
+
+/** A founder's files, stored in HQ's file storage (docs/architecture/hq-files.md). One reply, whatever happened. */
+async function keepFiles(event: Message, root: string, rest: string, label: string, deps: PlansDeps) {
+  const account = deps.account(label);
+  if (!account) { await say(deps, root, "HQ doesn’t know which HQ account is yours, so it can’t store files for you from Slack. Ask for THREADFLO_HQ_FOUNDER_LABELS to be set. Nothing was stored."); return "refused"; }
+  if (!deps.files) { await say(deps, root, "File storage isn’t set up on this HQ yet. Nothing was stored."); return "files_unset"; }
+  const { text } = await deps.files({ files: event.fileIds ?? [], rest, founder: account, ts: event.ts });
+  await say(deps, root, text);
+  return "files";
 }
 
 const pictureIn = (event: Message) => event.picture && "file" in event.picture ? event.picture.file : undefined;
