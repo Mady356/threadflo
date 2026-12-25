@@ -405,6 +405,7 @@
   "app/internal/intelligence/external/decisions/page.tsx",
   "app/internal/intelligence/external/local-session/route.ts",
   "app/internal/intelligence/external/page.tsx",
+  "app/internal/ops/bridge/page.tsx",
   "app/internal/ops/page.tsx",
   "app/internal/research/intelligence/page.tsx",
   "app/internal/research/page.tsx",
