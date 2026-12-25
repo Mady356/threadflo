@@ -19,7 +19,8 @@ const npm = script => ['npm', 'run', '-s', script];
 
 // area: what a failure means for the merchant pilot.
 export const SUITES = [
-  { name: 'typecheck', area: 'whole app', cmd: ['npx', '--no-install', 'tsc', '--noEmit', '--incremental', 'false'], requires: ['tsconfig.json'] },
+  // The whole-app typecheck needs more than Node's default heap; without this it runs out of memory on a laptop.
+  { name: 'typecheck', area: 'whole app', cmd: ['node', '--max-old-space-size=4096', 'node_modules/typescript/bin/tsc', '--noEmit', '--incremental', 'false'], requires: ['tsconfig.json'] },
   { name: 'inventory-integrity', area: 'stock ownership on transfer, sale, receive, return', cmd: npm('test:inventory'), script: 'test:inventory' },
   { name: 'production-contracts', area: 'production planning and transfers', cmd: npm('test:production:contracts'), script: 'test:production:contracts' },
   { name: 'sales-v2', area: 'Sales cart, finance, fulfilment, returns', cmd: npm('test:sales:v2'), script: 'test:sales:v2' },
