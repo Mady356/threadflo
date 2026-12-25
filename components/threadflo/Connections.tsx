@@ -32,7 +32,7 @@ export function Connections() {
   const error = bridge.error;
   const tally = bridge.rows.filter((row) => row.provider === "tally");
   const zoho = bridge.rows.find((row) => row.provider === "zoho_books");
-  const meta = providers.data?.meta_ads, shopify = providers.data?.shopify, razorpay = providers.data?.razorpay;
+  const meta = providers.data?.meta_ads, shopify = providers.data?.shopify, razorpay = providers.data?.razorpay, delhivery = providers.data?.delhivery, shiprocket = providers.data?.shiprocket;
   const retry = () => { bridge.retry(); providers.retry(); };
   return (
     <MoreSurface title="Connections" node="3051:72" operationalHeader className="cx-screen">
@@ -70,6 +70,11 @@ export function Connections() {
             <Heading>Selling and payments</Heading>
             <RecordRow title="Shopify" detail={shopify?.accountName || "Products, orders and stock"} value={CHANNEL_VALUE[shopify?.state || "unavailable"]} href="/more/integrations/shopify" />
             <RecordRow title="Razorpay" detail={razorpay?.accountName || "Payments and settlements"} value={CHANNEL_VALUE[razorpay?.state || "unavailable"]} href="/more/integrations/razorpay" />
+          </section>
+          <section aria-label="Shipping">
+            <Heading>Shipping</Heading>
+            <RecordRow title="Shiprocket" detail={shiprocket?.accountName || "Shipments and their status"} value={CHANNEL_VALUE[shiprocket?.state || "unavailable"]} href="/more/integrations/shiprocket" />
+            <RecordRow title="Delhivery" detail={delhivery?.accountName || "Shipment tracking"} value={CHANNEL_VALUE[delhivery?.state || "unavailable"]} href="/more/integrations/delhivery" />
           </section>
           <section aria-label="Marketing">
             <Heading>Marketing</Heading>

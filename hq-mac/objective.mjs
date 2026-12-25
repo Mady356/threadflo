@@ -4,12 +4,14 @@ import {usageReport} from './usage.mjs';
 import {randomUUID} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {Stop,parse,fingerprint,sensitive,write,replaySet} from './handoff.mjs';
+import {Stop,parse,fingerprint,sensitive,write,replaySet,placeSet} from './handoff.mjs';
 import {evaluate} from './evaluate.mjs';
+import {openDocument} from './review.mjs';
 import {total} from './batch.mjs';
 import {difficulty} from './difficulty.mjs';
-import {repairsFor} from './local.mjs';
+import {startsFor,openBuilders} from './local.mjs';
 import {cloudSafe} from './cloud.mjs';
+import {drafts,endsProcess,loopLimits,nextSeeds,patchesOf} from './rounds.mjs';
 
 function must(ok,why){if(!ok)throw new Stop(why)}
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -87,7 +89,7 @@ export function compile(text,base){
 export function preview(plan){
  return [plan.goal,'Commit '+plan.base,plan.groups.length+' HQ sessions · '+plan.count+' tasks · '+plan.count*2+' starts without repairs · '+plan.count*6+' maximum with two corrections per task',
  ...plan.groups.flatMap((g,i)=>['\n'+(i+1)+'. '+(g.name||g.component)+' ('+g.component+')'+(g.independent?' · independent':' · ordered'),...g.tasks.flatMap(t=>[
-  t.builder+' → '+t.reviewer+'  |  '+t.files.join(', '),
+  t.builder+(t.backup?', then '+t.backup+' if needed':'')+' → '+t.reviewer+'  |  '+t.files.join(', '),
   t.checks.mode==='static'?'Static only · behavior unverified':t.checks.mode==='cases'?t.checks.fn+' · '+t.checks.rows.length+' cases':t.checks.mode,
   t.task.split('\n').slice(1).join('\n')])])].join('\n');
 }
@@ -105,7 +107,7 @@ export function overlap(ledger){
 export function collect(root,g,base,s){
  return g.tasks.map((t,i)=>{
   const c=s.children[i],r=c?.snapshot.rounds.at(-1);
-  must(c?.phase==='review'&&r?.tests?.ok&&r.verdict==='pass'&&r.review?.sha256===r.sha256,'Draft lacks a passing independent review or valid test receipt.');
+  must(c?.phase==='review'&&r?.tests?.ok&&(r.verdict==='pass'||openDocument(c.snapshot,r,r.files,t.checks))&&r.review?.sha256===r.sha256,'Draft lacks a passing independent review or valid test receipt.');
   const dir=join(root,g.id,'task-'+(i+1),'round-'+r.number);
   const m=read(join(dir,'draft.json'));
   must(m.base===base&&m.id===g.id&&m.component===g.component&&m.sha256===r.sha256&&fingerprint(m)===r.digest&&m.files.every(f=>t.files.includes(f)),'Draft identity or scope changed.');
@@ -152,7 +154,8 @@ export function report(s){
 export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.now,wait=()=>new Promise(r=>setTimeout(r,1500))}){
  const lock=join(dir,'objective-pending.json');
  const folderFor=id=>join(root,'objective-'+id);
- let ticket,job,stopped=false,busy=false;
+ let ticket,job,stopped=false,busy=false,testing=null,unconfirmed=false;
+ let looping=false;
  function save(s){
   const folder=folderFor(s.id);
   write(join(folder,'objective.json'),s);
@@ -188,16 +191,17 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   ticket=null;stopped=false;clearToStart();
   const plan=compile(text,local.revision());
   if(routing){
-   // A builder and a different reviewer for every task. Cursor only reviews.
+   // A builder and a different reviewer for every task. Cursor builds without writing: HQ applies its edits (cursor.mjs).
    // An open model (local, or cloud) only builds, and only tasks that are simple. A subscription agent reviews its work.
-   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','local','cloud'].includes(r?.builder)&&
-    ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer),'Incomplete workforce plan.');
+   must(Array.isArray(routing)&&routing.length===plan.count&&routing.every(r=>['claude','codex','gemini','cursor','local','cloud'].includes(r?.builder)&&
+    ['claude','codex','gemini','cursor'].includes(r.reviewer)&&r.builder!==r.reviewer&&
+    (r.backup===undefined||openBuilders.includes(r.builder)&&['claude','codex','gemini','cursor'].includes(r.backup)&&r.backup!==r.reviewer)),'Incomplete workforce plan.');
    const tasks=plan.groups.flatMap(g=>g.tasks);
    must(routing.every((r,k)=>r.builder!=='local'||tasks[k].difficulty==='simple'),'The local model builds simple tasks only.');
    // Nothing hard, and nothing on the sensitive list, is ever sent to a cloud service.
    must(routing.every((r,k)=>r.builder!=='cloud'||cloudSafe(tasks[k].difficulty,tasks[k].files)),'The cloud model builds simple tasks only.');
-   plan.groups.forEach(g=>g.tasks.forEach((t,i)=>Object.assign(t,{builder:routing[g.offset+i].builder,reviewer:routing[g.offset+i].reviewer})));
-   plan.providers=[...new Set(routing.flatMap(r=>[r.builder,r.reviewer]))];
+   plan.groups.forEach(g=>g.tasks.forEach((t,i)=>{const {builder,reviewer,backup}=routing[g.offset+i];Object.assign(t,{builder,reviewer,...(backup?{backup}:{})})}));
+   plan.providers=[...new Set(routing.flatMap(r=>[r.builder,r.reviewer,...(r.backup?[r.backup]:[])]))];
   }
   check({plan,deadline:Infinity});
   const marker=join(root,'approved-'+plan.key+'.json');
@@ -227,8 +231,10 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   save(s);
   writeFileSync(join(folderFor(s.id),'Follow-up.txt'),followup(s),{mode:0o600});
   write(join(dir,'last-objective.json'),{id:s.id});
-  rmSync(lock,{force:true});
+  // A loop holds the lock until its last round is over: repeat() lets it go.
+  if(!s.loop||!looping)rmSync(lock,{force:true});
   return {message:s.status+(s.reason?' · '+s.reason:''),id:s.id,complete:s.status==='Founder review',cases:s.combined?.cases||0,tree:s.combined?.tree,starts:s.runs.reduce((n,r)=>n+(r.ledger?.length||0),0),
+   ...(s.status!=='Founder review'&&s.cause?{cause:s.cause,note:s.note}:{}),
    ...(s.status==='Founder review'&&s.recommendation?{recommendation:s.recommendation,corrections:s.corrections}:{})};
  }
  // No authority to restart an objective survives process death. A claimed
@@ -257,7 +263,8 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     }
    }else if(row?.agent==='mac'&&r.summary&&row.result===r.summary&&row.state===r.phase)r.confirmed=true;
   }
-  if(s.runs.length===s.plan.groups.length&&s.runs.every(x=>x.confirmed&&x.phase==='review')&&s.combined?.results.length===s.plan.count){
+  // A loop that was cut short never counts as finished, even when this round's patches passed their reviews.
+  if(!(s.loop&&!s.loop.passed)&&s.runs.length===s.plan.groups.length&&s.runs.every(x=>x.confirmed&&x.phase==='review')&&s.combined?.results.length===s.plan.count){
    s.status='Founder review';s.reason='';
   }else{
    s.status='Stopped';
@@ -265,18 +272,31 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
   }
   return finish(s);
  }
- async function start(token,repairs,options={}){
+ function take(token,repairs){
   const offer=ticket;ticket=null;
   must(!busy&&offer&&offer.token===token&&offer.expires>now()&&typeof repairs==='boolean','Preview expired or already used. Preview again.');
   clearToStart();
-  const {plan,marker}=offer;
+  return offer;
+ }
+ async function start(token,repairs,options={}){
+  const offer=take(token,repairs);
+  busy=true;stopped=false;
+  try{return (await execute(offer,repairs,options)).result}
+  finally{busy=false}
+ }
+ // One pass over the approved plan. A loop (repeat) makes several, each a new objective with its
+ // own sessions and folders. round: {n,of,until} for a loop, seeds: what each task starts from.
+ async function execute(offer,repairs,options={}){
+  const {plan,marker,token}=offer,{round,seeds}=options,later=round?.n>1;
   const loop=options.loop?goalContext(plan,options.loop):null;
   const limit=repairs?Math.min(2,options.maxRepairs??2):0;
-  // Two starts per task plus two per correction. A task the local model builds gets fewer corrections.
-  const starts=tasks=>tasks.reduce((n,t)=>n+2+2*repairsFor(t.builder,limit),0);
-  const s={id:randomUUID(),...(offer.planId?{planId:offer.planId}:{}),plan,started:now(),deadline:Math.min(now()+duration,options.deadline??Infinity),cap:starts(plan.groups.flatMap(g=>g.tasks)),runs:[],status:'Running'};
+  // Two starts per task plus two per correction. An open model gets fewer, and its backup gets its own (local.mjs).
+  // A task that starts from an earlier round's patch needs no first build, and no first review when findings are waiting.
+  const seedOf=(g,i)=>seeds?.[g.offset+i]||null;
+  const startsOf=g=>g.tasks.reduce((n,t,i)=>{const x=seedOf(g,i);return n+startsFor(t,limit)-(x?2-Number(!x.answer):0)},0);
+  const s={id:randomUUID(),...(offer.planId?{planId:offer.planId}:{}),plan,started:now(),deadline:Math.min(now()+duration,options.deadline??Infinity),cap:plan.groups.reduce((n,g)=>n+startsOf(g),0),runs:[],status:'Running',
+   ...(round?{loop:{round:round.n,of:round.of,until:round.until,passed:false}}:{})};
   const folder=folderFor(s.id),items=[];
-  busy=true;stopped=false;
   let locked=false;
   try{
    check(s);
@@ -286,8 +306,12 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
    await inspectPlan(plan);check(s);
    mkdirSync(folder,{mode:0o700});
    save(s);
-   writeFileSync(lock,JSON.stringify({id:s.id}),{mode:0o600,flag:'wx'});locked=true;
-   writeFileSync(marker,JSON.stringify({id:s.id}),{mode:0o600,flag:'wx'});
+   // One approval, one marker: the first round claims both for the whole loop.
+   if(later){write(lock,{id:s.id});locked=true}
+   else{
+    writeFileSync(lock,JSON.stringify({id:s.id}),{mode:0o600,flag:'wx'});locked=true;
+    writeFileSync(marker,JSON.stringify({id:s.id}),{mode:0o600,flag:'wx'});
+   }
    for(const [index,g] of plan.groups.entries()){
     check(s);
     if(s.partial&&!g.independent){
@@ -300,7 +324,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     }
     const r={id:g.id,component:g.component,claim:randomUUID(),phase:'creating',ledger:[]};
     s.runs.push(r);save(s);
-    const label='V5 · '+(index+1)+'/'+plan.groups.length+' · '+g.name;
+    const label=(round?'Round '+round.n+' of '+round.of+' · ':'')+'V5 · '+(index+1)+'/'+plan.groups.length+' · '+g.name;
     notify(label+' · preparing');
     const created=await call({op:'brief',id:g.id,component:g.component,provider:'claude',request:g.request,objectiveToken:token});
     must(created.id===g.id&&created.provider==='claude','Unexpected assignment. Check HQ.');
@@ -311,11 +335,12 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     const work=parse({...b,instructions:b.instructions.replace('HQ V5: component','HQ V4: batch')});
     if(loop)work.tasks[0].loop=loop;
     work.v5=true;work.offset=g.offset;
-    if(plan.providers)work.routing=g.tasks.map(({builder,reviewer})=>({builder,reviewer}));
+    if(plan.providers)work.routing=g.tasks.map(({builder,reviewer,backup})=>({builder,reviewer,...(backup?{backup}:{})}));
     const grant={token,batch:true,tasks:g.tasks.length,limit,cursor:participants.includes('cursor')};
     const policy=()=>({enabled:participants,receipts:receipts(),v3:stopped?null:grant});
     const prior=s.runs.slice(0,-1).reduce((n,x)=>n+x.ledger.length,0);
-    job=local.linked(b,plan.base,{plan:work,policy,slots:options.slots,deadline:s.deadline,maxStarts:starts(g.tasks),
+    job=local.linked(b,plan.base,{plan:work,policy,slots:options.slots,deadline:s.deadline,maxStarts:startsOf(g),...(options.notes?{notes:options.notes}:{}),
+     ...(seeds&&g.tasks.some((_,i)=>seedOf(g,i))?{seeds:g.tasks.map((_,i)=>seedOf(g,i)),routed:true}:{}),
      reserve:entry=>{
       check(s);must(prior+r.ledger.length<s.cap,'Objective launch limit reached.');
       options.onReserve?.(entry);r.ledger.push(entry);save(s);
@@ -354,6 +379,9 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     if(r.phase!=='review'){
      must(done.checkpoint.partial,'A shared check stopped the objective.');
      s.partial=true;
+     // Why the first task stopped, for HQ: a fixed word and the reviewer's own summary.
+     const stuck=done.checkpoint.children.find(c=>c.phase==='blocked')?.snapshot;
+     if(stuck?.cause&&!s.cause){s.cause=stuck.cause;s.note=stuck.rounds?.at(-1)?.review?.summary||''}
     }
     check(s);
    }
@@ -364,7 +392,7 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
     const issue=tasks.find(m=>m[1]==='blocked');
     s.reason=ready+' of '+s.plan.count+' tasks ready for review. '+(issue?'Check '+issue[2].slice(0,150)+'. ':'')+'Open the latest objective report. No complete combined result.';
    }
-   return finish(s);
+   return {s,ended:true,result:finish(s)};
   }catch(e){
    if(job){job.cancel();job=null}
    if(!locked)throw e;
@@ -373,15 +401,102 @@ export function coordinator({dir,root,repo,call,local,receipts,notify,now=Date.n
    if(r&&!r.confirmed&&r.phase!=='skipped'){
     if(['testing','checking'].includes(r.phase)){
      r.phase='blocked';r.summary='V5 · '+s.reason+'\n'+(r.summary||'Review local drafts before retrying.');
-     try{await deliver(s,r)}catch{save(s);throw new Stop('Result pending. Check HQ connection for recovery.')}
+     try{await deliver(s,r)}catch{save(s);unconfirmed=true;throw new Stop('Result pending. Check HQ connection for recovery.')}
     }else{
-     save(s);
+     save(s);unconfirmed=true;
      throw new Stop('Confirming the last assignment. No more agents will start.');
     }
    }
-   return finish(s);
-  }finally{busy=false}
+   return {s,ended:false,result:finish(s)};
+  }
  }
- return {prepare,defer,start,recover,get active(){return busy},get pending(){return existsSync(lock)},
-  stop(){stopped=true;ticket=null;job?.cancel()}};
+ // Keep going until it works: rounds of the same approved plan (rounds.mjs), under the one ticket and
+ // marker of its approval. options: rounds, hours, until (test names), test({work,signal,deadline}),
+ // heartbeat, onRound. The last round's objective is the result: one combined patch set against the base.
+ async function repeat(token,options){
+  const offer=take(token,true),{rounds,hours,until,onRound=()=>{}}=options,count=offer.plan.count;
+  must([rounds,hours].every(Number.isSafeInteger)&&rounds>=loopLimits.rounds[0]&&rounds<=loopLimits.rounds[1]&&hours>=loopLimits.hours[0]&&hours<=loopLimits.hours[1]&&
+   Array.isArray(until)&&(!until.length||typeof options.test==='function'),'Invalid loop limits.');
+  const deadline=now()+hours*3600000,ids=[];
+  let n=0,starts=0,last=null,seeds=null,before=null,detail='';
+  const beat=async s=>{if(options.heartbeat)await options.heartbeat(s);must(!stopped,'Stopped by founder. No further launches.')};
+  const done=(reason,text='')=>({...last,complete:!reason,ids,starts,round:n,of:rounds,reason,detail:text||detail,message:text||detail||last?.message||''});
+  // Runs the named tests on these drafts, in a clone of its own that is removed afterwards.
+  async function tests(items,name){
+   if(!until.length)return {ok:true,results:[]};
+   if(endsProcess(items.map(x=>readFileSync(join(x.dir,'draft.patch'),'utf8'))))return {ok:false,results:[],suite:until[0],detail:'The change contains code that ends the running process, which could hide a failing test. Remove it.'};
+   const folder=join(root,'loop-'+offer.token),work=join(folder,'round-'+name);
+   mkdirSync(folder,{recursive:true,mode:0o700});
+   testing=new AbortController();
+   try{
+    const tree=placeSet(repo,work,offer.plan.base,items);
+    must(!items.length||tree===last.tree,'The combined patches changed before the repository tests.');
+    let answer,failed;
+    const running=options.test({work,folder,signal:testing.signal,deadline}).then(v=>{answer=v},e=>{failed=e});
+    while(!answer&&!failed){
+     await Promise.race([running,wait()]);
+     try{await beat()}catch(e){testing.abort();await running;throw e}
+    }
+    if(failed)throw failed;
+    return answer;
+   }finally{testing=null;rmSync(folder,{recursive:true,force:true})}
+  }
+  busy=true;stopped=false;looping=true;unconfirmed=false;
+  try{
+   if(until.length){
+    notify('Repository tests before the first round');
+    const first=await tests([],'0');
+    onRound({round:0,of:rounds,outcome:first.ok?'before_passed':'before_failed',text:first.ok?'Before any change: '+until.join(', ')+' already pass':'Before any change: '+first.suite+' fails'});
+   }
+   for(n=1;;n++){
+    if(n>1){
+     await beat();
+     if(deadline-now()<loopLimits.minRoundMinutes*60000){n--;return done('loop_time_used')}
+    }
+    // New session ids for a new round. The tasks, files, agents and requests are the approved ones.
+    const plan=n===1?offer.plan:{...offer.plan,groups:offer.plan.groups.map(g=>({...g,id:randomUUID()}))};
+    const {s,ended,result}=await execute({...offer,plan},true,{maxRepairs:options.maxRepairs,heartbeat:options.heartbeat,...(options.notes?{notes:options.notes}:{}),deadline,seeds,round:{n,of:rounds,until}});
+    last=result;ids.push(s.id);starts+=result.starts;
+    if(stopped)return done('stopped');
+    if(!ended)return done(now()>=deadline?'loop_time_used':'loop_round_stopped',s.reason);
+    const found=drafts(root,s);
+    let failure,outcome;
+    if(result.complete){
+     notify('Round '+n+' of '+rounds+' · repository tests');
+     const answer=await tests(found,String(n));
+     if(answer.ok){
+      // Only now is this objective a result: receipt() refuses one that did not get here.
+      s.loop={...s.loop,passed:true,results:answer.results.map(r=>r.name)};save(s);
+      onRound({round:n,of:rounds,outcome:'passed',text:'Passed'+(until.length?' · '+until.join(', '):' · example checks and review only')});
+      return done('');
+     }
+     detail='Tests failed: '+answer.suite+' · '+(answer.detail.split('\n').find(l=>/not ok|error|fail|expected/i.test(l))||answer.detail.split('\n')[0]||'').trim().slice(0,200);
+     failure={stage:1,suite:answer.suite,detail:answer.detail};outcome='tests_failed';
+     s.status='Stopped';s.reason=detail;save(s);
+    }else{
+     if(found.some(d=>d?.escalated)){
+      onRound({round:n,of:rounds,outcome:'needs_founder',text:'A reviewer asked for a founder’s decision'});
+      return done('loop_needs_founder',s.reason);
+     }
+     failure={stage:0};outcome='checks_failed';detail='Checks or review not passed: '+s.reason;
+    }
+    onRound({round:n,of:rounds,outcome,text:detail});
+    const patches=patchesOf(count,found);
+    // The same patches, and no further than before: another round would only repeat this one.
+    if(before&&before.patches===patches&&failure.stage<=before.stage)return done('loop_no_progress');
+    if(n>=rounds)return done('loop_rounds_used');
+    before={patches,stage:failure.stage};
+    seeds=nextSeeds({count,found,entered:seeds,failure});
+   }
+  }catch(e){
+   if(unconfirmed||!ids.length&&!stopped&&!existsSync(lock))throw e;
+   return done(stopped?'stopped':now()>=deadline?'loop_time_used':'loop_round_stopped',description(e));
+  }finally{
+   busy=false;looping=false;testing=null;
+   // An unconfirmed session keeps the lock: recover() settles it, as for any objective.
+   if(!unconfirmed)rmSync(lock,{force:true});
+  }
+ }
+ return {prepare,defer,start,repeat,recover,get active(){return busy},get pending(){return existsSync(lock)},
+  stop(){stopped=true;ticket=null;job?.cancel();testing?.abort()}};
 }

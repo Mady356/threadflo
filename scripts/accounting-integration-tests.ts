@@ -63,6 +63,8 @@ function section(name: string) {
 }
 
 async function main() {
+  // This suite exercises posting itself. The lock has its own suite: zoho-write-lock-tests.ts.
+  process.env.ZOHO_BOOKS_WRITES = "on";
   section("token encryption round-trip");
   {
     const plain = "refresh-token-secret-value";

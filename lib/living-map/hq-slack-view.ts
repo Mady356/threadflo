@@ -24,7 +24,7 @@ export function slackStateText(view: Pick<SlackView, "state" | "missing">) {
     : "Slack isn’t set up on this HQ yet. See docs/architecture/hq-slack.md.";
 }
 
-export const slackBoundary = "Display only. Nothing written in Slack can approve, queue, cancel or run anything, and Slack text is never put into a plan, a prompt or a job.";
+export const slackBoundary = "Display only. HQ does nothing with these messages. Work starts in Slack only when a founder writes @Threadflo HQ or /hq job, and a plan is approved there only with its button.";
 
 const entities: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">" };
 

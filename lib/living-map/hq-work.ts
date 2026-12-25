@@ -1,8 +1,15 @@
+import type { WhatsAppAttention } from "@/lib/communication-pilot/attention-view";
+import type { ConnectionsView } from "./hq-connections";
 import type { AgentVerdict, VerdictSummary } from "./manifesto-verdict";
 import type { SlackView } from "./hq-slack-view";
 import type { NotesView } from "./hq-slack-notes-view";
 import type { LogisticsAttentionView, TodayActivityView } from "./hq-today";
 import type { TodosView } from "./hq-todos-view";
+import { deliveryReason, jobDelivery, planDelivery, type PlanDelivery } from "./hq-delivery";
+import { planContext, planNotes, planPicture, type JobContext, type PlanNotes } from "./hq-job-context-view";
+import { cloudDevice, cloudFormat, cloudName } from "./hq-cloud-view";
+import { jobShip, shipText } from "./hq-ship";
+import { planLoop, type Loop } from "./hq-loop";
 
 /**
  * Pure helpers for the HQ Work screens of the Mac worker queue (docs/architecture/hq-shared-worker.md).
@@ -16,6 +23,10 @@ export type WorkerJobView = {
   leaseExpiresAt: string | null; stalledAt: string | null; plan: unknown; planSha256: string | null;
   approvedPlanSha256: string | null; approvedBy: string | null; approvedAt: string | null; proposedBy: string | null;
   proposedByName: string | null; anyDevice: boolean; macApproved: boolean; macApprovedBy: string | null;
+  /** Its waiting plan looks small (hq-job-size.ts): a hint, the Mac decides. Absent on older servers. */
+  small?: boolean;
+  /** A small job this Mac started by itself: nobody clicked there. Absent on older servers. */
+  macAutomatic?: boolean;
   macApprovedAt: string | null; candidate: unknown; reason: string | null; queuedBy: string | null; queuedAt: string;
   updatedAt: string;
   /** From the stored prompt, derived on the server. The prompt itself is never returned. Absent on older servers. */
@@ -25,15 +36,25 @@ export type WorkerJobView = {
   assess?: { component: string; manifestoPath: string; manifestoRevision: string; baseline: string } | null;
   /** Set when `kind` is "steward": one of four read-only checks, with no agent, at this commit. */
   steward?: { agent: string; baseline: string } | null;
+  /** Set when `kind` is "part": the plan file whose next part this job builds. */
+  part?: { plan: string } | null;
+  /** The loop a founder asked for when queueing. The plan says whether the Mac took it. Absent on older servers. */
+  loop?: unknown;
+  /** Whether HQ pinned background for the planner ("given") or the founder left it out. Absent on older servers. */
+  context?: "given" | "left_out" | null;
+  /** Started from a founder's picture in Slack. */
+  picture?: boolean;
+  /** Claude plans and builds it in the cloud (hq-cloud.ts). No Mac is asked. Absent on older servers. */
+  cloud?: boolean;
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
 /** A steward job only reads and reports: a check runs on the Mac, and no agent starts. */
 export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
 /** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
-export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only"
-  : isNoteJob(job) ? "HQ job · from a Slack note" : "HQ job";
-/** A job a founder queued from a Slack job draft: a prose goal for one map item, planned on the Mac, with both approvals. */
+export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only" : job.kind === "part" ? "Plan part"
+  : isNoteJob(job) ? "HQ job · from a note" : "HQ job";
+/** A job a founder queued from a job draft (Slack or a chat): a prose goal for one map item, planned on the Mac, with both approvals. */
 export const isNoteJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "note";
 export type WorkerEventView = { id: number; fence: number; seq: number; worker: string; kind: string; details: unknown; at: string };
 export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobView[]; events: WorkerEventView[];
@@ -45,10 +66,18 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   notes?: NotesView;
   /** Today: progress lines, planned builders and subscriptions out of tokens. Absent on older servers. */
   activity?: TodayActivityView;
+  /** Whether this HQ can start cloud jobs. Absent on older servers. */
+  cloud?: boolean;
+  /** What a founder's connected chat did to this job, newest first (hq-chat-connector.md). Absent on older servers. */
+  chatActions?: { action: string; planSha256: string | null; label: string | null; at: string }[];
   /** Today: the founders' to-do lists. Absent on older servers. */
   todos?: TodosView;
   /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */
   logistics?: LogisticsAttentionView;
+  /** Today: WhatsApp chats on a founder's own number that wait for a reply or a follow-up. Absent when WhatsApp is off. */
+  whatsapp?: WhatsAppAttention[];
+  /** Connections: WhatsApp accounts this founder may see, and whether HQ has a GitHub key. Absent on older servers. */
+  connections?: ConnectionsView;
   /** The latest finished agent verdict for each item. Criteria are included only for the item asked for. */
   verdicts?: (VerdictSummary & Partial<Pick<AgentVerdict, "criteria" | "gaps" | "nextCheck">>)[] };
 
@@ -64,9 +93,9 @@ export const isApproved = (job: Pick<WorkerJobView, "planSha256" | "approvedPlan
 export const needsApproval = (job: WorkerJobView) =>
   job.state === "awaiting_plan_approval" && !job.control && isDigest(job.planSha256) && !isApproved(job);
 
-/** The plan is approved in HQ and waits for a person to confirm it on a Mac. */
+/** The plan is approved in HQ and waits for the Mac: for a person's click there, or for a small job the Mac's own start. */
 export const awaitsMac = (job: WorkerJobView) =>
-  job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved;
+  job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved && !job.cloud;
 /** Jobs that wait for a person: a founder's approval in HQ, or a confirmation on a Mac. The count on Today and in the tab title. */
 export const waitingJobs = (jobs: WorkerJobView[]) => jobs.filter(job => needsApproval(job) || awaitsMac(job)).length;
 /** "(2) Living Map | Threadflo": the tab says how many jobs wait, and nothing when none do. */
@@ -80,6 +109,9 @@ const reasons: Record<string, string> = {
   packet_unsupported: "the prompt is not a Mac objective yet",
   repository_mismatch: "the Mac has a different repository",
   baseline_mismatch: "the Mac is on a different commit",
+  baseline_not_on_main: "the job's version is not on main, so the Mac did not switch to it",
+  checkout_changed: "the Mac's copy of the code has local changes, so it did not update itself",
+  update_failed: "the Mac could not download HQ's version; check its internet and GitHub sign-in, then queue it again",
   component_out_of_scope: "a task is outside the session's map items",
   objective_rejected: "the Mac's rules rejected the objective",
   preflight_failed: "the Mac's checks before planning failed",
@@ -102,11 +134,39 @@ const reasons: Record<string, string> = {
   hq_unreachable: "the Mac lost contact with HQ",
   stopped_on_mac: "it was stopped on the Mac",
   run_refused: "the Mac refused to start the run",
+  cloud_unreachable: "Claude’s cloud did not answer, so HQ does not know whether a session started. Look at claude.ai/code before you try again",
+  cloud_limit: "Claude’s cloud has started too many sessions in the last hour, or the Claude plan is at its limit",
+  cloud_refused: "Claude refused HQ’s key for cloud jobs. Make a new one and put it in Vercel (Connections → Claude in the cloud)",
+  cloud_paused: "the task that starts cloud jobs is paused or changed in Claude",
+  cloud_stopped: "Claude stopped and said why; the job’s history has its words",
+  cloud_not_as_planned: "the pull request never matched the approved plan, so HQ did not take it. Close it on GitHub",
   run_failed: "the run failed",
-  run_incomplete: "the run did not finish",
+  run_incomplete: "the run stopped before it had a result; the job's history says where",
+  review_unresolved: "the reviewer still found problems after the last correction, so the change was not sent",
+  review_repeated: "a correction did not fix what the reviewer found, so the change was not sent",
+  review_decision: "the reviewer needs a founder to decide something first",
+  builder_disputed: "the agent that was to build it said the task cannot be done as written",
   evidence_invalid: "the run's evidence did not check out",
   interrupted: "the Mac restarted during the run",
   unexpected_state: "the job was in an unexpected state",
+  loop_invalid: "the loop's limits were not ones the Mac accepts",
+  loop_scope: "a job that keeps going until tests pass may not change tests, their settings or package files",
+  context_invalid: "HQ's background for the planner was not in a form the Mac accepts",
+  picture_scope: "HQ may not open pictures in Slack; add the bot scope files:read to the Slack app and reinstall it",
+  picture_unavailable: "the picture could not be opened in Slack",
+  picture_unsupported: "the picture is not a PNG, JPEG or WebP",
+  picture_too_big: "the picture is too big",
+  picture_invalid: "the picture did not arrive whole on the Mac",
+  picture_planner: "neither Codex nor Claude is ready on the Mac, and only they plan from a picture",
+  picture_unread: "the planner did not say what it saw in the picture",
+  loop_rounds_used: "it used all its rounds and still did not pass",
+  loop_time_used: "it used all its time and still did not pass",
+  loop_no_progress: "a round changed nothing and the same thing still failed",
+  loop_needs_founder: "a reviewer asked for a founder's decision",
+  loop_round_stopped: "a round could not finish",
+  loop_tests_unavailable: "a chosen repository test cannot run at this version of the code",
+  loop_dependencies: "the Mac's installed packages do not match this version of the code; run npm ci in its Threadflo folder, then queue it again",
+  sandbox_unavailable: "the Mac could not run the repository tests in a sealed sandbox, so it did not run them",
   manifesto_mismatch: "the manifesto on the Mac's commit is not the revision HQ pinned",
   verdict_rejected: "a judge's answer was not a verdict",
   verdict_withheld: "the verdict could not be sent safely",
@@ -119,6 +179,11 @@ const reasons: Record<string, string> = {
   steward_failed: "the check could not finish on the Mac",
   steward_busy: "the Mac was busy or on another commit",
   steward_unavailable: "the app on the Mac cannot run this check yet",
+  part_waits_for_founder: "the next thing in the plan is a founder's own step, with nothing to build after it",
+  part_finished: "every step of the plan is done",
+  part_plan_unreadable: "the Mac could not read the plan at this version of the code",
+  part_files_refused: "the plan names files a job may never change",
+  part_nothing_passed: "the first step did not pass its checks, so there is nothing to show",
 };
 export const reasonText = (code: string | null | undefined) =>
   !code ? "no reason given" : reasons[code] ?? code.replaceAll("_", " ");
@@ -126,20 +191,25 @@ export const reasonText = (code: string | null | undefined) =>
 export type Tone = "neutral" | "accent" | "warn" | "ok";
 export type JobStatus = { label: string; tone: Tone; needsYou: boolean };
 
-const macName = (job: WorkerJobView, devices: Pick<WorkerDeviceView, "id" | "name">[], id = job.worker) =>
+const macName = (job: WorkerJobView, devices: Pick<WorkerDeviceView, "id" | "name">[], id = job.worker) => id === cloudDevice ? cloudName :
   devices.find(device => device.id === id)?.name ?? (id && id === job.proposedBy ? job.proposedByName : null) ?? "a Mac";
 
 /** The one-line state shown in lists and as the job's tag. */
 export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "id" | "name">[] = []): JobStatus {
   switch (job.state) {
     case "queued": return { label: "Queued", tone: "neutral", needsYou: false };
-    case "claimed": case "discovery": return { label: "Planning on " + macName(job, devices), tone: "accent", needsYou: false };
+    case "claimed": case "discovery": return job.cloud ? { label: "Planning in the cloud", tone: "accent", needsYou: false } : { label: "Planning on " + macName(job, devices), tone: "accent", needsYou: false };
     case "awaiting_plan_approval":
       return needsApproval(job) ? { label: "Needs your approval", tone: "warn", needsYou: true }
-        : { label: "Waiting for the Mac", tone: "accent", needsYou: false };
-    case "running": return { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
-    case "candidate_ready": case "awaiting_delivery":
+        : { label: job.cloud ? "Starting in the cloud" : "Waiting for the Mac", tone: "accent", needsYou: false };
+    case "running": return job.cloud ? { label: "Building in the cloud", tone: "accent", needsYou: false } : { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
+    case "candidate_ready": case "awaiting_delivery": {
+      const delivery = jobDelivery(job)?.state, ship = jobShip(job);
+      if (ship) { const { label, tone } = shipText(ship); return { label: "Pull request · " + label.toLowerCase(), tone, needsYou: ship.state === "ready" }; }
+      if (delivery === "opened") return { label: "Draft pull request ready", tone: "ok", needsYou: false };
+      if (delivery === "opening" || delivery === "requested" || delivery === "planned") return { label: "Opening a draft pull request", tone: "accent", needsYou: false };
       return { label: isJudgeJob(job) ? "Verdict ready" : isStewardJob(job) ? "Report ready" : "Result ready", tone: "ok", needsYou: false };
+    }
     case "paused": return { label: "Paused", tone: "neutral", needsYou: false };
     case "stalled": return { label: "Stalled", tone: "warn", needsYou: false };
     case "failed": return { label: "Failed · " + reasonText(job.reason), tone: "warn", needsYou: false };
@@ -148,11 +218,11 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
   }
 }
 
-export const steps = ["Prompt", "Plan", "Approved in HQ", "Confirmed on Mac", "Run", "Report"] as const;
+export const steps = ["Prompt", "Plan", "Approved in HQ", "Mac’s go-ahead", "Run", "Report"] as const;
 /** A judge job goes through the same two approvals. It then reads and judges; it builds nothing. */
-export const judgeSteps = ["Manifesto", "Plan", "Approved in HQ", "Confirmed on Mac", "Judge (read only)", "Verdict"] as const;
+export const judgeSteps = ["Manifesto", "Plan", "Approved in HQ", "Mac’s go-ahead", "Judge (read only)", "Verdict"] as const;
 /** A steward job: the same two approvals, then one read-only check and its report. */
-export const stewardSteps = ["Check", "Plan", "Approved in HQ", "Confirmed on Mac", "Run (read only)", "Report"] as const;
+export const stewardSteps = ["Check", "Plan", "Approved in HQ", "Mac’s go-ahead", "Run (read only)", "Report"] as const;
 const openStates = ["queued", "claimed", "discovery", "awaiting_plan_approval", "running", "candidate_ready", "paused", "stalled"];
 /** The open job of one check, if there is one: a check is queued once at a time. */
 export const openStewardJob = (jobs: Pick<WorkerJobView, "kind" | "steward" | "state" | "goal">[], agent: string) =>
@@ -180,10 +250,14 @@ export function jobTitle(objective: string | null | undefined, goal: string) {
   return first ? (first.length > 140 ? first.slice(0, 139) + "…" : first) : "Job " + goal.slice(0, 8);
 }
 
-export type PlanTask = { component: string; order: string; files: string[]; checks: string; difficulty: string; builder: string; reviewer: string; instructions: string };
+export type PlanTask = { component: string; order: string; files: string[]; checks: string; difficulty: string; builder: string; reviewer: string;
+  /** Who takes over when the open model that builds this task cannot finish it. Empty when the plan names nobody. */
+  backup: string; instructions: string };
 /** localCorrections and localMinutes are present when the local model builds a task; cloudCorrections and cloudMinutes when a cloud model does. */
 export type PlanLimits = { sessions: string; tasks: string; starts: string; maxStarts: string; corrections: string; minutes: string;
-  localCorrections: string; localMinutes: string; cloudCorrections: string; cloudMinutes: string };
+  localCorrections: string; localMinutes: string; cloudCorrections: string; cloudMinutes: string;
+  /** Corrections for an agent that took over from an open model. */
+  backupCorrections: string };
 /** The cloud service and model that build the simple tasks: where their code is sent. */
 export type OpenModel = { backend: string; model: string };
 /** A plan the Mac made from a prose goal: the goal, the agent that planned it and its one read-only start. */
@@ -195,7 +269,17 @@ export type KnownPlan = { kind: "plan"; format: string; base: string; key: strin
   /** The cloud service and model that build the simple tasks, when the plan uses one. */
   openModel: OpenModel | null;
   /** What the Mac planned around: subscriptions out of tokens, and "cloud" when the free tier was at its limit. */
-  unavailable: string[] };
+  unavailable: string[];
+  /** What happens to a finished result: a draft pull request, or the patches stay on the Mac. Null in an older plan. */
+  delivery: PlanDelivery | null;
+  /** The approved loop: how many rounds and hours, and what it waits for. Null when the plan runs once. */
+  loop: (Loop & { text: string }) | null;
+  /** What HQ told the planner, word for word. Null when it was told nothing. */
+  context: JobContext | null;
+  /** What every agent of the job reads beside it. Null: an older HQ app, or a job no agent planned. */
+  notes: PlanNotes | null;
+  /** What the planner understood from the founder's picture. */
+  picture: { file: string; saw: string } | null };
 export type Pair = { key: string; value: string };
 export type FallbackPlan = { kind: "fallback"; pairs: Pair[] };
 
@@ -227,7 +311,7 @@ export function flatten(value: unknown, limit = 200): Pair[] {
 /** The plan exactly as `packetPlan()` in hq-mac/worker.mjs builds it, or a key/value fallback for anything else. */
 export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
   if (plan === null || plan === undefined) return null;
-  if (isObject(plan) && typeof plan.format === "string" && plan.format.startsWith("threadflo-hq-mac/") && Array.isArray(plan.tasks) &&
+  if (isObject(plan) && typeof plan.format === "string" && (plan.format.startsWith("threadflo-hq-mac/") || plan.format === cloudFormat) && Array.isArray(plan.tasks) &&
       isObject(plan.limits) && plan.tasks.every(task => isObject(task) && Array.isArray(task.files) && task.files.every(f => typeof f === "string"))) {
     const limits = plan.limits;
     return {
@@ -235,14 +319,19 @@ export function readPlan(plan: unknown): KnownPlan | FallbackPlan | null {
       boundary: text(plan.boundary),
       tasks: (plan.tasks as Record<string, unknown>[]).map(task => ({ component: text(task.component), order: text(task.order),
         files: task.files as string[], checks: text(task.checks), difficulty: text(task.difficulty), builder: text(task.builder),
-        reviewer: text(task.reviewer), instructions: text(task.instructions) })),
+        reviewer: text(task.reviewer), backup: text(task.backup), instructions: text(task.instructions) })),
       limits: { sessions: text(limits.sessions), tasks: text(limits.tasks), starts: text(limits.starts), maxStarts: text(limits.maxStarts),
         corrections: text(limits.corrections), minutes: text(limits.minutes), localCorrections: text(limits.localCorrections),
-        localMinutes: text(limits.localMinutes), cloudCorrections: text(limits.cloudCorrections), cloudMinutes: text(limits.cloudMinutes) },
+        localMinutes: text(limits.localMinutes), cloudCorrections: text(limits.cloudCorrections), cloudMinutes: text(limits.cloudMinutes), backupCorrections: text(limits.backupCorrections) },
       planned: plan.origin === "planned" ? { prose: text(plan.prose), planner: text(plan.planner), planningStarts: text(limits.planningStarts) } : null,
       localModel: text(plan.localModel),
       openModel: isObject(plan.openModel) ? { backend: text(plan.openModel.backend), model: text(plan.openModel.model) } : null,
       unavailable: Array.isArray(plan.unavailable) ? plan.unavailable.filter((item): item is string => typeof item === "string") : [],
+      delivery: planDelivery(plan),
+      loop: planLoop(plan),
+      context: planContext(plan),
+      notes: planNotes(plan),
+      picture: planPicture(plan),
     };
   }
   return { kind: "fallback", pairs: flatten(plan) };
@@ -254,9 +343,22 @@ const errors: Record<string, string> = {
   stale_plan: "The plan changed while you were reading it. The new plan and its fingerprint are shown now.",
   invalid_transition: "That is not possible in the job's current state. The page now shows the latest state.",
   already_queued: "This is already queued.",
+  part_not_merged: "The last part is built from this same version. Merge its pull request and wait a few minutes for HQ to rebuild, then build the next part.",
+  already_running: "The job has already started, so its plan can no longer change.",
   revalidation_required: "The handoff needs to be checked again before it can be queued.",
   origin_denied: "HQ refused the request from this page. Reload and try again.",
   invalid_command: "HQ did not accept that request.",
+  cloud_unset: "Cloud jobs aren’t set up on this HQ yet. Connections → Claude in the cloud says how.",
+  cloud_no_pause: "Work in the cloud can’t be paused. Let it finish, or cancel it.",
+  cloud_no_loop: "A cloud job doesn’t repeat in rounds: Claude runs the tests itself. Turn “Keep going” off, or use a Mac.",
+  cloud_no_picture: "A cloud job can’t see a Slack picture yet. Describe it in words, or use a Mac.",
+  cloud_on_github: "This was built in the cloud. Change or merge its pull request on GitHub, or ask in its Claude session.",
+  delivery_in_progress: "The Mac is working on this job’s pull request right now. Try again in a few minutes.",
+  already_merging: "It is already being merged, or it is merged. Nothing happens twice.",
+  stale_merge: "What was checked changed since you saw it, so this Merge no longer counts. Look at the latest state.",
+  change_limit: "This task was already changed five times. Start a new one that says everything at once.",
+  task_too_long: "With this change the task is too long for a Mac to plan. Start a new one in fewer words.",
+  mac_unavailable: "The Mac that has the patches is no longer enrolled, so nothing can be done with its pull request from HQ.",
   unknown_device: "That Mac is already revoked or no longer enrolled.",
   not_found: "The Mac queue isn't set up on this HQ yet.",
   no_criteria: "This manifesto has no criteria yet, so there is nothing to judge.",
@@ -280,6 +382,7 @@ const errors: Record<string, string> = {
   notes_unstored: "HQ isn't set up for notes yet: its database is missing the notes table (migration 006).",
   unknown_note: "HQ no longer has this note.",
   private_text: "That text looks like it holds a file path or a key. Take it out and try again.",
+  invalid_loop: "Choose 2 to 5 rounds, 1 to 4 hours and at most three tests from the list.",
   not_a_job: "Only a job draft can be queued.",
   item_required: "Choose the map item this job is about first.",
   todos_unstored: "To-dos aren’t set up on this HQ yet: its database is missing the to-do table (migration 008).",
@@ -315,13 +418,39 @@ export const serviceName = (id: string) => Object.hasOwn(serviceNames, id) ? ser
 export const agentName = (id: string) => Object.hasOwn(agentNames, id) ? agentNames[id] : id || "an agent";
 /**
  * Who builds and reviews a task: "Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Codex",
- * "Local model (qwen2.5-coder:32b) · reviewed by Codex", or "Built by Claude Code · reviewed by Codex".
+ * "Local model (qwen2.5-coder:32b) · reviewed by Codex", or "Built by Claude Code · reviewed by Codex". When the plan
+ * names a backup, the open model's name is followed by "then Claude Code if it cannot finish".
  */
-export function taskAgents(task: Pick<PlanTask, "builder" | "reviewer">, plan: Pick<KnownPlan, "localModel"> & Partial<Pick<KnownPlan, "openModel">>) {
-  const reviewer = agentName(task.reviewer);
-  if (task.builder === "cloud") return `Open model on ${plan.openModel ? serviceName(plan.openModel.backend) : "a cloud service"} (${plan.openModel?.model || "model not named"}) · reviewed by ${reviewer}`;
-  return task.builder === "local" ? `Local model (${plan.localModel || "model not named"}) · reviewed by ${reviewer}`
+export function taskAgents(task: Pick<PlanTask, "builder" | "reviewer"> & Partial<Pick<PlanTask, "backup">>, plan: Pick<KnownPlan, "localModel"> & Partial<Pick<KnownPlan, "openModel">>) {
+  const reviewer = agentName(task.reviewer), then = task.backup ? `, then ${agentName(task.backup)} if it cannot finish` : "";
+  if (task.builder === "cloud") return `Open model on ${plan.openModel ? serviceName(plan.openModel.backend) : "a cloud service"} (${plan.openModel?.model || "model not named"})${then} · reviewed by ${reviewer}`;
+  return task.builder === "local" ? `Local model (${plan.localModel || "model not named"})${then} · reviewed by ${reviewer}`
     : `Built by ${agentName(task.builder)} · reviewed by ${reviewer}`;
+}
+/**
+ * How the open model did on the small tasks it was given, from the jobs the founder API returned (the newest 200): tasks it
+ * finished itself, tasks its backup took over, and jobs with such tasks that stopped without a result. The receipt says who
+ * wrote each accepted patch. Null when no job used an open model.
+ */
+export function openModelRecord(jobs: Pick<WorkerJobView, "state" | "plan" | "candidate" | "macApproved">[]) {
+  let own = 0, taken = 0, stopped = 0;
+  for (const job of jobs) {
+    const plan = readPlan(job.plan);
+    const tasks = plan?.kind === "plan" ? plan.tasks.filter(task => task.builder === "cloud" || task.builder === "local") : [];
+    if (!tasks.length) continue;
+    const receipt = isObject(job.candidate) && isObject(job.candidate.receipt) ? job.candidate.receipt : null;
+    if (!receipt) {
+      if (job.state === "failed" && job.macApproved) stopped++;
+      continue;
+    }
+    const patches = Array.isArray(receipt.patches) ? receipt.patches.filter(isObject) : [];
+    for (const task of tasks) {
+      const patch = patches.find(item => Array.isArray(item.files) && item.files.length > 0 && item.files.every(file => task.files.includes(file as string)));
+      if (patch?.builder === task.builder) own++;
+      else if (patch && task.backup && patch.builder === task.backup) taken++;
+    }
+  }
+  return own + taken + stopped ? { own, taken, stopped } : null;
 }
 /**
  * Where code goes when a cloud service builds a task, in the same words as the Mac dialog. Null when no task in the
@@ -361,6 +490,16 @@ export function exhaustedDetail(details: Record<string, unknown>, clock: (value:
   const who = typeof details.provider === "string" ? agentName(details.provider) : "An agent";
   const until = typeof details.until === "string" && !Number.isNaN(Date.parse(details.until)) ? " · until " + clock(details.until) : "";
   return who + until;
+}
+
+/** What a plan says happens at the end, in plain words. */
+export function endsWith(plan: Pick<KnownPlan, "delivery"> & { format?: string }) {
+  if (!plan.delivery) return null;
+  if (plan.format === cloudFormat) return { title: "Opens a draft pull request when it passes",
+    detail: `Claude pushes ${plan.delivery.branch} and opens a draft against main. HQ checks on GitHub that it changes only the files below. Nothing is merged: a founder reviews it and merges it on GitHub.` };
+  return plan.delivery.opens ? { title: "Opens a draft pull request when it passes",
+    detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. Nothing is merged by itself: a founder reviews it, and only a founder’s press on Merge merges it.` }
+    : { title: "Patches stay on the Mac", detail: `No pull request is opened because ${deliveryReason(plan.delivery.reason)}.` };
 }
 
 /** "Planned on Advik's Mac by Gemini from the prose goal". */
