@@ -90,3 +90,4 @@
   .two { grid-template-columns: minmax(0, 1fr); }
 }
 @media (pointer: coarse) { .page.page .filters button { min-height: 44px; } .chats label { padding: 14px 0; } }
+.page.page .from { margin: 36px 0 0; padding-top: 22px; border-top: 1px solid var(--hq-rule); font-size: 16px; line-height: 22px; font-weight: 700; }

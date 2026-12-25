@@ -7,6 +7,7 @@ import { byTopic, entryLine, filterEntries, readResearchView, researchLimits, re
 import { chatName } from "@/lib/living-map/hq-chat-view";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
+import { QuestionPage, Questions, useQuestions } from "./research-questions";
 import type { FromWorker, ToWorker } from "./research-import.worker";
 import base from "./overview.module.css";
 import work from "./hq-work.module.css";
@@ -34,6 +35,10 @@ export function Research({ snapshot }: { snapshot: MapSnapshot }) {
   const [again, setAgain] = useState(0);
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  // What the founders asked HQ itself: its own read, so Research still shows when it fails.
+  const questions = useQuestions(founder);
+  const [asked, setAsked] = useState<string | null>(null);
+  const question = questions.view?.questions.find(item => item.id === asked);
   const items = useMemo<Item[]>(() => snapshot.registry.components.map(item => ({ id: item.id, name: atlas[item.id]?.name ?? item.name })).sort((a, b) => a.name.localeCompare(b.name)), [snapshot.registry]);
   useEffect(() => {
     if (!founder) return;
@@ -54,17 +59,21 @@ export function Research({ snapshot }: { snapshot: MapSnapshot }) {
   if (!view) return page(<p role="status">{failed ? "Research couldn’t be loaded. Try again in a moment." : "Loading Research…"}</p>);
   if (adding) return page(<AddChats items={items} topics={topics} view={view} close={() => { setAdding(false); reload(); }} />);
   if (entry) return page(<Entry key={entry.id + entry.version} entry={entry} items={items} topics={topics} close={() => setOpen(null)} changed={() => { setOpen(null); reload(); }} />);
-  return page(<List view={view} items={items} open={setOpen} add={() => setAdding(true)} />);
+  if (question) return page(<QuestionPage key={question.id} question={question} snapshot={snapshot} model={Boolean(questions.view?.model)} close={() => setAsked(null)} keep={questions.keep}
+    removed={() => { setAsked(null); questions.reload(); }} />);
+  return page(<List view={view} items={items} open={setOpen} add={() => setAdding(true)} top={<Questions view={questions.view} open={setAsked} keep={questions.keep} />} />);
 }
 
-function List({ view, items, open, add }: { view: ResearchView; items: Item[]; open: (id: string) => void; add: () => void }) {
+function List({ view, items, open, add, top }: { view: ResearchView; items: Item[]; open: (id: string) => void; add: () => void; top: React.ReactNode }) {
   const [query, setQuery] = useState(""), [app, setApp] = useState(""), [item, setItem] = useState("");
   const { entries } = view, shown = filterEntries(entries, { query, app, item });
   const apps = [...new Set(entries.map(entry => entry.app))].sort(), used = items.filter(row => entries.some(entry => entry.component === row.id));
   const nameOf = (id: string) => items.find(row => row.id === id)?.name ?? id;
   return <>
-    <header className={work.head}><div><h1>Research</h1><p>What your Claude and ChatGPT chats settled about Threadflo.</p></div>
+    <header className={work.head}><div><h1>Research</h1><p>Ask HQ what an idea would touch, and keep what your Claude and ChatGPT chats settled.</p></div>
       <button type="button" className={work.btn} data-primary disabled={view.state !== "ready"} onClick={add}><Glyph name="plus" />Add chats</button></header>
+    {top}
+    <h2 className={styles.from}>From your chats</h2>
     {view.state !== "ready" && <div className={work.calm} role="status"><strong>{view.state === "unstored" ? "Adding chats isn’t set up yet." : "HQ can’t reach its database right now."}</strong>
       <p>{view.state === "unstored" ? "HQ’s database is missing the Research tables (migration 014). What connected chats saved is shown below." : "Try again in a moment. Nothing was changed."}</p></div>}
     {entries.length > 0 && <>
