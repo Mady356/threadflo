@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { NextRequest } from "next/server";
-import { attentionCount, attentionItems, attentionOrder, defaultContext, foldedSummary, isStalledLong, macRows, recentDecisions, runningCards, runningCount,
+import { attentionCount, attentionItems, attentionOrder, defaultContext, isStalledLong, logisticsCount, macLine, macRows, recentDecisions, reviewCards, runningCards, runningCount, todayParts,
   runningStep, taskFromProgress, type TodayData } from "../lib/living-map/hq-today";
 import { addDays, dueChoices, dueText, editedBy, founderLabelFor, isOverdue, listCount, mainChange, positionBetween, readTodoEdit, readTodosView,
   sourceText, TodoError, todoChangesSince, todoLists, todoProblem, todoSecretMessage, todoText, type TodoView, type TodosView } from "../lib/living-map/hq-todos-view";
@@ -63,7 +63,7 @@ function everything(): TodayData {
 }
 const ctx = { ...defaultContext(now), revisionOf: (id: string) => id === "module:purchase" ? digest("2") : undefined };
 
-test("Needs attention lists every kind with one action, most urgent first, and the badge counts all of them", () => {
+test("every kind of row has one action and a home: Today shows what waits on a founder, and Logistics counts its own", () => {
   const items = attentionItems(everything(), ctx);
   assert.deepEqual(items.map(item => item.kind), ["stopped", "tokens", "stalled", "plan", "mac", "question", "renewal", "renewal", "owner_only", "vault",
     "setting", "unfiled", "stale"]);
@@ -90,10 +90,14 @@ test("Needs attention lists every kind with one action, most urgent first, and t
   assert.equal(items.find(item => item.kind === "stale")!.action, "Re-rate");
   // Nothing about a secret's value: a setting is named, never shown.
   assert.doesNotMatch(JSON.stringify(items), /[0-9a-f]{32}/);
-  // Five are shown; the rest fold into one line. The count beside Today is every item.
-  assert.equal(foldedSummary(items.slice(5)), "8 more, less urgent: 1 open question, 2 renewals, 1 one-person account, 1 account missing from the vault, 1 setting to fix, 1 unfiled note, 1 rating out of date");
-  assert.equal(foldedSummary([]), "");
-  assert.equal(attentionCount(everything(), ctx.revisionOf, now), items.length);
+  // Today v3: only what waits on a founder is on top and in the count beside Today. Stopped jobs and spent subscriptions
+  // sit with Active work, Logistics counts its own rows, and unfiled notes and out-of-date ratings are not on Today.
+  const parts = todayParts(items);
+  assert.deepEqual(parts.waiting.map(item => item.kind), ["stalled", "plan", "question"]);
+  assert.deepEqual([parts.stopped.length, parts.tokens.length, parts.logistics.map(item => item.kind)], [1, 1, ["renewal", "renewal", "owner_only", "vault", "setting"]]);
+  assert.equal(attentionCount(everything(), ctx.revisionOf, now), 3);
+  assert.equal(logisticsCount(everything(), now), 5);
+  assert.equal(logisticsCount(null, now), 0);
   assert.equal(attentionCount(null, ctx.revisionOf, now), 0);
 });
 
@@ -291,4 +295,19 @@ test("a founder's list can be named by HQ user id, which wins over the email gue
   // A label HQ does not know, or an id not listed, falls back to the email guess.
   assert.equal(configuredFounderLabel(people, "85d45fdb-af91-4a8b-a0b3-2f3a5c3b1122", "85d45fdb-af91-4a8b-a0b3-2f3a5c3b1122:someone"), null);
   assert.equal(founderLabelFor(people, { id: "00000000-0000-4000-8000-000000000000", email: "mady@example.com" }, setting), "mady");
+});
+
+test("Active work also lists finished jobs whose draft pull request waits for a founder, and says the Macs in one line", () => {
+  const opened = (number: number, ship?: string) => ({ delivery: { state: "opened", number, attempt: 1, branch: "hq/job-" + number },
+    ...(ship && { ship: { state: ship, attempt: 0 } }) });
+  const ready = job({ state: "awaiting_delivery", worker: madysMac, title: "One wording change", candidate: opened(190), updatedAt: iso(30) });
+  const data: TodayData = { devices, jobs: [ready,
+    job({ state: "awaiting_delivery", worker: madysMac, title: "Merged already", candidate: opened(188, "merged") }),
+    job({ state: "awaiting_delivery", worker: madysMac, title: "No pull request", candidate: {} }),
+    job({ state: "awaiting_delivery", worker: madysMac, title: "Old", candidate: opened(120), updatedAt: iso(8 * 24 * 60) }),
+    job({ state: "awaiting_delivery", worker: madysMac, title: "A verdict", kind: "assess", candidate: opened(191) })] };
+  const cards = reviewCards(data, ctx);
+  assert.deepEqual(cards.map(card => [card.title, card.tag, card.tone, card.line, card.goal]), [["One wording change", "Ready to review", "ok", "Draft pull request 190", ready.goal]]);
+  assert.equal(macLine(macRows(devices, [job({ state: "running", worker: madysMac, leaseExpiresAt: new Date(now + 60_000).toISOString() })], now)), "Mady’s Mac is busy · Advik’s Mac is free");
+  assert.equal(macLine([]), "");
 });
