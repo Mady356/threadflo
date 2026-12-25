@@ -69,6 +69,10 @@ export function Connections() {
               href="/more/integrations/zoho"
             />
           </section>
+          {providers.forwardBills ? <section aria-label="Purchases">
+            <Heading>Purchases</Heading>
+            <RecordRow title="Forward bills" detail="Send a bill on WhatsApp, get a draft purchase" value="Open" href="/more/integrations/forward-bills" />
+          </section> : null}
           <section aria-label="Selling">
             <Heading>{offered(razorpay?.state) ? "Selling and payments" : "Selling"}</Heading>
             <RecordRow title="Shopify" detail={shopify?.accountName || "Store name and product count"} value={CHANNEL_VALUE[shopify?.state || "unavailable"]} href="/more/integrations/shopify" />

@@ -104,6 +104,7 @@ export const SUITES = [
   { name: 'agents-supplier-po-chaser', area: 'Purchase-order chaser: open, overdue, short and over-supplied lines', cmd: npm('test:agents:supplier-po-chaser'), script: 'test:agents:supplier-po-chaser' },
   { name: 'agents-supplier-scorecard', area: 'Supplier scorecard: sample-gated delivery, QC, returns and price counts', cmd: npm('test:agents:supplier-scorecard'), script: 'test:agents:supplier-scorecard' },
   { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
+  { name: 'bill-inbox', area: 'Bills forwarded on WhatsApp: linking, limits, retries and the draft purchase', cmd: npm('test:bill-inbox'), script: 'test:bill-inbox' },
   { name: 'photo-reading', area: 'Product photo details from the hosted reader: questions, checks and dispatch', cmd: npm('test:photo-reading'), script: 'test:photo-reading' },
   { name: 'piece-codes', area: 'Short piece codes: assignment, lookup, printing and barcode guns', cmd: npm('test:piece-codes'), script: 'test:piece-codes' },
   { name: 'scanner-camera-controls', area: 'Label camera torch and zoom appear only when the phone offers them', cmd: nodeTest('scripts/scanner-camera-controls.test.ts'), requires: ['scripts/scanner-camera-controls.test.ts'] },
