@@ -27,7 +27,7 @@ export function judgeAction(input: { queue: "loading" | "ready" | "unset" | "fai
   if (input.queue === "failed") return off("Couldn’t reach the Mac queue.");
   const job = openJudgeJob(input.jobs, input.component);
   if (job) return off("A judge job for this item is already open.", job.goal);
-  return { enabled: true, reason: "Two agents on a founder’s Mac read the code and judge each criterion. It runs only after a founder approves the plan and a person confirms it on the Mac.", job: null };
+  return { enabled: true, reason: "Two agents on a founder’s Mac read the code and judge each criterion. It runs only after a founder approves the plan. Then a person confirms it on the Mac, unless that Mac runs small jobs without asking.", job: null };
 }
 
 const words: Record<CriterionVerdict, { label: string; tone: Tone }> = {

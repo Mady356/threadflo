@@ -1,0 +1,13 @@
+Date,Particulars,Voucher Type,Supplier Invoice No.,GSTIN/UIN,Taxable Value,Integrated Tax,Central Tax,State Tax
+3-Nov-26,Fictional Zari Mills,Purchase,fzm-12/26-27,24ZZZFS0101Z1Z6,"1,00,000.00",5000.00,,
+12-Nov-26,Fictional Zari Mills,Purchase,FZM/19,24ZZZFS0101Z1Z6,40000.00,2000.00,,
+05/11/2026,Fictional Dye House,Purchase,DH-501,27ZZZFS0102Z1ZZ,20000.00,,500.00,450.00
+06/11/2026,Fictional Dye House,Purchase,DH-502,27ZZZFS0102Z1ZZ,10000.50,,250.00,250.00
+10-11-2026,Fictional Block Prints,Purchase,BP/77,08ZZZFS0103Z1ZY,60000.00,3000.00,,
+14-11-2026,Fictional Block Prints,Purchase,BP/78,08ZZZFS0103Z1ZY,30000.00,1500.00,,
+2026-11-16,Fictional Silk Traders,Purchase,ST-9,09ZZZFS0104Z1ZV,20000.00,1000.00,,
+2026-11-17,Fictional Weave Co,Purchase,WB-11,19ZZZFS0106Z1ZS,8000.00,400.00,,
+2026-11-17,Fictional Weave Co,Purchase,WB/011,19ZZZFS0106Z1ZS,8000.00,400.00,,
+2026-11-20,Fictional Zari Mills,Purchase,FZM/0025/26-27,24ZZZFS0101Z1Z7,50000.00,2500.00,,
+2026-11-18,Fictional Zari Mills,Debit Note,CN/004,24ZZZFS0101Z1Z6,2000.00,100.00,,
+2026-11-21,Fictional Local Tailor,Purchase,LT-3,,1500.00,,0.00,0.00

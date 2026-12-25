@@ -1,0 +1,224 @@
+{
+  "schema": "materials-plan-snapshot-v1",
+  "businessId": "BIZ-SYN-NEELKAMAL",
+  "timezone": "Asia/Kolkata",
+  "asOf": "2026-12-20T04:30:00Z",
+  "policy": { "atRiskBufferDays": 7 },
+  "plan": [
+    {
+      "id": "PR-1",
+      "designId": "D-201",
+      "size": "Free",
+      "pieces": 50,
+      "stageDates": {
+        "dyeing_start": "2027-01-12",
+        "karigar_issue": "2027-01-19"
+      },
+      "sourceId": "FP-SYN-SAREE"
+    },
+    {
+      "id": "PR-2",
+      "designId": "D-202",
+      "size": "M",
+      "pieces": 30,
+      "stageDates": {
+        "dyeing_start": "2027-01-05",
+        "karigar_issue": "2027-01-08"
+      },
+      "sourceId": "FP-SYN-KURTA"
+    },
+    {
+      "id": "PR-3",
+      "designId": "D-202",
+      "size": "L",
+      "pieces": 20,
+      "stageDates": {
+        "dyeing_start": "2027-01-05",
+        "karigar_issue": "2027-01-08"
+      },
+      "sourceId": "FP-SYN-KURTA"
+    },
+    {
+      "id": "PR-4",
+      "designId": "D-299",
+      "size": "M",
+      "pieces": 10,
+      "stageDates": {
+        "dyeing_start": "2027-01-05",
+        "karigar_issue": "2027-01-08"
+      }
+    }
+  ],
+  "bom": [
+    {
+      "id": "B-01",
+      "designId": "D-201",
+      "size": null,
+      "materialId": "MAT-SILK-BASE",
+      "quantityPerPiece": 6.3,
+      "unit": "m",
+      "neededAt": "dyeing_start",
+      "wastagePct": 2
+    },
+    {
+      "id": "B-02",
+      "designId": "D-201",
+      "size": null,
+      "materialId": "MAT-ZARI",
+      "quantityPerPiece": 0.05,
+      "unit": "kg",
+      "neededAt": "karigar_issue"
+    },
+    {
+      "id": "B-03",
+      "designId": "D-201",
+      "size": null,
+      "materialId": "MAT-DYE-RANI",
+      "quantityPerPiece": 0.02,
+      "unit": "kg",
+      "neededAt": "dyeing_start"
+    },
+    {
+      "id": "B-04",
+      "designId": "D-201",
+      "size": null,
+      "materialId": "MAT-LATKAN",
+      "quantityPerPiece": 4,
+      "unit": "pcs",
+      "neededAt": "karigar_issue"
+    },
+    {
+      "id": "B-05",
+      "designId": "D-202",
+      "size": null,
+      "materialId": "MAT-COTTON",
+      "quantityPerPiece": 2.5,
+      "unit": "m",
+      "neededAt": "dyeing_start"
+    },
+    {
+      "id": "B-06",
+      "designId": "D-202",
+      "size": null,
+      "materialId": "MAT-LINING",
+      "quantityPerPiece": 2,
+      "unit": "m",
+      "neededAt": "karigar_issue"
+    },
+    {
+      "id": "B-07",
+      "designId": "D-202",
+      "size": null,
+      "materialId": "MAT-THREAD",
+      "quantityPerPiece": null,
+      "unit": "cone",
+      "neededAt": "karigar_issue"
+    },
+    {
+      "id": "B-08",
+      "designId": "D-202",
+      "size": null,
+      "materialId": "MAT-BUTTON",
+      "quantityPerPiece": 6,
+      "unit": "pcs",
+      "neededAt": "karigar_issue"
+    }
+  ],
+  "materials": [
+    {
+      "id": "MAT-SILK-BASE",
+      "name": "Synthetic silk base fabric",
+      "kind": "fabric",
+      "unit": "m",
+      "onHand": 120,
+      "supplierId": "SUP-SYN-1",
+      "leadTimeDays": 10
+    },
+    {
+      "id": "MAT-ZARI",
+      "name": "Synthetic zari thread",
+      "kind": "zari",
+      "unit": "kg",
+      "onHand": 1,
+      "supplierId": "SUP-SYN-2",
+      "leadTimeDays": 28
+    },
+    {
+      "id": "MAT-DYE-RANI",
+      "name": "Synthetic rani dye",
+      "kind": "dye",
+      "unit": "kg",
+      "onHand": 2,
+      "supplierId": "SUP-SYN-3",
+      "leadTimeDays": 5
+    },
+    {
+      "id": "MAT-LATKAN",
+      "name": "Synthetic latkans",
+      "kind": "latkans",
+      "unit": "pcs",
+      "onHand": null,
+      "supplierId": "SUP-SYN-4",
+      "leadTimeDays": 7
+    },
+    {
+      "id": "MAT-COTTON",
+      "name": "Synthetic cotton",
+      "kind": "fabric",
+      "unit": "m",
+      "onHand": 40,
+      "supplierId": "SUP-SYN-1",
+      "leadTimeDays": null
+    },
+    {
+      "id": "MAT-LINING",
+      "name": "Synthetic lining",
+      "kind": "lining",
+      "unit": "m",
+      "onHand": 200,
+      "supplierId": "SUP-SYN-1",
+      "leadTimeDays": 6
+    },
+    {
+      "id": "MAT-THREAD",
+      "name": "Synthetic sewing thread",
+      "kind": "thread",
+      "unit": "cone",
+      "onHand": 30,
+      "supplierId": "SUP-SYN-5",
+      "leadTimeDays": 3
+    },
+    {
+      "id": "MAT-BUTTON",
+      "name": "Synthetic buttons",
+      "kind": "buttons",
+      "unit": "dozen",
+      "onHand": 20,
+      "supplierId": "SUP-SYN-5",
+      "leadTimeDays": 3
+    }
+  ],
+  "openPurchaseOrders": [
+    {
+      "id": "PO-SYN-1",
+      "materialId": "MAT-SILK-BASE",
+      "outstanding": 100,
+      "unit": "m",
+      "expectedOn": "2027-01-05"
+    },
+    {
+      "id": "PO-SYN-2",
+      "materialId": "MAT-COTTON",
+      "outstanding": 50,
+      "unit": "m",
+      "expectedOn": null
+    },
+    {
+      "id": "PO-SYN-3",
+      "materialId": "MAT-LINING",
+      "outstanding": 40,
+      "unit": "m",
+      "expectedOn": "2027-02-01"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { announce, workerRoute } from "@/lib/living-map/hq-worker-http";
+import { announce, announceStart, workerRoute } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom } from "@/lib/living-map/hq-notify";
 import { report } from "@/lib/living-map/hq-worker";
 
@@ -12,5 +12,6 @@ export const POST = workerRoute(async (db, device, body) => {
   const answer = await report(db, device, body);
   // Founders are told after the Mac has its answer. Nothing about a notification can change or delay that answer.
   announce(db, noticeFrom("report", body, answer));
+  announceStart(db, body, answer);
   return answer;
 }, 262144);

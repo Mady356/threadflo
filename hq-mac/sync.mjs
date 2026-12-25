@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {sensitive,write,fingerprint,Stop} from './handoff.mjs';
 import {total} from './batch.mjs';
+import {openDocument} from './review.mjs';
 import {overlap} from './objective.mjs';
 export const valid=x=>typeof x==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
 const check=x=>{if(!x)throw new Stop('Local evidence changed or incomplete. Inspect saved files.')};
@@ -24,7 +25,7 @@ function summary(s){
 function record(meta,ledger,rounds,ok,cases=0,staticOnly=0){
  const u=total(ledger),elapsed=Math.max(0,...ledger.map(l=>(l.exited||l.finished||l.started||0)-meta.started));
  const timeline=ledger.map(l=>({provider:l.provider,task:l.task,role:l.role||'review',start:Math.max(0,(l.spawned||l.started)-meta.started),...((l.exited||l.finished)?{duration:Math.max(0,(l.exited||l.finished)-(l.spawned||l.started))}:{}),...([l.usage?.input,l.usage?.output].every(n=>Number.isSafeInteger(n)&&n>=0)?{input:l.usage.input,output:l.usage.output}:{}),...(Number.isFinite(l.usage?.usd)?{usd:l.usage.usd}:{})}));
- return {...meta,timeline,state:ok&&rounds.length&&rounds.every(r=>r.tests==='passed'&&r.verdict==='pass')?'review':'attention',cases,staticOnly,launches:ledger.length,usd:u.knownUSD,unknown:u.missingUSD,overlap:overlap(ledger),elapsed,rounds}
+ return {...meta,timeline,state:ok&&rounds.length&&rounds.every(r=>r.tests==='passed'&&(r.verdict==='pass'||r.open>0))?'review':'attention',cases,staticOnly,launches:ledger.length,usd:u.knownUSD,unknown:u.missingUSD,overlap:overlap(ledger),elapsed,rounds}
 }
 export function bundle(root,ref,include=true){
  const {id,type}=ref;check(valid(id));
@@ -61,11 +62,12 @@ export function bundle(root,ref,include=true){
    const reviewer=m.builder==='claude'?'codex':'claude';
    const observed=s.ledger.findLast(x=>x.task===i+1&&x.role==='review')?.provider;
    const tests=row.tests?.ok?'passed':row.tests?'failed':'unknown',verdict=row.verdict||'incomplete';
-   const pass=c.phase==='review'&&tests==='passed'&&verdict==='pass'&&row.review?.sha256===m.sha256;
+   const open=openDocument(c.snapshot,row,m.files,row.checks)?row.review.findings.length:0;
+   const pass=c.phase==='review'&&tests==='passed'&&(verdict==='pass'||open>0)&&row.review?.sha256===m.sha256;
    if(ok)check(pass&&observed&&observed!==m.builder);
    if(pass&&ok&&replay){const entry=replay.results.find(x=>x.sha256===m.sha256);check(entry);cases+=entry.count;if(!entry.count)staticOnly++}
    else if(pass){cases+=row.tests.count||0;if(!row.tests.count)staticOnly++}
-   const r={task:i+1,round:row.number,files:m.files,builder:m.builder,reviewer:observed||reviewer,verdict,tests,sha256:m.sha256,...summary(row.review?.summary)};
+   const r={task:i+1,round:row.number,files:m.files,builder:m.builder,reviewer:observed||reviewer,verdict,tests,sha256:m.sha256,...(open?{open}:{}),...summary(row.review?.summary)};
    const receipt=replay?.results?.find(x=>x.sha256===m.sha256)||row.tests;
    if(receipt?.metric)r.measurement={...receipt.metric,cases:receipt.count};
    if(row.tests?.detail&&!privateText(row.tests.detail))r.checkDetail=row.tests.detail.replace(/[\x00-\x1f]/g,' ').trim().slice(0,480);

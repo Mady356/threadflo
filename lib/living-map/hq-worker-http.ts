@@ -6,6 +6,15 @@ import { isOperator, operatorIds } from "@/lib/observability/operators";
 import { hostedDatabase, withHostedLedger } from "./hosted-ledger";
 import { deliverNotice, type NoticeJob, type WorkerNotice } from "./hq-notify";
 import { slackConfig } from "./hq-slack";
+import { dispatchCloud } from "./hq-cloud";
+import { cloudConfig } from "./hq-cloud-config";
+import { founderLabels } from "./hq-logistics";
+import { notesApi } from "./hq-slack-notes";
+import { componentRegistry } from "./component-workspace-server";
+import { atlas } from "./atlas";
+import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
+import { refreshPlan, refreshResult, threadNotice, threadShip, threadStarted, type PlansDeps, type ThreadDeps } from "./hq-slack-plans";
+import { configuredFounderLabel } from "./hq-todos-view";
 import { authenticateWorker, WorkerError, type WorkerDevice } from "./hq-worker";
 
 export const workerReply = (value: unknown, status = 200) => NextResponse.json(value, { status, headers });
@@ -61,6 +70,55 @@ async function noticeReaders(founders: string[], job: NoticeJob) {
 /** Everyone who may read HQ now: an operator who is also a founder. */
 export const currentFounders = () => [...operatorIds()].filter(id => isOperator(id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? ""));
 
+const labelSetting = () => process.env.THREADFLO_HQ_FOUNDER_LABELS;
+/** The HQ account THREADFLO_HQ_FOUNDER_LABELS gives a label, only if exactly one current founder has it. */
+export function founderAccount(label: string): string | null {
+  const own = currentFounders().filter(id => configuredFounderLabel(founderLabels(), id, labelSetting()) === label);
+  return own.length === 1 ? own[0] : null;
+}
+export const founderOf = (account: string | null) => account ? configuredFounderLabel(founderLabels(), account, labelSetting()) : null;
+function threads(): ThreadDeps | null {
+  const config = slackConfig();
+  return config && { config, send: notesApi(config), label: founderOf };
+}
+/** What a change asked on the job's page needs. Without Slack set up nothing is posted, and the follow-up is made all the same. */
+export function changeDeps(db: Pool): PlansDeps {
+  const known = threads(), components = componentRegistry();
+  return { config: known?.config ?? { token: "", signingSecret: "", channel: "", team: "", origin: "" }, send: known?.send ?? (async () => null), label: founderOf, account: founderAccount,
+    founders: new Map(), match: [], understand: null, items: components.components.map(item => ({ id: item.id, name: atlas[item.id]?.name ?? item.name })),
+    pin: { repository, baseline: components.revision }, tell: notice => announce(db, notice), cloud: Boolean(cloudConfig()) };
+}
+const afterwards = (task: () => Promise<unknown>) => {
+  const run = () => task().catch(error => console.error("[hq-slack-plans] not sent", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown")));
+  try { after(run); } catch { void run(); }
+};
+/** A founder approved, paused, resumed, cancelled or merged somewhere else: the plan and the result shown in a Slack thread are redrawn. */
+export function redrawPlan(db: Pool, goal: unknown) {
+  const deps = threads();
+  if (deps && typeof goal === "string") afterwards(async () => { await refreshPlan(db, goal, deps); await refreshResult(db, goal, deps); });
+}
+/** A Mac answered about a job's open pull request: its Slack thread says so. "Still building" is not news. */
+export function announceShip(db: Pool, input: Record<string, unknown>, output: unknown) {
+  const deps = threads(), out = output as { ship?: unknown; live?: unknown } | null;
+  if (deps && typeof input.goal === "string" && typeof out?.ship === "string" && out.live !== "waiting") afterwards(() => threadShip(db, input.goal as string, deps));
+}
+/** A Mac moved a job to running: its Slack thread, if it has one, says so. */
+export function announceStart(db: Pool, input: Record<string, unknown>, output: unknown) {
+  const deps = threads();
+  if (deps && input.state === "running" && typeof input.goal === "string" && (output as { state?: unknown } | null)?.state === "running") afterwards(() => threadStarted(db, input.goal as string, deps));
+}
+/**
+ * Starts the cloud jobs that are due (hq-cloud.ts), after the request that made one due has been answered. Cheap when
+ * nothing is due, and safe to ask twice: each start is taken by one request only.
+ */
+export function kickCloud(db: Pool) {
+  const config = cloudConfig(), deps = threads();
+  if (config) afterwards(() => dispatchCloud(db, config, {
+    started: start => start.stage === "build" && deps ? threadStarted(db, start.goal, deps) : undefined,
+    failed: (start, reason) => { announce(db, { kind: "failed", goal: start.goal, key: String(start.fence), reason }); redrawPlan(db, start.goal); },
+  }));
+}
+
 /**
  * Tells founders about a queue event after the request that caused it has been answered: on their browsers and in the
  * founders' Slack channel when it is set up. The queue never waits for a push service or Slack and never fails because
@@ -68,7 +126,8 @@ export const currentFounders = () => [...operatorIds()].filter(id => isOperator(
  */
 export function announce(db: Pool, notice: WorkerNotice | null) {
   if (!notice) return;
-  const slack = { config: slackConfig(), founders: currentFounders() };
+  const thread = threads();
+  const slack = { config: slackConfig(), founders: currentFounders(), ...(thread && { thread: (one: WorkerNotice) => threadNotice(db, one, thread) }) };
   const task = () => deliverNotice(db, notice, { readers: noticeReaders, slack }).then(() => undefined, error =>
     console.error("[hq-notify] not sent", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown")));
   try { after(task); } catch { void task(); }

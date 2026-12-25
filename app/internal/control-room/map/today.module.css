@@ -6,7 +6,7 @@
 .surface .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .surface .head h1 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.6px; }
 .surface .head p { margin-top: 6px; color: var(--hq-muted); }
-.surface .head > a { flex: none; margin-top: 8px; white-space: nowrap; }
+.surface .headActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: none; margin-top: 8px; white-space: nowrap; }
 .surface .quietText { margin-top: 18px; color: var(--hq-muted); }
 
 .surface .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }

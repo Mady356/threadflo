@@ -1,5 +1,5 @@
 /**
- * Stored Shopify and Razorpay connections (read-only). Service role only; tokens are AES-GCM ciphertext.
+ * Stored Shopify, Razorpay, Delhivery and Shiprocket connections (read-only use). Service role only; tokens are AES-GCM ciphertext.
  * Nothing here calls a provider.
  */
 import { cookies } from "next/headers";
@@ -7,7 +7,9 @@ import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabas
 import { decryptSecret, encryptSecret, generateOAuthState, keyFromEnv } from "@/lib/integrations/accounting/crypto";
 import { assertOAuthContext, assertOAuthStateMatch } from "@/lib/integrations/accounting/providers/zoho-books/oauth-state";
 
-export type Provider = "shopify" | "razorpay";
+export type Provider = "shopify" | "razorpay" | "delhivery" | "shiprocket";
+/** Stored instead of a read scope for couriers whose tokens could also book, so none is mistaken for read-only. */
+export const UNSCOPED_TOKEN = "unscoped_token";
 export class ProviderError extends Error {
   constructor(message: string, readonly code: string, readonly status = 400) { super(message); }
 }
@@ -73,5 +75,6 @@ export async function summaryFor(businessId: string, provider: Provider, configu
   if (!configured || !storageReady()) return { state: "unavailable" };
   const row = await loadRow(businessId, provider);
   if (!row) return { state: "not_connected" };
-  return { state: row.last_error ? "attention" : "connected", accountName: row.account_name || row.account_id };
+  const signInEnded = Boolean(row.access_expires_at && !row.refresh_ciphertext && Date.parse(row.access_expires_at) <= Date.now());
+  return { state: row.last_error || signInEnded ? "attention" : "connected", accountName: row.account_name || row.account_id };
 }

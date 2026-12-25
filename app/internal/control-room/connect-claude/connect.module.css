@@ -1,0 +1,15 @@
+/* The consent page stands alone: neither the merchant app's shell nor HQ's. Colours are HQ's tokens (docs/architecture/hq-one-hq.md). */
+.page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: #f7f7fa; color: #1b1f35; font: 500 14px/21px Manrope, sans-serif; }
+.card { width: 100%; max-width: 480px; padding: 28px 24px 24px; border: 1px solid #e3e5ec; border-radius: 14px; background: #fff; }
+.card h1 { margin: 0 0 12px; font-family: inherit; font-size: 23px; line-height: 30px; font-weight: 800; }
+.card h2 { margin: 18px 0 6px; font-family: inherit; font-size: 15px; line-height: 22px; font-weight: 700; }
+.card p { margin: 0 0 10px; }
+.card strong { font-weight: 700; }
+.card ul { margin: 0; padding: 0 0 0 18px; list-style: disc; }
+.card li { margin: 0 0 6px; }
+.warn { padding: 10px 12px; border-radius: 10px; background: #fdf3e3; color: #8a5a14; }
+.note { margin-top: 18px !important; color: #646779; font-size: 12px; line-height: 18px; }
+.actions { display: grid; gap: 10px; margin-top: 18px; }
+.actions button { min-height: 44px; border: 1px solid #e3e5ec; border-radius: 10px; background: #fff; color: #1b1f35; font: inherit; font-weight: 700; cursor: pointer; }
+.actions button[value="allow_run"] { border-color: #405f9e; background: #405f9e; color: #fff; }
+.actions button:focus-visible { outline: 2px solid #405f9e; outline-offset: 2px; }
