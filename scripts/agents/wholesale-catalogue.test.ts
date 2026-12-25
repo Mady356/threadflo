@@ -387,3 +387,12 @@ test("renders a PDF with one page per planned page and no other tier's price", a
     ),
   );
 });
+
+test("GST is stated only when the prices are known to include it", () => {
+  const { snapshot, request } = fresh();
+  const silent = planCatalogue(snapshot, request), stated = planCatalogue(snapshot, { ...request, pricesIncludeGst: true });
+  assert.equal(item(silent, "prd-001")!.price, "₹1,299 / piece");
+  assert.equal(item(stated, "prd-001")!.price, "₹1,299 / piece, with GST");
+  const last = stated.pages.at(-1)!;
+  assert.match(last.kind === "contact" ? last.note : "", /include GST/);
+});

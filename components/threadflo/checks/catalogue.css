@@ -1,0 +1,6 @@
+.tf-app .tf-check-catalogue { margin: 0; }
+.tf-app .tf-check-choice { display: flex; align-items: center; gap: 12px; min-height: 57px; padding: 8px 0; border-bottom: 1px solid var(--tf-border); cursor: pointer; }
+.tf-app .tf-check-choice input { flex: none; width: 20px; height: 20px; margin: 0; }
+.tf-app .tf-check-choice > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.tf-app .tf-check-choice strong { font: 500 14px/20px var(--tf-font); }
+.tf-app .tf-check-choice small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
