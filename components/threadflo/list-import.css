@@ -81,3 +81,58 @@
 .tf-app:has(.tf-import-task) > .tf-tabbar {
   display: none;
 }
+
+/* Use your own Excel or CSV: one inline panel on the import screen. */
+.tf-own-file {
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  background: var(--tf-card);
+  min-width: 0;
+}
+
+.tf-own-file > .tf-eyebrow { margin: 4px 0 0; }
+.tf-own-file .tf-field small { display: block; font-size: 12px; line-height: 1.4; }
+.tf-own-file .tf-field.tf-watch small { color: var(--tf-warning); }
+.tf-own-file .tf-field select { text-overflow: ellipsis; }
+.tf-own-file input[type="file"] { min-height: 44px; max-width: 100%; font: 400 13px/20px var(--tf-font); }
+.tf-own-file-count { font: 600 15px/20px var(--tf-font); }
+
+.tf-own-file-list { list-style: none; margin: 0; padding: 0; }
+.tf-own-file-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tf-border);
+  font: 400 13px/20px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-own-file-list li:last-child { border-bottom: 0; }
+
+.tf-own-file-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--tf-muted);
+}
+.tf-own-file-tick input { width: 20px; height: 20px; flex: none; accent-color: var(--tf-primary); }
+
+.tf-own-file-preview {
+  overflow-x: auto;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+}
+.tf-own-file-preview table { border-collapse: collapse; min-width: 100%; font: 400 12px/17px var(--tf-font); }
+.tf-own-file-preview th,
+.tf-own-file-preview td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--tf-border);
+  text-align: left;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tf-own-file-preview th { font: 600 11px/1.3 var(--tf-font); letter-spacing: .06em; text-transform: uppercase; color: var(--tf-muted); }
+.tf-own-file-preview tr:last-child td { border-bottom: 0; }

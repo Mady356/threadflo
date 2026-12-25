@@ -27,6 +27,35 @@ The review shows rows ready for creation, identical existing records and conflic
 
 The browser retains the latest import ID in this browser for the signed-in actor and branch. After a lost confirmation response, **Check import** reads that ID. If rows remain pending, **Resume import** picks up the same job. Recovery can also use the original ID through the authenticated GET after a browser change.
 
+## Starting from the shop's own file
+
+Real shops keep their items, suppliers and customers in their own Excel sheets and Tally exports, with their own column names. With the switch on, **Import / export** shows **Use your own Excel or CSV** above the template upload. An owner or admin (or the Threadflo team signed in as an admin of the shop) picks one `.xlsx` or `.csv` file, says whether it holds items, suppliers or customers, checks which of the file's columns goes into each template column, and presses **Review import**. From there it is the import described above: the same review, the same confirm, the same row results.
+
+**The switch.** `THREADFLO_START_FROM_FILES` is read on the server only. Only the exact value `1` turns it on. Off (the default) means the control is not shown and `POST /api/workspace/start-from-files` answers 404 before it signs anyone in or reads a byte. The template import does not depend on the switch. The browser learns the state from `/api/workspace/bootstrap` (`flags.startFromFiles`).
+
+**What it does.** `POST /api/workspace/start-from-files?entity=<branch>&kind=<kind>&choices=<json>` takes the file's bytes (up to 2,000,000) and returns what Threadflo understood and the import CSV made from it. `choices` carries only positions and row numbers: the sheet, the header row, a template column → source column map (or `null` for "leave empty") and the row numbers ticked in.
+
+- The file is parsed in memory for that one request (`lib/research/files/tabular.ts`; formulas are never evaluated, macros never run). It is not stored, and no file name, column name or cell is logged. The browser sends the file again for each change of choice.
+- The header row is looked for in the first 15 rows, so title rows above it are fine. The person can pick another row, and another sheet when the workbook has several.
+- The column guesses and the "Needs a look" cases come from the merchant-onboarding engine (`lib/intelligence/merchant-onboarding/`, see `docs/agents/merchant-onboarding.md`). The person's choices override the guesses. A file with no column chosen for Name cannot be converted.
+- Every value in the CSV comes from the person's own rows, not from the engine's cleaned copies, so a 10-digit code or a phone number arrives as written. Four things are tidied so the importer accepts them: a price such as `Rs. 1,450/-`, a state name (turned into its GST state code), an HSN written with dots or spaces, and a customer Type that is not Retail or Wholesale (left empty).
+- The CSV uses the template columns plus the three correction-report columns (`Original row`, `Correction reason`, `Extra cells`). `Original row` holds the row number in the person's file. With those columns present the importer removes the spreadsheet guard that `writeCsv` puts on cells starting with `=`, `+`, `-` or `@`, so `+91 …` reaches the review as written.
+- Files longer than 500 rows are split into parts of up to 500 rows (and never more than 2,000,000 bytes). The screen reviews them one after another: "Part 1 of 3". A source file may hold up to 5,000 rows.
+- Before the review the screen also shows which rows the importer's own check (`prepareMasterCsv`) will ask to be corrected.
+
+**Limits.**
+
+- **One writer.** The route never writes. Its only database call is the importer's own access check (`importAccess` in `lib/server/master-csv.ts`, which runs `merchant_csv_scope` through the read-only `merchant_csv_read`). Records are created only by the existing review and confirm, with their permission checks, operation IDs and row receipts.
+- **Nothing is merged.** Rows that share a code, a GSTIN, a PAN, or a name without a GSTIN, and item names that read alike, are listed under "Needs a look" with their row numbers and are left out of the CSV unless the person ticks them in. In a ledger list, rows whose group says they belong to the other list (customers when importing suppliers, and the reverse) or to neither are treated the same way.
+- **No opening stock.** A quantity column is named under "Not imported" and is never sent anywhere. Stock is counted separately.
+- **No orders, jobs, payments, history, employees, job workers or photos.**
+- **Variants only when the file says so.** `Parent code` is filled only from a column the person mapped to it; then designs are placed before the rows that point at them. Otherwise every row goes in as a stand-alone item with its colour and size.
+- **Supplier links need both halves.** An item row keeps its supplier only when it has the supplier (name or GSTIN) and the supplier's article code, and no parent code. Otherwise the supplier is left off that row and the screen says how many. Import suppliers before items that name one.
+- **File types.** `.xlsx` and comma-separated `.csv` (UTF-8, or the Windows code page Excel uses). The old `.xls` format, tab- or semicolon-separated text, PDFs and pictures are refused in plain words.
+- **Codes already in Threadflo** are not read by this step. The review step checks every row against the saved lists, as it does for any CSV.
+
+Not yet done: a browser run of the panel, and a run on a real shop's Excel or Tally file. The tests use made-up files only (`npm run test:start-from-files`).
+
 ## Export contract
 
 `GET /api/workspace/product-export?entity=<authorised branch>` downloads the signed-in business catalogue across its authorised branches and includes unassigned catalogue records in that business. Explicit per-branch visibility restrictions apply, and archived products are excluded. The requesting branch establishes access. Each record includes its product ID, design ID, design or variant label, branch, business and retained codes, supplier article code, catalogue barcode, category, common attributes, HSN reference, unit, available default prices and linked legacy master ID where present. The retained aliases column contains a JSON array. Blank price fields represent unavailable defaults.

@@ -1,11 +1,11 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { AuthError } from "@/lib/server/auth";
 import { requireOperationalActor } from "@/lib/server/operational/authz";
 import { UUID } from "@/lib/server/sales-workspace";
 import { boundedBody, VisionError } from "@/lib/server/vision-storage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { readCorrectionCell, writeCsv } from "@/lib/threadflo/csv";
-import { correctionColumns, isMasterKind, maxCsvBytes, type ImportRow, type MasterImport } from "@/lib/threadflo/master-csv";
+import { correctionColumns, isMasterKind, maxCsvBytes, type ImportRow, type MasterImport, type MasterKind } from "@/lib/threadflo/master-csv";
 import { prepareMasterCsv } from "./master-csv-validation";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -26,6 +26,15 @@ async function call<T>(name: string, args: Record<string, unknown>) {
     throw new AuthError("The service could not verify the result. Check the original import before confirming again.", 503);
   }
   return data as T;
+}
+
+/**
+ * The importer's own sign-in, role and branch check, for a caller that reads a file and saves nothing.
+ * It asks the database for a saved import under an ID that matches none, so `merchant_csv_scope` runs
+ * exactly as it does for a review, and nothing is read back or written.
+ */
+export async function importAccess(entity: string, kind: MasterKind) {
+  await call("merchant_csv_read", { ...await scope(entity, true), p_kind: kind, p_id: randomUUID(), p_corrections: false });
 }
 
 function csvResponse(filename: string, rows: Iterable<readonly unknown[]>) {
