@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { NextRequest } from "next/server";
 import { accountFlags, accountStatus, entropy, fieldProblem, formatMoney, formatTotal, isDate, linkHost, LogisticsError, looksSecret,
   monthlyCosts, monthlyMinor, needsALook, readFields, secretMessage, statusReasons, upcomingRenewals, type AccountView, type CostView,
-  type SettingView, tabOf } from "../lib/living-map/hq-logistics-view";
+  type SettingView, subscriptions, tabOf } from "../lib/living-map/hq-logistics-view";
 import { settingHint, settingRules, settingsStatus } from "../lib/living-map/hq-logistics-settings";
 import { looksPrivate } from "../lib/living-map/hq-slack-notes";
 import { GET, POST } from "../app/api/internal/hq-worker/logistics/route";
@@ -214,4 +214,24 @@ test("the Logistics API answers founders only: anyone else gets not found, and n
 test("a link to a section of Logistics opens the tab that holds it", () => {
   assert.deepEqual(["", "#logistics-accounts", "#logistics-look", "#logistics-money", "#logistics-settings", "#logistics-devices", "#logistics-connections", "#logistics-contacts", "#logistics-rules"].map(tabOf),
     ["logins", "logins", "logins", "expenses", "setup", "setup", "setup", "people", "people"]);
+});
+
+test("Expenses lists every subscription once, the next to renew first, with what it costs and who pays", () => {
+  const edited = { updatedAt: "2026-12-01T00:00:00Z", updatedBy: "00000000-0000-4000-8000-000000000001" };
+  const account = (over: Record<string, unknown>) => ({ id: String(over.service), service: "", purpose: null, owner: "mady", sharedWith: ["advik"], loginWhere: "Vault", twoFactor: null, plan: null,
+    costAmount: null, costCurrency: null, costCadence: null, payer: null, renewsOn: null, notes: null, ...edited, ...over }) as never;
+  const rows = subscriptions([
+    account({ service: "Vercel", plan: "Pro", costAmount: "20.00", costCurrency: "USD", costCadence: "month", payer: "shared" }),
+    account({ service: "GoDaddy", costAmount: "1099.00", costCurrency: "INR", costCadence: "year", payer: "mady", renewsOn: "2027-01-06" }),
+    account({ service: "Slack" }),
+    account({ service: "Figma", renewsOn: "2027-03-01" }),
+  ], [{ id: "c1", name: "Google Workspace", amount: "1150.00", currency: "INR", cadence: "month", payer: "shared", renewsOn: "2026-12-28", note: "Business Starter", ...edited }], "2026-12-25");
+  // Slack has neither a cost nor a renewal date, so it is not a subscription. Dated rows come first, soonest first.
+  assert.deepEqual(rows.map(row => [row.name, row.kind, row.plan, row.amount, row.payer, row.renewsOn, row.soon]), [
+    ["Google Workspace", "cost", "Business Starter", "1150.00", "shared", "2026-12-28", true],
+    ["GoDaddy", "account", null, "1099.00", "mady", "2027-01-06", true],
+    ["Figma", "account", null, null, null, "2027-03-01", false],
+    ["Vercel", "account", "Pro", "20.00", "shared", null, false],
+  ]);
+  assert.deepEqual(subscriptions([], [], "2026-12-25"), []);
 });

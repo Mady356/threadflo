@@ -260,3 +260,8 @@
   .page.page .tabs button { flex: 1 1 auto; padding: 0 10px; }
 }
 @media (pointer: coarse) { .page.page .tabs button, .page.page .stripHead { min-height: 44px; } }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.page.calm .subs { min-width: 560px; }
+.subs tfoot th, .subs tfoot td { padding: 14px 6px 0 2px; text-align: left; font-size: 14px; line-height: 21px; font-weight: 600; }
+.subs tfoot td b { font-weight: 700; }
+.renews { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }

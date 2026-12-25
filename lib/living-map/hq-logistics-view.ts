@@ -336,6 +336,22 @@ export function upcomingRenewals(accounts: AccountView[], costs: CostView[], tod
   return rows.sort((a, b) => a.renewsOn.localeCompare(b.renewsOn) || a.name.localeCompare(b.name));
 }
 
+export type Subscription = { id: string; kind: "account" | "cost"; name: string; plan: string | null; amount: string | null; currency: Currency | null;
+  cadence: Cadence | null; payer: string | null; renewsOn: string | null; soon: boolean };
+/**
+ * Everything Threadflo pays for, one row each: an account with a cost or a renewal date, and every separate cost.
+ * The next to renew comes first; those with no date follow, by name.
+ */
+export function subscriptions(accounts: AccountView[], costs: CostView[], today: string): Subscription[] {
+  const rows: Subscription[] = [
+    ...accounts.filter(account => account.costAmount || account.renewsOn).map(account => ({ id: account.id, kind: "account" as const, name: account.service, plan: account.plan,
+      amount: account.costAmount, currency: account.costCurrency, cadence: account.costCadence, payer: account.payer, renewsOn: account.renewsOn, soon: false })),
+    ...costs.map(cost => ({ id: cost.id, kind: "cost" as const, name: cost.name, plan: cost.note, amount: cost.amount, currency: cost.currency, cadence: cost.cadence,
+      payer: cost.payer, renewsOn: cost.renewsOn, soon: false })),
+  ].map(row => ({ ...row, soon: Boolean(row.renewsOn && renewsSoon(row.renewsOn, today)) }));
+  return rows.sort((a, b) => Number(!a.renewsOn) - Number(!b.renewsOn) || (a.renewsOn ?? "").localeCompare(b.renewsOn ?? "") || a.name.localeCompare(b.name));
+}
+
 /** Everything the "Needs a look" card lists: flagged accounts, then required settings that are missing. */
 export function needsALook(view: Pick<LogisticsView, "accounts" | "settings" | "today">) {
   const rows: { key: string; title: string; reason: string; account?: string }[] = [];

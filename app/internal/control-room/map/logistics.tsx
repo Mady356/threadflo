@@ -6,7 +6,7 @@ import { isOnline, relativeTime } from "@/lib/living-map/hq-work";
 import {
   accountFlags, accountStatus, cadenceText, fieldProblem, flagLabel, flagTone, formatMoney, formatTotal, limits, linkHost, loginIsLink,
   longDay, LogisticsError, minor, monthlyCosts, needsALook, personName, readFields, secretMessage, serviceIcon, shortDay, statusReasons,
-  tabOf, upcomingRenewals, type AccountFlag, type AccountView, type ContactView, type CostView, type DocumentView, type LogisticsKind,
+  subscriptions, tabOf, type AccountFlag, type AccountView, type ContactView, type CostView, type DocumentView, type LogisticsKind,
   type LogisticsTab, type LogisticsView, type RuleView, type SettingView,
 } from "@/lib/living-map/hq-logistics-view";
 import { settingGroups, settingHint } from "@/lib/living-map/hq-logistics-settings";
@@ -29,7 +29,7 @@ import styles from "./logistics.module.css";
  */
 
 type Tab = LogisticsTab;
-const tabs: [Tab, string][] = [["logins", "Logins"], ["expenses", "Expenses"], ["setup", "Setup"], ["people", "People & docs"]];
+const tabs: [Tab, string][] = [["logins", "Logins"], ["expenses", "Expenses"], ["setup", "Setup"], ["people", "Company papers"]];
 
 
 const endpoint = "/api/internal/hq-worker/logistics";
@@ -159,7 +159,7 @@ export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Q
 
   const money = monthlyCosts(data.accounts, data.costs, data.people);
   const add: Record<Tab, [string, Editing] | null> = { logins: ["Add account", { kind: "account", entry: null }], expenses: ["Add a cost", { kind: "cost", entry: null }],
-    setup: null, people: ["Add a contact", { kind: "contact", entry: null }] };
+    setup: null, people: null };
   return <div className={`${base.surface} ${work.hq} ${styles.page} ${styles.calm}`} data-panel={busy || undefined}>
     <header className={work.head}>
       <div><h1>Logistics</h1>
@@ -252,19 +252,16 @@ function Accounts({ data, compact, selected, open }: { data: LogisticsView; comp
         </button></li>;
     })}</ul>
     : <div className={styles.tableWrap}><table className={styles.table}>
-      <thead><tr><th scope="col">Service</th><th scope="col">Owner</th><th scope="col">Also has access</th><th scope="col">Where the login lives</th>
-        <th scope="col">2FA on</th><th scope="col">Status</th></tr></thead>
+      <thead><tr><th scope="col">Service</th><th scope="col">Who can sign in</th><th scope="col">Where the login lives</th><th scope="col"><span className={styles.hidden}>Status</span></th></tr></thead>
       <tbody>{shown.map(account => {
         const status = accountStatus(account, data.today);
         return <tr key={account.id}>
           <th scope="row"><button type="button" className={styles.service} onClick={() => open(account)} aria-label={"Edit " + account.service}>
             <Glyph name={serviceIcon(account.service)} /><span><strong>{account.service}</strong>{account.purpose && <small>{account.purpose}</small>}</span>
           </button></th>
-          <td><b>{personName(account.owner)}</b></td>
-          <td>{account.sharedWith.length ? account.sharedWith.map(personName).join(", ") : <span className={styles.warnText}>No one</span>}</td>
+          <td>{account.sharedWith.length ? [account.owner, ...account.sharedWith].map(personName).join(", ") : <span className={styles.warnText}>Only {personName(account.owner)}</span>}</td>
           <td><Where where={account.loginWhere} /></td>
-          <td>{account.twoFactor ?? "—"}</td>
-          <td><Tag tone={flagTone[status]}>{flagLabel[status]}</Tag></td>
+          <td>{flags.get(account.id)!.length > 0 && <Tag tone={flagTone[status]}>{flagLabel[status]}</Tag>}</td>
         </tr>;
       })}</tbody>
     </table>
@@ -276,39 +273,28 @@ function Accounts({ data, compact, selected, open }: { data: LogisticsView; comp
 
 // ---------------------------------------------------------------- Money & renewals
 
+/** Expenses: every subscription on one line, with what it costs, who pays and when it renews. The next to renew is first. */
 function Money({ data, open }: { data: LogisticsView; open: (next: Editing) => void }) {
   const money = monthlyCosts(data.accounts, data.costs, data.people);
-  const renewals = upcomingRenewals(data.accounts, data.costs, data.today);
+  const rows = subscriptions(data.accounts, data.costs, data.today);
   const openRow = (kind: "account" | "cost", id: string) => {
     const entry = kind === "account" ? data.accounts.find(item => item.id === id) : data.costs.find(item => item.id === id);
     if (entry) open({ kind, entry });
   };
-  const kindOf = (id: string) => data.accounts.some(account => account.id === id) ? "account" as const : "cost" as const;
   return <section className={base.section} aria-labelledby="logistics-money">
-    <h2 id="logistics-money">Expenses<small>{money.groups.length ? formatTotal(money.total) + " a month" : ""}</small></h2>
-    <h3 className={styles.sub}>Coming up</h3>
-    {renewals.length ? <ul className={styles.list}>{renewals.map(row => <li key={row.kind + row.id}>
-      <button type="button" onClick={() => openRow(row.kind, row.id)}>
-        <Glyph name="calendar" />
-        <span><strong>{row.name}</strong><small>{[shortDay(row.renewsOn), row.payer && (row.payer === "shared" ? "shared" : "paid by " + personName(row.payer)), row.note]
-          .filter(Boolean).join(" · ")}</small></span>
-        {row.soon ? <Tag tone="accent">Renewal soon</Tag> : <span />}
-        <b>{row.amount && row.currency ? formatMoney(minor(row.amount), row.currency) : ""}</b>
-      </button></li>)}</ul>
-      : <p className={styles.note}>No renewal in the next 60 days.</p>}
-    <h3 className={styles.sub}>Every month</h3>
-    {money.groups.length ? <>
-      <div className={styles.payers}>{money.groups.map(group => <div key={group.payer} className={styles.payer}>
-        <h4>{group.payer === "shared" ? "Shared tools" : personName(group.payer)}</h4>
-        <ul>{group.lines.map(line => <li key={line.id}>
-          <button type="button" onClick={() => openRow(kindOf(line.id), line.id)}>
-            <span>{line.name}{line.cadence === "year" ? " (yearly ÷ 12)" : ""}</span><span>{formatMoney(line.monthly, line.currency)}</span>
-          </button></li>)}</ul>
-        <p><span>Total</span><b>{formatTotal(group.total)}</b></p>
-      </div>)}</div>
-      <p className={styles.total}><span>Monthly total</span><b>{formatTotal(money.total)}</b></p>
-    </> : <p className={styles.note}>No costs entered yet. Add a cost to an account, or add one that isn’t an account.</p>}
-    <button type="button" className={`${work.link} ${styles.add}`} onClick={() => open({ kind: "cost", entry: null })}><Glyph name="plus" /> Add a cost</button>
+    <h2 id="logistics-money">Subscriptions<small>{rows.length === 1 ? "1 subscription" : rows.length + " subscriptions"}</small></h2>
+    {!rows.length ? <p className={styles.note}>No subscriptions yet. Add a cost to an account, or add one that isn’t an account.</p>
+      : <div className={styles.tableWrap}><table className={`${styles.table} ${styles.subs}`}>
+        <thead><tr><th scope="col">Subscription</th><th scope="col">Cost</th><th scope="col">Who pays</th><th scope="col">Renews</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.kind + row.id}>
+          <th scope="row"><button type="button" className={styles.service} onClick={() => openRow(row.kind, row.id)} aria-label={"Edit " + row.name}>
+            <Glyph name={row.kind === "account" ? serviceIcon(row.name) : "credit-card"} /><span><strong>{row.name}</strong>{row.plan && <small>{row.plan}</small>}</span></button></th>
+          <td>{row.amount && row.currency && row.cadence ? cadenceText(row.amount, row.currency, row.cadence) : "—"}</td>
+          <td>{row.payer ? (row.payer === "shared" ? "Shared" : personName(row.payer)) : "—"}</td>
+          <td>{row.renewsOn ? <span className={styles.renews}>{shortDay(row.renewsOn)}{row.soon && <Tag tone="accent">Soon</Tag>}</span> : "—"}</td>
+        </tr>)}</tbody>
+        {money.groups.length > 0 && <tfoot><tr><th scope="row">Every month, in all</th><td colSpan={3}><b>{formatTotal(money.total)}</b></td></tr></tfoot>}
+      </table></div>}
   </section>;
 }
 
