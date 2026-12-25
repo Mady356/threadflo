@@ -208,7 +208,7 @@ export function StartFromFile({ entity, own, onChange, kinds, message, onReview,
         </Alert>}
 
         <section className="tf-stack">
-          <h2 className="tf-eyebrow">Columns found</h2>
+          <h2>Columns found</h2>
           <div className="tf-fields">{found.map(columnPick)}</div>
           {missing.length ? <details className="tf-disclosure">
             <summary>
@@ -222,7 +222,7 @@ export function StartFromFile({ entity, own, onChange, kinds, message, onReview,
         </section>
 
         {shown.review.length ? <section className="tf-stack">
-          <h2 className="tf-eyebrow">Needs a look</h2>
+          <h2>Needs a look</h2>
           <p className="tf-cap">These rows are left out unless you tick them. Nothing is merged.</p>
           <ul className="tf-own-file-list">
             {shown.review.map(item => <li key={item.id}>
@@ -235,7 +235,7 @@ export function StartFromFile({ entity, own, onChange, kinds, message, onReview,
         </section> : null}
 
         {shown.preview.rows.length ? <section className="tf-stack">
-          <h2 className="tf-eyebrow">First rows, as they will be imported</h2>
+          <h2>First rows, as they will be imported</h2>
           <div className="tf-own-file-preview" tabIndex={0} role="group" aria-label="First rows, as they will be imported">
             <table>
               <thead><tr><th scope="col">Row</th>{shown.preview.headers.map(header => <th scope="col" key={header}>{header}</th>)}</tr></thead>
@@ -247,7 +247,7 @@ export function StartFromFile({ entity, own, onChange, kinds, message, onReview,
         </section> : null}
 
         {shown.notImported.length ? <section className="tf-stack">
-          <h2 className="tf-eyebrow">Not imported</h2>
+          <h2>Not imported</h2>
           <ul className="tf-own-file-list">{shown.notImported.map(line => <li key={line}>{line}</li>)}</ul>
         </section> : null}
 
