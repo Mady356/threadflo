@@ -10,13 +10,15 @@ type Status = { configured: boolean; connection?: Connection | null };
 const PROVIDERS = {
   shopify: {
     name: "Shopify", connectNode: "3051:145", connectedNode: "3051:188", action: "Continue to Shopify", account: "Store",
-    reads: [["Products", "Designs, colourways, prices"], ["Orders", "Orders and returns"], ["Stock", "Quantity by location"]],
-    notice: ["Your store is not changed", "Threadflo asks Shopify for read access only. You sign in on Shopify\u2019s page; Threadflo never sees your password."],
+    // Exactly what lib/integrations/providers/shopify.ts reads today (SHOP_QUERY). Change this list only when that query changes.
+    reads: [["Store", "Name and currency"], ["Products", "How many there are"], ["Locations", "How many there are"]],
+    notice: ["Your store is not changed", "Threadflo asks Shopify for read access only. Shopify\u2019s page will list products, orders, stock and locations; today Threadflo reads only what is listed above. You sign in on Shopify\u2019s page; Threadflo never sees your password."],
     stops: "Threadflo removes its access in Shopify and stops reading your store. What was already read stays in Threadflo. Your Shopify store is not changed.",
   },
   razorpay: {
     name: "Razorpay", connectNode: "3051:243", connectedNode: undefined, action: "Continue to Razorpay", account: "Account",
-    reads: [["Payments", "Amount, method, status"], ["Settlements", "Bank payouts and fees"], ["Refunds", "Refunds and disputes"]],
+    // Exactly what lib/integrations/providers/razorpay.ts reads today (check()).
+    reads: [["Payments", "Date of the latest one"], ["Settlements", "Date of the latest one"]],
     notice: ["No money can be moved", "Threadflo asks Razorpay for read access only. It cannot take payments, refund or change settings."],
     stops: "Threadflo removes its access in Razorpay and stops reading your payments. What was already read stays in Threadflo. Your Razorpay account is not changed.",
   },
