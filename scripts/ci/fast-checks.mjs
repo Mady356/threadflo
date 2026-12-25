@@ -60,6 +60,8 @@ export const SUITES = [
   { name: 'agents-mapping-linking', area: 'Mapping & Linking agent: variant batches and link review (read-only)', cmd: npm('test:agents:mapping-linking'), script: 'test:agents:mapping-linking' },
   { name: 'customer-assistance-message', area: 'Customer Assistance helper for one pasted message (staff-first, unsent drafts)', cmd: npm('test:intelligence:customer-message'), script: 'test:intelligence:customer-message' },
   { name: 'customer-assistance-advisors', area: 'Customer Assistance size advisor, care answers and colour families (staff-first, unsent drafts)', cmd: npm('test:intelligence:customer-message-advisors'), script: 'test:intelligence:customer-message-advisors' },
+  { name: 'agents-handoff-worker', area: 'HQ handoff queue: leases, fencing, replay', cmd: npm('test:agents:handoff-worker'), script: 'test:agents:handoff-worker' },
+  { name: 'agents-brain-keeper', area: 'HQ decision citations and Brain update drafts', cmd: npm('test:agents:brain-keeper'), script: 'test:agents:brain-keeper' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

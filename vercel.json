@@ -68,7 +68,8 @@
       "claude/gst-compliance-agent": false,
       "claude/connection-health-books-posting-agents": false,
       "claude/export-format-mapping-agents": false,
-      "claude/customer-inbox-agent": false
+      "claude/customer-inbox-agent": false,
+      "claude/handoff-worker-brain-keeper": false
     }
   }
 }
