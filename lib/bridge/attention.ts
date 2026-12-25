@@ -37,7 +37,7 @@ export function bridgeAttention(input: BridgeAttentionInput, now = Date.now()): 
       id: "devices-offline",
       tone: "error",
       title: devices.length === 1 ? `${latest.name} is offline` : "Your shop computers are offline",
-      body: `${waiting > 0 ? `${plural(waiting, "job")} ${waiting === 1 ? "is" : "are"} waiting. ` : ""}${seen} Turn the computer on and check its internet. Bridge starts by itself and carries on from where it stopped.`,
+      body: `${waiting > 0 ? `${plural(waiting, "job")} ${waiting === 1 ? "is" : "are"} waiting. ` : ""}${seen} Turn the computer on and check its internet. If Bridge does not open by itself, open it. It carries on from where it stopped.`,
     });
   } else {
     for (const device of devices.filter((d) => !d.online)) {

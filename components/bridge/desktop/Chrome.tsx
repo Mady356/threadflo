@@ -86,6 +86,21 @@ export function BridgeRow({
   );
 }
 
+export function BridgeNotice({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="bd-notice" role="status">
+      <strong>{title}</strong>
+      <p>{children}</p>
+    </div>
+  );
+}
+
 export function BridgeBrand() {
   return (
     <div className="bd-brand" aria-label="Threadflo Bridge">
