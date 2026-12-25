@@ -312,7 +312,15 @@
     "test:agents:wholesale-catalogue": "node --import tsx --test scripts/agents/wholesale-catalogue.test.ts",
     "test:agents:buyer-followup": "node --import tsx --test scripts/agents/buyer-followup.test.ts",
     "test:agents:reorder-rhythm": "node --import tsx --test scripts/agents/reorder-rhythm.test.ts",
-    "test:agents:exhibition": "node --import tsx --test scripts/agents/exhibition.test.ts"
+    "test:agents:exhibition": "node --import tsx --test scripts/agents/exhibition.test.ts",
+    "test:agents:festive-planner": "node --import tsx --test scripts/festive-planner.test.ts",
+    "test:agents:karigar-planner": "node --import tsx --test scripts/karigar-planner.test.ts",
+    "test:agents:fabric-yield": "node --import tsx --test scripts/fabric-yield.test.ts",
+    "test:agents:dye-lots": "node --import tsx --test scripts/dye-lots.test.ts",
+    "test:agents:karigar-quality": "node --import tsx --test scripts/karigar-quality.test.ts",
+    "test:agents:karigar-khata": "node --import tsx --test scripts/karigar-khata.test.ts",
+    "test:agents:materials-plan": "node --import tsx --test scripts/materials-plan.test.ts",
+    "test:agents:ad-calendar": "node --import tsx --test scripts/ad-calendar.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

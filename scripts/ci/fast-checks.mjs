@@ -70,6 +70,14 @@ export const SUITES = [
   { name: 'buyer-followup', area: 'Wholesale buyer follow-up agent', cmd: npm('test:agents:buyer-followup'), script: 'test:agents:buyer-followup' },
   { name: 'reorder-rhythm', area: 'Buyer follow-up reorder rhythm (cadence, not forecast)', cmd: npm('test:agents:reorder-rhythm'), script: 'test:agents:reorder-rhythm' },
   { name: 'exhibition', area: 'Wholesale catalogue exhibition mode (plan, order sheet, reconciliation)', cmd: npm('test:agents:exhibition'), script: 'test:agents:exhibition' },
+  { name: 'festive-planner', area: 'Festive & season planner (build-for-review)', cmd: npm('test:agents:festive-planner'), script: 'test:agents:festive-planner' },
+  { name: 'karigar-planner', area: 'Karigar & production planner (build-for-review)', cmd: npm('test:agents:karigar-planner'), script: 'test:agents:karigar-planner' },
+  { name: 'fabric-yield', area: 'Fabric yield (build-for-review)', cmd: npm('test:agents:fabric-yield'), script: 'test:agents:fabric-yield' },
+  { name: 'dye-lots', area: 'Dye-lot planning and shade tracking (build-for-review)', cmd: npm('test:agents:dye-lots'), script: 'test:agents:dye-lots' },
+  { name: 'karigar-quality', area: 'Karigar quality record (build-for-review)', cmd: npm('test:agents:karigar-quality'), script: 'test:agents:karigar-quality' },
+  { name: 'materials-plan', area: 'Materials plan (build-for-review)', cmd: npm('test:agents:materials-plan'), script: 'test:agents:materials-plan' },
+  { name: 'ad-calendar', area: 'Stock-aware ad calendar (build-for-review)', cmd: npm('test:agents:ad-calendar'), script: 'test:agents:ad-calendar' },
+  { name: 'karigar-khata', area: 'Karigar khata: running account per karigar (build-for-review)', cmd: npm('test:agents:karigar-khata'), script: 'test:agents:karigar-khata' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

@@ -1,0 +1,224 @@
+{
+  "schema": "karigar-khata-snapshot-v1",
+  "businessId": "biz-synthetic-rangoli-rows",
+  "timezone": "Asia/Kolkata",
+  "asOf": "2026-12-24T06:00:00Z",
+  "policy": {
+    "payRework": false,
+    "valueMaterialToDiscuss": false,
+    "hindiLine": true
+  },
+  "karigars": [
+    { "id": "KG-ASHA", "name": "Asha (synthetic)" },
+    { "id": "KG-BALU", "name": "Balu (synthetic)" },
+    { "id": "KG-CHITRA", "name": "Chitra (synthetic)" }
+  ],
+  "entries": [
+    {
+      "id": "E01",
+      "date": "2026-11-02",
+      "karigarId": "KG-ASHA",
+      "kind": "advance_paid",
+      "amountMinor": 500000
+    },
+    {
+      "id": "E02",
+      "date": "2026-11-03",
+      "karigarId": "KG-ASHA",
+      "kind": "material_given",
+      "item": "Zari thread",
+      "quantity": 2,
+      "unit": "kg",
+      "jobId": "JOB-201"
+    },
+    {
+      "id": "E03",
+      "date": "2026-11-03",
+      "karigarId": "KG-ASHA",
+      "kind": "material_given",
+      "item": "Silk fabric",
+      "quantity": 30,
+      "unit": "metres",
+      "jobId": "JOB-201"
+    },
+    {
+      "id": "E04",
+      "date": "2026-11-15",
+      "karigarId": "KG-ASHA",
+      "kind": "pieces_received",
+      "jobId": "JOB-201",
+      "designId": "D-LEH-RED",
+      "quantity": 10,
+      "pieceRateMinor": 45000,
+      "accepted": 8,
+      "rework": 2,
+      "rejected": 0
+    },
+    {
+      "id": "E05",
+      "date": "2026-11-20",
+      "karigarId": "KG-ASHA",
+      "kind": "material_came_back",
+      "item": "zari thread",
+      "quantity": 0.25,
+      "unit": "kg"
+    },
+    {
+      "id": "E06",
+      "date": "2026-11-25",
+      "karigarId": "KG-ASHA",
+      "kind": "pieces_received",
+      "jobId": "JOB-201",
+      "designId": "D-LEH-RED",
+      "pieceRateMinor": 45000,
+      "accepted": 1,
+      "rework": 0,
+      "rejected": 1,
+      "fromRework": true
+    },
+    {
+      "id": "E07",
+      "date": "2026-11-28",
+      "karigarId": "KG-ASHA",
+      "kind": "payment_made",
+      "amountMinor": 200000
+    },
+    {
+      "id": "E08",
+      "date": "2026-12-01",
+      "karigarId": "KG-ASHA",
+      "kind": "deduction",
+      "amountMinor": 15000,
+      "reason": "One dupatta came back stained, agreed 1 Dec"
+    },
+
+    {
+      "id": "E10",
+      "date": "2026-11-05",
+      "karigarId": "KG-BALU",
+      "kind": "material_given",
+      "item": "Zari thread",
+      "quantity": 1,
+      "unit": "kg"
+    },
+    {
+      "id": "E11",
+      "date": "2026-11-10",
+      "karigarId": "KG-BALU",
+      "kind": "advance_paid",
+      "amountMinor": 100000
+    },
+    {
+      "id": "E12",
+      "date": "2026-11-18",
+      "karigarId": "KG-BALU",
+      "kind": "pieces_received",
+      "jobId": "JOB-202",
+      "designId": "D-SAREE-TEAL",
+      "accepted": 6,
+      "rework": 1,
+      "rejected": 0
+    },
+
+    {
+      "id": "E20",
+      "date": "2026-10-20",
+      "karigarId": "KG-CHITRA",
+      "kind": "pieces_received",
+      "jobId": "JOB-190",
+      "designId": "D-KURTA-INDIGO",
+      "pieceRateMinor": 8000,
+      "accepted": 40,
+      "rework": 0,
+      "rejected": 0
+    },
+    {
+      "id": "E21",
+      "date": "2026-10-25",
+      "karigarId": "KG-CHITRA",
+      "kind": "payment_made",
+      "amountMinor": 320000
+    },
+    {
+      "id": "E22",
+      "date": "2026-11-30",
+      "karigarId": "KG-CHITRA",
+      "kind": "pieces_received",
+      "jobId": "JOB-203",
+      "designId": "D-KURTA-INDIGO",
+      "accepted": 30,
+      "rework": 0,
+      "rejected": 2
+    },
+    {
+      "id": "E23",
+      "date": "2026-12-05",
+      "karigarId": "KG-CHITRA",
+      "kind": "adjustment",
+      "amountMinor": 5000,
+      "reason": "Festival bonus agreed"
+    },
+    {
+      "id": "E24",
+      "date": "2026-11-22",
+      "karigarId": "KG-CHITRA",
+      "kind": "material_given",
+      "item": "Indigo dye",
+      "quantity": 500,
+      "unit": "g"
+    },
+    {
+      "id": "E25",
+      "date": "2026-12-02",
+      "karigarId": "KG-CHITRA",
+      "kind": "material_came_back",
+      "item": "Indigo dye",
+      "quantity": 0.1,
+      "unit": "kg"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "JOB-201",
+      "karigarId": "KG-ASHA",
+      "designId": "D-LEH-RED",
+      "status": "completed",
+      "pieceRateMinor": 45000,
+      "rateStatus": "agreed",
+      "rateBasis": "accepted"
+    },
+    {
+      "id": "JOB-202",
+      "karigarId": "KG-BALU",
+      "designId": "D-SAREE-TEAL",
+      "status": "active",
+      "pieceRateMinor": null,
+      "rateStatus": "to_agree",
+      "rateBasis": "accepted"
+    },
+    {
+      "id": "JOB-203",
+      "karigarId": "KG-CHITRA",
+      "designId": "D-KURTA-INDIGO",
+      "status": "active",
+      "pieceRateMinor": 8000,
+      "rateStatus": "agreed",
+      "rateBasis": "accepted"
+    }
+  ],
+  "consumption": [
+    {
+      "designId": "D-LEH-RED",
+      "item": "Zari thread",
+      "perPiece": 0.15,
+      "unit": "kg"
+    },
+    {
+      "designId": "D-LEH-RED",
+      "item": "Silk fabric",
+      "perPiece": 2.5,
+      "unit": "m"
+    }
+  ],
+  "materialRates": [{ "item": "Silk fabric", "unit": "m", "rateMinor": 40000 }]
+}
