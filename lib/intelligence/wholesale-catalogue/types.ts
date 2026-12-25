@@ -76,6 +76,8 @@ export type CatalogueRequest = {
   };
   buyerTier: TierId;
   stockDisplay: "levels" | "availability";
+  /** Set only when the stored prices are known to include GST: the catalogue then says so. */
+  pricesIncludeGst?: boolean;
   branding: {
     businessName: string;
     logoRef?: string | null;

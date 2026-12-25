@@ -32,6 +32,8 @@ export const SUITES = [
   { name: 'app-checks-worker-pieces', area: 'rework counted from a job worker’s own jobs, never compared', cmd: nodeTest('scripts/app-checks-worker-pieces-tests.ts'), requires: ['scripts/app-checks-worker-pieces-tests.ts'] },
   { name: 'app-checks-item-returns', area: 'sold and returned pieces on one basis; no customer details', cmd: nodeTest('scripts/app-checks-item-returns-tests.ts'), requires: ['scripts/app-checks-item-returns-tests.ts'] },
   { name: 'app-checks-alterations', area: 'alterations grouped by promised date; ready work is never late', cmd: nodeTest('scripts/app-checks-alterations-tests.ts'), requires: ['scripts/app-checks-alterations-tests.ts'] },
+  { name: 'app-checks-payment-reminder', area: 'overdue invoice reminder: same balance as the screen, silent otherwise', cmd: nodeTest('scripts/app-checks-payment-reminder-tests.ts'), requires: ['scripts/app-checks-payment-reminder-tests.ts'] },
+  { name: 'app-checks-catalogue', area: 'wholesale catalogue: who may see it, what is left out, prices with GST', cmd: nodeTest('scripts/app-checks-catalogue-tests.ts'), requires: ['scripts/app-checks-catalogue-tests.ts'] },
   { name: 'purchase-item-search', area: 'an item or piece code finds its original invoices, within one store', cmd: tsx('scripts/purchase-item-search-tests.ts'), requires: ['scripts/purchase-item-search-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
   { name: 'delhivery-connection', area: 'one tracking read, token storage rules', cmd: tsx('scripts/delhivery-connection-tests.ts'), requires: ['scripts/delhivery-connection-tests.ts'] },

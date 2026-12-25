@@ -51,10 +51,11 @@ export function paymentReminder(
   overdue: OverdueLine[],
 ): Draft {
   const plural = overdue.length > 1;
+  const trade = buyer.kind !== "customer";
   return draft("payment_reminder", [
     greeting(buyer),
     "",
-    `Hope business is going well. This is a gentle reminder that, as per our records, the following invoice${plural ? "s are" : " is"} past the due date:`,
+    `${trade ? "Hope business is going well. " : ""}This is a gentle reminder that, as per our records, the following invoice${plural ? "s are" : " is"} past the due date:`,
     ...overdue.map(
       (l) =>
         `• ${cleanText(l.number, 30).text} dated ${formatDate(l.date)}: ${formatPaise(l.balancePaise)} due on ${formatDate(l.dueDate)}`,
@@ -62,7 +63,7 @@ export function paymentReminder(
     "",
     "If the payment has already been made, kindly share the transaction details so we can update our records. Please let us know if you need a copy of any invoice.",
     "",
-    "Thank you for your continued business.",
+    trade ? "Thank you for your continued business." : "Thank you.",
     ...signOff(businessName),
   ]);
 }
