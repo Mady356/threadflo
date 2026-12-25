@@ -1,0 +1,25 @@
+{
+  "note": "Synthetic colour-truth scenes. Rendered in memory by scripts/agents/listing-studio-capture-images.ts; no real photo.",
+  "fabric": [90, 110, 160],
+  "daylight": { "gains": [1.08, 1.0, 0.8], "exposure": 0.7 },
+  "cases": [
+    {
+      "name": "honest photo",
+      "photoLinearGains": [1, 1, 1],
+      "verdict": "matches",
+      "directions": []
+    },
+    {
+      "name": "warm photo",
+      "photoLinearGains": [1.5, 1, 1],
+      "verdict": "review",
+      "directions": ["redder"]
+    },
+    {
+      "name": "underexposed photo",
+      "photoLinearGains": [0.6, 0.6, 0.6],
+      "verdict": "mismatch",
+      "directions": ["darker"]
+    }
+  ]
+}

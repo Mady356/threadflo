@@ -1,0 +1,150 @@
+{
+  "note": "Synthetic morning input. Fictional ids and amounts (integer paise).",
+  "businessId": "biz-demo-01",
+  "date": "2026-12-20",
+  "proposals": [
+    {
+      "agent": "gst-compliance",
+      "fingerprint": "gst-period-2026-11",
+      "topic": "decision",
+      "title": "GSTR-1 draft for November is ready for the accountant; 2 blocking findings",
+      "subject": {
+        "kind": "order",
+        "id": "period-2026-11"
+      },
+      "severity": "blocking",
+      "dueDate": "2026-12-11"
+    },
+    {
+      "agent": "costing-pricing",
+      "fingerprint": "cp-case-03",
+      "topic": "decision",
+      "title": "Price proposal for SAR-220 at target markup",
+      "subject": {
+        "kind": "product",
+        "id": "SAR-220"
+      },
+      "severity": "medium",
+      "dueDate": "2026-12-28"
+    },
+    {
+      "agent": "order-operations",
+      "fingerprint": "oo-risk-1042",
+      "topic": "order_risk",
+      "title": "COD order not shipped 3 days after confirmation",
+      "subject": {
+        "kind": "order",
+        "id": "SO-1042"
+      },
+      "severity": "high",
+      "amountPaise": 459900
+    },
+    {
+      "agent": "order-operations",
+      "fingerprint": "oo-risk-1050",
+      "topic": "order_risk",
+      "title": "Order waiting on stock for one variant",
+      "subject": {
+        "kind": "order",
+        "id": "SO-1050"
+      },
+      "severity": "medium",
+      "amountPaise": 189900
+    },
+    {
+      "agent": "customer-assistance",
+      "fingerprint": "ca-risk-1042",
+      "topic": "order_risk",
+      "title": "Staff flagged torn packet on delivery",
+      "subject": {
+        "kind": "order",
+        "id": "SO-1042"
+      },
+      "severity": "medium"
+    },
+    {
+      "agent": "karigar-planner",
+      "fingerprint": "kp-risk-07",
+      "topic": "production_deadline",
+      "title": "Karigar job J-77 (zari border) overdue by 4 days, 18 pieces pending",
+      "subject": {
+        "kind": "karigar",
+        "id": "KAR-07"
+      },
+      "severity": "high",
+      "dueDate": "2026-12-16"
+    },
+    {
+      "agent": "festive-planner",
+      "fingerprint": "fp-plan-01",
+      "topic": "festival_deadline",
+      "title": "Lohri lehenga plan: dyeing must start by 23 Dec",
+      "subject": {
+        "kind": "product",
+        "id": "LEH-310"
+      },
+      "severity": "medium",
+      "dueDate": "2026-12-23"
+    },
+    {
+      "agent": "listing-studio",
+      "fingerprint": "ls-case-dup015",
+      "topic": "listing_review",
+      "title": "Dupatta DUP-015 Shopify draft ready for owner review",
+      "subject": {
+        "kind": "product",
+        "id": "DUP-015"
+      },
+      "severity": "low"
+    },
+    {
+      "agent": "listing-studio",
+      "fingerprint": "ls-case-kur101",
+      "topic": "listing_review",
+      "title": "Kurta KUR-101 draft ready; 2 facts await staff",
+      "subject": {
+        "kind": "product",
+        "id": "KUR-101"
+      },
+      "severity": "low"
+    },
+    {
+      "agent": "connection-health",
+      "fingerprint": "ch-c-01",
+      "topic": "decision",
+      "title": "Tally is not running on the shop computer; 6 entries queued",
+      "subject": {
+        "kind": "connection",
+        "id": "conn-tally-1"
+      },
+      "severity": "high",
+      "notUrgent": true
+    },
+    {
+      "agent": "product-stock",
+      "fingerprint": "ps-info-1",
+      "topic": "info",
+      "title": "Stock counts refreshed",
+      "subject": {
+        "kind": "product",
+        "id": "DUP-015"
+      },
+      "severity": "low"
+    }
+  ],
+  "numbers": {
+    "cashExpectedTodayPaise": null,
+    "receivables": [
+      {
+        "buyerId": "BUY-031",
+        "overduePaise": 4512000,
+        "oldestDueDate": "2026-11-30"
+      },
+      {
+        "buyerId": "BUY-014",
+        "overduePaise": 1250050,
+        "oldestDueDate": "2026-12-05"
+      }
+    ]
+  }
+}

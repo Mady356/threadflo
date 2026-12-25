@@ -6,6 +6,8 @@ Native order monitoring depends on the server reader and migrations from [Produc
 
 The workstream starts from `codex/merchant-agent-phase1` at `05a88e5cfe4a776b8d59ba3776d6beea622a35cf`, [PR #79](https://github.com/Mady356/threadflo/pull/79). That base carries the shared staff-first Intelligence foundation and precedes Advertising-specific infrastructure in PR #84. [Product & Stock V2](https://github.com/Mady356/threadflo/pull/87) remains independent. The work implements the reviewed INT-AGT-003 and INT-AGT-007 scope. [Brain decisions](https://docs.google.com/document/d/1BdZkSM-xQZrUFpFvNwiVzhQPin08TTl4g0dyTlxqffo/edit)
 
+Build-for-review additions (INT-AGT-008), RTO risk before dispatch and the alteration and stitching tracker, are described in [Order and cash capabilities](../agents/order-cash-capabilities.md).
+
 ## Evidence and authority
 
 | Source or boundary | Coverage in this branch |

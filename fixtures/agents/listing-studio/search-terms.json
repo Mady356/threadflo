@@ -1,0 +1,46 @@
+{
+  "note": "Synthetic reviewed facts for search-term tests. Fictional observation and review ids.",
+  "kind": "saree",
+  "facts": [
+    {
+      "slot": "fabric",
+      "label": "Fabric",
+      "value": "Banarasi silk",
+      "observationId": "obs-st-fabric",
+      "reviewId": "rev-st-fabric",
+      "basis": "supplier_declared"
+    },
+    {
+      "slot": "craft",
+      "label": "Work",
+      "value": "Zari brocade",
+      "observationId": "obs-st-craft",
+      "reviewId": "rev-st-craft",
+      "basis": "supplier_declared"
+    },
+    {
+      "slot": "occasion",
+      "label": "Occasion",
+      "value": "Wedding",
+      "observationId": "obs-st-occ",
+      "reviewId": "rev-st-occ",
+      "basis": "staff_observed"
+    },
+    {
+      "slot": "pattern",
+      "label": "Pattern",
+      "value": "Handloom look checks",
+      "observationId": "obs-st-pattern",
+      "reviewId": "rev-st-pattern",
+      "basis": "staff_observed"
+    },
+    {
+      "slot": "origin",
+      "label": "Origin",
+      "value": "GI tagged Varanasi",
+      "observationId": "obs-st-origin",
+      "reviewId": "rev-st-origin",
+      "basis": "supplier_declared"
+    }
+  ]
+}
