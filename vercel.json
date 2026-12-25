@@ -65,6 +65,13 @@
       "integration/threadflo-unified-v3": false,
       "staging": false,
       "codex/founder-staging-1211": false,
+      "claude/gst-compliance-agent": false,
+      "claude/connection-health-books-posting-agents": false,
+      "claude/export-format-mapping-agents": false,
+      "claude/customer-inbox-agent": false,
+      "claude/handoff-worker-brain-keeper": false,
+      "claude/listing-studio-agent": false,
+      "claude/wholesale-catalogue-buyer-followup": false,
       "claude/festive-karigar-planners": false
     }
   }

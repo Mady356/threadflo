@@ -267,6 +267,7 @@ export function ControlRoom({ environment, engineeringGoals, initial }: { enviro
           <Link href="/internal/control-room/map" prefetch={false}>Living Map</Link>
           {engineeringGoals && <Link href="/internal/control-room/goals" prefetch={false}>Engineering Goals</Link>}
           <Link href="/internal/ops" prefetch={false}>Operations Review</Link>
+          <Link href="/internal/ops/bridge" prefetch={false}>Bridge pilots</Link>
         </nav>
       </div>
       <header className={styles.header}>
