@@ -28,12 +28,12 @@ const plain = (text: string) => text.replace(/`/g, "");
 const Tag = ({ tone, children }: { tone: string; children: React.ReactNode }) => <em className={styles.tag} data-tone={tone}>{children}</em>;
 
 /** The item's manifesto: purpose, what done means, how to check, and whether founders approved it. */
-export function ManifestoSection({ manifesto, verdict, children }: { manifesto: LoadedManifesto; verdict?: AgentVerdict | null; children?: React.ReactNode }) {
+export function ManifestoSection({ manifesto, verdict, children, title = "Manifesto" }: { manifesto: LoadedManifesto; verdict?: AgentVerdict | null; children?: React.ReactNode; title?: string }) {
   const status = manifestoStatus(manifesto);
   // A fresh verdict marks each criterion. A stale one says nothing here.
   const marks = verdict && verdict.manifestoRevision === manifesto.revision ? criterionRows(verdict, manifesto) : [];
   return <section className={styles.box} aria-label="Manifesto" data-manifesto={manifesto.status}>
-    <div className={styles.head}><h2>Manifesto</h2><Tag tone={status.tone}>{status.label}</Tag></div>
+    <div className={styles.head}><h2>{title}</h2><Tag tone={status.tone}>{status.label}</Tag></div>
     <small className={styles.sub}>Purpose</small>
     <p>{plain(manifesto.purpose)}</p>
     {children}
